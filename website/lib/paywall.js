@@ -137,7 +137,7 @@ export const FEATURES = {
   compete: {
     name: 'Competitor Watch',
     headline: 'Competitor Watch is part of Pro',
-    gets: ['Your site next to up to four competitors', 'Each one checked every week', 'One email on what moved'],
+    gets: [`Watch ${JOB_LIMITS.pro.competitors} competitors, checked daily (${JOB_LIMITS.team.competitors} on Team, ${JOB_LIMITS.agency.competitors} on Agency)`, 'Instant alerts for price changes, launches and rebrands', 'A brief every Monday, by email and Slack'],
   },
   timemachine: {
     name: 'Design Time Machine',

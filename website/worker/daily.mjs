@@ -9,6 +9,7 @@ import { renderDigestEmail, renderOwnerNotice } from '../lib/email.js';
 import { runWeekly } from './weekly.mjs';
 import { sendCreditAlerts, sendUsageSummaries } from './credits.mjs';
 import { sendCompeteDigests } from './compete.mjs';
+import { runIntelBriefs } from './intel-brief.mjs';
 import { sweepDeep } from '../lib/vault/deep-files.js';
 import { sweepRobustness } from '../lib/vault/robustness-files.js';
 import { sweepPacks } from '../lib/assets/store.js';
@@ -197,6 +198,10 @@ export async function runDaily(deps, { now = new Date(), hourUtc = 8 } = {}) {
   await step('size', () => checkDbSize(deps, { now }));
   await step('backups', () => checkBackups(deps, { now }));
   await step('weekly', () => runWeekly(deps, { now, hourUtc }));
+  if (deps.intel) {
+    await step('intelBriefs', () => runIntelBriefs(deps.intel, { now }));
+    await step('intelPrune', () => deps.intel.pruneIntel());
+  }
   await step('credits', () => sendCreditAlerts(deps, { now }));
   await step('usageSummary', () => sendUsageSummaries(deps, { now }));
   await deps.setState('daily', { date: now.toISOString().slice(0, 10) });

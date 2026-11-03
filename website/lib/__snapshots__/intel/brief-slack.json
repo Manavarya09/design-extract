@@ -1,0 +1,144 @@
+{
+  "text": "What changed in your market this week: Linear raised Business from $14 per seat /mo to $16 per seat /mo.",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "What changed in your market: 2 Nov to 9 Nov",
+        "emoji": false
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Dev tools · 8 confirmed changes across 3 competitors · 3 high"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": ":chart_with_upwards_trend: *2 of 3 competitors moved to dark hero sections this quarter.*\n:chart_with_upwards_trend: *1 of 3 competitors raised a price this quarter.*\n:chart_with_upwards_trend: *3 of 3 competitors lead with \"agents\" on their homepage.*"
+      }
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*1. Linear raised Business from $14 per seat /mo to $16 per seat /mo.*\nBuyers compare plans side by side, so this changes how your price reads next to theirs."
+      },
+      "accessory": {
+        "type": "image",
+        "image_url": "https://api.designlang.app/api/intel/shots?c=ch-1&s=after&t=X7Qp31WLONifv4_Rnd3R8nBdkueoHfeq",
+        "alt_text": "Linear, after"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": ":red_circle: High  ·  Linear  ·  Pricing  ·  confidence 90%"
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*2. Notion added a Custom Agents plan at $10.*\nA new tier usually targets a new segment. Check whether it lands on top of one of your plans."
+      },
+      "accessory": {
+        "type": "image",
+        "image_url": "https://api.designlang.app/api/intel/shots?c=ch-7&s=after&t=UZo0ob13iSG9PI9dcbkDACqTM53QR4tK",
+        "alt_text": "Notion, after"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": ":red_circle: High  ·  Notion  ·  Pricing  ·  confidence 85%"
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*3. Linear shipped a new homepage hero: \"The product development system for teams and agents\".*\nThe homepage headline is the positioning in one line. A rewrite usually means a new buyer or a new story."
+      },
+      "accessory": {
+        "type": "image",
+        "image_url": "https://api.designlang.app/api/intel/shots?c=ch-2&s=after&t=Qw2NopQdZ8V2CN7iPBT6HfcNKPIK3C6G",
+        "alt_text": "Linear, after"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": ":red_circle: High  ·  Linear  ·  Design  ·  confidence 86%"
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*4. Vercel added \"Passport\" to its main navigation.*\nWhat a company puts in its top navigation is what it wants to sell next."
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": ":large_purple_circle: Medium  ·  Vercel  ·  Positioning  ·  confidence 80%"
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*Linear* 3 changes (2 high)\n*Notion* 1 change (1 high)\n*Vercel* 3 changes\n*Plane* 1 change"
+      }
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Open the full brief"
+          },
+          "url": "https://designlang.app/brief/Sx3kQ9vB2mLp0aZcR7tY1w",
+          "style": "primary"
+        }
+      ]
+    }
+  ]
+}
