@@ -729,6 +729,16 @@ export async function captureProvenance(url, options = {}) {
     cssMode = mode;
     if (page.url() !== url) finalUrl = page.url();
     if (/^chrome-error:/.test(page.url())) throw new Error('the page could not be shown: it navigated away while loading (a form post or a blocked redirect)');
+    // amazon.com and airbnb.com sometimes answer with a near-empty holding page
+    // that only fills in after a POST (a bot check, a country hand-off). The
+    // capture never sends one, so say so instead of returning nothing.
+    const { elements, text } = await page.evaluate(() => ({
+      elements: document.body ? document.body.querySelectorAll('*').length : 0,
+      text: document.body ? document.body.innerText.trim().length : 0,
+    })).catch(() => ({ elements: 0, text: 0 }));
+    if (elements < 25 && text < 20) {
+      errors.push({ stage: 'page', error: `the page rendered almost nothing (${elements} elements): it is probably a holding page that waits for a request the capture does not send (a bot check or a POST hand-off)` });
+    }
 
     const explicit = (options.tokens || []).map((t) => (t.kind === 'color' ? { ...t, key: colorKey(t.value) } : t)).filter((t) => t.kind !== 'color' || t.key);
     const scan = await page.evaluate(scanTokens, { attr: ATTR, explicit, caps: { reps: limits.repsPerToken, nodes: limits.maxNodes, tokens: limits.maxTokens } });

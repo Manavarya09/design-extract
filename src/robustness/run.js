@@ -300,7 +300,16 @@ export async function runRobustness(url, options = {}) {
         if (spec.mutate === 'pseudo') await page.evaluate(`(${applyPseudoLoc})(${pseudoLocalize}, 0.4)`);
         if (spec.mutate) await settle(page, 250);
         if (!spec.pixelMotion) { await page.evaluate(settleAnimations).catch(() => 0); await settle(page, 80); }
-        const after = await page.evaluate(conditionProbe).catch(() => null);
+        let after = await page.evaluate(conditionProbe).catch(() => null);
+        // A page that re-renders after the load (airbnb.com hydrates late)
+        // throws away the inline sizes and RTL attribute; apply them once more.
+        if (spec.mutate && spec.mutate !== 'pseudo' && notApplied(id, before, after)) {
+          await page.waitForTimeout(600);
+          if (spec.mutate === 'rtl') await page.evaluate(applyRtl);
+          if (spec.mutate === 'zoom') await page.evaluate(applyTextZoom, 2);
+          await settle(page, 250);
+          after = await page.evaluate(conditionProbe).catch(() => null);
+        }
         const inspected = await page.evaluate(inspectPage, { checks: spec.checks });
         let moving = 0;
         if (spec.pixelMotion) {

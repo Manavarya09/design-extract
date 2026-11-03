@@ -482,6 +482,7 @@ test('a script redirect while loading is followed; a POST form on load does not 
     if (req.url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><script>location.replace("/international")</script>'); return; }
     if (req.url === '/international') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(dir('site.html')); return; }
     if (req.url === '/handoff') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(page('<form id="h" method="post" action="/domain_switch/handoff"></form><script>document.getElementById("h").submit()</script>')); return; }
+    if (req.url === '/holding') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><body><div></div><script>fetch("/validate", { method: "POST" })</script></body>'); return; }
     if (req.url === '/app.css') { res.writeHead(200, { 'content-type': 'text/css' }); res.end(dir('app.css')); return; }
     res.writeHead(404); res.end('');
   });
@@ -493,6 +494,9 @@ test('a script redirect while loading is followed; a POST form on load does not 
     assert.equal(moved.tokens.find((x) => x.id === 'colors.primary')?.winner.selector, '.btn');
     const handoff = await captureProvenance(`${base}/handoff`, { tokens: [{ id: 'colors.primary', kind: 'color', value: '#533afd' }] });
     assert.equal(handoff.tokens.find((x) => x.id === 'colors.primary')?.winner.selector, '.btn');
+    // A holding page that waits for a POST says why there is nothing to read.
+    const holding = await captureProvenance(`${base}/holding`, {});
+    assert.ok(holding.errors.some((e) => /rendered almost nothing/.test(e.error)), JSON.stringify(holding.errors));
     assert.ok(seen.every((h) => h.startsWith('GET ')), seen.join(', '));
   } finally { srv.close(); }
 });

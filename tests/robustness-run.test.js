@@ -130,6 +130,17 @@ describe('runRobustness', () => {
   });
 });
 
+describe('a page that re-renders', () => {
+  // airbnb.com came back with "text only grew from 14px to 14px": the app
+  // re-rendered and dropped the doubled sizes. They are applied once more.
+  it('applies 200% text again when the first try was thrown away', async (t) => {
+    if (!browserOk) return t.skip('no browser');
+    const r = await runRobustness(`${base}/rerender`, { tier: 'pro', conditions: ['zoom200'], requestGuard: guardFor([]) });
+    const zoom = r.conditions.find((c) => c.id === 'zoom200');
+    assert.notEqual(zoom.status, 'error', zoom.note);
+  });
+});
+
 describe('conditions take effect', () => {
   it('says when a condition did not apply', () => {
     assert.equal(notApplied('rtl', { direction: 'ltr' }, { direction: 'ltr' }), 'the page did not switch to right-to-left');
