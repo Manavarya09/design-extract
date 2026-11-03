@@ -834,3 +834,14 @@ A: 1-2 days. B: 2-3 days (the fixtures take time). C: 1-2 days. D: 2-3 days. E: 
 8. **Public positioning.** OK to say "faster than Dembrandt" after the bench is re-run on the current Dembrandt version?
 9. **Free tier.** Raise lifetime free runs from 1 to 3?
 10. **Launch.** Add a README "Cloud" section and a short launch demo? Who writes the copy?
+
+## Decisions (3 November 2026)
+
+The owner delegated the open calls. Settled:
+
+- Price: Pro at $9/month or $90/year, 200 credits/month, 10 projects, 10 monitors. Team and Agency wait for workspaces.
+- Free accounts: 3 lifetime live runs (up from 1).
+- No one has paid yet, so there is no $5 cohort to grandfather; the $5 plan is dropped before launch.
+- The crawler honours robots.txt and sends an identifying bot user agent.
+- No "faster than Dembrandt" claim until the benchmark is re-run against its current release.
+- Still with the owner: Resend account and domain verification, off-VM backups, legal review of Terms and Privacy.
