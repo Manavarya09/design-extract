@@ -266,11 +266,12 @@ export default function RootLayout({ children }) {
         <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
         <link rel="author" href="https://manavaryasingh.com" />
         <link rel="me" href="https://github.com/Manavarya09" />
-        {/* Scroll reveals hide content only once JS is running and motion is
-            allowed; globals.css also forces it visible after 3s as a fallback. */}
+        {/* Scroll reveals and the homepage mocks wait only once JS is running
+            and motion is allowed; reveals are forced visible after 3s and the
+            mocks played after 6s if their observer never starts. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-anim')}catch(e){}",
+            __html: "try{if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.classList.add('js-anim','play-ready');setTimeout(function(){if(!d.dataset.play)document.querySelectorAll('[data-play]').forEach(function(e){e.classList.add('is-playing')})},6000)}}catch(e){}",
           }}
         />
         <StructuredData />
