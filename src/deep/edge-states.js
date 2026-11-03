@@ -775,7 +775,7 @@ export async function captureEdgeStates(url, options = {}) {
   const outDir = options.outDir ? join(options.outDir, 'edge') : null;
   if (outDir) mkdirSync(outDir, { recursive: true });
   const started = Date.now();
-  const counters = { blockedRequests: 0, blockedNavigations: 0, dialogsDismissed: 0, popupsClosed: 0 };
+  const counters = { blockedRequests: 0, writesBlocked: 0, blockedNavigations: 0, dialogsDismissed: 0, popupsClosed: 0 };
   const shots = { count: 0 };
   const ctx = { counters, outDir, shots, limits };
   const errors = [];
@@ -830,6 +830,7 @@ export async function captureEdgeStates(url, options = {}) {
     const toast = await part('toasts', () => captureToasts(page, ctx, url));
     if (toast) { out.toasts = toast.toasts; out.toastSkipped = toast.skipped; }
     out.validation.submitsBlocked = Math.max(out.validation.submitsBlocked || 0, await page.evaluate(() => window.__dlBlockedSubmits || 0).catch(() => 0));
+    counters.writesBlocked = (counters.writesBlocked || 0) + await page.evaluate(() => window.__dlWritesBlocked || 0).catch(() => 0);
     await context.close().catch(() => {});
   } finally {
     await session.close();

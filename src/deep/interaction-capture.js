@@ -174,8 +174,42 @@ async function panelVisible(page, attr) {
 
 const ATTR = 'data-dl-t';
 
+/* eslint-disable no-undef */
+// Runs before any page script. Request routes stop working the moment a page
+// starts to close, and that is exactly when analytics send their unload
+// beacons: on notion.so a Bing tracking POST left the browser during an edge
+// capture. So writes are also refused inside the page: sendBeacon, and fetch
+// or XHR with any method but GET and HEAD.
+export function blockWritesInPage() {
+  if (window.__dlWritesBlocked !== undefined) return;
+  window.__dlWritesBlocked = 0;
+  const read = (m) => !m || /^(GET|HEAD)$/i.test(String(m));
+  try {
+    Object.defineProperty(Navigator.prototype, 'sendBeacon', { configurable: true, value: function sendBeacon() { window.__dlWritesBlocked++; return true; } });
+  } catch { /* the network layer still holds */ }
+  const realFetch = window.fetch;
+  if (realFetch) {
+    window.fetch = function fetch(input, init) {
+      const method = (init && init.method) || (input && typeof input === 'object' && input.method) || 'GET';
+      if (!read(method)) { window.__dlWritesBlocked++; return Promise.reject(new TypeError('Failed to fetch')); }
+      return realFetch.apply(this, arguments);
+    };
+  }
+  const X = window.XMLHttpRequest && window.XMLHttpRequest.prototype;
+  if (X) {
+    const open = X.open, send = X.send;
+    X.open = function o(method) { this.__dlMethod = method; return open.apply(this, arguments); };
+    X.send = function s() {
+      if (!read(this.__dlMethod)) { window.__dlWritesBlocked++; try { this.abort(); } catch { /* closed */ } return undefined; }
+      return send.apply(this, arguments);
+    };
+  }
+}
+/* eslint-enable no-undef */
+
 /** Install the network and popup guard rails on the page. */
 export async function installSafetyNets(page, startUrl, counters) {
+  await page.addInitScript(blockWritesInPage).catch(() => {});
   await page.route('**/*', (route) => {
     const req = route.request();
     const nav = req.isNavigationRequest() && !req.frame().parentFrame();
