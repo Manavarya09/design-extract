@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path';
 import { parseFont, FontParseError } from '../src/font-intel/sfnt.js';
 import { parseSrc, describeFontUrl } from '../src/font-intel/source.js';
 import { fetchFontBytes, basicHostChecker } from '../src/font-intel/fetch.js';
+import { isPublicIp } from '../src/utils/ip-classify.js';
 import { identifyFonts } from '../src/font-intel/identify.js';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'fonts');
@@ -314,6 +315,78 @@ test('fetch: private addresses, odd schemes and unresolvable names are refused b
   assert.deepEqual(await fetchFontBytes('file:///etc/passwd', { checker }), { ok: false, reason: 'bad_url' });
   assert.deepEqual(await fetchFontBytes('ftp://example.com/a', { checker }), { ok: false, reason: 'bad_url' });
   assert.deepEqual(await fetchFontBytes('https://example.com:8443/a', { checker }), { ok: false, reason: 'blocked' });
+});
+
+test('fetch: IPv6 forms that embed a private IPv4 address are refused', async () => {
+  const checker = basicHostChecker();
+  const v4s = { loopback: [127, 0, 0, 1], rfc1918: [10, 0, 0, 1], metadata: [169, 254, 169, 254] };
+  const hex = (a, b) => ((a << 8) | b).toString(16);
+  const forms = [];
+  for (const [name, [a, b, c, d]] of Object.entries(v4s)) {
+    const hi = hex(a, b);
+    const lo = hex(c, d);
+    forms.push(
+      [`nat64 ${name}`, `64:ff9b::${hi}:${lo}`],
+      [`nat64 dotted ${name}`, `64:ff9b::${a}.${b}.${c}.${d}`],
+      [`6to4 ${name}`, `2002:${hi}:${lo}::`],
+      [`6to4 ${name} with host bits`, `2002:${hi}:${lo}:1::1`],
+      [`compat ${name}`, `::${hi}:${lo}`],
+      [`compat dotted ${name}`, `::${a}.${b}.${c}.${d}`],
+      [`mapped ${name}`, `::ffff:${hi}:${lo}`],
+      [`mapped dotted ${name}`, `::ffff:${a}.${b}.${c}.${d}`],
+      [`site-local ${name}`, `fec0::${hi}:${lo}`],
+    );
+  }
+  forms.push(['site-local', 'fec0::1'], ['unique-local', 'fd00::1'], ['link-local', 'fe80::1'], ['loopback', '::1'], ['unspecified', '::']);
+  for (const [label, ip] of forms) {
+    assert.equal(isPublicIp(ip), false, `${label}: ${ip}`);
+    assert.deepEqual(await fetchFontBytes(`http://[${ip}]/a.woff2`, { checker }), { ok: false, reason: 'blocked' }, `${label}: ${ip}`);
+  }
+  // The same forms around a public address stay public, so the rule is not just "refuse IPv6".
+  assert.equal(isPublicIp('64:ff9b::808:808'), true);
+  assert.equal(isPublicIp('2002:808:808::'), true);
+  assert.equal(isPublicIp('2606:4700:4700::1111'), true);
+});
+
+test('fetch: a host that resolves to a mix of public and embedded-private IPv6 answers is refused', async () => {
+  const dns = await import('node:dns');
+  const original = dns.promises.lookup;
+  dns.promises.lookup = async () => [{ address: '93.184.216.34', family: 4 }, { address: '64:ff9b::7f00:1', family: 6 }];
+  try {
+    assert.deepEqual(await fetchFontBytes('https://fonts.example.test/a.woff2', { checker: basicHostChecker() }), { ok: false, reason: 'blocked' });
+  } finally {
+    dns.promises.lookup = original;
+  }
+});
+
+test('fetch: a server that drips bytes is cut off at the total deadline', async () => {
+  const { server, port } = await serve((req, res) => {
+    if (req.url === '/hop') { setTimeout(() => { res.writeHead(302, { location: '/hop' }); res.end(); }, 150); return; }
+    res.writeHead(200);
+    const t = setInterval(() => res.write('x'), 40);
+    res.on('close', () => clearInterval(t));
+  });
+  const base = `http://127.0.0.1:${port}`;
+  try {
+    // Bytes keep arriving, so the idle timeout (5 s) never fires; only the deadline can end this.
+    let t0 = Date.now();
+    assert.deepEqual(await fetchFontBytes(`${base}/drip`, { checker: allowLocal, extraPorts: [port], timeoutMs: 5000, deadlineMs: 300 }), { ok: false, reason: 'timeout' });
+    assert.ok(Date.now() - t0 < 1500, `took ${Date.now() - t0} ms`);
+
+    // Redirect hops share one deadline: each hop is quick, the chain is not.
+    t0 = Date.now();
+    assert.deepEqual(await fetchFontBytes(`${base}/hop`, { checker: allowLocal, extraPorts: [port], deadlineMs: 400 }), { ok: false, reason: 'timeout' });
+    assert.ok(Date.now() - t0 < 1500, `took ${Date.now() - t0} ms`);
+
+    // A checker that never answers is bound by it too.
+    t0 = Date.now();
+    const hang = { check: () => new Promise(() => {}) };
+    assert.deepEqual(await fetchFontBytes(`${base}/x`, { checker: hang, extraPorts: [port], deadlineMs: 200 }), { ok: false, reason: 'timeout' });
+    assert.ok(Date.now() - t0 < 1500);
+  } finally {
+    server.closeAllConnections?.();
+    server.close();
+  }
 });
 
 test('fetch: connects to the address the checker validated, not the name', async () => {
