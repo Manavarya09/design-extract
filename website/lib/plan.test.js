@@ -44,3 +44,17 @@ test('Team and Agency copy matches the decisions', () => {
 test('enterprise is a mailto', () => {
   assert.match(enterpriseMailto(), /^mailto:[^?]+\?subject=designlang%20Enterprise$/);
 });
+
+import { JOB_LIMITS, jobLines, CREDITS_EXPLAINED } from './plan.js';
+
+test('each paid plan leads with the three jobs and the limits that matter', () => {
+  assert.equal(JOB_LIMITS.pro.competitors, 5);
+  assert.equal(JOB_LIMITS.team.competitors, 20);
+  assert.equal(JOB_LIMITS.agency.competitors, 100);
+  for (const key of ['pro', 'team', 'agency']) {
+    assert.deepEqual(jobLines(key).map((l) => l.job), ['retheme', 'guard', 'intel'], key);
+  }
+  assert.deepEqual(jobLines('free'), []);
+  assert.match(jobLines('agency')[2].label, /^100 competitors/);
+  assert.match(CREDITS_EXPLAINED, /1 credit/);
+});

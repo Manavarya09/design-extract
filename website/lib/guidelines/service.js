@@ -12,8 +12,9 @@ import { sanitizeExtras, EXTRAS_FILE } from '../../../src/guidelines/extras.js';
 import { buildFacts } from '../assistant/facts.js';
 import { buildLedger } from './ledger.js';
 import { writeChapters } from './generate.js';
+import { createAI, resolveProvider, modelFor } from '../ai/provider.js';
 import { assembleDocument, applyEdit, removeBlock, replaceChapter, DOC_VERSION } from './chapters.js';
-import { CHAPTERS, CREDITS, MAX_DOC_BYTES, MAX_EDIT_CHARS, MODEL, RATE, estimateCostUsd } from './config.js';
+import { CHAPTERS, CREDITS, MAX_DOC_BYTES, MAX_EDIT_CHARS, MODEL, RATE } from './config.js';
 import { toMarkdown } from './markdown.js';
 import { pdfFooter, renderGuidelinesHtml, SHARE_HEADERS } from './html.js';
 
@@ -61,9 +62,9 @@ function stable(v) {
 
 // What the document is a function of: the snapshot (not when it was read),
 // its extra facts, the writer's version and the model. Change any and it is a new document.
-export function snapshotHash(snapshot, extras) {
+export function snapshotHash(snapshot, extras, model = '') {
   const { capturedAt, engine, ...rest } = snapshot || {};
-  return createHash('sha256').update(stable({ rest, extras, doc: DOC_VERSION, model: MODEL.id })).digest('hex');
+  return createHash('sha256').update(stable({ rest, extras, doc: DOC_VERSION, model })).digest('hex');
 }
 
 export function extrasFromBundle(bundle) {
@@ -98,6 +99,11 @@ function claimError(c) {
   return fail(c.status, c.code, error);
 }
 
+// The model the writer would use now (it is part of a document's identity).
+const activeModel = (deps) => modelFor(deps.env, resolveProvider(deps.env)?.name || 'openai', MODEL.tier);
+
+const NO_PROVIDER = 'The guidelines writer is unavailable: no AI provider is configured on this server. You were not charged.';
+
 function providerError(kind) {
   if (kind === 'rate') return fail(429, 'provider_busy', 'The AI provider is busy. You were not charged. Try again in a minute.', { 'retry-after': '30' });
   if (kind === 'overloaded') return fail(503, 'provider_busy', 'The AI provider is overloaded. You were not charged. Try again in a minute.');
@@ -129,15 +135,16 @@ export async function handleGenerate(request, deps) {
   }
   if (!loaded?.snapshot) return fail(404, 'no_snapshot', 'This project has no snapshot yet. Read the site first.');
   const extras = extrasFromBundle(loaded.bundle);
-  const hash = snapshotHash(loaded.snapshot, extras);
+  const hash = snapshotHash(loaded.snapshot, extras, activeModel(deps));
 
   if (!force) {
     const cached = await deps.store.findDoc(project, hash);
     if (cached) return json({ cached: true, credits: 0, document: publicDoc(cached) });
   }
 
-  const key = deps.env.ANTHROPIC_API_KEY;
-  if (!key) return fail(503, 'guidelines_unavailable', 'The guidelines writer is unavailable right now. You were not charged.');
+  const sel = resolveProvider(deps.env);
+  if (!sel) return fail(503, 'guidelines_unavailable', NO_PROVIDER);
+  const ai = createAI({ ...sel, env: deps.env, fetch: deps.fetch, openaiClient: deps.openaiClient });
 
   const lock = `${project}:${hash}`;
   if (inflight.has(lock)) return fail(409, 'in_progress', 'These guidelines are already being written. Wait a moment and reload.');
@@ -156,7 +163,7 @@ export async function handleGenerate(request, deps) {
 
     let result;
     try {
-      result = await writeChapters({ fetchImpl: deps.fetch, apiKey: key, ledger, signal: controller.signal });
+      result = await writeChapters({ ai, ledger, signal: controller.signal });
     } catch (err) {
       await refund();
       console.error('[guidelines] write failed', err?.message);
@@ -165,10 +172,10 @@ export async function handleGenerate(request, deps) {
     if (result.fatal || result.failed.length || !Object.keys(result.written).length) {
       await refund();
       if (result.fatal) console.error('[guidelines] provider refused', result.fatal.upstream);
-      return result.fatal ? providerError(result.fatal.upstream === 'auth' ? 'error' : result.fatal.upstream) : fail(502, 'incomplete', `Some chapters could not be written (${result.failed.join(', ') || 'all'}). You were not charged. Try again.`);
+      return result.fatal ? providerError(result.fatal.upstream === 'auth' || result.fatal.upstream === 'quota' ? 'error' : result.fatal.upstream) : fail(502, 'incomplete', `Some chapters could not be written (${result.failed.join(', ') || 'all'}). You were not charged. Try again.`);
     }
 
-    const meta = { host: facts.brand.host, capturedAt: facts.brand.capturedAt, model: MODEL.id, generatedAt: deps.now().toISOString() };
+    const meta = { host: facts.brand.host, capturedAt: facts.brand.capturedAt, model: ai.modelFor(MODEL.tier), generatedAt: deps.now().toISOString() };
     const content = assembleDocument({ ledger, written: result.written, meta });
     if (Buffer.byteLength(JSON.stringify(content)) > MAX_DOC_BYTES) {
       await refund();
@@ -177,15 +184,15 @@ export async function handleGenerate(request, deps) {
     let row;
     try {
       row = await deps.store.saveDoc({
-        projectId: project, snapshotId: loaded.snapshotId, snapshotHash: hash, content, model: MODEL.id,
-        credits: CREDITS.document, costUsd: estimateCostUsd(result.usage), userId,
+        projectId: project, snapshotId: loaded.snapshotId, snapshotHash: hash, content, model: ai.modelFor(MODEL.tier),
+        credits: CREDITS.document, costUsd: result.usage.costUsd, userId,
       });
     } catch (err) {
       await refund();
       console.error('[guidelines] save failed', err?.message);
       return fail(503, 'unavailable', 'Could not save the guidelines. You were not charged. Try again.');
     }
-    return json({ cached: false, credits: CREDITS.document, used: claim.used ?? null, limit: claim.limit ?? null, usage: result.usage, costUsd: estimateCostUsd(result.usage), document: publicDoc(row) });
+    return json({ cached: false, credits: CREDITS.document, used: claim.used ?? null, limit: claim.limit ?? null, usage: result.usage, costUsd: result.usage.costUsd, document: publicDoc(row) });
   } finally {
     inflight.delete(lock);
   }
@@ -204,7 +211,7 @@ export async function handleCurrent(request, deps) {
     const loaded = await deps.store.loadFacts(s.user.id, project);
     if (!loaded?.snapshot) return json({ hasSnapshot: false, cost: CREDITS, role: a.role, document: null });
     const extras = extrasFromBundle(loaded.bundle);
-    const hash = snapshotHash(loaded.snapshot, extras);
+    const hash = snapshotHash(loaded.snapshot, extras, activeModel(deps));
     const current = await deps.store.findDoc(project, hash);
     const latest = current || (await deps.store.latestDoc(project));
     const features = normalizeFeatures(await deps.store.features(s.user.id));
@@ -268,8 +275,9 @@ export async function handleRegenerate(request, deps, id) {
   if (rate) return rate;
   const d = await docAccess(deps, s.user.id, id, 'credits.spend');
   if (d.response) return d.response;
-  const key = deps.env.ANTHROPIC_API_KEY;
-  if (!key) return fail(503, 'guidelines_unavailable', 'The guidelines writer is unavailable right now. You were not charged.');
+  const sel = resolveProvider(deps.env);
+  if (!sel) return fail(503, 'guidelines_unavailable', NO_PROVIDER);
+  const ai = createAI({ ...sel, env: deps.env, fetch: deps.fetch, openaiClient: deps.openaiClient });
 
   const lock = `${id}:${chapter}`;
   if (inflight.has(lock)) return fail(409, 'in_progress', 'That chapter is already being written.');
@@ -281,19 +289,19 @@ export async function handleRegenerate(request, deps, id) {
     claim = c.claim;
     let result;
     try {
-      result = await writeChapters({ fetchImpl: deps.fetch, apiKey: key, ledger: d.doc.content.ledger, only: [chapter] });
+      result = await writeChapters({ ai, ledger: d.doc.content.ledger, only: [chapter] });
     } catch (err) {
       await deps.release(claim);
       return providerError(err?.upstream);
     }
     if (result.fatal || result.failed.length || !result.written[chapter]) {
       await deps.release(claim);
-      return result.fatal ? providerError(result.fatal.upstream === 'auth' ? 'error' : result.fatal.upstream) : fail(502, 'incomplete', 'That chapter could not be written. You were not charged. Try again.');
+      return result.fatal ? providerError(result.fatal.upstream === 'auth' || result.fatal.upstream === 'quota' ? 'error' : result.fatal.upstream) : fail(502, 'incomplete', 'That chapter could not be written. You were not charged. Try again.');
     }
     const next = replaceChapter(d.doc.content, chapter, result.written[chapter]);
     try {
-      const row = await deps.store.updateContent(id, next, { addCredits: CREDITS.section, addCost: estimateCostUsd(result.usage) });
-      return json({ credits: CREDITS.section, used: claim.used ?? null, limit: claim.limit ?? null, usage: result.usage, costUsd: estimateCostUsd(result.usage), document: publicDoc(row) });
+      const row = await deps.store.updateContent(id, next, { addCredits: CREDITS.section, addCost: result.usage.costUsd });
+      return json({ credits: CREDITS.section, used: claim.used ?? null, limit: claim.limit ?? null, usage: result.usage, costUsd: result.usage.costUsd, document: publicDoc(row) });
     } catch {
       await deps.release(claim);
       return fail(503, 'unavailable', 'Could not save the chapter. You were not charged. Try again.');

@@ -2,13 +2,14 @@ export const SITE_URL = 'https://designlang.app';
 export const SITE_NAME = 'designlang';
 export const TWITTER = '@manavaryasingh';
 
-// Approved positioning: AI writes most UI now, and AI-built UI looks generic
-// and off-brand. designlang reads any site's design system so your AI builds
-// on-brand. Title <= 60 characters, description <= 160.
-export const SITE_TITLE = "designlang: extract any website's design system for your AI";
+// Positioning: AI writes most UI, and AI-built UI looks generic and
+// off-brand. designlang reads any site's design system and makes your AI build
+// on-brand, through three paid jobs on top of the free CLI. Kept to search
+// lengths: title <= 60 characters, description <= 160.
+export const SITE_TITLE = 'designlang: make your AI build on-brand UI from any website';
 
 export const SITE_DESCRIPTION =
-  "Read any website's design system (colors, type, spacing, motion) and make Cursor, Claude and v0 build on-brand UI. Free open-source CLI: npx designlang <url>.";
+  "Re-theme your app to any site's design in a pull request, keep Cursor and Claude on-brand, and watch competitors. Free open-source CLI: npx designlang <url>.";
 
 // One clear, quotable definition, reused by llms.txt and JSON-LD.
 export const DEFINITION =
@@ -17,11 +18,14 @@ export const DEFINITION =
 // The meta keywords tag is ignored by Google; this short list is kept for
 // other engines and as the SoftwareApplication keywords.
 export const SITE_KEYWORDS = [
+  // The three jobs
+  're-theme app to website design', 'brand guard', 'on-brand AI UI', 'brand rules MCP',
+  'design system pull request check', 'competitor design monitoring', 'competitor pricing change alerts',
+  // The CLI
   'design system extractor', 'extract design tokens from website', 'website to tailwind theme',
   'shadcn theme generator', 'W3C DTCG design tokens', 'design tokens for AI agents',
   'MCP server design system', 'Cursor design system rules', 'Claude Code design system',
-  'brand guidelines for AI', 'design drift monitoring', 'design system audit',
-  'npx designlang', 'open source design extractor',
+  'design system audit', 'npx designlang', 'open source design extractor',
 ];
 
 // Common questions (used both in JSON-LD FAQPage and the visible FAQ section).
@@ -31,6 +35,10 @@ export const FAQ = [
   {
     q: 'What is designlang?',
     a: 'designlang is an open-source CLI that crawls any live website with a headless browser and emits its complete design system: W3C DTCG tokens (primitive, semantic, composite), Tailwind config, CSS variables, Figma variables, shadcn/ui theme, plus native emitters for iOS SwiftUI, Android Jetpack Compose, Flutter and WordPress, and a print-ready brand-book PDF. It runs locally and ships an MCP server so Claude Code, Cursor and Windsurf can read live extractions as native tools.',
+  },
+  {
+    q: 'What do the paid plans do?',
+    a: 'Three jobs. Re-theme opens a pull request that puts an app in another site’s design: tokens, Tailwind config, shadcn components and fonts, with before and after screenshots and a brand-match score. Brand Guard serves brand rules to Cursor and Claude over MCP and checks every pull request for off-brand values, with a one-click fix commit. Competitor intel watches competitors’ key pages, alerts on pricing changes, rebrands and launches, and sends a weekly design brief. Pro is $9 a month, Team $29 and Agency $79.',
   },
   {
     q: 'How do I install designlang?',
@@ -46,7 +54,7 @@ export const FAQ = [
   },
   {
     q: 'Is designlang free and open source?',
-    a: 'Yes. designlang is MIT-licensed and fully open source on GitHub. The CLI is free, unlimited and needs no signup. On designlang.app a free account gets 3 live runs, and paid plans (Pro $9, Team $29, Agency $79 a month) add hosted history, monitoring and teams.',
+    a: 'Yes. designlang is MIT-licensed and fully open source on GitHub. The CLI is free with no signup and no limit. designlang.app gives 3 free live runs after sign-in; the paid plans add the three hosted jobs.',
   },
   {
     q: 'What output formats does designlang support?',

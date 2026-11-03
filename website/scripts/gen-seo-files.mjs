@@ -21,7 +21,7 @@ const { publishedBrands } = await imp('lib/brands/brands.js');
 const { GUIDES } = await imp('lib/marketing/guides.js');
 const { DOCS } = await imp('lib/marketing/docs.js');
 const { featureList } = await imp('lib/marketing/features.js');
-const { compareList } = await imp('lib/marketing/compare.js');
+const { compareList, BENCH } = await imp('lib/marketing/compare.js');
 const plan = await imp('lib/plan.js');
 const { DEFINITION } = await imp('app/seo-config.js');
 
@@ -48,6 +48,7 @@ const llms = buildLlms({
   features: featureList(),
   brands,
   comparisons: compareList(),
+  bench: BENCH,
 });
 writeFileSync(join(WEB, 'public', 'llms.txt'), llms);
 console.log(`llms.txt: ${llms.length} bytes`);
