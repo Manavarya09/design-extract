@@ -1,9 +1,11 @@
 // Static-site stand-in for /watch (see scripts/build-static.mjs). With an API
 // server (NEXT_PUBLIC_API_BASE) it is the live page, reading ?u= in the
-// browser; without one it says live reads are paused and hands over the CLI.
+// browser; without one it shows the one command that reads the site locally.
 import { SITE_URL } from '../seo-config';
 import { LIVE_API } from '../../lib/api.js';
-import PausedCommand from './PausedCommand';
+import RunLocally from './PausedCommand';
+import { publishedBrands } from '../../lib/brands/brands.js';
+import '../marketing.css';
 import LiveWatch from './LiveWatch';
 
 const LIVE_METADATA = {
@@ -19,9 +21,10 @@ const LIVE_METADATA = {
 };
 
 const PAUSED_METADATA = {
-  title: 'Watch — live reads are paused',
-  description: 'Live reads on designlang.app are paused. Run any site through designlang on your own machine with one command.',
+  title: 'Read any site from your terminal — designlang',
+  description: 'One command reads any live site’s colours, type and spacing and writes DTCG tokens, Tailwind, shadcn, Figma variables and rules for Cursor and Claude. Free, no account.',
   alternates: { canonical: `${SITE_URL}/watch` },
+  robots: { index: false },
 };
 
 export const metadata = LIVE_API ? LIVE_METADATA : PAUSED_METADATA;
@@ -49,23 +52,11 @@ export default function WatchPage() {
       </main>
     );
   }
+  // Sites already in the gallery get a link to their page.
+  const read = Object.fromEntries(publishedBrands().map((b) => [b.host, { page: b.page, name: b.name }]));
   return (
     <main>
-      <section className="section" style={{ paddingTop: 72, paddingBottom: 72 }}>
-        <div className="wrap">
-          <h1 className="h1" style={{ fontSize: 'clamp(38px, 6vw, 68px)', maxWidth: '16ch' }}>
-            Live reads are <strong>paused</strong>.
-          </h1>
-          <p className="lede" style={{ marginTop: 18, maxWidth: '52ch' }}>
-            This site can't run a browser right now. The same extraction runs on your
-            machine in about ten seconds, free, with nothing to sign up for.
-          </p>
-          <PausedCommand />
-          <p style={{ marginTop: 28 }}>
-            <a className="btn" href="/gallery">Browse the gallery</a>
-          </p>
-        </div>
-      </section>
+      <RunLocally read={read} />
     </main>
   );
 }
