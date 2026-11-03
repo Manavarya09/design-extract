@@ -54,4 +54,16 @@ export const contextExtras = {
     if (error) throw new Error(error.message);
     return data || [];
   },
+  async listSystems(projectId, limit = 30) {
+    const { data, error } = await adminClient().from('system_list').select('id, name, updated_at')
+      .eq('project_id', projectId).order('updated_at', { ascending: false }).limit(limit);
+    if (error) throw new Error(error.message);
+    return data || [];
+  },
+  async loadSystem({ projectId, systemId }) {
+    const { data, error } = await adminClient().from('systems').select('snapshot_id, snapshot_data, params')
+      .eq('id', systemId).eq('project_id', projectId).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data;
+  },
 };

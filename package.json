@@ -12,6 +12,7 @@
     "./api": "./src/api.js",
     "./mcp": "./src/mcp/index.js",
     "./check": "./src/check/index.js",
+    "./rebuild": "./src/rebuild/index.js",
     "./package.json": "./package.json"
   },
   "scripts": {
