@@ -81,7 +81,7 @@ export default function RulesEditor({ rules, ws, canManage, demo, onSaved }) {
           <legend>Allowed palette</legend>
           <ul className="gd-chips">
             {draft.palette.map((c, i) => (
-              <li key={c.hex} className="gd-chip">
+              <li key={`${i}${c.hex}`} className="gd-chip">
                 <Swatch hex={c.hex} />
                 <span><strong>{c.role || 'colour'}</strong> <code>{c.cssVar || c.hex}</code></span>
                 <button type="button" aria-label={`Remove ${c.hex}`} onClick={() => edit((d) => { d.palette.splice(i, 1); return d; })}>×</button>

@@ -44,7 +44,7 @@ function Dashboard({ data }) {
           <span className="gd-tile-label">PR checks this month</span>
           <span className="gd-tile-num">{usage.used}<small>{usage.limit ? `/${usage.limit}` : ''}</small></span>
           <Meter used={usage.used} limit={usage.limit} />
-          <p>{usage.limit ? 'Fair use. Re-runs on the same commit are free.' : 'Included on Pro and Team.'}</p>
+          <p>{usage.limit ? 'Monthly allowance, not credits. Re-runs on the same commit are free.' : 'Included on Pro and Team.'}</p>
         </div>
       </div>
 
@@ -138,7 +138,7 @@ export default function GuardView() {
         </div>
         {data?.brand?.rules ? (
           <div className="gd-brandchip">
-            <div className="gd-strip" aria-hidden>{data.brand.rules.palette.slice(0, 6).map((c) => <Swatch key={c.hex} hex={c.hex} />)}</div>
+            <div className="gd-strip" aria-hidden>{data.brand.rules.palette.slice(0, 6).map((c, i) => <Swatch key={`${i}${c.hex}`} hex={c.hex} />)}</div>
             <span>{data.brand.rules.source.host || 'Brand'} &middot; {data.brand.strictness === 'block' ? 'blocking' : 'warning'}</span>
           </div>
         ) : null}

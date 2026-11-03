@@ -57,7 +57,7 @@ function BrandStep({ data, ws, canManage, onSaved }) {
     <Step n={1} id="brand" done={!!rules} title="Choose the brand">
       {rules && !open ? (
         <div className="gd-done-row">
-          <div className="gd-strip" aria-label="Brand palette">{rules.palette.slice(0, 12).map((c) => <Swatch key={c.hex} hex={c.hex} label={c.role} />)}</div>
+          <div className="gd-strip" aria-label="Brand palette">{rules.palette.slice(0, 12).map((c, i) => <Swatch key={`${i}${c.hex}`} hex={c.hex} label={c.role} />)}</div>
           <p className="gd-muted">{rules.source.host || 'Your brand'} &middot; {brand.counts.colors} colours, {brand.counts.fonts} fonts, {brand.counts.spacing} spacing steps{rules.source.tuned ? ' &middot; tuned token system' : ''}</p>
           {canManage && !data.demo ? <button type="button" className="vt-btn vt-btn-quiet vt-btn-sm" onClick={() => setOpen(true)}>Change</button> : null}
         </div>

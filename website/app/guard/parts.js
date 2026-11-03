@@ -44,7 +44,7 @@ export function Meter({ used = 0, limit = 0 }) {
   return <div className="gd-meter" role="img" aria-label={`${used} of ${limit} used`}><i style={{ width: `${pct}%` }} /></div>;
 }
 
-// Two lines over 30 days: repos (PR checks) and the live site. Gaps are kept.
+// Two lines over 30 days: repos (PR checks) and the live site. Days without a reading are joined over.
 export function DriftChart({ series = [] }) {
   const W = 640;
   const H = 200;
@@ -58,7 +58,7 @@ export function DriftChart({ series = [] }) {
     let pen = false;
     series.forEach((p, i) => {
       const v = p[key];
-      if (v == null) { pen = false; return; }
+      if (v == null) return; // days without a reading are skipped, the line joins the readings
       d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(Math.max(lo, v)).toFixed(1)} `;
       pen = true;
     });
