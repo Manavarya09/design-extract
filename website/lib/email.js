@@ -67,11 +67,11 @@ export async function sendEmail({ to, subject, html, text, headers }, { env = pr
 
 // ---- layout -------------------------------------------------------------
 
-function button(href, label) {
+export function button(href, label) {
   return `<a href="${escapeHtml(href)}" style="display:inline-block;background:${COLORS.purple};color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;line-height:1;padding:14px 22px;border-radius:999px;">${escapeHtml(label)}</a>`;
 }
 
-function shell({ preheader, body, footer }) {
+export function shell({ preheader, body, footer }) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>designlang</title></head>
 <body style="margin:0;padding:0;background:${COLORS.page};font-family:${FONT};color:${COLORS.ink};">
@@ -88,7 +88,7 @@ ${body}
 </table></td></tr></table></body></html>`;
 }
 
-function chip(text, bg, fg) {
+export function chip(text, bg, fg) {
   return `<span style="display:inline-block;background:${bg};color:${fg};font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;">${escapeHtml(text)}</span>`;
 }
 

@@ -12,6 +12,7 @@ import { getLocalBrowserOptions } from '../lib/browser.js';
 import { sendEmail as resend, renderFailingEmail, renderQuotaEmail, renderPlanEndedEmail, renderPausedEmail } from '../lib/email.js';
 import { botUserAgent, ROBOTS_MAX_BYTES } from '../lib/monitor-logic.js';
 import { sweep } from './daily.mjs';
+import { createCompeteDeps } from './compete-deps.mjs';
 
 const EXTRACT_TIMEOUT_MS = 90_000;
 const ROBOTS_TIMEOUT_MS = 8_000;
@@ -229,6 +230,7 @@ export async function createDeps(env = process.env) {
       },
     }),
   };
+  Object.assign(deps, createCompeteDeps(db));
   return deps;
 }
 

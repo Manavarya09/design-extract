@@ -6,6 +6,7 @@ import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { planDigest, unsubscribeHeaders, sendBudget, dailyJobDue } from '../lib/alerts.js';
 import { renderDigestEmail, renderOwnerNotice } from '../lib/email.js';
+import { sendCompeteDigests } from './compete.mjs';
 
 export const DB_WARN_BYTES = 350 * 1024 * 1024;
 const HOUR = 3600 * 1000;
@@ -173,6 +174,7 @@ export async function runDaily(deps, { now = new Date(), hourUtc = 8 } = {}) {
     try { result[name] = await fn(); } catch (err) { deps.log(`daily ${name} failed`, err.message); result[name] = { error: err.message }; }
   };
   await step('digest', () => sendDigest(deps, { now }));
+  await step('compete', () => sendCompeteDigests(deps, { now }));
   await step('sweep', () => deps.sweep());
   await step('prune', () => deps.pruneChecks());
   await step('size', () => checkDbSize(deps, { now }));
