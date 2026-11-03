@@ -1,6 +1,14 @@
 # designlang
 
-> Open-source MIT-licensed CLI that reverse-engineers any URL into a complete design system. One command emits W3C DTCG tokens (primitive · semantic · composite), Tailwind config, CSS variables, Figma variables, shadcn/ui theme, React / Vue / Svelte themes, iOS SwiftUI, Android Jetpack Compose, Flutter, WordPress block themes, and a print-ready brand-book PDF. Ships a stdio MCP server for Claude Code / Cursor / Windsurf, an auto-generated AGENTS.md / .cursorrules / Claude Skills bundle, a CSS health audit, WCAG remediation, semantic region classifier, reusable component clustering, dark-mode pairing, motion tokens, and a CI drift bot. 2,500+ stars on GitHub. Free, no signup, no API key. Latest: v12.11.0.
+> designlang reads any live website's design system more accurately than other extractors, and makes AI-built UI on-brand and keeps it that way. designlang.app sells three jobs: Re-theme (paste a URL, connect a repo, get a pull request that re-themes your app's tokens, Tailwind config, shadcn components and fonts, with before and after screenshots and a brand-match score), Brand Guard (brand rules served to Cursor and Claude over MCP, a check on every pull request with one-click fix commits, a drift dashboard for the live site) and Competitor intel (alerts when competitors change pricing, branding or launch pages, and a weekly design brief with before and after screenshots). The open-source MIT CLI that does the reading stays free: one command emits W3C DTCG tokens, Tailwind, CSS variables, Figma variables, shadcn/ui, React / Vue / Svelte, SwiftUI, Jetpack Compose, Flutter, WordPress and a brand-book PDF, plus a stdio MCP server, AGENTS.md / .cursorrules, a CSS health audit, WCAG remediation and a CI drift check.
+
+## designlang.app: the three paid jobs
+
+- [Re-theme](https://designlang.app/retheme): your app in any site's design. Paste a URL and connect a GitHub repo; designlang opens a pull request that rewrites tokens, the Tailwind config, the shadcn theme and fonts, with before and after screenshots of your pages and a brand-match score. Supporting depth: [Verified Clone](https://designlang.app/features/verified-clone), the token system rebuild, font intelligence, the asset pack.
+- [Brand Guard](https://designlang.app/guard): your AI can't go off-brand. Brand rules served to Cursor or Claude over MCP while they code; every pull request checked, off-brand values flagged on the line, one-click fix commit; a drift dashboard for the live site. Supporting depth: [Brand Context](https://designlang.app/features/brand-context), Brand Check, [Design Debt Score](https://designlang.app/features/design-debt), hosted docs sites.
+- [Competitor intel](https://designlang.app/intel): know the moment a competitor changes. Watch competitors' key pages; alerts for pricing changes, rebrands and launches; a weekly design intelligence brief with before and after screenshots. Supporting depth: [Competitor Watch](https://designlang.app/features/competitor-watch), [Monitoring](https://designlang.app/features/monitoring), [Time Machine](https://designlang.app/features/time-machine), Stack X-ray, [Deep Crawl](https://designlang.app/features/deep-crawl).
+- Depth inside every report: robustness under eight render conditions, edge states, provenance back to the stylesheet line, stack, fonts and licences, assets.
+- [Pricing](https://designlang.app/pricing): Pro $9/month (5 re-themes, 300 pull request checks a month, 5 competitors), Team $29 (20 re-themes, 1,500 checks, 20 competitors, 5 seats, a shared brand and repos), Agency $79 (60 re-themes, 5,000 checks, 100 competitors, 15 seats, white-label briefs). Credits pay for one-off reads. Enterprise on request.
 
 ## Quick install
 
@@ -37,8 +45,8 @@ Requires Node.js 20 or later. No account, no API key.
 
 ## Primary surfaces
 
-- [Homepage](https://designlang.app/): paste a URL, watch the extraction stream.
-- [Features](https://designlang.app/features): all 26 capabilities (extractors, emitters, agent surface).
+- [Homepage](https://designlang.app/): the three jobs, the benchmark, and the live reader.
+- [Features](https://designlang.app/features): every feature grouped under the three jobs, plus the free CLI's extractors, emitters and agent surface.
 - [Gallery](https://designlang.app/gallery): real extractions of stripe.com, linear.app, vercel.com, notion.so, figma.com, apple.com, arc.net, spotify.com — open the brand book of any.
 - [DESIGN.md spec](https://designlang.app/spec): the open spec designlang emits and validates against.
 - [vs design-extractor.com](https://designlang.app/vs/design-extractor): honest feature comparison.
@@ -50,9 +58,9 @@ Requires Node.js 20 or later. No account, no API key.
 - [GitHub](https://github.com/Manavarya09/design-extract): source, issues, releases.
 - [npm](https://www.npmjs.com/package/designlang): published package.
 
-## designlang Cloud (hosted, paid, optional)
+## Feature pages (inside the three jobs)
 
-The CLI stays free and MIT. designlang Cloud adds a hosted layer: Pro $9/month (or $90/year) with 200 credits, Team $29 (5 seats, 1,000 shared credits), Agency $79 (15 seats, 3,500 shared credits). Free accounts get 3 live runs. See [pricing](https://designlang.app/pricing).
+Each page below sits under one of the three jobs above. Pro is $9/month (or $90/year) with 200 credits for one-off reads, Team $29 (5 seats, 1,000 shared credits), Agency $79 (15 seats, 3,500 shared credits). Free accounts get 3 live runs.
 
 Available now:
 

@@ -16,7 +16,7 @@
 // paywall.test.js audits the API for every 402 code and fails on a new one
 // that is not mapped here.
 
-import { PLAN, PLANS, FREE_RUNS } from './plan.js';
+import { PLAN, PLANS, FREE_RUNS, JOB_LIMITS } from './plan.js';
 
 export const REASONS = ['sign_in', 'subscribe', 'quota', 'pro_only', 'seat_limit', 'limit'];
 
@@ -45,6 +45,9 @@ export function reasonFor(status, code) {
 
 // Which feature an API path belongs to, for the feature-specific headline.
 const FEATURE_PATHS = [
+  [/^\/api\/retheme/, 'retheme'],
+  [/^\/api\/guard/, 'guard'],
+  [/^\/api\/intel/, 'intel'],
   [/^\/api\/monitors/, 'monitors'],
   [/^\/api\/compete/, 'compete'],
   [/^\/api\/timemachine/, 'timemachine'],
@@ -79,7 +82,36 @@ export function paywallFor({ status, code, path }) {
 
 // ---- copy ---------------------------------------------------------------
 
+const L = JOB_LIMITS;
+
 export const FEATURES = {
+  retheme: {
+    name: 'Re-theme',
+    headline: 'Re-theming your app is part of Pro',
+    gets: [
+      `${L.pro.rethemes} re-theme pull requests a month on ${PLAN.name}, ${L.team.rethemes} on Team, ${L.agency.rethemes} on Agency`,
+      'Tokens, Tailwind, shadcn components and fonts rewritten in your real repo',
+      'Before and after screenshots and a brand-match score on every pull request',
+    ],
+  },
+  guard: {
+    name: 'Brand Guard',
+    headline: 'Brand Guard is part of Pro',
+    gets: [
+      'Your brand rules served to Cursor and Claude over MCP while they code',
+      `${L.pro.prChecks} pull request checks a month on ${PLAN.name}, with one-click fix commits`,
+      'A drift dashboard for the live site',
+    ],
+  },
+  intel: {
+    name: 'Competitor intel',
+    headline: 'Competitor intel is part of Pro',
+    gets: [
+      `${L.pro.competitors} competitors on ${PLAN.name}, ${L.team.competitors} on Team, ${L.agency.competitors} on Agency`,
+      'An alert when their pricing, branding or launches change',
+      'A weekly brief with before and after screenshots',
+    ],
+  },
   run: {
     name: 'Live runs',
     headline: 'Keep reading sites here',
