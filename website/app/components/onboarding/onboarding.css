@@ -11,8 +11,8 @@
 .job-glyph-intel { background: var(--navy); color: var(--lime); }
 
 /* ---- the welcome dialog ---- */
-.onb-welcome { width: min(560px, calc(100vw - 2 * var(--gutter))); }
-.onb-welcome h2 { font-size: 30px; }
+.paywall.onb-welcome { width: min(560px, calc(100vw - 2 * var(--gutter))); }
+.paywall.onb-welcome h2 { font-size: 30px; padding-right: 40px; }
 .onb-jobs { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
 .onb-job {
   display: grid; grid-template-columns: 48px minmax(0, 1fr) 32px; gap: 16px; align-items: center;
@@ -29,6 +29,7 @@
 .onb-job-go { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); color: var(--navy); }
 .onb-later { display: block; width: 100%; min-height: 44px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; }
 .onb-later:hover { color: var(--navy); }
+@media (max-width: 480px) { .paywall.onb-welcome { padding: 24px 18px; } .onb-job { grid-template-columns: 48px minmax(0, 1fr); } .onb-job-go { display: none; } }
 
 /* ---- the dashboard's three job cards ---- */
 .dbj { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
