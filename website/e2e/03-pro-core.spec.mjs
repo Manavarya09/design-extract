@@ -170,7 +170,7 @@ test('Deep Crawl: 50 pages reserve 5 credits, the worker reads them and keeps on
   expect(run.units).toBeLessThanOrEqual(5);
   expect(await used()).toBe(before + run.units);
   await page.reload();
-  await expect(page.getByText(/\d+ pages read/)).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('main')).toContainText(/\d+\s*pages read/, { timeout: 60_000 });
   await expect(page.getByText('Component inventory').first()).toBeVisible();
   await shot(page, 'pro-10-deep');
 });

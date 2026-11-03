@@ -75,7 +75,7 @@ test('free: each Pro feature shows its own wall and spends nothing', async ({ pa
   }
   // Deep options on the project page are locked for free accounts.
   await page.goto(`/projects/view?id=${project}`);
-  await expect(page.getByText('Deep options')).toBeVisible();
+  await expect(page.getByText('Deep options are part of Pro')).toBeVisible();
   for (const box of await page.locator('.vt-card input[type=checkbox]').all()) await expect(box).toBeDisabled();
 
   // Straight at the API, too: every Pro action answers 402 and charges nothing.
