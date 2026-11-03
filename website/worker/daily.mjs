@@ -8,6 +8,7 @@ import { planDigest, unsubscribeHeaders, sendBudget, dailyJobDue } from '../lib/
 import { renderDigestEmail, renderOwnerNotice } from '../lib/email.js';
 import { runWeekly } from './weekly.mjs';
 import { sendCompeteDigests } from './compete.mjs';
+import { sweepDeep } from '../lib/vault/deep-files.js';
 
 export const DB_WARN_BYTES = 350 * 1024 * 1024;
 const HOUR = 3600 * 1000;
@@ -57,7 +58,7 @@ export async function sendDigest(deps, { now = new Date() } = {}) {
  *   - extract-cache files older than 24 hours
  */
 export async function sweep({ dataDir, db, now = Date.now(), log = () => {} }) {
-  const out = { orphans: 0, expired: 0, cache: 0 };
+  const out = { orphans: 0, expired: 0, cache: 0, deepVideos: 0, deepFolders: 0 };
   if (!dataDir) return out;
 
   // Orphaned snapshot folders.
@@ -86,6 +87,11 @@ export async function sweep({ dataDir, db, now = Date.now(), log = () => {} }) {
     out.expired++;
   }
   if (expired.length) await db.markNoScreenshot(expired);
+
+  // Deep-run videos and folders past their time (responsive and interaction capture).
+  const deep = await sweepDeep(dataDir, { now });
+  out.deepVideos = deep.videos;
+  out.deepFolders = deep.folders;
 
   // The URL cache lives 24 hours.
   const cacheDir = join(dataDir, 'extract-cache');

@@ -11,6 +11,9 @@ import { CreateShare } from '../../components/share/SharePanel';
 import '../../dashboard/dashboard.css';
 import CommentsDrawer, { openComments } from '../../components/workspace/CommentsDrawer';
 import AssistantPanel from '../../components/assistant/AssistantPanel';
+import DeepOptions from './DeepOptions';
+import DeepPanel from './DeepPanel';
+import { anyDeep, rerunLabel } from '../../../lib/deep.js';
 
 function useQueryParam(name) {
   const [value, setValue] = useState(undefined);
@@ -170,6 +173,16 @@ function ComparePicker({ project, timeline, defaultA, defaultB }) {
   );
 }
 
+// What the deep options delivered, for the note after a re-run.
+function deepNote(result, asked) {
+  const parts = [];
+  for (const [key, label] of [['responsive', 'responsive extraction'], ['interactions', 'interaction capture']]) {
+    if (!asked[key]) continue;
+    parts.push(result[key] ? `${label} saved` : `${label} found nothing, so its credits were returned`);
+  }
+  return parts.length ? ` ${parts.join('; ')}.` : '';
+}
+
 export default function ProjectView() {
   const id = useQueryParam('id');
   const snapshotParam = useQueryParam('snapshot');
@@ -180,13 +193,14 @@ export default function ProjectView() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
   const [note, setNote] = useState(null);
+  const [deep, setDeep] = useState({ responsive: false, interactions: false });
 
   const rerun = async () => {
     setBusy(true); setActionError(null); setNote(null);
-    const res = await vaultFetch(`/api/vault/projects/${id}/rerun`, { method: 'POST', body: '{}' });
+    const res = await vaultFetch(`/api/vault/projects/${id}/rerun`, { method: 'POST', body: JSON.stringify(anyDeep(deep) ? { deep } : {}) });
     setBusy(false);
     if (!res.ok) { setActionError(res.body); return; }
-    setNote(res.body.duplicate ? 'Nothing changed since the last snapshot, so nothing new was saved.' : 'Saved a new snapshot.');
+    setNote(`${res.body.duplicate ? 'Nothing changed since the last snapshot, so nothing new was saved.' : 'Saved a new snapshot.'}${res.body.deep ? deepNote(res.body.deep, deep) : ''}`);
     setSelected(null);
     refetch();
   };
@@ -245,14 +259,15 @@ export default function ProjectView() {
               <a className="vt-btn vt-btn-quiet" href={`/projects/deep?id=${encodeURIComponent(id)}`}>Deep Crawl</a>
               {canEdit && (
                 <button type="button" className="vt-btn" onClick={rerun} disabled={busy}>
-                  {busy ? 'Reading the site…' : 'Read again (1 credit)'}
+                  {busy ? 'Reading the site…' : rerunLabel(deep)}
                 </button>
               )}
             </div>
           </div>
-          {busy && <p className="vt-note" role="status">Reading {hostOf(project.root_url)}. This takes about 20 seconds.</p>}
+          {busy && <p className="vt-note" role="status">Reading {hostOf(project.root_url)}. {anyDeep(deep) ? 'Deep options take a minute or two.' : 'This takes about 20 seconds.'}</p>}
           {note && <p className="vt-banner" role="status" style={{ padding: '12px 18px', borderRadius: 16, background: 'var(--lime)', color: 'var(--navy)', fontWeight: 500 }}>{note}</p>}
           {actionError && <ErrorNote error={actionError.error} code={actionError.code} />}
+          {canEdit && <DeepOptions deep={deep} onChange={setDeep} limits={data.limits} disabled={busy} />}
 
           {timeline.length === 0 ? (
             <div className="vt-empty vt-tone-lime">
@@ -314,6 +329,7 @@ export default function ProjectView() {
                       </div>
                       <Screenshot snapshot={current} />
                     </section>
+                    <DeepPanel snapshot={current} />
                     <Specimens data={current.data} canComment={canEdit} />
                     <section className="vt-card vt-tone-lime" aria-labelledby="vt-exp">
                       <div className="vt-card-head"><h2 id="vt-exp" style={{ color: 'var(--navy)' }}>Export this snapshot</h2></div>

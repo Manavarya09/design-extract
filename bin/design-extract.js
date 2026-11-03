@@ -150,6 +150,8 @@ program
   .option('--no-prompts', 'skip writing the prompt-pack directory')
   .option('--no-design-md', 'skip writing the agent-native DESIGN.md (single-file, 8-section, YAML front matter)')
   .option('--responsive-shots', 'capture full-page PNGs at 4 breakpoints × (light,dark)')
+  .option('--responsive-deep', 'run the extraction at mobile 390, tablet 834 and desktop 1440 with device emulation: per-width tokens, what changes between them, screenshots, DTCG modes and a Tailwind responsive config')
+  .option('--interaction-capture', 'safely open menus, modals, tabs, accordions and tooltips, record hover/focus/active/disabled styles, and record scroll animations as WebM plus Framer Motion and CSS @keyframes')
   .option('--perf', 'measure Core Web Vitals + bundle profile (LCP/CLS/INP, JS/CSS/font/img bytes, third-party count)')
   .option('--palette <n>', 'compress the extracted palette to N perceptually distinct colours via LAB-space k-means (default: emit every unique colour)', parseInt)
   .option('--pdf', 'also render a print-ready brand-book PDF (chapter bookmarks, running footer, embedded tokens)')
@@ -244,6 +246,9 @@ program
         states: opts.states !== false,
         lazy: opts.lazy === true,
         channel: merged.systemChrome ? 'chrome' : undefined,
+        deepResponsive: merged.responsiveDeep === true,
+        deepInteractions: merged.interactionCapture === true,
+        deepOutDir: outDir,
       });
 
       // Responsive capture
@@ -465,6 +470,10 @@ program
       }
       if (design.darkModePaired && design.darkModePaired.available) {
         files.push({ name: `${prefix}-dark-mode.json`, content: JSON.stringify(design.darkModePaired, null, 2), label: 'Dark Mode Pairing' });
+      }
+      if (design.deep) {
+        const { deepArtifacts } = await import('../src/deep/index.js');
+        files.push(...deepArtifacts(design.deep, prefix));
       }
       if (design.responsiveShots && Array.isArray(design.responsiveShots.shots) && design.responsiveShots.shots.length) {
         files.push({ name: `${prefix}-responsive.json`, content: JSON.stringify(design.responsiveShots, null, 2), label: 'Responsive Screenshots index' });

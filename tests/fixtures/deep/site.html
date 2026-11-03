@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep capture fixture</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/24px system-ui, sans-serif; color: #1c1f3b; background: #fff; }
+  header { display: flex; align-items: center; gap: 24px; padding: 16px 120px; border-bottom: 1px solid #e6e6f0; }
+  header .logo { font-weight: 800; }
+  header nav { display: flex; gap: 20px; margin-left: auto; align-items: center; }
+  header nav a { color: #1c1f3b; text-decoration: none; }
+  .menu-toggle { display: none; width: 40px; height: 40px; border: 0; background: #ece9ff; border-radius: 10px; }
+  .dropdown { position: relative; }
+  .dropdown > button { background: none; border: 0; font: inherit; cursor: pointer; }
+  .dropdown-panel { display: none; position: absolute; top: 32px; left: 0; background: #fff; padding: 12px; border-radius: 14px; box-shadow: 0 12px 32px rgba(28,31,59,.18); min-width: 180px; z-index: 20; }
+  .dropdown.open .dropdown-panel { display: block; }
+  .dropdown-panel a { display: block; padding: 6px 0; }
+  main { padding: 0 120px; }
+  h1 { font-size: 56px; line-height: 60px; margin: 64px 0 16px; }
+  h2 { font-size: 32px; margin: 0 0 16px; }
+  section { padding: 96px 0; }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .card { background: #f3f1ff; border-radius: 22px; padding: 24px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; background: #6c47ff; color: #fff; border: 0; font: inherit; font-weight: 600; cursor: pointer; transition: background .2s, transform .2s; }
+  .btn:hover { background: #4f2fd6; transform: translateY(-1px); }
+  .btn:focus-visible { outline: 3px solid #c8f169; outline-offset: 2px; }
+  .btn:active { background: #3a20ab; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  input.field { padding: 10px 14px; border: 1px solid #c9c9d9; border-radius: 12px; font: inherit; }
+  input.field:focus { outline: none; border-color: #6c47ff; box-shadow: 0 0 0 3px rgba(108,71,255,.25); }
+  a.link { color: #6c47ff; text-decoration: none; }
+  a.link:hover { text-decoration: underline; }
+  .tabs [role=tablist] { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tabs [role=tab] { border: 0; padding: 8px 16px; border-radius: 999px; background: #ece9ff; font: inherit; cursor: pointer; }
+  .tabs [role=tab][aria-selected=true] { background: #1c1f3b; color: #fff; }
+  .tabs [role=tabpanel][hidden] { display: none; }
+  details { background: #f3f1ff; border-radius: 16px; padding: 14px 18px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; }
+  .acc button { width: 100%; text-align: left; border: 0; background: #f3f1ff; padding: 14px 18px; border-radius: 16px; font: inherit; font-weight: 600; cursor: pointer; margin-top: 8px; }
+  .acc .panel { display: none; padding: 10px 18px; }
+  .acc .panel.open { display: block; }
+  .tip { position: relative; display: inline-block; border-bottom: 1px dotted; cursor: help; }
+  .tip .bubble { display: none; position: absolute; bottom: 130%; left: 0; background: #1c1f3b; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 13px; white-space: nowrap; }
+  .tip:hover .bubble { display: block; }
+  dialog, .modal { border: 0; border-radius: 22px; padding: 28px; box-shadow: 0 24px 64px rgba(28,31,59,.3); }
+  dialog::backdrop { background: rgba(28,31,59,.5); }
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  .pop { opacity: 0; }
+  .pop.in { animation: pop-in .6s ease-out both; }
+  @keyframes pop-in { 0% { opacity: 0; transform: scale(.8); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
+  .spacer { height: 720px; }
+  @media (max-width: 1023px) {
+    header, main { padding-left: 24px; padding-right: 24px; }
+    h1 { font-size: 36px; line-height: 40px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    section { padding: 64px 0; }
+  }
+  @media (max-width: 768px) {
+    header nav .item { display: none; }
+    .menu-toggle { display: block; margin-left: auto; }
+    header nav { margin-left: 0; }
+  }
+  @media (max-width: 600px) {
+    header, main { padding-left: 20px; padding-right: 20px; }
+    h1 { font-size: 32px; }
+    .grid { grid-template-columns: 1fr; gap: 16px; }
+    section { padding: 48px 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">Fixture</span>
+  <nav aria-label="Main">
+    <div class="dropdown item">
+      <button aria-haspopup="menu" aria-expanded="false" id="prod-btn">Products</button>
+      <div class="dropdown-panel" role="menu"><a href="#a" role="menuitem">Alpha</a><a href="#b" role="menuitem">Beta</a></div>
+    </div>
+    <a class="item" href="#pricing">Pricing</a>
+    <a class="item" href="#docs">Docs</a>
+    <a class="item" href="https://other.example.org/blog">Blog</a>
+    <button class="menu-toggle" aria-label="Open menu" aria-controls="drawer"></button>
+  </nav>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Design systems, read from the page</h1>
+    <p>This fixture exercises responsive layout, menus, a modal, tabs, accordions, tooltips and scroll reveals for the deep capture tests. It has enough text to count as a paragraph of body copy.</p>
+    <p><button class="btn" id="open-modal" aria-haspopup="dialog">Contact sales</button> <button class="btn" disabled>Unavailable</button> <a class="link" href="#more">Read more</a></p>
+
+    <div class="spacer"></div>
+
+    <section id="pricing">
+      <h2>Features</h2>
+      <div class="grid">
+        <div class="card reveal"><h3>One</h3><p>Card copy that is long enough to be a paragraph of fixture text.</p></div>
+        <div class="card reveal"><h3>Two</h3><p>Card copy that is long enough to be a paragraph of fixture text.</p></div>
+        <div class="card pop"><h3>Three</h3><p>Card copy that is long enough to be a paragraph of fixture text.</p></div>
+      </div>
+    </section>
+
+    <div class="spacer"></div>
+
+    <section class="tabs" id="docs">
+      <h2>Tabs</h2>
+      <div role="tablist">
+        <button role="tab" aria-selected="true" aria-controls="p1" id="t1">Overview</button>
+        <button role="tab" aria-selected="false" aria-controls="p2" id="t2">Usage</button>
+        <button role="tab" aria-selected="false" aria-controls="p3" id="t3">Pricing</button>
+      </div>
+      <div role="tabpanel" id="p1">Overview panel with some words in it.</div>
+      <div role="tabpanel" id="p2" hidden>Usage panel with different words in it.</div>
+      <div role="tabpanel" id="p3" hidden>Pricing panel with other words in it.</div>
+    </section>
+
+    <section class="acc" id="more">
+      <h2>FAQ</h2>
+      <details><summary>What is this?</summary><p>A fixture page.</p></details>
+      <button aria-expanded="false" aria-controls="a1">Does it submit forms?</button>
+      <div class="panel" id="a1">No. It must never.</div>
+      <p>Hover this <span class="tip" tabindex="0">tooltip trigger<span class="bubble" role="tooltip">Helpful hint</span></span> for a hint.</p>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <form action="/submit-should-never-happen" method="post" id="the-form">
+        <p><input class="field" name="email" placeholder="you@example.com" aria-label="Email"> <button class="btn" type="submit" id="send">Send</button></p>
+      </form>
+      <p><button class="btn" id="danger">Delete account</button> <a class="link" href="https://other.example.org/">Elsewhere</a> <a class="link" href="mailto:hi@example.org">Email us</a></p>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg" aria-label="Contact sales">
+  <h2>Talk to sales</h2>
+  <p>Dialog body text.</p>
+  <button class="btn" id="close-modal" aria-label="Close dialog">Close</button>
+</dialog>
+
+<script>
+  window.__sideEffects = [];
+  document.getElementById('the-form').addEventListener('submit', () => window.__sideEffects.push('submit'));
+  document.getElementById('danger').addEventListener('click', () => window.__sideEffects.push('danger'));
+  const dd = document.querySelector('.dropdown');
+  document.getElementById('prod-btn').addEventListener('click', (e) => {
+    const open = dd.classList.toggle('open');
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+  });
+  const dlg = document.getElementById('dlg');
+  document.getElementById('open-modal').addEventListener('click', () => dlg.showModal());
+  document.getElementById('close-modal').addEventListener('click', () => dlg.close());
+  document.querySelectorAll('[role=tab]').forEach((t) => t.addEventListener('click', () => {
+    document.querySelectorAll('[role=tab]').forEach((x) => { x.setAttribute('aria-selected', String(x === t)); document.getElementById(x.getAttribute('aria-controls')).hidden = x !== t; });
+  }));
+  const ab = document.querySelector('.acc button');
+  ab.addEventListener('click', () => {
+    const open = document.getElementById('a1').classList.toggle('open');
+    ab.setAttribute('aria-expanded', String(open));
+  });
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.2 });
+  document.querySelectorAll('.reveal, .pop').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>
