@@ -96,7 +96,7 @@ export const WORKSPACE_PLAN_KEYS = ['team', 'agency'];
 export const ENTERPRISE = {
   name: 'Enterprise',
   email: 'manavarya0178@gmail.com',
-  perks: ['More seats, credits and monitors than Agency', 'Invoicing and a signed agreement', 'Help setting it up'],
+  perks: ['More re-themes, pull request checks and competitors than Agency', 'More seats and credits', 'Invoicing and a signed agreement', 'Help setting it up'],
 };
 
 export function enterpriseMailto() {
