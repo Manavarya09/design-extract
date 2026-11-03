@@ -70,7 +70,7 @@ function NavItem({ item, active, collapsed, state, projectId, aiOff, onNavigate 
   const href = itemHref(item, projectId);
   const off = item.ai && aiOff;
   return (
-    <li className={`ap-item${active ? ' is-active' : ''}${locked ? ' is-locked' : ''}`}>
+    <li className={`dla-item${active ? ' is-active' : ''}${locked ? ' is-locked' : ''}`}>
       <a
         href={href}
         aria-current={active ? 'page' : undefined}
@@ -78,13 +78,13 @@ function NavItem({ item, active, collapsed, state, projectId, aiOff, onNavigate 
         onClick={onNavigate}
       >
         <Icon name={item.icon} />
-        <span className="ap-item-label">{item.label}</span>
-        {off && !collapsed && <span className="ap-item-note">Not set up</span>}
+        <span className="dla-item-label">{item.label}</span>
+        {off && !collapsed && <span className="dla-item-note">Not set up</span>}
       </a>
       {locked && (
         <button
           type="button"
-          className="ap-lock"
+          className="dla-lock"
           aria-label={`${item.label} is part of ${item.min === 'agency' ? 'Agency' : PLAN.name}. See what it includes`}
           onClick={() => openPaywall('pro_only', item.feature)}
         >
@@ -97,10 +97,10 @@ function NavItem({ item, active, collapsed, state, projectId, aiOff, onNavigate 
 
 function UpgradeCard() {
   return (
-    <div className="ap-upgrade">
-      <p className="ap-upgrade-title">{PLAN.name} is {PLAN.price} a month</p>
-      <p className="ap-upgrade-body">Re-theme pull requests, Brand Guard on every PR, competitor briefs and {PLAN.credits} credits a month.</p>
-      <a className="ap-upgrade-btn" href={siteHref('/pricing')}>Compare plans</a>
+    <div className="dla-upgrade">
+      <p className="dla-upgrade-title">{PLAN.name} is {PLAN.price} a month</p>
+      <p className="dla-upgrade-body">Re-theme pull requests, Brand Guard on every PR, competitor briefs and {PLAN.credits} credits a month.</p>
+      <a className="dla-upgrade-btn" href={siteHref('/pricing')}>Compare plans</a>
     </div>
   );
 }
@@ -112,35 +112,35 @@ function Sidebar({ collapsed, onCollapse, state, projectId, aiOff, pathname, sea
   const toggle = (id) => setClosed((c) => { const next = { ...c, [id]: !c[id] }; write(GROUPS_KEY, JSON.stringify(next)); return next; });
 
   return (
-    <div className="ap-side-inner">
-      <div className="ap-brand">
-        <a href="/dashboard" className="ap-brand-link" aria-label="designlang overview" onClick={onNavigate}>
+    <div className="dla-side-inner">
+      <div className="dla-brand">
+        <a href="/dashboard" className="dla-brand-link" aria-label="designlang overview" onClick={onNavigate}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand-mark.svg" alt="" width={22} height={22} />
-          <span className="ap-brand-word">designlang</span>
+          <span className="dla-brand-word">designlang</span>
         </a>
         {!inDrawer && (
-          <button type="button" className="ap-icon-btn ap-collapse" onClick={onCollapse} aria-label={collapsed ? 'Expand the sidebar' : 'Collapse the sidebar'} aria-pressed={collapsed} title={collapsed ? 'Expand ([)' : 'Collapse ([)'}>
+          <button type="button" className="dla-icon-btn dla-collapse" onClick={onCollapse} aria-label={collapsed ? 'Expand the sidebar' : 'Collapse the sidebar'} aria-pressed={collapsed} title={collapsed ? 'Expand ([)' : 'Collapse ([)'}>
             <Icon name="collapse" />
           </button>
         )}
       </div>
 
-      <nav className="ap-nav" aria-label="App">
+      <nav className="dla-nav" aria-label="App">
         {NAV.map((g) => {
           const hasActive = g.items.some((i) => i.id === current);
           const shut = !!closed[g.id] && !hasActive && !collapsed;
           return (
-            <div key={g.id} className="ap-group">
+            <div key={g.id} className="dla-group">
               {g.label && (
-                collapsed ? <span className="ap-group-rule" aria-hidden="true" /> : (
-                  <button type="button" className="ap-group-head" aria-expanded={!shut} aria-controls={`ap-g-${g.id}`} onClick={() => toggle(g.id)}>
+                collapsed ? <span className="dla-group-rule" aria-hidden="true" /> : (
+                  <button type="button" className="dla-group-head" aria-expanded={!shut} aria-controls={`dla-g-${g.id}`} onClick={() => toggle(g.id)}>
                     <span>{g.label}</span>
-                    <Icon name="chevron" size={14} className="ap-group-chev" />
+                    <Icon name="chevron" size={14} className="dla-group-chev" />
                   </button>
                 )
               )}
-              <ul id={`ap-g-${g.id}`} hidden={shut} aria-label={g.label || 'Home'}>
+              <ul id={`dla-g-${g.id}`} hidden={shut} aria-label={g.label || 'Home'}>
                 {g.items.map((item) => (
                   <NavItem key={item.id} item={item} active={item.id === current} collapsed={collapsed} state={state} projectId={projectId} aiOff={aiOff} onNavigate={onNavigate} />
                 ))}
@@ -150,9 +150,9 @@ function Sidebar({ collapsed, onCollapse, state, projectId, aiOff, pathname, sea
         })}
       </nav>
 
-      <div className="ap-side-foot">
+      <div className="dla-side-foot">
         {showUpgrade(state) && !collapsed && <UpgradeCard />}
-        <a className="ap-foot-link" href={siteHref('/docs')} title={collapsed ? 'Docs' : undefined}>
+        <a className="dla-foot-link" href={siteHref('/docs')} title={collapsed ? 'Docs' : undefined}>
           <Icon name="docs" size={16} /><span>Docs</span>
         </a>
       </div>
@@ -162,13 +162,13 @@ function Sidebar({ collapsed, onCollapse, state, projectId, aiOff, pathname, sea
 
 function Meter({ m }) {
   return (
-    <div className="ap-meter">
-      <div className="ap-meter-top">
+    <div className="dla-meter">
+      <div className="dla-meter-top">
         <span>{m.label}</span>
         <b>{m.included ? `${m.left.toLocaleString('en-US')} left` : 'Not on your plan'}</b>
       </div>
-      <div className="ap-meter-bar" aria-hidden="true"><span style={{ width: `${m.pct}%` }} /></div>
-      <span className="ap-meter-sub">{m.included ? `${m.used.toLocaleString('en-US')} of ${m.limit.toLocaleString('en-US')} ${m.unit} used` : ''}</span>
+      <div className="dla-meter-bar" aria-hidden="true"><span style={{ width: `${m.pct}%` }} /></div>
+      <span className="dla-meter-sub">{m.included ? `${m.used.toLocaleString('en-US')} of ${m.limit.toLocaleString('en-US')} ${m.unit} used` : ''}</span>
     </div>
   );
 }
@@ -190,17 +190,17 @@ function Allowances({ summary }) {
   const jobs = list.filter((m) => m.key !== 'credits' && m.included);
   const low = credits && credits.limit > 0 && credits.left / credits.limit <= 0.1;
   return (
-    <div className="ap-pop-wrap" ref={ref}>
-      <button type="button" className={`ap-allow${low ? ' is-low' : ''}`} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)}>
+    <div className="dla-pop-wrap" ref={ref}>
+      <button type="button" className={`dla-allow${low ? ' is-low' : ''}`} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)}>
         <Icon name="bolt" size={16} />
         <span><b>{credits?.left ?? 0}</b> {credits?.label === 'Free runs' ? 'runs' : 'credits'}</span>
-        {jobs.length > 0 && <span className="ap-allow-more">{jobs.map((m) => `${m.left} ${m.key === 'rethemes' ? 're-themes' : m.key === 'prChecks' ? 'checks' : 'competitors'}`).join(', ')}</span>}
+        {jobs.length > 0 && <span className="dla-allow-more">{jobs.map((m) => `${m.left} ${m.key === 'rethemes' ? 're-themes' : m.key === 'prChecks' ? 'checks' : 'competitors'}`).join(', ')}</span>}
       </button>
       {open && (
-        <div className="ap-pop ap-pop-allow" role="dialog" aria-label="This month’s allowances">
-          <p className="ap-pop-title">This month</p>
+        <div className="dla-pop dla-pop-allow" role="dialog" aria-label="This month’s allowances">
+          <p className="dla-pop-title">This month</p>
           {list.map((m) => <Meter key={m.key} m={m} />)}
-          <a className="ap-pop-link" href="/account/usage">Usage and billing</a>
+          <a className="dla-pop-link" href="/account/usage">Usage and billing</a>
         </div>
       )}
     </div>
@@ -219,24 +219,24 @@ function AccountButton({ state }) {
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); };
   }, [open]);
-  if (!enabled || loading) return <span className="ap-avatar-ghost" aria-hidden="true" />;
-  if (!user) return <button type="button" className="ap-signin" onClick={() => openPaywall('sign_in')}>Sign in</button>;
+  if (!enabled || loading) return <span className="dla-avatar-ghost" aria-hidden="true" />;
+  if (!user) return <button type="button" className="dla-signin" onClick={() => openPaywall('sign_in')}>Sign in</button>;
   const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email;
   const initial = (name || '?').trim().slice(0, 1).toUpperCase();
   return (
-    <div className="ap-pop-wrap" ref={ref}>
-      <button type="button" className="ap-avatar" aria-expanded={open} aria-haspopup="menu" aria-label="Your account" onClick={() => setOpen((o) => !o)}>
+    <div className="dla-pop-wrap" ref={ref}>
+      <button type="button" className="dla-avatar" aria-expanded={open} aria-haspopup="menu" aria-label="Your account" onClick={() => setOpen((o) => !o)}>
         {user.user_metadata?.avatar_url
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={user.user_metadata.avatar_url} alt="" width={30} height={30} referrerPolicy="no-referrer" />
           : <span>{initial}</span>}
       </button>
       {open && (
-        <div className="ap-pop ap-pop-menu" role="menu">
-          <div className="ap-pop-who">
+        <div className="dla-pop dla-pop-menu" role="menu">
+          <div className="dla-pop-who">
             <b className="vt-clip">{name}</b>
             <span className="vt-clip">{user.email}</span>
-            <span className={`ap-plan ap-plan-${state.plan}`}>{state.name}</span>
+            <span className={`dla-plan dla-plan-${state.plan}`}>{state.name}</span>
           </div>
           <a role="menuitem" href="/account"><Icon name="settings" size={16} />Settings</a>
           <a role="menuitem" href="/account/usage"><Icon name="usage" size={16} />Usage and billing</a>
@@ -281,12 +281,12 @@ export default function AppShell({ children }) {
     if (!drawer) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') setDrawer(false); };
     window.addEventListener('keydown', onKey);
-    document.documentElement.classList.add('ap-locked');
+    document.documentElement.classList.add('dla-locked');
     drawerRef.current?.querySelector('a, button')?.focus();
     const btn = menuBtn.current;
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.documentElement.classList.remove('ap-locked');
+      document.documentElement.classList.remove('dla-locked');
       btn?.focus();
     };
   }, [drawer]);
@@ -296,39 +296,39 @@ export default function AppShell({ children }) {
   const common = { state, projectId, aiOff, pathname, search };
 
   return (
-    <div className={`ap${collapsed ? ' is-collapsed' : ''}`}>
-      <a className="ap-skip" href="#app-main">Skip to content</a>
-      <aside className="ap-side" aria-label="Sidebar">
+    <div className={`dla${collapsed ? ' is-collapsed' : ''}`}>
+      <a className="dla-skip" href="#app-main">Skip to content</a>
+      <aside className="dla-side" aria-label="Sidebar">
         <Sidebar {...common} collapsed={collapsed} onCollapse={collapse} />
       </aside>
 
       {drawer && (
-        <div className="ap-drawer" role="dialog" aria-modal="true" aria-label="Menu">
-          <button type="button" className="ap-scrim" aria-label="Close the menu" tabIndex={-1} onClick={() => setDrawer(false)} />
-          <div className="ap-drawer-panel" ref={drawerRef}>
-            <button type="button" className="ap-icon-btn ap-drawer-close" onClick={() => setDrawer(false)} aria-label="Close the menu"><Icon name="close" /></button>
+        <div className="dla-drawer" role="dialog" aria-modal="true" aria-label="Menu">
+          <button type="button" className="dla-scrim" aria-label="Close the menu" tabIndex={-1} onClick={() => setDrawer(false)} />
+          <div className="dla-drawer-panel" ref={drawerRef}>
+            <button type="button" className="dla-icon-btn dla-drawer-close" onClick={() => setDrawer(false)} aria-label="Close the menu"><Icon name="close" /></button>
             <Sidebar {...common} collapsed={false} inDrawer onNavigate={() => setDrawer(false)} />
           </div>
         </div>
       )}
 
-      <div className="ap-body">
-        <header className="ap-top">
-          <button type="button" ref={menuBtn} className="ap-icon-btn ap-menu" aria-label="Open the menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
+      <div className="dla-body">
+        <header className="dla-top">
+          <button type="button" ref={menuBtn} className="dla-icon-btn dla-menu" aria-label="Open the menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
             <Icon name="menu" />
           </button>
-          <div className="ap-ws"><WorkspaceSwitcher variant="app" /></div>
-          <button type="button" className="ap-search" onClick={() => setPalette(true)} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
+          <div className="dla-ws"><WorkspaceSwitcher variant="app" /></div>
+          <button type="button" className="dla-search" onClick={() => setPalette(true)} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
             <Icon name="search" size={16} />
-            <span className="ap-search-text">Search tools, projects and actions</span>
+            <span className="dla-search-text">Search tools, projects and actions</span>
             <kbd>⌘K</kbd>
           </button>
-          <div className="ap-top-right">
+          <div className="dla-top-right">
             <Allowances summary={summary.data} />
             <AccountButton state={state} />
           </div>
         </header>
-        <div className="ap-main" id="app-main" tabIndex={-1}>
+        <div className="dla-main" id="app-main" tabIndex={-1}>
           {children}
         </div>
       </div>

@@ -81,6 +81,8 @@ test('the command palette finds tools, projects and actions', () => {
   assert.equal(matchScore('bra', 'Brand Guard'), 4);
   assert.equal(matchScore('mcp', 'Connect editor', 'mcp keys'), 1);
   assert.equal(matchScore('zzz', 'Brand Guard'), 0);
+  assert.equal(matchScore('st', 'Re-theme a repo', 'pull request'), 0, 'matches word starts only');
+  assert.ok(matchScore('st', 'Stack') > 0);
   const r = paletteResults('stripe', { projects: [{ id: 'a', name: 'Stripe', root_url: 'https://stripe.com' }, { id: 'b', name: 'Linear', root_url: 'https://linear.app' }] });
   assert.deepEqual(r.map((g) => g.group), ['Projects']);
   assert.equal(r[0].items[0].href, '/projects/view?id=a');

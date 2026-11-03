@@ -156,15 +156,16 @@ export const ACTIONS = [
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
 
-// Score how well text matches a query: every word must appear; a label that
+// Score how well text matches a query: every query word must start a word of
+// the label or keywords ("st" finds Stack, not "request"); a label that
 // starts with the query ranks first. 0 means no match.
 export function matchScore(query, label, keywords = '') {
   const q = norm(query).trim();
   if (!q) return 1;
   const l = norm(label);
-  const hay = `${l} ${norm(keywords)}`;
+  const hay = `${l} ${norm(keywords)}`.split(/[^a-z0-9#]+/).filter(Boolean);
   const words = q.split(/\s+/);
-  if (!words.every((w) => hay.includes(w))) return 0;
+  if (!words.every((w) => hay.some((h) => h.startsWith(w)))) return 0;
   if (l.startsWith(q)) return 4;
   if (l.includes(q)) return 3;
   if (words.every((w) => l.includes(w))) return 2;

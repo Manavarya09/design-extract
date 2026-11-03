@@ -194,7 +194,7 @@ function ReadSite({ limits, onDone }) {
         <button type="submit" className="ov-btn" disabled={!!busy || full}>{busy ? 'Reading…' : 'Read'}</button>
       </div>
       {busy && <p className="ov-note" role="status">{busy}.</p>}
-      {full && <p className="ov-note">All {limits.max_projects} projects on your plan are in use.</p>}
+      {full && <p className="ov-note">{limits.max_projects === 1 ? 'Your plan’s one project is in use.' : `All ${limits.max_projects} projects on your plan are in use.`} <a href="/projects">Open projects</a></p>}
       {error && <ErrorNote error={error.error} code={error.code} />}
     </form>
   );

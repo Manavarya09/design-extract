@@ -63,21 +63,21 @@ export default function CommandPalette({ open, onClose, state, projectId, summar
   return (
     <dialog
       ref={ref}
-      className="ap-cmd"
+      className="dla-cmd"
       aria-label="Search tools, projects and actions"
       onClose={onClose}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
     >
-      <div className="ap-cmd-box">
-        <div className="ap-cmd-field">
+      <div className="dla-cmd-box">
+        <div className="dla-cmd-field">
           <Icon name="search" size={18} />
           <input
             ref={input}
             type="text"
             role="combobox"
             aria-expanded="true"
-            aria-controls="ap-cmd-list"
-            aria-activedescendant={flat[sel] ? `ap-cmd-${flat[sel].id}` : undefined}
+            aria-controls="dla-cmd-list"
+            aria-activedescendant={flat[sel] ? `dla-cmd-${flat[sel].id}` : undefined}
             aria-autocomplete="list"
             placeholder="Search tools, projects and actions"
             value={q}
@@ -88,35 +88,35 @@ export default function CommandPalette({ open, onClose, state, projectId, summar
           />
           <kbd>esc</kbd>
         </div>
-        <div className="ap-cmd-list" id="ap-cmd-list" role="listbox" aria-label="Results">
-          {flat.length === 0 && <p className="ap-cmd-empty">Nothing matches &ldquo;{q}&rdquo;. Try a tool name, a site or &ldquo;billing&rdquo;.</p>}
+        <div className="dla-cmd-list" id="dla-cmd-list" role="listbox" aria-label="Results">
+          {flat.length === 0 && <p className="dla-cmd-empty">Nothing matches &ldquo;{q}&rdquo;. Try a tool name, a site or &ldquo;billing&rdquo;.</p>}
           {groups.map((g) => (
             <div key={g.group} role="group" aria-label={g.group}>
-              <p className="ap-cmd-group">{g.group}</p>
+              <p className="dla-cmd-group">{g.group}</p>
               {g.items.map((item) => {
                 i += 1;
                 const n = i;
                 return (
                   <div
                     key={item.id}
-                    id={`ap-cmd-${item.id}`}
+                    id={`dla-cmd-${item.id}`}
                     data-i={n}
                     role="option"
                     aria-selected={n === sel}
-                    className={`ap-cmd-row${n === sel ? ' is-sel' : ''}`}
+                    className={`dla-cmd-row${n === sel ? ' is-sel' : ''}`}
                     onMouseMove={() => setSel(n)}
                     onClick={() => go(item)}
                   >
-                    <span className="ap-cmd-label">{item.label}</span>
-                    {item.hint && <span className="ap-cmd-hint">{item.hint}</span>}
-                    {item.locked && <span className="ap-cmd-lock"><Icon name="lock" size={13} />{item.min === 'agency' ? 'Agency' : 'Pro'}</span>}
+                    <span className="dla-cmd-label">{item.label}</span>
+                    {item.hint && <span className="dla-cmd-hint">{item.hint}</span>}
+                    {item.locked && <span className="dla-cmd-lock"><Icon name="lock" size={13} />{item.min === 'agency' ? 'Agency' : 'Pro'}</span>}
                   </div>
                 );
               })}
             </div>
           ))}
         </div>
-        <div className="ap-cmd-foot" aria-hidden="true">
+        <div className="dla-cmd-foot" aria-hidden="true">
           <span><kbd>↑</kbd><kbd>↓</kbd> to move</span>
           <span><kbd>↵</kbd> to open</span>
         </div>

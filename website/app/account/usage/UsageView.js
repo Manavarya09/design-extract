@@ -11,6 +11,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import { openBillingPortal, openPaywall } from '../../../lib/api.js';
 import { PLAN, PLANS } from '../../../lib/plan.js';
 import { barGeometry, ringDash } from '../../../lib/usage.js';
+import useAppSummary from '../../components/app/useAppSummary';
 import '../../dashboard/dashboard.css';
 import './usage.css';
 
@@ -181,6 +182,29 @@ function LimitsCard({ limits, plan }) {
   );
 }
 
+// Re-themes, PR checks and competitors: monthly allowances, not credits.
+function JobAllowances() {
+  const { data } = useAppSummary();
+  const jobs = (data?.allowances || []).filter((m) => m.key !== 'credits');
+  if (!jobs.length) return null;
+  return (
+    <section className="vt-card" aria-labelledby="us-jobs">
+      <div className="vt-card-head"><h2 id="us-jobs">The three jobs this month</h2><p>Allowances, not paid in credits</p></div>
+      <ul className="us-bars">
+        {jobs.map((m) => (
+          <li key={m.key}>
+            <div className="us-bars-top">
+              <span><a href={m.href}>{m.label}</a></span>
+              <b>{m.included ? `${m.used.toLocaleString('en-US')} of ${m.limit.toLocaleString('en-US')}` : 'Not on your plan'}</b>
+            </div>
+            <div className="us-bar" aria-hidden="true"><span style={{ width: `${m.pct}%` }} /></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function EmailCard() {
   const [prefs, setPrefs] = useState(null);
   const [error, setError] = useState(null);
@@ -217,7 +241,6 @@ export default function UsageView() {
   const { gate, status, data, error, code, refetch } = useVaultData('/api/account/usage/detail');
   return (
     <>
-      <a className="vt-crumb" href="/account">← Your account</a>
       <div className="vt-head">
         <div>
           <h1 className="vt-title"><strong>Usage</strong></h1>
@@ -243,6 +266,7 @@ export default function UsageView() {
         <div className="db-bento">
           <div className="db-span-4"><CreditsCard ring={data.usage.ring} plan={data.plan} /></div>
           <div className="db-span-8"><DailyChart usage={data.usage} /></div>
+          <div className="db-span-12"><JobAllowances /></div>
           <div className="db-span-6"><Breakdown id="us-ft" title="By feature" rows={data.usage.byTool} total={data.usage.total} /></div>
           <div className="db-span-6"><Breakdown id="us-sr" title="By source" rows={data.usage.bySource} total={data.usage.total} /></div>
           <div className="db-span-5"><BillingCard billing={data.billing} plan={data.plan} /></div>
