@@ -1,6 +1,9 @@
-// GET /api/dashboard  everything the signed-in home shows, in one call:
-// credits, projects (with their newest snapshot), recent runs, monitors and
-// the latest alerts, and the status of the three jobs (lib/dashboard/jobs.js).
+// GET /api/dashboard[?workspace=<id>]  everything the signed-in home shows, in
+// one call: credits, projects (with their newest snapshot), recent runs,
+// monitors and the latest alerts, the status of the three jobs
+// (lib/dashboard/jobs.js), this month's allowances for the workspace you are
+// working in (lib/dashboard/allowances.js), the latest re-theme pull requests
+// and Brand Guard checks, and whether AI is set up on this server.
 // Read-only; no credit is spent.
 
 import {
@@ -8,15 +11,28 @@ import {
 } from '../../../lib/vault/core.js';
 import { creditsView, monitorSummary } from '../../../lib/dashboard/summary.js';
 import { jobsSummary } from '../../../lib/dashboard/jobs.js';
+import { allowancesView, recentChecks, recentRethemes } from '../../../lib/dashboard/allowances.js';
+import { aiConfigured } from '../../../lib/ai/provider.js';
 
 // The newest row of a job table, or null when the table or row is missing.
 // The re-theme, Guard and intel tables belong to those jobs and may not exist.
-async function newest(q) {
+async function newest(q, n = 1) {
   try {
-    const { data, error } = await q.order('created_at', { ascending: false }).limit(1);
-    return error ? null : data?.[0] || null;
+    const { data, error } = await q.order('created_at', { ascending: false }).limit(n);
+    if (error) return n === 1 ? null : [];
+    return n === 1 ? data?.[0] || null : data || [];
   } catch {
-    return null;
+    return n === 1 ? null : [];
+  }
+}
+
+// An RPC's data, or the fallback when it (or its table) is missing.
+async function rpcOr(db, name, args, fallback) {
+  try {
+    const { data, error } = await db.rpc(name, args);
+    return error ? fallback : data ?? fallback;
+  } catch {
+    return fallback;
   }
 }
 
@@ -35,7 +51,11 @@ export async function GET(request) {
   if (mErr) return dbFailure(mErr, 'dashboard workspaces');
   const ws = [...new Set([personal, ...(members || []).map((m) => m.workspace_id)].filter(Boolean))];
 
-  const [credit, projects, snaps, runs, monitors, alerts, limits, retheme, guardCheck, debt, brief, groups] = await Promise.all([
+  // The allowances are the current workspace's (the switcher), else your own.
+  const asked = new URL(request.url).searchParams.get('workspace');
+  const current = asked && ws.includes(asked) ? asked : personal || ws[0] || null;
+
+  const [credit, projects, snaps, runs, monitors, alerts, limits, rethemes, guardChecks, debt, brief, groups, features, rethemesUsed, prChecks] = await Promise.all([
     db.from('credit_status').select('*').eq('user_id', user.id).maybeSingle(),
     db.from('projects').select('id, name, root_url, created_at, workspace_id').in('workspace_id', ws).order('created_at', { ascending: true }),
     db.from('snapshots').select(SNAPSHOT_LIST_COLUMNS).in('workspace_id', ws).order('created_at', { ascending: false }).limit(300),
@@ -44,12 +64,24 @@ export async function GET(request) {
     db.from('alerts').select('id, monitor_id, from_snapshot, to_snapshot, severity, summary, created_at')
       .in('workspace_id', ws).order('created_at', { ascending: false }).limit(5),
     readLimits(db, user),
-    newest(db.from('retheme_jobs').select('title, source_host, repo, pr_number, pr_url, status, brand_score, created_at').eq('user_id', user.id).not('pr_url', 'is', null)),
-    newest(db.from('guard_checks').select('repo, score, flagged, created_at').in('workspace_id', ws).eq('kind', 'check')),
+    newest(db.from('retheme_jobs').select('title, source_host, repo, pr_number, pr_url, status, brand_score, created_at').eq('user_id', user.id).not('pr_url', 'is', null), 3),
+    newest(db.from('guard_checks').select('repo, pr_number, conclusion, score, flagged, created_at').in('workspace_id', ws).eq('kind', 'check'), 4),
     newest(db.from('debt_report_list').select('host, score, created_at').eq('user_id', user.id)),
     newest(db.from('intel_briefs').select('*').eq('user_id', user.id)),
     db.from('compete_groups').select('id, last_digest_at').eq('user_id', user.id),
+    current ? rpcOr(db, 'plan_features', { p_user: user.id, p_workspace: current }, null) : null,
+    current ? rpcOr(db, 'retheme_used', { p_workspace: current }, 0) : 0,
+    current ? rpcOr(db, 'guard_usage_for', { p_ws: current }, null) : null,
   ]);
+  const groupIds = groups.error ? [] : (groups.data || []).map((g) => g.id);
+  let competitors = 0;
+  if (groupIds.length) {
+    const { count } = await db.from('compete_sites').select('id', { count: 'exact', head: true }).in('group_id', groupIds).eq('role', 'competitor');
+    competitors = count || 0;
+  }
+  const retheme = rethemes[0] || null;
+  const guardCheck = guardChecks[0] || null;
+  const creditsNow = creditsView(credit.data);
   if (projects.error) return dbFailure(projects.error, 'dashboard projects');
   if (snaps.error) return dbFailure(snaps.error, 'dashboard snapshots');
 
@@ -67,8 +99,16 @@ export async function GET(request) {
   });
 
   return Response.json({
-    credits: creditsView(credit.data),
+    credits: creditsNow,
     limits,
+    workspace_id: current,
+    plan: features?.plan || creditsNow?.plan || 'free',
+    allowances: allowancesView({
+      plan: features?.plan || creditsNow?.plan || 'free', rethemesUsed, prChecks, competitors, credits: creditsNow,
+    }),
+    rethemes: recentRethemes(rethemes),
+    guard_checks: recentChecks(guardChecks),
+    ai: aiConfigured(process.env),
     projects: projects.data
       .map((p) => ({ ...p, snapshot_count: count.get(p.id) || 0, latest: latest.get(p.id) || null }))
       .sort((a, b) => new Date(b.latest?.created_at || b.created_at) - new Date(a.latest?.created_at || a.created_at))
