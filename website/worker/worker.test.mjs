@@ -377,7 +377,7 @@ test('the sweeper removes orphaned vault folders, expired screenshots and stale 
         markNoScreenshot: async (ids) => { marked.push(...ids); },
       },
     });
-    assert.deepEqual(out, { orphans: 1, expired: 1, cache: 1 });
+    assert.deepEqual(out, { orphans: 1, expired: 1, cache: 1, deepVideos: 0, deepFolders: 0 });
     assert.deepEqual((await readdir(join(dir, 'vault'))).sort(), [alive, fresh].sort());
     assert.deepEqual(await readdir(join(dir, 'vault', alive)), [], 'screenshot gone, folder kept');
     assert.deepEqual(await readdir(join(dir, 'extract-cache')), ['new.json']);

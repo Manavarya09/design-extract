@@ -1,23 +1,50 @@
-// POST /api/vault/projects/:id/rerun  { url? }
+// POST /api/vault/projects/:id/rerun  { url?, deep?: { responsive?, interactions? } }
 // Read the project's site again and save the result as a new snapshot. This
 // spends one credit, like any live run, and hands it back if nothing was saved.
+//
+// The deep options are Pro only and cost extra, each charged as its own claim
+// so a part that delivers nothing is refunded on its own: responsive +2,
+// interactions +2. They run after the read, one browser at a time, through
+// the same network guard, and their files are stored with the snapshot.
 
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { extractDesignLanguage } from '../../../../../../../src/index.js';
+import { runDeepCapture, buildDeepManifest } from '../../../../../../../src/deep/index.js';
 import { claimLiveRun, releaseRun } from '../../../../../../lib/account.js';
 import { getBrowserOptions } from '../../../../../../lib/browser.js';
+import { DEEP_COSTS, anyDeep, deepAllowed, parseDeep } from '../../../../../../lib/deep.js';
+import { hostedEngineOptions, hostedGuardEnabled } from '../../../../../../lib/net-guard.js';
+import { acquireInteractive, busyResponse } from '../../../../../../lib/rate-limit.js';
+import { storeDeep } from '../../../../../../lib/vault/deep-files.js';
 import { assertPublicUrl, createRequestGuard } from '../../../../../../lib/vault/guard.js';
-import { fail, hostOf, ownedProject, requireUser, saveDesign } from '../../../../../../lib/vault/core.js';
+import { fail, hostOf, ownedProject, readLimits, requireUser, saveDesign } from '../../../../../../lib/vault/core.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 const RUN_TIMEOUT_MS = 120_000;
+const DEEP_TIMEOUT_MS = 150_000;
 
-function withTimeout(promise, ms) {
+function withTimeout(promise, ms, message = 'The read took too long.') {
   let timer;
-  const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('The read took too long.')), ms); });
+  const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+// The full hosted guard (request guard plus the pinned egress proxy) when the
+// server runs in hosted mode, else the request guard alone.
+async function guardOptions() {
+  return hostedGuardEnabled() ? hostedEngineOptions() : { requestGuard: createRequestGuard() };
+}
+
+// Did a deep part produce anything worth the credits?
+function partDelivered(name, result) {
+  if (!result) return false;
+  if (name === 'responsive') return Object.keys(result.measures || {}).length > 0;
+  return !!(result.opened?.length || result.states?.length || result.scroll?.animations?.length || result.scroll?.video);
 }
 
 export async function POST(request, { params }) {
@@ -31,6 +58,7 @@ export async function POST(request, { params }) {
 
   let body = {};
   try { body = await request.json(); } catch { /* no body is fine */ }
+  const deep = parseDeep(body);
 
   // The project's root page, or another page on the same site.
   const wanted = body?.url ? String(body.url) : project.root_url;
@@ -41,33 +69,102 @@ export async function POST(request, { params }) {
   }
   const targetUrl = check.url;
 
+  if (anyDeep(deep) && !deepAllowed(await readLimits(db, user))) {
+    return fail(402, 'pro_only', 'Responsive extraction and interaction capture are part of Pro. Upgrade to use them.');
+  }
+
+  // One claim for the read, then one per deep option. If any is refused (out of
+  // credits), the ones already taken are handed back.
   const claim = await claimLiveRun(request, 'extract', targetUrl, { units: 1, source: 'web' });
   if (claim instanceof Response) return claim;
+  const claims = { read: claim };
+  for (const key of ['responsive', 'interactions']) {
+    if (!deep[key]) continue;
+    const c = await claimLiveRun(request, 'extract', targetUrl, { units: DEEP_COSTS[key], source: 'web' });
+    if (c instanceof Response) {
+      for (const taken of Object.values(claims)) await releaseRun(taken);
+      return c;
+    }
+    claims[key] = c;
+  }
+  const releaseAll = async () => { for (const c of Object.values(claims)) await releaseRun(c); };
+
+  // Deep runs are heavy: they take one of the few browser slots.
+  let releaseSlot = () => {};
+  let tmp = null;
+  if (anyDeep(deep)) {
+    const slot = await acquireInteractive(user.id);
+    if (slot.busy) {
+      await releaseAll();
+      return busyResponse(slot.busy, hostOf(targetUrl));
+    }
+    releaseSlot = slot.release;
+  }
 
   try {
+    const browserOpts = await getBrowserOptions();
+    const guard = await guardOptions();
     const design = await withTimeout(
-      extractDesignLanguage(targetUrl, {
-        ...(await getBrowserOptions()),
-        requestGuard: createRequestGuard(),
-        viewportScreenshot: true,
-      }),
+      extractDesignLanguage(targetUrl, { ...browserOpts, ...guard, viewportScreenshot: true }),
       RUN_TIMEOUT_MS,
     );
 
     const saved = await saveDesign({ db, user, project, url: targetUrl, design, source: 'manual', runId: claim.runId });
     if (saved.response) {
-      await releaseRun(claim);
+      await releaseAll();
       return saved.response;
     }
+
+    // Past this point the read is delivered; only a deep part can still be refunded.
+    let deepResult = null;
+    const deepOut = {};
+    if (anyDeep(deep)) {
+      tmp = await mkdtemp(join(tmpdir(), 'dl-deep-'));
+      try {
+        deepResult = await withTimeout(
+          runDeepCapture(targetUrl, { ...deep, ...browserOpts, ...guard, outDir: tmp }),
+          DEEP_TIMEOUT_MS,
+          'The deep capture took too long.',
+        );
+      } catch (err) {
+        console.error('[vault] deep capture failed', { url: targetUrl, message: err?.message });
+        deepResult = { errors: [{ part: 'all', error: 'timed out' }] };
+      }
+      for (const key of ['responsive', 'interactions']) {
+        if (!deep[key]) continue;
+        const ok = partDelivered(key, deepResult[key]);
+        deepOut[key] = ok;
+        if (!ok) await releaseRun(claims[key]);
+      }
+      if (deepOut.responsive || deepOut.interactions) {
+        const keep = {
+          ...(deepOut.responsive && { responsive: deepResult.responsive }),
+          ...(deepOut.interactions && { interactions: deepResult.interactions }),
+        };
+        try {
+          await storeDeep(saved.snapshot.id, { srcDir: tmp, manifest: buildDeepManifest(keep) });
+        } catch (err) {
+          console.error('[vault] storing deep files failed', err?.message);
+          for (const key of ['responsive', 'interactions']) {
+            if (deepOut[key]) { await releaseRun(claims[key]); deepOut[key] = false; }
+          }
+        }
+      }
+    }
+
     return Response.json({
       snapshot: saved.snapshot,
       duplicate: saved.duplicate,
       used: claim.used ?? null,
       limit: claim.limit ?? null,
+      ...(anyDeep(deep) && { deep: { ...deepOut, errors: (deepResult?.errors || []).map((e) => e.part) } }),
     }, { status: saved.duplicate ? 200 : 201 });
   } catch (err) {
     console.error('[vault] rerun failed', { url: targetUrl, message: err?.message });
-    await releaseRun(claim);
-    return fail(502, 'read_failed', 'Could not read that site. Your credit was not used.');
+    await releaseAll();
+    return fail(502, 'read_failed', 'Could not read that site. Your credits were not used.');
+  } finally {
+    releaseSlot();
+    if (tmp) await rm(tmp, { recursive: true, force: true }).catch(() => {});
   }
 }
