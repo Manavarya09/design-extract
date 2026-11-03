@@ -407,6 +407,9 @@ export function parseFont(buffer) {
 
   // Average character width, weighted by English letter frequency.
   let widthAvg = null;
+  // Whether the file draws the Latin alphabet (a script subset such as Arabic or
+  // Devanagari does not, and its widths say nothing about the Latin design).
+  let latin = null;
   const cmap = get('cmap');
   const hmtx = get('hmtx');
   if (cmap && hmtx && numHMetrics) {
@@ -424,9 +427,11 @@ export function parseFont(buffer) {
     }
     // Needs most of the alphabet to be a fair average; a subset without it falls back to OS/2.
     if (weight > 0.8) widthAvg = Math.round(sum / weight);
+    latin = weight > 0.8;
   }
   if (widthAvg == null && metrics.avgCharWidth > 0) widthAvg = metrics.avgCharWidth;
   metrics.widthAvg = widthAvg;
+  metrics.latin = latin;
 
   return {
     format,
