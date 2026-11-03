@@ -162,7 +162,12 @@ export async function createLog(db, userId, projectId) {
     .maybeSingle();
   if (!project) throw new ChangelogError('not_found', 'Project not found.', 404);
   const host = hostOf(project.root_url);
-  if (!host) throw new ChangelogError('bad_url', 'The project has no valid site URL.');
+  let siteUrl = null;
+  try {
+    const u = new URL(project.root_url);
+    if (u.protocol === 'https:' || u.protocol === 'http:') siteUrl = u.href;
+  } catch { /* handled below */ }
+  if (!host || !siteUrl) throw new ChangelogError('bad_url', 'The project has no valid site URL.');
   if (botOptOut(host)) {
     throw new ChangelogError('opted_out', 'That site has opted out of being observed and published.', 403);
   }
@@ -170,7 +175,7 @@ export async function createLog(db, userId, projectId) {
     p_user: userId,
     p_project: projectId,
     p_title: String(project.name).slice(0, 80),
-    p_site_url: project.root_url,
+    p_site_url: siteUrl,
     p_host: host,
     p_token: newToken(),
     p_verify_token: newVerifyToken(),

@@ -1,5 +1,10 @@
 'use client';
 
+// Only ever link to an http(s) site; anything else falls back to the host.
+function safeSiteUrl(log) {
+  return /^https?:\/\//i.test(log?.site_url || '') ? log.site_url : `https://${log?.host || ''}`;
+}
+
 // The public changelog page. The ref (token or slug) is read in the browser;
 // data, feed links and structured data come from the API server.
 
@@ -103,7 +108,7 @@ export default function LogView() {
           <p className="cl-eyebrow">Design changelog</p>
           <h1 className="cl-title">{log.title}</h1>
           <p className="cl-host">
-            Every confirmed design change on <a href={log.site_url} rel="nofollow noopener" target="_blank">{log.host}</a>
+            Every confirmed design change on <a href={safeSiteUrl(log)} rel="nofollow noopener" target="_blank">{log.host}</a>
           </p>
           <div className="cl-pills">
             {log.verified

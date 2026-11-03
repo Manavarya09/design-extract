@@ -5,6 +5,8 @@ import { apiFetch } from '../../../lib/api.js';
 import { ErrorNote, Gate, Swatch, vaultFetch, useVaultData } from '../vault-ui';
 import { BUNDLE_FILES } from '../../../lib/vault/bundle-names.js';
 import { fontsOf, formatWhen, hostOf, paletteOf, spacingRows } from '../../../lib/vault/view.js';
+import MonitorsPanel from '../../monitors/MonitorsPanel';
+import ProjectAgentPanel from '../../components/context/ProjectAgentPanel';
 
 function useQueryParam(name) {
   const [value, setValue] = useState(undefined);
@@ -255,6 +257,9 @@ export default function ProjectView() {
                   <div className="vt-card-head"><h2 id="vt-cmp" style={{ color: 'var(--navy)' }}>Compare</h2></div>
                   <ComparePicker project={project} timeline={timeline} defaultA={latestTwo[0]} defaultB={latestTwo[1]} />
                 </section>
+
+                <MonitorsPanel projectId={id} compact />
+                <ProjectAgentPanel projectId={id} />
               </div>
 
               <div className="vt-stack">

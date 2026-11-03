@@ -20,8 +20,7 @@ create table public.context_limits (
 );
 insert into public.context_limits values
   ('free',       1, 300,   false, 20),
-  ('pro',        5, 20000, true,  null),
-  ('pro_legacy', 5, 20000, true,  null);
+  ('pro',        5, 20000, true,  null);
 alter table public.context_limits enable row level security;
 create policy "context limits are public" on public.context_limits for select using (true);
 
