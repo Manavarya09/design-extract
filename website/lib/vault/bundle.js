@@ -5,6 +5,7 @@ import { formatDtcgTokens } from '../../../src/formatters/dtcg-tokens.js';
 import { formatCssVars } from '../../../src/formatters/css-vars.js';
 import { formatTailwindV4 } from '../../../src/formatters/tailwind-v4.js';
 import { formatDesignMd } from '../../../src/formatters/design-md.js';
+import { buildExtras, EXTRAS_FILE } from '../../../src/guidelines/extras.js';
 
 export { BUNDLE_FILES } from './bundle-names.js';
 
@@ -22,5 +23,7 @@ export function buildBundle(design) {
   add('variables.css', () => formatCssVars(design));
   add('tailwind-v4.css', () => formatTailwindV4(design));
   add('DESIGN.md', () => formatDesignMd(design));
+  // Validated facts the guidelines writer needs (logo, voice, weights, motion, layout). Not offered as a download.
+  add(EXTRAS_FILE, () => buildExtras(design));
   return { files };
 }

@@ -33,7 +33,7 @@ export async function GET(request, { params }) {
     const bundle = await readBundle(id);
     if (!bundle) return fail(410, 'expired', 'These export files have expired.');
     const name = new URL(request.url).searchParams.get('f');
-    if (!name) return Response.json({ files: Object.keys(bundle.files).map((f) => ({ name: f, label: BUNDLE_FILES[f] || f })) });
+    if (!name) return Response.json({ files: Object.keys(bundle.files).filter((f) => Object.hasOwn(BUNDLE_FILES, f)).map((f) => ({ name: f, label: BUNDLE_FILES[f] || f })) });
     if (!Object.hasOwn(BUNDLE_FILES, name) || typeof bundle.files[name] !== 'string') return fail(404, 'not_found', 'No such file.');
     const ext = name.split('.').pop();
     return new Response(bundle.files[name], {
