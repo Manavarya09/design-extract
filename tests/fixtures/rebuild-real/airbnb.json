@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "url": "https://www.airbnb.com",
+ "finalUrl": "https://www.airbnb.com",
+ "roles": {
+  "primary": "#ff385c",
+  "secondary": null,
+  "accent": null,
+  "text": "#222222",
+  "background": "#ffffff",
+  "surface": "#ebebeb",
+  "fontHeading": "airbnb cereal",
+  "fontBody": "airbnb cereal"
+ },
+ "colors": [
+  {
+   "hex": "#ffffff",
+   "share": 0.718
+  },
+  {
+   "hex": "#000000",
+   "share": 0.265
+  },
+  {
+   "hex": "#ebebeb",
+   "share": 0.015
+  },
+  {
+   "hex": "#da1249",
+   "share": 0.001
+  },
+  {
+   "hex": "#222222",
+   "share": 0
+  },
+  {
+   "hex": "#6c6c6c",
+   "share": 0
+  },
+  {
+   "hex": "#ff385c",
+   "share": 0
+  },
+  {
+   "hex": "#dddddd",
+   "share": 0
+  }
+ ],
+ "sizes": [
+  12,
+  14,
+  16,
+  21,
+  22,
+  28
+ ],
+ "spacing": {
+  "base": null,
+  "scale": [
+   2,
+   15,
+   32,
+   35,
+   48,
+   80
+  ]
+ },
+ "radii": [
+  2,
+  8,
+  12,
+  20,
+  32,
+  50,
+  100
+ ],
+ "componentStyles": {
+  "buttons": {
+   "radius": 8
+  },
+  "inputs": {
+   "radius": 0
+  }
+ }
+}
