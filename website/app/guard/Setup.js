@@ -141,7 +141,7 @@ function EditorStep({ data, ws, canManage, onSaved }) {
           {!token ? (
             <div className="gd-mint">
               <button type="button" className="vt-btn vt-btn-navy vt-btn-sm" onClick={mint} disabled={busy || !ready || !canManage || data.demo}>{busy ? 'Creating…' : 'Create a key for this editor'}</button>
-              <span className="gd-muted">{!ready ? 'Choose the brand first.' : !canManage ? 'An admin creates keys.' : 'Shown once. The config below fills in with it.'}</span>
+              <span className="gd-muted">{!ready ? 'Choose the brand first.' : data.demo ? 'Sign in to create a key.' : !canManage ? 'An admin creates keys.' : 'Shown once. The config below fills in with it.'}</span>
             </div>
           ) : <p className="gd-key-note" role="status">Key created. Copy it now: it is not shown again.</p>}
           <CodeBlock text={s.text} file={s.file} copyLabel={token ? 'Copy with key' : 'Copy'} />
