@@ -29,7 +29,7 @@ export default function DocsShell({ current, children }) {
             ))}
           </nav>
         </aside>
-        <div>{children}</div>
+        <div className="dk-content">{children}</div>
       </div>
     </main>
   );
