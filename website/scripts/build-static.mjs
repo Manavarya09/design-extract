@@ -29,6 +29,7 @@ const aside = (path) =>
 // Cloudflare Pages rules for links into the server-only routes.
 const REDIRECTS = `/badge/* /badge.svg 200
 /x/* /gallery 302
+/log/* /log/view/ 200
 `;
 
 // Next exports the OG image without an extension, so name its type.
