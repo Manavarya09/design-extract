@@ -17,6 +17,9 @@ const nextConfig = {
   },
   // Friendly badge URLs: /badge/stripe.com → /api/badge/stripe.com
   ...(!staticSite && {
+    async redirects() {
+      return [{ source: '/design-system', destination: '/design-systems', permanent: true }];
+    },
     async rewrites() {
       return [
         { source: '/badge/:host', destination: '/api/badge/:host' },
