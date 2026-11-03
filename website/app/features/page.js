@@ -1,4 +1,5 @@
 import CopyCmd from '../components/CopyCmd';
+import { TokensIllustration } from '../components/Illustrations';
 
 export const metadata = {
   title: 'Features — designlang',
@@ -55,51 +56,79 @@ const GROUPS = [
   },
 ];
 
+const TONES = {
+  Extractors: ['tone-white', 'tone-white', 'tone-white'],
+  Emitters: ['tone-purple', 'tone-white', 'tone-lime', 'tone-white', 'tone-grey', 'tone-purple'],
+  'Agent surface': ['tone-navy', 'tone-navy', 'tone-navy'],
+};
+
 export default function Features() {
   return (
     <main>
-      <section className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
-        <div className="wrap">
-          <h1 className="h1" style={{ fontSize: 'clamp(40px, 5.5vw, 64px)', maxWidth: '14ch' }}>
-            Everything designlang ships.
-          </h1>
-          <p className="lede" style={{ marginTop: 20 }}>
-            Twenty-six capabilities in one CLI, free, with no API key or signup.
-            Plug into Tailwind, shadcn, Figma, your iOS app, your build pipeline, or your editor — same run.
-          </p>
+      <section className="pg-hero">
+        <div className="wrap pg-hero-grid">
+          <div>
+            <h1 className="h1">
+              Everything designlang <strong>ships</strong>, <span className="script">free</span>.
+            </h1>
+            <p className="lede">
+              Twenty-six capabilities in one CLI, with no API key or signup.
+              Plug into Tailwind, shadcn, Figma, your iOS app, your build pipeline or your editor, from the same run.
+            </p>
+            <div className="pg-hero-cta">
+              <a href="/watch" className="btn-pill">
+                Watch it read a site
+                <span className="btn-pill-arrow" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
+                </span>
+              </a>
+              <a href="/gallery" className="btn">Browse the gallery</a>
+            </div>
+          </div>
+          <div className="pg-art" data-reveal><TokensIllustration /></div>
         </div>
       </section>
 
       {GROUPS.map((g) => (
-        <section className="section" key={g.title} style={{ paddingTop: 24 }}>
+        <section className="section" key={g.title} id={g.title === 'Agent surface' ? 'mcp' : g.title === 'Emitters' ? 'emitters' : undefined}>
           <div className="wrap">
-            <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', marginBottom: 28, gap: 24, flexWrap: 'wrap' }}>
+            <header className="pg-section-head">
               <div>
-                <h2 className="h2">{g.title}.</h2>
-                <p className="lede" style={{ marginTop: 6 }}>{g.body}</p>
+                <h2 className="h2">{g.title.includes(' ') ? <>{g.title.split(' ')[0]} <strong>{g.title.split(' ').slice(1).join(' ')}</strong></> : <strong>{g.title}</strong>}</h2>
+                <p className="lede">{g.body}</p>
               </div>
-              <span className="mono faint" style={{ fontSize: 12 }}>{g.items.length} items</span>
+              <span className="count-pill">{g.items.length} items</span>
             </header>
             <div className="grid-3">
-              {g.items.map(([tag, body]) => (
-                <article key={tag} className="feature">
-                  <span className="feature-tag">{tag}</span>
-                  <p>{body}</p>
-                </article>
-              ))}
+              {g.items.map(([tag, body], i) => {
+                const tones = TONES[g.title];
+                return (
+                  <article key={tag} className={`tile ${tones[i % tones.length]}`} data-reveal style={{ '--i': i % 3 }}>
+                    <span className="tile-chip">{tag}</span>
+                    <p>{body}</p>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
       ))}
 
-      <section className="section">
+      <section className="section" style={{ paddingBottom: 8 }}>
         <div className="wrap">
-          <div className="card" style={{ padding: '32px 28px', textAlign: 'center' }}>
-            <h2 className="h2" style={{ fontSize: 28 }}>One command.</h2>
-            <p className="lede" style={{ margin: '0 auto 20px' }}>Every output above lands in <code className="kbd">./design-extract-output</code> in seconds.</p>
-            <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="cta-band" data-reveal>
+            <div>
+              <h2>One <strong>command</strong>.</h2>
+              <p>Every output above lands in <code className="kbd">./design-extract-output</code> in seconds.</p>
+            </div>
+            <div className="cta-band-actions">
               <CopyCmd cmd="npx designlang stripe.com" hint="" />
-              <a href="/" className="btn btn-primary">Try it live</a>
+              <a href="/watch" className="btn-pill">
+                Try it live
+                <span className="btn-pill-arrow" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
+                </span>
+              </a>
             </div>
           </div>
         </div>
