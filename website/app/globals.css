@@ -1945,7 +1945,7 @@ table.cmp tbody tr:hover th, table.cmp tbody tr:hover td { background: rgba(28,3
 .price-card-pro .price-amount span { color: var(--navy); }
 .price-blurb { margin: -6px 0 0; color: var(--fg-2); font-size: 15px; line-height: 1.55; }
 .price-card-pro .price-blurb { color: var(--navy); }
-.price-card ul { margin: 0; padding: 20px 0 0; border-top: 1px solid rgba(27,29,58,0.12); list-style: none; display: grid; gap: 12px; flex: 1; color: var(--navy); font-size: 15px; }
+.price-card ul { margin: 0; padding: 20px 0 0; border-top: 1px solid rgba(27,29,58,0.12); list-style: none; display: grid; gap: 12px; align-content: start; flex: 1; color: var(--navy); font-size: 15px; }
 .price-cmd { font-family: var(--ff-mono); font-size: 14px; padding: 14px 18px; border-radius: 999px; color: var(--fg); background: var(--raised); overflow-x: auto; white-space: nowrap; }
 .price-faq { margin-top: 72px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 32px; }
 @media (max-width: 760px) { .price-faq { grid-template-columns: 1fr; gap: 16px; } }
