@@ -84,10 +84,10 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#120F17',
+  themeColor: '#ececee',
   width: 'device-width',
   initialScale: 1,
-  colorScheme: 'dark',
+  colorScheme: 'light',
 };
 
 async function fetchStars() {

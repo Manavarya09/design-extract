@@ -33,104 +33,52 @@ export default function PermalinkViewer({ hash, url, title, summary, files }) {
     } catch {/* ignore */}
   }, [hash]);
 
+  const arrow = (
+    <span className="btn-pill-arrow" aria-hidden>
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
+    </span>
+  );
+  const tiles = [
+    { tone: 'tone-purple', value: summary.colors, label: 'colors' },
+    { tone: 'tone-lime', value: summary.spacingCount, label: 'spacing steps' },
+    { tone: 'tone-grey', value: summary.shadowCount, label: 'shadows' },
+    { tone: 'tone-white', value: summary.componentCount, label: 'components' },
+    { tone: 'tone-navy', value: summary.score?.overall ?? '—', label: `score${summary.score?.grade ? `, grade ${summary.score.grade}` : ''}` },
+  ];
+
   return (
-    <main className="page" style={{ paddingBottom: 'var(--r9)' }}>
-      <header style={{ paddingTop: 'var(--r4)', paddingBottom: 'var(--r5)' }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'baseline',
-            gap: 'var(--r5)',
-            borderBottom: 'var(--hair)',
-            paddingBottom: 'var(--r3)',
-          }}
-        >
-          <a href="/" className="mono" style={{ fontSize: 13, letterSpacing: '0.02em', borderBottom: 0, display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/mark.svg" alt="" width={22} height={22} style={{ display: 'block' }} />
-            designlang <span style={{ color: 'var(--ink-3)', marginLeft: 12 }}>v12.3</span>
-          </a>
-          <nav className="mono" style={{ display: 'flex', gap: 'var(--r5)', fontSize: 12, letterSpacing: '0.1em' }}>
-            <a href="/" style={{ borderBottom: 0 }}>Home</a>
-            <a href="/gallery" style={{ borderBottom: 0 }}>Gallery</a>
-            <a href="/spec" style={{ borderBottom: 0 }}>Spec</a>
-            <a href="/features" style={{ borderBottom: 0 }}>Features</a>
-            <a href="/vs/design-extractor" style={{ borderBottom: 0, color: 'var(--accent)' }}>vs</a>
-          </nav>
-        </div>
-      </header>
+    <main className="px-page">
+      <div className="wrap">
+        <section className="px-hero">
+          <span className="count-pill">Permalink &middot; /x/{hash.slice(0, 8)}</span>
+          <h1 className="h1 px-title">{title}</h1>
+          <p className="px-url">{url}</p>
+          <div className="pg-hero-cta">
+            <a className="btn-pill" href={`/watch?u=${encodeURIComponent(url)}`}>Watch it extract{arrow}</a>
+            <button type="button" onClick={sharePermalink} className="btn">
+              {shareCopied ? 'Link copied' : 'Copy permalink'}
+            </button>
+            <a className="btn btn-ghost" href="/">Extract another</a>
+          </div>
+        </section>
 
-      <section style={{ paddingBlock: 'var(--r6) var(--r5)' }}>
-        <div className="section-label" style={{ marginBottom: 'var(--r4)' }}>
-          <span>§ permalink — /x/{hash.slice(0, 8)}</span>
-        </div>
-        <h1 className="display" style={{ fontSize: 'clamp(28px, 4vw, 44px)', letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 'var(--r3)', wordBreak: 'break-word' }}>
-          {title}
-        </h1>
-        <p className="mono" style={{ fontSize: 12, color: 'var(--ink-3)', marginBottom: 'var(--r4)', wordBreak: 'break-all' }}>
-          {url}
-        </p>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={sharePermalink}
-            className="cta"
-            style={{ background: 'var(--paper)', color: 'var(--ink)', border: '1px solid var(--ink)', boxShadow: 'none' }}
-          >
-            {shareCopied ? 'Link copied' : 'Copy permalink'}
-          </button>
-          <a className="cta" href={`/watch?u=${encodeURIComponent(url)}`} style={{ background: 'transparent', color: 'var(--ink)', border: '1px solid var(--ink)', boxShadow: 'none', borderBottom: 'none' }}>
-            ▶ Watch it extract
-          </a>
-          <a className="cta" href="/" style={{ background: 'transparent', color: 'var(--ink)', border: '1px solid var(--ink)', boxShadow: 'none', borderBottom: 'none' }}>
-            Extract another →
-          </a>
+        <div className="px-stats">
+          {tiles.map((t, i) => (
+            <div key={t.label} className={`stat-tile ${t.tone}`} data-reveal style={{ '--i': i % 3 }}>
+              <span className="stat-num">{t.value}</span>
+              <span className="stat-label">{t.label}</span>
+            </div>
+          ))}
         </div>
 
-        {/* Stat strip */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-            gap: 'var(--r5)',
-            borderTop: 'var(--hair)',
-            borderBottom: 'var(--hair)',
-            marginTop: 'var(--r6)',
-            padding: 'var(--r5) 0',
-          }}
-        >
-          <Numeral value={summary.colors} label="colors" />
-          <Numeral value={summary.spacingCount} label="spacing" />
-          <Numeral value={summary.shadowCount} label="shadows" />
-          <Numeral value={summary.componentCount} label="components" />
-          <Numeral
-            value={summary.score?.overall ?? '—'}
-            label={`score ${summary.score?.grade ? `(${summary.score.grade})` : ''}`}
-          />
+        <ResultViewer files={files} onDownloadZip={handleDownloadZip} downloadBusy={zipBusy} />
+
+        {/* Download brand PDF posts the rebuilt brand HTML straight to the
+            renderer, so it works without a second Blob round-trip. */}
+        <div className="px-share">
+          <ShareExtractionButton url={url} hash={hash} summary={summary} files={files} />
         </div>
-      </section>
-
-      <ResultViewer files={files} onDownloadZip={handleDownloadZip} downloadBusy={zipBusy} />
-
-      {/* Download brand PDF posts the rebuilt brand HTML straight to the
-          renderer, so it works without a second Blob round-trip. */}
-      <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--hairline)' }}>
-        <ShareExtractionButton url={url} hash={hash} summary={summary} files={files} />
       </div>
     </main>
-  );
-}
-
-function Numeral({ value, label }) {
-  return (
-    <div>
-      <div className="display" style={{ fontSize: 'clamp(28px, 4vw, 48px)', lineHeight: 1 }}>
-        {value}
-      </div>
-      <div className="mono" style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 6, letterSpacing: '0.1em' }}>
-        {label}
-      </div>
-    </div>
   );
 }

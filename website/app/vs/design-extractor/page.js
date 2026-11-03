@@ -1,4 +1,5 @@
 import CopyCmd from '../../components/CopyCmd';
+import { DriftIllustration } from '../../components/Illustrations';
 
 export const metadata = {
   title: 'designlang vs design-extractor.com — best free, open-source design extractor (2026)',
@@ -45,67 +46,86 @@ const ROWS = [
 export default function Vs() {
   return (
     <main>
-      <section className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
-        <div className="wrap">
-          <p className="eyebrow">vs · design-extractor.com</p>
-          <h1 className="h1" style={{ fontSize: 'clamp(40px, 6vw, 76px)', maxWidth: '15ch' }}>
-            They sell the spec.<br />We ship the system.
-          </h1>
-          <p className="lede" style={{ marginTop: 20 }}>
-            <a href="https://www.design-extractor.com" rel="nofollow noopener" style={{ color: 'var(--red-3)' }}>design-extractor.com</a>{' '}
-            ships a one-file DESIGN.md for AI coding agents — clever positioning, single artifact.
-            designlang ships DESIGN.md too, plus everything you actually need to <em>build</em> the design.
-          </p>
+      <section className="pg-hero">
+        <div className="wrap pg-hero-grid">
+          <div>
+            <span className="count-pill">vs design-extractor.com</span>
+            <h1 className="h1" style={{ marginTop: 18 }}>
+              They sell the spec. We <strong>ship</strong> the <span className="script">system</span>.
+            </h1>
+            <p className="lede">
+              <a href="https://www.design-extractor.com" rel="nofollow noopener" className="gb-link">design-extractor.com</a>{' '}
+              ships a one-file DESIGN.md for AI coding agents: clever positioning, single artifact.
+              designlang ships DESIGN.md too, plus everything you actually need to <em>build</em> the design.
+            </p>
+          </div>
+          <div className="pg-art tone-grey" data-reveal><DriftIllustration /></div>
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 24 }}>
+      <section className="section">
         <div className="wrap">
-          <p className="eyebrow">feature comparison · 2026-04-25</p>
-          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+          <header className="pg-section-head">
+            <div>
+              <h2 className="h2">Feature <strong>comparison</strong></h2>
+              <p className="lede">Checked 2026-04-25. Open a PR if anything here is wrong.</p>
+            </div>
+            <span className="count-pill">{ROWS.length} capabilities</span>
+          </header>
+          <div className="card cmp-card">
             <div style={{ overflowX: 'auto' }}>
               <table className="cmp">
                 <thead>
                   <tr>
-                    <th>Capability</th>
-                    <th style={{ textAlign: 'center', width: 130 }}>designlang</th>
-                    <th style={{ textAlign: 'center', width: 160 }}>design-extractor</th>
-                    <th>Note</th>
+                    <th scope="col">Capability</th>
+                    <th scope="col" style={{ textAlign: 'center', width: 130 }}>designlang</th>
+                    <th scope="col" style={{ textAlign: 'center', width: 160 }}>design-extractor</th>
+                    <th scope="col">Note</th>
                   </tr>
                 </thead>
                 <tbody>
                   {ROWS.map(([cap, us, them, note]) => (
                     <tr key={cap}>
-                      <td>{cap}</td>
-                      <td style={{ textAlign: 'center' }} className={us ? 'yes' : 'no'}>{us ? '●' : '○'}</td>
-                      <td style={{ textAlign: 'center' }} className={them ? 'yes' : 'no'}>{them ? '●' : '○'}</td>
-                      <td className="muted" style={{ fontSize: 13 }}>{note}</td>
+                      <th scope="row">{cap}</th>
+                      <td style={{ textAlign: 'center' }}><Mark on={us} /></td>
+                      <td style={{ textAlign: 'center' }}><Mark on={them} /></td>
+                      <td className="muted" style={{ fontSize: 14 }}>{note}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           </div>
-          <p className="mono faint" style={{ fontSize: 11, marginTop: 14 }}>
-            Open a PR if anything above is wrong: github.com/Manavarya09/design-extract
-          </p>
         </div>
       </section>
 
-      <section className="section">
+      <section className="section" style={{ paddingBottom: 8 }}>
         <div className="wrap">
-          <div className="card" style={{ padding: '32px 28px', textAlign: 'center' }}>
-            <h2 className="h2" style={{ fontSize: 28 }}>Run them both. Decide for yourself.</h2>
-            <p className="lede" style={{ margin: '0 auto 20px' }}>
-              No signup, no API key. The whole CLI lives behind <code className="kbd">npx</code>.
-            </p>
-            <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="cta-band" data-reveal>
+            <div>
+              <h2>Run them both. <strong>Decide</strong> for yourself.</h2>
+              <p>No signup, no API key. The whole CLI lives behind <code className="kbd">npx</code>.</p>
+            </div>
+            <div className="cta-band-actions">
               <CopyCmd cmd="npx designlang stripe.com" hint="" />
-              <a href="/" className="btn btn-primary">Try it live</a>
+              <a href="/watch" className="btn-pill">
+                Try it live
+                <span className="btn-pill-arrow" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
+                </span>
+              </a>
             </div>
           </div>
         </div>
       </section>
     </main>
+  );
+}
+
+function Mark({ on }) {
+  return on ? (
+    <span className="cmp-mark is-yes"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2.5 7.5 5.5 10.5 11.5 3.5" /></svg><span className="visually-hidden">Yes</span></span>
+  ) : (
+    <span className="cmp-mark is-no"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M3 7h8" /></svg><span className="visually-hidden">No</span></span>
   );
 }

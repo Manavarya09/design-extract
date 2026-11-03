@@ -1,3 +1,5 @@
+import { DriftIllustration } from '../components/Illustrations';
+
 export const revalidate = 21600; // 6 hours
 
 export const metadata = {
@@ -32,10 +34,10 @@ const ROWS = [
 ];
 
 function tone(d) {
-  if (d < 1)  return { color: '#86efac', label: 'stable' };
-  if (d < 3)  return { color: '#fde68a', label: 'small drift' };
-  if (d < 5)  return { color: '#fdba74', label: 'noticeable' };
-  return            { color: '#fca5a5', label: 'major drift' };
+  if (d < 1)  return { bar: '#6fbf8b', text: '#1d5a33', label: 'stable' };
+  if (d < 3)  return { bar: '#d4f56b', text: '#4a5a0a', label: 'small drift' };
+  if (d < 5)  return { bar: '#f2a65a', text: '#8a4a0a', label: 'noticeable' };
+  return            { bar: '#e5667f', text: '#8a1f3a', label: 'major drift' };
 }
 
 export default function DriftPage() {
@@ -44,45 +46,56 @@ export default function DriftPage() {
 
   return (
     <main>
-      <section className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
-        <div className="wrap">
-          <p className="eyebrow">drift leaderboard</p>
-          <h1 className="h1" style={{ fontSize: 'clamp(40px, 5.5vw, 64px)' }}>
-            How much did your favourite design system drift this week?
-          </h1>
-          <p className="lede" style={{ marginTop: 20 }}>
-            Each row is the output of <code className="kbd">designlang ci</code> run against the host&rsquo;s
-            current production CSS, compared with the previous week&rsquo;s snapshot. The same bot ships
-            in your CI on day one — fail the build when your design system silently moves.
-          </p>
-          <div className="row" style={{ marginTop: 22, gap: 12, flexWrap: 'wrap' }}>
-            <a href="https://github.com/Manavarya09/design-extract/blob/main/src/ci.js" className="btn btn-primary" target="_blank" rel="noreferrer">Run it on your repo</a>
-            <a href="/features" className="btn btn-ghost">All features</a>
+      <section className="pg-hero">
+        <div className="wrap pg-hero-grid">
+          <div>
+            <span className="count-pill">Drift leaderboard</span>
+            <h1 className="h1" style={{ marginTop: 18, fontSize: 'clamp(36px, 5vw, 64px)', maxWidth: '16ch' }}>
+              How much did your favourite design system <strong>drift</strong> this <span className="script">week</span>?
+            </h1>
+            <p className="lede">
+              Each row is the output of <code className="kbd">designlang ci</code> run against the host&rsquo;s
+              current production CSS, compared with the previous week&rsquo;s snapshot. The same bot ships
+              in your CI on day one: fail the build when your design system silently moves.
+            </p>
+            <div className="pg-hero-cta">
+              <a href="https://github.com/Manavarya09/design-extract/blob/main/src/ci.js" className="btn-pill" target="_blank" rel="noreferrer">
+                Run it on your repo
+                <span className="btn-pill-arrow" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
+                </span>
+              </a>
+              <a href="/features" className="btn">All features</a>
+            </div>
           </div>
+          <div className="pg-art" data-reveal><DriftIllustration /></div>
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 24 }}>
+      <section className="section">
         <div className="wrap">
-          <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 22, flexWrap: 'wrap', gap: 12 }}>
-            <h2 className="h2" style={{ fontSize: 28, margin: 0 }}>This week.</h2>
-            <span className="mono faint" style={{ fontSize: 12 }}>snapshot · {SNAPSHOT_AT} · {sorted.length} sites</span>
+          <header className="pg-section-head">
+            <div>
+              <h2 className="h2">This <strong>week</strong></h2>
+              <p className="lede">Sorted by how far each system moved.</p>
+            </div>
+            <span className="count-pill">Snapshot {SNAPSHOT_AT}, {sorted.length} sites</span>
           </header>
 
-          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+          <div className="card drift-card" data-reveal>
             <ul className="drift-list">
               {sorted.map((r, i) => {
                 const t = tone(r.drift);
                 const pct = Math.min(100, (r.drift / max) * 100);
                 return (
                   <li key={r.host} className="drift-row">
-                    <span className="drift-rank mono">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="drift-rank">{String(i + 1).padStart(2, '0')}</span>
                     <span className="drift-host">{r.host}</span>
                     <span className="drift-bar" aria-hidden>
-                      <span style={{ width: `${pct}%`, background: t.color }} />
+                      <span style={{ width: `${pct}%`, background: t.bar }} />
                     </span>
-                    <span className="drift-num mono" style={{ color: t.color }}>{r.drift.toFixed(1)}%</span>
-                    <span className="drift-delta mono">{r.delta}</span>
+                    <span className="drift-num" style={{ color: t.text }}>{r.drift.toFixed(1)}%<span className="visually-hidden">, {t.label}</span></span>
+                    <span className="drift-delta">{r.delta}</span>
                     <span className="drift-meta">{r.change}</span>
                   </li>
                 );
@@ -90,10 +103,10 @@ export default function DriftPage() {
             </ul>
           </div>
 
-          <p className="mono faint" style={{ marginTop: 16, fontSize: 11 }}>
+          <p className="drift-note">
             Drift % = weighted edit distance over the host&rsquo;s DTCG tokens since the previous snapshot.
-            The full method is in <a href="https://github.com/Manavarya09/design-extract/blob/main/src/ci.js" style={{ color: 'var(--red-3)' }}>src/ci.js</a>.
-            This page is a static snapshot — the daily public cron is in flight.
+            The full method is in <a href="https://github.com/Manavarya09/design-extract/blob/main/src/ci.js" className="gb-link">src/ci.js</a>.
+            This page is a static snapshot; the daily public cron is in flight.
           </p>
         </div>
       </section>

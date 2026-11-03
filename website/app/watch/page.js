@@ -24,8 +24,8 @@ export default async function WatchPage({ searchParams }) {
     <main>
       <section className="section" style={{ paddingTop: 72, paddingBottom: 24 }}>
         <div className="wrap">
-          <h1 className="h1" style={{ fontSize: 'clamp(38px, 6vw, 68px)', maxWidth: '16ch' }}>
-            Watch the browser read a site.
+          <h1 className="h1" style={{ fontSize: 'clamp(38px, 6vw, 68px)', maxWidth: '18ch' }}>
+            Watch the browser <strong>read</strong> a <span className="script">site</span>
           </h1>
           <p className="lede" style={{ marginTop: 18, maxWidth: '52ch' }}>
             Real headless Chromium opens the page and reads its design system in real time.
