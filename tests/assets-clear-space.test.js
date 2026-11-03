@@ -92,3 +92,11 @@ test('minimum size without measurements falls back to a share of the native widt
   assert.equal(minimumSize({ width: 40, height: 40 }).width, 24);
   assert.equal(minimumSize({ width: 20, height: 20 }).width, 20, 'never larger than the logo itself');
 });
+
+test('minimum size never asks for more than the site itself uses (palantir.net wordmark)', () => {
+  // A 6:1 wordmark shown at 212px whose thin strokes only pass the overlap test at 256px.
+  const survival = [16, 24, 32, 48, 64, 96, 128, 192, 256].map((width) => ({ width, iou: width >= 256 ? 0.9 : 0.7 }));
+  assert.deepEqual(minimumSize({ width: 212.3, height: 33.7, survival }), { width: 212, height: 34, basis: 'site' });
+  // A curve that passes below the page size is kept as measured.
+  assert.equal(minimumSize({ width: 88, height: 22, survival: survival.map((p) => ({ ...p, iou: p.width >= 48 ? 0.9 : 0.5 })) }).basis, 'measured');
+});

@@ -120,7 +120,7 @@ ul{margin:8px 0 0;padding-left:18px;color:var(--ink2);font-size:13px}
     <p class="sub">${Math.round(logo.w)} x ${Math.round(logo.h)} px on the page. Shape: ${e(clear.kind)}.</p>
   </section>
   <section class="card c5 purple"><span class="tag">Colour</span>
-    <div class="sw"><i style="background:${escapeAttr(brand.hex)}"></i><div><h2>${e(brand.hex)}</h2><p class="sub">From ${e(brand.source)}. Text on it: <code>${e(brand.ink)}</code></p></div></div>
+    <div class="sw"><i style="background:${escapeAttr(brand.hex)}"></i><div><h2>${e(brand.hex)}</h2><p class="sub">${brand.neutral ? 'The site declares no brand colour and the logo is one colour, so the plate is black.' : `From ${e(brand.source)}.`} Text on it: <code>${e(brand.ink)}</code></p></div></div>
   </section>
   <section class="card c7"><span class="tag">Clear space</span>
     <h2>Keep ${px(clear.unit)} (x) free on every side</h2>
@@ -129,7 +129,7 @@ ul{margin:8px 0 0;padding-left:18px;color:var(--ink2);font-size:13px}
   </section>
   <section class="card c5 lime"><span class="tag">Minimum size</span>
     <h2>${minSize.width}px wide${minSize.basis === 'estimated' ? ' (estimate)' : ''}</h2>
-    <p class="sub">${minSize.basis === 'measured' ? 'Smaller than this the thinnest details stop reading on screen.' : 'Estimated from the logo size; no render was measured.'}</p>
+    <p class="sub">${minSize.basis === 'measured' ? 'Smaller than this the thinnest details stop reading on screen.' : minSize.basis === 'site' ? 'The smallest size the site itself uses. Fine details start to fill in below the size it is shown at, so do not go smaller.' : 'Estimated from the logo size; no render was measured.'}</p>
     <div class="stage" style="margin-top:12px;background:rgba(255,255,255,.65)">${logoHtml(logo.mark, minSize.width)}</div>
   </section>
   <section class="card c12"><span class="tag">Versions</span>
