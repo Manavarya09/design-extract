@@ -7,8 +7,11 @@
 
 import { captureResponsiveDeep } from './responsive-capture.js';
 import { captureInteractionsDeep } from './interaction-capture.js';
+import { captureEdgeStates } from './edge-states.js';
+import { captureProvenance } from './provenance.js';
 
-export { captureResponsiveDeep, captureInteractionsDeep };
+export { captureResponsiveDeep, captureInteractionsDeep, captureEdgeStates, captureProvenance };
+export { tokensFromDesign } from './provenance.js';
 export { captureScrollMotion } from './scroll-motion.js';
 export { computeResponsiveDeltas } from './responsive-delta.js';
 export { isSafeTrigger, planTriggers } from './safe-triggers.js';
@@ -16,11 +19,12 @@ export { animationToCode, toCss, toFramerMotion } from './keyframes-to-code.js';
 
 /**
  * Run the requested deep captures one after the other (never two browsers at
- * once). Each part is independent: one failing leaves the other intact.
- * Returns { responsive?, interactions?, errors }.
+ * once). Each part is independent: one failing leaves the others intact.
+ * Returns { responsive?, interactions?, edge?, provenance?, errors }.
+ * `edge` and `provenance` are hosted Pro parts: the CLI has no flag for them.
  */
 export async function runDeepCapture(url, options = {}) {
-  const { responsive = false, interactions = false, ...rest } = options;
+  const { responsive = false, interactions = false, edge = false, provenance = false, tokens, ...rest } = options;
   const out = { errors: [] };
   if (responsive) {
     try { out.responsive = await captureResponsiveDeep(url, rest); } catch (err) {
@@ -30,6 +34,16 @@ export async function runDeepCapture(url, options = {}) {
   if (interactions) {
     try { out.interactions = await captureInteractionsDeep(url, rest); } catch (err) {
       out.errors.push({ part: 'interactions', error: String(err?.message || err).slice(0, 300) });
+    }
+  }
+  if (edge) {
+    try { out.edge = await captureEdgeStates(url, rest); } catch (err) {
+      out.errors.push({ part: 'edge', error: String(err?.message || err).slice(0, 300) });
+    }
+  }
+  if (provenance) {
+    try { out.provenance = await captureProvenance(url, { ...rest, tokens }); } catch (err) {
+      out.errors.push({ part: 'provenance', error: String(err?.message || err).slice(0, 300) });
     }
   }
   return out;
@@ -77,6 +91,11 @@ export function buildDeepManifest(deep) {
       scroll: i.scroll ? { video: i.scroll.video || null, videoSkipped: i.scroll.videoSkipped || null, animations: i.scroll.animations, steps: i.scroll.steps } : null,
     };
   }
+  if (deep?.edge) {
+    const { version, ...edge } = deep.edge;
+    out.edgeStates = { version, ...edge };
+  }
+  if (deep?.provenance) out.provenance = deep.provenance;
   if (deep?.errors?.length) out.errors = deep.errors;
   return out;
 }
