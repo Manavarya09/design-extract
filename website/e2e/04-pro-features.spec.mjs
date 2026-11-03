@@ -87,7 +87,7 @@ test('docs site: publish, open logged out, password-protect, unlisted vs verifie
   await expect(anon.getByText('This design system is protected')).toBeVisible();
   await anon.locator('#ds-pw').fill('wrong-password');
   await anon.keyboard.press('Enter');
-  await expect(anon.locator('#ds-pw')).toBeVisible();
+  await expect(anon.locator('.ds-error')).toBeVisible();
   await anon.locator('#ds-pw').fill(pw);
   await anon.keyboard.press('Enter');
   await expect(anon.getByText('This design system is protected')).toHaveCount(0, { timeout: 30_000 });
@@ -104,7 +104,7 @@ test('monitors: create one, the worker checks it, a change is confirmed and show
   // Make the stored baseline the pricing page, so the next check of the home page differs.
   await db(`monitors?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ last_snapshot_id: pricing, next_run_at: new Date().toISOString() }) });
   const before = await used();
-  const checks = async () => db(`monitor_checks?monitor_id=eq.${id}&select=outcome,change_keys,drift_score&order=created_at.desc`);
+  const checks = async () => db(`monitor_checks?monitor_id=eq.${id}&select=outcome,change_keys,drift_score&order=checked_at.desc`);
   await expect.poll(async () => (await checks()).length, { timeout: 3 * 60_000, intervals: [3000] }).toBeGreaterThan(0);
   const [first] = await checks();
   expect(first.outcome).toBe('pending');
@@ -181,6 +181,6 @@ test('usage page: the numbers match the runs table', async () => {
   expect(total).toBe(c.credits_used);
   await page.goto('/account/usage');
   await expect(page.getByText(`${c.credits_used} of ${c.credits_limit} credits used`)).toBeVisible();
-  await expect(page.getByText(`${c.credits_limit - c.credits_used} credits left`)).toBeVisible();
+  await expect(page.getByRole("img", { name: `${c.credits_used} of ${c.credits_limit} credits used, ${c.credits_limit - c.credits_used} left` })).toBeVisible();
   await shot(page, 'pro-19-usage');
 });
