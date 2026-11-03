@@ -21,6 +21,8 @@ const nextConfig = {
       return [
         { source: '/badge/:host', destination: '/api/badge/:host' },
         { source: '/badge/:host.svg', destination: '/api/badge/:host' },
+        // Docs sites: /ds/<slug>, /ds/<token> and their pages are all served by the one shell.
+        { source: '/ds/:ref/:page*', destination: '/ds/view' },
       ];
     },
   }),

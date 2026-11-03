@@ -210,6 +210,7 @@ const q = encodeURIComponent;
 function projectLinks(id) {
   return [
     { label: 'Guidelines', href: `/projects/guidelines?id=${q(id)}` },
+    { label: 'Docs site', href: `/projects/docs?id=${q(id)}` },
     { label: 'Design Debt', href: `/projects/debt?id=${q(id)}` },
     { label: 'Token system', href: `/projects/system?project=${q(id)}` },
     { label: 'Deep Crawl', href: `/projects/deep?id=${q(id)}` },
