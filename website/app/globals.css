@@ -1897,6 +1897,21 @@ table.cmp tbody tr:hover th, table.cmp tbody tr:hover td { background: rgba(28,3
 .paywall-btn-quiet { background: var(--surface); border-color: var(--hairline-2); color: var(--fg); }
 .paywall-btn-quiet:hover { background: var(--surface); border-color: rgba(28,31,59,0.32); color: var(--fg); }
 .paywall-btn-navy { background: var(--navy); }
+/* Provider sign-in buttons, in each provider's own style. */
+.oauth-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  height: 50px; padding: 0 18px; border-radius: 999px; width: 100%;
+  font: 600 15px/1 var(--ff-sans); cursor: pointer; white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.oauth-btn svg { flex: none; }
+.oauth-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.oauth-btn:disabled { opacity: 0.7; cursor: progress; }
+.oauth-btn:focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
+.oauth-btn-google { background: #fff; color: #1f1f1f; border: 1px solid #747775; }
+.oauth-btn-google:hover { background: #f8f9fa; box-shadow: 0 1px 2px rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15); }
+.oauth-btn-github { background: #24292f; color: #fff; border: 1px solid #24292f; }
+.oauth-btn-github:hover { background: #32383f; }
 .paywall-btn-navy:hover { background: var(--navy-2); }
 .paywall-perks { margin: 0 0 24px; padding: 18px 20px; border-radius: 18px; background: var(--purple-tint); list-style: none; display: grid; gap: 10px; color: var(--fg); font-size: 15px; }
 .paywall-perks li, .price-card li { display: flex; gap: 10px; align-items: baseline; }

@@ -144,7 +144,7 @@ test('someone who is signed out is only ever asked to sign in', () => {
   for (const reason of REASONS) {
     const c = paywallCopy({ reason, feature: 'monitors', signedIn: false });
     assert.equal(c.reason, 'sign_in');
-    assert.deepEqual(c.actions.map((a) => a.id), ['sign_in_github', 'sign_in_google']);
+    assert.deepEqual(c.actions.map((a) => a.id), ['sign_in_google', 'sign_in_github']);
   }
 });
 
