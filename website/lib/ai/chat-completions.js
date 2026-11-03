@@ -60,11 +60,14 @@ async function* streamChunks(res) {
 }
 
 /**
- * @param {{ apiKey: string, baseUrl: string, fetch?: Function, structured?: 'json_schema'|'json_object'|'prompt', name?: string, headers?: object, usageInStream?: boolean }} cfg
+ * @param {{ apiKey: string, baseUrl: string, fetch?: Function, structured?: 'json_schema'|'json_object'|'prompt', name?: string, headers?: object, usageInStream?: boolean, thinkTokens?: number }} cfg
+ * thinkTokens is added to every max_tokens: hosted reasoning models spend their hidden
+ * thinking from the same budget, so a small limit would end before the answer.
  */
 export function createChatCompletionsBackend({
-  apiKey, baseUrl, fetch: fetchImpl = globalThis.fetch, structured = 'json_object', name = 'chat-completions', headers = {}, usageInStream = true,
+  apiKey, baseUrl, fetch: fetchImpl = globalThis.fetch, structured = 'json_object', name = 'chat-completions', headers = {}, usageInStream = true, thinkTokens = 0,
 }) {
+  const headroom = Math.max(0, Math.min(Number(thinkTokens) || 0, 8192));
   const url = `${String(baseUrl || '').replace(/\/+$/, '')}/chat/completions`;
   let mode = MODES.includes(structured) ? structured : 'json_object';
   let wantUsage = usageInStream;
@@ -102,7 +105,7 @@ export function createChatCompletionsBackend({
         const messages = [];
         if (system || note) messages.push({ role: 'system', content: (system || '') + note });
         messages.push(...input);
-        const body = { model, messages, max_tokens: maxTokens, stream: true };
+        const body = { model, messages, max_tokens: maxTokens + headroom, stream: true };
         if (wantUsage) body.stream_options = { include_usage: true };
         if (tools?.length) body.tools = tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } }));
         if (wantsSchema && mode === 'json_schema') {

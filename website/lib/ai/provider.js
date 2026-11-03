@@ -98,6 +98,8 @@ export function createAI({ name, apiKey, env = {}, fetch: fetchImpl, openaiClien
       ? createChatCompletionsBackend({
         name: 'atlas', apiKey: sel.apiKey, fetch: fetchImpl,
         baseUrl: atlasBaseUrl(env), structured: String(env.ATLAS_STRUCTURED || '').toLowerCase() || 'json_object',
+        // Atlas's reasoning models think out of the same max_tokens budget.
+        thinkTokens: env.ATLAS_THINK_TOKENS === undefined ? 1024 : Number(env.ATLAS_THINK_TOKENS),
       })
       : createOpenAIBackend({ apiKey: sel.apiKey, client: openaiClient, fetch: fetchImpl, env });
 

@@ -126,7 +126,7 @@ describe('chat completions chat', () => {
     assert.equal(host.headers[0].authorization, 'Bearer atlas-test-key');
     assert.deepEqual(r.body.messages, [{ role: 'system', content: 'SYS' }, { role: 'user', content: 'hi' }]);
     assert.equal(r.body.stream, true);
-    assert.equal(r.body.max_tokens, 500);
+    assert.equal(r.body.max_tokens, 500 + 1024); // the limit plus thinking headroom
     assert.deepEqual(r.body.stream_options, { include_usage: true });
     for (const k of ['reasoning', 'reasoning_effort', 'tools', 'response_format', 'store', 'max_output_tokens']) assert.equal(r.body[k], undefined, k);
   });
@@ -372,4 +372,19 @@ describe('chat completions errors', () => {
     await assert.rejects(atlas(fakeHost([failTurn(401, { message: 'secret detail' })])).conversation({ system: 's', messages: [] }),
       (e) => e.kind === 'auth' && e.upstream === 'auth' && !/secret/.test(e.message));
   });
+});
+
+test('every Atlas request gets thinking headroom on top of max_tokens', async () => {
+  const bodies = [];
+  const fetchImpl = async (url, init) => {
+    bodies.push(JSON.parse(init.body));
+    const sse = 'data: ' + JSON.stringify({ choices: [{ delta: { content: 'ok' }, finish_reason: 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1 } }) + '\n\ndata: [DONE]\n\n';
+    return new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+  };
+  const ai = createAI({ name: 'atlas', apiKey: 'k', env: {}, fetch: fetchImpl });
+  await ai.chat({ tier: 'fast', messages: [{ role: 'user', content: 'hi' }], maxTokens: 400 });
+  assert.equal(bodies[0].max_tokens, 1424);
+  const off = createAI({ name: 'atlas', apiKey: 'k', env: { ATLAS_THINK_TOKENS: '0' }, fetch: fetchImpl });
+  await off.chat({ tier: 'fast', messages: [{ role: 'user', content: 'hi' }], maxTokens: 400 });
+  assert.equal(bodies[1].max_tokens, 400);
 });
