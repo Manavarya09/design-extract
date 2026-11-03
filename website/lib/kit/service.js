@@ -113,6 +113,7 @@ export async function executeKit({ deps, apiKey, loaded, url, signal, emit }) {
   try {
     capture = await deps.capture(url, { primaryHex: facts.brand.roles.primary || null, signal });
   } catch (err) {
+    if (signal?.aborted) throw Object.assign(new Error('The run took too long.'), { code: 'timeout' });
     throw Object.assign(new Error('The site could not be read for the comparison.'), { code: 'capture_failed', cause: err });
   }
   if (!capture?.crops?.length) {
