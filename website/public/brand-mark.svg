@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <!-- back layer (extracted card behind, rotated slightly) -->
-  <rect x="9" y="9" width="20" height="20" rx="5" fill="#d4f56b" transform="rotate(8 19 19)"/>
-  <!-- front layer (the system being lifted) -->
-  <rect x="3" y="3" width="20" height="20" rx="5" fill="#8a4fe0"/>
-  <!-- bracket motif: pulled-out tab in top-left -->
-  <path d="M 6.5 7.5 L 6.5 11.5 M 6.5 7.5 L 10.5 7.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="square"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="designlang">
+  <title>designlang</title>
+  <!-- The dl ligature: one monoline stroke. The d's stem climbs, turns over an
+       arch it shares with the l, and kicks out at the baseline (y=54). -->
+  <path d="M35 40A14 14 0 1 0 35 40.01M35 54V15A7.5 7.5 0 0 1 50 15V44A10 10 0 0 0 60 54" fill="none" stroke="#8a4fe0" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

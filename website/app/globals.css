@@ -144,15 +144,23 @@ img, svg { display: block; max-width: 100%; }
   border: 1px solid var(--hairline);
   border-radius: 999px;
 }
+/* The designlang lockup: the dl ligature set on the same baseline and x-height
+   as the name in Plus Jakarta Sans Light. Every size below is in em, so the
+   lockup scales with font-size alone. The mark's 64-unit box is 0.877em, its
+   baseline sits 10 units (0.137em) above the box bottom, and the name starts
+   0.307em after the box. */
+.dl-lockup {
+  display: inline-flex; align-items: baseline; gap: 0.307em;
+  font-weight: 300; letter-spacing: 0.012em; line-height: 1;
+}
+.dl-lockup img { flex: none; width: 0.877em; height: 0.877em; position: relative; top: 0.137em; }
+
 .nav-brand {
-  display: inline-flex; align-items: center; gap: 10px;
   color: var(--fg);
-  font-size: 18px; font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 23px;
   flex: 0 0 auto;
 }
 .nav-brand:hover { color: var(--fg); }
-.nav-mark-img { width: 28px; height: 28px; }
 
 .nav-pillnav {
   display: flex; align-items: center; gap: 2px;
@@ -545,7 +553,7 @@ code, pre, kbd { font-family: var(--ff-mono); font-size: 13px; }
 .showcase-frame { position: relative; max-width: 1080px; margin: 0 auto; }
 .app-window { background: var(--surface); color: var(--fg); border-radius: 24px; overflow: hidden; box-shadow: 0 40px 80px -40px rgba(0,0,0,0.6); }
 .app-bar { display: flex; align-items: center; gap: 16px; padding: 12px 18px; border-bottom: 1px solid var(--hairline); }
-.app-bar-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }
+.app-bar-brand { font-size: 16px; }
 .app-bar-tabs { display: inline-flex; gap: 2px; margin: 0 auto; padding: 3px; border-radius: 999px; background: var(--raised); }
 .app-bar-tabs span { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--fg-2); }
 .app-bar-tabs .is-on { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(28,31,59,0.08); }
@@ -940,24 +948,31 @@ code, pre, kbd { font-family: var(--ff-mono); font-size: 13px; }
 
 /* gallery card with brand logo dominating the cover */
 .gal-real { aspect-ratio: 4/5; }
+/* The mark sits centred in the space above the host pill (about 72px tall). */
 .gal-logo {
-  position: absolute; inset: 0;
+  position: absolute; inset: 0 0 72px;
   display: flex; align-items: center; justify-content: center;
   pointer-events: none;
-  padding: 22px;
 }
-.gal-logo img {
-  width: 46%; height: 46%;
-  max-width: 150px; max-height: 150px;
-  border-radius: 24px;
-  background: #fff;
-  padding: clamp(16px, 4%, 30px);
-  box-shadow: var(--shadow-soft);
+.gal-logo svg {
+  display: block;
+  width: 58%; height: auto; aspect-ratio: 1;
   transition: transform .25s ease;
-  object-fit: contain;
 }
-.gal-real:hover .gal-logo img {
-  transform: scale(1.03);
+.gal-real:hover .gal-logo svg,
+.gal-real:hover .gal-logo-type span {
+  transform: scale(1.04);
+}
+.gal-logo-type span {
+  font: 800 clamp(26px, 4.2vw, 52px)/1 var(--ff-sans);
+  letter-spacing: -0.04em;
+  transition: transform .25s ease;
+}
+@media (max-width: 520px) {
+  /* the pill stacks to two lines here, and /gallery adds a grade badge on top */
+  .gal-logo { inset: 30px 0 92px; }
+  .gal-logo svg { width: auto; height: 100%; max-width: 56%; }
+  .gal-logo-type span { font-size: clamp(22px, 8vw, 34px); }
 }
 .gal-real .gal-meta {
   z-index: 1;
@@ -1183,7 +1198,9 @@ code, pre, kbd { font-family: var(--ff-mono); font-size: 13px; }
 .gb-hero-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 3vw, 36px); align-items: start; }
 @media (max-width: 640px) { .gb-hero-row { grid-template-columns: 1fr; } }
 .gb-hero-logo { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 28px; }
-.gb-hero-logo img { width: 64px; height: 64px; border-radius: 16px; background: #fff; padding: 8px; object-fit: contain; }
+.gb-hero-mark { display: flex; align-items: center; justify-content: center; }
+.gb-hero-mark svg { display: block; width: 60px; height: 60px; }
+.gb-hero-mark.gal-logo-type span { font: 800 20px/1 var(--ff-sans); letter-spacing: -0.04em; }
 .gb-hero-h1 { font-size: clamp(36px, 5.2vw, 64px); margin: 0; font-weight: 800; letter-spacing: -0.04em; overflow-wrap: anywhere; }
 .gb-link { color: var(--purple-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .gb-hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 22px; }
@@ -1434,11 +1451,7 @@ footer.ftr {
   .ftr-grid { grid-template-columns: 1fr; gap: 36px; }
 }
 .ftr-brand { display: flex; flex-direction: column; gap: 16px; max-width: 340px; }
-.ftr-mark {
-  display: inline-flex; align-items: center; gap: 12px;
-  font-size: 20px; font-weight: 800; color: #fff;
-  letter-spacing: -0.03em;
-}
+.ftr-mark { font-size: 26px; color: #fff; }
 .ftr-mark:hover { color: #fff; }
 .ftr-tag { color: #c9cbe0; font-size: 15px; line-height: 1.6; max-width: 36ch; margin: 0; }
 .ftr-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }

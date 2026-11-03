@@ -1,76 +1,64 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-label="designlang — reads a website the way a developer reads a stylesheet">
   <title>designlang</title>
-  <desc>Museum specimen label for designlang. A lowercase d constructed from a ring, a stem, and one extracted orange token, set on warm paper with a palette strip.</desc>
+  <desc>Specimen label for designlang. The dl ligature, one monoline stroke where the d and l share an arch, set beside the name in Plus Jakarta Sans Light, with the site palette below.</desc>
 
-  <!-- Paper card -->
-  <rect width="1200" height="420" fill="#F3F1EA"/>
-  <rect x="1" y="1" width="1198" height="418" fill="none" stroke="#0A0908" stroke-width="2"/>
+  <!-- Card -->
+  <rect width="1200" height="420" rx="28" fill="#F4F4F6"/>
 
   <!-- Top caption strip -->
-  <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#403C34" letter-spacing="1.4">
-    <text x="40" y="40">SPECIMEN / 01</text>
-    <text x="40" y="58">EXTRACTED 2026</text>
+  <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#4A4E6A" letter-spacing="1.4">
+    <text x="56" y="48">SPECIMEN / 02</text>
+    <text x="56" y="66">THE DL LIGATURE</text>
   </g>
-  <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#403C34" letter-spacing="1.4" text-anchor="end">
-    <text x="1160" y="40">v7.0</text>
-    <text x="1160" y="58">W3C DTCG</text>
-  </g>
-
-  <!-- Top hairline -->
-  <line x1="40" y1="82" x2="1160" y2="82" stroke="#0A0908" stroke-width="1"/>
-
-  <!-- Mark: lowercase d with extracted token. Fits inside the band 100-300 (200px tall). -->
-  <g transform="translate(64, 116)">
-    <circle cx="58" cy="120" r="50" fill="none" stroke="#0A0908" stroke-width="24"/>
-    <rect x="94" y="20" width="24" height="164" fill="#0A0908"/>
-    <rect x="124" y="156" width="28" height="28" fill="#FF4800"/>
+  <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" fill="#4A4E6A" letter-spacing="1.4" text-anchor="end">
+    <text x="1144" y="48">v13</text>
+    <text x="1144" y="66">W3C DTCG</text>
   </g>
 
-  <!-- Wordmark -->
-  <text x="260" y="216"
-        font-family="'Fraunces', 'Iowan Old Style', Georgia, serif"
-        font-size="128" fill="#0A0908" letter-spacing="-3"
-        text-rendering="geometricPrecision">designlang<tspan fill="#FF4800">.</tspan></text>
+  <line x1="56" y1="90" x2="1144" y2="90" stroke="#1C1F3B" stroke-opacity="0.16" stroke-width="1"/>
+
+  <!-- Lockup: the mark box is 0.877em, its baseline (y=54) sits on the text
+       baseline, and the name starts 0.307em after it. Name outlined from
+       Plus Jakarta Sans Light (OFL) at 112px, tracking +0.012em. -->
+  <g transform="translate(56 133.12) scale(1.5348)">
+    <path d="M35 40A14 14 0 1 0 35 40.01M35 54V15A7.5 7.5 0 0 1 50 15V44A10 10 0 0 0 60 54" fill="none" stroke="#8A4FE0" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(188.61 216) scale(0.112 -0.112)" fill="#1C1F3B"><path transform="translate(0 0)" d="M322 -12Q248 -12 188.5 24.5Q129 61 94.8 123.8Q60.5 186.5 60.5 265.5Q60.5 345 94.8 407.8Q129 470.5 188.2 506.8Q247.5 543 322 543Q394.5 543 451.5 508.2Q508.5 473.5 538 415.5L528 396.5V757H588V0H528V134.5L538 120.5Q510 59 452.2 23.5Q394.5 -12 322 -12ZM324 48Q381.5 48 427.2 76.5Q473 105 499.8 154.2Q526.5 203.5 526.5 265.5Q526.5 328 499.8 377Q473 426 427.2 454.5Q381.5 483 324 483Q267 483 221.8 454.5Q176.5 426 150.5 377Q124.5 328 124.5 265.5Q124.5 203.5 150.5 154.2Q176.5 105 221.5 76.5Q266.5 48 324 48Z"/><path transform="translate(683 0)" d="M326 -12Q251 -12 190.8 24.5Q130.5 61 95.5 124.2Q60.5 187.5 60.5 266.5Q60.5 346 94.5 408.5Q128.5 471 186.5 507Q244.5 543 317 543Q371.5 543 416.2 522.8Q461 502.5 493.2 467.2Q525.5 432 543 386.5Q560.5 341 560.5 290.5Q560.5 280.5 559.8 269.8Q559 259 557 247H96V302H522.5L496 280.5Q502 339 478.8 385.5Q455.5 432 413 459.5Q370.5 487 317 487Q262.5 487 217.5 458.5Q172.5 430 146.5 380.5Q120.5 331 123 266Q120.5 201 147.8 150.8Q175 100.5 222 72.2Q269 44 326 44Q384 44 427 71.5Q470 99 496.5 144.5L547.5 117.5Q530 80.5 497 51Q464 21.5 420.5 4.8Q377 -12 326 -12Z"/><path transform="translate(1316 0)" d="M261.5 -12Q188 -12 132 24.8Q76 61.5 49.5 125.5L102 150Q126.5 100.5 168.5 72Q210.5 43.5 261.5 43.5Q313.5 43.5 349.2 69.2Q385 95 385 137Q385 163 371.5 180.8Q358 198.5 336.8 210.2Q315.5 222 292 228L210 251Q141 270 108.5 306.8Q76 343.5 76 394Q76 438.5 98.8 472.2Q121.5 506 160.5 524.5Q199.5 543 247 543Q313 543 367 509Q421 475 442.5 417L388.5 392Q367.5 437 329.8 462.2Q292 487.5 245.5 487.5Q198 487.5 168 462Q138 436.5 138 397.5Q138 373 150 356.2Q162 339.5 181.2 329Q200.5 318.5 222 312.5L310.5 287Q375.5 268.5 411.2 229.8Q447 191 447 138Q447 95 422.8 60.8Q398.5 26.5 356.8 7.2Q315 -12 261.5 -12Z"/><path transform="translate(1836 0)" d="M82.5 0V531H142.5V0ZM82.5 635V745H142.5V635Z"/><path transform="translate(2073 0)" d="M331 -220Q278 -220 233 -203.2Q188 -186.5 154.8 -157.5Q121.5 -128.5 103 -91.5L156.5 -62Q179 -105.5 223.5 -133.5Q268 -161.5 330 -161.5Q379.5 -161.5 422.8 -141.8Q466 -122 493.2 -81.8Q520.5 -41.5 520.5 19.5V154.5L531.5 140.5Q503.5 79 446.8 43.5Q390 8 319.5 8Q245.5 8 186.8 44Q128 80 94.2 140.8Q60.5 201.5 60.5 275.5Q60.5 350 94.2 410.5Q128 471 186.5 507Q245 543 319.5 543Q390 543 446 508.2Q502 473.5 531.5 415.5L520.5 396.5V531H580.5V19.5Q580.5 -49.5 548.5 -103.8Q516.5 -158 460.2 -189Q404 -220 331 -220ZM321.5 68Q378 68 422.2 96Q466.5 124 492.8 171.2Q519 218.5 519 275.5Q519 333 492.8 380Q466.5 427 422.2 455Q378 483 321.5 483Q264.5 483 219.8 455Q175 427 149.8 380Q124.5 333 124.5 275.5Q124.5 218.5 149.8 171.2Q175 124 219.5 96Q264 68 321.5 68Z"/><path transform="translate(2748 0)" d="M82.5 0V531H142.5V423.5L128 428Q146 480.5 192.5 511.8Q239 543 300.5 543Q355.5 543 400.8 518Q446 493 473 448.5Q500 404 500 346.5V0H440V329.5Q440 378 420.8 412.2Q401.5 446.5 368 465.2Q334.5 484 292 484Q246.5 484 212.8 463Q179 442 160.8 405Q142.5 368 142.5 319.5V0Z"/><path transform="translate(3332 0)" d="M82.5 0V757H142.5V0Z"/><path transform="translate(3569 0)" d="M234.5 -12Q185 -12 145.8 7Q106.5 26 83.5 59.8Q60.5 93.5 60.5 137.5Q60.5 176.5 77.8 210.5Q95 244.5 132.8 269Q170.5 293.5 231.5 303.5L446.5 339.5V284L248 251Q180 239.5 151.8 209.5Q123.5 179.5 123.5 140Q123.5 97 156.2 70Q189 43 239 43Q297 43 339.8 69.2Q382.5 95.5 406.5 139.2Q430.5 183 430.5 235V366.5Q430.5 420 392.8 452.8Q355 485.5 293.5 485.5Q243.5 485.5 203.5 460.8Q163.5 436 142.5 396L88.5 425Q103.5 457 134.5 483.8Q165.5 510.5 206.5 526.8Q247.5 543 293.5 543Q351.5 543 396 520.5Q440.5 498 465.5 458.2Q490.5 418.5 490.5 366.5V0H430.5V111L438 105.5Q424.5 74 394.8 47.2Q365 20.5 324.2 4.2Q283.5 -12 234.5 -12Z"/><path transform="translate(4154 0)" d="M82.5 0V531H142.5V423.5L128 428Q146 480.5 192.5 511.8Q239 543 300.5 543Q355.5 543 400.8 518Q446 493 473 448.5Q500 404 500 346.5V0H440V329.5Q440 378 420.8 412.2Q401.5 446.5 368 465.2Q334.5 484 292 484Q246.5 484 212.8 463Q179 442 160.8 405Q142.5 368 142.5 319.5V0Z"/><path transform="translate(4738 0)" d="M331 -220Q278 -220 233 -203.2Q188 -186.5 154.8 -157.5Q121.5 -128.5 103 -91.5L156.5 -62Q179 -105.5 223.5 -133.5Q268 -161.5 330 -161.5Q379.5 -161.5 422.8 -141.8Q466 -122 493.2 -81.8Q520.5 -41.5 520.5 19.5V154.5L531.5 140.5Q503.5 79 446.8 43.5Q390 8 319.5 8Q245.5 8 186.8 44Q128 80 94.2 140.8Q60.5 201.5 60.5 275.5Q60.5 350 94.2 410.5Q128 471 186.5 507Q245 543 319.5 543Q390 543 446 508.2Q502 473.5 531.5 415.5L520.5 396.5V531H580.5V19.5Q580.5 -49.5 548.5 -103.8Q516.5 -158 460.2 -189Q404 -220 331 -220ZM321.5 68Q378 68 422.2 96Q466.5 124 492.8 171.2Q519 218.5 519 275.5Q519 333 492.8 380Q466.5 427 422.2 455Q378 483 321.5 483Q264.5 483 219.8 455Q175 427 149.8 380Q124.5 333 124.5 275.5Q124.5 218.5 149.8 171.2Q175 124 219.5 96Q264 68 321.5 68Z"/></g>
 
   <!-- Tagline -->
-  <text x="260" y="268"
-        font-family="'Instrument Sans', 'Helvetica Neue', sans-serif"
-        font-size="18" fill="#403C34" font-style="italic">
+  <text x="189" y="272" font-family="'Plus Jakarta Sans', 'Helvetica Neue', sans-serif" font-size="19" fill="#4A4E6A">
     reads a website the way a developer reads a stylesheet.
   </text>
 
-  <!-- Bottom hairline -->
-  <line x1="40" y1="308" x2="1160" y2="308" stroke="#0A0908" stroke-width="1"/>
+  <line x1="56" y1="314" x2="1144" y2="314" stroke="#1C1F3B" stroke-opacity="0.16" stroke-width="1"/>
 
   <!-- Palette strip -->
-  <g transform="translate(40, 344)">
-    <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10" fill="#403C34" letter-spacing="0.7">
-      <g>
-        <rect width="42" height="42" fill="#0A0908"/>
-        <text x="0" y="56">#0A0908</text>
+  <g transform="translate(56, 340)">
+    <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10" fill="#4A4E6A" letter-spacing="0.7">
+      <g transform="translate(0, 0)">
+        <rect width="42" height="42" rx="10" fill="#1c1f3b"/>
+        <text x="0" y="56">#1C1F3B</text>
       </g>
       <g transform="translate(58, 0)">
-        <rect width="42" height="42" fill="#403C34"/>
-        <text x="0" y="56">#403C34</text>
+        <rect width="42" height="42" rx="10" fill="#4a4e6a"/>
+        <text x="0" y="56">#4A4E6A</text>
       </g>
       <g transform="translate(116, 0)">
-        <rect width="42" height="42" fill="#8B8778"/>
-        <text x="0" y="56">#8B8778</text>
+        <rect width="42" height="42" rx="10" fill="#8a4fe0"/>
+        <text x="0" y="56">#8A4FE0</text>
       </g>
       <g transform="translate(174, 0)">
-        <rect width="42" height="42" fill="#D8D3C5"/>
-        <text x="0" y="56">#D8D3C5</text>
+        <rect width="42" height="42" rx="10" fill="#a66ef0"/>
+        <text x="0" y="56">#A66EF0</text>
       </g>
       <g transform="translate(232, 0)">
-        <rect width="42" height="42" fill="#FF4800"/>
-        <text x="0" y="56">#FF4800</text>
+        <rect width="42" height="42" rx="10" fill="#d4f56b"/>
+        <text x="0" y="56">#D4F56B</text>
       </g>
     </g>
-
-    <!-- Right caption -->
-    <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" fill="#403C34" letter-spacing="1" text-anchor="end">
-      <text x="1120" y="16">$ npx designlang &lt;url&gt;</text>
-      <text x="1120" y="34" fill="#8B8778">MIT / Node ≥ 20 / Playwright</text>
+    <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" fill="#4A4E6A" letter-spacing="1" text-anchor="end">
+      <text x="1088" y="16">$ npx designlang &lt;url&gt;</text>
+      <text x="1088" y="34" fill="#5B5F7A">MIT / Node ≥ 20 / Playwright</text>
     </g>
   </g>
 </svg>

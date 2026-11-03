@@ -13,11 +13,11 @@ export const C = {
   white: '#ffffff',
 };
 
-// Plus Jakarta Sans at two weights, fetched from Google Fonts. If the fetch
+// Plus Jakarta Sans at three weights (Light is the wordmark's), fetched from Google Fonts. If the fetch
 // fails the image still renders in the built-in font.
 export async function ogFonts() {
   try {
-    const css = await fetch('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;800&display=swap').then((r) => r.text());
+    const css = await fetch('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;800&display=swap').then((r) => r.text());
     const faces = [...css.matchAll(/font-weight:\s*(\d+);[\s\S]*?src:\s*url\(([^)]+)\)\s*format\('(?:truetype|opentype)'\)/g)];
     const out = [];
     for (const [, weight, url] of faces) {
@@ -32,23 +32,29 @@ export async function ogFonts() {
 
 export const FONT = 'Jakarta, sans-serif';
 
-// The brand mark: a purple card over a tilted lime one.
-export function Mark({ size = 44 }) {
-  const s = size;
+// The brand mark: the dl ligature, one monoline stroke on a 64-unit grid.
+export const MARK_PATH = 'M35 40A14 14 0 1 0 35 40.01M35 54V15A7.5 7.5 0 0 1 50 15V44A10 10 0 0 0 60 54';
+export function Mark({ size = 44, color = C.purpleBtn }) {
   return (
-    <div style={{ position: 'relative', width: s, height: s, display: 'flex' }}>
-      <div style={{ position: 'absolute', left: s * 0.28, top: s * 0.28, width: s * 0.62, height: s * 0.62, borderRadius: s * 0.16, background: C.lime, transform: 'rotate(8deg)', display: 'flex' }} />
-      <div style={{ position: 'absolute', left: s * 0.09, top: s * 0.09, width: s * 0.62, height: s * 0.62, borderRadius: s * 0.16, background: C.purpleBtn, display: 'flex' }} />
-    </div>
+    <svg width={size} height={size} viewBox="0 0 64 64">
+      <path d={MARK_PATH} fill="none" stroke={color} strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
+// The lockup, sized as on the site: the mark box is 0.877em, its baseline is
+// 0.137em above the box bottom, and the name in Jakarta Light starts 0.307em
+// after it. Satori has no baseline alignment, so the mark is nudged down by
+// hand to sit on the text baseline.
+const WORD = 40;
 export function Brand({ right }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-        <Mark />
-        <span style={{ fontSize: 34, fontWeight: 800, color: C.navy, letterSpacing: -1 }}>designlang</span>
+      <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+        <div style={{ display: 'flex', marginRight: WORD * 0.307, marginBottom: -WORD * 0.137 + WORD * 0.2 }}>
+          <Mark size={WORD * 0.877} />
+        </div>
+        <span style={{ fontSize: WORD, fontWeight: 300, color: C.navy, letterSpacing: WORD * 0.012, lineHeight: 1.2 }}>designlang</span>
       </div>
       {right ? (
         <div style={{ display: 'flex', alignItems: 'center', height: 44, padding: '0 20px', borderRadius: 999, background: C.white, fontSize: 22, color: C.ink2 }}>{right}</div>
