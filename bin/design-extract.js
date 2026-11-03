@@ -2150,6 +2150,28 @@ program
     }
   });
 
+// ── Robustness: colour vision, WCAG 2.2 and 320px reflow (free pack) ──
+program
+  .command('robustness <url>')
+  .description('Colour-vision simulation, WCAG 2.2 checks (target size, focus, contrast) and the 320px reflow check. The full stress matrix is in designlang Cloud Pro.')
+  .option('-o, --out <dir>', 'output directory', './design-extract-output')
+  .option('--json', 'print the full result as JSON on stdout')
+  .option('-q, --quiet', 'suppress output except the result file path')
+  .option('--strict', 'exit 1 when any check fails (for CI)')
+  .option('--system-chrome', 'use the system Chrome install instead of the bundled Chromium')
+  .action(async (url, opts, command) => {
+    if (!url.startsWith('http')) url = `https://${url}`;
+    validateUrl(url);
+    try {
+      const { runRobustnessCommand } = await import('../src/robustness/cli.js');
+      await runRobustnessCommand(url, { ...opts, out: resolveOut(opts, command, './design-extract-output') }, { chalk, createSpinner, exit: (c) => process.exit(c) });
+    } catch (err) {
+      const { exitCodeForError } = await import('../src/exit-codes.js');
+      process.stderr.write(chalk.red(`\n  Error: ${err.message}\n\n`));
+      process.exit(exitCodeForError(err));
+    }
+  });
+
 // ── Brand Check: lint source against a design system ───────
 program
   .command('check [paths...]')
