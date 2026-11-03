@@ -334,7 +334,7 @@ export default function ProjectView() {
                     <section className="vt-card vt-tone-lime" aria-labelledby="vt-exp">
                       <div className="vt-card-head"><h2 id="vt-exp" style={{ color: 'var(--navy)' }}>Export this snapshot</h2></div>
                       <Downloads snapshot={current} />
-                      <p style={{ margin: '12px 0 0' }}><a className="vt-btn vt-btn-quiet vt-btn-sm" href={`/projects/tokens?id=${encodeURIComponent(current.id)}`}>Explore tokens</a></p>
+                      <p style={{ margin: '12px 0 0' }}><a className="vt-btn vt-btn-quiet vt-btn-sm" href={`/projects/tokens?id=${encodeURIComponent(current.id)}`}>Explore tokens</a> <a className="vt-btn vt-btn-quiet vt-btn-sm" href={`/projects/system?project=${encodeURIComponent(project.id)}`}>Token system</a></p>
                     </section>
                     <section className="vt-card vt-tone-grey" aria-labelledby="vt-share-proj">
                       <div className="vt-card-head"><h2 id="vt-share-proj">Share this project</h2><p>Read-only, revocable</p></div>

@@ -79,7 +79,8 @@ export function inferType({ sizes }) {
   const values = {};
   let snapped = 0;
   for (const [name, exp] of TYPE_STEPS) {
-    let px = Math.max(11, half(base * ratio ** exp));
+    const raw = base * ratio ** exp;
+    let px = Math.max(11, exp > 0 ? Math.round(raw) : half(raw));
     const hit = sorted.find((s) => Math.abs(s - px) <= 0.75);
     if (hit && hit !== px) { px = hit; snapped++; }
     values[name] = px;
