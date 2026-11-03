@@ -9,6 +9,7 @@ import {
 import {
   isSafeDeepFile, manifestFiles, storeDeep, readDeepManifest, readDeepFile, sweepDeep,
 } from './vault/deep-files.js';
+import { cssColorToHex, stateRows, chipsFor, panelFacts, deltasFor, metricsFor, formatBytes, keptUntil } from './deep-view.js';
 
 const ID = '123e4567-e89b-42d3-a456-426614174000';
 
@@ -116,4 +117,32 @@ test('an unfinished sweep is harmless on an empty data dir', async () => {
   assert.deepEqual(await sweepDeep(null), { videos: 0, folders: 0 });
   await rm(data, { recursive: true, force: true });
   void utimes;
+});
+
+test('colours, state rows and chips for the gallery', () => {
+  assert.equal(cssColorToHex('rgb(108, 71, 255)'), '#6c47ff');
+  assert.equal(cssColorToHex('rgba(0, 0, 0, 0)'), null);
+  assert.equal(cssColorToHex('none'), null);
+  const rows = stateRows({ changes: { backgroundColor: { from: 'rgb(0, 0, 0)', to: 'rgb(255, 255, 255)' }, cursor: { from: 'auto', to: 'pointer' } } });
+  assert.equal(rows[0].label, 'Background');
+  assert.equal(rows[0].toHex, '#ffffff');
+  assert.equal(rows[1].toHex, null);
+  assert.deepEqual(chipsFor({ chips: ['hover', 'disabled'] }), [
+    { name: 'hover', present: true }, { name: 'focus', present: false }, { name: 'active', present: false }, { name: 'disabled', present: true },
+  ]);
+});
+
+test('panel facts, deltas per width, metrics, sizes', () => {
+  assert.equal(panelFacts({ opened: true, panel: { role: 'menu', items: 6, styles: { borderRadius: '14px', boxShadow: '0 1px #000' }, backdrop: null } }), 'menu, 6 items, 14px radius, shadow');
+  assert.equal(panelFacts({ opened: false }), 'Nothing visible opened.');
+  const deltas = [{ mode: 'tablet', text: 'a' }, { mode: 'mobile', text: 'b' }];
+  assert.deepEqual(deltasFor(deltas, 'mobile').map((d) => d.text), ['b']);
+  assert.equal(deltasFor(deltas, 'all').length, 2);
+  assert.equal(deltasFor(deltas, 'desktop').length, 0);
+  assert.deepEqual(metricsFor({ type: { h1: { px: 36 } }, layout: { columns: 2 }, nav: { state: 'burger' } }), [
+    { label: 'h1', value: '36px' }, { label: 'Columns', value: '2' }, { label: 'Nav', value: 'burger' },
+  ]);
+  assert.equal(formatBytes(1536 * 1024), '1.5 MB');
+  assert.equal(keptUntil('2026-11-17T00:00:00Z', 'en-GB'), 'Kept until 17 Nov');
+  assert.equal(keptUntil('nope'), '');
 });
