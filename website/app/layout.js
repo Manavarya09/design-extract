@@ -7,6 +7,7 @@ import StructuredData from './components/StructuredData';
 import StarCount from './components/StarCount';
 import MobileMenu from './components/MobileMenu';
 import AccountMenu from './components/account/AccountMenu';
+import NavCta from './components/account/NavCta';
 import WorkspaceSwitcher from './components/workspace/WorkspaceSwitcher';
 import NavLinks from './components/NavLinks';
 import RevealObserver from './components/RevealObserver';
@@ -150,7 +151,7 @@ async function Nav() {
           </a>
           <WorkspaceSwitcher />
           <AccountMenu />
-          <a href="/pricing" className="nav-cta">Get Pro</a>
+          <NavCta />
           <MobileMenu stars={stars} />
         </div>
       </header>
