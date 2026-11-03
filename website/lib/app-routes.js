@@ -11,7 +11,9 @@ export const APP_HOST = 'app.designlang.app';
 export const SITE_ORIGIN = `https://${SITE_HOST}`;
 export const APP_ORIGIN = `https://${APP_HOST}`;
 
-// The overview. The app host's "/" goes here, query kept (?welcome=pro).
+// The overview. The app host's "/" goes here, query kept (?welcome=pro). No
+// trailing slash: the export writes dashboard.html, which the assets serve at
+// /dashboard (html_handling auto-trailing-slash).
 export const APP_HOME = '/dashboard';
 
 // Every route that belongs to the product. A path matches a prefix when it
@@ -65,7 +67,7 @@ export function routeRequest(rawUrl) {
     return { action: 'pass' };
   }
   if (host === APP_HOST) {
-    if (path === '/' || path === '') return { action: 'redirect', status: 302, location: `${APP_ORIGIN}${APP_HOME}/${url.search}` };
+    if (path === '/' || path === '') return { action: 'redirect', status: 302, location: `${APP_ORIGIN}${APP_HOME}${url.search}` };
     if (isAppPath(path) || isSharedPath(path)) return { action: 'pass' };
     return { action: 'redirect', status: 301, location: `${SITE_ORIGIN}${tail}` };
   }
@@ -96,7 +98,7 @@ export function oauthRedirect(href) {
   try { url = new URL(href); } catch { return href; }
   const host = url.hostname.toLowerCase();
   if (host === SITE_HOST || host === `www.${SITE_HOST}`) {
-    return isAppPath(url.pathname) ? `${APP_ORIGIN}${url.pathname}${url.search}` : `${APP_ORIGIN}${APP_HOME}/`;
+    return isAppPath(url.pathname) ? `${APP_ORIGIN}${url.pathname}${url.search}` : `${APP_ORIGIN}${APP_HOME}`;
   }
   url.hash = '';
   return url.toString();

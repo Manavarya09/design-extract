@@ -39,9 +39,9 @@ test('designlang.app sends app routes to the app host with the path and query ke
 
 test('app.designlang.app: / is the overview, app routes stay, marketing pages go home', () => {
   assert.deepEqual(routeRequest('https://app.designlang.app/?welcome=pro'), {
-    action: 'redirect', status: 302, location: 'https://app.designlang.app/dashboard/?welcome=pro',
+    action: 'redirect', status: 302, location: 'https://app.designlang.app/dashboard?welcome=pro',
   });
-  assert.equal(routeRequest('https://app.designlang.app/').location, 'https://app.designlang.app/dashboard/');
+  assert.equal(routeRequest('https://app.designlang.app/').location, 'https://app.designlang.app/dashboard');
   for (const p of ['/dashboard/', '/retheme', '/guard', '/projects/kit?id=1', '/account/usage', '/_next/static/a.css', '/favicon.svg', '/404']) {
     assert.deepEqual(routeRequest(`https://app.designlang.app${p}`), { action: 'pass' }, p);
   }
@@ -96,8 +96,8 @@ test('links between the hosts are absolute only on the real hosts', () => {
 });
 
 test('OAuth returns to the app host after a sign-in on the marketing site', () => {
-  assert.equal(oauthRedirect('https://designlang.app/pricing'), 'https://app.designlang.app/dashboard/');
-  assert.equal(oauthRedirect('https://designlang.app/'), 'https://app.designlang.app/dashboard/');
+  assert.equal(oauthRedirect('https://designlang.app/pricing'), 'https://app.designlang.app/dashboard');
+  assert.equal(oauthRedirect('https://designlang.app/'), 'https://app.designlang.app/dashboard');
   assert.equal(oauthRedirect('https://designlang.app/retheme?project=p1'), 'https://app.designlang.app/retheme?project=p1');
   assert.equal(oauthRedirect('https://app.designlang.app/guard#rules'), 'https://app.designlang.app/guard');
   assert.equal(oauthRedirect('http://localhost:3000/pricing'), 'http://localhost:3000/pricing');
