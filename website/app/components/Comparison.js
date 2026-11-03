@@ -137,8 +137,6 @@ export default function Comparison() {
                 style={{
                   textAlign: 'left',
                   fontSize: 12,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.12em',
                   color: 'var(--ink-2)',
                   padding: '12px 20px 12px 0',
                   borderBottom: '1px solid var(--ink)',
@@ -156,8 +154,6 @@ export default function Comparison() {
                   style={{
                     textAlign: 'center',
                     fontSize: 12,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.08em',
                     color: i === 0 ? 'var(--ink)' : 'var(--ink-2)',
                     padding: '12px 8px',
                     borderBottom: '1px solid var(--ink)',
@@ -212,8 +208,6 @@ export default function Comparison() {
             className="mono"
             style={{
               fontSize: 12,
-              textTransform: 'uppercase',
-              letterSpacing: '0.14em',
               color: 'var(--ink-2)',
               marginBottom: 'var(--r4)',
             }}

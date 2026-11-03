@@ -139,8 +139,6 @@ export default function PlatformTabs() {
                 padding: '14px 18px 13px',
                 fontFamily: 'var(--font-mono)',
                 fontSize: 12,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
                 color: selected ? 'var(--ink)' : 'var(--ink-2)',
                 borderBottom: selected ? '2px solid var(--accent)' : '2px solid transparent',
                 marginBottom: '-1px',
@@ -176,7 +174,6 @@ export default function PlatformTabs() {
             fontFamily: 'var(--font-mono)',
             fontSize: 11,
             color: 'var(--ink-3)',
-            letterSpacing: '0.04em',
           }}
         >
           <span>{active.filename}</span>
@@ -185,8 +182,6 @@ export default function PlatformTabs() {
             style={{
               fontFamily: 'var(--font-mono)',
               fontSize: 11,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
               color: copied ? 'var(--accent)' : 'var(--paper)',
               padding: '4px 10px',
               border: '1px solid var(--ink-3)',

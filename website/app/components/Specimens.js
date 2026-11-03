@@ -245,7 +245,7 @@ function Metric({ label, value }) {
       </div>
       <div
         className="mono"
-        style={{ fontSize: 10, color: 'var(--ink-3)', textTransform: 'uppercase', letterSpacing: '0.12em', marginTop: 4 }}
+        style={{ fontSize: 10, color: 'var(--ink-3)', marginTop: 4 }}
       >
         {label}
       </div>

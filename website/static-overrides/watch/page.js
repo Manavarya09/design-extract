@@ -32,9 +32,8 @@ export default function WatchPage() {
       <main>
         <section className="section" style={{ paddingTop: 72, paddingBottom: 24 }}>
           <div className="wrap">
-            <p className="eyebrow">watch · live</p>
             <h1 className="h1" style={{ fontSize: 'clamp(38px, 6vw, 68px)', maxWidth: '16ch' }}>
-              Watch the browser <em style={{ fontStyle: 'normal', color: 'var(--red-3)' }}>read</em> a site.
+              Watch the browser read a site.
             </h1>
             <p className="lede" style={{ marginTop: 18, maxWidth: '52ch' }}>
               Real headless Chromium opens the page and reads its design system in real time.
@@ -54,7 +53,6 @@ export default function WatchPage() {
     <main>
       <section className="section" style={{ paddingTop: 72, paddingBottom: 72 }}>
         <div className="wrap">
-          <p className="eyebrow">watch · paused</p>
           <h1 className="h1" style={{ fontSize: 'clamp(38px, 6vw, 68px)', maxWidth: '16ch' }}>
             Live reads are paused.
           </h1>

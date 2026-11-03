@@ -51,7 +51,7 @@ export default function PermalinkViewer({ hash, url, title, summary, files }) {
             <img src="/mark.svg" alt="" width={22} height={22} style={{ display: 'block' }} />
             designlang <span style={{ color: 'var(--ink-3)', marginLeft: 12 }}>v12.3</span>
           </a>
-          <nav className="mono" style={{ display: 'flex', gap: 'var(--r5)', fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+          <nav className="mono" style={{ display: 'flex', gap: 'var(--r5)', fontSize: 12, letterSpacing: '0.1em' }}>
             <a href="/" style={{ borderBottom: 0 }}>Home</a>
             <a href="/gallery" style={{ borderBottom: 0 }}>Gallery</a>
             <a href="/spec" style={{ borderBottom: 0 }}>Spec</a>
@@ -68,7 +68,7 @@ export default function PermalinkViewer({ hash, url, title, summary, files }) {
         <h1 className="display" style={{ fontSize: 'clamp(28px, 4vw, 44px)', letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 'var(--r3)', wordBreak: 'break-word' }}>
           {title}
         </h1>
-        <p className="mono" style={{ fontSize: 12, color: 'var(--ink-3)', letterSpacing: '0.04em', marginBottom: 'var(--r4)', wordBreak: 'break-all' }}>
+        <p className="mono" style={{ fontSize: 12, color: 'var(--ink-3)', marginBottom: 'var(--r4)', wordBreak: 'break-all' }}>
           {url}
         </p>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -128,7 +128,7 @@ function Numeral({ value, label }) {
       <div className="display" style={{ fontSize: 'clamp(28px, 4vw, 48px)', lineHeight: 1 }}>
         {value}
       </div>
-      <div className="mono" style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 6, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+      <div className="mono" style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 6, letterSpacing: '0.1em' }}>
         {label}
       </div>
     </div>

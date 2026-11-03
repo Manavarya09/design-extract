@@ -288,7 +288,7 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
       </div>
 
       <div className="rv-footer">
-        <div className="mono" style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: '0.04em' }}>
+        <div className="mono" style={{ fontSize: 11, color: 'var(--ink-3)' }}>
           {Object.keys(files).length} files extracted · {tabs.length} previewable here
         </div>
         <button
@@ -322,8 +322,6 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
         .rv-tab {
           padding: 12px 16px;
           font-size: 11px;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
           color: var(--ink-2);
           background: transparent;
           border: 0;
@@ -349,7 +347,6 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
         .rv-filename {
           font-size: 12px;
           color: var(--ink-3);
-          letter-spacing: 0.04em;
           word-break: break-all;
         }
         .rv-toolbar-actions {
@@ -364,8 +361,6 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
         .rv-toggle button {
           padding: 6px 12px;
           font-size: 11px;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
           color: var(--ink-3);
           background: transparent;
           border: 0;
@@ -378,8 +373,6 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
         .rv-btn {
           padding: 6px 12px;
           font-size: 11px;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
           color: var(--ink);
           background: var(--paper);
           border: 1px solid var(--ink);
@@ -531,7 +524,6 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
           font-family: var(--font-mono);
           font-size: 10.5px;
           letter-spacing: 0.1em;
-          text-transform: uppercase;
           color: var(--ink-2);
           font-weight: 500;
           border-bottom: 2px solid var(--ink);

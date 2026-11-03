@@ -150,8 +150,6 @@ export default function CssHealth() {
                     className="mono"
                     style={{
                       fontSize: 11,
-                      letterSpacing: '0.14em',
-                      textTransform: 'uppercase',
                       color: 'var(--ink-2)',
                     }}
                   >
@@ -167,8 +165,6 @@ export default function CssHealth() {
                 className="mono"
                 style={{
                   fontSize: 11,
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
                   color: 'var(--ink-2)',
                   marginBottom: 'var(--r3)',
                   display: 'flex',
@@ -214,7 +210,6 @@ export default function CssHealth() {
                   padding: '3px 8px',
                   border: '1px solid var(--ink)',
                   fontSize: 11,
-                  letterSpacing: '0.04em',
                 }}
               >
                 <span style={{ color: 'var(--ink-2)' }}>{k}</span>

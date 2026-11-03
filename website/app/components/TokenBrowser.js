@@ -169,8 +169,6 @@ export default function TokenBrowser() {
               className="mono"
               style={{
                 fontSize: 11,
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
                 color: 'var(--ink-2)',
                 padding: '10px 14px',
                 borderBottom: 'var(--hair)',
@@ -236,8 +234,6 @@ export default function TokenBrowser() {
               className="mono"
               style={{
                 fontSize: 11,
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
                 color: 'var(--ink-2)',
                 padding: '10px 14px',
                 borderBottom: 'var(--hair)',

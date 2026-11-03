@@ -74,7 +74,6 @@ export default async function Gallery() {
     <main>
       <section className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
         <div className="wrap">
-          <p className="eyebrow">gallery</p>
           <h1 className="h1" style={{ fontSize: 'clamp(40px, 5.5vw, 64px)', maxWidth: '14ch' }}>
             Real extractions, on this site.
           </h1>
@@ -127,7 +126,7 @@ export default async function Gallery() {
                     </div>
                     <div style={{ padding: '14px 16px 16px' }}>
                       <div className="h3" style={{ fontSize: 16, marginBottom: 4 }}>{host(e.url)}</div>
-                      <div className="mono faint" style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10 }}>
+                      <div className="mono faint" style={{ fontSize: 10, letterSpacing: '0.1em', marginBottom: 10 }}>
                         {[e.intent, e.material, e.library].filter((x) => x && x !== 'unknown').join(' · ') || '—'}
                       </div>
                       <div className="mono" style={{ fontSize: 11, color: 'var(--fg-2)', display: 'flex', justifyContent: 'space-between', paddingTop: 10, borderTop: '1px solid var(--hairline)' }}>

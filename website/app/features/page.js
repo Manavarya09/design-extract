@@ -60,7 +60,6 @@ export default function Features() {
     <main>
       <section className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
         <div className="wrap">
-          <p className="eyebrow">features</p>
           <h1 className="h1" style={{ fontSize: 'clamp(40px, 5.5vw, 64px)', maxWidth: '14ch' }}>
             Everything designlang ships.
           </h1>
@@ -76,7 +75,7 @@ export default function Features() {
           <div className="wrap">
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', marginBottom: 28, gap: 24, flexWrap: 'wrap' }}>
               <div>
-                <p className="eyebrow">{g.title.toLowerCase()}</p>
+                <p className="eyebrow">{g.title}</p>
                 <h2 className="h2">{g.title}.</h2>
                 <p className="lede" style={{ marginTop: 6 }}>{g.body}</p>
               </div>

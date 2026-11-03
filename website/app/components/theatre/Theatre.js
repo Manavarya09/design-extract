@@ -9,18 +9,19 @@ import ResultViewer from '../ResultViewer.js';
 import ShareExtractionButton from '../ShareExtractionButton.js';
 import { livePausedMessage } from '../../../lib/static-site.js';
 import { LIVE_API, apiFetch, paywallFrom } from '../../../lib/api.js';
+import { STRIPE_SAMPLE } from './sample.js';
 
 const STAGE_LABEL = {
-  crawl: 'walking the DOM',
-  colors: 'resolving palette',
-  typography: 'reading type',
-  spacing: 'measuring rhythm',
-  shadows: 'catching shadows',
-  borders: 'tracing radii',
-  components: 'clustering components',
-  regions: 'naming regions',
-  a11y: 'auditing contrast',
-  score: 'scoring system',
+  crawl: 'Loading the page',
+  colors: 'Reading the palette',
+  typography: 'Reading the type',
+  spacing: 'Measuring spacing',
+  shadows: 'Reading shadows',
+  borders: 'Reading radii',
+  components: 'Grouping components',
+  regions: 'Naming page regions',
+  a11y: 'Checking contrast',
+  score: 'Scoring the system',
 };
 
 const SUGGESTIONS = ['stripe.com', 'linear.app', 'vercel.com', 'notion.so', 'figma.com'];
@@ -160,6 +161,8 @@ export default function Theatre({
   }, [go]);
 
   const streaming = state.status === 'streaming';
+  // Nothing has run or replayed yet: show the sample read instead of empty boxes.
+  const idle = !streaming && !state.frame && state.swatches.length === 0 && !state.summary;
   const stageLabel = state.stage ? STAGE_LABEL[state.stage] || state.stage : null;
 
   return (
@@ -171,17 +174,18 @@ export default function Theatre({
           className="thtr-form-input"
           type="text"
           inputMode="url"
-          placeholder="any-website.com"
+          placeholder="stripe.com"
           aria-label="Website URL to read"
           defaultValue=""
           disabled={streaming}
         />
         <button className="thtr-form-go" type="submit" disabled={streaming}>
-          {streaming ? 'reading…' : 'watch it read'}
+          {streaming ? 'Reading…' : 'Read site'}
         </button>
       </form>
 
       <div className="thtr-suggest">
+        <span className="thtr-suggest-label">Try</span>
         {SUGGESTIONS.map((h) => (
           <button key={h} type="button" className="thtr-chip" disabled={streaming} onClick={() => go(h)}>
             {h}
@@ -199,12 +203,14 @@ export default function Theatre({
           status={state.status}
           cached={state.cached}
           stageLabel={stageLabel}
+          sample={idle ? STRIPE_SAMPLE : null}
         />
         <SystemRail
           swatches={state.swatches}
           fontSample={state.fontSample}
           dimensions={state.dimensions}
           summary={state.summary}
+          sample={idle ? STRIPE_SAMPLE : null}
         />
       </div>
 
@@ -213,7 +219,7 @@ export default function Theatre({
       {(live || big) && state.status === 'done' && state.files && (
         <div className="thtr-output">
           <div className="thtr-output-head">
-            <h3 className="thtr-output-title">Everything it extracted from {hostOf(activeUrl)}</h3>
+            <h3 className="thtr-output-title">Everything designlang read from {hostOf(activeUrl)}</h3>
             <div className="thtr-actions">
               {state.hash && <ShareExtractionButton url={activeUrl} hash={state.hash} summary={state.summary} files={state.files} />}
             </div>

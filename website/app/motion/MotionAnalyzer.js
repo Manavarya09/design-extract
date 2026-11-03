@@ -172,13 +172,12 @@ export default function MotionAnalyzer() {
   return (
     <main className="page mp">
       <section className="mp-hero">
-        <div className="section-label"><span>§ motionlang — motion language analyzer</span></div>
         <h1 className="display mp-title">
-          See how a website <em>moves</em>.
+          See how a website moves.
         </h1>
         <p className="mp-sub">
-          Paste a URL. We extract its motion language — easing curves, durations, springs,
-          keyframes, scroll-linked animation — and bring every piece to life.
+          Paste a URL to read its motion: easing curves, durations, springs, keyframes and
+          scroll-linked animation, each one replayed so you can see it.
         </p>
 
         <form className="dx-form mp-form" onSubmit={onSubmit}>
@@ -196,7 +195,7 @@ export default function MotionAnalyzer() {
         </form>
 
         <div className="dx-suggest">
-          <span className="dx-suggest-label">try</span>
+          <span className="dx-suggest-label">Try</span>
           {SUGGESTIONS.map((s) => (
             <button key={s} type="button" className="dx-chip" disabled={status === 'loading'} onClick={() => setUrl(s)}>{s}</button>
           ))}
@@ -380,22 +379,22 @@ export default function MotionAnalyzer() {
         .mp-result { margin-top: var(--r6); display: flex; flex-direction: column; gap: var(--r6); }
 
         .mp-feel { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--r5); border: var(--hair); background: var(--paper); padding: clamp(20px, 3vw, 36px); align-items: center; }
-        .mp-feel-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--ink-3); }
+        .mp-feel-tag { font-size: 11px; color: var(--ink-3); }
         .mp-feel-word { font-family: var(--font-display); font-size: clamp(40px, 7vw, 80px); line-height: 0.95; letter-spacing: -0.03em; text-transform: lowercase; margin: 6px 0 12px; }
         .mp-feel-copy { color: var(--ink-2); font-size: 15px; line-height: 1.5; max-width: 42ch; }
         .mp-feel-host { font-size: 11.5px; color: var(--ink-3); margin-top: 14px; letter-spacing: 0.03em; }
         .mp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--paper-3); border: 1px solid var(--paper-3); }
         .mp-stat { background: var(--paper); padding: 16px 12px; text-align: center; }
         .mp-stat-n { font-family: var(--font-display); font-size: clamp(22px, 3vw, 32px); line-height: 1; }
-        .mp-stat-l { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); margin-top: 6px; }
+        .mp-stat-l { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--ink-3); margin-top: 6px; }
 
         .mp-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-        .mp-controls-note { font-size: 11px; color: var(--ink-3); letter-spacing: 0.04em; }
+        .mp-controls-note { font-size: 11px; color: var(--ink-3); }
 
         .mp-block { border: var(--hair); background: var(--paper); }
         .mp-block-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 18px; border-bottom: var(--hair); }
         .mp-block-title { font-family: var(--font-display); font-size: 19px; letter-spacing: -0.01em; }
-        .mp-block-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.08em; }
+        .mp-block-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
         .mp-block-body { padding: clamp(16px, 2.5vw, 28px); }
 
         .mp-curves { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
@@ -414,7 +413,7 @@ export default function MotionAnalyzer() {
 
         .mp-durs { display: flex; flex-direction: column; gap: 10px; }
         .mp-dur { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 12px; }
-        .mp-dur-name { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); }
+        .mp-dur-name { font-size: 11px; color: var(--ink-2); }
         .mp-dur-track { position: relative; height: 10px; background: var(--paper-2); overflow: hidden; }
         .mp-dur-fill { position: absolute; inset: 0 auto 0 0; width: 100%; transform-origin: left; animation: mp-fill linear infinite alternate; }
         @keyframes mp-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -427,7 +426,7 @@ export default function MotionAnalyzer() {
         .mp-kf-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
         .mp-kf-name { font-size: 11px; color: var(--ink); word-break: break-all; }
         .mp-kf-uses { font-size: 10px; color: var(--ink-3); }
-        .mp-badge { font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 6px; background: var(--ink); color: var(--paper); }
+        .mp-badge { font-family: var(--font-mono); font-size: 9.5px; padding: 2px 6px; background: var(--ink); color: var(--paper); }
         .mp-badge-unused { background: transparent; color: var(--ink-3); border: 1px solid var(--paper-3); }
         .mp-kf-props { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); word-break: break-all; }
 
@@ -450,7 +449,7 @@ export default function MotionAnalyzer() {
         .mp-export-file { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); margin-top: 3px; }
         .mp-export-pre { margin: 0; padding: 12px 14px; font-family: var(--font-mono); font-size: 10.5px; line-height: 1.5; color: var(--paper); background: var(--ink); max-height: 150px; overflow: auto; white-space: pre; }
         .mp-export-actions { display: flex; gap: 0; border-top: 1px solid var(--paper-3); }
-        .mp-export-actions button { flex: 1; padding: 9px; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; background: var(--paper); border: 0; cursor: pointer; color: var(--ink); }
+        .mp-export-actions button { flex: 1; padding: 9px; font-family: var(--font-mono); font-size: 10.5px; background: var(--paper); border: 0; cursor: pointer; color: var(--ink); }
         .mp-export-actions button:first-child { border-right: 1px solid var(--paper-3); }
         .mp-export-actions button:hover { background: var(--ink); color: var(--paper); }
 

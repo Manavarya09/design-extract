@@ -126,8 +126,6 @@ export default function A11ySlider() {
                   className="mono"
                   style={{
                     fontSize: 11,
-                    letterSpacing: '0.14em',
-                    textTransform: 'uppercase',
                     color: 'var(--ink-2)',
                     display: 'block',
                     marginBottom: 8,
@@ -169,8 +167,6 @@ export default function A11ySlider() {
                 className="mono"
                 style={{
                   fontSize: 11,
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
                   color: 'var(--ink-2)',
                   marginBottom: 'var(--r3)',
                 }}
@@ -193,8 +189,6 @@ export default function A11ySlider() {
                     padding: '8px 12px',
                     borderBottom: '1px solid var(--ink)',
                     color: 'var(--ink-3)',
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
                     fontSize: 10,
                   }}
                 >
@@ -344,7 +338,7 @@ function Tile({ bg, fg, ratio, label, staticTag }) {
         </span>
       </div>
       <div className="mono" style={{ fontSize: 11, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <span style={{ color: 'var(--ink-3)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+        <span style={{ color: 'var(--ink-3)', letterSpacing: '0.1em' }}>
           {label}
         </span>
         <span style={{ fontVariantNumeric: 'tabular-nums' }}>
@@ -354,8 +348,6 @@ function Tile({ bg, fg, ratio, label, staticTag }) {
           style={{
             color: staticTag.color,
             fontVariantNumeric: 'tabular-nums',
-            letterSpacing: '0.06em',
-            textTransform: 'uppercase',
             textDecoration: staticTag.underline ? 'underline' : 'none',
             textDecorationColor: 'var(--accent)',
             textUnderlineOffset: 3,

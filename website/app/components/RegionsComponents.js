@@ -138,8 +138,6 @@ function RegionOverlay() {
         className="mono"
         style={{
           fontSize: 11,
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
           color: 'var(--ink-2)',
           marginBottom: 'var(--r3)',
         }}
@@ -222,8 +220,6 @@ function RegionOverlay() {
             className="mono"
             style={{
               fontSize: 10,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
               color: 'var(--ink-3)',
               marginBottom: 'var(--r3)',
               display: 'grid',
@@ -316,8 +312,6 @@ function ComponentClusters() {
         className="mono"
         style={{
           fontSize: 11,
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
           color: 'var(--ink-2)',
           marginBottom: 'var(--r3)',
         }}
@@ -369,8 +363,6 @@ function ComponentClusters() {
                 className="mono"
                 style={{
                   fontSize: 10,
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
                   color: 'var(--ink-3)',
                 }}
               >
@@ -391,8 +383,6 @@ function ComponentClusters() {
                   style={{
                     ...v.css,
                     fontSize: 13,
-                    letterSpacing: '0.04em',
-                    textTransform: 'uppercase',
                     display: 'inline-block',
                   }}
                 >

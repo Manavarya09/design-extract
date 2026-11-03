@@ -344,7 +344,7 @@ export default async function GalleryBrandPage({ params }) {
       <section className="gb-vs-strip">
         <div className="wrap gb-vs-row">
           <div>
-            <span className="mono faint" style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase' }}>vs design-extractor.com</span>
+            <span className="mono faint" style={{ fontSize: 11 }}>vs design-extractor.com</span>
             <p style={{ margin: '6px 0 0', color: 'var(--fg-2)', fontSize: 14 }}>
               They surface <strong style={{ color: '#fff' }}>4 sections</strong> per brand (DESIGN.md · Tailwind · CSS · Tokens). designlang ships <strong style={{ color: '#fff' }}>{fileCount} artefacts</strong> for {host} and renders <strong style={{ color: '#fff' }}>12+ sections</strong> below.
             </p>
@@ -497,7 +497,7 @@ export default async function GalleryBrandPage({ params }) {
 
             {ctaVerbs.length > 0 && (
               <div className="card" style={{ padding: '20px 24px', marginBottom: 18 }}>
-                <p className="mono faint" style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', margin: '0 0 12px' }}>top CTA verbs</p>
+                <p className="mono faint" style={{ fontSize: 11, margin: '0 0 12px' }}>top CTA verbs</p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {ctaVerbs.map((v, i) => (
                     <span key={i} className="pill mono" style={{ fontSize: 12 }}>

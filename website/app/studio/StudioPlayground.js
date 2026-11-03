@@ -80,13 +80,12 @@ export default function StudioPlayground() {
   return (
     <main className="studio-page">
       <section className="studio-hero">
-        <div className="studio-eyebrow"><span>§ studio — live design-system editor</span></div>
         <h1 className="studio-title">
-          Edit a website’s design system, <em>live</em>.
+          Edit a website’s design system live.
         </h1>
         <p className="studio-sub">
           Paste any URL. Tweak the extracted tokens in the inspector and watch a wall of real
-          components — and a rebuilt page — restyle in real time. Then export DTCG tokens, CSS
+          components, and a rebuilt page, restyle in real time. Then export DTCG tokens, CSS
           variables, or a Tailwind theme.
         </p>
 
@@ -113,7 +112,7 @@ export default function StudioPlayground() {
         </form>
 
         <div className="dx-suggest">
-          <span className="dx-suggest-label">try</span>
+          <span className="dx-suggest-label">Try</span>
           {EXAMPLES.map((s) => (
             <button
               key={s}
@@ -175,7 +174,7 @@ export default function StudioPlayground() {
       <style jsx>{`
         .studio-page { max-width: 1180px; margin: 0 auto; padding: var(--r7) var(--r4) var(--r8); }
         .studio-hero { padding-top: var(--r5); }
-        .studio-eyebrow { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); margin-bottom: var(--r3); }
+        .studio-eyebrow { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; color: var(--fg-3); margin-bottom: var(--r3); }
         .studio-title { font-size: clamp(34px, 6vw, 64px); letter-spacing: -0.03em; line-height: 1.03; margin: var(--r3) 0; color: var(--fg); }
         .studio-title :global(em) { font-family: var(--font-display); font-style: italic; color: var(--accent); }
         .studio-sub { max-width: 60ch; color: var(--fg-2); font-size: 17px; line-height: 1.55; margin-bottom: var(--r5); }
