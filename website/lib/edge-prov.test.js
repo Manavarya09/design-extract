@@ -9,7 +9,7 @@ import {
 import { DEEP_OPTIONS } from './deep.js';
 import {
   fileLabel, originalLabel, specificityLabel, chainNodes, winnerSummary, tokenTitle, swatchOf, notFoundKind,
-  colorChips, typeLine, shapeLine, changeRows, edgeSections,
+  colorChips, typeLine, shapeLine, changeRows, edgeSections, notFoundNote, validationSource, changeHint, sheetLine,
 } from './edge-view.js';
 import { isSafeDeepFile, manifestFiles, storeDeep, readDeepManifest, readDeepFile } from './vault/deep-files.js';
 
@@ -135,4 +135,41 @@ test('edge gallery helpers', () => {
   assert.equal(rows[1].fromHex, null);
   const sections = edgeSections({ counts: { notFound: 1, validation: 3, loading: 0, empty: 1, toasts: 0, disabled: 2, readonly: 1 } });
   assert.deepEqual(sections.map((s) => s.count), [1, 3, 0, 1, 0, 3]);
+});
+
+// From real runs: vercel.com's root sends unknown paths to sign-in, its docs
+// answer a real 404; airbnb.com redirects every unknown path to /404.
+test('notFoundNote says where the 404 page was found, or every address tried', () => {
+  assert.equal(notFoundNote({
+    captured: true, status: 404, url: 'https://vercel.com/docs/designlang-404-x',
+    probes: [{ url: 'https://vercel.com/designlang-404-x', reason: 'unknown paths redirect to a sign-in page' }],
+  }), 'Found at /docs/designlang-404-x (404) after 1 address that was not a 404 page.');
+  assert.equal(notFoundNote({ captured: true, status: 404, url: 'https://www.airbnb.com/designlang-404-x', finalUrl: 'https://www.airbnb.com/404' }), 'Found at /404 (404).');
+  assert.match(notFoundNote({ captured: false, probes: [{ url: 'https://x.test/designlang-404-x', reason: 'unknown paths show a sign-in page' }, { url: 'https://x.test/docs/designlang-404-x', reason: 'unknown paths redirect to the home page' }] }),
+    /^Not captured\. Tried 2 addresses: \/designlang-404-x \(unknown paths show a sign-in page\); \/docs\/designlang-404-x/);
+  assert.equal(notFoundNote({ captured: false, reason: 'x' }), 'Not captured: x.');
+});
+
+// github.com's primary button, as the capture explained it.
+test('provenance lines point at the column of a minified sheet and say what to edit', () => {
+  const file = { url: 'https://github.githubassets.com/assets/primer-react-brand-css.786214fc545ca1a7.module.css', line: 1, column: 204020 };
+  assert.equal(fileLabel(file), 'primer-react-brand-css.786214fc545ca1a7.module.css:1:204020');
+  const token = {
+    prop: 'background-color', value: '#08872b',
+    winner: { selector: '.Button--primary', file },
+    chain: { steps: [
+      { name: '--brand-button-primary-bgColor-rest', declared: 'var(--base-color-scale-green-6)', source: { selector: ':root', file: { url: 'https://x.test/brand.css', line: 1, column: 50 } } },
+      { name: '--base-color-scale-green-6', declared: '#08872b', source: { selector: '[data-color-mode]', file: { url: 'https://x.test/primitives.css', line: 1, column: 900, original: { source: 'src/base/color.scss', line: 12 } } } },
+    ] },
+  };
+  assert.equal(changeHint(token), 'Change --base-color-scale-green-6 where [data-color-mode] sets it, in src/base/color.scss:12 (served as primitives.css:1:900): every rule that reads --brand-button-primary-bgColor-rest follows.');
+  assert.match(changeHint({ ...token, chain: null }), /^Change background-color in \.Button--primary, in primer-react-brand-css\.786214fc545ca1a7\.module\.css:1:204020\. It is a literal value/);
+  assert.equal(sheetLine({ url: 'https://vercel.com/a/2-ns0.css', sourceMap: 'unavailable', mapProblem: 'the map is declared but the server answers 403' }), '2-ns0.css: the map is declared but the server answers 403');
+  assert.equal(sheetLine({ url: 'https://x.test/app.css', sourceMap: 'none' }), 'app.css: no source map');
+});
+
+test('validationSource names the contact page validation was read on', () => {
+  assert.equal(validationSource({ page: 'https://stripe.com/contact/sales' }, 'https://stripe.com/'), 'Read on /contact/sales: the page itself has no form with rules.');
+  assert.equal(validationSource({ page: 'https://stripe.com/' }, 'https://stripe.com/'), '');
+  assert.equal(validationSource({}, 'https://stripe.com/'), '');
 });
