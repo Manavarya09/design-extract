@@ -150,3 +150,17 @@ describe('components: parts are not components', () => {
     assert.equal(extractComponents(styles).buttons.baseStyle.borderRadius, '8px');
   });
 });
+
+describe('diff: a heading size change reads as one role change', () => {
+  // Local stripe.com copy before/after `h1{font-size:72px}` (captured scale, trimmed)
+  const before = { typography: { body: { size: 16 }, scale: [
+    { size: 56, tags: ['h2'] }, { size: 48, tags: ['span', 'p', 'h1', 'div'] }, { size: 32, tags: ['h2', 'p', 'h3'] }, { size: 16, tags: ['p', 'h4'] },
+  ] } };
+  const after = { typography: { body: { size: 16 }, scale: [
+    { size: 72, tags: ['h1', 'em', 'span'] }, { size: 56, tags: ['h2'] }, { size: 48, tags: ['span', 'p', 'div', 'h4'] }, { size: 32, tags: ['h2', 'p', 'h3'] }, { size: 16, tags: ['p', 'h4'] },
+  ] } };
+  it('reports "H1 size 48px -> 72px" as minor, not "font size 72 added"', () => {
+    const d = diffSnapshots(toSnapshot(before, {}), toSnapshot(after, {}));
+    assert.deepEqual(d.changes.map(c => [c.key, c.severity, c.from, c.to]), [['type.size.h1', 'minor', 48, 72]]);
+  });
+});
