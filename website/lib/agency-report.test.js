@@ -129,7 +129,7 @@ test('nothing from the brand or the site can inject markup', () => {
   const html = renderReportHtml(report, evil, { title: '</title><script>1</script>', clientName: '<i>c</i>' });
   assert.doesNotMatch(html, /<script>/i);
   assert.doesNotMatch(html, /<img src=x/);
-  assert.doesNotMatch(html, /onerror=alert/);
+  assert.doesNotMatch(html, /<[^>]*onerror=/);
   assert.doesNotMatch(html, /<svg onload/);
   assert.doesNotMatch(html, /<b onmouseover/);
   assert.doesNotMatch(html, /evil\.test/, 'a URL logo is dropped');
