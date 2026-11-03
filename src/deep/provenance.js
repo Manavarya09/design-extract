@@ -23,6 +23,9 @@ export const PROVENANCE_LIMITS = Object.freeze({
   maxMapBytes: 2 * 1024 * 1024,
   mapTimeoutMs: 5000,
   maxOverridden: 6,
+  // Kept back from the token loop so the source maps still get read on a
+  // slow page (github.com spent the whole budget on tokens and mapped none).
+  mapReserveMs: 8000,
 });
 
 // ---- specificity ---------------------------------------------------------
@@ -774,7 +777,7 @@ export async function captureProvenance(url, options = {}) {
 
     const deadline = started + limits.totalMs;
     for (const token of scan.tokens) {
-      if (Date.now() > deadline) { errors.push({ stage: 'tokens', error: 'time cap' }); break; }
+      if (Date.now() > deadline - limits.mapReserveMs) { errors.push({ stage: 'tokens', error: 'time cap' }); break; }
       const prop = ROLE_PROP[token.role] || 'color';
       const explanations = [];
       for (const i of token.reps) {

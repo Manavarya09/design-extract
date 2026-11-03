@@ -419,6 +419,15 @@ test('provenance finds the winning rule, the var chain, the overridden rules and
   assert.ok(r.usage.nodes <= 40);
 });
 
+// github.com under load spent the whole budget on tokens and read no source
+// map. The token loop now stops early enough to leave time for the maps.
+test('the token loop leaves the map reserve unspent', { timeout: 90_000 }, async (t) => {
+  if (!canRun) return t.skip('no Chromium');
+  const r = await captureProvenance(url, { limits: { totalMs: 60_000, mapReserveMs: 59_999 } });
+  assert.ok(r.errors.some((e) => e.stage === 'tokens' && e.error === 'time cap'), JSON.stringify(r.errors));
+  assert.equal(r.tokens.length, 0);
+});
+
 test('without named tokens it ranks what the page uses', { timeout: 90_000 }, async (t) => {
   if (!canRun) return t.skip('no Chromium');
   const r = await captureProvenance(url, {});
