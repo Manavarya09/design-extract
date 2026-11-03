@@ -74,12 +74,12 @@ function Debt() {
       <text x="130" y="146" textAnchor="middle" fontSize="11" {...text} fontWeight={600}>sample score</text>
       <g transform="translate(212 40)">
         <rect width="120" height="30" rx="15" fill={LIME} />
-        <text x="60" y="20" textAnchor="middle" fontSize="12" {...text}>Not built yet</text>
+        <text x="60" y="20" textAnchor="middle" fontSize="12" {...text}>Live now</text>
       </g>
       {rows.map(([label, w, c], i) => (
-        <g key={label} transform={`translate(32 ${166 + i * 20})`}>
+        <g key={label} transform={`translate(26 ${166 + i * 20})`}>
           <text x="0" y="11" fontSize="11.5" {...text} fontWeight={600}>{label}</text>
-          <rect x="70" y="2" width="248" height="12" rx="6" fill={GREY} strokeWidth="0" />
+          <rect x="70" y="2" width="240" height="12" rx="6" fill={GREY} strokeWidth="0" />
           <rect className="ill-fill" style={d(i * 0.2)} x="70" y="2" width={w} height="12" rx="6" fill={c} strokeWidth="0" />
         </g>
       ))}
