@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { STATIC_SITE, livePausedMessage } from '../../lib/static-site.js';
+import { livePausedMessage } from '../../lib/static-site.js';
+import { LIVE_API, apiFetch, paywallFrom } from '../../lib/api.js';
 
 const EXAMPLES = ['stripe.com', 'linear.app', 'vercel.com', 'notion.so'];
 
@@ -25,7 +26,7 @@ export default function StudioPlayground() {
     const raw = (rawUrl != null ? rawUrl : (inputRef.current?.value || '')).trim();
     if (!raw) return;
     const url = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
-    if (STATIC_SITE) {
+    if (!LIVE_API) {
       setErrorMsg(livePausedMessage(url));
       setStatus('error');
       return;
@@ -33,11 +34,12 @@ export default function StudioPlayground() {
     setStatus('loading');
     setErrorMsg(null);
     try {
-      const res = await fetch('/api/studio', {
+      const res = await apiFetch('/api/studio', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ url }),
       });
+      await paywallFrom(res);
       const json = await res.json();
       if (!res.ok) {
         setErrorMsg(json.error || 'Could not open the studio for that URL.');

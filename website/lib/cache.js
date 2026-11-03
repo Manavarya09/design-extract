@@ -1,11 +1,11 @@
-// Vercel Blob-backed cache for extraction payloads.
+// Cache for extraction payloads (disk on the server, Blob on Vercel; see store.js).
 //
 // TTL: 24h, enforced on read by checking `generatedAt` in the stored payload.
 // Key: normalized URL → SHA-256 hex.
-// Gracefully no-ops when BLOB_READ_WRITE_TOKEN is absent (local dev).
+// Gracefully no-ops when there is no store (local dev).
 
 import { createHash } from 'node:crypto';
-import { readBlobJson } from './blob-json.js';
+import { hasStore, readJson, writeJson, listKeys } from './store.js';
 
 const TTL_MS = 24 * 60 * 60 * 1000;
 let warnedMissingToken = false;
@@ -16,9 +16,9 @@ export function cacheKey(url) {
 }
 
 function hasBlob() {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!hasStore()) {
     if (!warnedMissingToken) {
-      console.log('[cache] BLOB_READ_WRITE_TOKEN not set — skipping cache');
+      console.log('[cache] no DATA_DIR or BLOB_READ_WRITE_TOKEN — skipping cache');
       warnedMissingToken = true;
     }
     return false;
@@ -33,7 +33,7 @@ function blobPath(key) {
 export async function getCached(key) {
   if (!hasBlob()) return null;
   try {
-    const payload = await readBlobJson(blobPath(key));
+    const payload = await readJson(blobPath(key));
     if (!payload) return null;
 
     const generatedAt = typeof payload?.generatedAt === 'number' ? payload.generatedAt : 0;
@@ -49,18 +49,12 @@ export async function getCached(key) {
 export async function putCached(key, { design }) {
   if (!hasBlob()) return;
   try {
-    const { put } = await import('@vercel/blob');
     const payload = {
       generatedAt: Date.now(),
       expiresAt: Date.now() + TTL_MS,
       design,
     };
-    await put(blobPath(key), JSON.stringify(payload), {
-      access: 'public',
-      contentType: 'application/json',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-    });
+    await writeJson(blobPath(key), payload);
   } catch (err) {
     console.error('[cache] write failed', err?.message);
   }
@@ -81,20 +75,15 @@ export async function getCachedByHash(hash) {
 export async function listRecent(limit = 24) {
   if (!hasBlob()) return [];
   try {
-    const { list } = await import('@vercel/blob');
     // Pull more than we need so we can drop expired ones.
-    const result = await list({ prefix: 'extract-cache/', limit: limit * 2 });
+    const keys = await listKeys('extract-cache/', limit * 2);
     const entries = await Promise.all(
-      (result.blobs || [])
-        .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime())
-        .slice(0, limit * 2)
-        .map(async (blob) => {
+      keys.map(async ({ key }) => {
           try {
-            const m = blob.pathname.match(/^extract-cache\/([a-f0-9]{64})\.json$/);
+            const m = key.match(/^extract-cache\/([a-f0-9]{64})\.json$/);
             if (!m) return null;
-            const res = await fetch(blob.url, { cache: 'no-store' });
-            if (!res.ok) return null;
-            const payload = await res.json();
+            const payload = await readJson(key);
+            if (!payload) return null;
             const generatedAt = typeof payload?.generatedAt === 'number' ? payload.generatedAt : 0;
             if (Date.now() - generatedAt > TTL_MS) return null;
             const design = payload?.design;

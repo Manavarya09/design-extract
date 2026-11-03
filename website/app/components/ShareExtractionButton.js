@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { API_BASE, LIVE_API } from '../../lib/api.js';
 
 const SITE = 'https://designlang.app';
 
@@ -21,8 +22,8 @@ export default function ShareExtractionButton({ url, hash, summary, files }) {
   // renderer so the PDF works without a Blob cache hit. Fall back to the
   // permalink GET (cache-backed) only when we don't have the HTML on hand.
   const brandHtml = files ? Object.entries(files).find(([n]) => n.endsWith('.brand.html'))?.[1] : null;
-  const pdfUrl = hash ? `/api/pdf/${hash}` : null;
-  const canPdf = Boolean(brandHtml || pdfUrl);
+  const pdfUrl = hash && LIVE_API ? `${API_BASE}/api/pdf/${hash}` : null;
+  const canPdf = LIVE_API && Boolean(brandHtml || pdfUrl);
 
   function tweet() {
     const intent = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(permalink)}`;
@@ -47,7 +48,7 @@ export default function ShareExtractionButton({ url, hash, summary, files }) {
     setPdfBusy(true); setPdfError(null);
     try {
       const res = brandHtml
-        ? await fetch('/api/pdf', {
+        ? await fetch(`${API_BASE}/api/pdf`, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ html: brandHtml, host }),

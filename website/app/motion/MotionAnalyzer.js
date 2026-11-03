@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { STATIC_SITE, livePausedMessage } from '../../lib/static-site.js';
+import { livePausedMessage } from '../../lib/static-site.js';
+import { LIVE_API, apiFetch, paywallFrom } from '../../lib/api.js';
 
 // ─── Bézier helpers (shared shape with gallery MotionLab) ───
 const NAMED = {
@@ -97,20 +98,21 @@ export default function MotionAnalyzer() {
     const value = (rawUrl ?? inputRef.current?.value ?? '').trim();
     if (!value || status === 'loading') return;
     const url = /^https?:\/\//.test(value) ? value : `https://${value}`;
-    if (STATIC_SITE) {
+    if (!LIVE_API) {
       setErrorMsg(livePausedMessage(url)); setStatus('error');
       return;
     }
     setStatus('loading'); setErrorMsg(null); setData(null);
     try {
-      const res = await fetch('/api/motion', {
+      const res = await apiFetch('/api/motion', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ url }),
       });
+      const gated = await paywallFrom(res);
       const json = await res.json().catch(() => null);
       if (!res.ok) {
-        setErrorMsg(json?.error || `Failed (${res.status})`);
+        setErrorMsg(gated?.error || json?.error || `Failed (${res.status})`);
         setStatus('error');
         return;
       }

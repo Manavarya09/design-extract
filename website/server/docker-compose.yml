@@ -1,0 +1,28 @@
+# Runs on the Oracle VM from website/server/: `docker compose up -d --build`.
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: website/server/Dockerfile
+    env_file: .env
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    # Chromium needs more shared memory than Docker's 64 MB default.
+    shm_size: 1gb
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  data:
+  caddy_data:

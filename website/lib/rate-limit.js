@@ -40,7 +40,7 @@ export function _resetRateLimit() {
 // Cost: a few hundred bytes per IP per day. Negligible.
 
 import { createHash } from 'node:crypto';
-import { readBlobJson } from './blob-json.js';
+import { hasStore, readJson, writeJson } from './store.js';
 
 function rlPath(key) {
   return `ratelimit/${createHash('sha256').update(String(key)).digest('hex')}.json`;
@@ -48,23 +48,17 @@ function rlPath(key) {
 
 // null: no counter yet. undefined: Blob couldn't be read.
 async function readCounter(path) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
+  if (!hasStore()) return null;
   try {
-    return await readBlobJson(path, { fresh: true });
+    return await readJson(path, { fresh: true });
   } catch { return undefined; }
 }
 
 // Returns whether the write landed.
 async function writeBlobJson(path, payload) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return false;
+  if (!hasStore()) return false;
   try {
-    const { put } = await import('@vercel/blob');
-    await put(path, JSON.stringify(payload), {
-      access: 'public',
-      contentType: 'application/json',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-    });
+    await writeJson(path, payload);
     return true;
   } catch { return false; /* swallow — better to allow than 500 on Blob outage */ }
 }
@@ -78,8 +72,8 @@ export async function checkRateBlob(
   const now = Date.now();
   const path = rlPath(key);
 
-  // No Blob configured (local dev) → permissive fallback.
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  // No store configured (local dev) → permissive fallback.
+  if (!hasStore()) {
     return { allowed: true, remaining: limit - 1, resetAt: now + windowMs, persistent: false };
   }
 
@@ -116,7 +110,7 @@ export async function checkRateBlob(
 // in-memory check comes first, and the Blob check fails closed, so the cap
 // holds when Blob is unavailable. Concurrent reads can overshoot by a few (no
 // atomic counter on Blob); the in-memory check bounds that per instance.
-export const LIVE_READS_PER_DAY = 20;
+export const LIVE_READS_PER_DAY = Number(process.env.LIVE_READS_PER_DAY) || 20;
 
 export async function checkLiveReadBudget() {
   const mem = checkRate('live-reads:all', { limit: LIVE_READS_PER_DAY });

@@ -9,9 +9,11 @@
 import { renameSync, existsSync, cpSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
-const SERVER_ONLY = ['app/api', 'app/x', 'app/watch'];
+// proxy.js is the API server's CORS layer; a static export can't have one.
+const SERVER_ONLY = ['app/api', 'app/x', 'app/watch', 'proxy.js'];
 const OVERRIDES = ['watch'];
-const aside = (dir) => dir.replace(/app\/([^/]+)$/, 'app/_static-skip-$1');
+const aside = (path) =>
+  path === 'proxy.js' ? '_static-skip-proxy.js.txt' : path.replace(/app\/([^/]+)$/, 'app/_static-skip-$1');
 
 // Cloudflare Pages rules for links into the server-only routes.
 const REDIRECTS = `/badge/* /badge.svg 200

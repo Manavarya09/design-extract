@@ -10,7 +10,8 @@
 
 import { extractDesignLanguage } from '../../../../src/index.js';
 import { validateTargetUrl } from '../../../../website/lib/url-safety.js';
-import { checkRate, checkRateBlob, checkLiveReadBudget } from '../../../../website/lib/rate-limit.js';
+import { checkLiveReadBudget } from '../../../../website/lib/rate-limit.js';
+import { claimLiveRun, refundFreeRun } from '../../../../website/lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../../website/lib/cache.js';
 import { buildFiles, buildSummary } from '../../../../website/lib/build-files.js';
 import { wantsTheatre, frameEvent, THEATRE_SCREENCAST_OPTS } from '../../../../website/lib/theatre.js';
@@ -173,43 +174,25 @@ export async function POST(request) {
     });
   }
 
+  // Live runs need an account: one free run, then a subscription. Replays
+  // (replayOnly, above) stay open so the homepage hero can loop for everyone.
+  const host = new URL(targetUrl).hostname;
   if (!cached) {
-    // First-line per-instance memory guard (cheap, blunts hammering within an instance).
-    const memRate = checkRate(`extract:${ip}`, { limit: 2 });
-    if (!memRate.allowed) {
-      return Response.json(
-        {
-          error: 'Free demo: 2 extractions per day. Use the CLI for unlimited: npx designlang ' + new URL(targetUrl).hostname,
-          resetAt: memRate.resetAt,
-          cli: 'npx designlang ' + new URL(targetUrl).hostname,
-        },
-        { status: 429, headers: { 'retry-after': String(Math.ceil((memRate.resetAt - Date.now()) / 1000)) } }
-      );
-    }
-    // Persistent Blob-backed limit (survives cold starts, real cross-instance enforcement).
-    const blobRate = await checkRateBlob(`extract:${ip}`, { limit: 2 });
-    if (!blobRate.allowed) {
-      return Response.json(
-        {
-          error: 'Free demo: 2 extractions per day. Use the CLI for unlimited: npx designlang ' + new URL(targetUrl).hostname,
-          resetAt: blobRate.resetAt,
-          cli: 'npx designlang ' + new URL(targetUrl).hostname,
-        },
-        { status: 429, headers: { 'retry-after': String(Math.ceil((blobRate.resetAt - Date.now()) / 1000)) } }
-      );
-    }
+    // Site-wide cap, so a burst can't overload the one server.
     const budget = await checkLiveReadBudget();
     if (!budget.allowed) {
       return Response.json(
         {
-          error: "The free demo has used today's live reads. Run it locally: npx designlang " + new URL(targetUrl).hostname,
+          error: 'The site is busy with live reads right now. Try again later, or run it locally: npx designlang ' + host,
           resetAt: budget.resetAt,
-          cli: 'npx designlang ' + new URL(targetUrl).hostname,
+          cli: 'npx designlang ' + host,
         },
         { status: 429, headers: { 'retry-after': String(Math.ceil((budget.resetAt - Date.now()) / 1000)) } }
       );
     }
   }
+  const claim = await claimLiveRun(request, 'extract', targetUrl);
+  if (claim instanceof Response) return claim;
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -286,6 +269,8 @@ export async function POST(request) {
         }
       } catch (err) {
         console.error('[extract] failed', { url: targetUrl, ip, message: err?.message });
+        // A failed read shouldn't use up someone's only free run.
+        await refundFreeRun(claim);
         controller.enqueue(ndjson({ type: 'error', error: err?.message || 'Extraction failed' }));
       } finally {
         controller.close();

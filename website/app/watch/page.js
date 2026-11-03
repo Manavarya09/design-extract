@@ -29,8 +29,8 @@ export default async function WatchPage({ searchParams }) {
             Watch the browser <em style={{ fontStyle: 'normal', color: 'var(--red-3)' }}>read</em> a site.
           </h1>
           <p className="lede" style={{ marginTop: 18, maxWidth: '52ch' }}>
-            Real headless Chromium opens the page and reads its design system in real time. No
-            install, no account. Then share the result.
+            Real headless Chromium opens the page and reads its design system in real time.
+            Your first run is free when you sign in. Then share the result.
           </p>
         </div>
       </section>

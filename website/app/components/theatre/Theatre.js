@@ -7,7 +7,8 @@ import SystemRail from './SystemRail.js';
 import StageTicker from './StageTicker.js';
 import ResultViewer from '../ResultViewer.js';
 import ShareExtractionButton from '../ShareExtractionButton.js';
-import { STATIC_SITE, livePausedMessage } from '../../../lib/static-site.js';
+import { livePausedMessage } from '../../../lib/static-site.js';
+import { LIVE_API, apiFetch, paywallFrom } from '../../../lib/api.js';
 
 const STAGE_LABEL = {
   crawl: 'walking the DOM',
@@ -73,8 +74,8 @@ export default function Theatre({
   const run = useCallback(async (rawUrl, { replayOnly = false } = {}) => {
     const url = (rawUrl || '').trim();
     if (!url || runningRef.current) return;
-    if (STATIC_SITE) {
-      // No server on the static site: the hero stays still, a submit points at the CLI.
+    if (!LIVE_API) {
+      // Built without an API server: the hero stays still, a submit points at the CLI.
       dispatch(replayOnly ? { type: 'idle' } : { type: 'error', error: livePausedMessage(url) });
       return;
     }
@@ -85,7 +86,7 @@ export default function Theatre({
 
     let res;
     try {
-      res = await fetch('/api/extract?theatre=1', {
+      res = await apiFetch('/api/extract?theatre=1', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ url, theatre: true, replayOnly }),
@@ -97,9 +98,15 @@ export default function Theatre({
     }
 
     if (!res.ok) {
+      const gated = await paywallFrom(res);
+      if (gated) {
+        dispatch({ type: 'error', error: gated.error });
+        runningRef.current = false;
+        return;
+      }
       let body = null;
       try { body = await res.json(); } catch {}
-      if (res.status === 429) setRateLimitMsg(body?.error || 'Free demo limit reached. Use the CLI for unlimited.');
+      if (res.status === 429) setRateLimitMsg(body?.error || 'The site is busy right now. Use the CLI for unlimited.');
       dispatch({ type: 'error', error: body?.error || 'Could not read that site. Try another URL.' });
       runningRef.current = false;
       return;

@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@sparticuz/chromium": "^147.0.0",
+    "@supabase/supabase-js": "^2.118.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.3.3",
     "@vercel/speed-insights": "^2.0.0",
@@ -17,7 +18,7 @@
     "motion": "^12.38.0",
     "next": "16.4.3",
     "ogl": "^1.0.11",
-    "playwright-core": "^1.59.1",
+    "playwright-core": "^1.61.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },

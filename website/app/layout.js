@@ -5,6 +5,8 @@ import { STATIC_SITE } from '../lib/static-site.js';
 import SponsorSlot from './components/SponsorSlot';
 import StructuredData from './components/StructuredData';
 import MobileMenu from './components/MobileMenu';
+import AccountMenu from './components/account/AccountMenu';
+import PaywallDialog from './components/account/PaywallDialog';
 import {
   SITE_URL,
   SITE_NAME,
@@ -118,9 +120,11 @@ async function Nav() {
           <a href="/motion"><span>Motion</span></a>
           <a href="/spec"><span>Spec</span></a>
           <a href="/vs/design-extractor"><span>vs</span></a>
+          <a href="/pricing"><span>Pricing</span></a>
         </nav>
 
         <div className="nav-right">
+          <AccountMenu />
           <a
             href="https://github.com/Manavarya09/design-extract"
             target="_blank"
@@ -172,6 +176,7 @@ function Footer() {
             <a href="/gallery">Gallery</a>
             <a href="/spec">DESIGN.md spec</a>
             <a href="/vs/design-extractor">vs design-extractor</a>
+            <a href="/pricing">Pricing</a>
           </div>
           <div className="ftr-col">
             <span className="ftr-title">Install</span>
@@ -243,6 +248,7 @@ export default function RootLayout({ children }) {
         {children}
         <Footer />
         <SponsorSlot />
+        <PaywallDialog />
         {/* Vercel-only scripts: they 404 on the static site. */}
         {!STATIC_SITE && <Analytics />}
         {!STATIC_SITE && <SpeedInsights />}

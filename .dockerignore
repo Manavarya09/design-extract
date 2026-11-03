@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+website/out
+website/server/.env
+.git
+.wrangler
+bench
+design-extract-output
+chrome-extension
+figma-plugin
+raycast-extension
+vscode-extension
+marketplace

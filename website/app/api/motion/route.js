@@ -8,7 +8,8 @@
 
 import { extractDesignLanguage } from '../../../../src/index.js';
 import { validateTargetUrl } from '../../../lib/url-safety.js';
-import { checkRate, checkRateBlob, checkLiveReadBudget } from '../../../lib/rate-limit.js';
+import { checkLiveReadBudget } from '../../../lib/rate-limit.js';
+import { claimLiveRun, refundFreeRun } from '../../../lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../lib/cache.js';
 import { getBrowserOptions, getLocalBrowserOptions, isBrowserlessFailure } from '../../../lib/browser.js';
 import { formatMotionTokens } from '../../../../src/formatters/motion-tokens.js';
@@ -27,11 +28,6 @@ function err(status, message, extra) {
   return Response.json({ error: message, ...extra }, { status });
 }
 
-function extractIp(request) {
-  const xff = request.headers.get('x-forwarded-for');
-  if (xff) return xff.split(',')[0].trim();
-  return request.headers.get('x-real-ip')?.trim() || 'unknown';
-}
 
 // Pull the accent color + meta the dashboard uses for curve/dot tinting.
 function present(design, cached) {
@@ -61,23 +57,16 @@ export async function POST(request) {
   if (!validation.ok) return err(validation.status, validation.reason);
   const targetUrl = validation.url;
 
-  // Cache hit serves free — shared with /api/extract and /x/<hash>.
+  // Live runs need an account: one free run, then a subscription.
   const key = cacheKey(targetUrl);
   const cached = await getCached(key);
-  if (cached?.design) return Response.json(present(cached.design, true));
-
-  // Same free-demo limit as /api/extract (motion runs the full extraction).
-  const ip = extractIp(request);
   const host = new URL(targetUrl).hostname;
-  const limited = () => err(429,
-    `Free demo: 2 extractions per day. Use the CLI for unlimited: npx designlang ${host}`,
-    { cli: `npx designlang ${host}` },
-  );
-  if (!checkRate(`extract:${ip}`, { limit: 2 }).allowed) return limited();
-  if (!(await checkRateBlob(`extract:${ip}`, { limit: 2 })).allowed) return limited();
-  if (!(await checkLiveReadBudget()).allowed) {
-    return err(429, `The free demo has used today's live reads. Run it locally: npx designlang ${host}`, { cli: `npx designlang ${host}` });
+  if (!cached?.design && !(await checkLiveReadBudget()).allowed) {
+    return err(429, `The site is busy with live reads right now. Try again later, or run it locally: npx designlang ${host}`, { cli: `npx designlang ${host}` });
   }
+  const claim = await claimLiveRun(request, 'motion', targetUrl);
+  if (claim instanceof Response) return claim;
+  if (cached?.design) return Response.json(present(cached.design, true));
 
   const browserOpts = await getBrowserOptions();
   let design;
@@ -87,6 +76,7 @@ export async function POST(request) {
     if (browserOpts.wsEndpoint && isBrowserlessFailure(e)) {
       design = await extractDesignLanguage(targetUrl, await getLocalBrowserOptions());
     } else {
+      await refundFreeRun(claim);
       return err(500, e?.message || 'Extraction failed');
     }
   }
