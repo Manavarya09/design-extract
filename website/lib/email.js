@@ -253,14 +253,14 @@ export function renderPlanEndedEmail({ siteUrl = DEFAULT_SITE, count = 1 }) {
   });
 }
 
-export function renderPausedEmail({ monitor, siteUrl = DEFAULT_SITE }) {
+export function renderPausedEmail({ monitor, reason, siteUrl = DEFAULT_SITE }) {
   const host = hostOf(monitor.url);
   return simpleMessage({
-    subject: `Monitor paused: ${host} kept failing`,
+    subject: reason ? `Monitor paused: ${host}` : `Monitor paused: ${host} kept failing`,
     heading: `We paused your ${host} monitor`,
     paragraphs: [
-      `${monitor.url} has failed every check for 14 days, so we stopped checking it.`,
-      'Resume it from the monitors page once the site is back.',
+      reason || `${monitor.url} has failed every check for 14 days, so we stopped checking it.`,
+      'Resume it from the monitors page once this is sorted out.',
     ],
     cta: { href: `${siteUrl}/monitors`, label: 'Open your monitors' },
     siteUrl,
