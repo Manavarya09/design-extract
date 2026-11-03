@@ -242,7 +242,7 @@ begin
   assert public.claim_credits(viewer_, 'extract', 'https://site.test', 1, 'web', ws)->>'billed' = 'forbidden', 'viewer cannot spend';
   assert public.claim_credits(stranger, 'extract', 'https://site.test', 1, 'web', ws)->>'billed' = 'forbidden', 'stranger cannot spend';
   assert public.claim_credits(editor_, 'extract', 'https://site.test', 101, 'web', ws)->>'billed' = 'quota', 'pool is shared and capped';
-  assert public.claim_credits(null, 'extract', 'https://site.test', 100, 'monitor', ws)->>'billed' = 'paid', 'monitors spend without a person';
+  assert public.claim_credits(null, 'extract', 'https://site.test', 100, 'monitor', null, mon)->>'billed' = 'paid', 'monitors spend without a person';
   assert (public.workspace_overview(owner_, ws)->'limits'->>'credits_used')::int = 1000, 'overview shows the pool';
   assert (select credits_used from public.credit_status where user_id = editor_) = 0, 'personal credits untouched';
 
@@ -255,6 +255,96 @@ begin
   assert (public.workspace_overview(owner_, ws)->>'seats')::int = 15, 'agency seats';
   assert (public.workspace_overview(owner_, ws)->'limits'->>'credits')::int = 3500, 'agency credits';
   update public.workspaces set paid_plan = 'team' where id = ws;
+end $$;
+
+-- ---- limits need membership; monitor charges are resolved in SQL; stale access is pruned ----
+do $$
+declare
+  owner_ uuid := '00000000-0000-0000-0000-0000000000b1';
+  admin_ uuid := '00000000-0000-0000-0000-0000000000b2';
+  editor_ uuid := '00000000-0000-0000-0000-0000000000b3';
+  stranger uuid := '00000000-0000-0000-0000-0000000000b5';
+  c1 uuid := '00000000-0000-0000-0000-0000000000c1';
+  c2 uuid := '00000000-0000-0000-0000-0000000000c2';
+  pro uuid := '00000000-0000-0000-0000-0000000000a1';
+  ws uuid := (select id from public.workspaces where name = 'Studio');
+  proj uuid := (select id from public.projects where name = 'Site');
+  tmon uuid := (select id from public.monitors where workspace_id = (select id from public.workspaces where name = 'Studio') limit 1);
+  pmon uuid := (select id from public.monitors where project_id = (select id from public.projects where name = 'legacy'));
+  snap uuid := (select id from public.snapshots where project_id = (select id from public.projects where name = 'Site') limit 1);
+  pws uuid := public.ensure_personal_workspace('00000000-0000-0000-0000-0000000000a1');
+  c jsonb; before_ int; inv public.workspace_invites;
+begin
+  -- (2) a workspace you are not in is not found, by limits as by create_project.
+  perform pg_temp.expect_error(format($q$select public.vault_limits(%L, %L)$q$, stranger, ws), 'workspace_not_found');
+  perform pg_temp.expect_error(format($q$select * from public.monitor_limits(%L, %L)$q$, stranger, ws), 'workspace_not_found');
+  perform pg_temp.expect_error(format($q$select public.vault_limits(%L, %L)$q$, pro, ws), 'workspace_not_found');
+  assert (public.vault_limits(pro, pws)->>'max_projects')::int = 10, 'own workspace still fine';
+
+  -- (3) a monitor run is billed to its monitor's workspace, whoever is named.
+  select credits_used into before_ from public.credit_status where user_id = pro;
+  update public.workspaces set paid_plan = 'agency' where id = ws;   -- room in the pool
+  c := public.claim_credits(pro, 'extract', 'https://site.test', 1, 'monitor', null, tmon);
+  assert c->>'billed' = 'paid', 'team monitor billed';
+  assert (select workspace_id from public.runs where id = (c->>'run_id')::bigint) = ws, 'to the team pool';
+  assert (select credits_used from public.credit_status where user_id = pro) = before_, 'not to the named user';
+  assert public.claim_credits(pro, 'extract', 'https://site.test', 1, 'monitor', null, null)->>'billed' = 'forbidden', 'no monitor id';
+  assert public.claim_credits(pro, 'extract', 'https://site.test', 1, 'monitor', null, gen_random_uuid())->>'billed' = 'forbidden', 'unknown monitor';
+  assert public.claim_credits(pro, 'extract', 'https://site.test', 1, 'monitor', pws, tmon)->>'billed' = 'forbidden', 'workspace must match the monitor';
+  assert public.claim_credits(pro, 'extract', 'https://site.test', 1, 'web', null, tmon)->>'billed' = 'forbidden', 'web runs cannot name a monitor';
+  -- A personal monitor is billed to its own account even if someone else is named.
+  c := public.claim_credits(editor_, 'extract', 'https://legacy.test', 1, 'monitor', null, pmon);
+  assert c->>'billed' = 'paid', 'personal monitor billed';
+  assert (select user_id from public.runs where id = (c->>'run_id')::bigint) = pro, 'to the monitor owner';
+  assert (select credits_used from public.credit_status where user_id = editor_) = 0, 'not to the named user';
+
+  -- (1) demotion and removal take back what the person made.
+  insert into auth.users (id, email) values (c1, 'c1@t.test'), (c2, 'c2@t.test');
+  perform public.create_invite(owner_, ws, 'c1@t.test', 'admin', repeat('e', 64), now() + interval '7 days');
+  perform public.accept_invite(c1, 'c1@t.test', repeat('e', 64));
+  perform public.create_invite(owner_, ws, 'c2@t.test', 'admin', repeat('f', 64), now() + interval '7 days');
+  perform public.accept_invite(c2, 'c2@t.test', repeat('f', 64));
+  -- Each makes an invite, a share and a context key.
+  perform public.create_invite(c1, ws, 'd1@t.test', 'viewer', repeat('1', 63) || 'a', now() + interval '7 days');
+  insert into public.shares (token, user_id, kind, a) values ('c1share', c1, 'snapshot', snap);
+  perform public.create_context_key(c1, proj, 'c1 key', repeat('1', 63) || 'b', 'dl_c1', null);
+  perform public.create_invite(c2, ws, 'd2@t.test', 'viewer', repeat('2', 63) || 'a', now() + interval '7 days');
+  insert into public.shares (token, user_id, kind, a) values ('c2share', c2, 'snapshot', snap);
+  perform public.create_context_key(c2, proj, 'c2 key', repeat('2', 63) || 'b', 'dl_c2', null);
+
+  -- Admin to editor: invites and keys go, the editor keeps their share links.
+  perform public.change_member_role(owner_, ws, c1, 'editor');
+  assert (select revoked_at from public.workspace_invites where email = 'd1@t.test') is not null, 'invite revoked on demotion';
+  assert (select revoked_at from public.context_keys where label = 'c1 key') is not null, 'key revoked on demotion';
+  assert exists (select 1 from public.shares where token = 'c1share'), 'editor keeps shares';
+  -- Editor to viewer: shares go too.
+  perform public.change_member_role(owner_, ws, c1, 'viewer');
+  assert not exists (select 1 from public.shares where token = 'c1share'), 'share deleted on demotion to viewer';
+  -- A change that keeps admin rights takes nothing back (hand-over demotes owner to admin).
+  assert (select revoked_at from public.workspace_invites where email = 'd2@t.test') is null, 'other people untouched';
+
+  -- Removal takes everything.
+  perform public.remove_member(owner_, ws, c2);
+  assert (select revoked_at from public.workspace_invites where email = 'd2@t.test') is not null, 'invite revoked on removal';
+  assert (select revoked_at from public.context_keys where label = 'c2 key') is not null, 'key revoked on removal';
+  assert not exists (select 1 from public.shares where token = 'c2share'), 'share deleted on removal';
+
+  -- accept_invite also checks the inviter still has the right: here the inviter's
+  -- role is lowered behind the functions' back.
+  inv := public.create_invite(owner_, ws, 'e@t.test', 'editor', repeat('3', 63) || 'a', now() + interval '7 days');
+  perform public.create_invite(admin_, ws, 'g@t.test', 'viewer', repeat('4', 63) || 'a', now() + interval '7 days');
+  update public.workspace_members set role = 'editor' where workspace_id = ws and user_id = admin_;
+  perform pg_temp.expect_error(format($q$select public.accept_invite(%L, 'g@t.test', %L)$q$, stranger, repeat('4', 63) || 'a'), 'invite_invalid');
+  update public.workspace_members set role = 'admin' where workspace_id = ws and user_id = admin_;
+  -- An inviter who has left cannot have their invite accepted either.
+  update public.workspace_invites set invited_by = null where email = 'e@t.test';
+  perform pg_temp.expect_error(format($q$select public.accept_invite(%L, 'e@t.test', %L)$q$, stranger, repeat('3', 63) || 'a'), 'invite_invalid');
+
+  -- Tidy for the checks below: back to the Team plan, pending invites gone, c1 out.
+  update public.workspaces set paid_plan = 'team' where id = ws;
+  update public.workspace_invites set revoked_at = now() where workspace_id = ws and accepted_at is null and revoked_at is null;
+  perform public.remove_member(owner_, ws, c1);
+  delete from auth.users where id in (c1, c2);
 end $$;
 
 -- ---- comments ----

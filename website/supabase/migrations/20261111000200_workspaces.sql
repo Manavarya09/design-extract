@@ -481,19 +481,36 @@ drop function public.monitor_limits(uuid);
 -- Returns { billed: 'free' | 'paid' | 'denied' | 'quota' | 'forbidden', run_id, used, limit }.
 create function public.claim_credits(
   p_user uuid, p_tool text, p_url text, p_units int default 1, p_source text default 'web',
-  p_workspace uuid default null
+  p_workspace uuid default null, p_monitor uuid default null
 ) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   p public.profiles;
   pl public.plans;
   w public.workspaces;
+  mon public.monitors;
   used int;
   lim int;
   run bigint;
 begin
   if p_units is null or p_units < 1 then
     raise exception 'p_units must be at least 1';
+  end if;
+
+  -- A scheduled check is billed to the workspace its monitor belongs to, found
+  -- here from the monitor id. Nothing the caller passes (user or workspace) can
+  -- move the charge to another account, and a monitor run with no valid monitor
+  -- id is refused.
+  if p_source = 'monitor' then
+    select * into mon from public.monitors where id = p_monitor;
+    if mon.id is null then return jsonb_build_object('billed', 'forbidden'); end if;
+    if p_workspace is not null and p_workspace <> mon.workspace_id then
+      return jsonb_build_object('billed', 'forbidden');
+    end if;
+    p_workspace := mon.workspace_id;
+    p_user := mon.user_id;
+  elsif p_monitor is not null then
+    return jsonb_build_object('billed', 'forbidden');
   end if;
 
   if p_workspace is not null then
@@ -527,6 +544,7 @@ begin
     return jsonb_build_object('billed', 'forbidden');
   end if;
   if w.id is not null then p_user := w.owner_id; end if;
+  if p_user is null then return jsonb_build_object('billed', 'forbidden'); end if;
 
   insert into public.profiles (id) values (p_user) on conflict (id) do nothing;
   select * into p from public.profiles where id = p_user for update;
@@ -596,6 +614,9 @@ language plpgsql security definer set search_path = '' as $$
 declare ws uuid; pl public.plans;
 begin
   insert into public.profiles (id) values (p_user) on conflict (id) do nothing;
+  if p_workspace is not null and public.member_role(p_workspace, p_user) is null then
+    raise exception 'workspace_not_found';
+  end if;
   ws := coalesce(p_workspace, public.ensure_personal_workspace(p_user));
   select * into pl from public.plans where key = public.workspace_plan_key(ws);
   return jsonb_build_object(
@@ -697,6 +718,9 @@ returns table (plan text, max_monitors int, min_interval_hours int, monitors int
 language plpgsql stable security definer set search_path = '' as $$
 declare ws uuid;
 begin
+  if p_workspace is not null and public.member_role(p_workspace, p_user) is null then
+    raise exception 'workspace_not_found';
+  end if;
   ws := coalesce(p_workspace, (select id from public.workspaces where owner_id = p_user and kind = 'personal'));
   return query
     select pl.key, pl.max_monitors, pl.min_monitor_interval_hours,
@@ -1026,6 +1050,11 @@ begin
   if i.accepted_at is not null then raise exception 'invite_invalid'; end if;
   if i.expires_at <= now() then raise exception 'invite_expired'; end if;
   if lower(btrim(p_email)) <> i.email then raise exception 'email_mismatch'; end if;
+  -- The person who invited must still be an admin or owner, above the role offered.
+  if i.invited_by is null or not public.has_ws_role(w.id, i.invited_by, 'admin')
+     or public.role_rank(public.member_role(w.id, i.invited_by)) <= public.role_rank(i.role) then
+    raise exception 'invite_invalid';
+  end if;
 
   if not exists (select 1 from public.workspace_members where workspace_id = w.id and user_id = p_user) then
     select * into pl from public.plans where key = public.workspace_plan_key(w.id);
@@ -1037,6 +1066,27 @@ begin
   end if;
   update public.workspace_invites set accepted_at = now(), accepted_by = p_user where id = i.id;
   return jsonb_build_object('workspace_id', w.id, 'role', i.role, 'name', w.name);
+end $$;
+
+-- Take back what a person made with a role they no longer have. p_new_role is
+-- null when they left the workspace. In the caller's transaction:
+--   below admin   invites they sent are revoked, and Brand Context keys they
+--                 minted for this workspace's projects are revoked
+--   below editor  share links they made here are deleted
+create function public.prune_member_access(p_ws uuid, p_target uuid, p_new_role text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare r int := public.role_rank(p_new_role);
+begin
+  if r < 3 then
+    update public.workspace_invites set revoked_at = now()
+      where workspace_id = p_ws and invited_by = p_target and accepted_at is null and revoked_at is null;
+    update public.context_keys k set revoked_at = now()
+      from public.projects pr
+      where k.project_id = pr.id and pr.workspace_id = p_ws and k.user_id = p_target and k.revoked_at is null;
+  end if;
+  if r < 2 then
+    delete from public.shares where workspace_id = p_ws and user_id = p_target;
+  end if;
 end $$;
 
 create function public.revoke_invite(p_user uuid, p_invite uuid) returns boolean
@@ -1079,6 +1129,7 @@ begin
     raise exception 'forbidden';
   end if;
   update public.workspace_members set role = p_role where workspace_id = p_ws and user_id = p_target;
+  perform public.prune_member_access(p_ws, p_target, p_role);
 end $$;
 
 -- Remove a member, or leave (p_target = p_user). The owner cannot leave without
@@ -1100,6 +1151,7 @@ begin
     raise exception 'forbidden';
   end if;
   delete from public.workspace_members where workspace_id = p_ws and user_id = p_target;
+  perform public.prune_member_access(p_ws, p_target, null);
 end $$;
 
 create function public.rename_workspace(p_user uuid, p_ws uuid, p_name text) returns void
@@ -1289,7 +1341,7 @@ begin
        'create_public_log', 'context_limits_for_project', 'create_context_key', 'revoke_context_key',
        'use_context_key', 'context_usage_for', 'create_team_workspace', 'workspace_seats_used',
        'create_invite', 'accept_invite', 'revoke_invite', 'change_member_role', 'remove_member',
-       'rename_workspace', 'delete_workspace', 'my_workspaces', 'workspace_overview', 'add_comment',
+       'rename_workspace', 'delete_workspace', 'prune_member_access', 'my_workspaces', 'workspace_overview', 'add_comment',
        'edit_comment', 'delete_comment', 'resolve_comment', 'handle_new_user'])
   loop
     execute format('revoke execute on function %s from public, anon, authenticated', f.sig);
