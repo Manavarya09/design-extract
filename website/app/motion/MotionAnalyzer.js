@@ -408,7 +408,7 @@ export default function MotionAnalyzer() {
       )}
 
       <style jsx>{`
-        .mp { max-width: 1248px; margin: 0 auto; padding: 0 24px 96px; }
+        .mp { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter) 96px; }
         .mp-hero { padding-top: clamp(40px, 6vw, 72px); }
         .mp-title { font-size: clamp(38px, 5.6vw, 68px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.04; margin: 0 0 20px; max-width: 18ch; }
         .mp-title :global(strong) { font-weight: 800; }

@@ -100,7 +100,14 @@ table.cmp.mk-cmp td { vertical-align: top; }
 .dk-empty { margin: 10px 0 0; padding: 16px 18px; border-radius: var(--radius); background: var(--surface); color: var(--fg-2); font-size: 15px; }
 
 .dk-home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 980px) { .dk-home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dk-home-grid > :last-child:nth-child(3n+2) { grid-column: span 2; }
+.dk-home-grid > :last-child:nth-child(3n+1):not(:only-child) { grid-column: span 3; }
+@media (max-width: 980px) {
+  .dk-home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dk-home-grid > :last-child:not(:only-child) { grid-column: auto; }
+  .dk-home-grid > :last-child:nth-child(odd):not(:only-child) { grid-column: span 2; }
+}
+@media (max-width: 600px) { .dk-home-grid > :last-child:not(:only-child) { grid-column: auto; } }
 @media (max-width: 600px) { .dk-home-grid { grid-template-columns: 1fr; } }
 .dk-group { margin: 40px 0 14px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
 
