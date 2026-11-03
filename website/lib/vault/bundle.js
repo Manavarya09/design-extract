@@ -6,12 +6,7 @@ import { formatCssVars } from '../../../src/formatters/css-vars.js';
 import { formatTailwindV4 } from '../../../src/formatters/tailwind-v4.js';
 import { formatDesignMd } from '../../../src/formatters/design-md.js';
 
-export const BUNDLE_FILES = {
-  'design-tokens.json': 'DTCG tokens',
-  'variables.css': 'CSS variables',
-  'tailwind-v4.css': 'Tailwind v4',
-  'DESIGN.md': 'DESIGN.md',
-};
+export { BUNDLE_FILES } from './bundle-names.js';
 
 export function buildBundle(design) {
   const files = {};

@@ -1,0 +1,284 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { apiFetch } from '../../../lib/api.js';
+import { ErrorNote, Gate, Swatch, vaultFetch, useVaultData } from '../vault-ui';
+import { BUNDLE_FILES } from '../../../lib/vault/bundle-names.js';
+import { fontsOf, formatWhen, hostOf, paletteOf, spacingRows } from '../../../lib/vault/view.js';
+
+function useQueryParam(name) {
+  const [value, setValue] = useState(undefined);
+  useEffect(() => { setValue(new URLSearchParams(window.location.search).get(name) || ''); }, [name]);
+  return value;
+}
+
+// Fetch a protected file with the Supabase token and hand it to the browser.
+async function fetchBlob(path) {
+  const res = await apiFetch(path);
+  if (!res.ok) return { error: res.status === 410 ? 'expired' : 'failed' };
+  return { blob: await res.blob() };
+}
+
+function Screenshot({ snapshot }) {
+  const [src, setSrc] = useState(null);
+  const [state, setState] = useState('idle');
+  useEffect(() => {
+    let url;
+    setSrc(null);
+    if (!snapshot?.has_screenshot) { setState('expired'); return undefined; }
+    setState('loading');
+    fetchBlob(`/api/vault/files/${snapshot.id}/shot`).then((r) => {
+      if (r.blob) { url = URL.createObjectURL(r.blob); setSrc(url); setState('ready'); } else setState('expired');
+    });
+    return () => { if (url) URL.revokeObjectURL(url); };
+  }, [snapshot?.id, snapshot?.has_screenshot]);
+
+  if (src) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img className="vt-shot" src={src} alt={`Screenshot of ${hostOf(snapshot.url)} when this snapshot was saved`} />;
+  }
+  return <div className="vt-shot-empty">{state === 'loading' ? 'Loading screenshot…' : 'The screenshot has expired. Everything else is still here.'}</div>;
+}
+
+function Downloads({ snapshot }) {
+  const [busy, setBusy] = useState(null);
+  const [note, setNote] = useState(null);
+  if (!snapshot?.has_bundle) return <p className="vt-note">The export files for this snapshot have expired. Read the site again to get fresh ones.</p>;
+
+  const download = async (name) => {
+    setBusy(name); setNote(null);
+    const r = await fetchBlob(`/api/vault/files/${snapshot.id}/bundle?f=${encodeURIComponent(name)}`);
+    setBusy(null);
+    if (!r.blob) { setNote(r.error === 'expired' ? 'Those files have expired.' : 'Could not download that file.'); return; }
+    const url = URL.createObjectURL(r.blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  return (
+    <>
+      <div className="vt-downloads">
+        {Object.entries(BUNDLE_FILES).map(([name, label]) => (
+          <button key={name} type="button" className="vt-btn vt-btn-quiet vt-btn-sm" disabled={busy === name} onClick={() => download(name)}>
+            {busy === name ? 'Preparing…' : label}
+          </button>
+        ))}
+      </div>
+      {note && <p className="vt-error" role="alert">{note}</p>}
+    </>
+  );
+}
+
+function Specimens({ data }) {
+  const palette = paletteOf(data, 12);
+  const fonts = fontsOf(data);
+  const rows = spacingRows(data, data);
+  const max = Math.max(...rows.map((r) => r.value), 1);
+  return (
+    <div className="vt-stack">
+      <section className="vt-card" aria-labelledby="vt-pal">
+        <div className="vt-card-head"><h2 id="vt-pal">Palette</h2><p>{palette.length} colours</p></div>
+        {palette.length ? (
+          <div className="vt-palette">
+            {palette.map((c) => <Swatch key={c.hex} hex={c.hex} role={c.role} size="lg" label={c.hex} />)}
+          </div>
+        ) : <p className="vt-note">No colours were captured.</p>}
+      </section>
+
+      <section className="vt-card" aria-labelledby="vt-type">
+        <div className="vt-card-head"><h2 id="vt-type">Type</h2><p>{data.sizes?.length ? `${data.sizes.length} sizes` : ''}</p></div>
+        {fonts.length ? (
+          <div className="vt-type-row">
+            {fonts.map((f) => (
+              <div key={f.family} className="vt-type-specimen">
+                <b style={{ fontFamily: `"${f.family}", system-ui, sans-serif` }}>Aa Gg</b>
+                <span>{f.family}{f.role ? `, ${f.role.toLowerCase()}` : ''}</span>
+              </div>
+            ))}
+          </div>
+        ) : <p className="vt-note">No fonts were captured.</p>}
+      </section>
+
+      <section className="vt-card" aria-labelledby="vt-space">
+        <div className="vt-card-head"><h2 id="vt-space">Spacing</h2><p>{data.spacing?.base ? `Base unit ${data.spacing.base}px` : ''}</p></div>
+        {rows.length ? (
+          <div className="vt-scale">
+            {rows.map((r) => (
+              <div key={r.value} className="vt-bar-row">
+                <code>{r.value}px</code>
+                <div className="vt-bar-track"><div className="vt-bar" style={{ width: `${Math.max((r.value / max) * 100, 2)}%` }} /></div>
+              </div>
+            ))}
+          </div>
+        ) : <p className="vt-note">No spacing scale was captured.</p>}
+        <div className="vt-stats" style={{ marginTop: 18 }}>
+          {data.radii?.length ? <div className="vt-stat"><strong>{data.radii.length}</strong>radii</div> : null}
+          {data.shadows?.length ? <div className="vt-stat"><strong>{data.shadows.length}</strong>shadows</div> : null}
+          {data.motion?.durations?.length ? <div className="vt-stat"><strong>{data.motion.durations.length}</strong>durations</div> : null}
+          {data.scores?.overall != null ? <div className="vt-stat"><strong>{Math.round(data.scores.overall)}</strong>design score</div> : null}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function ComparePicker({ project, timeline, defaultA, defaultB }) {
+  const [a, setA] = useState(defaultA);
+  const [b, setB] = useState(defaultB);
+  useEffect(() => { setA(defaultA); setB(defaultB); }, [defaultA, defaultB]);
+  const label = (s) => `${formatWhen(s.created_at)}${s.label ? `, ${s.label}` : ''}`;
+  const href = `/projects/diff?id=${encodeURIComponent(project.id)}&a=${a}&b=${b}`;
+
+  if (timeline.length < 2) {
+    return <p className="vt-note" style={{ color: 'var(--navy)' }}>Save a second snapshot, then pick two here to see what changed.</p>;
+  }
+  return (
+    <div className="vt-picker">
+      <label className="vt-field">Before
+        <select className="vt-select" value={a} onChange={(e) => setA(e.target.value)}>
+          {timeline.map((s) => <option key={s.id} value={s.id}>{label(s)}</option>)}
+        </select>
+      </label>
+      <label className="vt-field">After
+        <select className="vt-select" value={b} onChange={(e) => setB(e.target.value)}>
+          {timeline.map((s) => <option key={s.id} value={s.id}>{label(s)}</option>)}
+        </select>
+      </label>
+      <a className={`vt-btn vt-btn-navy ${a === b ? 'is-disabled' : ''}`} href={a === b ? undefined : href} aria-disabled={a === b}>
+        {a === b ? 'Pick two different snapshots' : 'Compare'}
+      </a>
+    </div>
+  );
+}
+
+export default function ProjectView() {
+  const id = useQueryParam('id');
+  const [selected, setSelected] = useState(null);
+  const path = id ? `/api/vault/projects/${encodeURIComponent(id)}${selected ? `?snapshot=${selected}` : ''}` : null;
+  const { gate, status, data, error, code, refetch } = useVaultData(path);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState(null);
+  const [note, setNote] = useState(null);
+
+  const rerun = async () => {
+    setBusy(true); setActionError(null); setNote(null);
+    const res = await vaultFetch(`/api/vault/projects/${id}/rerun`, { method: 'POST', body: '{}' });
+    setBusy(false);
+    if (!res.ok) { setActionError(res.body); return; }
+    setNote(res.body.duplicate ? 'Nothing changed since the last snapshot, so nothing new was saved.' : 'Saved a new snapshot.');
+    setSelected(null);
+    refetch();
+  };
+
+  const pin = async (snap) => {
+    const res = await vaultFetch(`/api/vault/snapshots/${snap.id}`, { method: 'POST', body: JSON.stringify({ pinned: !snap.pinned }) });
+    if (!res.ok) setActionError(res.body); else refetch();
+  };
+
+  if (id === '') {
+    return (
+      <div className="vt-empty vt-tone-grey">
+        <h2>No project chosen</h2>
+        <p>Open one of your projects to see its timeline.</p>
+        <a className="vt-btn vt-btn-navy" href="/projects">Go to projects</a>
+      </div>
+    );
+  }
+
+  const project = data?.project;
+  const timeline = data?.timeline || [];
+  const current = data?.current;
+  const latestTwo = timeline.length >= 2 ? [timeline[1].id, timeline[0].id] : ['', ''];
+
+  return (
+    <>
+      <a href="/projects" className="vt-crumb">&larr; All projects</a>
+      <Gate gate={gate} what="this project" />
+      {!gate && status === 'error' && <ErrorNote error={error} code={code} />}
+      {!gate && (status === 'loading' || status === 'idle') && <div className="vt-skeleton" aria-hidden />}
+
+      {project && (
+        <>
+          <div className="vt-head">
+            <div style={{ minWidth: 0 }}>
+              <h1 className="vt-title">{project.name}</h1>
+              <p className="vt-sub">
+                <a href={project.root_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>{hostOf(project.root_url)}</a>
+                {' '}&middot; {timeline.length} {timeline.length === 1 ? 'snapshot' : 'snapshots'}
+                {data.limits ? ` of ${data.limits.max_snapshots_per_project} allowed` : ''}
+              </p>
+            </div>
+            <button type="button" className="vt-btn" onClick={rerun} disabled={busy}>
+              {busy ? 'Reading the site…' : 'Read again (1 credit)'}
+            </button>
+          </div>
+          {busy && <p className="vt-note" role="status">Reading {hostOf(project.root_url)}. This takes about 20 seconds.</p>}
+          {note && <p className="vt-banner" role="status" style={{ padding: '12px 18px', borderRadius: 16, background: 'var(--lime)', color: 'var(--navy)', fontWeight: 500 }}>{note}</p>}
+          {actionError && <ErrorNote error={actionError.error} code={actionError.code} />}
+
+          {timeline.length === 0 ? (
+            <div className="vt-empty vt-tone-lime">
+              <h2>Take the first snapshot</h2>
+              <p>Read {hostOf(project.root_url)} now and this project starts its history. Each later read can be compared with this one.</p>
+              <button type="button" className="vt-btn vt-btn-navy" onClick={rerun} disabled={busy}>{busy ? 'Reading…' : 'Read it now (1 credit)'}</button>
+            </div>
+          ) : (
+            <div className="vt-layout">
+              <div className="vt-stack">
+                <section className="vt-card" aria-labelledby="vt-tl">
+                  <div className="vt-card-head"><h2 id="vt-tl">Timeline</h2><p>Newest first</p></div>
+                  <ol className="vt-timeline">
+                    {timeline.map((s) => (
+                      <li key={s.id}>
+                        <span className="vt-dot" aria-hidden><i /></span>
+                        <div className="vt-snap" aria-current={current?.id === s.id}>
+                          <div className="vt-snap-top">
+                            <span className="vt-snap-when">{formatWhen(s.created_at)}</span>
+                            {s.pinned && <span className="vt-chip vt-chip-pin">Pinned</span>}
+                          </div>
+                          <div className="vt-snap-strip" aria-hidden>
+                            {paletteOf({ roles: s.roles }, 6).map((c) => <Swatch key={c.hex} hex={c.hex} size="sm" />)}
+                          </div>
+                          {(s.label || s.source === 'monitor') && <span className="vt-meta">{s.label || 'From a monitor'}</span>}
+                          <div className="vt-snap-actions">
+                            {current?.id !== s.id && <button type="button" className="vt-link" onClick={() => setSelected(s.id)}>View</button>}
+                            <button type="button" className="vt-link" onClick={() => pin(s)}>{s.pinned ? 'Unpin' : 'Pin'}</button>
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+
+                <section className="vt-card vt-tone-purple" aria-labelledby="vt-cmp">
+                  <div className="vt-card-head"><h2 id="vt-cmp" style={{ color: 'var(--navy)' }}>Compare</h2></div>
+                  <ComparePicker project={project} timeline={timeline} defaultA={latestTwo[0]} defaultB={latestTwo[1]} />
+                </section>
+              </div>
+
+              <div className="vt-stack">
+                {current && (
+                  <>
+                    <section className="vt-card" aria-labelledby="vt-cur">
+                      <div className="vt-card-head">
+                        <h2 id="vt-cur">{current.id === timeline[0].id ? 'Latest snapshot' : 'Snapshot'}</h2>
+                        <p>{formatWhen(current.created_at)}</p>
+                      </div>
+                      <Screenshot snapshot={current} />
+                    </section>
+                    <Specimens data={current.data} />
+                    <section className="vt-card vt-tone-lime" aria-labelledby="vt-exp">
+                      <div className="vt-card-head"><h2 id="vt-exp" style={{ color: 'var(--navy)' }}>Export this snapshot</h2></div>
+                      <Downloads snapshot={current} />
+                    </section>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </>
+  );
+}

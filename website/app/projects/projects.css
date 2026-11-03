@@ -29,6 +29,7 @@
 .vt-btn-navy:hover { background: var(--navy-2); }
 .vt-btn-quiet { background: var(--surface); color: var(--fg); border-color: var(--hairline-2); }
 .vt-btn-quiet:hover { background: var(--surface); color: var(--fg); border-color: rgba(28,31,59,.32); }
+.vt-btn[aria-disabled='true'] { opacity: .55; cursor: not-allowed; pointer-events: none; }
 .vt-btn-sm { min-height: 36px; padding: 0 16px; font-size: 14px; }
 
 /* Cards and tones */
