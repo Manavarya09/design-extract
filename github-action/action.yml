@@ -1,43 +1,70 @@
-name: "designlang — Design Regression Guard"
-description: "Extract a live URL, diff its design tokens against a committed baseline, annotate the pull request and fail on drift."
+name: "designlang Preview Gate"
+description: "On a pull request, read the preview deploy, diff its design tokens against a baseline, run Brand Check on the changed files and post one PR comment. Optionally fail on severity."
 author: "Manavarya09"
 branding:
   icon: "layers"
-  color: "orange"
+  color: "purple"
 
 inputs:
+  preview-url:
+    description: "The preview deploy to read (Vercel, Netlify, Cloudflare Pages, or any public URL)."
+    required: false
   url:
-    description: "URL to extract design from (required)."
-    required: true
+    description: "Deprecated alias of preview-url."
+    required: false
   baseline:
-    description: "Path to the baseline *-design-tokens.json file in your repo."
-    required: true
+    description: "Path to a committed tokens file (designlang *-design-tokens.json, DTCG). Wins over designlang-key. One of baseline or designlang-key is required."
+    required: false
+  designlang-key:
+    description: "A designlang context key (dlk_...), from a repository secret. Without a baseline file it fetches the saved project's latest snapshot as the baseline and the Brand Check system. Required for extract: hosted."
+    required: false
+  extract:
+    description: "local: read the preview with the free engine in this runner. hosted: read it with the designlang API (costs 1 credit, Pro)."
+    default: "local"
+  api-url:
+    description: "Base URL of the designlang API."
+    default: "https://api.designlang.app"
+  wait-seconds:
+    description: "How long to wait for the preview to answer before giving up. 0 skips the wait."
+    default: "120"
+  fail-on:
+    description: "Fail when token drift reaches this severity: none, patch, minor or major."
+    default: "none"
+  fail-on-a11y:
+    description: "Fail when a contrast pair that passed AA in the baseline now fails (true/false)."
+    default: "false"
+  fail-on-brand:
+    description: "Fail on Brand Check findings in the changed files: none, error or warn."
+    default: "none"
+  brand-check:
+    description: "Run Brand Check on the files the pull request changed (true/false)."
+    default: "true"
   comment:
-    description: "Whether to post a PR comment with the diff (true/false)."
+    description: "Post or update the PR comment (true/false)."
     default: "true"
   fail-on-change:
-    description: "Fail the job if any token changed. Set to false to report without gating."
-    default: "true"
-  full:
-    description: "Pass --full to designlang (screenshots, responsive, interactions)."
-    default: "false"
-  extra-args:
-    description: "Additional CLI args passed to `designlang`."
-    default: ""
+    description: "Deprecated. true is the same as fail-on: patch, false the same as fail-on: none."
+    required: false
   github-token:
-    description: "Token used to comment on the PR. Defaults to github.token."
+    description: "Token used to comment on the PR and list its files. Defaults to github.token."
     default: ${{ github.token }}
 
 outputs:
-  changed:
-    description: "true/false — whether any tokens changed since the baseline."
-    value: ${{ steps.diff.outputs.changed }}
+  result:
+    description: "pass, fail or error."
+    value: ${{ steps.gate.outputs.result }}
   changed-count:
     description: "Number of changed tokens."
-    value: ${{ steps.diff.outputs.changed-count }}
-  diff-path:
-    description: "Path to the generated diff markdown."
-    value: ${{ steps.diff.outputs.diff-path }}
+    value: ${{ steps.gate.outputs.changed-count }}
+  severity:
+    description: "Largest token change: none, patch, minor or major."
+    value: ${{ steps.gate.outputs.severity }}
+  a11y-regressions:
+    description: "Contrast pairs that newly fail AA."
+    value: ${{ steps.gate.outputs.a11y-regressions }}
+  brand-errors:
+    description: "Brand Check errors in the changed files."
+    value: ${{ steps.gate.outputs.brand-errors }}
   version:
     description: "The designlang version that ran."
     value: ${{ steps.install.outputs.version }}
@@ -52,82 +79,36 @@ runs:
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
+        EXTRACT: ${{ inputs.extract }}
       run: |
         VERSION="$(node -p "require(process.env.ACTION_PATH + '/../package.json').version")"
         if npm view "designlang@$VERSION" version >/dev/null 2>&1; then
-          npm install -g "designlang@$VERSION"
+          npm install -g "designlang@$VERSION" --silent
         else
           echo "::warning::designlang@$VERSION is not on npm (untagged ref?); using the latest release"
-          npm install -g designlang
+          npm install -g designlang --silent
           VERSION="$(designlang --version)"
         fi
-        designlang install-browser --with-deps
+        if [ "$EXTRACT" = "local" ]; then designlang install-browser --with-deps; fi
         echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        echo "dir=$(npm root -g)/designlang" >> "$GITHUB_OUTPUT"
 
-    - name: Extract tokens
+    - name: Run the gate
+      id: gate
       shell: bash
       env:
-        URL: ${{ inputs.url }}
-        FULL: ${{ inputs.full }}
-        EXTRA: ${{ inputs.extra-args }}
-      run: |
-        mkdir -p .designlang-run
-        ARGS="--out .designlang-run"
-        if [ "$FULL" = "true" ]; then ARGS="$ARGS --full"; fi
-        if [ -n "$EXTRA" ]; then ARGS="$ARGS $EXTRA"; fi
-        set +e
-        designlang "$URL" $ARGS
-        CODE=$?
-        set -e
-        if [ "$CODE" -eq 3 ]; then
-          echo "::error::designlang timed out loading the page (exit 3). This is retryable; the design was not checked."
-        elif [ "$CODE" -ne 0 ]; then
-          echo "::error::designlang could not extract the page (exit $CODE). The design was not checked."
-        fi
-        exit "$CODE"
-
-    - name: Diff tokens against baseline
-      id: diff
-      shell: bash
-      env:
+        PREVIEW_URL: ${{ inputs.preview-url || inputs.url }}
         BASELINE: ${{ inputs.baseline }}
+        DESIGNLANG_KEY: ${{ inputs.designlang-key }}
+        EXTRACT: ${{ inputs.extract }}
+        API_URL: ${{ inputs.api-url }}
+        WAIT_SECONDS: ${{ inputs.wait-seconds }}
+        FAIL_ON: ${{ inputs.fail-on-change == 'true' && 'patch' || inputs.fail-on-change == 'false' && 'none' || inputs.fail-on }}
+        FAIL_ON_A11Y: ${{ inputs.fail-on-a11y }}
+        FAIL_ON_BRAND: ${{ inputs.fail-on-brand }}
+        BRAND_CHECK: ${{ inputs.brand-check }}
+        COMMENT: ${{ inputs.comment }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        DESIGNLANG_DIR: ${{ steps.install.outputs.dir }}
         ACTION_PATH: ${{ github.action_path }}
-      run: |
-        NEW=$(ls .designlang-run/*-design-tokens.json | head -n 1)
-        node "$ACTION_PATH/diff-tokens.cjs" "$BASELINE" "$NEW" > .designlang-run/diff.md || true
-        CHANGED=$(grep -c '^- ' .designlang-run/diff.md || true)
-        echo "changed=$([ "$CHANGED" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-        echo "changed-count=$CHANGED" >> "$GITHUB_OUTPUT"
-        echo "diff-path=.designlang-run/diff.md" >> "$GITHUB_OUTPUT"
-        # One annotation per token. Values come from the audited site, so escape
-        # them the way the Actions toolkit does before emitting a command.
-        grep '^- ' .designlang-run/diff.md | head -n 50 | while IFS= read -r line; do
-          msg="${line#- }"
-          msg="${msg//'%'/%25}"
-          msg="${msg//$'\r'/%0D}"
-          echo "::warning title=designlang drift::$msg"
-        done
-
-    - name: Comment on PR
-      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
-      uses: actions/github-script@v7
-      with:
-        github-token: ${{ inputs.github-token }}
-        script: |
-          const fs = require('fs');
-          const body = fs.readFileSync('.designlang-run/diff.md', 'utf8');
-          await github.rest.issues.createComment({
-            issue_number: context.issue.number,
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            body: `### designlang — design regression guard\n\n${body}`,
-          });
-
-    - name: Fail on change
-      if: ${{ inputs.fail-on-change == 'true' && steps.diff.outputs.changed == 'true' }}
-      shell: bash
-      env:
-        COUNT: ${{ steps.diff.outputs.changed-count }}
-      run: |
-        echo "::error::$COUNT design token(s) changed vs baseline. Update the baseline if the change is intended."
-        exit 1
+      run: node "$ACTION_PATH/gate.mjs"
