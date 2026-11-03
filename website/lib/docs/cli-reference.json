@@ -1074,6 +1074,111 @@
       "usage": "designlang theme-swap <url> [options]"
     },
     {
+      "name": "rebuild",
+      "description": "Rebuild the site as a 3-tier token system (primitives, semantics, components) with a WCAG-checked dark mode. Deterministic, no AI",
+      "arguments": [
+        {
+          "name": "url",
+          "required": false,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--from <file>",
+          "short": null,
+          "long": "--from",
+          "arg": "file",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "use a saved snapshot or extraction JSON instead of fetching a URL"
+        },
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-system-rebuild"
+        },
+        {
+          "flags": "--brand <hex>",
+          "short": null,
+          "long": "--brand",
+          "arg": "hex",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "set the brand colour instead of the extracted one"
+        },
+        {
+          "flags": "--hue <deg>",
+          "short": null,
+          "long": "--hue",
+          "arg": "deg",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "rotate the brand ramp to this hue (0-360)"
+        },
+        {
+          "flags": "--curve <n>",
+          "short": null,
+          "long": "--curve",
+          "arg": "n",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "lightness curve exponent, 0.6-1.8 (default 1)"
+        },
+        {
+          "flags": "--chroma <n>",
+          "short": null,
+          "long": "--chroma",
+          "arg": "n",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "chroma multiplier, 0.2-1.6 (default 1)"
+        },
+        {
+          "flags": "--contrast <ratio>",
+          "short": null,
+          "long": "--contrast",
+          "arg": "ratio",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "text contrast target, 3-7 (default 4.5, WCAG AA)"
+        },
+        {
+          "flags": "--neutral-tint <n>",
+          "short": null,
+          "long": "--neutral-tint",
+          "arg": "n",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "how much of the brand hue the greys carry, 0-3 (default 1)"
+        },
+        {
+          "flags": "--json",
+          "short": null,
+          "long": "--json",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "print the system as JSON to stdout and write nothing"
+        }
+      ],
+      "usage": "designlang rebuild [url] [options]"
+    },
+    {
       "name": "brand",
       "description": "Generate a full brand-guidelines book — colour, type, spacing, motion, voice, components, accessibility, tokens, and how-to-use guidance",
       "arguments": [
@@ -1456,6 +1561,71 @@
       "usage": "designlang lint <file> [options]"
     },
     {
+      "name": "robustness",
+      "description": "Colour-vision simulation, WCAG 2.2 checks (target size, focus, contrast) and the 320px reflow check. The full stress matrix is in designlang Cloud Pro.",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-extract-output"
+        },
+        {
+          "flags": "--json",
+          "short": null,
+          "long": "--json",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "print the full result as JSON on stdout"
+        },
+        {
+          "flags": "-q, --quiet",
+          "short": "-q",
+          "long": "--quiet",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "suppress output except the result file path"
+        },
+        {
+          "flags": "--strict",
+          "short": null,
+          "long": "--strict",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "exit 1 when any check fails (for CI)"
+        },
+        {
+          "flags": "--system-chrome",
+          "short": null,
+          "long": "--system-chrome",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "use the system Chrome install instead of the bundled Chromium"
+        }
+      ],
+      "usage": "designlang robustness <url> [options]"
+    },
+    {
       "name": "check",
       "description": "Lint code for hardcoded or off-palette colours, spacing, radii and fonts; suggests the nearest token",
       "arguments": [
@@ -1589,6 +1759,60 @@
         }
       ],
       "usage": "designlang check [paths...] [options]"
+    },
+    {
+      "name": "debt",
+      "description": "Score design debt for a URL, stylesheet, folder or glob: token coverage, near-duplicate values, !important hotspots, unused variables, and a ranked consolidation plan",
+      "arguments": [
+        {
+          "name": "targets",
+          "required": true,
+          "variadic": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "--format <format>",
+          "short": null,
+          "long": "--format",
+          "arg": "format",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "text | json | markdown (default text)"
+        },
+        {
+          "flags": "--json",
+          "short": null,
+          "long": "--json",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "shorthand for --format json"
+        },
+        {
+          "flags": "--delta-e <n>",
+          "short": null,
+          "long": "--delta-e",
+          "arg": "n",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "OKLab distance under which two colours count as near-duplicates"
+        },
+        {
+          "flags": "--fail-under <score>",
+          "short": null,
+          "long": "--fail-under",
+          "arg": "score",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "exit 1 when the score is below this (0-100)"
+        }
+      ],
+      "usage": "designlang debt <targets...> [options]"
     },
     {
       "name": "drift",
@@ -2165,6 +2389,40 @@
         }
       ],
       "usage": "designlang dna-corpus <urls...> [options]"
+    },
+    {
+      "name": "fonts",
+      "description": "Identify the web fonts a page loads: host, file format, name table family, version and foundry",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--json",
+          "short": null,
+          "long": "--json",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "emit machine-readable JSON"
+        },
+        {
+          "flags": "-q, --quiet",
+          "short": "-q",
+          "long": "--quiet",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "print nothing but the result"
+        }
+      ],
+      "usage": "designlang fonts <url> [options]"
     },
     {
       "name": "mcp",
