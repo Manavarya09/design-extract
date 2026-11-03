@@ -89,8 +89,25 @@ export function show(v) {
   if (v == null) return 'none';
   if (typeof v === 'number') return String(v);
   if (typeof v === 'string') return v;
+  if (typeof v === 'object' && Array.isArray(v.layers)) return shadowText(v.layers);
   if (typeof v === 'object') return v.hex || v.family || v.raw || v.name || JSON.stringify(v);
   return String(v);
+}
+
+// A snapshot shadow ({ layers: [{ x, y, blur, spread, color, a, inset }] }) as
+// CSS box-shadow text. Fully transparent layers are left out.
+function shadowText(layers) {
+  const rgba = (hex, a) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m || a == null || a >= 1) return hex || '#000000';
+    const n = parseInt(m[1], 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${+Number(a).toFixed(2)})`;
+  };
+  const px = (n) => (Number(n) ? `${+Number(n).toFixed(2)}px` : '0');
+  const parts = layers
+    .filter((l) => l && !(l.a === 0))
+    .map((l) => `${l.inset ? 'inset ' : ''}${px(l.x)} ${px(l.y)} ${px(l.blur)} ${px(l.spread)} ${rgba(l.color, l.a)}`);
+  return parts.length ? parts.join(', ') : 'none';
 }
 
 // The font families a snapshot uses, heading and body first.

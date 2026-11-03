@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentHash, stableStringify } from './core.js';
 import { toSnapshot, diffSnapshots, changeKeys } from '../../../src/snapshot/index.js';
-import { groupChanges, categoryOf, labelFor, spacingRows, paletteOf, verdict, inkOn } from './view.js';
+import { groupChanges, categoryOf, labelFor, spacingRows, paletteOf, verdict, inkOn, show } from './view.js';
 import { toBuffer } from './files.js';
 
 const design = (primary, extra = {}) => ({
@@ -106,4 +106,10 @@ test('snapshotForPlan: stack versions and evidence only reach paid plans', async
   const pro = await snapshotForPlan(dbFor('pro'), user, snap);
   assert.equal(pro, snap);
   assert.equal(await snapshotForPlan(dbFor('pro'), user, null), null);
+});
+
+test('show() writes a snapshot shadow as CSS, not JSON', () => {
+  const v = { layers: [{ a: 0, x: 0, y: 0, blur: 0, color: '#000000', spread: 0 }, { a: 0.08, x: 0, y: 1, blur: 2, color: '#000000', spread: 0 }, { x: 0, y: 0, blur: 0, color: '#ebebeb', spread: 1 }] };
+  assert.equal(show(v), '0 1px 2px 0 rgba(0, 0, 0, 0.08), 0 0 0 1px #ebebeb');
+  assert.equal(show({ layers: [{ a: 0, color: '#000000' }] }), 'none');
 });
