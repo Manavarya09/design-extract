@@ -1969,3 +1969,9 @@ table.cmp tr:hover td { background: rgba(28,31,59,0.02); }
 .price-faq dt { font-size: 17px; font-weight: 700; color: var(--fg); }
 .price-faq dd { margin: 6px 0 0; color: var(--fg-2); font-size: 15px; line-height: 1.6; }
 .price-faq code { font-family: var(--ff-mono); font-size: 13px; color: var(--fg); }
+
+/* Legal pages (privacy, terms) */
+.legal h2 { margin: 40px 0 12px; font-size: 22px; letter-spacing: -0.02em; color: var(--fg); }
+.legal p, .legal li { max-width: 68ch; font-size: 16px; line-height: 1.7; color: var(--fg-2); }
+.legal ul { padding-left: 20px; display: grid; gap: 8px; }
+.legal a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
