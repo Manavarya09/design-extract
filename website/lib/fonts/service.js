@@ -33,6 +33,7 @@ export async function analyseDesign(design, { tier = 'free', fetchBytes = guarde
     detail: tier === 'pro' ? 'full' : 'basic',
     checker,
     fetchBytes,
+    usedFamilies: design?.typography?.families || [],
   });
   return buildReport({ url, identified, typography: design?.typography, tier, now });
 }

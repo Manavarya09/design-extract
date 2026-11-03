@@ -109,6 +109,11 @@ for (const f of meta) {
     ...(widthRange(f) && { wd: widthRange(f) }),
     ...(hasItalic && { i: 1 }),
     p: typeof f.popularity === 'number' ? f.popularity : 9999,
+    // Families made for another script first (Japanese, Hebrew, Arabic...) are
+    // poor stand-ins for a Latin text face even when their Latin metrics fit.
+    ...(f.primaryScript && f.primaryScript !== 'Latn' && { sc: f.primaryScript }),
+    // Designers, so a self-hosted copy can be recognised as the Google release.
+    ...((f.designers || []).length && { dn: f.designers.slice(0, 4) }),
   };
   families.push(entry);
 }
@@ -125,6 +130,7 @@ const snapshot = {
     n: 'family', c: 'class: sans serif slab mono display hand', s: 'display faces: sans | serif | slab', u: 'unitsPerEm',
     x: 'xHeight', h: 'capHeight', a: 'ascent', d: 'descent (positive)', g: 'lineGap', w: 'average Latin character width (font units)',
     wt: 'weight range', wd: 'width axis range (percent)', i: 'has italic', p: 'popularity rank, 1 is most used',
+    sc: 'primary script when it is not Latin (ISO 15924)', dn: 'designers',
   },
   families,
 };
