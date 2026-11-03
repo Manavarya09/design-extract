@@ -66,6 +66,8 @@ before(async () => {
 });
 
 after(async () => {
+  // The PDF tests lease the shared Chromium; close it so the process can exit.
+  try { await (await import("../website/lib/ops/browser-guard.js")).sharedBrowserPool().close(); } catch { /* the pool was never loaded */ }
   await proxy?.close();
   await fx?.close();
 });
