@@ -1,0 +1,12 @@
+Subject: Your designlang payment did not go through
+
+Your payment did not go through
+
+We could not take the payment for Pro, so it is on hold. Nothing was deleted: your projects, snapshots and monitors are safe.
+Update your card from your account page and it switches back on. Your monitors resume by themselves.
+
+Update your card: https://designlang.app/account
+
+--
+You get this because you have a designlang account.
+Your account: https://designlang.app/account
