@@ -26,8 +26,9 @@ export const STEPS = [
     id: 'connect',
     title: 'Connect your AI editor or a monitor',
     blurb: 'Hand the design system to Cursor or Claude Code, or get an email when a site changes.',
-    cta: 'Connect',
-    href: '/monitors',
+    cta: 'Connect an AI editor',
+    href: '/projects',
+    alt: { cta: 'Add a monitor', href: '/monitors' },
   },
 ];
 
