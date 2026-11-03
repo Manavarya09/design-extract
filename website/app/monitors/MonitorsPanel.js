@@ -45,7 +45,7 @@ const AREA = {
   shadows: 'shadows', motion: 'motion', components: 'components', tokens: 'tokens', stack: 'stack',
 };
 export function noteText(note) {
-  const m = /^(confirmed|waiting to confirm|flapping, not alerted): (.+)$/.exec(String(note || ''));
+  const m = /^(confirmed|waiting to confirm|seen \d+ times, checking once more|flapping, not alerted): ([^;]+)/.exec(String(note || ''));
   if (!m) return note || '';
   const keys = m[2].split(/, (?=[a-z]+[.:])/i).filter(Boolean);
   const areas = [...new Set(keys.map((k) => AREA[k.split(/[.:]/)[0]] || 'other'))];

@@ -111,11 +111,17 @@ test('monitors: create one, the worker checks it, a change is confirmed and show
   expect(first.change_keys.length).toBeGreaterThan(0);
   expect(await used()).toBe(before + 1);
 
-  // The confirm run (normally 10 minutes later) is free and raises the alert.
-  await db(`monitors?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ next_run_at: new Date().toISOString() }) });
-  await expect.poll(async () => (await checks()).length, { timeout: 3 * 60_000, intervals: [3000] }).toBeGreaterThan(1);
-  const [second] = await checks();
-  expect(second.outcome).toMatch(/changed|alerted|confirmed/);
+  // The confirm runs (normally 10 minutes apart, 3 sightings in all) are free
+  // and the last raises the alert. Each time, wait until the worker has written
+  // the pending change, or the early run would count as a fresh first sighting.
+  let latest = first;
+  for (let run = 2; run <= 3 && latest.outcome === 'pending'; run++) {
+    await expect.poll(async () => (await db(`monitors?id=eq.${id}&select=pending`))[0]?.pending?.sightings || 0, { timeout: 60_000 }).toBe(run - 1);
+    await db(`monitors?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ next_run_at: new Date().toISOString() }) });
+    await expect.poll(async () => (await checks()).length, { timeout: 3 * 60_000, intervals: [3000] }).toBe(run);
+    [latest] = await checks();
+  }
+  expect(latest.outcome).toBe('changed');
   expect(await used()).toBe(before + 1);
   const [alert] = await db(`alerts?monitor_id=eq.${id}&select=from_snapshot,to_snapshot,severity`);
   expect(alert).toBeTruthy();
