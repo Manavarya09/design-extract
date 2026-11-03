@@ -255,3 +255,30 @@ test('a guard that refuses everything stops the capture', { timeout: 60_000 }, a
   assert.ok(r.errors.length > 0);
   assert.equal(r.validation.fields.length, 0);
 });
+
+// Most real home pages (stripe.com aside) have no form with rules, so the
+// capture came back with no validation states at all. It now follows the
+// site's own contact link, never a sign-in one, and still never posts.
+test('with no form on the page, validation is read on the contact page', { timeout: 120_000 }, async (t) => {
+  if (!canRun) return t.skip('no Chromium');
+  const seen = [];
+  const home = '<!doctype html><html><head><title>Home</title></head><body><nav><a href="/login">Log in</a> <a href="/signup?contact=1">Contact us to sign up</a></nav><main><h1>Welcome</h1><a href="/company/contact-sales">Contact sales</a></main></body></html>';
+  const contact = '<!doctype html><html><head><title>Contact</title><style>input:user-invalid{border:2px solid rgb(200,0,0)}</style></head><body><form action="/company/contact-sales" method="post"><label for="e">Work email *</label><input id="e" name="email" type="email" required><label for="n">Name *</label><input id="n" name="name"><button>Send</button></form></body></html>';
+  const srv = http.createServer((req, res) => {
+    seen.push(`${req.method} ${req.url}`);
+    if (req.method !== 'GET') { res.writeHead(200); res.end('posted'); return; }
+    if (req.url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(home); return; }
+    if (req.url === '/company/contact-sales') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(contact); return; }
+    res.writeHead(404, { 'content-type': 'text/html' }); res.end('<h1>Page not found</h1>');
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  try {
+    const r = await captureEdgeStates(`http://127.0.0.1:${srv.address().port}/`, {});
+    assert.match(r.validation.page, /\/company\/contact-sales$/);
+    const email = r.validation.fields.find((f) => f.type === 'email');
+    assert.ok(email && (email.message?.native || email.states?.invalid), JSON.stringify(r.validation));
+    assert.ok(r.validation.fields.some((f) => f.label.startsWith('Name')), 'a starred label counts as required');
+    assert.ok(seen.every((h) => h.startsWith('GET ')), seen.join(', '));
+    assert.ok(!seen.some((h) => /login|signup/.test(h)), seen.join(', '));
+  } finally { srv.close(); }
+});

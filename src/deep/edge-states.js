@@ -379,7 +379,10 @@ function collectFields(attr) {
     const form = el.form;
     if (form && !forms.has(form)) forms.set(form, forms.size);
     const type = tag === 'input' ? (el.getAttribute('type') || 'text').toLowerCase() : tag;
-    const hasRules = el.required || el.getAttribute('aria-required') === 'true' || !!el.getAttribute('pattern')
+    // A label ending in * marks a required field on forms that validate in
+    // script rather than with the required attribute.
+    const starred = /\*\s*$/.test(label(el));
+    const hasRules = el.required || el.getAttribute('aria-required') === 'true' || !!el.getAttribute('pattern') || starred
       || !!el.getAttribute('minlength') || ['email', 'url', 'number', 'tel'].includes(type) || el.hasAttribute('min') || el.hasAttribute('max');
     el.setAttribute(attr, String(n));
     rows.push({
@@ -710,6 +713,46 @@ async function captureValidation(page, ctx, deadline) {
   return { fields, skipped: plan.skipped.slice(0, 30), submitsBlocked: await page.evaluate(() => window.__dlBlockedSubmits || 0).catch(() => 0) };
 }
 
+const FORM_LINK = /\b(contact( us| sales)?|talk to (sales|us)|get in touch|request (a )?demo|book (a )?demo|newsletter|subscribe|feedback)\b/i;
+
+/* eslint-disable no-undef */
+function findFormLink({ pattern, avoid }) {
+  const want = new RegExp(pattern, 'i');
+  const bad = new RegExp(avoid, 'i');
+  for (const a of document.querySelectorAll('a[href]')) {
+    let u;
+    try { u = new URL(a.getAttribute('href'), location.href); } catch { continue; }
+    if (u.origin !== location.origin || u.pathname === location.pathname || bad.test(u.pathname)) continue;
+    const text = `${(a.textContent || '').replace(/\s+/g, ' ').trim()} ${a.getAttribute('aria-label') || ''} ${u.pathname.replace(/[-_/]/g, ' ')}`;
+    if (want.test(text)) return u.href.split('#')[0];
+  }
+  return null;
+}
+/* eslint-enable no-undef */
+
+/**
+ * A home page often has no form with rules. The site's contact, demo or
+ * newsletter page usually does: find a same-origin link to one (never a
+ * sign-in, sign-up or payment path) and read its validation the same way.
+ */
+async function captureValidationElsewhere(session, fresh, home, ctx, deadline) {
+  const link = await home.evaluate(findFormLink, { pattern: FORM_LINK.source, avoid: AUTH_OR_PAY_PATH.source }).catch(() => null);
+  if (!link) return null;
+  const c = await fresh();
+  try {
+    const page = await c.newPage();
+    await installSafetyNets(page, link, ctx.counters);
+    await loadAndSettle(page, link, { gotoTimeoutMs: 15_000, idleMs: 3000 });
+    await dismissConsent(page).catch(() => null);
+    await page.waitForTimeout(300);
+    const v = await captureValidation(page, ctx, deadline);
+    ctx.counters.writesBlocked = (ctx.counters.writesBlocked || 0) + await page.evaluate(() => window.__dlWritesBlocked || 0).catch(() => 0);
+    return { ...v, page: page.url() };
+  } finally {
+    await c.close().catch(() => {});
+  }
+}
+
 const SEARCH_INPUT = 'input[type="search"], input[role="searchbox"], input[name="q"], input[name="query"], input[name="search"], input[placeholder*="search" i]';
 
 async function captureEmpty(page, ctx) {
@@ -890,6 +933,11 @@ export async function captureEdgeStates(url, options = {}) {
     if (toast) { out.toasts = toast.toasts; out.toastSkipped = toast.skipped; }
     out.validation.submitsBlocked = Math.max(out.validation.submitsBlocked || 0, await page.evaluate(() => window.__dlBlockedSubmits || 0).catch(() => 0));
     counters.writesBlocked = (counters.writesBlocked || 0) + await page.evaluate(() => window.__dlWritesBlocked || 0).catch(() => 0);
+    const shown = (v) => (v?.fields || []).some((f) => f.message?.text || f.message?.native || f.states?.invalid);
+    if (!shown(out.validation) && Date.now() - started < limits.totalMs - 15_000) {
+      const other = await part('validation', () => captureValidationElsewhere(session, fresh, page, ctx, Date.now() + limits.validationMs));
+      if (other && shown(other)) out.validation = { ...other, submitsBlocked: Math.max(other.submitsBlocked || 0, out.validation.submitsBlocked || 0), skippedHome: out.validation.skipped };
+    }
     await context.close().catch(() => {});
   } finally {
     await session.close();
