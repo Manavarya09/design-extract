@@ -5,7 +5,8 @@
 import { toSnapshot } from '../../../src/snapshot/index.js';
 import { acquireInteractive, busyResponse } from '../rate-limit.js';
 import { assertPublicUrl } from '../net-guard.js';
-import { fail, ownedProject, saveDesign, VIEWPORT } from '../vault/core.js';
+import { fail, saveDesign, VIEWPORT } from '../vault/core.js';
+import { projectAccess } from '../workspace/access.js';
 import { claimCreditFor, releaseCreditFor, featuresFor, loadProjectAuth } from './service.js';
 import { readPage } from './extract.js';
 import { hostOf } from './auth.js';
@@ -17,17 +18,20 @@ export async function apiExtract(ctx, input, { read = readPage } = {}) {
   if (!check.ok) return { response: fail(400, 'bad_url', check.reason || 'That address cannot be read.') };
 
   let project = null, record = null;
+  const features = await featuresFor(db, user.id);
   if (input.project_id) {
-    project = await ownedProject(db, user, input.project_id);
-    if (!project) return { response: fail(404, 'not_found', 'Project not found.') };
+    // Saving into a project needs editor or above in its workspace.
+    const access = await projectAccess(db, user, input.project_id, 'snapshot.save');
+    if (access instanceof Response) return { response: access };
+    project = access.project;
     if (hostOf(check.url) !== hostOf(project.root_url)) {
       return { response: fail(400, 'wrong_site', 'That page is not on the project\'s site.') };
     }
-    const features = await featuresFor(db, user.id);
     if (features?.auth_crawl) record = await loadProjectAuth(db, project.id);
   }
 
-  const claim = await claimCreditFor(db, user.id, check.url, 'api');
+  // Billed to the project's workspace, else the one whose plan gives API access.
+  const claim = await claimCreditFor(db, user.id, check.url, 'api', project?.workspace_id || features?.workspace_id || null);
   if (claim.response) return claim;
   const slot = await acquireInteractive(user.id);
   if (slot.busy) {

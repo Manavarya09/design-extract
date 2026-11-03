@@ -21,8 +21,12 @@ export function createBulkDeps() {
 
     assertPublicUrl: (url) => assertPublicCompat(url),
 
-    async claimCredit(userId, url) {
-      const { data, error } = await db.rpc('claim_credits', { p_user: userId, p_tool: 'extract', p_url: String(url).slice(0, 2048), p_units: 1, p_source: 'bulk' });
+    // Billed to the workspace the batch was queued in (null: the user's own).
+    async claimCredit(userId, url, job = {}) {
+      const { data, error } = await db.rpc('claim_credits', {
+        p_user: userId, p_tool: 'extract', p_url: String(url).slice(0, 2048), p_units: 1, p_source: 'bulk',
+        p_workspace: job.workspace_id || null,
+      });
       if (error) return { error: 'Could not check your credits.', code: 'accounts_unavailable' };
       const r = interpretClaim(data);
       return r.ok ? { runId: r.runId } : { error: r.error, code: r.code };
@@ -37,23 +41,30 @@ export function createBulkDeps() {
       await db.from('bulk_jobs').update({ run_id: runId }).eq('id', jobId);
     },
 
-    // The job's project, or the user's project for that site, or a new one.
+    // The job's project, or the workspace's project for that site, or a new
+    // one. Jobs queued before workspaces (no workspace_id) use the personal one.
     async projectFor(job) {
+      let ws = job.workspace_id || null;
+      if (!ws) {
+        const { data } = await db.rpc('ensure_personal_workspace', { p_user: job.user_id });
+        ws = data || null;
+      }
+      if (!ws) return { error: 'Could not open the workspace.', code: 'project' };
       if (job.project_id) {
-        const { data } = await db.from('projects').select('id, name, root_url').eq('id', job.project_id).eq('user_id', job.user_id).maybeSingle();
+        const { data } = await db.from('projects').select('id, name, root_url, workspace_id').eq('id', job.project_id).eq('workspace_id', ws).maybeSingle();
         return data || { error: 'The project was deleted.', code: 'project_gone' };
       }
       const host = hostOf(job.url);
-      const { data: mine } = await db.from('projects').select('id, name, root_url').eq('user_id', job.user_id).limit(500);
+      const { data: mine } = await db.from('projects').select('id, name, root_url, workspace_id').eq('workspace_id', ws).limit(500);
       const hit = (mine || []).find((p) => hostOf(p.root_url) === host);
       if (hit) return hit;
       const root = new URL(job.url).origin;
-      const made = await createProjectRow(db, { id: job.user_id }, { name: host, root_url: root });
+      const made = await createProjectRow(db, { id: job.user_id }, { name: host, root_url: root, workspace_id: ws });
       if (made.response) {
         const body = await made.response.json().catch(() => ({}));
         return { error: body.error || 'Could not make a project for this site.', code: body.code || 'project' };
       }
-      return { id: made.id, name: host, root_url: root };
+      return { id: made.id, name: host, root_url: root, workspace_id: ws };
     },
 
     async hasAuthCrawl(userId) {

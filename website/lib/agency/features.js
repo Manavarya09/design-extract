@@ -20,6 +20,8 @@ export function normalizeFeatures(raw) {
     api_access: r.api_access === true,
     api_rate_per_min: Math.max(0, Math.floor(Number(r.api_rate_per_min) || 0)),
     bulk_max_urls: Math.max(0, Math.floor(Number(r.bulk_max_urls) || 0)),
+    // The workspace whose plan grants these features (and is billed for them).
+    workspace_id: typeof r.workspace_id === 'string' ? r.workspace_id : null,
   };
 }
 

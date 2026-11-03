@@ -13,7 +13,7 @@ export async function GET(request, { params }) {
   const project = await ownedProject(ctx.db, ctx.user, id);
   if (!project) return fail(404, 'not_found', 'Project not found.');
   const { data, error } = await ctx.db.from('snapshots').select(SNAPSHOT_LIST_COLUMNS)
-    .eq('project_id', project.id).eq('user_id', ctx.user.id).order('created_at', { ascending: false }).limit(200);
+    .eq('project_id', project.id).order('created_at', { ascending: false }).limit(200);
   if (error) return dbFailure(error, 'api snapshots');
   return apiJson({ project, snapshots: data }, ctx);
 }

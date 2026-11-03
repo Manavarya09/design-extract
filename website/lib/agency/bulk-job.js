@@ -13,7 +13,7 @@ export async function runBulkJob(job, deps) {
     if (!safe.ok) { await finish({ status: 'failed', error: truncate(safe.reason || 'Address is not public.'), error_code: 'blocked' }); return 'blocked'; }
 
     // 2. One credit. Nothing runs without it.
-    const claim = await deps.claimCredit(job.user_id, safe.url || job.url);
+    const claim = await deps.claimCredit(job.user_id, safe.url || job.url, job);
     if (claim.error) { await finish({ status: 'failed', error: truncate(claim.error), error_code: claim.code || 'quota' }); return claim.code || 'quota'; }
     runId = claim.runId;
     await deps.setRun(job.id, runId);

@@ -43,6 +43,7 @@ export const ACTIONS = {
   'share.create': 'editor',
   'log.publish': 'admin',
   'context.keys': 'admin',
+  'project.auth': 'admin',           // stored crawl credentials (Agency)
   'member.invite': 'admin',
   'member.manage': 'admin',
   'invite.revoke': 'admin',

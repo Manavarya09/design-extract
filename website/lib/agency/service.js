@@ -5,7 +5,8 @@
 
 import { adminClient, accountsConfigured, interpretClaim } from '../account.js';
 import { assertPublicUrl } from '../net-guard.js';
-import { fail, requireUser, ownedProject, dbFailure } from '../vault/core.js';
+import { fail, requireUser, dbFailure } from '../vault/core.js';
+import { projectAccess } from '../workspace/access.js';
 import { isUuid } from '../vault/files.js';
 import { normalizeFeatures, gate } from './features.js';
 import { normalizeBrand, DEFAULT_BRAND } from './brand.js';
@@ -70,11 +71,13 @@ const REPORT_COLUMNS = 'id, project_id, title, client_name, created_at';
 export async function createReport(db, user, body) {
   const brand = await getBrand(db, user);
   if (!brand) return { response: fail(409, 'brand_required', 'Set your agency name and colours first.') };
-  const project = await ownedProject(db, user, body?.project_id);
-  if (!project) return { response: fail(404, 'not_found', 'Project not found.') };
+  // Any member may report on a project they can read; the report is theirs.
+  const access = await projectAccess(db, user, body?.project_id);
+  if (access instanceof Response) return { response: access };
+  const { project } = access;
 
   const { data: snaps, error } = await db.from('snapshots').select('url, created_at, data')
-    .eq('project_id', project.id).eq('user_id', user.id).order('created_at', { ascending: false }).limit(300);
+    .eq('project_id', project.id).order('created_at', { ascending: false }).limit(300);
   if (error) return { response: dbFailure(error, 'report snapshots') };
   let report;
   try { report = buildAuditReport({ project, snapshots: snaps }); } catch (e) {
@@ -156,8 +159,9 @@ export async function saveProjectAuth(db, user, project, body) {
   return { auth: describeAuth({ kind: parsed.kind, host, updated_at: new Date().toISOString() }) };
 }
 
+// One credential per project (whoever stored it); the route checks the role.
 export async function getProjectAuthSummary(db, user, projectId) {
-  const { data } = await db.from('project_auth').select('kind, host, updated_at').eq('project_id', projectId).eq('user_id', user.id).maybeSingle();
+  const { data } = await db.from('project_auth').select('kind, host, updated_at').eq('project_id', projectId).maybeSingle();
   return describeAuth(data);
 }
 
@@ -219,7 +223,15 @@ async function mapLimit(items, limit, fn) {
   return out;
 }
 
-export async function creditsLeft(db, userId) {
+// Credits left in the pool a run will be billed to: a team workspace's pooled
+// month, or the user's own credits. Advisory only; claim_credits decides.
+export async function creditsLeft(db, userId, workspaceId = null) {
+  if (workspaceId) {
+    const { data: ws } = await db.rpc('workspace_overview', { p_user: userId, p_ws: workspaceId });
+    if (ws?.kind === 'team') {
+      return Math.max(0, (Number(ws.limits?.credits) || 0) - (Number(ws.limits?.credits_used) || 0));
+    }
+  }
   const { data } = await db.from('credit_status').select('credits_limit, credits_used').eq('user_id', userId).maybeSingle();
   if (!data) return null;
   return Math.max(0, (Number(data.credits_limit) || 0) - (Number(data.credits_used) || 0));
@@ -234,8 +246,9 @@ export async function enqueueBulk(ctx, { urls, project_id = null, label = null }
   }
   let project = null;
   if (project_id) {
-    project = await ownedProject(db, user, project_id);
-    if (!project) return { response: fail(404, 'not_found', 'Project not found.') };
+    const access = await projectAccess(db, user, project_id, 'snapshot.save');
+    if (access instanceof Response) return { response: access };
+    project = access.project;
   }
   const checked = await mapLimit(urls, 8, (u) => assertPublicUrl(u));
   const good = [], rejected = [];
@@ -247,7 +260,7 @@ export async function enqueueBulk(ctx, { urls, project_id = null, label = null }
   const unique = [...new Set(good)];
   if (!unique.length) return { response: Response.json({ error: 'None of those URLs can be read.', code: 'bad_urls', rejected }, { status: 400 }) };
 
-  const left = await creditsLeft(db, user.id);
+  const left = await creditsLeft(db, user.id, project?.workspace_id || features.workspace_id || null);
   if (left != null && left < unique.length) {
     return {
       response: Response.json({
@@ -339,9 +352,12 @@ export async function authenticateApi(request) {
 
 // One credit for a read run on behalf of a user the caller already
 // authenticated (an API key or the bulk worker). { runId } or { response }.
-export async function claimCreditFor(db, userId, url, source) {
+// workspaceId bills that workspace (claim_credits checks the caller's role
+// there); null bills the user's own account.
+export async function claimCreditFor(db, userId, url, source, workspaceId = null) {
   const { data, error } = await db.rpc('claim_credits', {
     p_user: userId, p_tool: 'extract', p_url: String(url).slice(0, 2048), p_units: 1, p_source: source,
+    p_workspace: workspaceId,
   });
   if (error) { console.error('[agency] claim_credits failed', error.message); return { response: fail(503, 'accounts_unavailable', 'Could not check your plan. Try again in a minute.') }; }
   const r = interpretClaim(data);
