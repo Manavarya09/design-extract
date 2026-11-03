@@ -91,8 +91,11 @@ describe('Next + shadcn + Tailwind v4 as linear.app', () => {
     // The @theme inline block (var() references) is untouched.
     const themeBlock = (t) => t.slice(t.indexOf('@theme inline'), t.indexOf(':root'));
     assert.equal(themeBlock(change.after), themeBlock(change.before));
-    // The primary is linear's indigo family, not shadcn's near-black.
-    assert.match(change.after, /--primary: oklch\(0\.6\d+ 0\.1\d+ 27\d\.\d\)/);
+    // The primary is linear's own indigo (#5e6ad2), not shadcn's near-black.
+    const primary = /\n  --primary: (oklch\([^)]+\));/.exec(change.after)[1];
+    const back = toHex(primary);
+    for (const i of [1, 3, 5]) assert.ok(Math.abs(parseInt(back.slice(i, i + 2), 16) - parseInt('5e6ad2'.slice(i - 1, i + 1), 16)) <= 2, `${primary} -> ${back}`);
+    assert.match(change.after, /\n  --primary-foreground: oklch\(1 0 0\);/);
     assert.ok(lines.length >= 60 && lines.length <= 70, `${lines.length} lines`);
     assert.match(change.after, /--radius: 0\.313rem;/);
   });
@@ -171,10 +174,10 @@ describe('Vite + Tailwind v3 as linear.app', () => {
     for (const [from, to] of lines) assert.equal(from.replace(/'[^']*'/, "''"), to.replace(/'[^']*'/, "''"));
     assert.match(t.after, /500: '#5e6ad2'/);        // linear's brand on the 500 step
     // The page background is hardcoded (bg-white), so the light theme stays the default.
-    assert.match(t.after, /ink: '#1d1e20'/);
+    assert.match(t.after, /ink: '#1e1e1e'/);
     assert.ok(plan.notes.some((n) => /light theme stays the default/.test(n)));
     // "muted" holds a mid grey here, so it is text, not a surface.
-    assert.match(t.after, /muted: '#5d5e65'/);
+    assert.match(t.after, /muted: '#5f5f5f'/);
     const f = plan.commits[1].changes[0];
     assert.deepEqual(changedLines(f.before, f.after), [[
       "        sans: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'],",
