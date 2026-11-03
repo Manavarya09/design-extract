@@ -451,3 +451,8 @@ describe('assistant on openai', () => {
     assert.equal(none.serverKey, false);
   });
 });
+
+test('an explicit key with no known vendor never falls back to the server key', () => {
+  assert.throws(() => createAI({ apiKey: 'not-a-real-key', env: { OPENAI_API_KEY: 'sk-server0123456789abcdefghij' } }), /Unknown key vendor/);
+  assert.throws(() => createAI({ name: 'other', apiKey: 'x', env: {} }), /Unknown key vendor/);
+});

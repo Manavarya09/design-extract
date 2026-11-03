@@ -51,7 +51,10 @@ async function resolveKey(deps, userId) {
   const saved = await deps.store.getKey(userId);
   if (saved) {
     const key = decryptKey(saved.ciphertext, deps.env.ASSISTANT_KEY_SECRET, userId);
-    return key ? { byo: true, provider: keyProvider(key), apiKey: key } : { unreadable: true };
+    // A saved key always runs on its own vendor; one we can't place is never
+    // swapped for the server's key.
+    const provider = key ? keyProvider(key) : null;
+    return provider ? { byo: true, provider, apiKey: key } : { unreadable: true };
   }
   const sel = resolveProvider(deps.env);
   return sel ? { byo: false, provider: sel.name, apiKey: sel.apiKey } : null;
