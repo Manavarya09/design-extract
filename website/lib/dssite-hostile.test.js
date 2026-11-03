@@ -52,6 +52,10 @@ test('each token type is checked against a strict pattern', () => {
   assert.equal(cleanTokenValue('color', '{a.b}; x'), null);
   assert.deepEqual(cleanTokenValue('typography', { fontFamily: 'Inter', fontSize: '16px', x: 'y; z' }), { fontFamily: 'Inter', fontSize: '16px' });
   assert.equal(inertText('a;b{c}"d\'e\\f/*g*/'), 'abcdefg');
+  // Removing a character must not join a comment opener out of the halves.
+  for (const split of ['/;/x', '/;*x', '*;/x', '/{/x', '//;/*x', '/"/"/x']) {
+    assert.doesNotMatch(inertText(split), /\/\/|\/\*|\*\//, split);
+  }
 });
 
 test('hostile token values are dropped when the document is built', () => {
