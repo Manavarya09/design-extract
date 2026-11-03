@@ -38,6 +38,8 @@ export async function inspectPage(opts) {
   };
   const rectOf = (el) => el.getBoundingClientRect();
   const sy = window.scrollY, sx = window.scrollX;
+  // Where an issue is on the full-page screenshot (page coordinates).
+  const boxOf = (r) => ({ x: Math.round(r.left + sx), y: Math.round(r.top + sy), w: Math.round(r.right - r.left), h: Math.round(r.bottom - r.top) });
   const styleOf = (el) => getComputedStyle(el);
   const hidden = (el, cs) => {
     cs = cs || styleOf(el);
@@ -75,7 +77,26 @@ export async function inspectPage(opts) {
     };
   };
 
-  // Text boxes: the rectangle each element's own text occupies.
+  // Visually hidden on purpose: the .sr-only / .visually-hidden patterns (a 1px
+  // box that hides its overflow, clip: rect(0 0 0 0), clip-path: inset(50%)), on
+  // the element or a close ancestor.
+  const srHidden = (el) => {
+    for (let p = el, i = 0; p && p !== document.body && p !== root && i < 6; p = p.parentElement, i++) {
+      const cs = styleOf(p);
+      const r = rectOf(p);
+      if ((r.width <= 2 || r.height <= 2) && cs.overflow !== 'visible') return true;
+      if (cs.clip && /rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)/.test(cs.clip)) return true;
+      if (/^inset\((50|100)%\)$/.test(cs.clipPath)) return true;
+    }
+    return false;
+  };
+
+  // Text boxes: the rectangle each element's own text occupies, and its line
+  // rectangles. Two inline runs that share a line have overlapping outer boxes
+  // (one ends mid-line, the next starts there), so overlap is judged on lines.
+  // `shown` is each line cut to the clipping ancestors around it (scrollers,
+  // overflow: hidden, a text-indent pushed off the box); text with nothing
+  // shown cannot be seen, so contrast and overlap skip it.
   let boxes = null;
   const textBoxes = () => {
     if (boxes) return boxes;
@@ -94,16 +115,37 @@ export async function inspectPage(opts) {
     for (const [el, nodes] of byEl) {
       if (!visible(el)) continue;
       let l = Infinity, t = Infinity, rr = -Infinity, b = -Infinity;
+      const lines = [];
       const range = document.createRange();
       for (const node of nodes) {
         range.selectNodeContents(node);
         for (const q of range.getClientRects()) {
           if (q.width < 1 || q.height < 1) continue;
           l = Math.min(l, q.left); t = Math.min(t, q.top); rr = Math.max(rr, q.right); b = Math.max(b, q.bottom);
+          if (lines.length < 60) lines.push({ left: q.left, top: q.top, right: q.right, bottom: q.bottom });
         }
       }
       if (l === Infinity) continue;
-      boxes.push({ el, left: l, top: t, right: rr, bottom: b, text: nodes.map((x) => x.data).join(' ') });
+      // Cut each line to the clipping ancestors.
+      const clips = [];
+      for (let p = el; p && p !== document.body && p !== root; p = p.parentElement) {
+        const pcs = styleOf(p);
+        if (pcs.overflowX === 'visible' && pcs.overflowY === 'visible') continue;
+        clips.push({ r: rectOf(p), x: pcs.overflowX !== 'visible', y: pcs.overflowY !== 'visible' });
+      }
+      const shown = [];
+      for (const q of lines) {
+        let ql = q.left, qt = q.top, qr = q.right, qb = q.bottom;
+        for (const c of clips) {
+          if (c.x) { ql = Math.max(ql, c.r.left); qr = Math.min(qr, c.r.right); }
+          if (c.y) { qt = Math.max(qt, c.r.top); qb = Math.min(qb, c.r.bottom); }
+        }
+        if (qr - ql >= 1 && qb - qt >= 1) shown.push({ left: ql, top: qt, right: qr, bottom: qb });
+      }
+      boxes.push({
+        el, left: l, top: t, right: rr, bottom: b, lines, shown, hiddenText: !shown.length || srHidden(el),
+        text: nodes.map((x) => x.data).join(' '),
+      });
       if (boxes.length >= 2500) break;
     }
     return boxes;
@@ -154,14 +196,32 @@ export async function inspectPage(opts) {
         text,
         detail: wide ? `extends ${amount}px past the ${rtl ? 'left' : 'right'} edge` : `starts ${amount}px past the ${rtl ? 'right' : 'left'} edge, where a page cannot scroll`,
         amount,
+        box: boxOf(r),
         key,
       });
       if (issues.length >= 12) break;
     }
     if (horizontal && !issues.some((i) => i.type === 'overflow-x')) {
+      // Nothing visible sticks out, so name what does: usually an off-screen
+      // "hidden" box (left: -10000px) that a flipped page can now scroll to.
+      let worst = null;
+      let k = 0;
+      for (const el of all) {
+        if (++k > 8000) break;
+        if (SKIP.has(el.tagName)) continue;
+        const r = rectOf(el);
+        if (r.width < 1 && r.height < 1) continue;
+        const past = rtl ? -r.left : r.right - vw;
+        if (past > 1 && (!worst || past > worst.past)) worst = { el, past };
+      }
+      const who = worst ? selectorOf(worst.el) : 'html';
       issues.push({
-        type: 'overflow-x', severity: 'error', selector: 'html', text: '', amount: doc - vw,
-        detail: `the page scrolls sideways by ${doc - vw}px`, key: 'overflow-x:html',
+        type: 'overflow-x', severity: 'error', selector: who, text: worst ? snip(worst.el.innerText || worst.el.getAttribute('aria-label'), 50) : '', amount: doc - vw,
+        detail: worst
+          ? `the page scrolls sideways by ${doc - vw}px because ${who} sits ${Math.round(worst.past)}px past the ${rtl ? 'left' : 'right'} edge${hidden(worst.el) || srOnly(worst.el, rectOf(worst.el)) ? ' (a box hidden off-screen by position, which a flipped page can scroll to; hide it with clip instead)' : ''}`
+          : `the page scrolls sideways by ${doc - vw}px`,
+        ...(worst && { box: boxOf(rectOf(worst.el)) }),
+        key: 'overflow-x:html',
       });
     }
 
@@ -197,53 +257,78 @@ export async function inspectPage(opts) {
       const key = `${ellipsis ? 'truncated' : 'clipped'}:${selectorOf(el)}`;
       if (seen.has(key)) continue;
       seen.add(key);
+      const hiddenPx = Math.round(Math.max(cut.right - er.right, er.left - cut.left, cut.bottom - er.bottom, er.top - cut.top, 0));
       issues.push({
         type: ellipsis ? 'truncated' : 'clipped',
         severity: ellipsis ? 'warn' : 'error',
         selector: selectorOf(el),
         text: snip(cut.text, 50),
-        detail: ellipsis ? 'text is cut off with an ellipsis, so part of it cannot be read' : 'text is cut off by its container',
+        detail: ellipsis ? 'text is cut off with an ellipsis, so part of it cannot be read' : `text is cut off by its container (${hiddenPx}px of it is hidden)`,
+        amount: hiddenPx,
+        box: boxOf(er),
         key,
       });
     }
 
-    // Overlapping text.
-    // Only what can be seen counts: clip each box to the clipping ancestors that
-    // hide part of it (scrollers, overflow: hidden), and drop what is hidden whole.
-    const shown = [];
-    for (const b of tb) {
-      let l = b.left, t = b.top, r = b.right, bt = b.bottom;
-      for (let p = b.el; p && p !== document.body && p !== root; p = p.parentElement) {
-        const pcs = styleOf(p);
-        if (pcs.overflowX === 'visible' && pcs.overflowY === 'visible') continue;
-        const pr = rectOf(p);
-        if (pcs.overflowX !== 'visible') { l = Math.max(l, pr.left); r = Math.min(r, pr.right); }
-        if (pcs.overflowY !== 'visible') { t = Math.max(t, pr.top); bt = Math.min(bt, pr.bottom); }
-        if (r - l < 1 || bt - t < 1) break;
+    // Overlapping text, judged line by line on what can be seen.
+    const outer = (rs) => rs.reduce((o, q) => ({
+      left: Math.min(o.left, q.left), top: Math.min(o.top, q.top), right: Math.max(o.right, q.right), bottom: Math.max(o.bottom, q.bottom),
+    }), { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
+    const lineHit = (a, b) => {
+      for (const p of a.shown) {
+        for (const q of b.shown) {
+          const w = Math.min(p.right, q.right) - Math.max(p.left, q.left);
+          const h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
+          if (w <= 1 || h <= 1) continue;
+          const minArea = Math.min((p.right - p.left) * (p.bottom - p.top), (q.right - q.left) * (q.bottom - q.top));
+          const minH = Math.min(p.bottom - p.top, q.bottom - q.top);
+          if (w * h >= 0.3 * minArea && h >= 0.4 * minH) return { x: Math.max(p.left, q.left) + w / 2, y: Math.max(p.top, q.top) + h / 2 };
+        }
       }
-      if (r - l >= 1 && bt - t >= 1) shown.push({ el: b.el, left: l, top: t, right: r, bottom: bt, text: b.text });
-    }
-    const list = shown.sort((a, b) => a.left - b.left);
+      return null;
+    };
+    const opaque = (el) => {
+      const cs = styleOf(el);
+      const bg = parseRgba(cs.backgroundColor);
+      return (bg && bg.a > 0.9) || (cs.backgroundImage && cs.backgroundImage !== 'none');
+    };
+    // Both texts can be seen at the point only if whatever is on top there is
+    // one of them and nothing opaque between it and the other one covers it
+    // (a card stacked over another card hides the text behind it).
+    const bothSeen = (a, b, pt) => {
+      const y0 = window.scrollY;
+      let x = pt.x, y = pt.y;
+      if (y < 0 || y >= innerHeight) { window.scrollTo(window.scrollX, y0 + y - innerHeight / 2); y -= window.scrollY - y0; }
+      let top = null;
+      try { top = document.elementFromPoint(Math.max(0, Math.min(innerWidth - 1, x)), Math.max(0, Math.min(innerHeight - 1, y))); } finally { if (window.scrollY !== y0) window.scrollTo(window.scrollX, y0); }
+      if (!top) return true; // cannot tell: keep it
+      const over = a.el.contains(top) || top.contains(a.el) ? a : (b.el.contains(top) || top.contains(b.el) ? b : null);
+      if (!over) return false; // something else covers both
+      const under = over === a ? b : a;
+      for (let p = over.el; p && !p.contains(under.el); p = p.parentElement) if (opaque(p)) return false;
+      return true;
+    };
+    const list = tb.filter((b) => !b.hiddenText).map((b) => ({ ...b, box: outer(b.shown) })).sort((a, b) => a.box.left - b.box.left);
     let overlaps = 0;
     for (let i = 0; i < list.length && overlaps < 8; i++) {
       const a = list[i];
       for (let j = i + 1; j < list.length; j++) {
         const b = list[j];
-        if (b.left >= a.right) break;
+        if (b.box.left >= a.box.right) break;
         if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
-        const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-        const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-        if (w <= 1 || h <= 1) continue;
-        const minArea = Math.min((a.right - a.left) * (a.bottom - a.top), (b.right - b.left) * (b.bottom - b.top));
-        const minH = Math.min(a.bottom - a.top, b.bottom - b.top);
-        if (w * h < 0.3 * minArea || h < 0.4 * minH) continue;
+        if (b.box.top >= a.box.bottom || a.box.top >= b.box.bottom) continue;
+        const pt = lineHit(a, b);
+        if (!pt) continue;
         const key = `overlap:${selectorOf(a.el)}|${selectorOf(b.el)}`;
         if (seen.has(key)) continue;
+        if (!bothSeen(a, b, pt)) continue;
         seen.add(key);
         overlaps++;
         issues.push({
           type: 'overlap', severity: 'error', selector: selectorOf(a.el), other: selectorOf(b.el),
           text: `${snip(a.text, 24)} / ${snip(b.text, 24)}`, detail: 'two pieces of text sit on top of each other', key,
+          at: { x: Math.round(pt.x + sx), y: Math.round(pt.y + sy) },
+          box: boxOf({ left: Math.min(a.box.left, b.box.left), top: Math.min(a.box.top, b.box.top), right: Math.max(a.box.right, b.box.right), bottom: Math.max(a.box.bottom, b.box.bottom) }),
         });
         if (overlaps >= 8) break;
       }
@@ -259,10 +344,25 @@ export async function inspectPage(opts) {
       const dark = styleOf(root).colorScheme && styleOf(root).colorScheme.indexOf('dark') >= 0 && styleOf(root).colorScheme.indexOf('light') < 0;
       return dark ? { r: 18, g: 18, b: 18, a: 1 } : { r: 255, g: 255, b: 255, a: 1 };
     })();
+    const backdropCache = new Map();
+    const paintsBackdrop = (p) => {
+      if (backdropCache.has(p)) return backdropCache.get(p);
+      let v = false;
+      for (const which of ['::before', '::after']) {
+        const ps = getComputedStyle(p, which);
+        if (!ps.content || ps.content === 'none' || ps.content === 'normal') continue;
+        if (ps.position !== 'absolute' && ps.position !== 'fixed') continue;
+        const bg = parseRgba(ps.backgroundColor);
+        if ((bg && bg.a > 0.3) || (ps.backgroundImage && ps.backgroundImage !== 'none')) { v = true; break; }
+      }
+      backdropCache.set(p, v);
+      return v;
+    };
     const groups = new Map();
     let uncertain = 0, measured = 0;
     for (const b of textBoxes()) {
       const el = b.el;
+      if (b.hiddenText) continue; // clipped away, pushed off its box, or visually hidden
       if (el.closest(':disabled,[aria-disabled="true"]')) continue;
       const cs = styleOf(el);
       let fg = parseRgba(cs.color);
@@ -274,6 +374,9 @@ export async function inspectPage(opts) {
         const pcs = styleOf(p);
         opacity *= parseFloat(pcs.opacity) || 0;
         if (pcs.backgroundImage && pcs.backgroundImage !== 'none') unknown = true;
+        // A backdrop painted by ::before / ::after (a common way to draw a pill
+        // or a hover plate) is not in backgroundColor.
+        if (paintsBackdrop(p)) unknown = true;
         const bg = parseRgba(pcs.backgroundColor);
         if (bg && bg.a > 0) { layers.push(bg); if (bg.a >= 0.99 && !unknown) break; }
         if (unknown) break;
@@ -289,7 +392,7 @@ export async function inspectPage(opts) {
       const key = `${f}|${g}|${large ? 1 : 0}`;
       measured++;
       let grp = groups.get(key);
-      if (!grp) { grp = { fg: f, bg: g, large, count: 0, selector: selectorOf(el), text: snip(b.text, 40), size }; groups.set(key, grp); }
+      if (!grp) { grp = { fg: f, bg: g, large, count: 0, selector: selectorOf(el), text: snip(b.text, 40), size, box: boxOf(b) }; groups.set(key, grp); }
       grp.count++;
     }
     out.contrast = { groups: [...groups.values()].slice(0, 400), measured, uncertain };
@@ -381,12 +484,38 @@ export async function inspectPage(opts) {
       const text = snip(el.innerText || el.value || el.getAttribute('aria-label'), 36);
       const hasGlyph = !!el.querySelector('svg,img,canvas');
       const bgImage = cs.backgroundImage && cs.backgroundImage !== 'none';
-      const before = getComputedStyle(el, '::before').content, after = getComputedStyle(el, '::after').content;
-      const pseudoIcon = [before, after].some((c) => c && c !== 'none' && c !== 'normal' && c !== '""' && c !== "''");
-      if (!snip(el.innerText) && !el.value && !hasGlyph && (bgImage || pseudoIcon)) {
+      // A ::before / ::after icon only vanishes when it is painted (an empty box
+      // with a background or a mask); a text glyph takes the system text colour.
+      const pseudoIcon = ['::before', '::after'].some((w) => {
+        const ps = getComputedStyle(el, w);
+        const c = ps.content;
+        if (!c || c === 'none' || c === 'normal') return false;
+        const painted = (ps.backgroundImage && ps.backgroundImage !== 'none') || (ps.maskImage && ps.maskImage !== 'none') || (ps.webkitMaskImage && ps.webkitMaskImage !== 'none');
+        return painted && (c === '""' || c === "''");
+      });
+      // What the author drew, read with forced colours switched off for this
+      // one element (forced-color-adjust: none), then put back.
+      const authored = (() => {
+        const prev = el.style.getPropertyValue('forced-color-adjust');
+        const prio = el.style.getPropertyPriority('forced-color-adjust');
+        el.style.setProperty('forced-color-adjust', 'none', 'important');
+        const a = styleOf(el);
+        const out = { bg: a.backgroundColor, shadow: a.boxShadow, bgImage: a.backgroundImage };
+        if (prev) el.style.setProperty('forced-color-adjust', prev, prio); else el.style.removeProperty('forced-color-adjust');
+        return out;
+      })();
+      const gradientOnly = /gradient\(/.test(authored.bgImage || '') && !/url\(/.test(authored.bgImage || '');
+      if (!snip(el.innerText) && !el.value && !hasGlyph && (bgImage || pseudoIcon || gradientOnly)) {
+        // Forced colours drop gradients and colours but keep url() images, so
+        // an icon in a url() image survives but keeps its own colours: it can
+        // disappear on a theme whose background matches it.
+        const urlImage = /url\(/.test(cs.backgroundImage || '') || /url\(/.test(authored.bgImage || '');
         issues.push({
-          type: 'icon-hidden', severity: 'error', selector: selectorOf(el), text: el.getAttribute('aria-label') || '(icon only)',
-          detail: 'an icon-only control drawn with a background image or generated content; it can vanish when the system replaces colours', key: `icon-hidden:${selectorOf(el)}`,
+          type: 'icon-hidden', severity: urlImage ? 'warn' : 'error', selector: selectorOf(el), text: el.getAttribute('aria-label') || '(icon only)',
+          detail: urlImage
+            ? 'an icon-only control drawn as a background image; forced colours keep the image in its own colours, so it can vanish against a theme background of the same colour'
+            : 'an icon-only control drawn with CSS colours or a gradient; forced colours remove them, so the icon disappears',
+          key: `icon-hidden:${selectorOf(el)}`,
         });
         continue;
       }
@@ -395,9 +524,24 @@ export async function inspectPage(opts) {
       const noBorder = bw.every((w) => w === 0);
       const noOutline = cs.outlineStyle === 'none' || (parseFloat(cs.outlineWidth) || 0) === 0;
       if (noBorder && noOutline && cs.textDecorationLine.indexOf('underline') < 0) {
+        // Only a control whose edge came from a fill or a shadow loses it. A
+        // text-style button (a nav item, a menu toggle) never had an edge.
+        const fill = parseRgba(authored.bg);
+        let around = null;
+        for (let p = el.parentElement; p && !around; p = p.parentElement) {
+          const prev = p.style.getPropertyValue('forced-color-adjust');
+          p.style.setProperty('forced-color-adjust', 'none', 'important');
+          const c = parseRgba(styleOf(p).backgroundColor);
+          if (prev) p.style.setProperty('forced-color-adjust', prev); else p.style.removeProperty('forced-color-adjust');
+          if (c && c.a > 0.9) around = c;
+        }
+        around = around || { r: 255, g: 255, b: 255, a: 1 };
+        const filled = fill && fill.a > 0.3 && (Math.abs(fill.r - around.r) + Math.abs(fill.g - around.g) + Math.abs(fill.b - around.b)) > 24;
+        const shadowed = authored.shadow && authored.shadow !== 'none';
+        if (!filled && !shadowed && !gradientOnly) continue;
         issues.push({
           type: 'boundary-lost', severity: 'warn', selector: selectorOf(el), text,
-          detail: 'no border or outline, so the control relies on a background or shadow that forced colours remove', key: `boundary-lost:${selectorOf(el)}`,
+          detail: `its edge is drawn by a ${filled ? 'background fill' : shadowed ? 'shadow' : 'gradient'} with no border or outline, so forced colours leave it as bare text`, key: `boundary-lost:${selectorOf(el)}`,
         });
       }
     }
@@ -415,6 +559,12 @@ export async function inspectPage(opts) {
     const s0 = snapshot();
     await new Promise((r) => setTimeout(r, 300));
     const issues = [];
+    // One finding per thing that moves: the 25 dots of one loader animate on
+    // their own, but they are one loader. Group by the parent and the name with
+    // its numbers taken out.
+    const groupsM = new Map();
+    const MOVING = /^(transform|translate|rotate|scale|left|top|right|bottom|inset|offset|margin|background-position|width|height|d|cx|cy|x|y|r)/;
+    let running = 0;
     for (const s of s0) {
       const a = s.a;
       if (a.playState !== 'running' || (Number(a.currentTime) || 0) <= s.t) continue;
@@ -425,13 +575,39 @@ export async function inspectPage(opts) {
       const kind = a.constructor && a.constructor.name || 'Animation';
       const infinite = timing.iterations === Infinity;
       if (!infinite && Number(timing.duration) < 200) continue;
-      issues.push({
-        type: 'motion-running', severity: infinite ? 'error' : 'warn', selector: selectorOf(target),
-        text: a.animationName || a.transitionProperty || kind,
-        detail: infinite ? 'loops forever even though the visitor asked for reduced motion' : `a ${Math.round(Number(timing.duration))}ms ${kind === 'CSSTransition' ? 'transition' : 'animation'} still plays`,
-        key: `motion-running:${selectorOf(target)}:${a.animationName || a.transitionProperty || kind}`,
-      });
+      let props = [];
+      try { props = [...new Set((eff.getKeyframes ? eff.getKeyframes() : []).flatMap((k) => Object.keys(k)).filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)))]; } catch { props = []; }
+      const cssProps = props.map((k) => k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`));
+      if (kind === 'CSSTransition' && a.transitionProperty) cssProps.push(a.transitionProperty);
+      // Fades and colour shifts are not movement (what reduced motion is for),
+      // so a one-off fade is fine. One that pulses forever is still reported,
+      // as a warning: WCAG 2.2.2 asks that anything blinking past 5 seconds can
+      // be paused.
+      const fadeOnly = cssProps.length > 0 && !cssProps.some((k) => MOVING.test(k));
+      if (fadeOnly && !infinite) continue;
+      running++;
+      const name = String(a.animationName || a.transitionProperty || kind);
+      const parent = target.parentElement && target.parentElement !== document.body ? target.parentElement : target;
+      const gk = `${selectorOf(parent)}|${name.replace(/\d+/g, '#')}`;
+      const loader = !!target.closest('[role="progressbar"],[aria-busy="true"],[class*="spinner" i],[class*="loader" i],[class*="loading" i]');
+      let g = groupsM.get(gk);
+      if (!g) { g = { target, parent, name, kind, infinite, duration: Number(timing.duration), loader, fadeOnly, count: 0, props: cssProps }; groupsM.set(gk, g); }
+      g.count++;
+    }
+    for (const g of groupsM.values()) {
       if (issues.length >= 10) break;
+      const sel = selectorOf(g.count > 1 ? g.parent : g.target);
+      const what = g.loader ? 'a loading indicator' : g.count > 1 ? `${g.count} elements` : `a ${g.props.filter((k) => MOVING.test(k)).slice(0, 2).join('/') || 'motion'} animation`;
+      issues.push({
+        type: g.fadeOnly ? 'pulse-running' : 'motion-running', severity: g.infinite && !g.loader && !g.fadeOnly ? 'error' : 'warn', selector: sel,
+        text: g.name, count: g.count,
+        detail: g.fadeOnly
+          ? `${g.count > 1 ? `${g.count} elements pulse` : 'pulses'} forever (${g.props.join(', ')}); not movement, but WCAG 2.2.2 asks for a way to pause anything that blinks for more than 5 seconds`
+          : g.infinite
+          ? `${what} ${g.count > 1 ? 'loop' : 'loops'} forever (${g.name}) even though the visitor asked for reduced motion`
+          : `${what}: a ${Math.round(g.duration)}ms ${g.kind === 'CSSTransition' ? 'transition' : 'animation'} still plays`,
+        key: `motion-running:${sel}:${g.name.replace(/\d+/g, '#')}`,
+      });
     }
     for (const v of document.querySelectorAll('video')) {
       if (!visible(v)) continue;
@@ -454,7 +630,7 @@ export async function inspectPage(opts) {
         detail: 'smooth scrolling stays on under reduced motion', key: 'smooth-scroll:html',
       });
     }
-    out.motion = { issues, matches: matchMedia('(prefers-reduced-motion: reduce)').matches, animations: s0.length };
+    out.motion = { issues, matches: matchMedia('(prefers-reduced-motion: reduce)').matches, animations: s0.length, running };
   }
 
   return out;
@@ -476,20 +652,43 @@ export function sampleFocus() {
       backgroundColor: s.backgroundColor, color: s.color, textDecorationLine: s.textDecorationLine,
     };
   };
+  // Many indicators are drawn on a wrapper (.field:focus-within, a card
+  // around a link): read the three nearest ancestors as well.
+  const ups = [];
+  for (let p = el.parentElement; p && ups.length < 3 && p !== document.body; p = p.parentElement) ups.push(p);
+  const read = (n) => {
+    const s = getComputedStyle(n);
+    return { outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth, outlineColor: s.outlineColor, boxShadow: s.boxShadow, borderColor: s.borderTopColor, borderWidth: s.borderTopWidth, borderStyle: s.borderTopStyle, backgroundColor: s.backgroundColor };
+  };
   const focused = cs0();
+  const focusedUps = ups.map(read);
   const r = el.getBoundingClientRect();
-  // What covers the middle of the focused element (sticky headers, banners)?
+  // What covers the middle of the focused element? Only something pinned to
+  // the window (a sticky header, a cookie bar) obscures focus (2.4.11). A
+  // transparent native control under its own styled label is not covered.
   let obscured = false;
+  let obscuredBy = '';
   const inView = r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
   if (inView) {
     const cx = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2));
     const cy = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2));
     const top = document.elementFromPoint(cx, cy);
-    obscured = !!top && top !== el && !el.contains(top) && !top.contains(el);
+    if (top && top !== el && !el.contains(top) && !top.contains(el)) {
+      for (let p = top; p && p !== document.documentElement; p = p.parentElement) {
+        if (p.contains(el)) break;
+        const pos = getComputedStyle(p).position;
+        if (pos === 'fixed' || pos === 'sticky') {
+          obscured = true;
+          obscuredBy = p.tagName.toLowerCase() + (p.id ? `#${p.id}` : '') + (p.classList.length ? `.${[...p.classList].slice(0, 2).join('.')}` : '');
+          break;
+        }
+      }
+    }
   }
   // Unfocused styles, then put the focus back.
   let unfocused = null;
-  try { el.blur(); unfocused = cs0(); el.focus({ focusVisible: true, preventScroll: true }); } catch { /* keep going */ }
+  let unfocusedUps = [];
+  try { el.blur(); unfocused = cs0(); unfocusedUps = ups.map(read); el.focus({ focusVisible: true, preventScroll: true }); } catch { /* keep going */ }
   // Adjacent background: nearest opaque ancestor background.
   let bg = null;
   for (let p = el; p; p = p.parentElement) {
@@ -503,7 +702,53 @@ export function sampleFocus() {
   const sel = el.tagName.toLowerCase() + (el.id ? `#${el.id}` : '') + (el.classList.length ? `.${[...el.classList].slice(0, 2).join('.')}` : '');
   return {
     selector: sel, text: (el.innerText || el.getAttribute('aria-label') || el.value || '').replace(/\s+/g, ' ').trim().slice(0, 36),
-    focused, unfocused, adjacentBackground: bg || 'rgb(255, 255, 255)', obscured, inView, width: r.width, height: r.height,
+    focused, unfocused, ancestors: focusedUps.map((f, i) => ({ focused: f, unfocused: unfocusedUps[i] || null })),
+    adjacentBackground: bg || 'rgb(255, 255, 255)', obscured, obscuredBy, inView, width: r.width, height: r.height,
+  };
+}
+
+/**
+ * Jump every finite animation and transition to its end, so text caught
+ * mid-fade or mid-slide (entrance effects) is measured where it comes to rest.
+ * Endless animations are left alone. Returns how many were finished.
+ */
+export function settleAnimations() {
+  let n = 0;
+  for (const a of document.getAnimations()) {
+    try {
+      const t = a.effect && a.effect.getComputedTiming();
+      if (!t || t.iterations === Infinity || !Number.isFinite(Number(t.endTime))) continue;
+      if (a.playState === 'finished') continue;
+      a.finish();
+      n++;
+    } catch { /* scroll-driven or detached */ }
+  }
+  return n;
+}
+
+/**
+ * What a condition actually changed, so a run can say when one did not take
+ * effect: the root direction, the median text size, and the media queries.
+ */
+export function conditionProbe() {
+  const sizes = [];
+  const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = walker.nextNode()) && sizes.length < 400) {
+    if (!n.data.trim() || !n.parentElement) continue;
+    const r = n.parentElement.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    sizes.push(parseFloat(getComputedStyle(n.parentElement).fontSize) || 0);
+  }
+  sizes.sort((a, b) => a - b);
+  return {
+    direction: getComputedStyle(document.documentElement).direction,
+    medianFont: sizes.length ? sizes[Math.floor(sizes.length / 2)] : 0,
+    forcedColors: matchMedia('(forced-colors: active)').matches,
+    reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    dark: matchMedia('(prefers-color-scheme: dark)').matches,
+    contrastMore: matchMedia('(prefers-contrast: more)').matches,
+    text: (document.body ? document.body.innerText : '').slice(0, 2000),
   };
 }
 

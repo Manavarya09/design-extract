@@ -13,6 +13,7 @@
 import { _contrast } from '../extractors/a11y-remediation.js';
 
 export const TARGET_MIN = 24;
+export const FAINT_RATIO = 1.5;
 
 /** Distance from a point to a rectangle (0 when inside). */
 function pointRectDistance(px, py, r) {
@@ -46,6 +47,7 @@ export function evaluateTargetSize(targets, { min = TARGET_MIN } = {}) {
     if (crowded) {
       failures.push({
         rule: '2.5.8', type: 'target-size', severity: 'error', selector: t.selector, text: t.text,
+        box: { x: Math.round(t.x), y: Math.round(t.y), w: Math.round(t.w), h: Math.round(t.h) },
         width: Math.round(t.w), height: Math.round(t.h), near: crowded.selector,
         detail: `${Math.round(t.w)}x${Math.round(t.h)}px, and a 24px circle on it reaches ${crowded.selector}`,
         key: `target-size:${t.selector}`,
@@ -73,57 +75,89 @@ function parseRgba(s) {
 }
 const toHex = (c) => `#${[c.r, c.g, c.b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 
-// First shadow: rgb(...) 0px 0px 0px 3px [inset]
-function firstShadow(value) {
-  if (!value || value === 'none') return null;
-  const color = /rgba?\([^)]+\)/.exec(value);
-  const rest = value.replace(/rgba?\([^)]+\)/g, '');
-  const nums = (rest.match(/-?[\d.]+px/g) || []).map(parseFloat);
-  if (!color || nums.length < 2) return null;
-  return { color: parseRgba(color[0]), blur: nums[2] || 0, spread: nums[3] || 0, inset: /inset/.test(rest) };
+// Every shadow in a box-shadow list: rgb(...) 0px 0px 0px 3px [inset], ...
+function shadows(value) {
+  if (!value || value === 'none') return [];
+  const out = [];
+  for (const part of value.split(/,(?![^(]*\))/)) {
+    const color = /rgba?\([^)]+\)/.exec(part);
+    const rest = part.replace(/rgba?\([^)]+\)/g, '');
+    const nums = (rest.match(/-?[\d.]+px/g) || []).map(parseFloat);
+    if (!color || nums.length < 2) continue;
+    out.push({ color: parseRgba(color[0]), x: nums[0] || 0, y: nums[1] || 0, blur: nums[2] || 0, spread: nums[3] || 0, inset: /inset/.test(rest) });
+  }
+  return out;
+}
+
+// How thick a shadow paints beside the box: the spread, or the offset of a
+// hard-edged offset shadow (gov.uk draws its focus bar as 0 4px #0b0c0c), or
+// half the blur.
+function shadowThickness(sh) {
+  if (sh.spread > 0) return sh.spread + Math.max(Math.abs(sh.x), Math.abs(sh.y));
+  if (sh.blur <= 1) return Math.max(Math.abs(sh.x), Math.abs(sh.y));
+  return sh.blur / 2;
+}
+
+const visibleColor = (c) => !!c && c.a > 0.1;
+
+/**
+ * The indicators one element shows when focused, compared with its unfocused
+ * styles: [{ source, thickness, color }]. A transparent outline (kept so
+ * Windows high contrast still draws a ring) is not an indicator by itself.
+ */
+function indicatorsOf(f, u, { self }) {
+  const out = [];
+  u = u || {};
+  const outlineW = parseFloat(f.outlineWidth) || 0;
+  const outlineOn = f.outlineStyle && f.outlineStyle !== 'none' && outlineW > 0;
+  const outlineSame = u.outlineStyle === f.outlineStyle && u.outlineWidth === f.outlineWidth && u.outlineColor === f.outlineColor;
+  if (outlineOn && !outlineSame) {
+    // Chromium's default 'auto' ring is drawn about 2px thick.
+    const color = parseRgba(f.outlineColor);
+    if (f.outlineStyle === 'auto') out.push({ source: 'browser default', thickness: Math.max(outlineW, 2), color: visibleColor(color) ? color : { r: 16, g: 16, b: 16, a: 1 } });
+    else if (visibleColor(color)) out.push({ source: 'outline', thickness: outlineW, color });
+  }
+  if (f.boxShadow !== u.boxShadow) {
+    for (const sh of shadows(f.boxShadow)) {
+      const t = shadowThickness(sh);
+      if (t > 0 && visibleColor(sh.color)) out.push({ source: sh.inset ? 'inset shadow' : 'box-shadow', thickness: t, color: sh.color });
+    }
+  }
+  const bw = parseFloat(f.borderWidth) || 0;
+  if (f.borderStyle !== 'none' && bw > 0 && (f.borderColor !== u.borderColor || f.borderWidth !== u.borderWidth)) {
+    const c = parseRgba(f.borderColor);
+    if (visibleColor(c)) out.push({ source: 'border', thickness: bw, color: c });
+  }
+  if (f.backgroundColor !== u.backgroundColor) {
+    const a = parseRgba(f.backgroundColor), b = parseRgba(u.backgroundColor);
+    if (a && b && a.a > 0.5) out.push({ source: 'background', thickness: 2, color: a });
+  }
+  if (self && f.textDecorationLine !== u.textDecorationLine && /underline/.test(f.textDecorationLine || '')) {
+    out.push({ source: 'underline', thickness: 1, color: parseRgba(f.color) });
+  }
+  return out;
 }
 
 /**
  * Judge one focus stop from sampleFocus(). Returns
  *   { level: 'none' | 'weak' | 'ok', thickness, contrast, source, obscured }.
  * 'none' fails 2.4.7; 'weak' (thinner than 2px or under 3:1) is a 2.4.13 note.
+ * Indicators on the element and on its nearest ancestors (:focus-within)
+ * count; the strongest is reported.
  */
 export function evaluateFocusStop(s) {
-  const f = s.focused, u = s.unfocused || {};
   const bg = parseRgba(s.adjacentBackground) || { r: 255, g: 255, b: 255, a: 1 };
-  let thickness = 0, color = null, source = null;
-
-  const outlineW = parseFloat(f.outlineWidth) || 0;
-  const outlineOn = f.outlineStyle && f.outlineStyle !== 'none' && outlineW > 0;
-  const outlineSame = u.outlineStyle === f.outlineStyle && u.outlineWidth === f.outlineWidth && u.outlineColor === f.outlineColor;
-  if (outlineOn && !outlineSame) {
-    // Chromium's default 'auto' ring is drawn about 2px thick.
-    thickness = f.outlineStyle === 'auto' ? Math.max(outlineW, 2) : outlineW;
-    color = parseRgba(f.outlineColor);
-    source = f.outlineStyle === 'auto' ? 'browser default' : 'outline';
+  const found = indicatorsOf(s.focused || {}, s.unfocused, { self: true });
+  for (const a of s.ancestors || []) {
+    for (const ind of indicatorsOf(a.focused || {}, a.unfocused, { self: false })) found.push({ ...ind, source: `${ind.source} on a wrapper` });
   }
-  const fs = firstShadow(f.boxShadow);
-  if (fs && f.boxShadow !== u.boxShadow) {
-    const t = fs.spread > 0 ? fs.spread : fs.blur / 2;
-    if (t > thickness) { thickness = t; color = fs.color; source = fs.inset ? 'inset shadow' : 'box-shadow'; }
-  }
-  if (!source) {
-    const bw = parseFloat(f.borderWidth) || 0;
-    if (f.borderStyle !== 'none' && bw > 0 && (f.borderColor !== u.borderColor || f.borderWidth !== u.borderWidth)) {
-      thickness = bw; color = parseRgba(f.borderColor); source = 'border';
-    } else if (f.backgroundColor !== u.backgroundColor) {
-      const a = parseRgba(f.backgroundColor), b = parseRgba(u.backgroundColor);
-      if (a && b && a.a > 0.5) { thickness = 2; color = a; source = 'background'; }
-    } else if (f.textDecorationLine !== u.textDecorationLine && /underline/.test(f.textDecorationLine)) {
-      thickness = 1; color = parseRgba(f.color); source = 'underline';
-    }
-  }
-  if (!source || !color || color.a === 0) {
-    return { level: 'none', thickness: 0, contrast: 0, source: null, obscured: !!s.obscured };
-  }
-  const ratio = Math.round(_contrast(toHex(color), toHex(bg)) * 100) / 100;
-  const level = thickness >= 2 && ratio >= 3 ? 'ok' : 'weak';
-  return { level, thickness: Math.round(thickness * 10) / 10, contrast: ratio, source, obscured: !!s.obscured };
+  const valid = found.filter((x) => x.color);
+  if (!valid.length) return { level: 'none', thickness: 0, contrast: 0, source: null, obscured: !!s.obscured, ...(s.obscuredBy && { obscuredBy: s.obscuredBy }) };
+  const judged = valid.map((ind) => ({ ...ind, contrast: Math.round(_contrast(toHex(ind.color), toHex(bg)) * 100) / 100 }));
+  const rank = (j) => (j.thickness >= 2 && j.contrast >= 3 ? 1000 : 0) + Math.min(j.contrast, 21) * 10 + j.thickness;
+  const best = judged.sort((a, b) => rank(b) - rank(a))[0];
+  const level = best.thickness >= 2 && best.contrast >= 3 ? 'ok' : 'weak';
+  return { level, thickness: Math.round(best.thickness * 10) / 10, contrast: best.contrast, source: best.source, obscured: !!s.obscured, ...(s.obscuredBy && { obscuredBy: s.obscuredBy }) };
 }
 
 /** Roll a list of focus stops up into issues and counts. */
@@ -147,7 +181,7 @@ export function evaluateFocus(stops) {
     }
     if (j.obscured) {
       obscured++;
-      issues.push({ rule: '2.4.11', type: 'focus-obscured', severity: 'error', selector: s.selector, text: s.text, detail: 'something sits on top of it while it has focus', key: `focus-obscured:${s.selector}` });
+      issues.push({ rule: '2.4.11', type: 'focus-obscured', severity: 'error', selector: s.selector, text: s.text, detail: `${j.obscuredBy ? `${j.obscuredBy}, pinned to the window,` : 'something pinned to the window'} covers it while it has focus`, key: `focus-obscured:${s.selector}` });
     }
   }
   return {
@@ -162,15 +196,25 @@ export function evaluateFocus(stops) {
 /** Failing pairs from inspectPage's contrast groups. */
 export function evaluateContrast(contrast) {
   const failures = [];
+  const faint = [];
   let pairs = 0, passing = 0;
   for (const g of contrast?.groups || []) {
     pairs++;
     const need = g.large ? 3 : 4.5;
     const ratio = Math.round(_contrast(g.fg, g.bg) * 100) / 100;
     if (ratio >= need) { passing += g.count; continue; }
+    // Below 1.5:1 the text is all but invisible. On real pages that is a faded
+    // decoration (a product mock-up behind a gradient, ghost text mid-fade) or a
+    // backdrop the engine cannot see, not text meant to be read; it is listed
+    // apart and never counted as a failure.
+    if (ratio < FAINT_RATIO) {
+      faint.push({ selector: g.selector, text: g.text, foreground: g.fg, background: g.bg, ratio, count: g.count });
+      continue;
+    }
     failures.push({
       rule: '1.4.3', type: 'contrast', severity: ratio < 3 && !g.large ? 'error' : 'warn',
       selector: g.selector, text: g.text, foreground: g.fg, background: g.bg, ratio, needed: need, count: g.count,
+      ...(g.box && { box: g.box }),
       detail: `${g.fg} on ${g.bg} is ${ratio}:1, needs ${need}:1 (${g.count} ${g.count === 1 ? 'element' : 'elements'})`,
       key: `contrast:${g.fg}|${g.bg}|${g.large ? 'L' : 'N'}`,
     });
@@ -180,6 +224,7 @@ export function evaluateContrast(contrast) {
     pairs, measured: contrast?.measured || 0, uncertain: contrast?.uncertain || 0,
     failed: failures.reduce((n, f) => n + f.count, 0), passing,
     failures: failures.slice(0, 25),
+    faint: faint.sort((a, b) => b.count - a.count).slice(0, 10),
     pass: failures.length === 0,
   };
 }

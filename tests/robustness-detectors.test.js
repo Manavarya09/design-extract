@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { launchChromium } from '../src/browser.js';
 import {
-  inspectPage, applyRtl, applyTextZoom, applyPseudoLoc, sampleFocus, freezeMotion,
+  inspectPage, applyRtl, applyTextZoom, applyPseudoLoc, sampleFocus, freezeMotion, settleAnimations,
 } from '../src/robustness/page-checks.js';
 import { pseudoLocalize } from '../src/robustness/pseudo-loc.js';
 import {
@@ -242,5 +242,106 @@ describe('forced colours and reduced motion', () => {
       const b = (await good.page.evaluate(inspectPage, { checks: ['motion'] })).motion;
       assert.deepEqual(b.issues, []);
     } finally { await bad.close(); await good.close(); }
+  });
+});
+
+// Patterns from real sites that used to come back as false failures (the
+// comment in fixtures/robustness/realworld.html says where each one is from).
+describe('real-world patterns', () => {
+  it('two inline runs sharing a line, and a card stacked over a card, are not overlaps', async (t) => {
+    if (!browser) return t.skip('no browser');
+    const { page, close } = await open('realworld');
+    try {
+      const { layout } = await page.evaluate(inspectPage, { checks: ['layout'] });
+      assert.deepEqual(byType(layout.issues, 'overlap'), []);
+    } finally { await close(); }
+  });
+
+  it('text pushed out of its box, visually hidden text and faded mock-ups are not contrast failures', async (t) => {
+    if (!browser) return t.skip('no browser');
+    const { page, close } = await open('realworld');
+    try {
+      await page.evaluate(settleAnimations);
+      const { contrast } = await page.evaluate(inspectPage, { checks: ['contrast'] });
+      const res = evaluateContrast(contrast);
+      assert.deepEqual(res.failures.map((f) => f.text), [], JSON.stringify(res.failures));
+      // The faded mock-up is listed apart, never counted.
+      assert.ok(res.faint.some((f) => /Pulse|Inbox/.test(f.text)), JSON.stringify(res.faint));
+      // The pill's colour comes from ::before, so it is not measured against white.
+      assert.ok(!contrast.groups.some((g) => g.text === 'New'), JSON.stringify(contrast.groups.filter((g) => g.text === 'New')));
+      assert.ok(contrast.uncertain >= 1);
+    } finally { await close(); }
+  });
+
+  it('an entrance fade is measured where it comes to rest', async (t) => {
+    if (!browser) return t.skip('no browser');
+    const { page, close } = await open('realworld');
+    try {
+      const before = evaluateContrast((await page.evaluate(inspectPage, { checks: ['contrast'] })).contrast);
+      assert.ok([...before.failures, ...before.faint].some((f) => /fading in/.test(f.text)), 'mid-fade text reads as faint');
+      assert.ok(await page.evaluate(settleAnimations) >= 1);
+      const after = evaluateContrast((await page.evaluate(inspectPage, { checks: ['contrast'] })).contrast);
+      assert.ok(![...after.failures, ...after.faint].some((f) => /fading in/.test(f.text)));
+    } finally { await close(); }
+  });
+
+  it('forced colours flag the filled button, not the text-style nav buttons', async (t) => {
+    if (!browser) return t.skip('no browser');
+    const { page, close } = await open('realworld', { forcedColors: 'active' });
+    try {
+      const { controls } = await page.evaluate(inspectPage, { checks: ['controls'] });
+      const lost = byType(controls.issues, 'boundary-lost');
+      assert.ok(lost.some((i) => /button\.fill/.test(i.selector)), JSON.stringify(lost));
+      assert.ok(!lost.some((i) => /navbtn/.test(i.selector)), JSON.stringify(lost));
+    } finally { await close(); }
+  });
+
+  it('reads focus drawn by shadows behind a transparent outline, and on a wrapper; only pinned bars obscure', async (t) => {
+    if (!browser) return t.skip('no browser');
+    const { page, close } = await open('realworld');
+    try {
+      await page.evaluate(freezeMotion);
+      const stops = [];
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press('Tab');
+        const s = await page.evaluate(sampleFocus);
+        if (!s) break;
+        stops.push(s);
+      }
+      const res = evaluateFocus(stops);
+      const by = (re) => res.issues.filter((i) => re.test(`${i.selector} ${i.text}`));
+      assert.deepEqual(by(/a\.gov/), [], JSON.stringify(res.issues));
+      assert.deepEqual(by(/Search Amazon/).filter((i) => i.type === 'focus-none'), [], JSON.stringify(res.issues));
+      assert.deepEqual(by(/select/).filter((i) => i.type === 'focus-obscured'), [], JSON.stringify(res.issues));
+      assert.ok(by(/a\.under/).some((i) => i.type === 'focus-obscured' && /div\.pinned/.test(i.detail)), JSON.stringify(res.issues));
+    } finally { await close(); }
+  });
+
+  it('groups a loader\'s dots into one finding and tells pulsing from movement', async (t) => {
+    if (!browser) return t.skip('no browser');
+    const { page, close } = await open('realworld', { reducedMotion: 'reduce' });
+    try {
+      const { motion } = await page.evaluate(inspectPage, { checks: ['motion'] });
+      const pulse = byType(motion.issues, 'pulse-running');
+      const moving = byType(motion.issues, 'motion-running');
+      assert.equal(pulse.length, 1, JSON.stringify(motion.issues));
+      assert.equal(pulse[0].count, 3);
+      assert.equal(pulse[0].severity, 'warn');
+      assert.equal(moving.length, 1, JSON.stringify(motion.issues));
+      assert.equal(moving[0].count, 4);
+      assert.equal(moving[0].severity, 'error');
+    } finally { await close(); }
+  });
+
+  it('names the off-screen box that makes a flipped page scroll sideways', async (t) => {
+    if (!browser) return t.skip('no browser');
+    const { page, close } = await open('realworld');
+    try {
+      await page.evaluate(() => { const o = document.querySelector('.offscreen'); o.style.right = 'auto'; o.style.left = '-10000px'; o.style.opacity = '0'; });
+      await page.evaluate(applyRtl);
+      const { layout } = await page.evaluate(inspectPage, { checks: ['layout'] });
+      const over = byType(layout.issues, 'overflow-x');
+      assert.ok(over.some((i) => /offscreen/.test(i.selector) && /scrolls sideways/.test(i.detail)), JSON.stringify(over));
+    } finally { await close(); }
   });
 });
