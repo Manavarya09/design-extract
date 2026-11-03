@@ -59,7 +59,7 @@ export function stableStringify(v) {
 // Hash of what was captured, not when: capturedAt is left out so two reads of
 // an unchanged site hash the same.
 export function contentHash(data) {
-  const { capturedAt, ...rest } = data;
+  const { capturedAt, stackEvidence, ...rest } = data;
   return createHash('sha256').update(stableStringify(rest)).digest('hex');
 }
 
