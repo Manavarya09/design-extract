@@ -13,18 +13,18 @@ export const metadata = {
 export default function McpLaunchPost() {
   return (
     <main>
-      <article className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
+      <article className="pg-hero" style={{ paddingBottom: 96 }}>
         <div className="wrap-narrow">
-          <p className="eyebrow">post · 2026-05-15</p>
-          <h1 className="h1" style={{ fontSize: 'clamp(36px, 5vw, 56px)' }}>
-            Extract once, ground every prompt.
+          <span className="count-pill">Post &middot; 2026-05-15</span>
+          <h1 className="h1" style={{ fontSize: 'clamp(36px, 5vw, 60px)', marginTop: 18, maxWidth: '18ch' }}>
+            Extract once, <strong>ground</strong> every prompt.
           </h1>
           <p className="lede" style={{ marginTop: 18 }}>
             How to wire designlang into Claude Code, Cursor and Windsurf with one command —
             so your AI editor stops hallucinating colours, fonts and component shapes.
           </p>
 
-          <div className="prose" style={{ marginTop: 36 }}>
+          <div className="prose" style={{ marginTop: 40 }}>
             <h2>The problem</h2>
             <p>
               You ask Claude Code to &ldquo;build a pricing page in our brand.&rdquo; Claude doesn&rsquo;t know
@@ -86,7 +86,7 @@ export default function McpLaunchPost() {
             </ul>
             <p>
               Plus tools to re-extract from a new URL, refresh the cache, query a single token by
-              path and write the agent rule files (\`AGENTS.md\`, \`.cursorrules\`, Claude skills) into
+              path and write the agent rule files (<code>AGENTS.md</code>, <code>.cursorrules</code>, Claude skills) into
               the active workspace.
             </p>
 

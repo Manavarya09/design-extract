@@ -124,17 +124,17 @@ export default async function ChangelogPage() {
 
   return (
     <main>
-      <section className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
+      <section className="pg-hero">
         <div className="wrap-narrow">
-          <p className="eyebrow">changelog</p>
-          <h1 className="h1" style={{ fontSize: 'clamp(40px, 5.5vw, 64px)' }}>Every release.</h1>
-          <p className="lede" style={{ marginTop: 20 }}>
-            From v0.1.0 to v12.12.0 — every shipping change to designlang.
+          <span className="count-pill">Changelog</span>
+          <h1 className="h1" style={{ marginTop: 18 }}>Every <strong>release</strong>.</h1>
+          <p className="lede">
+            From v0.1.0 to v12.12.0, every shipping change to designlang.
             Sourced live from <code className="kbd">CHANGELOG.md</code> in the repo.
           </p>
         </div>
       </section>
-      <section className="section" style={{ paddingTop: 24 }}>
+      <section className="section" style={{ paddingBottom: 8 }}>
         <div className="wrap-narrow">
           <article className="cl-prose">
             {blocks.map((b, i) => <Block key={i} b={b} />)}

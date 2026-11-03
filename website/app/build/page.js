@@ -9,6 +9,10 @@ export const metadata = {
   },
 };
 
+import { TokensIllustration } from '../components/Illustrations';
+
+const TONES = ['tone-purple', 'tone-lime', 'tone-white', 'tone-grey', 'tone-white', 'tone-navy'];
+
 const TEMPLATES = [
   { id: 'pricing',  title: 'Pricing page',     body: '3 tiers + comparison table + FAQ in the extracted brand.' },
   { id: 'landing',  title: 'Landing page',     body: 'Hero, features grid, testimonials, CTA — using the extracted voice.' },
@@ -21,30 +25,41 @@ const TEMPLATES = [
 export default function BuildPage() {
   return (
     <main>
-      <section className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
-        <div className="wrap">
-          <p className="eyebrow">build · early access</p>
-          <h1 className="h1" style={{ fontSize: 'clamp(40px, 6vw, 72px)', maxWidth: '15ch' }}>
-            Generate UI in <em style={{ fontStyle: 'normal', color: 'var(--red-3)' }}>your</em> brand. Not a guess.
-          </h1>
-          <p className="lede" style={{ marginTop: 20 }}>
-            Paste a URL. Pick a template. designlang extracts the real tokens, anatomy and voice,
-            then scaffolds a runnable Next.js page that looks like <em>you</em> — not generic AI slop.
-          </p>
-          <div className="row" style={{ marginTop: 22, gap: 12, flexWrap: 'wrap' }}>
-            <a href="#templates" className="btn btn-primary">Pick a template</a>
-            <a href="https://github.com/Manavarya09/design-extract/blob/main/src/clone.js" className="btn btn-ghost" target="_blank" rel="noreferrer">CLI version</a>
+      <section className="pg-hero">
+        <div className="wrap pg-hero-grid">
+          <div>
+            <span className="count-pill">Build &middot; early access</span>
+            <h1 className="h1" style={{ marginTop: 18 }}>
+              Generate UI in <span className="script">your</span> <strong>brand</strong>. Not a guess.
+            </h1>
+            <p className="lede">
+              Paste a URL. Pick a template. designlang extracts the real tokens, anatomy and voice,
+              then scaffolds a runnable Next.js page that looks like <em>you</em>, not generic AI slop.
+            </p>
+            <div className="pg-hero-cta">
+              <a href="#templates" className="btn-pill">
+                Pick a template
+                <span className="btn-pill-arrow" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
+                </span>
+              </a>
+              <a href="https://github.com/Manavarya09/design-extract/blob/main/src/clone.js" className="btn" target="_blank" rel="noreferrer">CLI version</a>
+            </div>
           </div>
+          <div className="pg-art tone-purple" data-reveal><TokensIllustration /></div>
         </div>
       </section>
 
-      <section id="templates" className="section" style={{ paddingTop: 24 }}>
+      <section id="templates" className="section">
         <div className="wrap">
-          <h2 className="h2" style={{ fontSize: 28, marginBottom: 22 }}>Templates.</h2>
+          <header className="pg-section-head">
+            <div><h2 className="h2">Pick a <strong>template</strong></h2></div>
+            <span className="count-pill">{TEMPLATES.length} templates</span>
+          </header>
           <div className="grid-3">
-            {TEMPLATES.map(t => (
-              <a key={t.id} href={`#cli-${t.id}`} className="feature">
-                <span className="feature-tag">{t.id}</span>
+            {TEMPLATES.map((t, i) => (
+              <a key={t.id} href={`#cli-${t.id}`} className={`tile is-link ${TONES[i % TONES.length]}`} data-reveal style={{ '--i': i % 3 }}>
+                <span className="tile-chip">{t.id}</span>
                 <h3>{t.title}</h3>
                 <p>{t.body}</p>
               </a>
@@ -53,35 +68,37 @@ export default function BuildPage() {
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 24 }}>
+      <section className="section">
         <div className="wrap">
-          <h2 className="h2" style={{ fontSize: 28, marginBottom: 14 }}>Or run it from the CLI right now.</h2>
-          <p className="lede" style={{ marginBottom: 22 }}>
-            The hosted builder is in early access — the CLI version ships in v12.12.0 today.
-          </p>
-          <div className="card" style={{ padding: '24px 28px' }}>
-            <code className="kbd" style={{ fontSize: 13, padding: '8px 14px' }}>
-              npx designlang clone stripe.com --template pricing
-            </code>
-            <p className="muted" style={{ marginTop: 14, fontSize: 14 }}>
-              Outputs a runnable <code className="kbd" style={{ fontSize: 12 }}>./stripe-com-clone/</code> directory:
+          <header className="pg-section-head">
+            <div>
+              <h2 className="h2">Or run it from the <strong>CLI</strong></h2>
+              <p className="lede">The hosted builder is in early access. The CLI version ships in v12.12.0 today.</p>
+            </div>
+          </header>
+          <div className="card build-cli" data-reveal>
+            <code className="build-cmd">npx designlang clone stripe.com --template pricing</code>
+            <p>
+              Outputs a runnable <code className="kbd">./stripe-com-clone/</code> directory:
               a Next.js 16 app with the Stripe palette wired into a Tailwind theme, the actual extracted
-              type scale, the real CTA voice, and the picked template's layout.
+              type scale, the real CTA voice, and the picked template&rsquo;s layout.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 24 }}>
+      <section className="section" style={{ paddingBottom: 8 }}>
         <div className="wrap">
-          <div className="card" style={{ padding: '28px 28px' }}>
-            <h2 className="h2" style={{ fontSize: 22, margin: 0 }}>Why this beats v0 / Subframe / Lovable for brand work</h2>
-            <ul style={{ marginTop: 14, paddingLeft: 22, color: 'var(--fg-2)', lineHeight: 1.7 }}>
-              <li>v0 / Lovable invent a palette. designlang reads the real one off the live site.</li>
-              <li>Subframe needs a designer in their canvas. designlang needs a URL.</li>
-              <li>Generic AI UI looks AI. UI built from real brand tokens looks like the brand.</li>
-              <li>Output is a vanilla Next.js repo you can <code>git init</code> in, not a hosted-only artefact.</li>
-            </ul>
+          <div className="cta-band tone-purple" data-reveal style={{ alignItems: 'flex-start' }}>
+            <div>
+              <h2>Why this beats v0, Subframe and Lovable for <strong>brand work</strong></h2>
+              <ul className="build-list">
+                <li>v0 and Lovable invent a palette. designlang reads the real one off the live site.</li>
+                <li>Subframe needs a designer in their canvas. designlang needs a URL.</li>
+                <li>Generic AI UI looks AI. UI built from real brand tokens looks like the brand.</li>
+                <li>Output is a vanilla Next.js repo you can <code>git init</code> in, not a hosted-only artefact.</li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
