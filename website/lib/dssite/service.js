@@ -2,7 +2,7 @@
 // (the service-role client on the API server) so tests can pass a fake.
 // The caller has already authenticated the user for owner operations.
 
-import { workspaceRole } from '../workspace/access.js';
+import { projectAccess, workspaceRole } from '../workspace/access.js';
 import { can } from '../workspace/permissions.js';
 import { narrateDiff } from '../changelog/narrate.js';
 import { instructions, verifyDomain } from '../changelog/verify.js';
@@ -150,6 +150,21 @@ export async function listOwnerSites(db, workspaceId) {
   const { data } = await db.from('dssites').select(SITE_COLUMNS).eq('workspace_id', workspaceId)
     .order('created_at', { ascending: false });
   return (data || []).map((r) => ownerView(r));
+}
+
+// The docs site of one project (or null), for the builder page. Any member can
+// look; only admins can change it, which the response says.
+export async function getProjectSite(db, user, projectId) {
+  const got = await projectAccess(db, user, projectId);
+  if (got instanceof Response) throw new DsError('not_found', 'Project not found.', 404);
+  const { data: row } = await db.from('dssites').select(SITE_COLUMNS).eq('project_id', projectId).maybeSingle();
+  const canEdit = can(got.role, 'docs.publish');
+  return {
+    project: { id: got.project.id, name: got.project.name, root_url: got.project.root_url },
+    can_edit: canEdit,
+    site: row && canEdit ? ownerView(row, await versionList(db, row.id, null)) : null,
+    exists: !!row,
+  };
 }
 
 export async function getOwnerSite(db, userId, id) {

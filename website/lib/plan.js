@@ -13,9 +13,11 @@ export const PLAN = {
   credits: 200,
   projects: 10,
   monitors: 10,
+  docsSites: 3,
   perks: [
     '200 credits a month: one credit per extraction, motion or studio run',
     '10 projects and 10 monitors',
+    '3 hosted design-system docs sites, with versions, a password and a static ZIP export',
     'Your run history, saved to your account',
     'Cancel any time from your account page',
   ],
@@ -27,7 +29,7 @@ export const PLAN = {
 // prices on the Dodo products.
 export const PLANS = {
   free: {
-    key: 'free', name: 'Free', price: '$0', yearlyPrice: '$0', seats: 1, credits: FREE_RUNS, projects: 1, monitors: 0,
+    key: 'free', name: 'Free', price: '$0', yearlyPrice: '$0', seats: 1, credits: FREE_RUNS, projects: 1, monitors: 0, docsSites: 0,
     perks: [
       `${FREE_RUNS} live runs on designlang.app`,
       'The CLI, with every feature, on your own machine',
@@ -39,20 +41,22 @@ export const PLANS = {
     projects: PLAN.projects, monitors: PLAN.monitors, perks: PLAN.perks,
   },
   team: {
-    key: 'team', name: 'Team', price: '$29', yearlyPrice: '$290', seats: 5, credits: 1000, projects: 50, monitors: 25,
+    key: 'team', name: 'Team', price: '$29', yearlyPrice: '$290', seats: 5, credits: 1000, projects: 50, monitors: 25, docsSites: 15,
     perks: [
       '5 seats, with owner, admin, editor and viewer roles',
       '1,000 credits a month, shared by the whole team',
       '50 projects and 25 monitors, checked daily',
+      '15 hosted docs sites',
       'Comments on snapshots, tokens and components, with @mentions',
     ],
   },
   agency: {
-    key: 'agency', name: 'Agency', price: '$79', yearlyPrice: '$790', seats: 15, credits: 3500, projects: 200, monitors: 100,
+    key: 'agency', name: 'Agency', price: '$79', yearlyPrice: '$790', seats: 15, credits: 3500, projects: 200, monitors: 100, docsSites: 50,
     perks: [
       '15 seats and the same roles as Team',
       '3,500 credits a month, shared',
       '200 projects and 100 monitors, checked daily',
+      '50 hosted docs sites',
       'Everything in Team',
     ],
   },

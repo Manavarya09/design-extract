@@ -158,7 +158,7 @@ const PAGE_BLURB = {
 
 function colors(doc) {
   const roles = colorRoles(doc);
-  const rolesHtml = roles.length ? `<div class="ds-table-wrap"><table class="ds-table"><caption class="ds-sr">Colour roles with contrast against the background</caption><thead><tr><th scope="col">Role</th><th scope="col">Colour</th><th scope="col">Contrast on background</th></tr></thead><tbody>${roles.map((r) => `<tr><th scope="row">${esc(r.label)}</th><td><span class="ds-chip" style="background:${r.hex}" aria-hidden="true"></span> <code>${esc(r.hex)}</code></td><td>${esc(r.ratio)}:1 ${badge(r.aa, 'AA', 'Below AA')}</td></tr>`).join('')}</tbody></table></div>` : empty('No colour roles were found in this snapshot.');
+  const rolesHtml = roles.length ? `<div class="ds-table-wrap"><table class="ds-table"><caption class="ds-sr">Colour roles with contrast against the background</caption><thead><tr><th scope="col">Role</th><th scope="col">Colour</th><th scope="col">Contrast on background</th></tr></thead><tbody>${roles.map((r) => `<tr><th scope="row">${esc(r.label)}</th><td><span class="ds-chip" style="background:${r.hex}" aria-hidden="true"></span> <code>${esc(r.hex)}</code></td><td>${r.role === 'background' ? '<span class="ds-muted">the reference</span>' : `${esc(r.ratio)}:1 ${badge(r.aa, 'AA', 'Below AA')}`}</td></tr>`).join('')}</tbody></table></div>` : empty('No colour roles were found in this snapshot.');
   const pal = palette(doc);
   const palHtml = pal.length ? `<div class="ds-ramps">${pal.map((c) => `<div class="ds-ramp-row"><div class="ds-ramp-h"><span class="ds-chip" style="background:${c.hex}" aria-hidden="true"></span><strong>${esc(c.role ? ROLE_LABEL[c.role] : c.name)}</strong><code>${esc(c.hex)}</code><span class="ds-muted">${pct(c.share)} of the page</span></div><div class="ds-ramp" role="list" aria-label="Ramp for ${esc(c.hex)}">${c.ramp.map((s) => `<div role="listitem" class="ds-ramp-s${s.base ? ' is-base' : ''}" style="background:${s.hex};color:${onColor(s.hex)}" title="${s.step} ${s.hex}"><span>${s.step}</span><code>${esc(s.hex.slice(1))}</code></div>`).join('')}</div></div>`).join('')}</div>` : empty('No palette was found in this snapshot.');
   const pairs = contrastPairs(doc);
@@ -216,7 +216,7 @@ function motion(doc) {
 function components(doc) {
   const t = demoTokens(doc);
   const style = `--d-primary:${t.primary};--d-on:${t.on};--d-bg:${t.bg};--d-text:${t.text};--d-surface:${t.surface};--d-radius:${px(t.radius)};--d-card-radius:${px(t.cardRadius)};--d-input-radius:${px(t.inputRadius)};--d-border:${t.border};--d-shadow:${esc(t.shadow)};--d-font:${esc(stack(t.font))}`;
-  const states = (label, cls, extra = '') => `<div class="ds-state"><span class="ds-muted">${esc(label)}</span>${cls}</div>${extra}`;
+  const states = (label, cls, extra = '') => `<div class="ds-state"><span class="ds-muted">${label}</span>${cls}</div>${extra}`;
   const btn = (kind, st, label = 'Button') => `<button type="button" class="d-btn d-${kind}${st ? ` is-${st}` : ''}"${st === 'disabled' ? ' disabled' : ''} tabindex="-1">${label}</button>`;
   const inp = (st, label) => `<input class="d-input${st ? ` is-${st}` : ''}" value="${esc(label)}" aria-label="${esc(label)} example" readonly tabindex="-1"${st === 'disabled' ? ' disabled' : ''}>`;
   const ST = [['Default', ''], ['Hover', 'hover'], ['Focus', 'focus'], ['Disabled', 'disabled']];

@@ -15,7 +15,7 @@ test('the permission matrix', () => {
   const grid = {
     viewer: ['workspace.view', 'comment.read'],
     editor: ['project.create', 'snapshot.save', 'snapshot.baseline', 'credits.spend', 'monitor.manage', 'comment.write', 'share.create'],
-    admin: ['log.publish', 'context.keys', 'project.auth', 'member.invite', 'member.manage', 'workspace.rename'],
+    admin: ['log.publish', 'docs.publish', 'context.keys', 'project.auth', 'member.invite', 'member.manage', 'workspace.rename'],
     owner: ['billing.manage', 'owner.transfer', 'workspace.delete'],
   };
   for (const [lowest, actions] of Object.entries(grid)) {
