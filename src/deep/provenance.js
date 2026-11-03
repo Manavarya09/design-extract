@@ -241,12 +241,23 @@ export function isInherited(prop) {
  */
 export function explainProperty(prop, matched, { locate = () => null, maxOverridden = PROVENANCE_LIMITS.maxOverridden } = {}) {
   const levels = [{ inlineStyle: matched?.inlineStyle, matchedCSSRules: matched?.matchedCSSRules }, ...(matched?.inherited || [])];
+  // CSS-wide keywords: `inherit` (and `unset` / `revert` on an inherited
+  // property, custom properties included) hand the value to the parent's
+  // level; `initial` on a custom property makes it unset, so a var() that
+  // reads it takes its fallback (github.com sets --product-border-radius:
+  // unset and relies on var(--product-border-radius, 6px)).
   const resolveAt = (name) => {
+    let fromParent = false;
     for (let i = 0; i < levels.length; i++) {
-      if (i > 0 && !isInherited(name)) break;
+      if (i > 0 && !fromParent && !isInherited(name)) break;
+      fromParent = false;
       const cands = candidatesAt(name, levels[i]);
       const pick = pickWinner(cands);
-      if (pick) return { ...pick, level: i };
+      if (!pick) continue;
+      const kw = String(pick.winner.declared || '').trim().toLowerCase();
+      if (kw === 'inherit' || (/^(unset|revert|revert-layer)$/.test(kw) && isInherited(name))) { fromParent = true; continue; }
+      if (name.startsWith('--') && /^(initial|unset|revert|revert-layer)$/.test(kw)) return null;
+      return { ...pick, level: i };
     }
     return null;
   };
@@ -428,7 +439,9 @@ function scanTokens({ attr, explicit, caps }) {
     const m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+%?))?\s*\)$/i.exec(String(str || '').trim());
     if (!m) return null;
     const a = m[4] === undefined ? 1 : (String(m[4]).endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]));
-    return a > 0.02 ? `${m[1]},${m[2]},${m[3]}` : null;
+    // A wash (rgba(0,0,0,.06) on github.com's secondary buttons) is not the
+    // colour it is tinted with, so only a mostly opaque fill counts as one.
+    return a >= 0.5 ? `${m[1]},${m[2]},${m[3]}` : null;
   };
   const firstFamily = (f) => String(f || '').split(',')[0].trim().replace(/^["']|["']$/g, '').toLowerCase();
   const rows = [];
@@ -563,14 +576,14 @@ export function mergeExplanations(token, explanations) {
 
 // Maps are read in a context of their own: installSafetyNets closes any other
 // page that opens beside the capture page, and this keeps the same guard.
-async function fetchMapText(context, mapUrl, limits) {
+async function fetchMapText(context, mapUrl, limits, status = null) {
   const data = readDataUrlMap(mapUrl);
   if (data !== null) return data.length <= limits.maxMapBytes ? data : null;
   if (!/^https?:/i.test(mapUrl)) return null;
   const page = await context.newPage();
   try {
     const resp = await page.goto(mapUrl, { waitUntil: 'commit', timeout: limits.mapTimeoutMs });
-    if (!resp || resp.status() !== 200) return null;
+    if (!resp || resp.status() !== 200) { if (status) status.code = resp ? resp.status() : 0; return null; }
     const len = Number(resp.headers()['content-length'] || 0);
     if (len > limits.maxMapBytes) return null;
     const text = await withDeadline(resp.text(), limits.mapTimeoutMs, null);
@@ -686,9 +699,15 @@ export async function captureProvenance(url, options = {}) {
       if (!mapUrl) { note.sourceMap = 'bad url'; continue; }
       mapsFetched++;
       if (!mapContext && !readDataUrlMap(mapUrl)) mapContext = await session.newContext({});
-      const text = await fetchMapText(mapContext, mapUrl, limits);
+      const status = { code: null };
+      const text = await fetchMapText(mapContext, mapUrl, limits, status);
       const parsed = text ? parseSourceMap(text) : null;
-      if (parsed) { maps.set(sheetId, parsed); note.sourceMap = 'mapped'; note.sources = parsed.sources.length; } else note.sourceMap = 'unavailable';
+      if (parsed) { maps.set(sheetId, parsed); note.sourceMap = 'mapped'; note.sources = parsed.sources.length; } else {
+        note.sourceMap = 'unavailable';
+        note.mapUrl = mapUrl.startsWith('data:') ? 'inline' : mapUrl;
+        // Declared but not public: the reason a team can act on.
+        note.mapProblem = status.code ? `the map is declared but the server answers ${status.code}` : text ? 'the map could not be parsed' : 'the map could not be fetched';
+      }
     }
     await mapContext?.close().catch(() => {});
     applySourceMaps(locations, maps);

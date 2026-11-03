@@ -194,6 +194,30 @@ test('explainProperty ties the winner, its var chain and the overridden rules to
   assert.equal(explainProperty('border-top-left-radius', matched, { locate }), null);
 });
 
+// github.com: `.Product[data-rounded-corners] { --product-border-radius: unset }`
+// with `border-radius: var(--product-border-radius, 6px)`. The chain read
+// "--product-border-radius → unset"; the value is the 6px fallback.
+test('CSS-wide keywords on custom properties defer to the parent or the fallback', () => {
+  const matched = {
+    matchedCSSRules: [
+      rule('.product', { 'border-top-left-radius': 'var(--product-border-radius, 6px)', '--product-border-radius': 'unset', '--tone': 'inherit' }, { line: 2 }),
+    ],
+    inherited: [
+      { matchedCSSRules: [rule('.page', { '--tone': '#0f7a52', color: 'inherit' }, { line: 5 })] },
+      { matchedCSSRules: [rule('body', { color: '#111' }, { line: 9 })] },
+    ],
+  };
+  const radius = explainProperty('border-top-left-radius', matched);
+  assert.equal(radius.chain.value, '6px');
+  assert.equal(radius.chain.fallbackUsed, true);
+  assert.deepEqual(radius.chain.unresolved, ['--product-border-radius']);
+  const tone = explainProperty('background-color', { matchedCSSRules: [rule('.chip', { 'background-color': 'var(--tone)', '--tone': 'inherit' }, { line: 1 })], inherited: matched.inherited });
+  assert.equal(tone.chain.display, '--tone → #0f7a52');
+  // `color: inherit` on .page hands it on to body.
+  const color = explainProperty('color', { matchedCSSRules: [], inherited: matched.inherited });
+  assert.equal(color.winner.selector, 'body');
+});
+
 test('mergeExplanations takes the winner most nodes agree on and lists the others', () => {
   const ex = (selector, line) => ({ declared: 'x', winner: { selector, file: { url: 'a.css', line }, declared: 'x' }, chain: null, overridden: [], inheritedLevel: 0 });
   const merged = mergeExplanations({ id: 'colors.primary', kind: 'color', role: 'background', prop: 'background-color', display: '#533afd' }, [ex('.btn', 4), ex('.btn', 4), ex('.cta', 9)]);
@@ -417,7 +441,26 @@ test('provenance still locates rules when every request is intercepted', { timeo
   assert.equal(primary.chain.display, '--btn-bg → --color-primary → #533afd');
 });
 
-test('the request guard applies to provenance too',{ timeout: 60_000 }, async (t) => {
+// vercel.com and notion.so declare a source map and then refuse it (403, 404).
+// The sheet note says so, so the page can tell a team what to change.
+test('a declared map the server refuses is reported with the status', { timeout: 90_000 }, async (t) => {
+  if (!canRun) return t.skip('no Chromium');
+  const srv = http.createServer((req, res) => {
+    if (req.url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(dir('site.html')); return; }
+    if (req.url === '/app.css') { res.writeHead(200, { 'content-type': 'text/css' }); res.end(dir('app.css')); return; }
+    res.writeHead(403); res.end('');
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  try {
+    const r = await captureProvenance(`http://127.0.0.1:${srv.address().port}/`, { tokens: [{ id: 'colors.primary', kind: 'color', value: '#533afd' }] });
+    const sheet = r.sheets.find((s) => s.url.endsWith('/app.css'));
+    assert.equal(sheet.sourceMap, 'unavailable');
+    assert.match(sheet.mapProblem, /answers 403/);
+    assert.ok(sheet.mapUrl.endsWith('/app.css.map'));
+  } finally { srv.close(); }
+});
+
+test('the request guard applies to provenance too', { timeout: 60_000 }, async (t) => {
   if (!canRun) return t.skip('no Chromium');
   await assert.rejects(captureProvenance(url, { requestGuard: async () => false }));
 });
