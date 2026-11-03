@@ -44,7 +44,7 @@ test('read stripe.com live and save it as a project (1 credit, saving is free)',
 
   await page.getByRole('button', { name: 'Save as a project' }).click();
   await page.getByRole('link', { name: 'Saved. Open the project' }).click();
-  await expect(page.getByRole('heading', { name: 'Latest snapshot' })).toBeVisible();
+  await expect(page.locator('#vt-cur')).toBeVisible();
   expect(await used()).toBe(before + 1);
   projectUrl = page.url();
 });
@@ -82,7 +82,7 @@ test('Robustness: the matrix costs 3 credits and fills every thumbnail', async (
   await page.getByRole('button', { name: 'Run the matrix (3 credits)' }).click();
   await expect(page.getByText(/Scored \d+\/100 across \d+ conditions/)).toBeVisible({ timeout: 4 * 60_000 });
   expect(await used()).toBe(before + 3);
-  await expect(page.getByText('/100')).toBeVisible();
+  await expect(page.getByText('/100', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Conditions' })).toBeVisible();
   // Every condition that ran has its picture (none "expired" on a fresh run).
   await expect(page.locator('.rb-img').first()).toBeVisible();
@@ -97,7 +97,7 @@ test('Fonts: a check costs 1 credit and shows the report, which stays open on re
   await page.getByRole('button', { name: 'Check fonts (1 credit)' }).click();
   await expect(page.getByText(/web font famil(y|ies)/)).toBeVisible({ timeout: 120_000 });
   expect(await used()).toBe(before + 1);
-  await expect(page.getByText('Saved reports')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Saved reports' })).toBeVisible();
   await shot(page, 'pro-05-fonts');
   await page.reload();
   await tab('Fonts');
@@ -134,20 +134,20 @@ test('Edge states and provenance: a re-read with both costs 1 + 1 + 1 and fills 
   expect(spent).toBeLessThanOrEqual(3);
 
   await tab('Edge states');
-  await expect(page.getByText('Saved with this snapshot')).toBeVisible();
+  await expect(page.getByText('Saved with this snapshot').first()).toBeVisible();
   await shot(page, 'pro-07-edge');
   await tab('Provenance');
-  await expect(page.getByText('Top tokens')).toBeVisible();
+  await expect(page.getByText('Top tokens').first()).toBeVisible();
   await expect(page.locator('#panel-main')).toContainText(/\.css:\d+/);
   await shot(page, 'pro-08-provenance');
 });
 
 test('Design Debt: a scan costs 1 credit and saves a score with a plan', async () => {
   test.setTimeout(3 * 60_000);
-  await page.getByRole('link', { name: 'Design Debt' }).click();
+  await page.locator('a.rb-tab-link', { hasText: 'Design Debt' }).click();
   const before = await used();
   await page.getByRole('button', { name: /Score now/ }).click();
-  await expect(page.getByText('Consolidation plan')).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByText('Consolidation plan').first()).toBeVisible({ timeout: 120_000 });
   await expect(page.getByText(/\d+ out of 100/)).toBeVisible();
   expect(await used()).toBe(before + 1);
   await shot(page, 'pro-09-debt');
@@ -156,7 +156,7 @@ test('Design Debt: a scan costs 1 credit and saves a score with a plan', async (
 
 test('Deep Crawl: 50 pages reserve 5 credits, the worker reads them and keeps only what it read', async () => {
   test.setTimeout(10 * 60_000);
-  await page.getByRole('link', { name: 'Deep Crawl' }).click();
+  await page.locator('a.rb-tab-link', { hasText: 'Deep Crawl' }).click();
   const before = await used();
   await page.getByRole('button', { name: /^Start \(5 credits\)/ }).click();
   await expect.poll(used).toBe(before + 5);
@@ -171,7 +171,7 @@ test('Deep Crawl: 50 pages reserve 5 credits, the worker reads them and keeps on
   expect(await used()).toBe(before + run.units);
   await page.reload();
   await expect(page.getByText(/\d+ pages read/)).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText('Component inventory')).toBeVisible();
+  await expect(page.getByText('Component inventory').first()).toBeVisible();
   await shot(page, 'pro-10-deep');
 });
 
