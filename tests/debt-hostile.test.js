@@ -2,6 +2,25 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeSheets, parseCss, specificity, findStyles, HTML_LIMITS } from '../src/debt/index.js';
 import { LIMITS } from '../src/debt/css.js';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+describe('designlang debt binary', () => {
+  it('prints json for --json and honours --fail-under', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'debt-bin-'));
+    try {
+      writeFileSync(join(dir, 'a.css'), '.a{color:#777;padding:9px}');
+      const out = execFileSync(process.execPath, ['bin/design-extract.js', 'debt', join(dir, 'a.css'), '--json'], { encoding: 'utf8' });
+      assert.equal(JSON.parse(out).kind, 'designlang.debt');
+      const r = spawnSync(process.execPath, ['bin/design-extract.js', 'debt', join(dir, 'a.css'), '--fail-under', '99'], { encoding: 'utf8' });
+      assert.equal(r.status, 1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
 
 const time = (fn) => { const t = process.hrtime.bigint(); const out = fn(); return { out, ms: Number(process.hrtime.bigint() - t) / 1e6 }; };
 

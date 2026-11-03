@@ -2183,7 +2183,7 @@ program
 program
   .command('debt <targets...>')
   .description('Score design debt for a URL, stylesheet, folder or glob: token coverage, near-duplicate values, !important hotspots, unused variables, and a ranked consolidation plan')
-  .option('--format <format>', 'text | json | markdown', 'text')
+  .option('--format <format>', 'text | json | markdown (default text)')
   .option('--json', 'shorthand for --format json')
   .option('--delta-e <n>', 'OKLab distance under which two colours count as near-duplicates', parseFloat)
   .option('--fail-under <score>', 'exit 1 when the score is below this (0-100)', parseFloat)
