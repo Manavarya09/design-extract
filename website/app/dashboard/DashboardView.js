@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { ErrorNote, Gate, Swatch, vaultFetch, useVaultData } from '../projects/vault-ui';
 import { ShareLinksList } from '../components/share/SharePanel';
+import OnboardingChecklist from '../components/onboarding/OnboardingChecklist';
+import { SkeletonGrid } from '../components/ui/Skeleton';
+import EmptyState from '../components/ui/EmptyState';
 import { creditsLine, hostOfUrl, reopenHref, timeAgo, TOOL_LABEL } from '../../lib/dashboard/summary.js';
 import { paletteOf } from '../../lib/vault/view.js';
 import './dashboard.css';
@@ -103,7 +106,9 @@ function ProjectsCard({ data }) {
         <p>{data.project_total}{data.limits ? ` of ${data.limits.max_projects}` : ''} used</p>
       </div>
       {data.projects.length === 0 ? (
-        <p className="db-empty">No projects yet. Start one above and its first snapshot appears here.</p>
+        <EmptyState compact level={3} title="No projects yet" action={{ label: 'Start a project', href: '#db-new' }}>
+          Paste a site address above and its first snapshot appears here, with every later version kept beside it.
+        </EmptyState>
       ) : (
         <div className="db-projects">
           {data.projects.map((p) => {
@@ -137,7 +142,13 @@ function MonitorsCard({ monitors }) {
         {monitors.paused > 0 && <div className="db-stat"><strong>{monitors.paused}</strong>paused</div>}
       </div>
       {monitors.alerts.length === 0 ? (
-        <p className="db-empty">{monitors.total ? 'No alerts. Nothing you watch has changed.' : 'You are not watching any site yet.'}</p>
+        monitors.total ? (
+          <p className="db-empty">No alerts. Nothing you watch has changed.</p>
+        ) : (
+          <EmptyState compact level={3} tone="grey" title="No monitors yet" action={{ label: 'Watch a site', href: '/monitors' }}>
+            Get an email when a site you care about changes its design.
+          </EmptyState>
+        )
       ) : (
         <ul className="db-list">
           {monitors.alerts.map((a) => (
@@ -166,7 +177,9 @@ function RunsCard({ runs }) {
     <section className="vt-card" aria-labelledby="db-ru">
       <div className="vt-card-head"><h2 id="db-ru">Recent reads</h2><p>Latest {runs.length || ''}</p></div>
       {runs.length === 0 ? (
-        <p className="db-empty">Nothing read yet. Your reads appear here, with a way to open or repeat each one.</p>
+        <EmptyState compact level={3} title="Nothing read yet" action={{ label: 'Read a site', href: '#db-read' }}>
+          Your reads appear here, with a way to open or repeat each one.
+        </EmptyState>
       ) : (
         <ul className="db-list">
           {runs.map((r) => {
@@ -207,7 +220,7 @@ export default function DashboardView() {
 
       <Gate gate={gate} what="your dashboard" />
       {!gate && (status === 'loading' || status === 'idle') && (
-        <div className="vt-grid" aria-hidden><div className="vt-skeleton" /><div className="vt-skeleton" /><div className="vt-skeleton" /></div>
+        <SkeletonGrid count={3} lines={3} label="Loading your dashboard" />
       )}
       {!gate && status === 'error' && (
         <>
@@ -218,6 +231,7 @@ export default function DashboardView() {
 
       {!gate && status === 'ready' && (
         <div className="db-bento">
+          <div className="db-span-12"><OnboardingChecklist /></div>
           <section className="vt-card vt-tone-lime db-span-8" aria-labelledby="db-qa">
             <h2 id="db-qa" className="db-card-title" style={{ color: 'var(--navy)' }}>Quick actions</h2>
             <p className="db-sub" style={{ color: 'var(--navy)', marginBottom: 16 }}>Reading a site uses one credit.</p>

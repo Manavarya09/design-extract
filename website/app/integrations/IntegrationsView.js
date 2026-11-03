@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import useAccount from '../components/account/useAccount';
+import { SkeletonPage } from '../components/ui/Skeleton';
 import CodeBlock from '../components/context/CodeBlock';
 import { apiFetch, openPaywall, LIVE_API } from '../../lib/api.js';
 import { gateWorkflow, SLACK_STEPS, FIGMA_STEPS, MCP_STEPS } from '../../lib/integrations/setup.js';
@@ -65,10 +66,10 @@ function SlackCard() {
 
   let body;
   if (!LIVE_API) body = <p className="acct-note">Integrations run on designlang.app.</p>;
-  else if (loading) body = <p className="acct-note">Loading…</p>;
+  else if (loading) body = <SkeletonPage label="Loading integrations" lines={3} />;
   else if (!enabled) body = <p className="acct-note">Accounts are coming soon.</p>;
   else if (!user) body = <button type="button" className="paywall-btn" onClick={() => openPaywall('sign_in')}>Sign in to connect Slack</button>;
-  else if (!status) body = <p className="acct-note">{error || 'Loading…'}</p>;
+  else if (!status) body = error ? <p className="acct-note" role="alert">{error}</p> : <SkeletonPage label="Loading integrations" lines={3} />;
   else if (status.connected) {
     body = (
       <>

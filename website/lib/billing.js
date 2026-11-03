@@ -13,6 +13,7 @@
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { adminClient } from './account.js';
+import { sendBillingEmail } from './lifecycle-email.js';
 
 const WEBHOOK_TOLERANCE_S = 5 * 60;
 
@@ -242,5 +243,6 @@ export async function applyWebhookEvent(event, webhookId) {
     console.error('[billing] subscription event for a workspace that does not exist', change.id);
     return false;
   }
+  await sendBillingEmail(db, event, change); // never throws; a mail problem must not fail the webhook
   return true;
 }

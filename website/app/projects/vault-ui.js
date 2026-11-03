@@ -6,7 +6,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import useAccount from '../components/account/useAccount';
+import { SkeletonPage } from '../components/ui/Skeleton';
 import { apiFetch, openPaywall } from '../../lib/api.js';
+import { paywallFor } from '../../lib/paywall.js';
 import { SEVERITY_LABEL, inkOn, isHex } from '../../lib/vault/view.js';
 import './projects.css';
 
@@ -19,6 +21,11 @@ export async function vaultFetch(path, init = {}) {
     });
     const body = await res.json().catch(() => null);
     if (res.status === 401) openPaywall('sign_in');
+    else if (res.status === 402 && (init.method || 'GET') !== 'GET') {
+      // The person just asked for this, so say what it needs. The inline error stays too.
+      const hit = paywallFor({ status: 402, code: body?.code, path });
+      if (hit) openPaywall(hit.reason, hit.feature);
+    }
     return { ok: res.ok, status: res.status, body };
   } catch {
     return { ok: false, status: 0, body: { error: 'Could not reach designlang. Check your connection and try again.' } };
@@ -48,7 +55,7 @@ export function useVaultData(path) {
 }
 
 export function Gate({ gate, what = 'your projects' }) {
-  if (gate === 'loading') return <p className="vt-note" role="status">Loading…</p>;
+  if (gate === 'loading') return <SkeletonPage label="Loading" lines={3} />;
   if (gate === 'disabled') return <p className="vt-note">Projects are coming soon to this build.</p>;
   if (gate !== 'signed-out') return null;
   return (

@@ -10,6 +10,7 @@ import WorkspaceSwitcher from './components/workspace/WorkspaceSwitcher';
 import NavLinks from './components/NavLinks';
 import RevealObserver from './components/RevealObserver';
 import PaywallDialog from './components/account/PaywallDialog';
+import WelcomeDialog from './components/onboarding/WelcomeDialog';
 import {
   SITE_URL,
   SITE_NAME,
@@ -264,6 +265,7 @@ export default function RootLayout({ children }) {
         <Footer />
         <SponsorSlot />
         <PaywallDialog />
+        <WelcomeDialog />
         <RevealObserver />
         {/* Vercel-only scripts: they 404 on the static site. */}
         {!STATIC_SITE && <Analytics />}

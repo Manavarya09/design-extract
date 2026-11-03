@@ -15,6 +15,7 @@ import { sweep } from './daily.mjs';
 import { decryptSecret, integrationsConfigured } from '../lib/integrations/crypto.js';
 import { sendSlack } from '../lib/integrations/slack.js';
 import { createCompeteDeps } from './compete-deps.mjs';
+import { deliverAccountEmail } from '../lib/lifecycle-email.js';
 
 const EXTRACT_TIMEOUT_MS = 90_000;
 const ROBOTS_TIMEOUT_MS = 8_000;
@@ -252,6 +253,15 @@ export async function createDeps(env = process.env) {
       const { error } = await db.rpc('update_monitor', { p_user: null, p_id: id, p_status: 'active' });
       return !error;
     },
+    // credits.mjs: Pro accounts' credit use this month, last month's usage, and the sender.
+    async creditRows() {
+      return must(await db.from('credit_status').select('user_id, credits_used, credits_limit, resets_at').eq('monthly', true), 'credit_status') || [];
+    },
+    async monthlyUsage(from, to) {
+      return must(await db.rpc('monthly_usage', { p_from: from, p_to: to }), 'monthly_usage') || [];
+    },
+    sendAccountEmail: ({ userId, kind, period, render }) =>
+      deliverAccountEmail({ db, userId, kind, period, render, env, send: resend, apiBase: env.API_PUBLIC_URL || 'https://api.designlang.app', log }),
     async dbSizeBytes() {
       return Number(must(await db.rpc('db_size_bytes'), 'db_size_bytes'));
     },

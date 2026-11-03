@@ -7,7 +7,7 @@
 //   (nothing)                 look up a site, see the cost, start one
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { API_BASE, LIVE_API, apiFetch, openPaywall } from '../../../lib/api.js';
+import { API_BASE, LIVE_API, apiFetch } from '../../../lib/api.js';
 import useAccount from '../../components/account/useAccount';
 import { ErrorNote, Gate, vaultFetch } from '../vault-ui';
 import {
@@ -437,7 +437,6 @@ function StartPanel() {
     if (!res.ok) {
       setBusy(null);
       setError(res.body);
-      if (res.body?.code === 'subscribe' || res.body?.code === 'quota') openPaywall(res.body.code);
       return;
     }
     window.location.assign(`/projects/history?id=${encodeURIComponent(res.body.id)}`);

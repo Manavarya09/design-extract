@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { ErrorNote, Gate, useVaultData, vaultFetch } from '../projects/vault-ui';
 import { formatWhen } from '../../lib/vault/view.js';
+import { SkeletonGrid } from '../components/ui/Skeleton';
 import './compete.css';
 
 const MAX_COMPETITORS = 4;
@@ -87,7 +88,7 @@ export default function GroupsList() {
   const { gate, status, data, error, code } = useVaultData('/api/compete/groups');
   if (gate) return <Gate gate={gate} what="your watch groups" />;
   if (status === 'error') return <ErrorNote error={error} code={code} />;
-  if (status !== 'ready') return <p className="vt-note" role="status">Loading…</p>;
+  if (status !== 'ready') return <SkeletonGrid count={2} lines={3} label="Loading your watch groups" />;
 
   const open = (id) => { window.location.href = `/compete?id=${encodeURIComponent(id)}`; };
   return (

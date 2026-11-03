@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import CompareView from './CompareView';
 import GroupsList from './GroupsList';
+import { SkeletonPage } from '../components/ui/Skeleton';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -16,7 +17,7 @@ export default function CompeteView() {
     setId(value === '' ? null : UUID.test(value) ? value : 'invalid');
   }, []);
 
-  if (id === undefined) return <p className="vt-note" role="status">Loading…</p>;
+  if (id === undefined) return <SkeletonPage label="Loading" lines={3} />;
   if (id === 'invalid') {
     return (
       <>

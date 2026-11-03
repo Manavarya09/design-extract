@@ -1,0 +1,41 @@
+/* /account/usage. Builds on projects.css (vt-*) and dashboard.css (db-bento):
+   light grey page, navy ink, purple and lime, soft 22px cards, no hard shadows. */
+
+.us-credits { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.us-credits h2 { justify-self: start; }
+.us-ring { position: relative; width: 168px; height: 168px; margin: 6px 0; }
+.us-ring svg { display: block; }
+.us-ring-text { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.us-ring-text strong { font-size: 44px; font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
+.us-ring-text span { font-size: 13px; opacity: .75; margin-top: 4px; }
+.us-credits-line { margin: 0; font-size: 14px; opacity: .85; }
+.us-notice { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, .12); font-size: 14px; line-height: 1.5; }
+.us-cta { background: var(--lime); color: var(--navy); }
+.us-cta:hover { background: #fff; color: var(--navy); }
+
+.us-svg { display: block; width: 100%; height: auto; max-height: 260px; }
+.us-tick { font-size: 11px; fill: var(--fg-3); font-family: var(--ff-mono, ui-monospace, monospace); }
+
+.us-muted { margin: 0; font-size: 14px; color: var(--fg-3); }
+.us-bars, .us-limits, .us-toggles { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.us-bars-top, .us-limit-top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 6px; color: var(--fg); }
+.us-bars-top b, .us-limit-top b { font-weight: 700; white-space: nowrap; }
+.us-bar { height: 10px; border-radius: 999px; background: var(--purple-tint); overflow: hidden; }
+.us-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--purple-btn); }
+.us-bar-thin { height: 8px; }
+.us-bar > span.is-full { background: var(--navy); }
+.us-limits li { display: grid; gap: 4px; }
+.us-limits .vt-link { justify-self: start; margin-top: 4px; }
+
+.us-bill-line { margin: 6px 0 4px; font-size: 16px; font-weight: 600; color: var(--navy); }
+.us-bill-sub { margin: 0 0 14px; font-size: 14px; color: var(--navy); opacity: .8; }
+
+.us-toggles { margin-top: 12px; gap: 6px; }
+.us-toggles label { display: flex; gap: 12px; align-items: center; min-height: 44px; font-size: 15px; cursor: pointer; }
+.us-toggles input { width: 20px; height: 20px; accent-color: var(--purple-btn); flex: none; }
+.us-toggles input:focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
+
+@media (max-width: 480px) {
+  .us-ring, .us-ring svg { width: 148px; height: 148px; }
+  .us-ring-text strong { font-size: 38px; }
+}

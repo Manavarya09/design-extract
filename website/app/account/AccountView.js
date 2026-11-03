@@ -6,6 +6,8 @@ import { supabase, signOut } from '../../lib/supabase-browser.js';
 import { openBillingPortal, openPaywall, startCheckout } from '../../lib/api.js';
 import { PLAN, INTERVALS, FREE_RUNS, creditLine } from '../../lib/plan.js';
 import IntervalToggle from '../components/account/IntervalToggle';
+import { SkeletonPage, SkeletonRows } from '../components/ui/Skeleton';
+import EmptyState from '../components/ui/EmptyState';
 
 // Where to run a site again: /watch takes ?u=, the others ?url=.
 const RERUN = { extract: (h) => `/watch?u=${h}`, motion: (h) => `/motion?url=${h}`, studio: (h) => `/studio?url=${h}` };
@@ -31,7 +33,7 @@ function planLine(profile, paid) {
 export default function AccountView() {
   const { enabled, loading, user, profile, credits, paid, refresh } = useAccount();
   const [interval, setInterval] = useState('month');
-  const [runs, setRuns] = useState([]);
+  const [runs, setRuns] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [justPaid, setJustPaid] = useState(false);
@@ -59,7 +61,7 @@ export default function AccountView() {
   }, [user, profile]);
 
   if (!enabled) return <p className="acct-lede">Accounts are coming soon.</p>;
-  if (loading) return <p className="acct-lede">Loading…</p>;
+  if (loading) return <SkeletonPage label="Loading your account" lines={5} />;
   if (!user) {
     return (
       <>
@@ -113,14 +115,19 @@ export default function AccountView() {
               <p className="acct-label">{credits.monthly ? 'Credits' : 'Free runs'}</p>
               <p>{creditLine(credits)}</p>
             </div>
+            <a className="paywall-btn paywall-btn-quiet" href="/account/usage">See usage and invoices</a>
           </div>
         )}
         {error && <p className="paywall-error" role="alert">{error}</p>}
       </section>
 
       <h2 className="acct-subtitle">Your runs</h2>
-      {runs.length === 0 ? (
-        <p className="acct-note">Nothing yet. Try <a href="/watch">an extraction</a> or <a href="/motion">a motion read</a>.</p>
+      {runs === null ? (
+        <SkeletonRows rows={3} />
+      ) : runs.length === 0 ? (
+        <EmptyState tone="purple" title="No runs yet" action={{ label: 'Read a site', href: '/' }} secondary={{ label: 'Try a motion read', href: '/motion' }}>
+          Every site you run on designlang.app is listed here, with a link to run it again.
+        </EmptyState>
       ) : (
         <ul className="acct-runs">
           {runs.map((r) => {

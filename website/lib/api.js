@@ -5,6 +5,7 @@
 
 import { STATIC_SITE } from './static-site.js';
 import { supabase } from './supabase-browser.js';
+import { paywallFor } from './paywall.js';
 
 export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE || '').replace(/\/$/, '');
 
@@ -27,17 +28,25 @@ export async function apiFetch(path, init = {}) {
 
 export const PAYWALL_EVENT = 'designlang:paywall';
 
-export function openPaywall(code) {
-  window.dispatchEvent(new CustomEvent(PAYWALL_EVENT, { detail: { code } }));
+// reason: sign_in | subscribe | quota | pro_only | seat_limit | limit (lib/paywall.js).
+// feature picks the headline and "what you get" (monitors, deep, ...).
+export function openPaywall(reason, feature) {
+  window.dispatchEvent(new CustomEvent(PAYWALL_EVENT, { detail: { code: reason, feature } }));
+}
+
+function pathOf(url) {
+  try { return new URL(url, 'http://x').pathname; } catch { return ''; }
 }
 
 // For a failed response: opens the dialog and returns the body when the
-// paywall stopped the run, else null.
+// paywall stopped the run, else null. Every 401 sign_in and 402 code opens it
+// (lib/paywall.js maps the codes and the feature from the path).
 export async function paywallFrom(res) {
   if (res.status !== 401 && res.status !== 402) return null;
   const body = await res.clone().json().catch(() => null);
-  if (body?.code !== 'sign_in' && body?.code !== 'subscribe' && body?.code !== 'quota') return null;
-  openPaywall(body.code);
+  const hit = paywallFor({ status: res.status, code: body?.code, path: pathOf(res.url) });
+  if (!hit) return null;
+  openPaywall(hit.reason, hit.feature);
   return body;
 }
 

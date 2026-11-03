@@ -1,0 +1,12 @@
+Subject: Pro cancelled, you keep it until 12 Dec 2026
+
+Your Pro plan is cancelled
+
+You keep Pro until 12 Dec 2026. After that your account moves to Free. Your projects and snapshots stay, and the CLI is free as always.
+Changed your mind? You can subscribe again whenever you like.
+
+See plans: https://designlang.app/pricing
+
+--
+You get this because you have a designlang account.
+Your account: https://designlang.app/account
