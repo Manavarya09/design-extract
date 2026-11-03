@@ -207,6 +207,23 @@ begin
   return new_id;
 end $$;
 
+-- Is this site inside its workspace's allowance? Your own site always is.
+-- After a downgrade only the oldest N competitors (N = the new plan's
+-- allowance) are checked and briefed; the rest stay saved and come back on
+-- an upgrade.
+create function public.intel_within_cap(p_competitor uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select case
+    when c.role = 'own' then l.competitors > 0
+    else (select count(*) from public.intel_competitors x
+           where x.workspace_id = c.workspace_id and x.role = 'competitor'
+             and (x.created_at, x.id) < (c.created_at, c.id)) < l.competitors
+  end
+  from public.intel_competitors c
+  cross join lateral public.intel_plan_limits(public.workspace_plan_key(c.workspace_id)) l
+  where c.id = p_competitor;
+$$;
+
 -- The worker's claim: due competitors whose workspace still has Market Intel,
 -- higher plan lanes first, but a lane step is only worth ten minutes of
 -- waiting so nobody is starved. A 20 minute lease; a crashed run is claimed again.
@@ -221,6 +238,7 @@ language sql security definer set search_path = '' as $$
         and q.next_run_at <= now()
         and (q.lease_until is null or q.lease_until < now())
         and l.competitors > 0
+        and public.intel_within_cap(q.id)
       order by q.next_run_at - make_interval(mins => l.lane * 10)
       limit greatest(1, least(p_limit, 4))
       for update of q skip locked)
@@ -229,12 +247,18 @@ $$;
 
 -- Watchlists whose brief for p_week has not gone out and that are at least
 -- six days old (a first brief needs a week of checks).
+-- Only while the workspace still has Market Intel, and only for a watchlist
+-- whose owner is still a member (prune_member_access hands an ex-member's
+-- watchlists to the workspace owner; this is the second line of defence).
 create function public.intel_due_briefs(p_week text, p_limit int default 50) returns setof public.intel_watchlists
 language sql stable security definer set search_path = '' as $$
-  select * from public.intel_watchlists
-   where last_brief_week is distinct from p_week
-     and created_at < now() - interval '6 days'
-   order by created_at
+  select w.* from public.intel_watchlists w
+   cross join lateral public.intel_plan_limits(public.workspace_plan_key(w.workspace_id)) l
+   where w.last_brief_week is distinct from p_week
+     and w.created_at < now() - interval '6 days'
+     and l.competitors > 0
+     and public.has_ws_role(w.workspace_id, w.user_id, 'viewer')
+   order by w.created_at
    limit p_limit;
 $$;
 
@@ -257,7 +281,55 @@ begin
   return n;
 end $$;
 
+-- Leaving a workspace (or being removed): watchlists and their briefs pass to
+-- the workspace owner, so the team keeps its watch, and every share link the
+-- leaver turned on is switched off. Same body as 20261111000900_reconcile.sql
+-- plus the intel lines at the end.
+create or replace function public.prune_member_access(p_ws uuid, p_target uuid, p_new_role text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare r int := public.role_rank(p_new_role); j record; owner uuid;
+begin
+  if r < 3 then
+    update public.workspace_invites set revoked_at = now()
+      where workspace_id = p_ws and invited_by = p_target and accepted_at is null and revoked_at is null;
+    update public.context_keys k set revoked_at = now()
+      from public.projects pr
+      where k.project_id = pr.id and pr.workspace_id = p_ws and k.user_id = p_target and k.revoked_at is null;
+  end if;
+  if r < 2 then
+    delete from public.shares where workspace_id = p_ws and user_id = p_target;
+    update public.report_links l set revoked_at = now()
+      from public.reports rp join public.projects pr on pr.id = rp.project_id
+      where l.report_id = rp.id and pr.workspace_id = p_ws and rp.user_id = p_target and l.revoked_at is null;
+    update public.bulk_jobs set status = 'skipped', error = 'Their access to the workspace changed.',
+           error_code = 'cancelled', finished_at = now()
+      where workspace_id = p_ws and user_id = p_target and status = 'queued';
+    for j in
+      select d.id, d.run_id from public.deep_jobs d join public.projects pr on pr.id = d.project_id
+       where pr.workspace_id = p_ws and d.user_id = p_target and d.status = 'queued'
+       for update of d
+    loop
+      update public.deep_jobs set status = 'cancelled', finished_at = now(), run_id = null where id = j.id;
+      if j.run_id is not null then perform public.release_credits(j.run_id); end if;
+    end loop;
+    -- Market Intel: a viewer can no longer share; someone who left owns nothing here.
+    update public.intel_briefs set public = false where workspace_id = p_ws and user_id = p_target and public;
+  end if;
+  if r < 1 then
+    select owner_id into owner from public.workspaces where id = p_ws;
+    if owner is not null and owner <> p_target then
+      update public.intel_watchlists set user_id = owner where workspace_id = p_ws and user_id = p_target;
+      update public.intel_briefs set user_id = owner where workspace_id = p_ws and user_id = p_target;
+    else
+      update public.intel_watchlists set brief_email = false, brief_slack = false, instant_alerts = false
+        where workspace_id = p_ws and user_id = p_target;
+    end if;
+  end if;
+end $$;
+revoke execute on function public.prune_member_access(uuid, uuid, text) from public, anon, authenticated;
+
 revoke execute on function
+  public.intel_within_cap(uuid),
   public.intel_limits(uuid),
   public.create_intel_watchlist(uuid, uuid, text),
   public.add_intel_site(uuid, uuid, text, text, text, text),
@@ -266,6 +338,7 @@ revoke execute on function
   public.prune_intel_captures()
   from public, anon, authenticated;
 grant execute on function
+  public.intel_within_cap(uuid),
   public.intel_limits(uuid),
   public.create_intel_watchlist(uuid, uuid, text),
   public.add_intel_site(uuid, uuid, text, text, text, text),

@@ -104,5 +104,64 @@ begin
   assert (select count(*) from public.intel_captures) = 0, 'captures are API only';
   reset role;
 
+end $$;
+
+-- Membership and plan changes: an ex-member gets no brief, a lapsed or
+-- downgraded plan gets no brief, over-cap competitors are not checked.
+do $$
+declare
+  boss uuid := gen_random_uuid();
+  ed uuid := gen_random_uuid();
+  ws uuid; wl uuid; i int; claimed int;
+begin
+  insert into auth.users (id, email) values (boss, 'boss@x.test'), (ed, 'ed@x.test');
+  ws := public.create_team_workspace(boss, 'Agency');
+  update public.workspaces set paid_plan = 'team', subscription_status = 'active' where id = ws;
+  insert into public.workspace_members (workspace_id, user_id, role) values (ws, ed, 'editor');
+
+  wl := public.create_intel_watchlist(ed, ws, 'Ed''s market');
+  for i in 1..8 loop
+    perform public.add_intel_site(ed, wl, format('https://t%s.test', i), format('t%s.test', i), null, 'competitor');
+  end loop;
+  perform public.add_intel_site(ed, wl, 'https://mine.test', 'mine.test', null, 'own');
+  -- Spread creation times so "oldest first" is well defined.
+  update public.intel_competitors set created_at = now() - make_interval(mins => 100 - (regexp_replace(host, '\D', '', 'g') || '0')::int)
+   where watchlist_id = wl and role = 'competitor';
+  update public.intel_watchlists set created_at = now() - interval '8 days' where id = wl;
+  insert into public.intel_briefs (id, watchlist_id, workspace_id, user_id, week, title, url, data, public)
+    values ('CCCCCCCCCCCCCCCCCCCCCC', wl, ws, ed, '2026-W45', 't', 'u', '{}', true);
+
+  assert (select count(*) from public.intel_due_briefs('2026-W46') where id = wl) = 1, 'member with a plan: due';
+
+  -- Downgrade to Pro (5 competitors): only the 5 oldest stay checked, plus the own site.
+  update public.workspaces set paid_plan = 'pro' where id = ws;
+  assert (select count(*) from public.intel_competitors c where c.watchlist_id = wl and public.intel_within_cap(c.id)) = 6, 'five oldest plus own';
+  assert public.intel_within_cap((select id from public.intel_competitors where host = 't1.test')), 'oldest kept';
+  assert not public.intel_within_cap((select id from public.intel_competitors where host = 't8.test')), 'newest over the cap';
+  claimed := 0;
+  for i in 1..6 loop
+    claimed := claimed + (select count(*) from public.claim_intel_jobs(4) j where j.watchlist_id = wl);
+  end loop;
+  assert claimed = 6, format('over-cap competitors are skipped: claimed %s', claimed);
+  assert (select count(*) from public.intel_competitors where watchlist_id = wl and lease_until is not null and host in ('t6.test', 't7.test', 't8.test')) = 0, 'over-cap never leased';
+  update public.intel_competitors set lease_until = null where watchlist_id = wl;
+
+  -- A lapsed plan: no brief, no checks.
+  update public.workspaces set subscription_status = 'expired' where id = ws;
+  assert (select count(*) from public.intel_due_briefs('2026-W46') where id = wl) = 0, 'lapsed plan: no brief';
+  assert (select count(*) from public.claim_intel_jobs(4)) = 0, 'lapsed plan: no checks';
+  update public.workspaces set subscription_status = 'active', paid_plan = 'team' where id = ws;
+
+  -- Ed leaves: his watchlist and briefs pass to the owner, his share link is switched off.
+  perform public.remove_member(boss, ws, ed);
+  assert (select user_id from public.intel_watchlists where id = wl) = boss, 'watchlist handed to the owner';
+  assert (select count(*) from public.intel_briefs where user_id = ed) = 0, 'no brief stays with the ex-member';
+  assert not (select public from public.intel_briefs where id = 'CCCCCCCCCCCCCCCCCCCCCC'), 'share link revoked';
+  assert (select count(*) from public.intel_due_briefs('2026-W46') where id = wl and user_id = ed) = 0, 'ex-member gets no brief';
+
+  -- Even if a row still named an ex-member (written before this migration), it is not due.
+  update public.intel_watchlists set user_id = ed where id = wl;
+  assert (select count(*) from public.intel_due_briefs('2026-W46') where id = wl) = 0, 'ex-member owner: not due';
+
   raise notice 'intel: all checks passed';
 end $$;
