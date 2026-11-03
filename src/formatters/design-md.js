@@ -267,6 +267,74 @@ function sectionComponents(design) {
   return lines.join('\n');
 }
 
+// ── Extraction-depth additions (additive; each returns '' when there is no data)
+
+function extraColors(design) {
+  const out = [];
+  const ev = design.colors?.primary?.evidence;
+  if (ev && design.colors.primary.hex) {
+    const why = [];
+    if (ev.declaredBy?.length) why.push(`declared by ${ev.declaredBy.map(d => `\`${d}\``).join(', ')}`);
+    if (ev.interactiveBackgrounds) why.push(`fills ${ev.interactiveBackgrounds} interactive element${ev.interactiveBackgrounds === 1 ? '' : 's'}`);
+    why.push(`${ev.uses} uses`);
+    out.push(`**Why ${design.colors.primary.hex} is primary:** ${why.join('; ')}${ev.runnerUp ? `; runner-up ${ev.runnerUp}` : ''}.`);
+  }
+  const roles = design.semanticVars?.roles || {};
+  const names = Object.keys(roles);
+  if (names.length) {
+    out.push('', "**Semantic roles from the site's own CSS variables**", '', '| role | variable | value | dark |', '|---|---|---|---|');
+    for (const r of names.slice(0, 14)) {
+      const e = roles[r];
+      out.push(`| ${r} | \`${e.variable}\` | ${e.hex} | ${e.dark || '—'} |`);
+    }
+  }
+  const ba = design.brandAssets;
+  if (ba?.found) {
+    const bits = [];
+    if (ba.svgFavicon || ba.favicon) bits.push(`favicon \`${(ba.svgFavicon || ba.favicon).href}\``);
+    if (ba.appleTouchIcon) bits.push(`apple-touch-icon ${ba.appleTouchIcon.size}px`);
+    if (ba.manifest?.themeColor) bits.push(`manifest theme colour ${ba.manifest.themeColor}`);
+    if (ba.ogImage) bits.push(`og:image \`${ba.ogImage}\``);
+    if (bits.length) out.push('', `**Brand assets:** ${bits.join(' · ')}.`);
+  }
+  return out.length ? '\n\n' + out.join('\n') : '';
+}
+
+function extraLayout(design) {
+  const r = design.responsiveTokens;
+  if (!r || !r.breakpoints?.length) return '';
+  const ladder = r.ladder.map(b => `${b.name} ${b.px}px (×${b.count})`).join(' · ');
+  const bits = [`**Breakpoints** (${r.strategy}${r.scale ? `, matches the ${r.scale.name} scale` : ''}): ${ladder || r.breakpoints.map(b => b.px + 'px').join(', ')}.`];
+  const f = r.features || {};
+  const feats = [f.colorScheme && 'dark-mode query', f.reducedMotion && 'reduced-motion query', f.hover && 'hover-capability query', f.print && 'print styles'].filter(Boolean);
+  if (feats.length) bits.push(`Responds to: ${feats.join(', ')}.`);
+  return '\n\n' + bits.join(' ');
+}
+
+function extraShapes(design) {
+  const b = design.borderSystem;
+  if (!b || (b.style === 'borderless' && !b.focusRing)) return '';
+  const out = [`**Borders:** ${b.style} system${b.hairline ? `, ${b.hairline}px hairline` : ''}${b.strokeColors?.length ? `, strokes ${b.strokeColors.slice(0, 3).join(', ')}` : ''}.`];
+  const fr = b.focusRing;
+  if (fr) out.push(`**Focus ring:** ${fr.default ? 'browser default' : `${fr.source}${fr.width ? ` ${fr.width} ${fr.style}` : ''}${fr.offset ? `, offset ${fr.offset}` : ''}${fr.color ? `, ${fr.color}` : ''}`}.`);
+  return '\n\n' + out.join(' ');
+}
+
+function extraComponents(design) {
+  const out = [];
+  const bv = design.buttonVariants;
+  if (bv?.variants?.length) {
+    out.push('', '**Button variants**', '', '| role | fill | text | radius | height | hover |', '|---|---|---|---|---|---|');
+    for (const v of bv.variants.slice(0, 6)) {
+      out.push(`| ${v.role} | ${v.background || '—'} | ${v.color || '—'} | ${v.radius}px | ${v.height}px | ${v.hover?.patterns?.join('+') || '—'} |`);
+    }
+    if (bv.sizes?.length) out.push('', `Sizes: ${bv.sizes.map(s => `${s.name} ${s.height}px`).join(', ')}; ${bv.shape} shape.`);
+  }
+  const hp = design.controlStates?.hoverPatterns;
+  if (hp?.length) out.push('', `Hover behaviour across probed controls: ${hp.slice(0, 4).map(h => `${h.pattern} (${h.count})`).join(', ')}.`);
+  return out.length ? '\n\n' + out.join('\n') : '';
+}
+
 function sectionDosDonts(design) {
   const voice = design.voice || {};
   const score = design.score || {};
@@ -361,12 +429,12 @@ export function formatDesignMd(design) {
 
   const sections = [
     ['Overview',            sectionOverview(design)],
-    ['Colors',              sectionColors(design)],
+    ['Colors',              sectionColors(design) + extraColors(design)],
     ['Typography',          sectionTypography(design)],
-    ['Layout',              sectionLayout(design)],
+    ['Layout',              sectionLayout(design) + extraLayout(design)],
     ['Elevation and Depth', sectionElevation(design)],
-    ['Shapes',              sectionShapes(design)],
-    ['Components',          sectionComponents(design)],
+    ['Shapes',              sectionShapes(design) + extraShapes(design)],
+    ['Components',          sectionComponents(design) + extraComponents(design)],
     ["Do's and Don'ts",     sectionDosDonts(design)],
   ];
 

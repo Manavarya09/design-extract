@@ -9,6 +9,7 @@
 import { launchChromium } from './browser.js';
 import { discoverCanonicalPages, collectLinks } from './multipage.js';
 import { synthesizeSite } from './site-synthesis.js';
+import { computeComponentConsistency } from './component-consistency.js';
 import { fetchSitemapUrls, rankSitemapUrls } from './discovery.js';
 
 const CRAWL_CONCURRENCY = 3;
@@ -81,6 +82,7 @@ export async function crawlSite({ homepageUrl, homepageDesign, maxPages = 6, ext
   const synthesis = synthesizeSite(pages);
   return {
     ...synthesis,
+    componentConsistency: computeComponentConsistency(pages),
     crawled: pages.map((p) => ({ url: p.url, type: p.type, ok: !!p.design, error: p.error || null })),
   };
 }

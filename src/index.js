@@ -46,6 +46,7 @@ import { extractBrandAssets } from './extractors/brand-assets.js';
 import { extractSemanticVars } from './extractors/semantic-vars.js';
 import { analyzeResponsive } from './extractors/responsive-tokens.js';
 import { extractBorderSystem } from './extractors/border-system.js';
+import { extractButtonVariants } from './extractors/button-variants.js';
 import { summarizeStates } from './extractors/state-probe.js';
 
 function safeExtract(fn, ...args) {
@@ -161,6 +162,7 @@ export async function extractDesignLanguage(url, options = {}) {
   design.semanticVars = safeExtract(extractSemanticVars, rawData.light.cssVariables || {}, { dark: rawData.dark?.cssVariables }) || { roles: {}, scalars: {}, unmapped: [], coverage: { roles: 0 } };
   design.responsiveTokens = safeExtract(analyzeResponsive, rawData.light.mediaQueries || []) || { strategy: 'none', breakpoints: [], ladder: [], features: {} };
   design.controlStates = rawData.light.stateProbe ? (safeExtract(summarizeStates, rawData.light.stateProbe) || null) : null;
+  design.buttonVariants = safeExtract(extractButtonVariants, styles, { primaryHex: design.colors?.primary?.hex, states: design.controlStates }) || null;
   design.borderSystem = safeExtract(extractBorderSystem, styles, { states: design.controlStates }) || null;
   if (rawData.light.consentDismissed) design.meta.consentDismissed = rawData.light.consentDismissed;
 
