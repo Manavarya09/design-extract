@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  NAV, NAV_ITEMS, activeItem, forProjectHref, isLocked, itemHref, matchScore, navItem, paletteResults, planState, showUpgrade,
+  NAV, NAV_ITEMS, activeItem, navActions, pricingAction, forProjectHref, isLocked, itemHref, matchScore, navItem, paletteResults, planState, showUpgrade,
 } from './app-nav.js';
 import { FEATURES } from './paywall.js';
 
@@ -90,4 +90,19 @@ test('the command palette finds tools, projects and actions', () => {
   assert.equal(tm.feature, 'timemachine');
   const a = paletteResults('competitor');
   assert.ok(a.find((g) => g.group === 'Actions').items.some((i) => i.id === 'act-competitor'));
+});
+
+test('the marketing nav: Open app for signed-in accounts, no plans link for paid ones', () => {
+  assert.deepEqual(navActions({ user: null }), { signIn: true, openApp: false, plans: true });
+  assert.deepEqual(navActions({ user: { id: 'u' }, paid: false }), { signIn: false, openApp: true, plans: true });
+  assert.deepEqual(navActions({ user: { id: 'u' }, paid: true }), { signIn: false, openApp: true, plans: false });
+  assert.deepEqual(navActions({ loading: true, user: { id: 'u' }, paid: true }), { signIn: false, openApp: false, plans: false });
+  assert.deepEqual(navActions({ enabled: false }), { signIn: false, openApp: false, plans: true });
+});
+
+test('pricing cards say Open the app for the plan you are on', () => {
+  assert.equal(pricingAction({ user: { id: 'u' }, plan: 'pro', card: 'pro' }), 'open_app');
+  assert.equal(pricingAction({ user: { id: 'u' }, plan: 'pro', card: 'team' }), 'default');
+  assert.equal(pricingAction({ user: null, plan: 'pro', card: 'pro' }), 'default');
+  assert.equal(pricingAction({ user: { id: 'u' }, plan: 'free', card: 'free' }), 'default');
 });

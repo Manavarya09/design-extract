@@ -22,6 +22,19 @@ test('allowances on Free: the jobs are not included, free runs are', () => {
   assert.equal(allowancesView({ plan: 'team', rethemesUsed: 99 })[0].pct, 100, 'never past full');
 });
 
+test('the post-checkout welcome names the plan and three places to start', async () => {
+  const { welcomeContent } = await import('./dashboard/welcome.js');
+  const w = welcomeContent('pro');
+  assert.equal(w.title, 'Welcome to Pro');
+  assert.ok(w.includes.some((x) => /5 re-theme pull requests/.test(x)));
+  assert.ok(w.includes.some((x) => /300 pull request checks/.test(x)));
+  assert.deepEqual(w.actions.map((a) => a.job), ['retheme', 'guard', 'intel']);
+  assert.ok(w.actions.every((a) => a.href && a.label));
+  assert.equal(welcomeContent('team').title, 'Welcome to Team');
+  assert.equal(welcomeContent('free'), null);
+  assert.equal(welcomeContent('<script>'), null);
+});
+
 test('recent re-themes and checks are shaped for the overview', () => {
   const r = recentRethemes([{ source_host: 'linear.app', repo: 'a/b', pr_number: 4, pr_url: 'https://x', status: 'open', brand_score: 91.4, created_at: '2026-11-01' }]);
   assert.equal(r[0].title, 'Re-theme to linear.app');

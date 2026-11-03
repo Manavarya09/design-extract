@@ -98,6 +98,25 @@ export function isLocked(item, state) {
   return planRank(state?.plan || 'free') < planRank(item.min);
 }
 
+// The marketing nav's account slot: { signIn, openApp, plans }. Signed out
+// sees "Sign in" and "See plans"; signed in sees "Open app", and "See plans"
+// only on Free. While the session loads it shows nothing, so a paid account
+// never sees an upsell flash. `paid` is useAccount's (their own Pro) or any
+// paid workspace plan.
+export function navActions({ enabled = true, loading = false, user = null, paid = false } = {}) {
+  if (!enabled) return { signIn: false, openApp: false, plans: true };
+  if (loading) return { signIn: false, openApp: false, plans: false };
+  if (!user) return { signIn: true, openApp: false, plans: true };
+  return { signIn: false, openApp: true, plans: !paid };
+}
+
+// The pricing page's button on a plan card: "Open the app" for the plan you
+// are on, else the existing buy / sign-in action.
+export function pricingAction({ user = null, plan = 'free', card }) {
+  if (user && plan === card && plan !== 'free') return 'open_app';
+  return 'default';
+}
+
 // The page an item opens, given the project last opened in this browser.
 export function itemHref(item, projectId = null) {
   if (!item.project) return item.path;
@@ -166,7 +185,7 @@ export function paletteResults(query, { projects = [], projectId = null, state =
     .map(({ score, keywords, ...r }) => r);
   const groupLabel = Object.fromEntries(NAV.map((g) => [g.id, g.label || 'Home']));
   const tools = rank(NAV_ITEMS.map((i) => ({
-    id: i.id, label: i.label, hint: groupLabel[i.group], href: itemHref(i, projectId), keywords: i.keywords, locked: isLocked(i, state), feature: i.feature || null,
+    id: i.id, label: i.label, hint: groupLabel[i.group], href: itemHref(i, projectId), keywords: i.keywords, locked: isLocked(i, state), feature: i.feature || null, min: i.min || null,
   })));
   const proj = rank(projects.map((p) => {
     let host = '';

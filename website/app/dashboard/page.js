@@ -1,15 +1,15 @@
-import DashboardView from './DashboardView';
+import OverviewView from './OverviewView';
 
 export const metadata = {
-  title: 'Dashboard — designlang',
-  description: 'Your projects, recent reads, credits, monitors and share links in one place.',
+  title: 'Overview — designlang',
+  description: 'This month’s allowances, your latest re-themes, brand score, competitor brief, projects and monitor alerts.',
   robots: { index: false },
 };
 
 export default function DashboardPage() {
   return (
-    <main className="vt-page">
-      <DashboardView />
+    <main>
+      <OverviewView />
     </main>
   );
 }
