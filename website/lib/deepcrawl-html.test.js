@@ -20,6 +20,13 @@ const pathological = {
   'huge page of links': '<nav>' + '<a href="/p">x</a>'.repeat(BIG / 18) + '</nav>',
 };
 
+// Warm up the JIT so a loaded machine running the whole suite in parallel does
+// not charge compilation time to the first case.
+for (let i = 0; i < 5; i++) {
+  skeletonOfHtml(pathological['huge page of links']);
+  extractNavLinks(pathological['huge page of links'], 'https://e.com/');
+}
+
 for (const [name, html] of Object.entries(pathological)) {
   test(`pathological input stays fast: ${name}`, () => {
     const t0 = performance.now();

@@ -211,9 +211,12 @@ export default function ProjectView() {
                 {data.limits ? ` of ${data.limits.max_snapshots_per_project} allowed` : ''}
               </p>
             </div>
-            <button type="button" className="vt-btn" onClick={rerun} disabled={busy}>
-              {busy ? 'Reading the site…' : 'Read again (1 credit)'}
-            </button>
+            <div className="vt-chips">
+              <a className="vt-btn vt-btn-quiet" href={`/projects/deep?id=${encodeURIComponent(id)}`}>Deep Crawl</a>
+              <button type="button" className="vt-btn" onClick={rerun} disabled={busy}>
+                {busy ? 'Reading the site…' : 'Read again (1 credit)'}
+              </button>
+            </div>
           </div>
           {busy && <p className="vt-note" role="status">Reading {hostOf(project.root_url)}. This takes about 20 seconds.</p>}
           {note && <p className="vt-banner" role="status" style={{ padding: '12px 18px', borderRadius: 16, background: 'var(--lime)', color: 'var(--navy)', fontWeight: 500 }}>{note}</p>}
@@ -242,7 +245,7 @@ export default function ProjectView() {
                           <div className="vt-snap-strip" aria-hidden>
                             {paletteOf({ roles: s.roles }, 6).map((c) => <Swatch key={c.hex} hex={c.hex} size="sm" />)}
                           </div>
-                          {(s.label || s.source === 'monitor') && <span className="vt-meta">{s.label || 'From a monitor'}</span>}
+                          {(s.label || s.source === 'monitor' || s.source === 'deep') && <span className="vt-meta">{s.label || (s.source === 'deep' ? 'From a Deep Crawl' : 'From a monitor')}</span>}
                           <div className="vt-snap-actions">
                             {current?.id !== s.id && <button type="button" className="vt-link" onClick={() => setSelected(s.id)}>View</button>}
                             <button type="button" className="vt-link" onClick={() => pin(s)}>{s.pinned ? 'Unpin' : 'Pin'}</button>
