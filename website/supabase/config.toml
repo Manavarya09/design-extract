@@ -9,3 +9,14 @@ additional_redirect_urls = [
   "https://www.designlang.app/**",
   "http://localhost:3000/**",
 ]
+
+# Sign-in is GitHub and Google only. No email/password accounts, so free
+# runs can't be farmed with throwaway addresses.
+[auth.email]
+enable_signup = false
+
+[auth.external.github]
+enabled = true
+client_id = "Ov23li50BX3pJCwDyTQG"
+# Set when pushing: SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET=... supabase config push
+secret = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET)"
