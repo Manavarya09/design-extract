@@ -71,3 +71,8 @@
 
 .ctx-checks { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 @media (max-width: 900px) { .ctx-checks { grid-template-columns: 1fr; } }
+
+/* In the project page's narrow left column the panel stacks as it does on a phone. */
+.vt-layout .ctx-wide, .vt-layout .ctx-side { grid-column: span 6; }
+.vt-layout .ctx-checks { grid-template-columns: 1fr; }
+.vt-layout .ctx-code-wrap .ctx-code { padding-right: 18px; padding-top: 48px; }
