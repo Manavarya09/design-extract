@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateTargetUrl } from './url-safety.js';
+import { validateTargetUrl, isPublicIp, normalizeHost } from './url-safety.js';
 
 test('accepts https URL', () => {
   const r = validateTargetUrl('https://stripe.com');
@@ -164,4 +164,84 @@ test('rejects empty string', () => {
 test('rejects garbage', () => {
   const r = validateTargetUrl('http://');
   assert.equal(r.ok, false);
+});
+
+// ---- SSRF hardening (Stream A) ----------------------------------------
+
+const REJECTED_URLS = [
+  // Regressions found in the review: these used to pass.
+  'localhost.', 'localhost..', 'http://localhost.:80', 'http://api', 'http://api/', 'https://redis',
+  '169.254.169.254.nip.io', 'http://169.254.169.254.nip.io', '10.0.0.5.sslip.io', 'www.192-168-1-1.nip.io',
+  '7f000001.nip.io', 'localtest.me', 'foo.localtest.me', 'lvh.me',
+  '100.64.0.1', '100.127.255.254', '224.0.0.1', '239.255.255.250', '240.0.0.1', '255.255.255.255',
+  // Internal names
+  'metadata.google.internal', 'foo.internal', 'router.lan', 'nas.home.arpa', 'printer.local', 'x.localhost',
+  'db.localdomain', 'wiki.intranet', 'host.corp',
+  // Userinfo
+  'https://user:pw@example.com', 'https://user@example.com', 'https://evil.com@example.com@10.0.0.1',
+  // Special ranges and alternate IPv4 spellings
+  '192.0.0.1', '192.0.2.1', '198.18.0.1', '198.19.255.255', '198.51.100.7', '203.0.113.9', '192.88.99.1',
+  '0.0.0.0', '0.1.2.3', '127.1', '2130706433', '0x7f.0.0.1', '017700000001', '0177.0.0.1',
+  '127.0.0.1.', '169.254.169.254', '172.31.255.255', '192.168.255.255',
+  // IPv6
+  'http://[::]', 'http://[::1]', 'http://[0:0:0:0:0:0:0:1]', 'http://[fd12:3456::1]', 'http://[fe80::1]',
+  'http://[fec0::1]', 'http://[ff02::1]', 'http://[ff00::]', 'http://[2001:db8::1]', 'http://[2001::1]',
+  'http://[2002:7f00:1::]', 'http://[2002:a9fe:a9fe::1]', 'http://[2002:c0a8:1::]',
+  'http://[64:ff9b:1::1]', 'http://[64:ff9b::7f00:1]', 'http://[64:ff9b::10.0.0.1]',
+  'http://[::ffff:100.64.0.1]', 'http://[::ffff:224.0.0.1]', 'http://[::ffff:a9fe:a9fe]',
+  'http://[::10.0.0.1]', 'http://[100::1]', 'http://[3fff::1]', 'http://[5f00::1]',
+];
+
+for (const u of REJECTED_URLS) {
+  test(`rejects ${u}`, () => {
+    const r = validateTargetUrl(u);
+    assert.equal(r.ok, false, `${u} should be rejected, got ${JSON.stringify(r)}`);
+    assert.equal(r.status, 400);
+  });
+}
+
+const ACCEPTED_URLS = [
+  'example.com', 'https://stripe.com', 'https://www.example.co.uk/path?q=1', 'https://example.com.',
+  'http://8.8.8.8', 'http://1.1.1.1:443', 'http://[2606:4700:4700::1111]', 'http://[2002:808:808::1]',
+  'http://[::ffff:8.8.8.8]', 'http://[64:ff9b::808:808]', 'https://xn--bcher-kva.example',
+  'https://1.2.3.4.nip.io', 'https://a.local-domain.com', 'https://internal.example.com',
+];
+
+for (const u of ACCEPTED_URLS) {
+  test(`accepts ${u}`, () => {
+    assert.equal(validateTargetUrl(u).ok, true, u);
+  });
+}
+
+test('strips the trailing dot from an accepted hostname', () => {
+  assert.equal(validateTargetUrl('https://example.com.').url, 'https://example.com/');
+});
+
+test('isPublicIp covers every blocked IPv4 range edge', () => {
+  const blocked = ['0.0.0.0', '0.255.255.255', '10.0.0.0', '10.255.255.255', '100.64.0.0', '100.127.255.255',
+    '127.0.0.0', '127.255.255.255', '169.254.0.0', '169.254.255.255', '172.16.0.0', '172.31.255.255',
+    '192.0.0.0', '192.0.0.255', '192.0.2.0', '192.168.0.0', '198.18.0.0', '198.19.255.255',
+    '198.51.100.0', '203.0.113.255', '224.0.0.0', '239.255.255.255', '240.0.0.0', '255.255.255.255'];
+  for (const ip of blocked) assert.equal(isPublicIp(ip), false, ip);
+  const open = ['1.1.1.1', '8.8.8.8', '9.255.255.255', '11.0.0.0', '100.63.255.255', '100.128.0.0',
+    '126.255.255.255', '128.0.0.0', '169.253.255.255', '169.255.0.0', '172.15.255.255', '172.32.0.0',
+    '192.0.1.0', '192.167.255.255', '192.169.0.0', '198.17.255.255', '198.20.0.0', '223.255.255.255'];
+  for (const ip of open) assert.equal(isPublicIp(ip), true, ip);
+});
+
+test('isPublicIp fails closed on junk', () => {
+  for (const bad of ['', 'abc', '1.2.3', '256.1.1.1', '1.2.3.4.5', ':::', '1::2::3', 'fe80::1%eth0', null, undefined, 42]) {
+    assert.equal(isPublicIp(bad), false, String(bad));
+  }
+});
+
+test('isPublicIp accepts bracketed and compressed IPv6', () => {
+  assert.equal(isPublicIp('[2606:4700:4700::1111]'), true);
+  assert.equal(isPublicIp('2606:4700:4700:0:0:0:0:1111'), true);
+  assert.equal(isPublicIp('[::1]'), false);
+});
+
+test('normalizeHost lowercases and drops brackets and trailing dots', () => {
+  assert.equal(normalizeHost('LocalHost.'), 'localhost');
+  assert.equal(normalizeHost('[::1]'), '::1');
 });
