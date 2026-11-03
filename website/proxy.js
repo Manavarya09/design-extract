@@ -1,10 +1,11 @@
-// CORS for the API server. The site is static on Cloudflare (designlang.app)
-// and calls the live tools on api.designlang.app, with the Supabase token in
-// the Authorization header, so browsers send a preflight first.
+// CORS for the API server. The site is static on Cloudflare: the marketing
+// pages on designlang.app and the product on app.designlang.app. Both call the
+// live tools on api.designlang.app with the Supabase token in the
+// Authorization header, so browsers send a preflight first.
 
 import { NextResponse } from 'next/server';
 
-const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://designlang.app,https://www.designlang.app')
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://designlang.app,https://www.designlang.app,https://app.designlang.app')
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);

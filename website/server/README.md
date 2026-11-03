@@ -1,8 +1,19 @@
 # designlang API server
 
-The website is static on Cloudflare. The live tools (extract, motion, studio,
-PDF) and billing run here, on one Oracle Cloud Always Free VM, at
-`https://api.designlang.app`.
+The website is static on Cloudflare: the marketing pages on
+`https://designlang.app` and the product on `https://app.designlang.app`. The
+live tools (extract, motion, studio, PDF) and billing run here, on one Oracle
+Cloud Always Free VM, at `https://api.designlang.app`.
+
+Browsers on both hosts call this API, so `ALLOWED_ORIGINS` in `.env` must list
+both (see `.env.example`):
+
+```sh
+ALLOWED_ORIGINS=https://designlang.app,https://www.designlang.app,https://app.designlang.app
+```
+
+`APP_URL` (default `https://app.designlang.app`) is where checkout and the
+billing portal send people back.
 
 ## One-time setup on the VM (Ubuntu, Ampere A1)
 
