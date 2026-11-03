@@ -99,6 +99,13 @@ export default function Theatre({
     }
 
     if (!res.ok) {
+      // A replay on page load never asks anyone to sign in or pay: with no cached
+      // reel the demo simply stays still until the visitor submits a site.
+      if (replayOnly) {
+        dispatch({ type: 'idle' });
+        runningRef.current = false;
+        return;
+      }
       const gated = await paywallFrom(res);
       if (gated) {
         dispatch({ type: 'error', error: gated.error });

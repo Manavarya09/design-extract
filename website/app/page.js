@@ -2,7 +2,6 @@ import Theatre from './components/theatre/Theatre';
 import RedditMarquee from './components/RedditMarquee';
 import CopyCmd from './components/CopyCmd';
 import BrandMarks from './components/BrandMarks';
-import HeroMorph from './components/home/HeroMorph';
 import { RethemeMock, GuardMock, IntelMock } from './components/home/JobMocks';
 import PlayOnView from './components/home/PlayOnView';
 import { JobGlyph } from './components/onboarding/JobGlyph';
@@ -20,33 +19,106 @@ function Arrow() {
   );
 }
 
+// Real values from the stripe.com read in public/gallery/stripe-com.
+const STRIPE = {
+  palette: [['#533afd', 'brand'], ['#061b31', 'text'], ['#e5edf5', 'surface'], ['#81b81a', 'accent']],
+  spacing: [28, 32, 40, 48, 64],
+};
+
 function Hero() {
   return (
-    <section className="hx" aria-labelledby="hx-title">
+    <section className="hero">
       <div className="wrap">
-        <div className="hx-grid">
-          <div className="hx-copy">
-            <h1 id="hx-title" className="hx-h1">Make your AI build on-brand UI, and keep it that way.</h1>
-            <p className="hx-lede">
-              Most new interfaces are written by Cursor, Claude and v0, and they ship in the same grey cards and blue
-              buttons. designlang reads a live site’s real design system, re-themes your app to it in a pull request,
-              checks every later pull request against it, and tells you when a competitor changes theirs.
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <h1 className="h1">
+              Read any <span className="nowrap">site&rsquo;s<span className="hero-squiggle-anchor" aria-hidden>
+                <svg className="hero-squiggle" viewBox="0 0 120 60" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 48C22 20 40 10 52 22s-6 30 12 26S96 22 110 10" />
+                  <path d="M94 8l16 2-4 15" />
+                </svg>
+              </span></span>
+              <br />
+              <strong>design system</strong>
+            </h1>
+            <p className="lede">
+              Paste a URL and a real browser reads its colours, type and spacing, then hands them
+              back as tokens for Tailwind, Figma and your AI editor.
             </p>
-            <div className="hx-cta">
-              <a href={JOBS.retheme.href} className="btn-pill">Re-theme my app<span className="btn-pill-arrow"><Arrow /></span></a>
-              <a href="#jobs" className="btn">See the three jobs</a>
+            <div className="hero-cta">
+              <a href="#demo" className="btn-pill">Read a site<span className="btn-pill-arrow"><Arrow /></span></a>
+              <CopyCmd cmd="npx designlang stripe.com" />
             </div>
-            <p className="hx-note">
-              Paid plans start at {PLAN.price} a month. The CLI that does the reading is free and MIT licensed:
-              {' '}<code>npx designlang stripe.com</code>
-            </p>
+            <p className="hero-note">Your first live read here is free. The CLI is free and open source.</p>
           </div>
-          <HeroMorph />
+
+          <div className="hero-art" role="img" aria-label="What designlang read from stripe.com: its palette, its typeface Söhne at weight 300, its spacing scale and the token for its brand colour">
+            <div className="art-card art-palette">
+              <div className="art-card-head"><span>Palette</span><span>stripe.com</span></div>
+              <div className="art-swatches">
+                {STRIPE.palette.map(([hex, role]) => (
+                  <div key={hex} className="art-swatch"><span style={{ background: hex }} /><code>{hex}</code><small>{role}</small></div>
+                ))}
+              </div>
+              <svg className="art-cursor" viewBox="0 0 24 24" aria-hidden><path d="M5 3l14 8-6 1.6L10 19z" fill="#1b1d3a" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+            </div>
+            <div className="art-card art-type">
+              <b>Aa</b>
+              <span>Söhne, 300</span>
+              <p>Financial infrastructure to grow your revenue.</p>
+            </div>
+            <div className="art-card art-spacing">
+              <div className="art-card-head"><span>Spacing</span><span>px</span></div>
+              <div className="art-ruler">
+                {STRIPE.spacing.map((px) => (
+                  <div key={px}><i style={{ height: px * 0.9 }} /><code>{px}</code></div>
+                ))}
+              </div>
+            </div>
+            <div className="art-card art-token">
+              <code>color.action.primary</code>
+              <span><i style={{ background: '#533afd' }} />#533afd</span>
+            </div>
+          </div>
         </div>
 
         <div className="logo-strip">
           <p className="logo-strip-label">Reads the design systems of</p>
           <BrandMarks />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Showcase() {
+  return (
+    <section className="showcase" id="demo">
+      <div className="wrap">
+        <header className="showcase-head">
+          <h2 className="h2">Your whole design system<br /><strong>in one run</strong></h2>
+          <p className="showcase-sub"><span className="mark-bar">Paste a URL and watch a real browser read it, live.</span></p>
+        </header>
+        <div className="showcase-frame">
+          <span className="showcase-chip showcase-chip-1"><i style={{ background: '#533afd' }} />primary #533afd</span>
+          <span className="showcase-chip showcase-chip-2">Söhne 300</span>
+          <span className="showcase-chip showcase-chip-3">AA 7.4</span>
+          <div className="app-window">
+            <div className="app-bar">
+              <span className="app-bar-brand dl-lockup">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand-mark.svg" alt="" width={14} height={14} />
+                <span>designlang</span>
+              </span>
+              <span className="app-bar-tabs" aria-hidden>
+                <span className="is-on">Read</span><span>Motion</span><span>Studio</span>
+              </span>
+              <span className="app-bar-plan">{PLAN.name}, {PLAN.price}/{PLAN.period}</span>
+            </div>
+            <div className="app-body">
+              <Theatre autoStart="stripe.com" redirectOnSubmit />
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -164,21 +236,6 @@ function ProofSection() {
   );
 }
 
-function WatchSection() {
-  return (
-    <section className="section" id="demo" aria-labelledby="wt-title">
-      <div className="wrap">
-        <header className="pf-head">
-          <h2 id="wt-title" className="dp-h2">Check the read yourself</h2>
-          <p>This is the live reader, running a real browser against stripe.com. Paste any address to try your own.</p>
-        </header>
-        <div className="wt-frame">
-          <Theatre autoStart="stripe.com" redirectOnSubmit />
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function CliSection() {
   return (
@@ -283,10 +340,10 @@ export default function Home() {
   return (
     <main className="home">
       <Hero />
+      <Showcase />
       <Jobs />
       <DepthSection />
       <ProofSection />
-      <WatchSection />
       <CliSection />
       <PricingSection />
       <FaqSection />
