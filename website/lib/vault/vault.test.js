@@ -83,3 +83,27 @@ test('toBuffer accepts the shapes a screenshot comes back in', () => {
   assert.equal(toBuffer({ type: 'Buffer', data: [97, 98] }).toString(), 'ab');
   assert.equal(toBuffer(Buffer.from('ab').toString('base64')).toString(), 'ab');
 });
+
+test('snapshotForPlan: stack versions and evidence only reach paid plans', async () => {
+  const { snapshotForPlan } = await import('./core.js');
+  const snap = {
+    id: 's1', workspace_id: 'w1',
+    data: { colors: [], stack: [{ id: 'next', group: 'framework', v: '14.2.3', k: 'exact' }], stackEvidence: { v: 1, items: { next: { c: 0.9, e: [['global', 'window.next']] } } } },
+  };
+  const calls = [];
+  const dbFor = (plan) => ({ rpc: async (fn, args) => { calls.push([fn, args]); return { data: plan ? { plan } : null }; } });
+  const user = { id: 'u1' };
+
+  const free = await snapshotForPlan(dbFor('free'), user, snap);
+  assert.deepEqual(free.data.stack, [{ id: 'next', group: 'framework' }]);
+  assert.equal(free.data.stackEvidence, undefined);
+  assert.ok(!JSON.stringify(free).includes('14.2.3'));
+  assert.deepEqual(calls[0], ['vault_limits', { p_user: 'u1', p_workspace: 'w1' }], 'the plan of the snapshot\'s workspace');
+
+  const unknown = await snapshotForPlan(dbFor(null), user, snap);
+  assert.ok(!JSON.stringify(unknown).includes('14.2.3'), 'no plan read means free');
+
+  const pro = await snapshotForPlan(dbFor('pro'), user, snap);
+  assert.equal(pro, snap);
+  assert.equal(await snapshotForPlan(dbFor('pro'), user, null), null);
+});

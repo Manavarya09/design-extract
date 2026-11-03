@@ -171,7 +171,9 @@ test('only confirmed e-mails on the ADMIN_EMAILS list are admins', () => {
   const env = { ADMIN_EMAILS: ' Boss@Example.com, ops@example.com ' };
   assert.deepEqual([...adminEmails(env)].sort(), ['boss@example.com', 'ops@example.com']);
   assert.equal(isAdminUser({ email: 'boss@example.com', email_confirmed_at: '2026-01-01' }, env), true);
-  assert.equal(isAdminUser({ email: 'BOSS@example.com', confirmed_at: '2026-01-01' }, env), true);
+  assert.equal(isAdminUser({ email: 'BOSS@example.com', email_confirmed_at: '2026-01-01', confirmed_at: '2026-01-01' }, env), true);
+  // confirmed_at alone can come from a confirmed phone number, not the e-mail.
+  assert.equal(isAdminUser({ email: 'boss@example.com', confirmed_at: '2026-01-01', phone_confirmed_at: '2026-01-01' }, env), false);
   assert.equal(isAdminUser({ email: 'boss@example.com' }, env), false); // unconfirmed
   assert.equal(isAdminUser({ email: 'other@example.com', email_confirmed_at: 'x' }, env), false);
   assert.equal(isAdminUser(null, env), false);

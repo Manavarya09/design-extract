@@ -151,6 +151,13 @@ export function cleanTokenMap(flat, max = 400) {
 // For output files. Removes anything that could end a declaration, a string or
 // a comment in CSS, SCSS, XML, Swift, Kotlin or Dart, as a second line of
 // defence behind the strict patterns above.
+// Repeated until nothing changes: one pass can join the halves of "/;/" into
+// a "//" that was not there before.
 export function inertText(v) {
-  return String(v).replace(/[\u0000-\u001f\u007f;{}<>\\"'`$]|\/\*|\*\/|\/\//g, '');
+  let out = String(v);
+  for (;;) {
+    const next = out.replace(/[\u0000-\u001f\u007f;{}<>\\"'`$]|\/\*|\*\/|\/\//g, '');
+    if (next === out) return out;
+    out = next;
+  }
 }

@@ -6,7 +6,7 @@
 import { changeKeys, diffSnapshots } from '../../../../../src/snapshot/index.js';
 import { diffScreenshots } from '../../../../lib/vault/visual.js';
 import { readShot } from '../../../../lib/vault/files.js';
-import { fail, ownedSnapshot, requireUser } from '../../../../lib/vault/core.js';
+import { fail, ownedSnapshot, requireUser, snapshotForPlan } from '../../../../lib/vault/core.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,11 +18,13 @@ export async function GET(request) {
   if (auth instanceof Response) return auth;
   const { searchParams } = new URL(request.url);
 
-  const [a, b] = await Promise.all([
+  const [rawA, rawB] = await Promise.all([
     ownedSnapshot(auth.db, auth.user, searchParams.get('a')),
     ownedSnapshot(auth.db, auth.user, searchParams.get('b')),
   ]);
-  if (!a || !b) return fail(404, 'not_found', 'One of those snapshots was not found.');
+  if (!rawA || !rawB) return fail(404, 'not_found', 'One of those snapshots was not found.');
+  // Diff what the plan may see, so stack version changes stay Pro too.
+  const [a, b] = await Promise.all([rawA, rawB].map((s) => snapshotForPlan(auth.db, auth.user, s)));
 
   const diff = diffSnapshots(a.data, b.data);
   const out = { a: meta(a), b: meta(b), a_data: a.data, b_data: b.data, diff, keys: changeKeys(diff), visual: null };

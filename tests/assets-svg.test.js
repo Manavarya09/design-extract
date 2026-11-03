@@ -88,9 +88,58 @@ test('sanitiser removes scripts, handlers, external references and metadata', ()
   assert.equal(r.ok, true);
   assert.doesNotMatch(r.svg, /script|onload|onclick|javascript|evil\.test|foreignObject|metadata|inkscape|data-x|<image|ENTITY|@import|behavior/i);
   assert.match(r.svg, /<path[^>]*d="M0 0h5v5z"/);
-  assert.match(r.svg, /fill:red/);
-  assert.match(r.svg, /\.ok\{fill:#fff\}/);
+  // A style attribute or sheet with one bad part is dropped whole, not edited.
+  assert.doesNotMatch(r.svg, /fill:red|\.ok\{fill:#fff\}|<style/);
   assert.ok(r.removed > 0);
+});
+
+test('sanitiser: markup and CSS escapes inside <style> cannot survive', () => {
+  // An <img onerror> in an inline <svg>'s style breaks out into HTML; a <script>
+  // in it is an element once the file is parsed as XML.
+  const r = sanitizeSvg(svg('<style>.a{fill:red}<img src=x onerror=alert(1)><script>alert(2)</script></style><path class="a" d="M0 0h4v4z"/>'));
+  assert.equal(r.ok, true);
+  assert.doesNotMatch(r.svg, /<img|<script|<style|onerror/i);
+
+  // A clean sheet stays, escaped as XML text, with no element under <style>.
+  const ok = sanitizeSvg(svg('<style>.b>.c{fill:#fff}.d{fill:url(#g)}</style><path class="c" d="M0 0h4v4z"/>'));
+  assert.match(ok.svg, /\.b&gt;\.c\{fill:#fff\}\.d\{fill:url\(#g\)\}/);
+  const style = parseXml(ok.svg).children.find((c) => c.tag === 'style');
+  assert.ok(style.children.every((c) => c.text !== undefined));
+
+  // \75rl( is url( and @im\port is @import to a CSS parser.
+  const esc = sanitizeSvg(svg('<style>@im\\port "//evil.test/x.css";.a{background:\\75rl(//evil.test/y)}</style><path d="M0 0h4" style="background:\\75rl(//evil.test/z)" fill="\\75rl(//evil.test/w)"/>'));
+  assert.equal(esc.ok, true);
+  assert.doesNotMatch(esc.svg, /\\|@import|url\(|evil|style/i);
+  assert.doesNotMatch(esc.svg, /fill="/);
+});
+
+test('sanitiser: nested and split payloads cannot rebuild themselves', () => {
+  const payloads = [
+    '@im@import;port "//evil.test/a.css";',
+    '@im@import url(x);port url(//evil.test/b.css);',
+    '.a{background:uurl(x)rl(//evil.test/c)}',
+    '.a{background:url(#ok) url(//evil.test/d)}',
+    '.a{fill:red;behavbehavior:ior:url(x.htc)}',
+    '.a{width:exprexpression(1)ession(alert(1))}',
+    '.a{background:image-set("//evil.test/e.png" 1x)}',
+    '@font-@font-face{}face{src:url(//evil.test/f.woff)}',
+    '.a{background:url( "#x" ) url("//evil.test/g")}',
+  ];
+  for (const css of payloads) {
+    const sheet = sanitizeSvg(svg(`<style>${css}</style><path d="M0 0h4"/>`));
+    assert.equal(sheet.ok, true, css);
+    assert.doesNotMatch(sheet.svg, /<style|evil|@import|behavior|expression|image-set/i, css);
+    const attr = sanitizeSvg(svg(`<path d="M0 0h4" style='${css.replace(/'/g, '')}'/>`));
+    assert.doesNotMatch(attr.svg, /style=|evil|@import|behavior|expression/i, css);
+  }
+  for (const v of ['javajavascript:script:alert(1)', 'jav&#x61;script:alert(1)', 'url(javascript:x)', 'url(//evil.test/h)', 'url(#a)url(//evil.test/i)']) {
+    const r = sanitizeSvg(svg(`<path d="M0 0h4" fill="${v}"/><use href="${v}"/>`));
+    assert.doesNotMatch(r.svg, /javascript|evil|fill=|<use/i, v);
+  }
+  // Fragment references for gradients still work.
+  const grad = sanitizeSvg(svg('<defs><linearGradient id="g-1"/></defs><path d="M0 0h4" fill="url(#g-1)" style="stroke:url(#g-1)"/>'));
+  assert.match(grad.svg, /fill="url\(#g-1\)"/);
+  assert.match(grad.svg, /style="stroke:url\(#g-1\)"/);
 });
 
 test('sanitiser keeps local references and rejects non-svg, empty and oversized input', () => {

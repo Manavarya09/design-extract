@@ -16,7 +16,9 @@ export function adminEmails(env = process.env) {
 export function isAdminUser(user, env = process.env) {
   if (!user?.email) return false;
   // An unconfirmed address could be claimed by anyone, so it never counts.
-  if (!user.email_confirmed_at && !user.confirmed_at) return false;
+  // Only email_confirmed_at proves the address: Supabase also sets
+  // confirmed_at when just the phone number was confirmed.
+  if (!user.email_confirmed_at) return false;
   return adminEmails(env).has(String(user.email).toLowerCase());
 }
 
