@@ -10,6 +10,7 @@
 
 import { extractDesignLanguage } from '../../../../src/index.js';
 import { validateTargetUrl } from '../../../../website/lib/url-safety.js';
+import { guardController } from '../../../../website/lib/stream-guard.js';
 import { acquireInteractive, busyResponse } from '../../../../website/lib/rate-limit.js';
 import { claimLiveRun, releaseRun } from '../../../../website/lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../../website/lib/cache.js';
@@ -196,8 +197,13 @@ export async function POST(request) {
   // Set once the result reaches the client; after that a failure (cache or
   // reel write) must not hand the run back.
   let delivered = false;
+  // The slot is held until the browser work has actually ended. A client that
+  // disconnects only stops the writes (the guard drops them); it neither frees
+  // the slot early nor makes a finished read refundable.
+  let out;
   const stream = new ReadableStream({
-    async start(controller) {
+    async start(rawController) {
+      const controller = (out = guardController(rawController));
       try {
         if (cached) {
           await streamCached(controller, cached, targetUrl, key, theatre);
@@ -280,7 +286,7 @@ export async function POST(request) {
         controller.close();
       }
     },
-    cancel() { release(); },
+    cancel() { out?.cancel(); },
   });
 
   return new Response(stream, {
