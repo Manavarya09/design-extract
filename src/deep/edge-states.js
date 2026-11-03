@@ -916,10 +916,11 @@ export async function captureEdgeStates(url, options = {}) {
     const context = await fresh();
     const page = await context.newPage();
 
-    await installSafetyNets(page, url, counters);
+    const nets = await installSafetyNets(page, url, counters, { initialRedirects: 2 });
     await loadAndSettle(page, url);
     await dismissConsent(page).catch(() => null);
     await page.waitForTimeout(300);
+    nets.loaded();
 
     const validation = await part('validation', () => captureValidation(page, ctx, Date.now() + limits.validationMs));
     if (validation) out.validation = validation;

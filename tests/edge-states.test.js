@@ -201,7 +201,7 @@ test('edge capture reads the states and never posts, even when the page tries to
   assert.ok(hits.every((h) => h.startsWith('GET ')), hits.join(', '));
   assert.ok(!hits.some((h) => /should-never-happen|decoy-save|subscribe|login|on-unload/.test(h)), hits.join(', '));
   assert.ok(r.usage.blockedRequests + r.usage.writesBlocked >= 1, 'the decoy POST was stopped, in the page or by the network layer');
-  assert.ok(r.usage.submitsBlocked >= 1, 'the decoy requestSubmit was stopped in the page');
+  assert.ok(r.usage.submitsBlocked + r.usage.writesBlocked >= 2, 'the decoy POST and requestSubmit were both stopped in the page');
 
   // 404
   assert.equal(r.notFound.captured, true);

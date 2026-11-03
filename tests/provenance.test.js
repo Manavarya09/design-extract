@@ -460,6 +460,34 @@ test('a declared map the server refuses is reported with the status', { timeout:
   } finally { srv.close(); }
 });
 
+// bbc.co.uk sends visitors outside the UK to bbc.com by script, and airbnb.com
+// hands them to their country's domain with a POST form on load. Both used to
+// leave provenance on an error page with nothing to read.
+test('a script redirect while loading is followed; a POST form on load does not go', { timeout: 120_000 }, async (t) => {
+  if (!canRun) return t.skip('no Chromium');
+  const seen = [];
+  const page = (extra) => dir('site.html').toString().replace('</body>', `${extra}</body>`);
+  const srv = http.createServer((req, res) => {
+    seen.push(`${req.method} ${req.url}`);
+    if (req.method !== 'GET') { res.writeHead(200); res.end('posted'); return; }
+    if (req.url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><script>location.replace("/international")</script>'); return; }
+    if (req.url === '/international') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(dir('site.html')); return; }
+    if (req.url === '/handoff') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(page('<form id="h" method="post" action="/domain_switch/handoff"></form><script>document.getElementById("h").submit()</script>')); return; }
+    if (req.url === '/app.css') { res.writeHead(200, { 'content-type': 'text/css' }); res.end(dir('app.css')); return; }
+    res.writeHead(404); res.end('');
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const moved = await captureProvenance(`${base}/`, { tokens: [{ id: 'colors.primary', kind: 'color', value: '#533afd' }] });
+    assert.equal(moved.finalUrl, `${base}/international`);
+    assert.equal(moved.tokens.find((x) => x.id === 'colors.primary')?.winner.selector, '.btn');
+    const handoff = await captureProvenance(`${base}/handoff`, { tokens: [{ id: 'colors.primary', kind: 'color', value: '#533afd' }] });
+    assert.equal(handoff.tokens.find((x) => x.id === 'colors.primary')?.winner.selector, '.btn');
+    assert.ok(seen.every((h) => h.startsWith('GET ')), seen.join(', '));
+  } finally { srv.close(); }
+});
+
 test('the request guard applies to provenance too', { timeout: 60_000 }, async (t) => {
   if (!canRun) return t.skip('no Chromium');
   await assert.rejects(captureProvenance(url, { requestGuard: async () => false }));

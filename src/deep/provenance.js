@@ -629,10 +629,11 @@ export async function captureProvenance(url, options = {}) {
   const sheetNotes = new Map();
   let nodesRead = 0;
   let mapsFetched = 0;
+  let finalUrl = null;
   try {
     const context = await session.newContext({ viewport: { width: 1440, height: 900 }, ...(options.userAgent && { userAgent: options.userAgent }) });
     const page = await context.newPage();
-    await installSafetyNets(page, url, counters);
+    const nets = await installSafetyNets(page, url, counters, { initialRedirects: 2 });
     if (typeof options.beforeLoad === 'function') await options.beforeLoad(page);
 
     // The CSS agent must be on before the page loads. Request interception
@@ -645,6 +646,9 @@ export async function captureProvenance(url, options = {}) {
     await cdp.send('CSS.enable');
     await loadAndSettle(page, url);
     await page.waitForTimeout(300);
+    nets.loaded();
+    if (page.url() !== url) finalUrl = page.url();
+    if (/^chrome-error:/.test(page.url())) throw new Error('the page could not be shown: it navigated away while loading (a form post or a blocked redirect)');
 
     const explicit = (options.tokens || []).map((t) => (t.kind === 'color' ? { ...t, key: colorKey(t.value) } : t)).filter((t) => t.kind !== 'color' || t.key);
     const scan = await page.evaluate(scanTokens, { attr: ATTR, explicit, caps: { reps: limits.repsPerToken, nodes: limits.maxNodes, tokens: limits.maxTokens } });
@@ -663,7 +667,7 @@ export async function captureProvenance(url, options = {}) {
     };
     const locate = (sheetId, range) => {
       const header = headers.get(sheetId);
-      const loc = locateRange(header, range, url);
+      const loc = locateRange(header, range, finalUrl || url);
       if (!loc) return null;
       const entry = { ...loc, sheetId };
       locations.push(entry);
@@ -724,6 +728,7 @@ export async function captureProvenance(url, options = {}) {
   return {
     version: 1,
     url,
+    ...(finalUrl && { finalUrl }),
     capturedAt: new Date().toISOString(),
     tokens: result,
     sheets: [...sheetNotes.values()],
