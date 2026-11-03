@@ -33,12 +33,16 @@ const script = Caveat({
   weight: ['600'],
   variable: '--font-script',
   display: 'swap',
+  // Used for a word or two, never above-the-fold body text: don't let it
+  // compete with the main face for bandwidth on first load.
+  preload: false,
 });
 
 const mono = Geist_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
   display: 'swap',
+  preload: false, // code samples sit below the fold
 });
 
 export const metadata = {
