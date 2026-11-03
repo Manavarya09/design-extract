@@ -30,9 +30,9 @@ export const PLAN = {
 //   competitors  competitor sites watched, with alerts and the weekly brief
 export const JOB_LIMITS = {
   free: { rethemes: 0, prChecks: 0, competitors: 0 },
-  pro: { rethemes: 3, prChecks: 100, competitors: 5 },
-  team: { rethemes: 10, prChecks: 500, competitors: 20 },
-  agency: { rethemes: 30, prChecks: 2000, competitors: 100 },
+  pro: { rethemes: 5, prChecks: 300, competitors: 5 },
+  team: { rethemes: 20, prChecks: 1500, competitors: 20 },
+  agency: { rethemes: 60, prChecks: 5000, competitors: 100 },
 };
 
 // The one place credits are explained.
