@@ -107,7 +107,7 @@ export default function Features() {
           <header className="pg-section-head">
             <div>
               <h2 className="h2">designlang <strong>Cloud</strong></h2>
-              <p className="lede">Eight flagship features. Six are live today and two are planned, and the cards say which.</p>
+              <p className="lede">Eight flagship features, all live today. The cards show which plan each needs.</p>
             </div>
             <a href="/pricing" className="btn btn-sm">See pricing</a>
           </header>

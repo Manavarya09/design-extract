@@ -63,7 +63,7 @@ Available now:
 - [Competitor Watch](https://designlang.app/features/competitor-watch): your site and up to four others, weekly digest.
 - [Agency](https://designlang.app/features/agency): white-label reports, bulk runs of up to 100 URLs, authenticated reads, an HTTP API.
 
-Planned, not available yet: [Design Debt Score](https://designlang.app/features/design-debt) and [Verified Clone](https://designlang.app/features/verified-clone). Do not describe these as shipped. The CLI already has `designlang verify` and `designlang fidelity` for scoring clones, and `designlang check` for linting code against tokens.
+Also available now: [Design Debt Score](https://designlang.app/features/design-debt) (a 0 to 100 score for token coverage with a ranked plan; `designlang debt` is free in the CLI) and [Verified Clone](https://designlang.app/features/verified-clone) (a UI kit generated from a project, 10 credits, with a measured fidelity score per component). Project tools in Cloud: token system rebuild with dark-mode generation, edge-state capture and provenance, the robustness matrix, Stack X-ray (versions and evidence on Pro), font intelligence, asset pack and logo kit, AI brand guidelines, and hosted docs sites. The CLI also has `designlang verify` and `designlang fidelity` for scoring clones you make yourself, and `designlang check` for linting code against tokens.
 
 ## How it differs from comparable tools
 

@@ -28,7 +28,8 @@ test('planned features say so in their copy and never claim to be available', ()
     assert.match(f.plan, /planned/i, f.slug);
     assert.doesNotMatch(f.h1.join(''), /now available|launch/i, f.slug);
   }
-  assert.deepEqual(featureList().filter((x) => x.status === 'planned').map((x) => x.slug), ['design-debt', 'verified-clone']);
+  // Design Debt and Verified Clone shipped; nothing flagship is planned now.
+  assert.deepEqual(featureList().filter((x) => x.status === 'planned').map((x) => x.slug), []);
 });
 
 test('every feature links to a docs page that exists', () => {
@@ -104,8 +105,8 @@ test('JSON-LD builders produce valid shapes', () => {
   const g = featureLd(FEATURES.monitoring)['@graph'];
   assert.deepEqual(g.map((n) => n['@type']), ['WebPage', 'BreadcrumbList', 'FAQPage', 'SoftwareApplication']);
   assert.equal(g[1].itemListElement[2].item, 'https://designlang.app/features/monitoring');
-  // A planned feature is not described as software you can use.
-  assert.ok(!featureLd(FEATURES['design-debt'])['@graph'].some((n) => n['@type'] === 'SoftwareApplication'));
+  // A live feature is described as software you can use.
+  assert.ok(featureLd(FEATURES['design-debt'])['@graph'].some((n) => n['@type'] === 'SoftwareApplication'));
   assert.equal(faqLd([['q', 'a']]).mainEntity[0].acceptedAnswer.text, 'a');
   assert.equal(compareLd({ slug: 'x', title: 't', description: 'd', faq: [] })['@graph'][0].url, 'https://designlang.app/compare/x');
 });

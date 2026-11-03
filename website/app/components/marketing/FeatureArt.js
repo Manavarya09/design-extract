@@ -4,8 +4,7 @@
 // parent [data-reveal] block is in view (globals.css, under html.js-anim) and
 // sit still without JS or with reduced motion.
 //
-// Numbers shown are illustrative shapes, not measurements. The planned
-// features show a range ("0 to 100") rather than a score.
+// Numbers shown are illustrative shapes, not measurements.
 
 const NAVY = '#1b1d3a';
 const PURPLE = '#a66ef0';
@@ -67,12 +66,12 @@ function Time() {
 function Debt() {
   const rows = [['Colour', 168, PURPLE], ['Spacing', 118, SOFT], ['Radius', 142, PURPLE], ['Type', 96, SOFT]];
   return (
-    <Frame label="A gauge reading from 0 to 100 above four category bars. A sketch of the planned score, not a measurement.">
+    <Frame label="A gauge reading from 0 to 100 above four category bars. A sketch of the score with sample numbers, not a measurement.">
       <rect x="12" y="14" width="336" height="232" rx="18" fill={WHITE} />
       <path d="M74 132a56 56 0 0 1 112 0" strokeWidth="12" stroke={GREY} />
       <path className="ill-draw" pathLength="1" d="M74 132a56 56 0 0 1 112 0" strokeWidth="12" stroke={PURPLE} strokeDasharray="1" style={{ ...d(0.1) }} />
       <text x="130" y="124" textAnchor="middle" fontSize="22" {...text}>0 to 100</text>
-      <text x="130" y="146" textAnchor="middle" fontSize="11" {...text} fontWeight={600}>planned score</text>
+      <text x="130" y="146" textAnchor="middle" fontSize="11" {...text} fontWeight={600}>sample score</text>
       <g transform="translate(212 40)">
         <rect width="120" height="30" rx="15" fill={LIME} />
         <text x="60" y="20" textAnchor="middle" fontSize="12" {...text}>Not built yet</text>
