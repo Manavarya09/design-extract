@@ -74,8 +74,8 @@ export function rewriteNextFont(text, plan) {
       const variable = /variable\s*:\s*["']([^"']+)["']/.exec(opts)?.[1] || '';
       const role = /mono|code/i.test(`${sp.imported} ${variable}`) ? 'mono' : /heading|display|serif/i.test(variable) ? 'heading' : 'sans';
       const target = plan[role] || (role === 'heading' ? plan.sans : null);
-      if (!target?.google) {
-        if (target && !target.google) notes.push(`${sp.imported.replace(/_/g, ' ')} was kept: ${target.family} is not on Google Fonts, so next/font/google cannot load it.`);
+      if (!target?.google?.importName) {
+        if (target) notes.push(`${sp.imported.replace(/_/g, ' ')} was kept: ${target.family} is not on Google Fonts, so next/font/google cannot load it.`);
         continue;
       }
       const newName = target.google.importName;

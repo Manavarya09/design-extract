@@ -14,7 +14,7 @@
 //           values before and after. It proves the tokens, not the app.
 
 import http from 'node:http';
-import { mkdtemp, mkdir, rm, readFile, stat, readdir, lstat, unlink } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, readFile, stat, readdir, lstat, unlink, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, extname, dirname } from 'node:path';
 import { writeChanges, safeRelPath, SKIP_DIR } from '../../../src/retheme/index.js';
@@ -171,7 +171,8 @@ export async function verifyApp({ entries, plan, backend, openBrowser, emit = ()
   if (!isStatic && !['next', 'vite'].includes(stack.framework)) throw new VerifyFallback('unsupported_framework', `Only Next and Vite apps are built (this is ${stack.framework}).`);
   if (!isStatic && stack.root) throw new VerifyFallback('monorepo', 'The app is in a subfolder of a monorepo, which is not built yet.');
 
-  const work = await mkdtemp(join(tmpdir(), 'designlang-retheme-'));
+  // The real path: the sandbox matches paths after links are resolved (/var -> /private/var).
+  const work = await realpath(await mkdtemp(join(tmpdir(), 'designlang-retheme-')));
   const app = join(work, 'app');
   const log = [];
   try {
