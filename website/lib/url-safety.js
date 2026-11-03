@@ -1,113 +1,211 @@
-// URL safety guard for the extraction endpoint.
+// URL safety guard for the hosted extraction endpoints.
 //
-// Validates a raw user-supplied URL against common SSRF vectors. Pure function —
-// no DNS lookups (deferred to Wave 3 when we pair with BotID at middleware).
+// Pure, synchronous layer: no DNS. It validates a raw user-supplied URL and
+// exposes the IP/hostname classifiers that net-guard.js builds on (DNS
+// resolution, per-request guard). Use assertPublicUrl from net-guard.js on any
+// path that spends money or launches a browser; this file alone cannot see
+// what a public-looking name resolves to.
 //
-// Allowed: http(s) URLs on port 80/443, public hostnames.
-// Rejected: private IPs (v4 + v6), loopback, link-local, localhost, *.local,
-// *.localhost, non-http(s) schemes, non-standard ports.
+// Allowed: http(s) URLs on port 80/443, public hostnames with at least two
+// labels, public IP literals.
+// Rejected: userinfo, single-label hosts, internal suffixes, wildcard-DNS
+// hosts that embed a non-public IP, and every non-public IPv4/IPv6 range
+// (including IPv4 embedded in IPv6 via mapped, compat, NAT64, 6to4).
 
 const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
 
-function isPrivateIPv4(host) {
-  const m = host.match(IPV4);
-  if (!m) return false;
-  const [a, b] = [Number(m[1]), Number(m[2])];
-  if (a < 0 || a > 255 || b < 0 || b > 255 || Number(m[3]) > 255 || Number(m[4]) > 255) return true;
-  if (a === 10) return true;                                  // 10.0.0.0/8
-  if (a === 127) return true;                                 // 127.0.0.0/8
-  if (a === 169 && b === 254) return true;                    // 169.254.0.0/16
-  if (a === 172 && b >= 16 && b <= 31) return true;           // 172.16.0.0/12
-  if (a === 192 && b === 168) return true;                    // 192.168.0.0/16
-  if (a === 0) return true;                                   // 0.0.0.0/8
-  return false;
+// [network, prefix length]. Anything inside is not a public unicast address.
+const BLOCKED_V4 = [
+  ['0.0.0.0', 8],          // "this network"
+  ['10.0.0.0', 8],         // RFC1918
+  ['100.64.0.0', 10],      // CGNAT
+  ['127.0.0.0', 8],        // loopback
+  ['169.254.0.0', 16],     // link-local, cloud metadata
+  ['172.16.0.0', 12],      // RFC1918
+  ['192.0.0.0', 24],       // IETF protocol assignments
+  ['192.0.2.0', 24],       // TEST-NET-1
+  ['192.88.99.0', 24],     // 6to4 relay anycast (deprecated)
+  ['192.168.0.0', 16],     // RFC1918
+  ['198.18.0.0', 15],      // benchmarking
+  ['198.51.100.0', 24],    // TEST-NET-2
+  ['203.0.113.0', 24],     // TEST-NET-3
+  ['224.0.0.0', 4],        // multicast
+  ['240.0.0.0', 4],        // reserved, incl. 255.255.255.255 broadcast
+];
+
+function v4ToInt(str) {
+  const m = IPV4.exec(str);
+  if (!m) return null;
+  const parts = m.slice(1).map(Number);
+  if (parts.some((p) => p > 255)) return null;
+  return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
 }
 
-// Normalize an IPv6 literal: strip surrounding brackets, lowercase.
-function stripV6Brackets(host) {
-  if (host.startsWith('[') && host.endsWith(']')) return host.slice(1, -1);
-  return host;
+const BLOCKED_V4_INT = BLOCKED_V4.map(([net, bits]) => {
+  const mask = bits === 0 ? 0 : (0xffffffff << (32 - bits)) >>> 0;
+  return { net: (v4ToInt(net) & mask) >>> 0, mask };
+});
+
+function isPublicIPv4Int(n) {
+  return !BLOCKED_V4_INT.some(({ net, mask }) => ((n & mask) >>> 0) === net);
 }
 
-function isIPv6Literal(host) {
-  // Very loose — anything with a colon that isn't a port-suffixed hostname.
-  return host.includes(':');
-}
-
-// Expand an IPv6 host string to its eight 16-bit pieces. Inlines a dotted-IPv4
-// tail (the WHATWG URL parser may also serialize this back to hex, but we
-// accept either) and resolves "::" by inserting the right number of zero pieces.
-// Returns null on malformed input.
-function expandIPv6(host) {
-  let normalized = host;
-  const dotted = normalized.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (dotted) {
-    const [, prefix, a, b, c, d] = dotted;
-    const hi = (((+a) & 0xff) << 8) | ((+b) & 0xff);
-    const lo = (((+c) & 0xff) << 8) | ((+d) & 0xff);
-    normalized = `${prefix}${hi.toString(16)}:${lo.toString(16)}`;
+// Parse an IPv6 literal (no brackets) into eight 16-bit numbers, or null.
+// Accepts "::" compression and a dotted IPv4 tail.
+function parseIPv6(input) {
+  let s = input.toLowerCase();
+  if (s.includes('%') || !s.includes(':')) return null;
+  const tail = /^(.*:)(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/.exec(s);
+  if (tail) {
+    const n = v4ToInt(tail[2]);
+    if (n === null) return null;
+    s = `${tail[1]}${(n >>> 16).toString(16)}:${(n & 0xffff).toString(16)}`;
   }
-  let parts;
-  if (normalized.includes('::')) {
-    const [left, right] = normalized.split('::', 2);
-    const leftParts = left ? left.split(':') : [];
-    const rightParts = right ? right.split(':') : [];
-    const missing = 8 - leftParts.length - rightParts.length;
-    if (missing < 0) return null;
-    parts = [...leftParts, ...Array(missing).fill('0'), ...rightParts];
+  const halves = s.split('::');
+  if (halves.length > 2) return null;
+  const toPieces = (h) => (h === '' ? [] : h.split(':'));
+  let pieces;
+  if (halves.length === 2) {
+    const left = toPieces(halves[0]);
+    const right = toPieces(halves[1]);
+    const missing = 8 - left.length - right.length;
+    if (missing < 1) return null;
+    pieces = [...left, ...Array(missing).fill('0'), ...right];
   } else {
-    parts = normalized.split(':');
+    pieces = toPieces(s);
   }
-  if (parts.length !== 8) return null;
-  if (!parts.every((p) => /^[0-9a-f]{1,4}$/.test(p))) return null;
-  return parts;
+  if (pieces.length !== 8) return null;
+  if (!pieces.every((p) => /^[0-9a-f]{1,4}$/.test(p))) return null;
+  return pieces.map((p) => parseInt(p, 16));
 }
 
-function piecesAllZero(parts, start, endExclusive) {
-  for (let i = start; i < endExclusive; i++) {
-    if (parseInt(parts[i], 16) !== 0) return false;
+function embeddedV4(p, i) {
+  return (((p[i] << 16) | p[i + 1]) >>> 0);
+}
+
+function isPublicIPv6Pieces(p) {
+  const zero = (from, to) => p.slice(from, to).every((x) => x === 0);
+  // ::/96 covers unspecified, loopback and deprecated IPv4-compatible.
+  if (zero(0, 6)) return false;
+  // ::ffff:0:0/96 IPv4-mapped: judge by the embedded IPv4.
+  if (zero(0, 5) && p[5] === 0xffff) return isPublicIPv4Int(embeddedV4(p, 6));
+  // 64:ff9b::/96 NAT64: judge by the embedded IPv4. 64:ff9b:1::/48 is local-use.
+  if (p[0] === 0x64 && p[1] === 0xff9b) {
+    if (zero(2, 6)) return isPublicIPv4Int(embeddedV4(p, 6));
+    return false;
   }
+  // Only global unicast 2000::/3 is ever public. This drops fc00::/7, fe80::/10,
+  // fec0::/10, ff00::/8, 100::/64 and everything else unassigned in one rule.
+  if ((p[0] & 0xe000) !== 0x2000) return false;
+  // 6to4 2002::/16 embeds the IPv4 in bits 16-47.
+  if (p[0] === 0x2002) return isPublicIPv4Int(embeddedV4(p, 1));
+  if (p[0] === 0x2001) {
+    if (p[1] === 0) return false;                       // 2001::/32 Teredo
+    if (p[1] === 0x0db8) return false;                  // 2001:db8::/32 documentation
+    if (p[1] === 0x0002 && p[2] === 0) return false;    // 2001:2::/48 benchmarking
+    if (p[1] >= 0x10 && p[1] <= 0x2f) return false;     // 2001:10::/28 ORCHID, 2001:20::/28
+  }
+  if (p[0] === 0x3fff && (p[1] & 0xf000) === 0) return false; // 3fff::/20 documentation
   return true;
 }
 
-function isPrivateIPv6(rawHost) {
-  const host = stripV6Brackets(rawHost).toLowerCase();
-  if (!isIPv6Literal(host)) return false;
-  const parts = expandIPv6(host);
-  if (!parts) return false;
-
-  // Loopback ::1 and unspecified ::
-  if (piecesAllZero(parts, 0, 7) && parseInt(parts[7], 16) === 1) return true;
-  if (piecesAllZero(parts, 0, 8)) return true;
-  // fc00::/7 — unique local addresses
-  if (/^f[cd][0-9a-f]{0,2}$/.test(parts[0])) return true;
-  // fe80::/10 — link-local
-  if (/^fe[89ab][0-9a-f]?$/.test(parts[0])) return true;
-
-  // Embedded IPv4 in the low 32 bits — IPv4-mapped (::ffff:a.b.c.d),
-  // IPv4-compatible (::a.b.c.d, deprecated), NAT64 (64:ff9b::a.b.c.d).
-  // Node's WHATWG URL parser re-serializes the dotted tail as two hex pieces,
-  // so "[::ffff:127.0.0.1]" reaches us as "[::ffff:7f00:1]". The previous
-  // dotted-only regex missed every one of these encodings.
-  const isMapped = piecesAllZero(parts, 0, 5) && parts[5] === 'ffff';
-  const isCompat = piecesAllZero(parts, 0, 6);
-  const isNat64 = parts[0] === '64' && parts[1] === 'ff9b' && piecesAllZero(parts, 2, 6);
-  if (isMapped || isCompat || isNat64) {
-    const hi = parseInt(parts[6], 16);
-    const lo = parseInt(parts[7], 16);
-    const v4 = `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
-    if (isPrivateIPv4(v4)) return true;
+// True only for a public unicast IP literal (v4 or v6, brackets allowed).
+// Fails closed: anything unparsable is "not public".
+export function isPublicIp(addr) {
+  if (typeof addr !== 'string') return false;
+  let s = addr.trim();
+  if (s.startsWith('[') && s.endsWith(']')) s = s.slice(1, -1);
+  if (s.includes(':')) {
+    const p = parseIPv6(s);
+    return p ? isPublicIPv6Pieces(p) : false;
   }
-
-  return false;
+  const n = v4ToInt(s);
+  return n === null ? false : isPublicIPv4Int(n);
 }
 
-function isLocalHostname(host) {
-  const h = host.toLowerCase();
-  if (h === 'localhost') return true;
-  if (h.endsWith('.local')) return true;
-  if (h.endsWith('.localhost')) return true;
-  return false;
+export function isIpLiteral(host) {
+  const s = host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host;
+  return s.includes(':') || IPV4.test(s);
+}
+
+// Suffixes that are never public DNS.
+const INTERNAL_SUFFIXES = [
+  'localhost', 'local', 'internal', 'lan', 'home.arpa',
+  'localdomain', 'intranet', 'corp', 'private',
+];
+
+// Wildcard-DNS services that map a name containing an IP to that IP
+// (a.b.c.d.nip.io, foo-10-0-0-1.sslip.io, 0a000001.nip.io, and sslip.io's
+// dashed IPv6 form 2a01-4f8--1.sslip.io). Defence in depth only: the DNS check
+// in net-guard.js and the egress proxy are what actually enforce safety.
+const WILDCARD_DNS = [
+  'nip.io', 'sslip.io', 'xip.io', 'xip.name', 'traefik.me', 'nip.direct', '1u.ms',
+  'localtest.me', 'lvh.me', 'vcap.me', 'localhost.direct', 'local.gd', 'lacolhost.com',
+  'localho.st', 'fuf.me', 'lcl.host', 'localdev.me', 'ip6-localhost',
+];
+// Names that always point at loopback.
+const ALWAYS_LOOPBACK = [
+  'localtest.me', 'lvh.me', 'vcap.me', 'localhost.direct', 'local.gd', 'lacolhost.com',
+  'localho.st', 'fuf.me', 'lcl.host', 'localdev.me', 'ip6-localhost', 'ip6-loopback',
+];
+
+function endsWithDomain(host, domain) {
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
+// Lowercase, drop brackets and trailing dots. "localhost." -> "localhost".
+export function normalizeHost(host) {
+  let h = String(host || '').trim().toLowerCase();
+  if (h.startsWith('[') && h.endsWith(']')) h = h.slice(1, -1);
+  return h.replace(/\.+$/, '');
+}
+
+// Every IP address a wildcard-DNS prefix could encode, wherever it sits in a
+// label: dotted or dashed IPv4 (also behind a prefix such as "foo-127-0-0-1"),
+// 8-digit hex IPv4, and dashed IPv6 ('-' stands for ':').
+function embeddedAddresses(prefix) {
+  const out = [];
+  const flat = prefix.replace(/\./g, '-');
+  for (const m of prefix.matchAll(/(?<!\d)(\d{1,3})[.-](\d{1,3})[.-](\d{1,3})[.-](\d{1,3})(?!\d)/g)) {
+    out.push(`${m[1]}.${m[2]}.${m[3]}.${m[4]}`);
+  }
+  for (const m of prefix.matchAll(/[0-9a-f]{8}/g)) {
+    const n = parseInt(m[0], 16);
+    out.push(`${n >>> 24}.${(n >>> 16) & 255}.${(n >>> 8) & 255}.${n & 255}`);
+  }
+  // IPv6: try every start offset of every hex/dash run, so a prefix like
+  // "app-fe80--1" still reveals fe80::1.
+  for (const run of flat.match(/[0-9a-f-]{2,}/g) || []) {
+    for (let i = 0; i < run.length; i++) {
+      // Start at the run's start or just after a dash, never on a dash, so the
+      // tail of a public address ("4f8--1" inside 2a01-4f8--1) isn't misread.
+      if (i > 0 && (run[i - 1] !== '-' || run[i] === '-')) continue;
+      const cand = run.slice(i).replace(/^-(?!-)/, '').replace(/-/g, ':');
+      if (cand.includes(':') && parseIPv6(cand)) out.push(cand);
+    }
+  }
+  return out;
+}
+
+// Syntactic hostname check for a normalized, non-IP hostname.
+// Returns a reason string when rejected, else null.
+export function hostnameProblem(host) {
+  if (!host) return 'Missing hostname';
+  for (const suffix of INTERNAL_SUFFIXES) {
+    if (endsWithDomain(host, suffix)) return 'Local hostnames are not allowed';
+  }
+  if (!host.includes('.')) return 'Single-label hostnames are not allowed';
+  for (const d of ALWAYS_LOOPBACK) {
+    if (endsWithDomain(host, d)) return 'Local hostnames are not allowed';
+  }
+  for (const d of WILDCARD_DNS) {
+    if (!host.endsWith(`.${d}`)) continue;
+    const embedded = host.slice(0, -(d.length + 1));
+    if (embeddedAddresses(embedded).some((ip) => !isPublicIp(ip))) {
+      return 'Private IP addresses are not allowed';
+    }
+  }
+  return null;
 }
 
 export function validateTargetUrl(rawUrl) {
@@ -128,28 +226,32 @@ export function validateTargetUrl(rawUrl) {
     return { ok: false, reason: 'Only http(s) URLs are allowed', status: 400 };
   }
 
-  // Port check: URL leaves `port` empty for defaults (80 for http, 443 for https).
-  // Explicit 80/443 are fine; anything else is rejected.
+  if (parsed.username || parsed.password) {
+    return { ok: false, reason: 'Credentials in URLs are not allowed', status: 400 };
+  }
+
+  // URL leaves `port` empty for defaults (80 for http, 443 for https).
   if (parsed.port && parsed.port !== '80' && parsed.port !== '443') {
     return { ok: false, reason: 'Port not allowed (only 80/443)', status: 400 };
   }
 
-  const hostname = parsed.hostname;
-  if (!hostname) {
+  const host = normalizeHost(parsed.hostname);
+  if (!host) {
     return { ok: false, reason: 'Missing hostname', status: 400 };
   }
 
-  if (isLocalHostname(hostname)) {
-    return { ok: false, reason: 'Local hostnames are not allowed', status: 400 };
+  if (isIpLiteral(host)) {
+    if (!isPublicIp(host)) {
+      return { ok: false, reason: 'Private IP addresses are not allowed', status: 400 };
+    }
+  } else {
+    const problem = hostnameProblem(host);
+    if (problem) return { ok: false, reason: problem, status: 400 };
   }
 
-  if (IPV4.test(hostname) && isPrivateIPv4(hostname)) {
-    return { ok: false, reason: 'Private IP addresses are not allowed', status: 400 };
+  // Hand back a URL without a trailing-dot hostname so later layers agree.
+  if (parsed.hostname.endsWith('.')) {
+    parsed.hostname = parsed.hostname.replace(/\.+$/, '');
   }
-
-  if (isPrivateIPv6(hostname)) {
-    return { ok: false, reason: 'Private IP addresses are not allowed', status: 400 };
-  }
-
   return { ok: true, url: parsed.toString() };
 }

@@ -26,10 +26,11 @@ export async function getBrowserOptions() {
 }
 
 // Open a browser from options; never let a dead remote browser win.
-export async function openBrowser(chromium, opts) {
+// `launchExtras` (e.g. { proxy }) applies to local launches only.
+export async function openBrowser(chromium, opts, launchExtras = {}) {
   if (opts.wsEndpoint) return chromium.connect(opts.wsEndpoint);
-  if (opts.executablePath) return chromium.launch({ executablePath: opts.executablePath, args: opts.browserArgs || [] });
-  return chromium.launch();
+  if (opts.executablePath) return chromium.launch({ executablePath: opts.executablePath, args: opts.browserArgs || [], ...launchExtras });
+  return chromium.launch(launchExtras);
 }
 
 // A Browserless failure (quota → 401, region down, ws error) should not

@@ -7,6 +7,7 @@
 // can never fail with "extraction not found".
 
 import { getBrowserOptions, getLocalBrowserOptions, openBrowser } from './browser.js';
+import { hostedGuardEnabled, getHostedGuard } from './net-guard.js';
 
 // Subresource allowlist for the untrusted POST path. The brand book is
 // self-contained inline CSS plus Google Fonts, so we allow only data:
@@ -28,10 +29,16 @@ function footerTemplate(host) {
 // bundled Chromium so a remote outage never breaks the download.
 export async function renderBrandPdf(html, host, { trusted = false } = {}) {
   const { chromium } = await import('playwright-core');
-  const opts = await getBrowserOptions();
+  // Hosted server (DESIGNLANG_HOSTED_GUARD=1): always a local Chromium behind
+  // the egress proxy, so even the "trusted" brand HTML (which embeds URLs taken
+  // from a scraped site) can only reach public hosts. Refuses without the
+  // firewall flag. Other deployments are unchanged.
+  const hosted = hostedGuardEnabled() ? await getHostedGuard() : null;
+  const launchExtras = hosted ? { proxy: { server: hosted.egressProxy, bypass: '<-loopback>' } } : {};
+  const opts = hosted ? await getLocalBrowserOptions() : await getBrowserOptions();
   let browser;
   try {
-    browser = await openBrowser(chromium, opts);
+    browser = await openBrowser(chromium, opts, launchExtras);
   } catch (e) {
     if (opts.wsEndpoint) browser = await openBrowser(chromium, await getLocalBrowserOptions());
     else throw e;
@@ -44,6 +51,12 @@ export async function renderBrandPdf(html, host, { trusted = false } = {}) {
     // than time out.
     page.setDefaultTimeout(20000);
     page.setDefaultNavigationTimeout(20000);
+    if (hosted && trusted) {
+      await page.route('**', async (route) => {
+        const ok = await hosted.requestGuard(route.request().url()).catch(() => false);
+        return ok ? route.continue() : route.abort('blockedbyclient');
+      });
+    }
     if (!trusted) {
       await page.route('**', (route) => {
         const url = route.request().url();
