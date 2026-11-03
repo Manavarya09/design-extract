@@ -37,18 +37,39 @@ function resolveVar(value, vars, depth = 0) {
 }
 
 // The colours the site's own CSS calls brand, as { parsed, weight }.
-function declaredBrandColors(cssVariables) {
+function declaredBrandColors(cssVariables, brandHints = []) {
   const found = [];
   for (const [name, raw] of Object.entries(cssVariables || {})) {
     const m = BRAND_VAR_RE.exec(name);
     if (!m) continue;
     const parsed = parseColor(resolveVar(raw, cssVariables));
-    if (parsed && parsed.a > 0) found.push({ parsed, weight: BRAND_VAR_WEIGHT[m[1].toLowerCase()] });
+    if (parsed && parsed.a > 0) found.push({ parsed, weight: BRAND_VAR_WEIGHT[m[1].toLowerCase()], source: name });
+  }
+  // Colours the site publishes about itself (theme-color, manifest, mask-icon;
+  // see brand-assets.js). Weaker than an explicit --brand variable: a
+  // theme-color can be a browser-chrome surface, so it is capped at 0.6.
+  for (const h of brandHints || []) {
+    const parsed = parseColor(h.hex);
+    if (parsed && parsed.a > 0) found.push({ parsed, weight: Math.min(0.6, (h.weight || 0.5) * 0.7), source: h.source });
   }
   return found;
 }
 
-export function extractColors(computedStyles, { cssVariables } = {}) {
+// Per-token confidence: how much independent evidence backs a colour being a
+// deliberate part of the system rather than incidental paint.
+function confidenceFor(c) {
+  let score = 0;
+  score += Math.min(3, Math.log10(Math.max(1, c.count)) * 1.5);
+  score += Math.min(2, (c.areaShare || 0) * 20);
+  score += Math.min(2, c.interactiveBg * 0.5 + c.interactiveText * 0.25);
+  score += c.declared > 0 ? 3 : 0;
+  const contexts = new Set(c.members.flatMap((m) => [...m.contexts])).size;
+  score += Math.min(1, (contexts - 1) * 0.5);
+  const value = Math.round(Math.min(1, score / 8) * 100) / 100;
+  return { value, level: value >= 0.6 ? 'high' : value >= 0.3 ? 'medium' : 'low' };
+}
+
+export function extractColors(computedStyles, { cssVariables, brandHints } = {}) {
   const colorMap = new Map(); // hex -> { hex, parsed, count, contexts: Set, interactiveBg: number }
 
   function addColor(value, context, { interactive = false, area = 0 } = {}) {
@@ -154,10 +175,15 @@ export function extractColors(computedStyles, { cssVariables } = {}) {
   // The site's own CSS naming a colour as brand/primary/accent is the best
   // evidence there is (linear.app: --color-brand-bg #5e6ad2, painted on one
   // banner), so it outweighs what usage statistics can say about a code diff.
-  const declared = declaredBrandColors(cssVariables);
+  const declared = declaredBrandColors(cssVariables, brandHints);
   for (const c of clusters) {
-    c.declared = declared.reduce(
-      (best, d) => (colorDistance(c.representative, d.parsed) < 15 ? Math.max(best, d.weight) : best), 0);
+    c.declared = 0;
+    c.declaredBy = [];
+    for (const d of declared) {
+      if (colorDistance(c.representative, d.parsed) >= 15) continue;
+      c.declared = Math.max(c.declared, d.weight);
+      c.declaredBy.push(d.source);
+    }
   }
 
   const chromaOf = (c) => ((100 - Math.abs(2 * c.lightness - 100)) * c.saturation) / 100;
@@ -226,7 +252,17 @@ export function extractColors(computedStyles, { cssVariables } = {}) {
   }
 
   const result = {
-    primary: primary ? { hex: primary.hex, rgb: primary.representative, hsl: rgbToHsl(primary.representative), count: primary.count, confidence: primaryConfidence } : null,
+    primary: primary ? {
+      hex: primary.hex, rgb: primary.representative, hsl: rgbToHsl(primary.representative), count: primary.count, confidence: primaryConfidence,
+      // Why this colour won: what a reviewer needs to trust or overrule it.
+      evidence: {
+        declaredBy: [...new Set(primary.declaredBy)],
+        interactiveBackgrounds: primary.interactiveBg,
+        areaShare: Math.round((primary.areaShare || 0) * 1000) / 1000,
+        uses: primary.count,
+        ...(ranked[1] ? { runnerUp: ranked[1].hex } : {}),
+      },
+    } : null,
     secondary: secondary ? { hex: secondary.hex, rgb: secondary.representative, hsl: rgbToHsl(secondary.representative), count: secondary.count } : null,
     accent: accent ? { hex: accent.hex, rgb: accent.representative, hsl: rgbToHsl(accent.representative), count: accent.count } : null,
     neutrals: neutrals.map(c => ({ hex: c.hex, rgb: c.representative, hsl: rgbToHsl(c.representative), count: c.count })),
@@ -240,6 +276,8 @@ export function extractColors(computedStyles, { cssVariables } = {}) {
       count: c.count,
       areaShare: Math.round((c.areaShare || 0) * 1000) / 1000,
       contexts: [...new Set(c.members.flatMap(m => [...m.contexts]))],
+      tokenConfidence: confidenceFor(c),
+      ...(c.declaredBy.length ? { declaredBy: [...new Set(c.declaredBy)] } : {}),
     })),
     // Colours ranked by painted area — what the page actually looks like,
     // as opposed to what it declares most often.

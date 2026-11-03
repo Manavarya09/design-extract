@@ -153,6 +153,13 @@ export async function crawlPage(url, options = {}) {
 
     const lightData = await extractPageData(page, ignore, selector);
     lightData.cssCoverage = cssCoverage;
+    // Web app manifest (one small GET, capped): theme_color / icons feed brand assets.
+    if (lightData.manifest) {
+      try {
+        const resp = await page.request.get(lightData.manifest, { timeout: 4000 });
+        if (resp.ok()) lightData.manifestJson = JSON.parse((await resp.text()).slice(0, 200000));
+      } catch { /* manifest is optional */ }
+    }
     if (interactState) lightData.interactState = interactState;
     if (motionRuntimeObs) lightData.motionRuntime = motionRuntimeObs;
 
@@ -1095,9 +1102,19 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
     }
 
     // v10.3 — favicons, manifest, JSON-LD.
-    results.favicons = Array.from(document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]'))
-      .slice(0, 10)
-      .map(l => ({ rel: l.getAttribute('rel'), href: l.href, sizes: l.getAttribute('sizes') || '', type: l.getAttribute('type') || '' }));
+    results.favicons = Array.from(document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"], link[rel~="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"], link[rel="mask-icon"]'))
+      .slice(0, 16)
+      .map(l => ({ rel: l.getAttribute('rel'), href: l.href, sizes: l.getAttribute('sizes') || '', type: l.getAttribute('type') || '', color: l.getAttribute('color') || '' }));
+    // Brand-asset metas: colours the site publishes about itself.
+    results.metas = {};
+    for (const m of document.querySelectorAll('meta[name], meta[property]')) {
+      const key = (m.getAttribute('name') || m.getAttribute('property') || '').toLowerCase();
+      if (!/^(theme-color|msapplication-tilecolor|og:image|twitter:image|og:site_name|application-name)$/.test(key)) continue;
+      if (key === 'theme-color' && m.getAttribute('media')) continue;
+      if (!results.metas[key]) results.metas[key] = m.getAttribute('content') || '';
+    }
+    results.themeColorMedia = Array.from(document.querySelectorAll('meta[name="theme-color"][media]'))
+      .map(m => ({ media: m.getAttribute('media'), content: m.getAttribute('content') || '' }));
     const manifestLink = document.querySelector('link[rel="manifest"]');
     results.manifest = manifestLink ? manifestLink.href : null;
     results.jsonLd = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))

@@ -42,6 +42,7 @@ import { extractStackIntel } from './extractors/stack-intel.js';
 import { extractFormStates } from './extractors/form-states.js';
 import { formatDtcgTokens } from './formatters/dtcg-tokens.js';
 import { mergeDarkColors } from './extractors/dark-mode-pair.js';
+import { extractBrandAssets } from './extractors/brand-assets.js';
 
 function safeExtract(fn, ...args) {
   try { return fn(...args); } catch { return null; }
@@ -55,6 +56,7 @@ export async function extractDesignLanguage(url, options = {}) {
   });
   const styles = rawData.light.computedStyles;
   const warnings = [];
+  const brandAssets = safeExtract(extractBrandAssets, rawData.light, { baseUrl: rawData.url }) || { found: false, colorHints: [] };
 
   const design = {
     meta: {
@@ -64,7 +66,7 @@ export async function extractDesignLanguage(url, options = {}) {
       elementCount: styles.length,
       pagesAnalyzed: rawData.pagesAnalyzed || 1,
     },
-    colors: safeExtract(extractColors, styles, { cssVariables: rawData.light.cssVariables }) || { primary: null, secondary: null, accent: null, neutrals: [], backgrounds: [], text: [], gradients: [], all: [] },
+    colors: safeExtract(extractColors, styles, { cssVariables: rawData.light.cssVariables, brandHints: brandAssets.colorHints }) || { primary: null, secondary: null, accent: null, neutrals: [], backgrounds: [], text: [], gradients: [], all: [] },
     typography: safeExtract(extractTypography, styles, { fluidValues: rawData.light.fluidValues || [], viewportWidth: rawData.light.viewport?.width }) || { families: [], scale: [] },
     spacing: safeExtract(extractSpacing, styles) || { scale: [], base: null },
     shadows: safeExtract(extractShadows, styles) || { values: [] },
@@ -92,6 +94,7 @@ export async function extractDesignLanguage(url, options = {}) {
     motion: safeExtract(extractMotion, styles, rawData.light.keyframes) || { durations: [], easings: [], springs: [], keyframes: [], scrollLinked: { present: false, signals: [] }, stats: {}, feel: 'unknown' },
     componentAnatomy: safeExtract(extractComponentAnatomy, rawData.light.componentCandidates) || [],
     voice: safeExtract(extractVoice, { componentCandidates: rawData.light.componentCandidates, sections: rawData.light.sections }) || { tone: 'neutral', ctaVerbs: [], buttonPatterns: [], sampleHeadings: [] },
+    brandAssets,
     score: null,
   };
 
