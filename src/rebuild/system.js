@@ -97,7 +97,9 @@ export function buildSystem(snapshot, rawParams = {}) {
   const brandAnchorStep = STEPS[brandRamp.anchor];
   decide({
     tier: 'primitive', token: 'color.brand',
-    decision: `${brandHex} placed on step ${brandAnchorStep}${params.hue != null ? `, hue set to ${round(params.hue, 0)} degrees` : ''}`,
+    decision: params.hue != null || params.chroma !== 1
+      ? `${brandHex} re-hued to ${brandRamp.hue} degrees around step ${brandAnchorStep}`
+      : `${brandHex} placed on step ${brandAnchorStep}`,
     why: `The brand colour is ${brandWhy}. Its OKLCH lightness is closest to step ${brandAnchorStep}, so the ramp is built around it: lightness follows a ${params.curve === 1 ? 'linear' : `curve ${params.curve}`} path from ${STEPS[0]} to ${STEPS[STEPS.length - 1]}, chroma peaks at the anchor and falls away at both ends, and the hue stays at ${brandRamp.hue} degrees on every step.`
       + (params.hue == null && params.chroma === 1 ? ` The hex is kept exactly.` : ''),
   });
@@ -109,10 +111,10 @@ export function buildSystem(snapshot, rawParams = {}) {
     accentSrc = { hex: seed.accent.hex, why: `${seed.accentWhy} (${seed.accent.hex})` };
   } else {
     const h = (brandHue + 150) % 360;
-    accentSrc = { hex: oklchToHex({ L: 0.62, C: 0.15, h }), why: `no distinct accent was extracted, so the hue is the brand hue plus 150 degrees (${round(h, 0)}), a split-complement that stays apart from the brand` };
+    accentSrc = { hex: oklchToHex({ L: 0.62, C: 0.15, h }), why: `generated, because no distinct accent was extracted; its hue is the brand hue plus 150 degrees (${round(h, 0)}), a split-complement that stays apart from the brand` };
   }
   ramps.accent = buildRamp({ hex: accentSrc.hex, ...rampOpts });
-  decide({ tier: 'primitive', token: 'color.accent', decision: `${accentSrc.hex} on step ${STEPS[ramps.accent.anchor]}`, why: `Accent comes from ${accentSrc.why}.` });
+  decide({ tier: 'primitive', token: 'color.accent', decision: `${accentSrc.hex} on step ${STEPS[ramps.accent.anchor]}`, why: `The accent is ${accentSrc.why}.` });
 
   // Status colours
   for (const [name, win] of Object.entries(STATUS_HUES)) {

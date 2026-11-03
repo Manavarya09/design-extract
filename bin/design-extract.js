@@ -1717,6 +1717,69 @@ program
     }
   });
 
+// ── Rebuild command — a clean 3-tier token system with dark mode
+program
+  .command('rebuild [url]')
+  .description('Rebuild the site as a 3-tier token system (primitives, semantics, components) with a WCAG-checked dark mode. Deterministic, no AI')
+  .option('--from <file>', 'use a saved snapshot or extraction JSON instead of fetching a URL')
+  .option('-o, --out <dir>', 'output directory', './design-system-rebuild')
+  .option('--brand <hex>', 'set the brand colour instead of the extracted one')
+  .option('--hue <deg>', 'rotate the brand ramp to this hue (0-360)')
+  .option('--curve <n>', 'lightness curve exponent, 0.6-1.8 (default 1)')
+  .option('--chroma <n>', 'chroma multiplier, 0.2-1.6 (default 1)')
+  .option('--contrast <ratio>', 'text contrast target, 3-7 (default 4.5, WCAG AA)')
+  .option('--neutral-tint <n>', 'how much of the brand hue the greys carry, 0-3 (default 1)')
+  .option('--json', 'print the system as JSON to stdout and write nothing')
+  .action(async (url, opts) => {
+    try {
+      const params = {
+        brand: opts.brand, hue: opts.hue, curve: opts.curve, chroma: opts.chroma,
+        contrast: opts.contrast, neutralTint: opts.neutralTint,
+      };
+      const { rebuildFromJson, exportAll } = await import('../src/rebuild/index.js');
+      let system;
+      if (opts.from) {
+        system = rebuildFromJson(JSON.parse(readFileSync(resolve(opts.from), 'utf-8')), params);
+      } else {
+        if (!url) { console.error(chalk.red('\n  Give a URL, or --from <file>.\n')); process.exit(1); }
+        if (!url.startsWith('http')) url = `https://${url}`;
+        validateUrl(url);
+        const spinner = ora(`Extracting ${url}...`).start();
+        try {
+          const design = await extractDesignLanguage(url);
+          spinner.text = 'Rebuilding the token system...';
+          system = rebuildFromJson(design, params);
+          spinner.stop();
+        } catch (err) { spinner.fail('Extraction failed'); throw err; }
+      }
+
+      if (opts.json) { console.log(JSON.stringify(system, null, 2)); return; }
+
+      const outDir = resolve(opts.out);
+      const files = exportAll(system);
+      for (const [rel, text] of Object.entries(files)) {
+        const p = join(outDir, rel);
+        mkdirSync(dirname(p), { recursive: true });
+        writeFileSync(p, text);
+      }
+
+      const { light, dark } = system.summary;
+      console.log('');
+      console.log(`  ${chalk.bold('Token system')} ${chalk.gray('·')} ${chalk.cyan(system.source.host || 'snapshot')} ${chalk.gray('·')} brand ${chalk.cyan(system.resolved.light.primary)}`);
+      console.log(`  ${chalk.gray(`Contrast: light ${light.pass}/${light.total}, dark ${dark.pass}/${dark.total} pairs pass (text target ${system.params.contrast}:1)`)}`);
+      const failing = [...system.matrix.light, ...system.matrix.dark].filter((p) => !p.pass);
+      if (failing.length) console.log(`  ${chalk.yellow(`${failing.length} pair(s) cannot reach their target; see CONTRAST.md`)}`);
+      console.log('');
+      for (const rel of Object.keys(files)) console.log(`  ${chalk.green('✓')} ${chalk.gray(join(outDir, rel))}`);
+      console.log('');
+      console.log(chalk.gray('  Read EXPLAIN.md for the reason behind every mapping.'));
+      console.log('');
+    } catch (err) {
+      console.error(chalk.red(`\n  Rebuild failed: ${err.message}\n`));
+      process.exit(1);
+    }
+  });
+
 // ── Brand command — full editorial brand-guidelines book ────
 program
   .command('brand <url>')
