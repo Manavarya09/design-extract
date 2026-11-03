@@ -620,13 +620,18 @@ export async function captureProvenance(url, options = {}) {
     const context = await session.newContext({ viewport: { width: 1440, height: 900 }, ...(options.userAgent && { userAgent: options.userAgent }) });
     const page = await context.newPage();
     await installSafetyNets(page, url, counters);
-    await loadAndSettle(page, url);
-    await page.waitForTimeout(300);
+    if (typeof options.beforeLoad === 'function') await options.beforeLoad(page);
 
+    // The CSS agent must be on before the page loads. Request interception
+    // (the safety nets and the hosted guard both route every request) keeps
+    // Chromium from holding on to stylesheet text, so an agent switched on
+    // afterwards gets rules with no source ranges and nothing can be located.
     const cdp = await context.newCDPSession(page);
     cdp.on('CSS.styleSheetAdded', (e) => headers.set(e.header.styleSheetId, e.header));
     await cdp.send('DOM.enable');
     await cdp.send('CSS.enable');
+    await loadAndSettle(page, url);
+    await page.waitForTimeout(300);
 
     const explicit = (options.tokens || []).map((t) => (t.kind === 'color' ? { ...t, key: colorKey(t.value) } : t)).filter((t) => t.kind !== 'color' || t.key);
     const scan = await page.evaluate(scanTokens, { attr: ATTR, explicit, caps: { reps: limits.repsPerToken, nodes: limits.maxNodes, tokens: limits.maxTokens } });

@@ -394,7 +394,30 @@ test('without named tokens it ranks what the page uses', { timeout: 90_000 }, as
   assert.ok(r.tokens.some((x) => x.role === 'text'));
 });
 
-test('the request guard applies to provenance too', { timeout: 60_000 }, async (t) => {
+// Real sites behind the hosted guard (gov.uk, stripe.com) came back with no
+// tokens at all: every request is intercepted, so Chromium kept no stylesheet
+// text and a CSS agent switched on after the load saw rules without source
+// ranges. A sheet answered by route.fulfill reproduces that deterministically.
+test('provenance still locates rules when every request is intercepted', { timeout: 90_000 }, async (t) => {
+  if (!canRun) return t.skip('no Chromium');
+  // A host that only exists inside the route, so nothing can fetch the sheet a second time.
+  const r = await captureProvenance('http://provenance.test/', {
+    tokens: [{ id: 'colors.primary', kind: 'color', value: '#533afd' }],
+    beforeLoad: (page) => page.route('**/*', (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path === '/') return route.fulfill({ contentType: 'text/html', body: dir('site.html').toString() });
+      if (path === '/app.css') return route.fulfill({ contentType: 'text/css', body: dir('app.css').toString() });
+      return route.abort();
+    }),
+  });
+  const primary = r.tokens.find((x) => x.id === 'colors.primary');
+  assert.ok(primary, 'the primary colour is explained');
+  assert.equal(primary.winner.selector, '.btn');
+  assert.equal(primary.winner.file.line, 4);
+  assert.equal(primary.chain.display, '--btn-bg → --color-primary → #533afd');
+});
+
+test('the request guard applies to provenance too',{ timeout: 60_000 }, async (t) => {
   if (!canRun) return t.skip('no Chromium');
   await assert.rejects(captureProvenance(url, { requestGuard: async () => false }));
 });
