@@ -12,6 +12,9 @@ export const SUMMARY_MAX_CHANGES = 6;
 export const DAILY_EMAIL_LIMIT = 90;
 
 const SEVERITY_ORDER = { major: 0, minor: 1, patch: 2 };
+// Keys whose numeric values are lengths or durations, so the email can say 48px.
+const LENGTH_KEY = /^(type\.size\.|sizes\.value:|spacing\.|radii\.value:|components\.[a-z]+\.radius$)/i;
+const DURATION_KEY = /^motion\.duration:/;
 
 // The jsonb stored on an alert and used by the email and the UI: the biggest
 // changes first, capped, plus a headline.
@@ -24,6 +27,8 @@ export function buildSummary({ changes, score, severity }, url) {
     label: changeLabel(c) || humanizeKey(c.key),
     sentence: describeChange(c),
     ...(c.reassigned && { reassigned: true }),
+    ...(LENGTH_KEY.test(c.key) && { unit: 'px' }),
+    ...(DURATION_KEY.test(c.key) && { unit: 'ms' }),
     category: c.category,
     kind: c.kind,
     severity: c.severity,

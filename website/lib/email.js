@@ -117,6 +117,11 @@ export function formatValue(v) {
   return { text: t, hex: null };
 }
 
+// 48 + 'px' -> '48px'; anything else unchanged.
+export function withUnit(v, unit) {
+  return unit && typeof v === 'number' ? `${v}${unit}` : v;
+}
+
 function valueHtml(v) {
   const { text, hex } = formatValue(v);
   const swatch = hex
@@ -136,12 +141,13 @@ export function hostOf(url) {
 }
 
 function changeRow(c) {
-  const verb = c.kind === 'added' ? 'added' : c.kind === 'removed' ? 'removed' : 'changed';
+  const verb = c.reassigned ? 'reassigned' : c.kind === 'added' ? 'added' : c.kind === 'removed' ? 'removed' : 'changed';
+  const v = (x) => valueHtml(withUnit(x, c.unit));
   const detail = c.kind === 'added'
-    ? valueHtml(c.to)
+    ? v(c.to)
     : c.kind === 'removed'
-      ? valueHtml(c.from)
-      : `${valueHtml(c.from)} <span style="color:${COLORS.muted};">&rarr;</span> ${valueHtml(c.to)}`;
+      ? v(c.from)
+      : `${v(c.from)} <span style="color:${COLORS.muted};">&rarr;</span> ${v(c.to)}`;
   return `<tr><td style="padding:10px 0;border-top:1px solid ${COLORS.hairline};font-size:14px;line-height:1.5;">
 <div style="font-weight:700;">${escapeHtml(c.label || humanizeKey(c.key))} <span style="font-weight:400;color:${COLORS.muted};">${verb}</span> ${severityChip(c.severity)}</div>
 <div style="margin-top:3px;">${detail}</div></td></tr>`;
@@ -180,8 +186,8 @@ export function renderDigestEmail({ items, siteUrl = DEFAULT_SITE }) {
     ? `Design change on ${hosts[0]}`
     : `Design changes on ${hosts.length} sites you monitor`;
   const lead = one
-    ? 'A site you monitor changed, and the change held up on a second check.'
-    : `${items.length} sites you monitor changed. Each change held up on a second check.`;
+    ? 'A site you monitor changed, and the change held up on three checks over 20 minutes.'
+    : `${items.length} sites you monitor changed. Each change held up on three checks over 20 minutes.`;
   const body = `<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:${COLORS.muted};">${escapeHtml(lead)}</p>
 ${items.map((i) => monitorSection(i, siteUrl)).join(`<div style="border-top:1px solid ${COLORS.hairline};margin:0 0 26px;"></div>`)}`;
   const html = shell({ preheader: subject, body, footer: footerHtml(siteUrl) });
@@ -193,7 +199,7 @@ ${items.map((i) => monitorSection(i, siteUrl)).join(`<div style="border-top:1px 
       const s = i.alert.summary || {};
       return [
         `${hostOf(i.monitor.url)} - ${s.headline || 'design changes'} (${i.alert.severity}, drift ${Number(s.score ?? 0).toFixed(1)}/100)`,
-        ...(s.changes || []).map((c) => `  - ${c.label || humanizeKey(c.key)} ${c.kind}: ${formatValue(c.from).text} -> ${formatValue(c.to).text}`),
+        ...(s.changes || []).map((c) => `  - ${c.label || humanizeKey(c.key)} ${c.reassigned ? 'reassigned' : c.kind}: ${formatValue(withUnit(c.from, c.unit)).text} -> ${formatValue(withUnit(c.to, c.unit)).text}`),
         `  Full diff: ${i.diffUrl}`,
         `  Stop emails for this monitor: ${i.unsubscribeUrl}`,
         '',
