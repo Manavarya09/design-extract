@@ -57,7 +57,8 @@ export async function POST(request) {
     }
     return Response.json({ ok: true, repo: info.full, hint: tokenHint(token), default_branch: info.defaultBranch }, { status: 201 });
   } catch (e) {
-    if (e instanceof GitHubError) return fail(e.status === 502 ? 502 : e.status === 404 ? 404 : 422, // never 401: the page reads that as "sign in" e.code, e.message);
+    // Never 401 for GitHub: the page reads that as "sign in".
+    if (e instanceof GitHubError) return fail(e.status === 502 ? 502 : e.status === 404 ? 404 : 422, e.code, e.message);
     console.error('[debt] connect error', redact(e?.message, token));
     return fail(500, 'debt_error', 'Could not connect the repository.');
   }

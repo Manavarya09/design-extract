@@ -63,10 +63,10 @@ export async function POST(request) {
   const repo = parseRepo(conn.repo);
   if (!repo) return fail(400, 'bad_repo', 'The stored repository name is not valid.');
 
-  if (!dryRun) {
-    const rate = checkRate(`debt-pr:${user.id}`, { limit: PRS_PER_HOUR, windowMs: 60 * 60 * 1000 });
-    if (!rate.allowed) return fail(429, 'rate_limited', `Up to ${PRS_PER_HOUR} pull requests an hour. Try again later.`);
-  }
+  const rate = dryRun
+    ? checkRate(`debt-dry:${user.id}`, { limit: 20, windowMs: 60 * 60 * 1000 })
+    : checkRate(`debt-pr:${user.id}`, { limit: PRS_PER_HOUR, windowMs: 60 * 60 * 1000 });
+  if (!rate.allowed) return fail(429, 'rate_limited', dryRun ? 'Up to 20 previews an hour. Try again later.' : `Up to ${PRS_PER_HOUR} pull requests an hour. Try again later.`);
 
   let token;
   try {
@@ -106,7 +106,8 @@ export async function POST(request) {
     return Response.json({ pr: { number: pr.number, url: pr.url, draft: pr.draft, branch: pr.branch }, plan: publicPlan(plan), credits: CREDITS.pr, report_id: reportId }, { status: 201 });
   } catch (e) {
     if (claim) await releaseRun(claim);
-    if (e instanceof GitHubError) return fail(e.status === 401 ? 422 : e.status >= 400 && e.status < 600 ? e.status : 502, e.code, e.message) // 401 would read as "sign in";
+    // 401 from GitHub would read as "sign in" to the page, so it becomes 422.
+    if (e instanceof GitHubError) return fail(e.status === 401 ? 422 : e.status >= 400 && e.status < 600 ? e.status : 502, e.code, e.message);
     console.error('[debt] pr failed', redact(e?.message, token));
     return fail(500, 'debt_error', 'Could not open the pull request. Your credits were returned.');
   }

@@ -257,6 +257,7 @@ export default function ProjectView() {
             <div className="vt-chips">
               <CommentsDrawer snapshot={current} />
               <a className="vt-btn vt-btn-quiet" href={`/projects/deep?id=${encodeURIComponent(id)}`}>Deep Crawl</a>
+              <a className="vt-btn vt-btn-quiet" href={`/projects/debt?id=${encodeURIComponent(id)}`}>Design Debt</a>
               {canEdit && (
                 <button type="button" className="vt-btn" onClick={rerun} disabled={busy}>
                   {busy ? 'Reading the site…' : rerunLabel(deep)}
