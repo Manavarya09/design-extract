@@ -41,7 +41,7 @@
 .price-card :focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
 
 /* The jobs lead each paid card: a glyph, the job, and this plan's allowance. */
-.price-jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; border: 0 !important; flex: none !important; }
+.price-card .price-jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; border: 0; flex: none; }
 .price-card .price-jobs li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border-radius: 14px; background: rgba(255,255,255,0.7); font-size: 14px; line-height: 1.45; color: var(--navy); }
 .price-card .price-jobs li::before { content: none; display: none; }
 .price-jobs .job-glyph { width: 36px; height: 36px; border-radius: 10px; }
