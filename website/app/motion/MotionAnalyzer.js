@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { livePausedMessage } from '../../lib/static-site.js';
 import { LIVE_API, apiFetch, paywallFrom } from '../../lib/api.js';
+import { ReadIllustration, TokensIllustration, ContrastIllustration } from '../components/Illustrations';
 
 // ─── Bézier helpers (shared shape with gallery MotionLab) ───
 const NAMED = {
@@ -148,7 +149,7 @@ export default function MotionAnalyzer() {
   }, []);
 
   const motion = data?.motion;
-  const primary = data?.primary || '#ef4444';
+  const primary = data?.primary || '#8a4fe0';
   const host = (() => { try { return new URL(data?.url || '').hostname.replace(/^www\./, ''); } catch { return ''; } })();
 
   // Stable animation names for the keyframe demos.
@@ -172,8 +173,8 @@ export default function MotionAnalyzer() {
   return (
     <main className="page mp">
       <section className="mp-hero">
-        <h1 className="display mp-title">
-          See how a website moves.
+        <h1 className="mp-title">
+          See how a website <strong>moves</strong>, <span className="script">live</span>
         </h1>
         <p className="mp-sub">
           Paste a URL to read its motion: easing curves, durations, springs, keyframes and
@@ -201,11 +202,49 @@ export default function MotionAnalyzer() {
           ))}
         </div>
 
-        {errorMsg && (
-          <p className="dx-alert mono" role="alert">
-            {errorMsg}
-            <button type="button" className="dx-alert-action" onClick={() => { setStatus('idle'); setErrorMsg(null); }}>dismiss</button>
-          </p>
+      </section>
+
+      <section className="mp-states" aria-live="polite">
+        {status === 'error' && errorMsg && (
+          <div className="state-card is-error" role="alert">
+            <ContrastIllustration />
+            <h3>Could not read <strong>that motion</strong></h3>
+            <p>{errorMsg}</p>
+            <button type="button" className="btn" onClick={() => { setStatus('idle'); setErrorMsg(null); inputRef.current?.focus(); }}>Try again</button>
+          </div>
+        )}
+        {status === 'idle' && (
+          <div className="mp-tiles">
+            <article className="tile tone-purple" data-reveal>
+              <TokensIllustration />
+              <h3>Easing curves</h3>
+              <p>Every cubic-bezier and spring drawn, with a dot riding the real curve.</p>
+            </article>
+            <article className="tile tone-lime" data-reveal style={{ '--i': 1 }}>
+              <ReadIllustration />
+              <h3>Keyframes replayed</h3>
+              <p>Each animation the site defines, looping at its own speed.</p>
+            </article>
+            <article className="tile tone-white" data-reveal style={{ '--i': 2 }}>
+              <ContrastIllustration />
+              <h3>A motion feel</h3>
+              <p>A fingerprint of how it moves, plus exports for Framer Motion, GSAP, CSS and Tailwind.</p>
+            </article>
+          </div>
+        )}
+        {status === 'loading' && (
+          <div role="status" aria-label="Reading motion">
+            <div className="state-card" style={{ marginBottom: 16 }}>
+              <span className="dx-spinner" aria-hidden />
+              <h3>Watching the page <strong>move</strong></h3>
+              <p>Loading the site in a real browser and recording its transitions and animations. A few seconds.</p>
+            </div>
+            <div className="mp-skels" aria-hidden>
+              <div className="skeleton" style={{ height: 160 }} />
+              <div className="skeleton" style={{ height: 160 }} />
+              <div className="skeleton" style={{ height: 160 }} />
+            </div>
+          </div>
         )}
       </section>
 
@@ -214,7 +253,7 @@ export default function MotionAnalyzer() {
           {/* ── Feel fingerprint + headline stats ── */}
           <div className="mp-feel">
             <div className="mp-feel-main">
-              <span className="mp-feel-tag mono">motion feel</span>
+              <span className="mp-feel-tag">Motion feel</span>
               <div className="mp-feel-word" style={{ color: primary }}>{motion.feel || 'unknown'}</div>
               <p className="mp-feel-copy">{FEEL_COPY[motion.feel] || FEEL_COPY.unknown}</p>
               <p className="mono mp-feel-host">
@@ -232,10 +271,10 @@ export default function MotionAnalyzer() {
           </div>
 
           <div className="mp-controls">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPlaying((p) => !p)}>
-              {playing ? '⏸ Pause motion' : '▶ Play motion'}
+            <button type="button" className="btn btn-sm" aria-pressed={!playing} onClick={() => setPlaying((p) => !p)}>
+              {playing ? 'Pause motion' : 'Play motion'}
             </button>
-            <span className="mono mp-controls-note">all timings below are the site’s real values</span>
+            <span className="mp-controls-note">All timings below are the site’s real values.</span>
           </div>
 
           {/* ── Easing curves ── */}
@@ -273,7 +312,7 @@ export default function MotionAnalyzer() {
               <div className="mp-durs">
                 {motion.durations.map((d, i) => (
                   <div key={i} className="mp-dur">
-                    <span className="mono mp-dur-name">{d.name}</span>
+                    <span className="mp-dur-name">{d.name}</span>
                     <span className="mp-dur-track">
                       <span className="mp-dur-fill" style={{ background: primary, animationDuration: `${d.ms}ms`, animationPlayState: playState }} />
                     </span>
@@ -333,13 +372,13 @@ export default function MotionAnalyzer() {
           <Block title="Scroll-linked motion" count={motion.scrollLinked?.signals?.length || 0}>
             {motion.scrollLinked?.present ? (
               <div className="mp-scroll">
-                <p className="mp-scroll-yes mono">✓ uses scroll / view-timeline driven animation</p>
+                <p className="mp-scroll-yes">Uses scroll / view-timeline driven animation</p>
                 <div className="mp-tags">
                   {motion.scrollLinked.signals.map((s, i) => <code key={i} className="mp-tag">{s}</code>)}
                 </div>
               </div>
             ) : (
-              <p className="mono mp-scroll-no">No scroll- or view-timeline animation detected — motion here is time-based.</p>
+              <p className="mp-scroll-no">No scroll- or view-timeline animation detected — motion here is time-based.</p>
             )}
           </Block>
 
@@ -369,90 +408,94 @@ export default function MotionAnalyzer() {
       )}
 
       <style jsx>{`
-        .mp { max-width: 1248px; margin: 0 auto; padding: 0 24px var(--r9); }
-        .mp-hero { padding-top: clamp(48px, 7vw, 88px); }
-        .mp-title { font-size: clamp(40px, 6vw, 72px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 var(--r4); }
-        .mp-title :global(em) { font-family: var(--font-display); font-style: italic; color: var(--accent); }
-        .mp-sub { max-width: 60ch; color: var(--ink-2); font-size: clamp(15px, 2vw, 18px); line-height: 1.55; margin-bottom: var(--r5); }
-        .mp-form { margin-top: var(--r4); }
+        .mp { max-width: 1248px; margin: 0 auto; padding: 0 24px 96px; }
+        .mp-hero { padding-top: clamp(40px, 6vw, 72px); }
+        .mp-title { font-size: clamp(38px, 5.6vw, 68px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.04; margin: 0 0 20px; max-width: 18ch; }
+        .mp-title :global(strong) { font-weight: 800; }
+        .mp-sub { max-width: 60ch; color: var(--fg-2); font-size: 18px; line-height: 1.6; margin: 0 0 32px; }
+        .mp-states { margin-top: 40px; }
+        .mp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .mp-tiles :global(.tile) { padding: 28px; }
+        .mp-tiles :global(svg) { width: 150px; height: 112px; margin-bottom: 12px; }
+        .mp-skels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 
-        .mp-result { margin-top: var(--r6); display: flex; flex-direction: column; gap: var(--r6); }
+        .mp-result { margin-top: 40px; display: flex; flex-direction: column; gap: 24px; }
 
-        .mp-feel { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--r5); border: var(--hair); background: var(--paper); padding: clamp(20px, 3vw, 36px); align-items: center; }
-        .mp-feel-tag { font-size: 11px; color: var(--ink-3); }
-        .mp-feel-word { font-family: var(--font-display); font-size: clamp(40px, 7vw, 80px); line-height: 0.95; letter-spacing: -0.03em; text-transform: lowercase; margin: 6px 0 12px; }
-        .mp-feel-copy { color: var(--ink-2); font-size: 15px; line-height: 1.5; max-width: 42ch; }
-        .mp-feel-host { font-size: 11.5px; color: var(--ink-3); margin-top: 14px; letter-spacing: 0.03em; }
-        .mp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--paper-3); border: 1px solid var(--paper-3); }
-        .mp-stat { background: var(--paper); padding: 16px 12px; text-align: center; }
-        .mp-stat-n { font-family: var(--font-display); font-size: clamp(22px, 3vw, 32px); line-height: 1; }
-        .mp-stat-l { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--ink-3); margin-top: 6px; }
+        .mp-feel { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; border-radius: var(--radius-lg); background: var(--lime); color: var(--navy); padding: clamp(24px, 3.5vw, 44px); align-items: center; }
+        .mp-feel-tag { display: inline-flex; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,0.7); font-size: 13px; font-weight: 700; color: var(--navy); }
+        .mp-feel-word { font-size: clamp(44px, 7vw, 88px); font-weight: 800; line-height: 0.98; letter-spacing: -0.045em; text-transform: lowercase; margin: 14px 0 12px; color: var(--navy) !important; }
+        .mp-feel-copy { color: var(--navy); font-size: 16px; line-height: 1.55; max-width: 44ch; margin: 0; }
+        .mp-feel-host { font-size: 14px; color: var(--navy); margin: 14px 0 0; opacity: 0.8; }
+        .mp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .mp-stat { background: #fff; padding: 18px 12px; text-align: center; border-radius: 18px; }
+        .mp-stat-n { font-size: clamp(26px, 3vw, 36px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: var(--navy); }
+        .mp-stat-l { font-size: 13px; color: var(--fg-2); margin-top: 6px; }
 
         .mp-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-        .mp-controls-note { font-size: 11px; color: var(--ink-3); }
+        .mp-controls-note { font-size: 14px; color: var(--fg-3); }
 
-        .mp-block { border: var(--hair); background: var(--paper); }
-        .mp-block-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 18px; border-bottom: var(--hair); }
-        .mp-block-title { font-family: var(--font-display); font-size: 19px; letter-spacing: -0.01em; }
-        .mp-block-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
-        .mp-block-body { padding: clamp(16px, 2.5vw, 28px); }
+        .mp-block { border-radius: var(--radius); background: var(--surface); }
+        .mp-block-head { display: flex; justify-content: space-between; align-items: center; padding: 22px 28px 0; }
+        .mp-block-title { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; }
+        .mp-block-count { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--raised); font-size: 13px; font-weight: 600; color: var(--fg-2); }
+        .mp-block-body { padding: 20px clamp(18px, 2.5vw, 28px) clamp(20px, 2.5vw, 28px); }
 
-        .mp-curves { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-        .mp-curve { border: 1px solid var(--paper-3); padding: 12px; background: var(--paper); }
-        .mp-curve.is-spring { border-color: var(--accent); }
-        .mp-curve-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-2); margin-bottom: 8px; }
-        .mp-curve-count { color: var(--ink-3); }
-        .mp-curve-svg { display: block; width: 100%; height: auto; aspect-ratio: 1; background: var(--paper-2); }
-        .mp-none { display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--ink-3); }
-        .mp-guide { stroke: var(--paper-3); stroke-width: 1; stroke-dasharray: 3 3; }
-        .mp-path { fill: none; stroke-width: 2.5; }
-        .mp-track { position: relative; height: 8px; margin: 10px 0 8px; background: var(--paper-2); }
-        .mp-dot { position: absolute; top: 50%; left: 0; width: 10px; height: 10px; border-radius: 50%; transform: translateY(-50%); animation: mp-ride 1.8s infinite alternate; }
-        @keyframes mp-ride { from { left: 0; } to { left: calc(100% - 10px); } }
-        .mp-raw { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); word-break: break-all; }
+        .mp-curves { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+        .mp-curve { border-radius: 18px; padding: 14px; background: var(--raised); }
+        .mp-curve.is-spring { background: var(--purple-tint); }
+        .mp-curve-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--fg); margin-bottom: 10px; }
+        .mp-curve-count { color: var(--fg-3); font-weight: 500; }
+        .mp-curve-svg { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #fff; border-radius: 12px; }
+        .mp-none { display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--fg-3); }
+        .mp-guide { stroke: #d6d6de; stroke-width: 1; stroke-dasharray: 3 3; }
+        .mp-path { fill: none; stroke-width: 3; stroke-linecap: round; }
+        .mp-track { position: relative; height: 8px; margin: 12px 0 10px; background: #fff; border-radius: 999px; }
+        .mp-dot { position: absolute; top: 50%; left: 0; width: 12px; height: 12px; border-radius: 50%; transform: translateY(-50%); animation: mp-ride 1.8s infinite alternate; }
+        @keyframes mp-ride { from { left: 0; } to { left: calc(100% - 12px); } }
+        .mp-raw { display: block; font-family: var(--ff-mono); font-size: 11px; color: var(--fg-2); word-break: break-all; }
 
-        .mp-durs { display: flex; flex-direction: column; gap: 10px; }
-        .mp-dur { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 12px; }
-        .mp-dur-name { font-size: 11px; color: var(--ink-2); }
-        .mp-dur-track { position: relative; height: 10px; background: var(--paper-2); overflow: hidden; }
-        .mp-dur-fill { position: absolute; inset: 0 auto 0 0; width: 100%; transform-origin: left; animation: mp-fill linear infinite alternate; }
+        .mp-durs { display: flex; flex-direction: column; gap: 12px; }
+        .mp-dur { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; gap: 14px; }
+        .mp-dur-name { font-size: 14px; font-weight: 600; color: var(--fg); }
+        .mp-dur-track { position: relative; height: 12px; background: var(--raised); border-radius: 999px; overflow: hidden; }
+        .mp-dur-fill { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 999px; transform-origin: left; animation: mp-fill linear infinite alternate; }
         @keyframes mp-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-        .mp-dur-ms { font-size: 11px; color: var(--ink-3); text-align: right; }
+        .mp-dur-ms { font-size: 13px; color: var(--fg-2); text-align: right; font-family: var(--ff-mono); }
 
-        .mp-kfs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-        .mp-kf { border: 1px solid var(--paper-3); padding: 12px; }
-        .mp-kf-stage { height: 80px; display: flex; align-items: center; justify-content: center; background: var(--paper-2); margin-bottom: 10px; overflow: hidden; }
-        .mp-kf-box { width: 30px; height: 30px; border-radius: 6px; }
+        .mp-kfs { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+        .mp-kf { border-radius: 18px; padding: 14px; background: var(--raised); }
+        .mp-kf-stage { height: 84px; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+        .mp-kf-box { width: 32px; height: 32px; border-radius: 9px; }
         .mp-kf-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
-        .mp-kf-name { font-size: 11px; color: var(--ink); word-break: break-all; }
-        .mp-kf-uses { font-size: 10px; color: var(--ink-3); }
-        .mp-badge { font-family: var(--font-mono); font-size: 9.5px; padding: 2px 6px; background: var(--ink); color: var(--paper); }
-        .mp-badge-unused { background: transparent; color: var(--ink-3); border: 1px solid var(--paper-3); }
-        .mp-kf-props { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); word-break: break-all; }
+        .mp-kf-name { font-size: 13px; font-weight: 600; color: var(--fg); word-break: break-all; }
+        .mp-kf-uses { font-size: 12px; color: var(--fg-3); }
+        .mp-badge { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--navy); color: #fff; }
+        .mp-badge-unused { background: transparent; color: var(--fg-2); box-shadow: inset 0 0 0 1px var(--hairline-2); }
+        .mp-kf-props { display: block; font-family: var(--ff-mono); font-size: 11px; color: var(--fg-2); word-break: break-all; }
 
-        .mp-props { display: flex; flex-direction: column; gap: 8px; }
-        .mp-prop { display: grid; grid-template-columns: 140px 1fr 40px; align-items: center; gap: 12px; }
-        .mp-prop-name { font-size: 11px; color: var(--ink-2); }
-        .mp-prop-track { height: 14px; background: var(--paper-2); }
-        .mp-prop-fill { display: block; height: 100%; }
-        .mp-prop-count { font-size: 11px; color: var(--ink-3); text-align: right; }
+        .mp-props { display: flex; flex-direction: column; gap: 10px; }
+        .mp-prop { display: grid; grid-template-columns: 150px 1fr 40px; align-items: center; gap: 14px; }
+        .mp-prop-name { font-size: 13px; color: var(--fg); font-family: var(--ff-mono); overflow: hidden; text-overflow: ellipsis; }
+        .mp-prop-track { height: 14px; background: var(--raised); border-radius: 999px; overflow: hidden; }
+        .mp-prop-fill { display: block; height: 100%; border-radius: 999px; }
+        .mp-prop-count { font-size: 13px; color: var(--fg-2); text-align: right; font-weight: 600; }
 
-        .mp-scroll-yes { font-size: 13px; color: var(--ink); margin-bottom: 10px; }
-        .mp-scroll-no { font-size: 13px; color: var(--ink-3); }
+        .mp-scroll-yes { font-size: 15px; font-weight: 600; color: var(--fg); margin: 0 0 12px; }
+        .mp-scroll-no { font-size: 15px; color: var(--fg-2); margin: 0; }
         .mp-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-        .mp-tag { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; background: var(--paper-2); color: var(--ink-2); }
+        .mp-tag { font-family: var(--ff-mono); font-size: 12px; padding: 5px 12px; background: var(--raised); color: var(--fg); border-radius: 999px; }
 
-        .mp-exports { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-        .mp-export { border: 1px solid var(--paper-3); display: flex; flex-direction: column; }
-        .mp-export-head { padding: 12px 14px; border-bottom: 1px solid var(--paper-3); }
-        .mp-export-label { font-size: 12.5px; color: var(--ink); }
-        .mp-export-file { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); margin-top: 3px; }
-        .mp-export-pre { margin: 0; padding: 12px 14px; font-family: var(--font-mono); font-size: 10.5px; line-height: 1.5; color: var(--paper); background: var(--ink); max-height: 150px; overflow: auto; white-space: pre; }
-        .mp-export-actions { display: flex; gap: 0; border-top: 1px solid var(--paper-3); }
-        .mp-export-actions button { flex: 1; padding: 9px; font-family: var(--font-mono); font-size: 10.5px; background: var(--paper); border: 0; cursor: pointer; color: var(--ink); }
-        .mp-export-actions button:first-child { border-right: 1px solid var(--paper-3); }
-        .mp-export-actions button:hover { background: var(--ink); color: var(--paper); }
+        .mp-exports { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+        .mp-export { border-radius: 18px; background: var(--raised); display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+        .mp-export-head { padding: 16px 18px 12px; }
+        .mp-export-label { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--fg); }
+        .mp-export-file { font-family: var(--ff-mono); font-size: 12px; color: var(--fg-2); margin-top: 3px; overflow-wrap: anywhere; }
+        .mp-export-pre { margin: 0 12px; padding: 14px 16px; font-family: var(--ff-mono); font-size: 11.5px; line-height: 1.55; color: #e6e7f2; background: var(--navy); border-radius: 14px; max-height: 150px; overflow: auto; white-space: pre; }
+        .mp-export-actions { display: flex; gap: 8px; padding: 12px; }
+        .mp-export-actions button { flex: 1; height: 38px; font: 600 13px/1 var(--ff-sans); background: #fff; border-radius: 999px; cursor: pointer; color: var(--fg); transition: background .15s; }
+        .mp-export-actions button:hover { background: var(--lime); }
 
+        @media (max-width: 820px) { .mp-tiles, .mp-skels { grid-template-columns: 1fr; } }
         @media (max-width: 720px) {
           .mp-feel { grid-template-columns: 1fr; }
           .mp-prop { grid-template-columns: 100px 1fr 32px; }

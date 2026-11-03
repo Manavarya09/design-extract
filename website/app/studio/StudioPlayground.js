@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { livePausedMessage } from '../../lib/static-site.js';
 import { LIVE_API, apiFetch, paywallFrom } from '../../lib/api.js';
+import { TokensIllustration, ContrastIllustration } from '../components/Illustrations';
 
 const EXAMPLES = ['stripe.com', 'linear.app', 'vercel.com', 'notion.so'];
 
@@ -81,7 +82,7 @@ export default function StudioPlayground() {
     <main className="studio-page">
       <section className="studio-hero">
         <h1 className="studio-title">
-          Edit a website’s design system live.
+          Edit a website’s design system <strong>live</strong>, <span className="script">then export</span>
         </h1>
         <p className="studio-sub">
           Paste any URL. Tweak the extracted tokens in the inspector and watch a wall of real
@@ -125,28 +126,42 @@ export default function StudioPlayground() {
             </button>
           ))}
         </div>
-
-        {status === 'error' && (
-          <p className="studio-error" role="alert">{errorMsg}</p>
-        )}
       </section>
 
-      <section className="studio-stage-shell">
+      <section className="studio-stage-shell" aria-live="polite">
+        {status === 'error' && (
+          <div className="state-card is-error" role="alert">
+            <ContrastIllustration />
+            <h3>That one <strong>did not open</strong></h3>
+            <p>{errorMsg}</p>
+            <button type="button" className="btn" onClick={() => inputRef.current?.focus()}>Try another URL</button>
+          </div>
+        )}
         {status === 'idle' && (
-          <div className="studio-empty">
-            <p>Your editable studio appears here.</p>
-            <ul>
-              <li>Inspector with color pickers, type, shape, spacing &amp; motion</li>
-              <li>Live <strong>WCAG contrast</strong> grading as you edit</li>
-              <li>Component wall + a rebuilt page, paper / white / dark backdrops</li>
-              <li>Export DTCG · CSS variables · Tailwind theme</li>
-            </ul>
+          <div className="studio-tiles">
+            <article className="tile tone-purple" data-reveal>
+              <TokensIllustration />
+              <h3>Inspector</h3>
+              <p>Colour pickers, type, shape, spacing and motion for every extracted token.</p>
+            </article>
+            <article className="tile tone-lime" data-reveal style={{ '--i': 1 }}>
+              <ContrastIllustration />
+              <h3>Live WCAG grading</h3>
+              <p>Contrast is re-graded as you edit, on paper, white and dark backdrops.</p>
+            </article>
+            <article className="tile tone-white" data-reveal style={{ '--i': 2 }}>
+              <h3>Component wall</h3>
+              <p>Real components and a rebuilt page restyle together, so you see the whole system move.</p>
+              <p className="studio-formats">Export DTCG, CSS variables or a Tailwind theme.</p>
+            </article>
           </div>
         )}
         {loading && (
-          <div className="studio-empty studio-loading">
+          <div className="state-card studio-loading" role="status">
+            <div className="skeleton" style={{ width: 'min(480px, 100%)', height: 14 }} />
             <span className="dx-spinner" aria-hidden />
-            <p>Reading the design language off the live DOM…</p>
+            <h3>Reading the <strong>live page</strong></h3>
+            <p>Rendering the site in a real browser and lifting its colours, type and spacing. This takes a few seconds.</p>
           </div>
         )}
         {status === 'done' && html && (
@@ -156,7 +171,7 @@ export default function StudioPlayground() {
               <span className="studio-frame-host">{host}</span>
               {docUrl && (
                 <a className="studio-frame-pop" href={docUrl} target="_blank" rel="noreferrer">
-                  Open full ↗
+                  Open full screen
                 </a>
               )}
             </div>
@@ -172,30 +187,24 @@ export default function StudioPlayground() {
       </section>
 
       <style jsx>{`
-        .studio-page { max-width: 1248px; margin: 0 auto; padding: clamp(48px, 7vw, 88px) 24px var(--r8); }
-        .studio-hero { padding-top: 0; }
-        .studio-eyebrow { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; color: var(--fg-3); margin-bottom: var(--r3); }
-        .studio-title { font-size: clamp(40px, 6vw, 72px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 var(--r4); color: var(--fg); }
-        .studio-title :global(em) { font-family: var(--font-display); font-style: italic; color: var(--accent); }
-        .studio-sub { max-width: 60ch; color: var(--fg-2); font-size: 17px; line-height: 1.55; margin-bottom: var(--r5); }
-        .studio-form { margin-top: var(--r4); }
-        .studio-error { margin-top: var(--r3); color: #ff6a52; font-size: 14px; }
-
-        .studio-stage-shell { margin-top: var(--r6); }
-        .studio-empty { border: 1px dashed var(--hairline-2); border-radius: var(--r4); padding: var(--r7) var(--r5); color: var(--fg-2); background: var(--surface); }
-        .studio-empty p { font-size: 16px; color: var(--fg); margin-bottom: var(--r3); }
-        .studio-empty ul { display: grid; gap: 8px; padding-left: 18px; color: var(--fg-2); font-size: 14px; }
-        .studio-empty strong { color: var(--fg); }
-        .studio-loading { display: flex; align-items: center; gap: var(--r3); text-align: left; }
-
-        .studio-frame-wrap { border: 1px solid var(--hairline-2); border-radius: var(--r4); overflow: hidden; background: #14110e; box-shadow: 0 24px 80px -28px rgba(0,0,0,0.7); }
-        .studio-frame-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #0c0c0c; border-bottom: 1px solid var(--hairline); }
+        .studio-page { max-width: 1248px; margin: 0 auto; padding: clamp(40px, 6vw, 72px) 24px 96px; }
+        .studio-title { font-size: clamp(38px, 5.6vw, 68px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.04; margin: 0 0 20px; color: var(--fg); max-width: 18ch; }
+        .studio-title :global(strong) { font-weight: 800; }
+        .studio-sub { max-width: 60ch; color: var(--fg-2); font-size: 18px; line-height: 1.6; margin: 0 0 32px; }
+        .studio-stage-shell { margin-top: 40px; }
+        .studio-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .studio-tiles :global(.tile) { padding: 28px; }
+        .studio-tiles :global(svg) { width: 150px; height: 112px; margin-bottom: 12px; }
+        .studio-formats { margin-top: 8px !important; font-weight: 600; color: var(--purple-ink) !important; }
+        .studio-loading { gap: 16px; }
+        .studio-frame-wrap { border-radius: var(--radius-lg); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-lift); }
+        .studio-frame-bar { display: flex; align-items: center; gap: 8px; padding: 12px 18px; background: var(--surface); border-bottom: 1px solid var(--hairline); }
         .studio-frame-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--hairline-2); }
-        .studio-frame-host { margin-left: 8px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; color: var(--fg-2); letter-spacing: 0.02em; }
-        .studio-frame-pop { margin-left: auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; color: var(--fg-2); text-decoration: none; border: 1px solid var(--hairline-2); padding: 4px 10px; border-radius: 999px; }
-        .studio-frame-pop:hover { color: var(--fg); border-color: var(--accent); }
+        .studio-frame-host { margin-left: 8px; font-size: 14px; font-weight: 600; color: var(--fg); }
+        .studio-frame-pop { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--fg); background: var(--raised); padding: 8px 14px; border-radius: 999px; }
+        .studio-frame-pop:hover { background: var(--lime); color: var(--navy); }
         .studio-frame { width: 100%; height: min(82vh, 920px); border: 0; display: block; background: #f3f1ea; }
-
+        @media (max-width: 820px) { .studio-tiles { grid-template-columns: 1fr; } }
         @media (max-width: 640px) { .studio-frame { height: 78vh; } }
       `}</style>
     </main>
