@@ -9,6 +9,40 @@ import { probeControlStates } from './extractors/state-probe.js';
 
 const MAX_ELEMENTS = 5000;
 
+export function httpsOrigin(v) {
+  try { const u = new URL(String(v)); return u.protocol === 'https:' ? u.origin : null; } catch { return null; }
+}
+
+// Playwright does not call route handlers for redirect hops that the network
+// stack follows after a continue/fallback, so a header injected that way rides
+// along to wherever a 3xx points. Requests to the credential's origin are
+// therefore fetched with redirects off and the response is handed to the browser
+// as is; a 3xx then makes the browser issue a fresh, un-credentialled request to
+// the Location, which comes back through routing (and the guard) on its own.
+// Anything not on the exact origin is passed on with the secret's header names
+// removed, in case they were carried over.
+export function withoutSecret(headers, secret) {
+  const names = new Set(Object.keys(secret).map((k) => k.toLowerCase()));
+  const clean = {};
+  for (const [k, v] of Object.entries(headers)) if (!names.has(k.toLowerCase())) clean[k] = v;
+  return clean;
+}
+
+async function installHostAuthHeaders(context, origin, secret, guard) {
+  await context.route('**/*', async (route) => {
+    const req = route.request();
+    if (httpsOrigin(req.url()) !== origin) {
+      return route.fallback({ headers: withoutSecret(req.headers(), secret) }).catch(() => {});
+    }
+    try {
+      // fetch() runs outside the browser's request pipeline, so apply the guard here.
+      if (guard && (await guard(req.url())) !== true) return await route.abort('blockedbyclient');
+      const response = await route.fetch({ headers: { ...withoutSecret(req.headers(), secret), ...secret }, maxRedirects: 0 });
+      await route.fulfill({ response });
+    } catch { await route.abort('failed').catch(() => {}); }
+  });
+}
+
 async function gotoWithRetry(page, url, opts, retries = 3, guarded = false) {
   for (let i = 0; i < retries; i++) {
     try {
@@ -90,6 +124,7 @@ export async function crawlPage(url, options = {}) {
     width = 1280, height = 800, wait = 0, dark = false, depth = 0,
     screenshots = false, outDir = '', executablePath, browserArgs,
     cookies, headers, ignore,
+    hostAuth,   // Hosted agency crawl: { origin: 'https://host[:port]', basic?: {username,password}, headers?, cookies? } sent to that exact origin only.
     insecure = false,
     userAgent,
     deepInteract = false,
@@ -107,6 +142,11 @@ export async function crawlPage(url, options = {}) {
     onScreencastFrame,  // Theatre: opt-in live frame sink. When set, a throttled
     screencastOpts,     // CDP screencast streams what the page paints during load.
   } = options;
+
+  // The credential's scope is one https origin (scheme, host and port); anything
+  // else is refused outright rather than widened.
+  const hostAuthOrigin = hostAuth ? httpsOrigin(hostAuth.origin) : null;
+  if (hostAuth && !hostAuthOrigin) throw new Error('hostAuth.origin must be an https origin');
 
   const launchArgs = [
     ...(browserArgs || []),
@@ -153,11 +193,25 @@ export async function crawlPage(url, options = {}) {
       ignoreHTTPSErrors: insecure,
       ...(userAgent && { userAgent }),
       ...(headers && { extraHTTPHeaders: headers }),
+      ...(hostAuthOrigin && hostAuth.basic && { httpCredentials: { ...hostAuth.basic, origin: hostAuthOrigin } }),
       // With a guard: no downloads, and no service workers (their fetches would
       // bypass context routing).
-      ...(guarded && { acceptDownloads: false, serviceWorkers: 'block' }),
+      ...((guarded || hostAuth) && { serviceWorkers: 'block' }),
+      ...(guarded && { acceptDownloads: false }),
     });
     if (guard) await installRequestGuard(context, guard);
+    // Registered after the guard, so it runs first and hands on with fallback().
+    if (hostAuth && hostAuthOrigin) {
+      if (hostAuth.cookies?.length) {
+        const u = new URL(hostAuthOrigin);
+        await context.addCookies(hostAuth.cookies.map((c) => ({
+          name: c.name, value: c.value, domain: u.hostname, path: '/', secure: true, httpOnly: true, sameSite: 'Lax',
+        })));
+      }
+      if (hostAuth.headers && Object.keys(hostAuth.headers).length) {
+        await installHostAuthHeaders(context, hostAuthOrigin, hostAuth.headers, guard);
+      }
+    }
 
     // Set cookies if provided
     if (cookies && cookies.length > 0) {

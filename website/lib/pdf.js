@@ -27,7 +27,7 @@ function footerTemplate(host) {
 // HTML from the cache) renders as-is; untrusted client HTML gets the
 // subresource allowlist above. Falls back from a dead Browserless to the
 // bundled Chromium so a remote outage never breaks the download.
-export async function renderBrandPdf(html, host, { trusted = false } = {}) {
+export async function renderBrandPdf(html, host, { trusted = false, footerHtml } = {}) {
   const { chromium } = await import('playwright-core');
   // Hosted server (DESIGNLANG_HOSTED_GUARD=1): always a local Chromium behind
   // the egress proxy, so even the "trusted" brand HTML (which embeds URLs taken
@@ -81,7 +81,7 @@ export async function renderBrandPdf(html, host, { trusted = false } = {}) {
       margin: { top: '24mm', right: '18mm', bottom: '20mm', left: '18mm' },
       displayHeaderFooter: true,
       headerTemplate: '<div></div>',
-      footerTemplate: footerTemplate(host),
+      footerTemplate: footerHtml || footerTemplate(host),
     });
   } finally {
     try { await browser.close(); } catch { /* ignore */ }
