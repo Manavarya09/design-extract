@@ -41,6 +41,11 @@ export function _resetRateLimit() {
 
 import { createHash } from 'node:crypto';
 import { hasStore, readJson, writeJson } from './store.js';
+import { resolveLimits } from './ops/limits.js';
+import { getInflight } from './ops/inflight.js';
+import { currentContext } from './ops/context.js';
+import { getMetrics, getSlowest } from './ops/metrics.js';
+import { heavyJobsPaused } from './ops/disk.js';
 export { queueLine } from './queue-copy.js';
 
 function rlPath(key) {
@@ -193,24 +198,51 @@ export function createSemaphore({
 
 export const RETRY_AFTER_S = 15;
 
-const interactive = createSemaphore({
-  max: Number(process.env.MAX_INTERACTIVE) || 2,
-  maxQueue: Number(process.env.MAX_INTERACTIVE_QUEUE) || 6,
-});
+// Sized from the machine's cores (lib/ops/limits.js); MAX_INTERACTIVE still wins.
+const limits = resolveLimits();
+const interactive = createSemaphore({ max: limits.interactive, maxQueue: limits.interactiveQueue });
+
+export function interactiveStats() {
+  return { ...interactive.stats(), max: limits.interactive, maxQueue: limits.interactiveQueue, globalCap: limits.globalCap };
+}
 
 // `opts.lane`: 0 free (default), 1 Pro. See laneFor().
-export function acquireInteractive(key, opts) {
-  return interactive.acquire(key, opts);
+// Refuses with busy 'draining' during shutdown and 'disk' when the disk is
+// nearly full. A granted slot is tracked as in-flight work, so shutdown can
+// wait for it, or refund its credits and free it if it has to cut it off.
+export async function acquireInteractive(key, opts) {
+  if (getInflight().isDraining()) return { busy: 'draining', queue: null };
+  if (heavyJobsPaused()) return { busy: 'disk', queue: null };
+  const result = await interactive.acquire(key, opts);
+  if (!result.release) return result;
+  const ctx = currentContext();
+  const started = Date.now();
+  const handle = getInflight().begin({
+    kind: 'live', route: ctx?.route, userHash: ctx?.userHash, claims: ctx?.claims || new Set(), release: result.release,
+  });
+  const metrics = getMetrics();
+  metrics.inc('runs_started_total');
+  const release = () => {
+    handle.done();
+    const ms = Date.now() - started;
+    metrics.observe('run_duration_ms', ms, {}, { buckets: [1000, 2500, 5000, 10_000, 20_000, 40_000, 60_000, 120_000, 240_000] });
+    if (ctx?.host) getSlowest().add(ctx.host, ms);
+    result.release();
+  };
+  return { ...result, release };
 }
 
 // The 429 for a refused acquireInteractive() result. `queue` (from the refused
 // result) tells the page where the run stood, so it can say "5th in line".
 export function busyResponse(busy, host, queue) {
   const cli = `npx designlang ${host}`;
+  const unavailable = busy === 'draining' || busy === 'disk';
   const error = busy === 'user'
     ? 'You already have a run in progress. Wait for it to finish, then try again.'
-    : `The site is busy with live reads right now. Try again in a moment, or run it locally: ${cli}`;
+    : unavailable
+      ? `Live reads are paused for a moment${busy === 'disk' ? ' (maintenance)' : ' (the server is restarting)'}. Try again shortly, or run it locally: ${cli}`
+      : `The site is busy with live reads right now. Try again in a moment, or run it locally: ${cli}`;
   const headers = { 'retry-after': String(RETRY_AFTER_S) };
   if (queue?.position) headers['x-queue-position'] = String(queue.position);
-  return Response.json({ error, cli, ...(queue && { queue }) }, { status: 429, headers });
+  return Response.json({ error, cli, ...(queue && { queue }) }, { status: unavailable ? 503 : 429, headers });
 }

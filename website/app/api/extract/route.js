@@ -16,6 +16,7 @@ import { claimLiveRun, releaseRun } from '../../../../website/lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../../website/lib/cache.js';
 import { buildFiles, buildSummary } from '../../../../website/lib/build-files.js';
 import { wantsTheatre, frameEvent, THEATRE_SCREENCAST_OPTS } from '../../../../website/lib/theatre.js';
+import { browserMemoryArgs } from '../../../../website/lib/ops/limits.js';
 import { recordReel, loadReel, buildReplayTimeline } from '../../../../website/lib/reel.js';
 
 export const runtime = 'nodejs';
@@ -43,10 +44,10 @@ async function getLocalBrowserOptions() {
     const chromium = (await import('@sparticuz/chromium')).default;
     return {
       executablePath: await chromium.executablePath(),
-      browserArgs: chromium.args,
+      browserArgs: [...chromium.args, ...browserMemoryArgs()],
     };
   }
-  return {};
+  return { browserArgs: browserMemoryArgs() };
 }
 
 async function getBrowserOptions() {

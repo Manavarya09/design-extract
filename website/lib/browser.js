@@ -6,15 +6,18 @@
 // launch in local dev. Used by lib/pdf.js and /api/motion so the launch
 // logic lives in one place.
 
+import { browserMemoryArgs } from './ops/limits.js';
+
 export async function getLocalBrowserOptions() {
   if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
     const chromium = (await import('@sparticuz/chromium')).default;
     return {
       executablePath: await chromium.executablePath(),
-      browserArgs: chromium.args,
+      browserArgs: [...chromium.args, ...browserMemoryArgs()],
     };
   }
-  return {};
+  // Bound each renderer's JS heap (the reaper enforces the total per browser).
+  return { browserArgs: browserMemoryArgs() };
 }
 
 export async function getBrowserOptions() {

@@ -12,6 +12,7 @@
 // elements before it reads styles) as a second layer.
 
 import { setTimeout as sleep } from 'node:timers/promises';
+import { guardedFetch } from '../ops/breaker.js';
 
 export const ARCHIVE_HOST = 'web.archive.org';
 
@@ -102,7 +103,7 @@ export const TIMEMACHINE_UA = (version) => `designlang-timemachine/${version || 
 // fetch with retries: 429 and 5xx back off (Retry-After wins), at most
 // `retries` more tries. One request at a time, spaced by `limiter`.
 export async function politeFetch(url, {
-  fetchImpl = fetch, limiter, userAgent, retries = 3, wait = (ms) => sleep(ms), timeoutMs = 45_000, log = () => {},
+  fetchImpl = guardedFetch('archive'), limiter, userAgent, retries = 3, wait = (ms) => sleep(ms), timeoutMs = 45_000, log = () => {},
 } = {}) {
   let last;
   for (let attempt = 0; attempt <= retries; attempt++) {

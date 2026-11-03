@@ -3,7 +3,7 @@
 // a Blob token instead (the old Vercel deploy) it uses Vercel Blob. With
 // neither (local dev) there is no store and callers no-op.
 
-import { mkdir, readFile, readdir, rename, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, stat, utimes, writeFile } from 'node:fs/promises';
 import { dirname, join, normalize } from 'node:path';
 import { readBlobJson } from './blob-json.js';
 
@@ -52,6 +52,14 @@ export async function writeJson(key, payload) {
     addRandomSuffix: false,
     allowOverwrite: true,
   });
+}
+
+// Marks a disk file as just used, so cache eviction (lib/ops/disk.js) can drop
+// the least recently used first. Fire and forget; no-op without DATA_DIR.
+export function touchKey(key) {
+  if (!dataDir()) return;
+  const now = new Date();
+  utimes(diskPath(key), now, now).catch(() => {});
 }
 
 // Newest first: [{ key, uploadedAt }] under a prefix like 'extract-cache/'.

@@ -5,7 +5,7 @@
 // Gracefully no-ops when there is no store (local dev).
 
 import { createHash } from 'node:crypto';
-import { hasStore, readJson, writeJson, listKeys } from './store.js';
+import { hasStore, readJson, writeJson, listKeys, touchKey } from './store.js';
 
 const TTL_MS = 24 * 60 * 60 * 1000;
 let warnedMissingToken = false;
@@ -39,6 +39,7 @@ export async function getCached(key) {
     const generatedAt = typeof payload?.generatedAt === 'number' ? payload.generatedAt : 0;
     if (Date.now() - generatedAt > TTL_MS) return null;
     if (!payload?.design) return null;
+    touchKey(blobPath(key));
     return { design: payload.design };
   } catch (err) {
     console.error('[cache] read failed', err?.message);
