@@ -36,6 +36,7 @@ export async function crawlPage(url, options = {}) {
     motionRuntime = false,
     consent = true,   // dismiss cookie banners so the overlay is not read as the site
     states = true,    // probe real hover/focus styles on a few controls (~0.5s)
+    lazy = false,     // opt-in (--lazy): one bounded scroll pass so lazy-rendered sections exist before styles are read
     selector,
     channel,
     wsEndpoint,  // Remote browser (e.g. Browserless). When set, skips local launch.
@@ -122,7 +123,7 @@ export async function crawlPage(url, options = {}) {
     // bounded and cost almost nothing on pages that need neither.
     let consentResult = null;
     if (consent) consentResult = await dismissConsent(page);
-    await triggerLazyContent(page);
+    if (lazy) await triggerLazyContent(page);
 
     // The page has loaded and settled: the part worth watching is over. Stop the
     // cast before reading CSS coverage — in single-process Chromium (the
