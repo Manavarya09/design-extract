@@ -10,7 +10,7 @@ const STALL_MS = 6 * 60 * 1000; // a capture never takes this long; if the job g
  * One pass. Starts at most one job when a slot is free. Returns the job started, or null.
  *   state { running: Set<promise> }  shared with the monitor loop
  */
-export async function tickTimemachine({ state, concurrency, deps, log = () => {}, exit = (code) => process.exit(code) }) {
+export async function tickTimemachine({ state, concurrency, deps, log = () => {}, wrap = (job, fn) => fn(), exit = (code) => process.exit(code) }) {
   if (state.running.size >= concurrency) return null;
   let job;
   try {
@@ -34,7 +34,7 @@ export async function tickTimemachine({ state, concurrency, deps, log = () => {}
 
   log('timemachine job', job.id, job.host, `${job.picks?.length || 0} captures`);
   const p = Promise.resolve()
-    .then(() => runTimemachineJob(job, watched))
+    .then(() => wrap(job, () => runTimemachineJob(job, watched)))
     .then((outcome) => log('timemachine job finished', job.id, outcome))
     .catch((err) => log('timemachine job crashed', job.id, err.message))
     .finally(() => { clearTimeout(timer); state.running.delete(p); });
