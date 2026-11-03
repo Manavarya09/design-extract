@@ -87,6 +87,18 @@ test('reasonFor maps statuses and codes, and ignores answers that are not a wall
   assert.equal(reasonFor(403, 'forbidden'), null);
   assert.equal(reasonFor(429, 'quota'), null, 'a rate limit is not a paywall');
   assert.equal(reasonFor(200, undefined), null);
+  // Draining, low disk and a failed plan lookup answer 503: try again later, never a paywall.
+  for (const code of ['draining', 'disk', 'accounts_unavailable', undefined]) {
+    assert.equal(reasonFor(503, code), null, `503 ${code}`);
+    assert.equal(paywallFor({ status: 503, code, path: '/api/extract' }), null, `503 ${code}`);
+  }
+});
+
+test('the rate limiter answers a drain or a full disk with 503, not 402', () => {
+  const src = readFileSync(join(ROOT, 'lib', 'rate-limit.js'), 'utf8');
+  assert.match(src, /unavailable \? 503 : 429/);
+  assert.ok(!/\b402\b/.test(src.replace(/\/\/.*$/gm, '')), 'rate-limit.js never answers 402');
+  assert.ok(!find402Codes().some((f) => f.file === 'lib/rate-limit.js' || f.file.startsWith('lib/ops/')));
 });
 
 test('paths pick the feature, and a plain re-read is not a capture upsell', () => {
