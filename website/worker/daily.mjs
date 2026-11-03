@@ -11,6 +11,7 @@ import { sendCreditAlerts, sendUsageSummaries } from './credits.mjs';
 import { sendCompeteDigests } from './compete.mjs';
 import { sweepDeep } from '../lib/vault/deep-files.js';
 import { sweepRobustness } from '../lib/vault/robustness-files.js';
+import { sweepPacks } from '../lib/assets/store.js';
 
 export const DB_WARN_BYTES = 350 * 1024 * 1024;
 const HOUR = 3600 * 1000;
@@ -60,7 +61,7 @@ export async function sendDigest(deps, { now = new Date() } = {}) {
  *   - extract-cache files older than 24 hours
  */
 export async function sweep({ dataDir, db, now = Date.now(), log = () => {} }) {
-  const out = { orphans: 0, expired: 0, cache: 0, deepVideos: 0, deepFolders: 0, robustnessRuns: 0 };
+  const out = { orphans: 0, expired: 0, cache: 0, deepVideos: 0, deepFolders: 0, robustnessRuns: 0, assetPacks: 0 };
   if (!dataDir) return out;
 
   // Orphaned snapshot folders.
@@ -98,6 +99,9 @@ export async function sweep({ dataDir, db, now = Date.now(), log = () => {} }) {
   // Robustness matrix runs past the per-project cap or the time limit.
   const robust = await sweepRobustness(dataDir, { now });
   out.robustnessRuns = robust.runs;
+
+  // Asset packs and logo kits past their time.
+  out.assetPacks = await sweepPacks(dataDir, { now });
 
   // The URL cache lives 24 hours.
   const cacheDir = join(dataDir, 'extract-cache');
