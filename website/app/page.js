@@ -9,6 +9,8 @@ import { FAQ } from './seo-config';
 import { PLAN, PLANS, jobLines } from '../lib/plan.js';
 import { JOBS, DEPTH } from '../lib/marketing/jobs.js';
 import { getFeature } from '../lib/marketing/features.js';
+import JsonLd from './components/marketing/JsonLd';
+import { homeLd } from '../lib/marketing/schema.js';
 import './home.css';
 
 function Arrow() {
@@ -339,6 +341,7 @@ function SeoCopySection() {
 export default function Home() {
   return (
     <main className="home">
+      <JsonLd data={homeLd(FAQ)} />
       <Hero />
       <Showcase />
       <Jobs />

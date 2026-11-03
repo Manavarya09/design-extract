@@ -1,12 +1,13 @@
 // Cloudflare deploy for the static site: `npm run build:static`, then
 // `npx wrangler deploy` from website/. Static asset requests are free.
+// www.designlang.app is not served here: it 301s to the apex from its own
+// Worker (wrangler.www.jsonc), so every URL has one canonical host.
 {
   "name": "designlang",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "routes": [
-    { "pattern": "designlang.app", "custom_domain": true },
-    { "pattern": "www.designlang.app", "custom_domain": true }
+    { "pattern": "designlang.app", "custom_domain": true }
   ],
   "assets": {
     "directory": "./out",

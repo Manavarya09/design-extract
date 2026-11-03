@@ -33,19 +33,25 @@ const script = Caveat({
   weight: ['600'],
   variable: '--font-script',
   display: 'swap',
+  // Used for a word or two, never above-the-fold body text: don't let it
+  // compete with the main face for bandwidth on first load.
+  preload: false,
 });
 
 const mono = Geist_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
   display: 'swap',
+  preload: false, // code samples sit below the fold
 });
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    template: '%s — designlang',
+    // Pages pass their full title (most end in "— designlang"), so the
+    // template adds nothing; '%s — designlang' doubled the brand.
+    template: '%s',
   },
   description: SITE_DESCRIPTION,
   keywords: SITE_KEYWORDS,
@@ -55,10 +61,12 @@ export const metadata = {
   applicationName: SITE_NAME,
   category: 'developer tools',
   generator: 'Next.js',
-  alternates: { canonical: SITE_URL },
+  // './' resolves to each page's own path: a page that sets no canonical of
+  // its own points at itself, never at the homepage.
+  alternates: { canonical: './' },
   openGraph: {
     type: 'website',
-    url: SITE_URL,
+    url: './',
     siteName: SITE_NAME,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
@@ -270,8 +278,6 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable} ${script.variable}`} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
         <link rel="author" href="https://manavaryasingh.com" />
         <link rel="me" href="https://github.com/Manavarya09" />
         {/* Scroll reveals and the homepage mocks wait only once JS is running
