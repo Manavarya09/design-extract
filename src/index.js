@@ -39,6 +39,7 @@ import { extractSeo } from './extractors/seo.js';
 import { extractIconSystem } from './extractors/icon-system.js';
 import { extractBackgroundPatterns } from './extractors/background-patterns.js';
 import { extractStackIntel } from './extractors/stack-intel.js';
+import { extractStackXray } from './stack-xray/index.js';
 import { extractFormStates } from './extractors/form-states.js';
 import { formatDtcgTokens } from './formatters/dtcg-tokens.js';
 import { mergeDarkColors } from './extractors/dark-mode-pair.js';
@@ -177,6 +178,7 @@ export async function extractDesignLanguage(url, options = {}) {
   design.iconSystem = safeExtract(extractIconSystem, rawData.light?.icons || []) || { library: 'unknown', confidence: 0, stats: {}, signals: [], icons: [] };
   design.backgroundPatterns = safeExtract(extractBackgroundPatterns, rawData) || { labels: ['plain'], counts: {}, gradientTotals: {}, samples: [] };
   design.stackIntel = safeExtract(extractStackIntel, rawData.light?.stack || {}) || { cms: [], analytics: [], experimentation: [] };
+  design.stackXray = safeExtract(extractStackXray, rawData.light || {}) || null;   // deep stack: versions, confidence, evidence
   design.formStates = safeExtract(extractFormStates, rawData, design) || { flags: [], forms: { count: 0, families: [] }, modals: [], toastLibraries: [] };
   // Stash raw crawler output so downstream orchestration (multipage, smart)
   // can rebuild the digest without re-crawling.
@@ -274,6 +276,7 @@ export { extractSeo } from './extractors/seo.js';
 export { extractIconSystem } from './extractors/icon-system.js';
 export { extractBackgroundPatterns } from './extractors/background-patterns.js';
 export { extractStackIntel } from './extractors/stack-intel.js';
+export { detectStack, basicList as stackBasicList } from './stack-xray/index.js';
 export { extractFormStates } from './extractors/form-states.js';
 export { refineWithSmart } from './classifiers/smart.js';
 export { crawlCanonicalPages, computeCrossPageConsistency, discoverCanonicalPages } from './multipage.js';

@@ -16,6 +16,7 @@ import { decryptSecret, integrationsConfigured } from '../lib/integrations/crypt
 import { sendSlack } from '../lib/integrations/slack.js';
 import { createCompeteDeps } from './compete-deps.mjs';
 import { deliverAccountEmail } from '../lib/lifecycle-email.js';
+import { enrichStack } from '../lib/stack-xray/probe.js';
 
 const EXTRACT_TIMEOUT_MS = 90_000;
 const ROBOTS_TIMEOUT_MS = 8_000;
@@ -97,6 +98,7 @@ export async function createDeps(env = process.env) {
       run,
       new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('extraction timed out after 90s')), EXTRACT_TIMEOUT_MS); }),
     ]).finally(() => clearTimeout(timer));
+    await enrichStack(design, url);   // same stack probes as a manual re-run, so versions do not flap between the two
     let shot = design?.meta?.viewportShot || null;
     if (design?.meta) delete design.meta.viewportShot;
     if (shot && !Buffer.isBuffer(shot)) shot = typeof shot === 'string' ? Buffer.from(shot, 'base64') : Buffer.from(shot);

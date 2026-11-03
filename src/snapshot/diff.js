@@ -7,9 +7,10 @@ import {
   maxSeverity, lengthsEqual, durationsEqual, countsEqual, shadowDistance, shadowsEqual,
 } from './noise.js';
 import { round1 } from './normalize.js';
+import { diffStack, stackLine } from '../stack-xray/snapshot.js';
 
 const SEV_ORDER = { major: 0, minor: 1, patch: 2 };
-const CAT_ORDER = ['colors', 'type', 'spacing', 'shape', 'motion', 'components', 'tokens'];
+const CAT_ORDER = ['colors', 'type', 'spacing', 'shape', 'motion', 'components', 'tokens', 'stack'];
 
 const px = n => `${n}px`;
 const ratio = (num, den) => (den > 0 ? num / den : 0);
@@ -370,6 +371,7 @@ const SECTIONS = [
   ['motion', diffMotion, 'motion'],
   ['components', diffComponents, 'components'],
   ['tokens', diffTokens, null],
+  ['stack', (a, b) => ({ changes: diffStack(a.stack, b.stack), suppressed: [], d: 0 }), null],   // Stack X-ray: changes only, no score
 ];
 
 function sortChanges(list) {
@@ -475,6 +477,7 @@ function oneLine(c) {
   if (key.startsWith('colors.palette:')) {
     return c.kind === 'changed' ? `palette colour ${c.from} → ${c.to} (ΔE ${c.deltaE})` : `palette colour ${c.kind} (${c.from || c.to})`;
   }
+  if (key.startsWith('stack.')) return stackLine(c);
   if (key.startsWith('shadows.')) return `shadow ${c.kind}`;
   if (key.startsWith('tokens.')) return `token ${key.slice(7)} ${c.kind}`;
   if (key.startsWith('font.family:')) return `font ${c.from || c.to} ${c.kind}`;

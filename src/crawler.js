@@ -6,6 +6,7 @@ import { extractMediaDarkColors } from './extractors/dark-mode-pair.js';
 import { startScreencast } from './screencast.js';
 import { dismissConsent } from './utils/consent.js';
 import { probeControlStates } from './extractors/state-probe.js';
+import { attachStackCapture, collectStackSignals } from './stack-xray/collect.js';
 
 const MAX_ELEMENTS = 5000;
 
@@ -246,6 +247,7 @@ export async function crawlPage(url, options = {}) {
       await page.coverage.startCSSCoverage();
     } catch { cssCoverageAvailable = false; }
 
+    const stackCapture = attachStackCapture(page);   // Stack X-ray: headers and script snippets as they load
     await go(page, url, { waitUntil: 'domcontentloaded', timeout: navTimeout });
     // Wait for network to settle — but don't hang on sites with persistent connections
     await page.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_MS }).catch(() => {});
@@ -300,6 +302,7 @@ export async function crawlPage(url, options = {}) {
 
     const lightData = await extractPageData(page, ignore, selector);
     lightData.cssCoverage = cssCoverage;
+    lightData.stackXray = await collectStackSignals(page, stackCapture, { cssCoverage }).catch(() => null);
     if (consentResult?.dismissed) lightData.consentDismissed = consentResult;
     // Hover / focus probe after the main read: it adds attributes and freezes transitions.
     if (states) lightData.stateProbe = await probeControlStates(page).catch(() => null);

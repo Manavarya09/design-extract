@@ -9,7 +9,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const PKG_VERSION = JSON.parse(readFileSync(resolve(__dirname, '..', 'package.json'), 'utf-8')).version;
 import chalk from 'chalk';
 import ora from 'ora';
-import { extractDesignLanguage } from '../src/index.js';
+import { extractDesignLanguage, stackBasicList } from '../src/index.js';
 import { refineWithSmart } from '../src/classifiers/smart.js';
 import { crawlCanonicalPages } from '../src/multipage.js';
 import { crawlSite } from '../src/site.js';
@@ -489,6 +489,10 @@ program
       }
       if (design.stackIntel) {
         files.push({ name: `${prefix}-stack-intel.json`, content: JSON.stringify(design.stackIntel, null, 2), label: 'Stack Intel (CMS/analytics/experimentation)' });
+      }
+      if (design.stackXray?.detections?.length) {
+        // The free list: names and groups. Versions, confidence and evidence are part of designlang Cloud (Pro).
+        files.push({ name: `${prefix}-stack.json`, content: JSON.stringify({ signaturesVersion: design.stackXray.signaturesVersion, stack: stackBasicList(design.stackXray) }, null, 2), label: 'Stack (frameworks, CSS, component and icon libraries)' });
       }
       if (design.formStates) {
         files.push({ name: `${prefix}-form-states.json`, content: JSON.stringify(design.formStates, null, 2), label: 'Forms + States' });
@@ -1245,6 +1249,7 @@ program
         library: design.componentLibrary?.library,
         tone: design.voice?.tone,
         stack: design.stack?.framework,
+        detected: (design.stackXray?.detections || []).filter(d => !d.implied && ['framework', 'css', 'component', 'icons', 'animation'].includes(d.group)).slice(0, 8).map(d => d.name),
         intent: design.pageIntent?.type,
       };
     }
@@ -1287,6 +1292,7 @@ program
       console.log(line('Colours', `${summary.colors} tokens`));
       console.log(line('WCAG', summary.wcag != null ? `${summary.wcag}%` : chalk.gray('—')));
       console.log(line('Stack', [summary.stack, summary.library].filter(Boolean).join(' · ') || chalk.gray('—')));
+      if (summary.detected?.length) console.log(line('Detected', summary.detected.join(chalk.gray(' · '))));
       console.log(line('Material', summary.material || chalk.gray('—')));
       console.log(line('Tone', summary.tone || chalk.gray('—')));
       console.log(line('Intent', summary.intent || chalk.gray('—')));

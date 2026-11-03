@@ -11,6 +11,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { formatDtcgTokens } from '../formatters/dtcg-tokens.js';
+import { stackSnapshotFields } from '../stack-xray/snapshot.js';
 import {
   normalizeColor, normalizeFont, normalizeLengths, parsePx, parseDurationMs, parseCssColor,
   roundLength, round3, MIN_COLOR_SHARE, MIN_COLOR_COUNT,
@@ -178,13 +179,15 @@ export function toSnapshot(design, { url, viewport, capturedAt } = {}) {
       a11y: design.accessibility?.score ?? null,
     },
     tokens: flattenTokens(formatDtcgTokens(design)),
+    ...stackSnapshotFields(design.stackXray),
   };
 }
 
 // Stable content hash for exact-duplicate detection. Ignores capture time and
-// engine version so re-capturing an unchanged site hashes the same.
+// engine version so re-capturing an unchanged site hashes the same. Stack
+// evidence (build ids, confidence) is left out too: it changes on every deploy.
 export function hashSnapshot(snapshot) {
-  const { capturedAt, engine, ...rest } = snapshot || {};
+  const { capturedAt, engine, stackEvidence, ...rest } = snapshot || {};
   return createHash('sha256').update(stableStringify(rest)).digest('hex');
 }
 

@@ -9,6 +9,7 @@ import { buildBundle } from './bundle.js';
 import { writeSnapshotFiles } from './files.js';
 import { projectAccess, snapshotAccess } from '../workspace/access.js';
 import { mapWorkspaceError } from '../workspace/errors.js';
+import { enrichStack } from '../stack-xray/probe.js';
 
 export const MAX_SNAPSHOT_BYTES = 64 * 1024;
 export const VIEWPORT = { w: 1440, h: 900 };
@@ -59,7 +60,7 @@ export function stableStringify(v) {
 // Hash of what was captured, not when: capturedAt is left out so two reads of
 // an unchanged site hash the same.
 export function contentHash(data) {
-  const { capturedAt, ...rest } = data;
+  const { capturedAt, stackEvidence, ...rest } = data;
   return createHash('sha256').update(stableStringify(rest)).digest('hex');
 }
 
@@ -88,6 +89,7 @@ export async function createProjectRow(db, user, { name, root_url, workspace_id 
 // An unchanged read (same content hash as the project's newest snapshot of
 // that page) is not stored again.
 export async function saveDesign({ db, user, project, url, design, source = 'manual', runId = null, label = null }) {
+  await enrichStack(design, url);   // settle stack versions from the site's own manifests (guarded, best effort)
   const data = toSnapshot(design, { url, viewport: VIEWPORT });
   const size = Buffer.byteLength(JSON.stringify(data));
   if (size > MAX_SNAPSHOT_BYTES) return { response: fail(413, 'snapshot_too_large', 'This read is too large to save as a snapshot.') };
