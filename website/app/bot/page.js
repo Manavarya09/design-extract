@@ -18,8 +18,8 @@ export default function BotPage() {
       <h2 className="acct-subtitle">How to recognise it</h2>
       <p className="acct-note">
         Requests carry the user agent <code>designlang/&lt;version&gt; (+https://designlang.app/bot)</code>. It loads a
-        page in a real browser, the way a visitor would. A monitor visits a page at most once a day, plus a second
-        visit ten minutes later when it sees a change and wants to confirm it. It does not submit forms or sign in.
+        page in a real browser, the way a visitor would. A monitor visits a page at most once a day, plus up to two
+        more visits ten minutes apart when it sees a change and wants to confirm it. It does not submit forms or sign in.
       </p>
 
       <h2 className="acct-subtitle">Opting out</h2>
