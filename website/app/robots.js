@@ -1,4 +1,4 @@
-import { SITE_URL } from './seo-config';
+import { SITE_URL } from './seo-config.js';
 import { PRIVATE_PREFIXES } from '../lib/seo/routes.js';
 
 export const dynamic = 'force-static';
