@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { launchChromium } from '../src/browser.js';
 import {
   specificityOf, compareSpecificity, stripImportant, declaredIn, candidatesAt, pickWinner, explainProperty,
-  resolveVarChain, locateRange, tokensFromDesign, mergeExplanations, applySourceMaps, captureProvenance, findDeclaration,
+  resolveVarChain, locateRange, tokensFromDesign, mergeExplanations, applySourceMaps, captureProvenance, findDeclaration, explanationAgrees,
 } from '../src/deep/provenance.js';
 import {
   decodeVlq, parseSourceMap, originalPositionFor, resolveMapUrl, readDataUrlMap,
@@ -216,6 +216,18 @@ test('CSS-wide keywords on custom properties defer to the parent or the fallback
   // `color: inherit` on .page hands it on to body.
   const color = explainProperty('color', { matchedCSSRules: [], inherited: matched.inherited });
   assert.equal(color.winner.selector, 'body');
+});
+
+// gov.uk: a node set in Arial was explained by an ancestor's "GDS Transport"
+// rule. An explanation that resolves to something else is dropped.
+test('explanationAgrees drops a winner that resolves to a different value', () => {
+  assert.equal(explanationAgrees({ kind: 'font', key: 'arial' }, { declared: '"GDS Transport",arial,sans-serif' }), false);
+  assert.equal(explanationAgrees({ kind: 'font', key: 'gds transport' }, { declared: '"GDS Transport",arial,sans-serif' }), true);
+  assert.equal(explanationAgrees({ kind: 'color', key: '29,112,184' }, { declared: 'var(--brand)', chain: { value: '#1d70b8' } }), true);
+  assert.equal(explanationAgrees({ kind: 'color', key: '0,0,0' }, { declared: '#fff' }), false);
+  // Nothing to compare: kept.
+  assert.equal(explanationAgrees({ kind: 'color', key: '0,0,0' }, { declared: 'currentColor' }), true);
+  assert.equal(explanationAgrees({ kind: 'radius', key: '8px' }, { declared: '.5rem' }), true);
 });
 
 // A gov.uk-style minified sheet, for rules Chromium kept no range for.

@@ -559,7 +559,10 @@ function scanTokens({ attr, explicit, caps }) {
   // Named tokens from the extraction first.
   for (const e of explicit) {
     if (e.kind === 'color') {
-      for (const role of ['background', 'text', 'border']) {
+      // A token named for text is looked for as text first (github.com's
+      // colors.text was explained by a black button background).
+      const roles = /text|fg|foreground|ink/i.test(e.id) ? ['text', 'background', 'border'] : /border|outline/i.test(e.id) ? ['border', 'background', 'text'] : ['background', 'text', 'border'];
+      for (const role of roles) {
         const hit = rows.find((r) => r[fieldOf[role]] === e.key);
         if (hit) { add(e.id, 'color', role, e.key, e.value); break; }
       }
@@ -618,6 +621,28 @@ export function mergeExplanations(token, explanations) {
     inherited: primary.inheritedLevel > 0,
     alsoFrom: ranked.slice(1, 4).map((g) => ({ selector: g.e.winner.selector, declared: g.e.declared, file: g.e.winner.file })),
   };
+}
+
+/**
+ * Does what the winning rule resolves to match the token? A colour or a first
+ * font family that differs means the cascade was read wrong for that node (on
+ * gov.uk a node set in Arial was "explained" by an ancestor's GDS Transport
+ * rule); such an explanation is dropped rather than shown. Values that cannot
+ * be compared (calc(), keywords) are kept.
+ */
+export function explanationAgrees(token, ex) {
+  const resolved = String(ex?.chain?.value || ex?.declared || '');
+  if (token.kind === 'color') {
+    const a = colorKey(resolved);
+    if (!a) return true;
+    return a === token.key;
+  }
+  if (token.kind === 'font') {
+    const first = resolved.split(',')[0].trim().replace(/^["']|["']$/g, '').toLowerCase();
+    if (!first || /^(inherit|initial|unset|var\()/.test(first)) return true;
+    return first === String(token.key || '').toLowerCase();
+  }
+  return true;
 }
 
 // ---- source maps ---------------------------------------------------------
@@ -784,7 +809,7 @@ export async function captureProvenance(url, options = {}) {
         const matched = await matchedFor(i);
         if (!matched) continue;
         const ex = explainProperty(prop, matched, { locate, maxOverridden: limits.maxOverridden });
-        if (ex) explanations.push(ex);
+        if (ex && explanationAgrees(token, ex)) explanations.push(ex);
       }
       if (!explanations.length) continue;
       const display = token.kind === 'color' ? (rgbToHexText(token.value) || token.value) : token.value;
