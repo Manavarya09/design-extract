@@ -5,7 +5,9 @@
 // the colours, type and icons it uses. Nothing here was submitted: fields were
 // only focused and typed into.
 
-import { changeRows, colorChips, edgeSections, notFoundKind, shapeLine, typeLine } from '../../../lib/edge-view.js';
+import {
+  changeRows, colorChips, edgeSections, notFoundKind, notFoundNote, shapeLine, typeLine, validationSource,
+} from '../../../lib/edge-view.js';
 import { useBlobUrl } from './deep-hooks';
 import './edge.css';
 
@@ -74,9 +76,10 @@ export default function EdgeStatesPanel({ snapshotId, data }) {
         ))}
       </ul>
 
-      <Section id="notFound" label="404 page" count={counts.notFound} empty={nf?.reason ? `Not captured: ${nf.reason}.` : 'No 404 page was captured.'}>
+      <Section id="notFound" label="404 page" count={counts.notFound} empty={notFoundNote(nf)}>
         {nf?.captured && (
           <Card title={nf.heading || nf.title || 'Not found'} chip={notFoundKind(nf)} tone="purple">
+            <p className="vt-meta">{notFoundNote(nf)}</p>
             <Shot {...shotProps} file={nf.shot} alt="The 404 page" />
             {nf.text && <p className="vt-meta">{nf.text}</p>}
             <div className="ed-parts">
@@ -89,6 +92,7 @@ export default function EdgeStatesPanel({ snapshotId, data }) {
       </Section>
 
       <Section id="validation" label="Validation messages" count={counts.validation} empty="No client-side validation messages could be triggered without submitting.">
+        {validationSource(data.validation, data.url) && <p className="vt-meta ed-wide">{validationSource(data.validation, data.url)}</p>}
         {fields.map((f, i) => (
           <Card key={`${f.label}-${i}`} title={f.label} chip={f.type}>
             <Shot {...shotProps} file={f.shot} alt={`Validation for ${f.label}`} />
@@ -158,7 +162,7 @@ export default function EdgeStatesPanel({ snapshotId, data }) {
       <details className="dp-safety">
         <summary>Safety</summary>
         <p className="vt-meta">
-          Nothing was submitted. {data.usage?.blockedRequests ?? 0} writes and {data.usage?.submitsBlocked ?? 0} form submits the page tried were stopped.
+          Nothing was submitted. {(data.usage?.blockedRequests ?? 0) + (data.usage?.writesBlocked ?? 0)} writes (analytics beacons included) and {data.usage?.submitsBlocked ?? 0} form submits the page tried were stopped.
           Sign-in, payment and password fields were skipped.
         </p>
         {data.validation?.skipped?.length ? (

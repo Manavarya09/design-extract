@@ -203,7 +203,7 @@ function ReadSite({ limits, onDone }) {
 function QuickActions({ limits, onDone }) {
   const tiles = [
     { href: '/retheme', icon: 'retheme', label: 'Re-theme a repo', sub: 'A draft pull request in a site’s design' },
-    { href: '/compete', icon: 'intel', label: 'Add a competitor', sub: 'Alerts, then the Monday brief' },
+    { href: '/intel', icon: 'intel', label: 'Add a competitor', sub: 'Alerts, then the Monday brief' },
     { href: '/connect', icon: 'connect', label: 'Connect an editor', sub: 'Brand rules in Cursor or Claude Code' },
   ];
   return (
@@ -287,7 +287,7 @@ function Brief({ job, locked }) {
   if (!job || job.state === 'empty') {
     return (
       <Panel id="ov-in" title="This week’s competitor brief">
-        <Empty action={locked ? { label: 'See what Competitor intel does', onClick: () => openPaywall('pro_only', 'intel') } : { href: '/compete', label: 'Add a competitor' }}>
+        <Empty action={locked ? { label: 'See what Competitor intel does', onClick: () => openPaywall('pro_only', 'intel') } : { href: '/intel', label: 'Add a competitor' }}>
           Add a few competitors’ key pages. Changes arrive as alerts, and the brief arrives every Monday.
         </Empty>
       </Panel>
@@ -300,7 +300,7 @@ function Brief({ job, locked }) {
           <span className="ov-big-num">{job.watching}</span>
           <span className="ov-big-sub">{job.watching === 1 ? 'group watched' : 'groups watched'}<span>{job.lastDigestAt ? `Last digest ${timeAgo(job.lastDigestAt)}` : 'Your first brief arrives next Monday'}</span></span>
         </div>
-        <p className="ov-note"><a href="/compete">Add another competitor</a></p>
+        <p className="ov-note"><a href="/intel">Add another competitor</a></p>
       </Panel>
     );
   }
@@ -311,7 +311,7 @@ function Brief({ job, locked }) {
         <span className="ov-big-num">{b.changes}</span>
         <span className="ov-big-sub">{b.changes === 1 ? 'change' : 'changes'}<span>{b.title}{b.createdAt ? `, ${timeAgo(b.createdAt)}` : ''}</span></span>
       </div>
-      {b.url && <a className="ov-btn ov-btn-quiet" href={b.url}>Read the brief</a>}
+      <a className="ov-btn ov-btn-quiet" href={b.url || '/intel'}>Read the brief</a>
     </Panel>
   );
 }

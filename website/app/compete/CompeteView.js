@@ -31,7 +31,7 @@ export default function CompeteView() {
       <header className="vt-head">
         <div>
           <h1 className="vt-title">Competitor <strong>watch</strong></h1>
-          <p className="vt-sub">Put your site next to up to four competitors. Each is checked every week, and you get one email on what moved.</p>
+          <p className="vt-sub">Put your site next to competitors, side by side. To watch more of them daily, with alerts and a Monday brief, use <a href="/intel">Market Intel</a>.</p>
         </div>
       </header>
       <GroupsList />

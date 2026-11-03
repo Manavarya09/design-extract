@@ -74,7 +74,7 @@ test('docs: unique slugs, known groups, and the required guides', () => {
 });
 
 test('internal links in docs point at pages that exist', () => {
-  const known = new Set(['/watch', '/pricing', '/monitors', '/history', '/compete', '/agency', '/workspace', '/integrations', '/extension', '/projects/deep', '/docs/api']);
+  const known = new Set(['/watch', '/pricing', '/monitors', '/history', '/compete', '/intel', '/agency', '/workspace', '/integrations', '/extension', '/projects/deep', '/docs/api']);
   for (const d of DOCS) known.add(`/docs/${d.slug}`);
   const bad = [];
   for (const d of DOCS) {

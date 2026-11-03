@@ -55,7 +55,7 @@ export async function GET(request) {
   const asked = new URL(request.url).searchParams.get('workspace');
   const current = asked && ws.includes(asked) ? asked : personal || ws[0] || null;
 
-  const [credit, projects, snaps, runs, monitors, alerts, limits, rethemes, guardChecks, debt, brief, groups, features, rethemesUsed, prChecks] = await Promise.all([
+  const [credit, projects, snaps, runs, monitors, alerts, limits, rethemes, guardChecks, debt, brief, groups, watchlists, features, rethemesUsed, prChecks] = await Promise.all([
     db.from('credit_status').select('*').eq('user_id', user.id).maybeSingle(),
     db.from('projects').select('id, name, root_url, created_at, workspace_id').in('workspace_id', ws).order('created_at', { ascending: true }),
     db.from('snapshots').select(SNAPSHOT_LIST_COLUMNS).in('workspace_id', ws).order('created_at', { ascending: false }).limit(300),
@@ -67,17 +67,22 @@ export async function GET(request) {
     newest(db.from('retheme_jobs').select('title, source_host, repo, pr_number, pr_url, status, brand_score, created_at').eq('user_id', user.id).not('pr_url', 'is', null), 3),
     newest(db.from('guard_checks').select('repo, pr_number, conclusion, score, flagged, created_at').in('workspace_id', ws).eq('kind', 'check'), 4),
     newest(db.from('debt_report_list').select('host, score, created_at').eq('user_id', user.id)),
-    newest(db.from('intel_briefs').select('*').eq('user_id', user.id)),
+    // Briefs of the workspaces the user is in now, whoever the watchlist belongs to.
+    newest(db.from('intel_briefs').select('id, title, url, change_count, created_at').in('workspace_id', ws)),
     db.from('compete_groups').select('id, last_digest_at').eq('user_id', user.id),
+    db.from('intel_watchlists').select('id').in('workspace_id', ws),
     current ? rpcOr(db, 'plan_features', { p_user: user.id, p_workspace: current }, null) : null,
     current ? rpcOr(db, 'retheme_used', { p_workspace: current }, 0) : 0,
     current ? rpcOr(db, 'guard_usage_for', { p_ws: current }, null) : null,
   ]);
-  const groupIds = groups.error ? [] : (groups.data || []).map((g) => g.id);
+  // Competitors watched by Market Intel in this workspace (your own site does
+  // not count, lib/intel/plan.js), the number the monthly allowance limits.
   let competitors = 0;
-  if (groupIds.length) {
-    const { count } = await db.from('compete_sites').select('id', { count: 'exact', head: true }).in('group_id', groupIds).eq('role', 'competitor');
-    competitors = count || 0;
+  if (current) {
+    try {
+      const { count, error } = await db.from('intel_competitors').select('id', { count: 'exact', head: true }).eq('workspace_id', current).eq('role', 'competitor');
+      if (!error) competitors = count || 0;
+    } catch { /* the table is missing on an older database */ }
   }
   const retheme = rethemes[0] || null;
   const guardCheck = guardChecks[0] || null;
@@ -116,6 +121,9 @@ export async function GET(request) {
     project_total: projects.data.length,
     runs: runs.error ? [] : runs.data || [],
     monitors: monitorSummary(monitors.data || [], alertRows),
-    jobs: jobsSummary({ retheme, guardCheck, debt, brief, groups: groups.error ? [] : groups.data || [] }),
+    jobs: jobsSummary({
+      retheme, guardCheck, debt, brief,
+      groups: [...(groups.error ? [] : groups.data || []), ...(watchlists.error ? [] : (watchlists.data || []).map((w) => ({ id: w.id, last_digest_at: null })))],
+    }),
   }, { headers: { 'cache-control': 'no-store' } });
 }

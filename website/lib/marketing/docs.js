@@ -175,9 +175,9 @@ export const DOCS = [
     slug: 'cloud-competitor-watch',
     group: 'designlang Cloud',
     title: 'Competitor Watch',
-    summary: 'Compare your site with up to four others and get a weekly digest.',
+    summary: 'Watch competitors daily (5 on Pro, 20 on Team, 100 on Agency) and compare your site with up to four of them side by side.',
     blocks: [
-      ['p', 'A watch group holds your site and up to four others. designlang keeps a weekly snapshot of each.'],
+      ['p', 'Market Intel at [/intel](/intel) watches 5 competitors on Pro, 20 on Team and 100 on Agency, checked daily, with instant alerts and a Monday brief. A side-by-side watch group at /compete holds your site and up to four of them.'],
       ['h2', 'Make a group'],
       ['ol', [
         'Open [Competitor Watch](/compete) and name the group.',

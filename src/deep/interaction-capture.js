@@ -174,18 +174,79 @@ async function panelVisible(page, attr) {
 
 const ATTR = 'data-dl-t';
 
+/* eslint-disable no-undef */
+// Runs before any page script. Request routes stop working the moment a page
+// starts to close, and that is exactly when analytics send their unload
+// beacons: on notion.so a Bing tracking POST left the browser during an edge
+// capture. So writes are also refused inside the page: sendBeacon, and fetch
+// or XHR with any method but GET and HEAD.
+export function blockWritesInPage() {
+  if (window.__dlWritesBlocked !== undefined) return;
+  window.__dlWritesBlocked = 0;
+  const read = (m) => !m || /^(GET|HEAD)$/i.test(String(m));
+  try {
+    Object.defineProperty(Navigator.prototype, 'sendBeacon', { configurable: true, value: function sendBeacon() { window.__dlWritesBlocked++; return true; } });
+  } catch { /* the network layer still holds */ }
+  const realFetch = window.fetch;
+  if (realFetch) {
+    window.fetch = function fetch(input, init) {
+      const method = (init && init.method) || (input && typeof input === 'object' && input.method) || 'GET';
+      if (!read(method)) { window.__dlWritesBlocked++; return Promise.reject(new TypeError('Failed to fetch')); }
+      return realFetch.apply(this, arguments);
+    };
+  }
+  // A script that posts a form on load (airbnb.com hands visitors to their
+  // country's domain with a hidden POST form) would take the page to an error
+  // page once the network refuses the POST, leaving nothing to read. Such a
+  // form simply does not go.
+  const posts = (f) => !read(f && (f.getAttribute('method') || 'GET'));
+  try {
+    const F = HTMLFormElement.prototype;
+    const submit = F.submit, requestSubmit = F.requestSubmit;
+    F.submit = function s() { if (posts(this)) { window.__dlWritesBlocked++; return undefined; } return submit.apply(this, arguments); };
+    if (requestSubmit) F.requestSubmit = function rs() { if (posts(this)) { window.__dlWritesBlocked++; return undefined; } return requestSubmit.apply(this, arguments); };
+    window.addEventListener('submit', (e) => { if (posts(e.target)) { e.preventDefault(); window.__dlWritesBlocked++; } }, true);
+  } catch { /* the network layer still holds */ }
+  const X = window.XMLHttpRequest && window.XMLHttpRequest.prototype;
+  if (X) {
+    const open = X.open, send = X.send;
+    X.open = function o(method) { this.__dlMethod = method; return open.apply(this, arguments); };
+    X.send = function s() {
+      if (!read(this.__dlMethod)) { window.__dlWritesBlocked++; try { this.abort(); } catch { /* closed */ } return undefined; }
+      return send.apply(this, arguments);
+    };
+  }
+}
+/* eslint-enable no-undef */
+
 /** Install the network and popup guard rails on the page. */
-export async function installSafetyNets(page, startUrl, counters) {
+/**
+ * `initialRedirects` (default 0): how many script redirects of the top frame
+ * to allow while the page first loads. A site that sends visitors on by script
+ * (bbc.co.uk to bbc.com outside the UK) would otherwise end on an error page.
+ * They are GET navigations and the request guard still applies. Call the
+ * returned `loaded()` once the page has loaded; from then on any navigation
+ * away is blocked as before.
+ */
+export async function installSafetyNets(page, startUrl, counters, { initialRedirects = 0 } = {}) {
+  await page.addInitScript(blockWritesInPage).catch(() => {});
+  let allow = initialRedirects;
+  let current = startUrl;
   await page.route('**/*', (route) => {
     const req = route.request();
     const nav = req.isNavigationRequest() && !req.frame().parentFrame();
     if (req.method() !== 'GET' && req.method() !== 'HEAD') { counters.blockedRequests++; return route.abort('blockedbyclient'); }
-    if (nav && req.url() !== startUrl && isBlockedNavigation(req.url(), startUrl)) { counters.blockedNavigations++; return route.abort('blockedbyclient'); }
+    if (nav && req.url() !== current && isBlockedNavigation(req.url(), current)) {
+      if (allow > 0 && /^https?:/i.test(req.url())) { allow--; current = req.url(); counters.redirectsFollowed = (counters.redirectsFollowed || 0) + 1; return route.fallback(); }
+      counters.blockedNavigations++;
+      return route.abort('blockedbyclient');
+    }
     return route.fallback();
   });
   page.on('dialog', (d) => { counters.dialogsDismissed++; d.dismiss().catch(() => {}); });
   page.on('download', (d) => { d.cancel().catch(() => {}); });
   page.context().on('page', (p) => { if (p !== page) { counters.popupsClosed++; p.close().catch(() => {}); } });
+  return { loaded() { allow = 0; current = page.url() || current; } };
 }
 
 async function restore(page, trigger, state, counters, limits, startUrl) {

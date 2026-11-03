@@ -13,7 +13,8 @@ import { useBlobUrl } from './deep-hooks';
 import { formatWhen } from '../../../lib/vault/view.js';
 import { ROBUSTNESS_COST, robustnessLabel } from '../../../lib/robustness.js';
 import {
-  CVD_NAMES, STATUS_LABEL, conditionName, countsText, cvdItems, fileUrl, gridItems, issueGroups, scoreTone, signalNote, wcagRows,
+  CVD_NAMES, ISSUES_SHOWN, STATUS_LABEL, conditionName, countsText, cvdItems, fileUrl, gridItems, issueCrop, issueGroups, issueSentence,
+  scoreTone, signalNote, wcagRows, wcagSentences,
 } from '../../../lib/robustness-view.js';
 import './robustness.css';
 
@@ -31,27 +32,58 @@ function Chip({ status }) {
   return <span className={`rb-chip rb-chip-${status}`}>{STATUS_LABEL[status] || status}</span>;
 }
 
-function Issues({ issues }) {
+// The part of the condition's screenshot where one issue is, with the issue
+// outlined. Pictures are stored 1:1, so the issue's box maps straight onto it.
+function IssueCrop({ src, box }) {
+  const [size, setSize] = useState(null);
+  if (!src || !box) return null;
+  const crop = size ? issueCrop(box, size) : null;
+  if (size && !crop) return null;
+  const pct = (v, of) => `${(v / of) * 100}%`;
+  return (
+    <span className="rb-crop" style={crop ? { aspectRatio: `${crop.w} / ${crop.h}`, maxWidth: `${crop.w}px` } : { visibility: 'hidden', height: 0 }} aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src} alt=""
+        onLoad={(e) => setSize({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
+        style={crop ? { width: pct(size.width, crop.w), left: `-${pct(crop.x, crop.w)}`, top: `-${pct(crop.y, crop.h)}` } : undefined}
+      />
+      {crop && <i className="rb-crop-mark" style={{ left: pct(crop.mark.x, crop.w), top: pct(crop.mark.y, crop.h), width: pct(crop.mark.w, crop.w), height: pct(crop.mark.h, crop.h) }} />}
+    </span>
+  );
+}
+
+function IssueGroup({ group, conditionId, shotSrc }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? group.items : group.items.slice(0, ISSUES_SHOWN);
+  return (
+    <details open={group.severity === 'error'}>
+      <summary>
+        <span className={`rb-dot rb-dot-${group.severity}`} aria-hidden />
+        <b>{group.label}</b> <span className="vt-meta">{group.items.length}</span>
+      </summary>
+      <ul>
+        {shown.map((i, n) => (
+          <li key={`${i.key || i.selector}-${n}`}>
+            <span className="rb-issue-text">{issueSentence(i, conditionId)}</span>
+            <code>{i.selector}</code>
+            <IssueCrop src={shotSrc} box={i.box} />
+          </li>
+        ))}
+      </ul>
+      {group.items.length > shown.length && (
+        <button type="button" className="vt-btn vt-btn-quiet vt-btn-sm rb-more" onClick={() => setAll(true)}>Show all {group.items.length}</button>
+      )}
+    </details>
+  );
+}
+
+function Issues({ issues, conditionId, shotSrc }) {
   const groups = issueGroups(issues);
   if (!groups.length) return <p className="vt-note">Nothing wrong was found here.</p>;
   return (
     <div className="rb-issues">
-      {groups.map((g) => (
-        <details key={g.type} open={g.severity === 'error'}>
-          <summary>
-            <span className={`rb-dot rb-dot-${g.severity}`} aria-hidden />
-            <b>{g.label}</b> <span className="vt-meta">{g.items.length}</span>
-          </summary>
-          <ul>
-            {g.items.map((i, n) => (
-              <li key={`${i.key || i.selector}-${n}`}>
-                <code>{i.selector}</code>
-                <span>{i.detail}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ))}
+      {groups.map((g) => <IssueGroup key={g.type} group={g} conditionId={conditionId} shotSrc={shotSrc} />)}
     </div>
   );
 }
@@ -63,6 +95,7 @@ function Viewer({ projectId, runId, items, index, onIndex, onClose, baselineFile
   const [pos, setPos] = useState(50);
   const head = useRef(null);
   const item = items[index];
+  const shot = useBlobUrl(item?.shot && runId && item.kind !== 'cvd' ? fileUrl(projectId, runId, item.shot) : null);
   useEffect(() => { head.current?.focus(); }, [item?.id]);
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -119,11 +152,12 @@ function Viewer({ projectId, runId, items, index, onIndex, onClose, baselineFile
       {!isBase && item.kind !== 'cvd' && (
         <div className="rb-viewer-issues">
           <div className="rb-viewer-status"><Chip status={item.status} /><span>{countsText(item.counts)}</span>{item.wcag && <span className="vt-chip vt-chip-kind">WCAG {item.wcag}</span>}</div>
-          {item.note && <p className="vt-note">{item.note}</p>}
+          {item.headline && <p className="rb-headline">{item.headline}</p>}
+          {item.note && !item.headline && <p className="vt-note">{item.note}</p>}
           {item.info?.scrollsSideways != null && (
             <p className="vt-note">{item.info.scrollsSideways ? `The page is ${item.info.documentWidth}px wide in a ${item.info.viewport}px window, so it scrolls sideways.` : 'No sideways scrolling.'}</p>
           )}
-          <Issues issues={item.issues} />
+          <Issues issues={item.issues} conditionId={item.id} shotSrc={shot.src} />
         </div>
       )}
       {item.kind === 'cvd' && <p className="vt-note" style={{ color: 'var(--navy)' }}>The baseline screenshot run through the standard {item.label.toLowerCase()} matrix. Look for anything that needs colour to be understood.</p>}
@@ -141,7 +175,8 @@ function Grid({ projectId, runId, items, onOpen, active }) {
             <span className="rb-cell-body">
               <b>{it.label}</b>
               <span className="rb-cell-meta"><Chip status={it.status} />{it.status && it.status !== 'skipped' && it.status !== 'error' && <span>{countsText(it.counts)}</span>}</span>
-              {it.status === 'skipped' || it.status === 'error' ? <span className="vt-meta">{it.note}</span> : null}
+              {it.headline && it.status !== 'pass' ? <span className="rb-cell-line">{it.headline}</span> : null}
+              {!it.headline && (it.status === 'skipped' || it.status === 'error') ? <span className="vt-meta">{it.note}</span> : null}
             </span>
           </button>
         </li>
@@ -204,6 +239,8 @@ export default function RobustnessPanel({ projectId, project, canEdit }) {
   const note2 = signalNote(signal);
   const tone = scoreTone(result?.score?.score);
   const rows = wcagRows(result);
+  const wcagLines = wcagSentences(result?.wcag22, 8);
+  const faint = result?.wcag22?.contrast?.faint || [];
 
   const openAt = (src, i) => { setSource(src); setOpen(i); };
 
@@ -245,6 +282,15 @@ export default function RobustnessPanel({ projectId, project, canEdit }) {
               ))}
             </ul>
           ) : <p className="vt-note">Target size, focus and contrast, measured on the rendered page.</p>}
+          {wcagLines.length > 0 && (
+            <details className="rb-wcag-more">
+              <summary>What failed</summary>
+              <ul>{wcagLines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+            </details>
+          )}
+          {faint.length > 0 && (
+            <p className="vt-meta rb-faint">{faint.length} {faint.length === 1 ? 'text is' : 'texts are'} under 1.5:1 ({faint.slice(0, 3).map((f) => `"${f.text}"`).join(', ')}). Text that faint is almost always decoration or a backdrop the check cannot see, so it is not counted. Check them by eye.</p>
+          )}
         </section>
       </div>
 

@@ -21,7 +21,7 @@ function meter(key, label, used, limit, href, unit) {
  * plan          the workspace plan key (free, pro, team, agency)
  * rethemesUsed  retheme_used() for the workspace this month
  * prChecks      guard_usage_for(): { used, limit }
- * competitors   competitor sites watched (compete_sites, role 'competitor')
+ * competitors   competitors Market Intel watches (intel_competitors, role 'competitor')
  * credits       creditsView() of credit_status
  */
 export function allowancesView({ plan = 'free', rethemesUsed = 0, prChecks = null, competitors = 0, credits = null } = {}) {
@@ -29,7 +29,7 @@ export function allowancesView({ plan = 'free', rethemesUsed = 0, prChecks = nul
   return [
     meter('rethemes', 'Re-themes', rethemesUsed, limits.rethemes, '/retheme', 'pull requests'),
     meter('prChecks', 'PR checks', prChecks?.used, prChecks?.limit ?? limits.prChecks, '/guard', 'checks'),
-    meter('competitors', 'Competitors', competitors, limits.competitors, '/compete', 'watched'),
+    meter('competitors', 'Competitors', competitors, limits.competitors, '/intel', 'watched'),
     meter('credits', credits?.monthly === false ? 'Free runs' : 'Credits', credits?.used, credits?.limit, '/account/usage', 'credits'),
   ];
 }

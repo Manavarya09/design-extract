@@ -189,3 +189,49 @@ describe('monitor signal', () => {
     assert.equal(robustnessSignal(run(70, { dark: 'fail' }), run(90, { dark: 'pass' })).level, 'none');
   });
 });
+
+describe('focus and conditions, from real pages', () => {
+  // gov.uk links, as sampleFocus read them: a transparent 3px outline (so
+  // Windows high contrast keeps a ring), a yellow fill and a 4px black bar.
+  const gov = {
+    focused: {
+      outlineStyle: 'solid', outlineWidth: '3px', outlineColor: 'rgba(0, 0, 0, 0)',
+      boxShadow: 'rgb(255, 221, 0) 0px -2px 0px 0px, rgb(11, 12, 12) 0px 4px 0px 0px',
+      backgroundColor: 'rgb(255, 221, 0)', borderStyle: 'none', borderWidth: '0px', borderColor: 'rgb(11, 12, 12)', textDecorationLine: 'none', color: 'rgb(11, 12, 12)',
+    },
+    unfocused: {
+      outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(29, 112, 184)', boxShadow: 'none',
+      backgroundColor: 'rgba(0, 0, 0, 0)', borderStyle: 'none', borderWidth: '0px', borderColor: 'rgb(29, 112, 184)', textDecorationLine: 'underline', color: 'rgb(29, 112, 184)',
+    },
+    adjacentBackground: 'rgb(255, 255, 255)',
+  };
+
+  it('a transparent outline does not hide the shadows and fill that draw gov.uk\'s focus', () => {
+    const j = evaluateFocusStop(gov);
+    assert.equal(j.level, 'ok', JSON.stringify(j));
+    assert.ok(j.thickness >= 4);
+    assert.ok(j.contrast >= 15);
+  });
+
+  it('a transparent outline alone is no indicator', () => {
+    const j = evaluateFocusStop({ ...gov, focused: { ...gov.unfocused, outlineStyle: 'solid', outlineWidth: '3px', outlineColor: 'rgba(0, 0, 0, 0)' } });
+    assert.equal(j.level, 'none');
+  });
+
+  it('a ring drawn on the wrapper (:focus-within) counts', () => {
+    const plain = { outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none', backgroundColor: 'rgb(240, 240, 240)', borderStyle: 'none', borderWidth: '0px', borderColor: 'rgb(0, 0, 0)', textDecorationLine: 'none', color: 'rgb(0, 0, 0)' };
+    const stop = {
+      focused: plain, unfocused: plain, adjacentBackground: 'rgb(255, 255, 255)',
+      ancestors: [{ focused: { ...plain, boxShadow: 'rgb(0, 113, 133) 0px 0px 0px 3px' }, unfocused: plain }],
+    };
+    const j = evaluateFocusStop(stop);
+    assert.equal(j.level, 'ok', JSON.stringify(j));
+    assert.match(j.source, /wrapper/);
+  });
+
+  it('an obscured stop names what covers it', () => {
+    const f = evaluateFocus([{ ...gov, selector: 'a.under', text: 'x', obscured: true, obscuredBy: 'div.cookie-bar' }]);
+    assert.equal(f.obscured, 1);
+    assert.match(f.issues.find((i) => i.type === 'focus-obscured').detail, /div\.cookie-bar/);
+  });
+});

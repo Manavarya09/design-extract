@@ -25,7 +25,7 @@ export const NAV = [
     id: 'jobs', label: 'Jobs', items: [
       { id: 'retheme', label: 'Re-theme', path: '/retheme', icon: 'retheme', min: 'pro', feature: 'retheme', keywords: 'pull request repo theme' },
       { id: 'guard', label: 'Brand Guard', path: '/guard', icon: 'guard', min: 'pro', feature: 'guard', keywords: 'brand score pr checks rules' },
-      { id: 'intel', label: 'Competitor intel', path: '/intel', icon: 'intel', min: 'pro', feature: 'intel', keywords: 'competitors brief weekly' },
+      { id: 'intel', label: 'Competitor intel', path: '/intel', icon: 'intel', min: 'pro', feature: 'intel', keywords: 'competitors brief weekly market' },
     ],
   },
   {
@@ -49,7 +49,7 @@ export const NAV = [
       { id: 'timemachine', label: 'Time Machine', path: '/projects/history', icon: 'timemachine', min: 'pro', feature: 'timemachine', keywords: 'wayback past versions' },
       { id: 'deep', label: 'Deep Crawl', path: '/projects/deep', project: 'id', icon: 'deep', min: 'pro', feature: 'deep', keywords: 'crawl pages site-wide' },
       { id: 'monitors', label: 'Monitors', path: '/monitors', icon: 'monitors', min: 'pro', feature: 'monitors', keywords: 'alerts watch changes' },
-      { id: 'compete', label: 'Competitor Watch', path: '/compete', icon: 'compete', min: 'pro', feature: 'compete', keywords: 'compare groups add competitor' },
+      { id: 'compete', label: 'Side by side', path: '/compete', icon: 'compete', min: 'pro', feature: 'compete', keywords: 'competitor watch compare groups' },
       { id: 'changelog', label: 'Design changelog', path: '/log/manage', icon: 'changelog', keywords: 'public log feed publish' },
       { id: 'assistant', label: 'Assistant', path: '/assistant', icon: 'assistant', ai: true, keywords: 'ai chat ask' },
     ],
@@ -148,7 +148,7 @@ export function activeItem(pathname, search = '') {
 export const ACTIONS = [
   { id: 'act-read', label: 'Read a site', hint: 'Saves it as a project. 1 credit.', href: '/dashboard#read', keywords: 'extract new project url' },
   { id: 'act-retheme', label: 'Re-theme a repo', hint: 'Open a pull request in a site’s design', href: '/retheme', keywords: 'pull request' },
-  { id: 'act-competitor', label: 'Add a competitor', hint: 'Watch their key pages', href: '/compete', keywords: 'intel watch' },
+  { id: 'act-competitor', label: 'Add a competitor', hint: 'Watch their key pages', href: '/intel', keywords: 'intel watch market' },
   { id: 'act-editor', label: 'Connect an editor', hint: 'Brand rules over MCP in Cursor or Claude Code', href: '/connect', keywords: 'mcp key cursor claude windsurf' },
   { id: 'act-team', label: 'Create a team workspace', hint: 'Invite people and share a brand', href: '/workspace?new=1', keywords: 'invite members' },
   { id: 'act-billing', label: 'Open usage and billing', hint: 'Credits, invoices and your plan', href: '/account/usage', keywords: 'invoice plan cancel' },

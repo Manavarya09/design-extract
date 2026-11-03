@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  issueGroups, scoreTone, countsText, gridItems, cvdItems, signalNote, wcagRows, fileUrl, conditionName, STATUS_LABEL,
+  issueGroups, scoreTone, countsText, gridItems, cvdItems, signalNote, wcagRows, fileUrl, conditionName, STATUS_LABEL, issueCrop,
 } from './robustness-view.js';
 
 const run = {
@@ -76,4 +76,24 @@ test('the signal note is quiet unless something got worse', () => {
   assert.equal(signalNote({ level: 'minor', first: true }), null);
   assert.equal(signalNote({ level: 'major', summary: 'score down 12 to 70' }).tone, 'major');
   assert.equal(signalNote({ level: 'minor', summary: 's' }).tone, 'minor');
+});
+
+// Real issue boxes: amazon.com's header at 320px (a 1000px wide page, the
+// picture 1000px wide) and a box below the 2400px picture.
+test('issueCrop frames the issue on the stored screenshot', () => {
+  const shot = { width: 1000, height: 2400 };
+  const c = issueCrop({ x: 0, y: 0, w: 1000, h: 99 }, shot);
+  assert.deepEqual([c.x, c.y, c.w], [0, 0, 1000]);
+  assert.ok(c.h >= 99 && c.h <= 360);
+  assert.deepEqual(c.mark, { x: 0, y: 0, w: 1000, h: 99 });
+  const small = issueCrop({ x: 900, y: 500, w: 14, h: 14 }, shot);
+  assert.equal(small.w, 220);
+  assert.ok(small.x + small.w <= 1000 && small.mark.x >= 0);
+  assert.equal(issueCrop({ x: 10, y: 3000, w: 10, h: 10 }, shot), null);
+  assert.equal(issueCrop(null, shot), null);
+});
+
+test('grid items carry the condition\'s headline', () => {
+  const items = gridItems({ baseline: { shot: 'b.jpg' }, conditions: [{ id: 'reflow320', status: 'fail', issues: [{ type: 'overflow-x', severity: 'error', selector: 'header#nav', text: 'Deliver to', detail: 'extends 680px past the right edge', amount: 680 }] }] });
+  assert.match(items.find((i) => i.id === 'reflow320').headline, /^At 320px the page scrolls sideways: "Deliver to" \(header#nav\) extends 680px/);
 });

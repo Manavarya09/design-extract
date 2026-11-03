@@ -68,3 +68,5 @@
   .pv-row { transition: none; }
   .pv-drawer { animation: none; }
 }
+.ed-wide { grid-column: 1 / -1; margin: 0; }
+.pv-hint { margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--lime-soft, #f1fbd9); color: var(--navy); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }

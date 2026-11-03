@@ -16,7 +16,7 @@ test('app paths: prefixes and what sits below them, nothing that only starts the
   for (const p of ['/dashboard', '/dashboard/', '/projects/view', '/account/usage', '/log/manage', '/retheme?project=1', '/intel']) {
     assert.equal(isAppPath(p), true, p);
   }
-  for (const p of ['/', '/pricing', '/features/brand-context', '/docs', '/log', '/log/view', '/s', '/ds/view', '/gallery', '/accounting', '/guardian']) {
+  for (const p of ['/', '/pricing', '/features/brand-context', '/docs', '/log', '/log/view', '/s', '/ds/view', '/gallery', '/accounting', '/guardian', '/brief/abc', '/brief/view']) {
     assert.equal(isAppPath(p), false, p);
   }
 });
@@ -119,7 +119,7 @@ function pages(dir, base = '') {
 // App pages reached from inside another page rather than the sidebar.
 const REACHED_FROM_A_PAGE = {
   '/projects/view': '/projects', '/projects/diff': '/projects/view', '/projects/tokens': '/projects/view', '/projects/debt': '/projects/view',
-  '/debt/report': '/debt', '/workspace/join': 'an invite link', '/admin/ops': 'operators only',
+  '/debt/report': '/debt', '/intel/competitor': '/intel', '/workspace/join': 'an invite link', '/admin/ops': 'operators only',
 };
 
 test('every app page is in the sidebar or linked from a page that is', () => {

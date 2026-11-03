@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 import { launchChromium } from '../src/browser.js';
 import { runRobustness, resultFiles, summaryLines, CONDITION_IDS } from '../src/robustness/index.js';
+import { issueSpot, issuesFor, notApplied } from '../src/robustness/run.js';
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'robustness');
 
@@ -66,7 +67,8 @@ describe('runRobustness', () => {
     const by = Object.fromEntries(r.conditions.map((c) => [c.id, c]));
     assert.equal(by.reflow320.status, 'fail');
     assert.ok(by.reflow320.issues.some((i) => i.type === 'overflow-x'));
-    assert.equal(by.forcedColors.status, 'fail');
+    // A url() icon survives forced colours in its own colours: a warning, not a failure.
+    assert.equal(by.forcedColors.status, 'warn');
     assert.ok(by.forcedColors.issues.some((i) => i.type === 'icon-hidden'));
     assert.equal(by.reducedMotion.status, 'fail');
     assert.ok(by.reducedMotion.issues.some((i) => i.type === 'motion-running'));
@@ -125,5 +127,35 @@ describe('runRobustness', () => {
     assert.deepEqual(r.conditions.map((c) => c.status), ['error', 'error']);
     assert.match(r.conditions[0].note, /could not be measured/);
     assert.equal(r.score.score, null);
+  });
+});
+
+describe('a page that re-renders', () => {
+  // airbnb.com came back with "text only grew from 14px to 14px": the app
+  // re-rendered and dropped the doubled sizes. They are applied once more.
+  it('applies 200% text again when the first try was thrown away', async (t) => {
+    if (!browserOk) return t.skip('no browser');
+    const r = await runRobustness(`${base}/rerender`, { tier: 'pro', conditions: ['zoom200'], requestGuard: guardFor([]) });
+    const zoom = r.conditions.find((c) => c.id === 'zoom200');
+    assert.notEqual(zoom.status, 'error', zoom.note);
+  });
+});
+
+describe('conditions take effect', () => {
+  it('says when a condition did not apply', () => {
+    assert.equal(notApplied('rtl', { direction: 'ltr' }, { direction: 'ltr' }), 'the page did not switch to right-to-left');
+    assert.equal(notApplied('rtl', { direction: 'ltr' }, { direction: 'rtl' }), null);
+    assert.match(notApplied('zoom200', { medianFont: 16 }, { medianFont: 17 }), /only grew from 16px to 17px/);
+    assert.equal(notApplied('zoom200', { medianFont: 16 }, { medianFont: 32 }), null);
+    assert.match(notApplied('forcedColors', {}, { forcedColors: false }), /forced colours/);
+    assert.match(notApplied('reducedMotion', {}, { reducedMotion: false }), /reduced-motion/);
+    assert.match(notApplied('longText', { text: 'a' }, { text: 'a' }), /no text/);
+  });
+
+  it('a failure the baseline already had is not blamed on a condition, even in new colours', () => {
+    const baseline = { keys: new Set([issueSpot({ type: 'contrast', selector: 'span.mock' })]) };
+    const inspected = { contrast: { groups: [{ fg: '#1c1d1f', bg: '#0b0c0d', large: false, count: 3, selector: 'span.mock', text: 'Pulse' }, { fg: '#777777', bg: '#ffffff', large: false, count: 1, selector: 'p.new', text: 'Fine print' }] } };
+    const got = issuesFor({ diff: true }, inspected, baseline);
+    assert.deepEqual(got.map((i) => i.selector), ['p.new']);
   });
 });

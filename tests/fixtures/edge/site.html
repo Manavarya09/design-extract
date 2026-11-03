@@ -120,6 +120,12 @@
       t.classList.add('show');
     });
   });
+  // Analytics send a beacon as the page closes, after request routes are gone
+  // (notion.so's Bing tag did this). It must never reach the server.
+  addEventListener('pagehide', () => {
+    navigator.sendBeacon('/beacon-on-unload', 'bye');
+    fetch('/fetch-on-unload', { method: 'POST', keepalive: true, body: 'bye' }).catch(() => {});
+  });
 </script>
 </body>
 </html>

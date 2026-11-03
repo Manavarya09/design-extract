@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parked and sliding boxes</title>
+<!-- notion.so: a ticker whose track is far wider than the window and slides
+     through it; bbc.co.uk: a survey box parked at -100000px. The body hides
+     sideways overflow, so neither can be scrolled to. The pricing table is a
+     real problem: at 320px it is cut off by the same body. -->
+<style>
+  html, body { overflow-x: hidden; }
+  body { margin: 0; font: 16px/24px Arial, sans-serif; color: #111; background: #fff; }
+  .marquee { display: flex; gap: 40px; width: 3000px; white-space: nowrap; animation: slide 20s linear infinite; }
+  @keyframes slide { to { transform: translateX(-1500px); } }
+  .survey { position: absolute; left: -100000px; top: -100000px; width: 1280px; height: 800px; }
+  .pricing { width: 900px; display: flex; gap: 20px; }
+  .pricing div { flex: 1; padding: 12px; border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+<div class="survey"><p>Online quality survey</p></div>
+<div class="ticker"><div class="marquee"><span>Number one for three years</span><span>Trusted by teams</span><span>Loved by builders</span></div></div>
+<div class="pricing"><div>Free</div><div>Pro</div><div>Enterprise</div></div>
+</body>
+</html>
