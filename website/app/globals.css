@@ -940,24 +940,31 @@ code, pre, kbd { font-family: var(--ff-mono); font-size: 13px; }
 
 /* gallery card with brand logo dominating the cover */
 .gal-real { aspect-ratio: 4/5; }
+/* The mark sits centred in the space above the host pill (about 72px tall). */
 .gal-logo {
-  position: absolute; inset: 0;
+  position: absolute; inset: 0 0 72px;
   display: flex; align-items: center; justify-content: center;
   pointer-events: none;
-  padding: 22px;
 }
-.gal-logo img {
-  width: 46%; height: 46%;
-  max-width: 150px; max-height: 150px;
-  border-radius: 24px;
-  background: #fff;
-  padding: clamp(16px, 4%, 30px);
-  box-shadow: var(--shadow-soft);
+.gal-logo svg {
+  display: block;
+  width: 58%; height: auto; aspect-ratio: 1;
   transition: transform .25s ease;
-  object-fit: contain;
 }
-.gal-real:hover .gal-logo img {
-  transform: scale(1.03);
+.gal-real:hover .gal-logo svg,
+.gal-real:hover .gal-logo-type span {
+  transform: scale(1.04);
+}
+.gal-logo-type span {
+  font: 800 clamp(26px, 4.2vw, 52px)/1 var(--ff-sans);
+  letter-spacing: -0.04em;
+  transition: transform .25s ease;
+}
+@media (max-width: 520px) {
+  /* the pill stacks to two lines here, and /gallery adds a grade badge on top */
+  .gal-logo { inset: 30px 0 92px; }
+  .gal-logo svg { width: auto; height: 100%; max-width: 56%; }
+  .gal-logo-type span { font-size: clamp(22px, 8vw, 34px); }
 }
 .gal-real .gal-meta {
   z-index: 1;

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import BrandLogo from '../components/BrandLogo';
 
 const GRADE_RANK = { 'A+': 0, A: 1, 'A-': 2, B: 3, 'B-': 4, C: 5, 'C-': 6, D: 7, F: 8, '—': 9 };
 
@@ -70,10 +71,7 @@ export default function GalleryFeatured({ items }) {
                 background: g.primary,
               }}
             />
-            <div className="gal-logo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`https://icon.horse/icon/${g.host}`} alt="" loading="lazy" width={64} height={64} />
-            </div>
+            <BrandLogo host={g.host} background={g.primary} />
             <div className="gal-meta">
               <span className="gal-host">{g.host}</span>
               <span

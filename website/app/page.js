@@ -2,6 +2,7 @@ import Theatre from './components/theatre/Theatre';
 import RedditMarquee from './components/RedditMarquee';
 import CopyCmd from './components/CopyCmd';
 import BrandMarks from './components/BrandMarks';
+import BrandLogo from './components/BrandLogo';
 import { ReadIllustration, TokensIllustration, PlatformsIllustration, EditorIllustration, ContrastIllustration, DriftIllustration } from './components/Illustrations';
 import { FAQ } from './seo-config';
 import { PLAN } from '../lib/plan.js';
@@ -231,16 +232,7 @@ function GallerySection() {
                 className="gal-swatch"
                 style={{ background: g.primary }}
               />
-              <div className="gal-logo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`https://icon.horse/icon/${g.host}`}
-                  alt=""
-                  loading="lazy"
-                  width={64}
-                  height={64}
-                />
-              </div>
+              <BrandLogo host={g.host} background={g.primary} />
               <div className="gal-meta">
                 <span className="gal-host">{g.host}</span>
                 <span className="gal-grade">Brand book</span>
