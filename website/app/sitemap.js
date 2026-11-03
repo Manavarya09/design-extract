@@ -1,4 +1,7 @@
 import { SITE_URL } from './seo-config';
+import { FEATURE_ORDER } from '../lib/marketing/features.js';
+import { COMPARE_ORDER } from '../lib/marketing/compare.js';
+import { DOCS } from '../lib/marketing/docs.js';
 
 export const dynamic = 'force-static';
 
@@ -26,6 +29,13 @@ export default function sitemap() {
     { path: '/changelog',             priority: 0.7,  freq: 'weekly'  },
     { path: '/drift',                 priority: 0.8,  freq: 'daily'   },
     { path: '/build',                 priority: 0.8,  freq: 'weekly'  },
+    { path: '/pricing',               priority: 0.9,  freq: 'weekly'  },
+    { path: '/compare',               priority: 0.8,  freq: 'monthly' },
+    { path: '/docs',                  priority: 0.8,  freq: 'weekly'  },
+    { path: '/docs/api',              priority: 0.6,  freq: 'monthly' },
+    ...FEATURE_ORDER.map((slug) => ({ path: `/features/${slug}`, priority: 0.85, freq: 'weekly' })),
+    ...COMPARE_ORDER.map((slug) => ({ path: `/compare/${slug}`, priority: slug === 'dembrandt' ? 0.85 : 0.75, freq: 'monthly' })),
+    ...DOCS.map((d) => ({ path: `/docs/${d.slug}`, priority: 0.7, freq: 'weekly' })),
     { path: '/#faq',                  priority: 0.7,  freq: 'monthly' },
     { path: '/#about',                priority: 0.7,  freq: 'monthly' },
   ];

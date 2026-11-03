@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import CloudLaunch from './CloudLaunch';
+import '../marketing.css';
 
 export const revalidate = 3600;
 
@@ -136,6 +138,7 @@ export default async function ChangelogPage() {
       </section>
       <section className="section" style={{ paddingBottom: 8 }}>
         <div className="wrap-narrow">
+          <CloudLaunch />
           <article className="cl-prose">
             {blocks.map((b, i) => <Block key={i} b={b} />)}
           </article>

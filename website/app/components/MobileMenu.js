@@ -56,6 +56,8 @@ export default function MobileMenu({ stars }) {
               <a href="/motion"    onClick={() => setOpen(false)}>Motion analyzer</a>
               <a href="/spec"      onClick={() => setOpen(false)}>DESIGN.md spec</a>
               <a href="/vs/design-extractor" onClick={() => setOpen(false)}>vs design-extractor</a>
+              <a href="/compare"   onClick={() => setOpen(false)}>Compare</a>
+              <a href="/docs"      onClick={() => setOpen(false)}>Docs</a>
               <a href="/changelog" onClick={() => setOpen(false)}>Changelog</a>
               <a href="/drift"     onClick={() => setOpen(false)}>Drift leaderboard</a>
               <a href="/build"     onClick={() => setOpen(false)}>Build</a>

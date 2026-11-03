@@ -42,14 +42,35 @@ Requires Node.js 20 or later. No account, no API key.
 - [Gallery](https://designlang.app/gallery): real extractions of stripe.com, linear.app, vercel.com, notion.so, figma.com, apple.com, arc.net, spotify.com — open the brand book of any.
 - [DESIGN.md spec](https://designlang.app/spec): the open spec designlang emits and validates against.
 - [vs design-extractor.com](https://designlang.app/vs/design-extractor): honest feature comparison.
+- [Compare](https://designlang.app/compare): sourced comparisons, checked 3 November 2026.
+  - [vs Dembrandt](https://designlang.app/compare/dembrandt): 8-site benchmark. Primary colour correct 7/8 vs 4/8, median run 10.3 s vs 29.4 s (designlang 13.3.2 vs Dembrandt 0.39.2, 3 November 2026). Dembrandt is ahead on interactive login, a DTCG validator, logo depth and framework versions.
+  - [vs Supernova](https://designlang.app/compare/supernova) and [vs Tokens Studio](https://designlang.app/compare/tokens-studio): different jobs (managing or authoring a system versus reading one from a live site).
+- [Docs](https://designlang.app/docs): help center with search. [CLI reference](https://designlang.app/docs/cli-reference) (generated from the CLI source), [MCP setup](https://designlang.app/docs/mcp), [GitHub Action](https://designlang.app/docs/github-action), [Figma plugin](https://designlang.app/docs/figma-plugin), [Chrome extension](https://designlang.app/docs/chrome-extension), [API reference](https://designlang.app/docs/api), [billing and credits](https://designlang.app/docs/billing).
+- [Changelog](https://designlang.app/changelog): includes the designlang Cloud launch.
 - [GitHub](https://github.com/Manavarya09/design-extract): source, issues, releases.
 - [npm](https://www.npmjs.com/package/designlang): published package.
+
+## designlang Cloud (hosted, paid, optional)
+
+The CLI stays free and MIT. designlang Cloud adds a hosted layer: Pro $9/month (or $90/year) with 200 credits, Team $29 (5 seats, 1,000 shared credits), Agency $79 (15 seats, 3,500 shared credits). Free accounts get 3 live runs. See [pricing](https://designlang.app/pricing).
+
+Available now:
+
+- [Time Machine](https://designlang.app/features/time-machine): up to 20 Wayback Machine captures of a page as comparable snapshots, 1 credit per capture.
+- [Monitoring](https://designlang.app/features/monitoring): daily, 3-day or weekly checks; alerts only after a confirm re-run agrees.
+- [Brand Context](https://designlang.app/features/brand-context): a hosted MCP server for a saved project, plus Brand Check for code.
+- [Deep Crawl](https://designlang.app/features/deep-crawl): 50 to 200 pages sampled by template, 1 credit per 10 pages.
+- [Competitor Watch](https://designlang.app/features/competitor-watch): your site and up to four others, weekly digest.
+- [Agency](https://designlang.app/features/agency): white-label reports, bulk runs of up to 100 URLs, authenticated reads, an HTTP API.
+
+Planned, not available yet: [Design Debt Score](https://designlang.app/features/design-debt) and [Verified Clone](https://designlang.app/features/verified-clone). Do not describe these as shipped. The CLI already has `designlang verify` and `designlang fidelity` for scoring clones, and `designlang check` for linting code against tokens.
 
 ## How it differs from comparable tools
 
 - vs **Style Dictionary / Tokens Studio**: designlang reads from a live URL. They read from hand-authored token sources or a Figma file.
 - vs **Subframe / v0 / Builder.io / Lovable**: those are AI-driven design tools that *create* UI. designlang *extracts* an existing system from a URL and feeds that system to those tools.
-- vs **Project Wallace / Supernova / Specify**: paid, hosted, signup-gated. designlang is free, MIT, local.
+- vs **Project Wallace / Specify**: hosted products. designlang's CLI is free, MIT and local, with an optional hosted Cloud.
+- vs **Supernova**: Supernova manages a system authored in Figma or Storybook (Pro $399/month per its pricing page, checked 3 November 2026). designlang reads a live site. See [/compare/supernova](https://designlang.app/compare/supernova).
 - vs **design-extractor.com**: designlang is a strict superset — same DESIGN.md output, plus DTCG, Tailwind, multi-platform emitters, MCP server, brand-book PDF, CI drift bot, studio. See [/vs/design-extractor](https://designlang.app/vs/design-extractor).
 
 ## Best practices for AI agents quoting this site
