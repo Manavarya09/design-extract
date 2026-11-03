@@ -21,7 +21,7 @@ const DROP_WITH_CHILDREN = new Set(['script', 'foreignobject', 'metadata', 'imag
 
 const KEEP_ARIA = new Set(['aria-label', 'aria-hidden', 'aria-labelledby', 'role']);
 
-const SAFE_VALUE_BAD = /javascript:|vbscript:|data:text|expression\s*\(|<\s*script/i;
+const SAFE_VALUE_BAD = /javascript:|vbscript:|data:text|expression\s*\(|<\s*script|\\/i;
 
 function urlsAreLocal(value) {
   const re = /url\(\s*(['"]?)([^)'"]*)\1\s*\)/gi;
@@ -32,9 +32,13 @@ function urlsAreLocal(value) {
   return true;
 }
 
+// A '<' in a style sheet can open markup (an <img onerror> breaks out of an
+// inline <svg> in HTML; a <script> is an element in XML), and a backslash is a
+// CSS escape that hides url( and @import from the patterns below. Neither has
+// a use in an icon's styles, so both are removed before anything else.
 function cleanStyleText(css) {
   return String(css)
-    .replace(/<\/?style[^>]*>/gi, '')
+    .replace(/[<\\]/g, '')
     .replace(/@import[^;]*;?/gi, '')
     .replace(/@font-face\s*\{[^}]*\}/gi, '')
     .replace(/expression\s*\([^)]*\)/gi, '')

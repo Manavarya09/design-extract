@@ -93,6 +93,25 @@ test('sanitiser removes scripts, handlers, external references and metadata', ()
   assert.ok(r.removed > 0);
 });
 
+test('sanitiser: markup and CSS escapes inside <style> cannot survive', () => {
+  // An <img onerror> in an inline <svg>'s style breaks out into HTML; a <script>
+  // in it is an element once the file is parsed as XML.
+  const r = sanitizeSvg(svg('<style>.a{fill:red}<img src=x onerror=alert(1)><script>alert(2)</script>.b>.c{fill:#fff}</style><path class="a" d="M0 0h4v4z"/>'));
+  assert.equal(r.ok, true);
+  assert.doesNotMatch(r.svg, /<img|<script/i);
+  assert.match(r.svg, /\.b&gt;\.c\{fill:#fff\}/);
+  // The reparsed output has no element under <style>.
+  const style = parseXml(r.svg).children.find((c) => c.tag === 'style');
+  assert.ok(style.children.every((c) => c.text !== undefined));
+
+  // \75rl( is url( and @im\port is @import to a CSS parser.
+  const esc = sanitizeSvg(svg('<style>@im\\port "//evil.test/x.css";.a{background:\\75rl(//evil.test/y)}</style><path d="M0 0h4" style="background:\\75rl(//evil.test/z)" fill="\\75rl(//evil.test/w)"/>'));
+  assert.equal(esc.ok, true);
+  assert.doesNotMatch(esc.svg, /\\|@import|url\(/i);
+  assert.doesNotMatch(esc.svg, /style="/);
+  assert.doesNotMatch(esc.svg, /fill="/);
+});
+
 test('sanitiser keeps local references and rejects non-svg, empty and oversized input', () => {
   const ok = sanitizeSvg(svg('<defs><linearGradient id="g"><stop offset="0" stop-color="#000"/></linearGradient></defs><rect width="4" height="4" fill="url(#g)"/><use xlink:href="#g"/>'));
   assert.equal(ok.ok, true);

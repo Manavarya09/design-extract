@@ -133,10 +133,9 @@ export function serializeXml(node, { indent = '' } = {}) {
   const kids = node.children || [];
   if (!kids.length) return `<${node.tag}${attrs}/>`;
   const onlyText = kids.every((c) => c.text !== undefined);
-  if (onlyText) {
-    const raw = /^(style)$/i.test(node.tag);
-    return `<${node.tag}${attrs}>${kids.map((c) => (raw ? c.text : escapeText(c.text))).join('')}</${node.tag}>`;
-  }
+  // Style text is escaped like any other text: it is XML, and an unescaped
+  // '<' in it would be markup to the next parser.
+  if (onlyText) return `<${node.tag}${attrs}>${kids.map((c) => escapeText(c.text)).join('')}</${node.tag}>`;
   return `<${node.tag}${attrs}>${kids.map((c) => serializeXml(c, { indent })).join('')}</${node.tag}>`;
 }
 
