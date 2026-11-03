@@ -25,6 +25,8 @@ import { AIError } from './errors.js';
 import { DEFAULT_MODELS, costUsd as priceUsd, priceFor } from './pricing.js';
 import { createOpenAIBackend } from './openai.js';
 import { createAnthropicBackend } from './anthropic.js';
+import { createChatCompletionsBackend } from './chat-completions.js';
+import { firstSchemaError } from './validate.js';
 
 export { AIError } from './errors.js';
 export { DEFAULT_MODELS, PRICES, priceFor } from './pricing.js';
@@ -32,7 +34,7 @@ export { DEFAULT_MODELS, PRICES, priceFor } from './pricing.js';
 export const MAX_TOOL_ROUNDS = 6;
 
 const ENV_KEYS = [
-  'AI_PROVIDER', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'OPENAI_MODEL_FAST', 'OPENAI_REASONING',
+  'AI_PROVIDER', 'ATLAS_API_KEY', 'ATLAS_BASE_URL', 'ATLAS_MODEL', 'ATLAS_MODEL_FAST', 'ATLAS_STRUCTURED', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'OPENAI_MODEL_FAST', 'OPENAI_REASONING',
   'ANTHROPIC_API_KEY', 'ANTHROPIC_MODEL', 'ANTHROPIC_MODEL_FAST', 'AI_PRICES', 'ASSISTANT_KEY_SECRET',
 ];
 
@@ -49,12 +51,15 @@ export function keyProvider(key) {
   return null;
 }
 
-const VENDORS = ['openai', 'anthropic'];
-const keyOf = (env, name) => (name === 'openai' ? env.OPENAI_API_KEY : env.ANTHROPIC_API_KEY) || '';
+// Atlas keys have no documented prefix, so they cannot be told from OpenAI
+// keys: keyProvider() never returns 'atlas'. Atlas is a server-key vendor.
+export const ATLAS_BASE_URL = 'https://api.atlascloud.ai/v1';
+const VENDORS = ['atlas', 'openai', 'anthropic'];
+const keyOf = (env, name) => (name === 'atlas' ? env.ATLAS_API_KEY : name === 'openai' ? env.OPENAI_API_KEY : env.ANTHROPIC_API_KEY) || '';
 
 /**
- * The server's provider: AI_PROVIDER if set (and its key present), else OpenAI
- * when OPENAI_API_KEY is set, else Anthropic when ANTHROPIC_API_KEY is set.
+ * The server's provider: AI_PROVIDER if set (and its key present), else Atlas
+ * when ATLAS_API_KEY is set, else OpenAI, else Anthropic.
  * With `byoKey` the key's own vendor is used. null when nothing is configured.
  */
 export function resolveProvider(env = {}, { byoKey } = {}) {
@@ -74,12 +79,13 @@ export const aiConfigured = (env) => !!resolveProvider(env);
 /** The model id for a provider and tier, honouring the env overrides. */
 export function modelFor(env = {}, name = 'openai', tier = 'main') {
   const fast = tier === 'fast';
-  const override = name === 'openai' ? (fast ? env.OPENAI_MODEL_FAST : env.OPENAI_MODEL) : (fast ? env.ANTHROPIC_MODEL_FAST : env.ANTHROPIC_MODEL);
+  const prefix = name === 'atlas' ? 'ATLAS' : name === 'openai' ? 'OPENAI' : 'ANTHROPIC';
+  const override = env[`${prefix}_MODEL${fast ? '_FAST' : ''}`];
   return String(override || '').trim() || DEFAULT_MODELS[name][fast ? 'fast' : 'main'];
 }
 
 /**
- * @param {{ name?: 'openai'|'anthropic', apiKey?: string, env?: object, fetch?: Function, openaiClient?: object }} cfg
+ * @param {{ name?: 'atlas'|'openai'|'anthropic', apiKey?: string, env?: object, fetch?: Function, openaiClient?: object }} cfg
  */
 export function createAI({ name, apiKey, env = {}, fetch: fetchImpl, openaiClient } = {}) {
   // An explicit key without a known vendor must not fall back to the server's key.
@@ -88,7 +94,12 @@ export function createAI({ name, apiKey, env = {}, fetch: fetchImpl, openaiClien
   if (!sel || (!sel.apiKey && !openaiClient)) throw new AIError('auth', 'No AI provider is configured.');
   const backend = sel.name === 'anthropic'
     ? createAnthropicBackend({ apiKey: sel.apiKey, fetch: fetchImpl })
-    : createOpenAIBackend({ apiKey: sel.apiKey, client: openaiClient, fetch: fetchImpl, env });
+    : sel.name === 'atlas'
+      ? createChatCompletionsBackend({
+        name: 'atlas', apiKey: sel.apiKey, fetch: fetchImpl,
+        baseUrl: atlasBaseUrl(env), structured: String(env.ATLAS_STRUCTURED || '').toLowerCase() || 'json_object',
+      })
+      : createOpenAIBackend({ apiKey: sel.apiKey, client: openaiClient, fetch: fetchImpl, env });
 
   const model = (tier) => modelFor(env, sel.name, tier);
   const cost = (m, usage) => priceUsd(m, usage, env);
@@ -145,15 +156,40 @@ export function createAI({ name, apiKey, env = {}, fetch: fetchImpl, openaiClien
 
   async function structured(opts) {
     if (!opts?.schema) throw new AIError('bad_request', 'structured() needs a schema.');
-    const out = await chat({ ...opts, tools: [], toolbox: null });
-    if (out.stopReason === 'refusal') throw new AIError('refusal', 'The model declined this request.');
-    if (out.stopReason === 'max_tokens') throw new AIError('truncated', 'The model ran out of room before finishing.');
-    const data = parseJson(out.text);
-    if (data === undefined) throw new AIError('bad_output', 'The model reply was not valid JSON.');
+    const attempt = async (o) => {
+      const out = await chat({ ...o, tools: [], toolbox: null });
+      if (out.stopReason === 'refusal') throw new AIError('refusal', 'The model declined this request.');
+      if (out.stopReason === 'max_tokens') throw new AIError('truncated', 'The model ran out of room before finishing.');
+      const data = parseJson(out.text);
+      // A host that cannot enforce the schema (backend.validates) gets it checked here.
+      const problem = data === undefined ? 'it was not valid JSON'
+        : backend.validates && backend.structuredMode !== 'json_schema' ? firstSchemaError(opts.schema, data) : null;
+      return { out, data, problem };
+    };
+    let { out, data, problem } = await attempt(opts);
+    if (problem && backend.validates) {
+      // One repair retry: show the model its reply and what was wrong with it.
+      const first = out;
+      ({ out, data, problem } = await attempt({
+        ...opts,
+        messages: [
+          ...(opts.messages || []),
+          { role: 'assistant', content: String(first.text || '{}').slice(0, 6000) },
+          { role: 'user', content: `That reply was rejected: ${problem}. Reply again with only one JSON object that matches the schema.` },
+        ],
+      }));
+      out = { ...out, usage: { input_tokens: first.usage.input_tokens + out.usage.input_tokens, output_tokens: first.usage.output_tokens + out.usage.output_tokens }, costUsd: first.costUsd + out.costUsd };
+    }
+    if (problem) throw new AIError('bad_output', data === undefined ? 'The model reply was not valid JSON.' : 'The model reply did not match the schema.');
     return { data, text: out.text, usage: out.usage, costUsd: out.costUsd, model: out.model };
   }
 
   return { name: sel.name, modelFor: model, costUsd: cost, priceFor: (m) => priceFor(m, env), conversation, chat, structured };
+}
+
+function atlasBaseUrl(env) {
+  const u = String(env.ATLAS_BASE_URL || '').trim().replace(/\/+$/, '');
+  return /^https?:\/\//i.test(u) ? u : ATLAS_BASE_URL;
 }
 
 // JSON.parse that tolerates a code fence or a stray sentence; undefined on failure.

@@ -43,7 +43,7 @@ function limited(deps, userId) {
   return null;
 }
 
-const VENDOR_NAME = { openai: 'OpenAI', anthropic: 'Anthropic' };
+const VENDOR_NAME = { atlas: 'Atlas Cloud', openai: 'OpenAI', anthropic: 'Anthropic' };
 
 // The user's own key if they saved one (OpenAI or Anthropic), else the
 // server's provider, else null. { byo, provider, apiKey } | { unreadable } | null.
