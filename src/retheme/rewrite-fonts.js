@@ -174,3 +174,22 @@ export function rewriteTw3Fonts(text, plan) {
   }
   return { after: applyEdits(text, edits), changes, notes: [] };
 }
+
+/**
+ * Load fonts set outside CSS (a Tailwind v3 fontFamily): a Google Fonts
+ * @import at the top of the app's CSS entry and the size-adjusted fallback
+ * faces at the end. Nothing is added for families without a stylesheet URL.
+ */
+export function addGoogleImports(text, targets) {
+  let after = String(text);
+  const list = targets.filter((t) => t?.google?.cssUrl);
+  const urls = [...new Set(list.map((t) => t.google.cssUrl))].filter((u) => !after.includes(u));
+  if (urls.length) {
+    const imports = urls.map((u) => `@import url("${u}");`).join('\n');
+    const charset = /^@charset[^;]*;\s*/.exec(after);
+    after = charset ? `${charset[0]}${imports}\n${after.slice(charset[0].length)}` : `${imports}\n${after}`;
+  }
+  const faces = list.map((t) => t.fallbackCss).filter(Boolean).filter((css) => !after.includes(css.split('\n')[0]));
+  if (faces.length) after = `${after.replace(/\s*$/, '\n')}\n${faces.join('\n\n')}\n`;
+  return { after, changes: urls.map((u) => ({ name: '@import', to: u })), notes: [] };
+}

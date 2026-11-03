@@ -115,6 +115,7 @@ export function detectStack(files) {
     scripts: pkg?.scripts && typeof pkg.scripts === 'object' ? Object.fromEntries(Object.entries(pkg.scripts).filter(([k]) => ['dev', 'build', 'start', 'preview'].includes(k)).map(([k, v]) => [k, String(v).slice(0, 200)])) : {},
     tailwind: tailwind || null,
     tailwindConfig,
+    cssEntry: v4Entry || v3Entry || css.find((p) => /(^|\/)(index|main|globals|app|styles?)\.css$/.test(p)) || null,
     shadcn,
     themeCss,
     cssModules: cssModules.length,

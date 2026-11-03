@@ -215,6 +215,9 @@ export async function verifyApp({ entries, plan, backend, openBrowser, emit = ()
         if (iproxy.blocked.length) log.push(`install: blocked ${[...new Set(iproxy.blocked)].slice(0, 5).join(', ')}`);
         if (await dirBytes(work) > WORK_LIMITS.diskBytes) throw new VerifyFallback('too_large', 'The install is larger than the disk limit.');
 
+        // Next builds with webpack here: Turbopack's workers listen on localhost ports,
+        // which the sandbox does not allow (it would also let build code reach other
+        // local services). The CSS and the rendered pages are the same.
         const bin = stack.framework === 'next' ? ['node_modules/next/dist/bin/next'] : ['node_modules/vite/bin/vite.js'];
         for (const side of ['before', 'after']) {
           if (side === 'after') {
@@ -226,7 +229,7 @@ export async function verifyApp({ entries, plan, backend, openBrowser, emit = ()
           const bproxy = await startAllowlistProxy({ hosts: ALLOW.build });
           let b;
           try {
-            b = await runStep({ backend, phase: 'build', work, cwd: app, cache: null, hide, proxyPort: bproxy.port, cmd: process.execPath, args: [...bin, 'build'] });
+            b = await runStep({ backend, phase: 'build', work, cwd: app, cache: null, hide, proxyPort: bproxy.port, cmd: process.execPath, args: [...bin, 'build', ...(stack.framework === 'next' ? ['--webpack'] : [])] });
           } finally { await bproxy.close(); }
           if (b.code !== 0) throw new VerifyFallback(b.timedOut ? 'build_timeout' : 'build_failed', `${side}: ${tail(b.log)}`);
 

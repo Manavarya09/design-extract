@@ -22,7 +22,7 @@ import { readJsonEvents } from './assistant/sse.js';
 import { GitHubError } from './debt/github.js';
 import { AIError } from './ai/provider.js';
 import { reasonFor } from './paywall.js';
-import { readRepoDir } from '../../src/retheme/index.js';
+import { readRepoDir, planRetheme } from '../../src/retheme/index.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FX = join(HERE, '..', '..', 'tests', 'fixtures', 'retheme');
@@ -449,5 +449,14 @@ describe('fonts', () => {
     assert.equal(mono.same, false);
     assert.match(mono.fallbackCss, /size-adjust: [\d.]+%;/);
     assert.equal(hostedFontResolver('Georgia', 'sans').google, null);
+  });
+  test('a Tailwind v3 fontFamily change also loads the font from the CSS entry', async () => {
+    const { files } = await readRepoDir(join(FX, 'vite-tailwind-v3'));
+    const plan = planRetheme({ files, snapshot: SNAP, resolveFont: hostedFontResolver });
+    const fonts = plan.commits.find((c) => c.key === 'fonts');
+    assert.deepEqual(fonts.changes.map((c) => c.path), ['tailwind.config.js', 'src/index.css']);
+    const css = fonts.changes[1].after;
+    assert.ok(css.startsWith('@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");\n@tailwind base;'));
+    assert.match(css, /font-family: "Inter Fallback";\n  src: local\("Arial"\);\n  size-adjust: [\d.]+%;/);
   });
 });

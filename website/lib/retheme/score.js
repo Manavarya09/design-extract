@@ -2,11 +2,11 @@
 // 0 to 100, from three measured parts.
 //
 //   palette  the screenshot, averaged into 24x16 blocks with the Verified Clone
-//            kit's block sampler (kit/fidelity.js), each block scored by its
-//            OKLab distance to the nearest colour of the source palette, the
-//            same 0-at-25-dE scale as the kit's perceptual score. Weighted by
-//            how much of the page each colour covers, so the page background
-//            counts most, as it does to the eye.
+//            kit's block sampler (kit/fidelity.js). Half is coverage: each block
+//            scored by its OKLab distance to the nearest colour of the source
+//            palette, on the kit's perceptual scale (0 at 25 dE). Half is the
+//            page's dominant block colour against the source's background, so
+//            a light page cannot pass for a dark site through its text colour.
 //   type     share of the page's text (by characters) whose CSS font-family
 //            asks for the source font, or the free alternative chosen for it
 //            (an alternative counts 85%: it is close, not the same)
@@ -69,7 +69,14 @@ export async function brandMatch({ png, measures, theme, fonts = {} }) {
     const cells = await blocks(png, 24, 16);
     let sum = 0;
     for (const hex of cells) sum += clamp01(1 - Math.min(...palette.map((p) => deltaE(hex, p))) / 25);
-    paletteScore = sum / cells.length;
+    const coverage = sum / cells.length;
+    // The page's dominant colour must be the site's background (palette[0]),
+    // or a white page would match a dark site through its white text colour.
+    const counts = new Map();
+    for (const hex of cells) counts.set(hex, (counts.get(hex) || 0) + 1);
+    const dominant = [...counts].sort((a, b) => b[1] - a[1])[0][0];
+    const bgMatch = clamp01(1 - deltaE(dominant, palette[0]) / 25);
+    paletteScore = 0.5 * bgMatch + 0.5 * coverage;
   }
 
   // type
@@ -109,5 +116,6 @@ export async function brandMatch({ png, measures, theme, fonts = {} }) {
   const wsum = got.reduce((s, [k]) => s + WEIGHTS[k], 0);
   const score = wsum ? Math.round((100 * got.reduce((s, [k, v]) => s + WEIGHTS[k] * v, 0)) / wsum) : null;
   const pct = (v) => (v == null ? null : Math.round(v * 100));
-  return { score, palette: pct(paletteScore), type: pct(typeScore), shape: pct(shapeScore), notes };
+  const families = [...texts].sort((a, b) => b.chars - a.chars).slice(0, 3).map((t) => String(t.family).slice(0, 60));
+  return { score, palette: pct(paletteScore), type: pct(typeScore), shape: pct(shapeScore), families, notes };
 }

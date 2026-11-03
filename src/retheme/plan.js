@@ -11,7 +11,7 @@ import { detectStack, keyRoutes } from './detect.js';
 import { themeFromSnapshot, SHADCN_VARS } from './theme.js';
 import { rewriteThemeCss } from './rewrite-css.js';
 import { rewriteTailwind3 } from './rewrite-tw3.js';
-import { basicFontResolver, fontPlan, rewriteCssFonts, rewriteNextFont, rewriteTw3Fonts } from './rewrite-fonts.js';
+import { addGoogleImports, basicFontResolver, fontPlan, rewriteCssFonts, rewriteNextFont, rewriteTw3Fonts } from './rewrite-fonts.js';
 import { rewriteComponent } from './rewrite-components.js';
 import { rewriteMuiTheme } from './rewrite-mui.js';
 import { cleanupHardcoded } from './cleanup.js';
@@ -125,7 +125,16 @@ export function planRetheme({ files, snapshot, theme: given = null, options = {}
       const r = rewriteCssFonts(current.get(t.path), fonts, { loadFromGoogle: loadFromGoogle && t.path === mainCss(stack) });
       if (r.changes.length) fp.set(t.path, r);
     }
-    if (stack.tailwind === 3 && stack.tailwindConfig) fp.set(stack.tailwindConfig, rewriteTw3Fonts(current.get(stack.tailwindConfig), fonts));
+    if (stack.tailwind === 3 && stack.tailwindConfig) {
+      const r = rewriteTw3Fonts(current.get(stack.tailwindConfig), fonts);
+      fp.set(stack.tailwindConfig, r);
+      // The config only names the family; the CSS entry has to load it.
+      const entry = stack.cssEntry;
+      if (r.changes.length && loadFromGoogle && entry && !fp.has(entry)) {
+        const roles = r.changes.map((c) => (/mono/.test(c.name) ? 'mono' : /heading|display|serif/.test(c.name) ? 'heading' : 'sans'));
+        fp.set(entry, addGoogleImports(current.get(entry), roles.map((x) => fonts[x])));
+      }
+    }
     const changed = commit('fonts', fp);
     if (!changed.length) skipped.push({ path: null, what: 'fonts', why: 'No font setting in the repo could be changed safely (no next/font/google call, @theme --font-*, --font-* variable or Tailwind fontFamily).' });
     for (const f of Object.values(fonts)) if (!f.same && f.note) notes.push(f.note);
