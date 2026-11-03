@@ -1,0 +1,38 @@
+Subject: Linear: raised Business from $14 per seat /mo to $16 per seat /mo (+3 more)
+
+What changed in your market this week
+Dev tools, 2 Nov to 9 Nov. 8 confirmed changes across 3 competitors, 3 high.
+
+Trend: 2 of 3 competitors moved to dark hero sections this quarter.
+Trend: 1 of 3 competitors raised a price this quarter.
+Trend: 3 of 3 competitors lead with "agents" on their homepage.
+
+1. [High] Linear raised Business from $14 per seat /mo to $16 per seat /mo.
+   Buyers compare plans side by side, so this changes how your price reads next to theirs.
+
+2. [High] Notion added a Custom Agents plan at $10.
+   A new tier usually targets a new segment. Check whether it lands on top of one of your plans.
+
+3. [High] Linear shipped a new homepage hero: "The product development system for teams and agents".
+   The homepage headline is the positioning in one line. A rewrite usually means a new buyer or a new story.
+
+4. [Medium] Vercel added "Passport" to its main navigation.
+   What a company puts in its top navigation is what it wants to sell next.
+
+By competitor
+- Linear: 3 changes
+    Linear raised Business from $14 per seat /mo to $16 per seat /mo.
+    Linear posted to its changelog: "Introducing Loops".
+    Linear shipped a new homepage hero: "The product development system for teams and agents".
+- Notion: 1 change
+    Notion added a Custom Agents plan at $10.
+- Vercel: 3 changes
+    Vercel published a blog post: "Passport: sign in for agents".
+    Vercel added "Passport" to its main navigation.
+    Vercel moved React from 18.3.1 to 19.2.0.
+- Plane (your site): 1 change
+    Plane changed its main call to action from "Start building" to "Start free".
+
+Full brief: https://designlang.app/brief/Sx3kQ9vB2mLp0aZcR7tY1w
+Manage: https://designlang.app/intel
+Unsubscribe: https://api.designlang.app/api/intel/unsubscribe?w=wl-1&t=tok

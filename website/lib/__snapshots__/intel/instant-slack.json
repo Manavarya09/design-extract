@@ -1,0 +1,47 @@
+{
+  "text": "Linear raised Business from $14 per seat /mo to $16 per seat /mo.",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Linear: instant alert",
+        "emoji": false
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*Linear raised Business from $14 per seat /mo to $16 per seat /mo.*\nBuyers compare plans side by side, so this changes how your price reads next to theirs."
+      },
+      "accessory": {
+        "type": "image",
+        "image_url": "https://api.designlang.app/api/intel/shots?c=ch-1&s=after&t=X7Qp31WLONifv4_Rnd3R8nBdkueoHfeq",
+        "alt_text": "Linear, after"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": ":red_circle: High  ·  Pricing  ·  seen on 3 separate checks"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "See the timeline"
+          },
+          "url": "https://designlang.app/intel/competitor?id=comp-linear"
+        }
+      ]
+    }
+  ]
+}
