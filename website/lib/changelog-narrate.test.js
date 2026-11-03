@@ -52,8 +52,9 @@ test('tokens are unguessable and slugs cannot shadow pages or tokens', () => {
   assert.equal(parseRef('manage'), null);
   assert.equal(parseRef('has_underscore'), null);
   assert.equal(parseRef('../etc'), null);
-  assert.equal(isSlug('a--b'), false);
-  assert.equal(slugFromHost('www.Stripe.com'), 'stripe-com');
+  assert.equal(isSlug('a--b'), true);
+  assert.equal(slugFromHost('Stripe.com'), 'stripe-com');
+  assert.equal(slugFromHost('www.stripe.com'), 'www-stripe-com');
 });
 
 test('badge states the last change and escapes text', () => {
@@ -87,4 +88,15 @@ test('JSON-LD describes the page, its changes and a breadcrumb, and cannot break
   assert.equal(list[0].item['@type'], 'Article');
   assert.equal(list[0].item.url, 'https://designlang.app/log/stripe-com#e-e1');
   assert.doesNotMatch(safeJson(ld), /<\/script>/);
+});
+
+test('host to slug is one-to-one, so two hosts can never share an address', () => {
+  const hosts = ['my-site.com', 'my.site.com', 'stripe.com', 'stripe.io', 'www.stripe.com', 'a-b.c.com', 'a.b-c.com', 'a--b.com', 'a.b.com'];
+  const slugs = hosts.map(slugFromHost);
+  assert.ok(slugs.every(Boolean));
+  assert.equal(new Set(slugs).size, hosts.length);
+  assert.equal(slugFromHost('my-site.com'), 'my--site-com');
+  assert.equal(slugFromHost('my.site.com'), 'my-site-com');
+  // Not hostnames, or too long to be a slug: no slug, so the log stays unlisted.
+  for (const bad of ['localhost', '', 'a..com', '-a.com', 'a_b.com', `${'a'.repeat(40)}.com`]) assert.equal(slugFromHost(bad), null);
 });

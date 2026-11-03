@@ -20,7 +20,7 @@ export function isToken(s) {
 
 export function isSlug(s) {
   const v = String(s || '');
-  return SLUG_RE.test(v) && !v.includes('--') && !RESERVED_SLUGS.has(v);
+  return SLUG_RE.test(v) && !RESERVED_SLUGS.has(v);
 }
 
 // { by: 'token' | 'slug', value } or null for anything else.
@@ -31,14 +31,17 @@ export function parseRef(ref) {
   return null;
 }
 
+// The slug for a verified host. The mapping is one-to-one over valid
+// hostnames, so two different verified hosts can never produce the same slug:
+// a dot becomes "-" and a hyphen becomes "--". (A label never starts or ends
+// with a hyphen, so "-" and "--" cannot run together ambiguously.) No "www."
+// stripping and no TLD dropping: stripe.com, stripe.io and www.stripe.com are
+// three different slugs. null when the encoded host is not a valid slug (for
+// example longer than 40 characters), in which case the log stays unlisted.
 export function slugFromHost(host) {
-  const s = String(host || '')
-    .toLowerCase()
-    .replace(/^www\./, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40)
-    .replace(/-+$/, '');
+  const h = String(host || '').toLowerCase();
+  if (!/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(h) || !h.includes('.') || h.includes('..')) return null;
+  const s = h.replace(/-/g, '--').replace(/\./g, '-');
   return isSlug(s) ? s : null;
 }
 
@@ -51,17 +54,9 @@ export function hostOf(rawUrl) {
   }
 }
 
-// The ref a public URL should use.
-// Slugs a verified host may list under: the host with dots as hyphens
-// ("blog-stripe-com") and the same without its TLD ("blog-stripe"). Never an
-// arbitrary name, so a verified owner can't take another brand's address.
+// The only slug a verified host may list under. Kept as a list so callers
+// can say "one of"; short brand-style slugs are deliberately not offered.
 export function allowedSlugs(host) {
-  const parts = String(host || '').toLowerCase().replace(/^www\./, '').split('.').filter(Boolean);
-  if (parts.length < 2) return [];
-  const sld = new Set(['co', 'com', 'org', 'net', 'gov', 'edu', 'ac']);
-  const drop = parts.length >= 3 && sld.has(parts[parts.length - 2]) && parts[parts.length - 1].length === 2 ? 2 : 1;
-  const out = [parts.join('-'), parts.slice(0, -drop).join('-')]
-    .map((x) => x.replace(/[^a-z0-9-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, ''))
-    .filter(isSlug);
-  return [...new Set(out)];
+  const s = slugFromHost(host);
+  return s ? [s] : [];
 }

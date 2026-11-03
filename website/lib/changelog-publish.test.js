@@ -87,7 +87,7 @@ test('listing requires a verified domain', async () => {
   const ok = await verifyLog(db, 'u1', log.id, { resolveTxt: async (name) => (name === '_designlang.stripe.com' ? [[`designlang-verify=${db.t.public_logs[0].verify_token}`]] : []) });
   assert.equal(ok.verified, true);
   const listed = await updateLog(db, 'u1', log.id, { listed: true });
-  assert.equal(listed.slug, 'stripe-com');
+  assert.equal(listed.slug, 'www-stripe-com');
   await assert.rejects(updateLog(db, 'u1', log.id, { listed: true, slug: 'view' }), { code: 'bad_slug' });
 });
 
@@ -145,35 +145,35 @@ test('the public API hides unlisted slugs, unpublished logs and private fields',
   assert.equal(byToken.log.user_id, undefined);
   assert.equal(byToken.log.project_id, undefined);
   assert.equal(byToken.log.verify_token, undefined);
-  assert.equal(await getPublicLog(db, 'stripe-com'), null);
+  assert.equal(await getPublicLog(db, 'www-stripe-com'), null);
   assert.equal(await getPublicLog(db, newToken()), null);
   assert.equal(await getPublicLog(db, '../../etc'), null);
   assert.deepEqual(await listListed(db), []);
 
   row.verified_at = '2026-11-01T00:00:00Z';
   await updateLog(db, 'u1', log.id, { listed: true });
-  assert.equal((await getPublicLog(db, 'stripe-com')).log.listed, true);
+  assert.equal((await getPublicLog(db, 'www-stripe-com')).log.listed, true);
   assert.equal((await listListed(db))[0].latest.headline, 'Primary moved from #111111 to #222222');
 
   const oldToken = row.token;
   await unpublishLog(db, 'u1', log.id);
   assert.equal(await getPublicLog(db, oldToken), null);
   assert.equal(await getPublicLog(db, row.token), null);
-  assert.equal(await getPublicLog(db, 'stripe-com'), null);
+  assert.equal(await getPublicLog(db, 'www-stripe-com'), null);
 });
 
 test('a verified owner can only list under an address derived from their host', async () => {
   const db = setup();
   const log = await createLog(db, 'u1', 'p1');
   db.t.public_logs[0].verified_at = '2026-11-01T00:00:00Z';
-  for (const slug of ['apple', 'stripe-evil', 'stripe-com-official', 'www']) {
+  for (const slug of ['apple', 'stripe', 'stripe-com', 'stripe-io', 'www', 'www-stripe-com-official']) {
     await assert.rejects(updateLog(db, 'u1', log.id, { listed: true, slug }), { code: 'bad_slug' });
     assert.equal(db.t.public_logs[0].listed, false);
   }
-  assert.equal((await updateLog(db, 'u1', log.id, { listed: true, slug: 'stripe' })).slug, 'stripe');
+  assert.equal((await updateLog(db, 'u1', log.id, { listed: true, slug: 'www-stripe-com' })).slug, 'www-stripe-com');
   const { allowedSlugs } = await import('./changelog/refs.js');
-  assert.deepEqual(allowedSlugs('www.shop.example.co.uk'), ['shop-example-co-uk', 'shop-example']);
-  assert.deepEqual(allowedSlugs('evil.github.io'), ['evil-github-io', 'evil-github']);
+  assert.deepEqual(allowedSlugs('www.shop.example.co.uk'), ['www-shop-example-co-uk']);
+  assert.deepEqual(allowedSlugs('my-site.com'), ['my--site-com']);
   assert.deepEqual(allowedSlugs('localhost'), []);
 });
 
@@ -185,7 +185,7 @@ test('the token never appears in a public response and rotates when a log is unl
   const first = row.token;
   await updateLog(db, 'u1', log.id, { listed: true });
 
-  const bySlug = await getPublicLog(db, 'stripe-com');
+  const bySlug = await getPublicLog(db, 'www-stripe-com');
   assert.equal(bySlug.log.token, undefined);
   assert.equal((await getPublicLog(db, first)).log.token, undefined);
   assert.equal((await listListed(db))[0].token, undefined);
