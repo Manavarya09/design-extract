@@ -2179,6 +2179,27 @@ program
     }
   });
 
+// ── Design Debt: tokenised vs hardcoded values, duplicates, hotspots ──
+program
+  .command('debt <targets...>')
+  .description('Score design debt for a URL, stylesheet, folder or glob: token coverage, near-duplicate values, !important hotspots, unused variables, and a ranked consolidation plan')
+  .option('--format <format>', 'text | json | markdown (default text)')
+  .option('--json', 'shorthand for --format json')
+  .option('--delta-e <n>', 'OKLab distance under which two colours count as near-duplicates', parseFloat)
+  .option('--fail-under <score>', 'exit 1 when the score is below this (0-100)', parseFloat)
+  .action(async (targets, opts) => {
+    try {
+      const { runDebt } = await import('../src/debt/cli.js');
+      const { exitCode, output } = await runDebt(targets, { ...opts, color: process.stdout.isTTY });
+      const { writeThenExit } = await import('../src/exit-codes.js');
+      writeThenExit(process.stdout, output + '\n', exitCode);
+    } catch (err) {
+      const { exitCodeForError } = await import('../src/exit-codes.js');
+      process.stderr.write(chalk.red(`\n  Error: ${err.message}\n\n`));
+      process.exit(exitCodeForError(err));
+    }
+  });
+
 // ── Drift (v9) ─────────────────────────────────────────────
 program
   .command('drift <url>')
