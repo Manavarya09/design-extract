@@ -91,24 +91,27 @@ async function projectWorkspace(projectId) {
 // Spend `units` credits as an 'assistant' run, billed to the project's
 // workspace (claim_credits checks the caller's role there).
 // { ok: true, claim } or { ok: false, status, code, error }.
-async function claim(userId, units, projectId) {
+// `tool` is the runs.tool value; the guidelines writer bills its runs the same way.
+export const claimFor = (tool) => async function claim(userId, units, projectId) {
   let workspace = null;
   try { workspace = await projectWorkspace(projectId); } catch { /* fall through to the error below */ }
   if (!workspace) {
     return { ok: false, status: 404, code: 'not_found', error: 'Project not found.' };
   }
   const { data, error } = await adminClient().rpc('claim_credits', {
-    p_user: userId, p_tool: 'assistant', p_url: `project:${projectId}`, p_units: units, p_source: 'web', p_workspace: workspace,
+    p_user: userId, p_tool: tool, p_url: `project:${projectId}`, p_units: units, p_source: 'web', p_workspace: workspace,
   });
   if (error) {
-    console.error('[assistant] claim_credits failed', error.message);
+    console.error(`[${tool}] claim_credits failed`, error.message);
     return { ok: false, status: 503, code: 'accounts_unavailable', error: 'Could not check your plan. Try again in a minute.' };
   }
   const r = interpretClaim(data);
   if (!r.ok) return r;
   const { ok, ...rest } = r;
   return { ok: true, claim: { user: { id: userId }, ...rest } };
-}
+};
+
+const claim = claimFor('assistant');
 
 export function defaultDeps() {
   if (!accountsConfigured()) return null;
