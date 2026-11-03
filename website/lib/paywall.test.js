@@ -35,6 +35,7 @@ export function find402Codes() {
       else if ((m = line.match(/^\s*([a-z_]+):\s*\[402,\s*'/))) hit = m[1];                   // key: [402, 'message'] (the key is the code)
       else if ((m = line.match(/fail\(402,\s*'([a-z_]+)'/))) hit = m[1];                      // fail(402, 'code', ...)
       else if ((m = line.match(/code:\s*'([a-z_]+)'/))) hit = m[1];                           // status: 402, code: 'x'
+      else if ((m = line.match(/DsError\(\s*'([a-z_]+)'/))) hit = m[1];                       // new DsError('code', msg, 402)
       else if ((m = line.match(/ChangelogError\(\s*'([a-z_]+)'/))) hit = m[1];                // new ChangelogError('code', msg, 402)
       else if (/status:\s*402/.test(line)) {                                                  // code on a line just above
         for (let j = i - 1; j >= Math.max(0, i - 4) && !hit; j--) hit = lines[j].match(/code:\s*'([a-z_]+)'/)?.[1] || null;

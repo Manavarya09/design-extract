@@ -6,6 +6,7 @@ Your subscription is $90 a year. Here is what you get:
 
 - 200 credits a month: one credit per extraction, motion or studio run
 - 10 projects and 10 monitors
+- 3 hosted design-system docs sites, with versions, a password and a static ZIP export
 - Your run history, saved to your account
 - Cancel any time from your account page
 

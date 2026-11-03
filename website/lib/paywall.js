@@ -32,6 +32,7 @@ export const CODE_REASON = {
   seat_limit: 'seat_limit',
   project_limit: 'limit',
   log_limit: 'limit',
+  site_limit: 'limit',        // hosted docs sites: the plan's cap
 };
 
 // Reason for an API answer, or null when it is not a paywall. A 402 with a code
@@ -56,6 +57,7 @@ const FEATURE_PATHS = [
   [/^\/api\/log/, 'changelog'],
   [/^\/api\/agency|^\/api\/v1/, 'agency'],
   [/^\/api\/integrations/, 'integrations'],
+  [/^\/api\/ds\//, 'projects'],
 ];
 
 export function featureForPath(pathname) {
