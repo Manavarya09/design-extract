@@ -15,7 +15,7 @@ import { filesEnabled, isUuid } from './files.js';
 const DAY = 24 * 3600 * 1000;
 const MANIFEST = 'deep.json.gz';
 // Only these names are ever read back: a folder, then a plain file name.
-const SAFE_FILE = /^(responsive|interactions|motion)\/[a-z0-9][a-z0-9._-]*\.(jpg|webm)$/;
+const SAFE_FILE = /^(responsive|interactions|motion|edge)\/[a-z0-9][a-z0-9._-]*\.(jpg|webm)$/;
 const TYPES = { jpg: 'image/jpeg', webm: 'video/webm' };
 
 export function isSafeDeepFile(name) {
@@ -36,6 +36,14 @@ export function manifestFiles(manifest) {
   const files = new Set();
   for (const f of Object.values(manifest?.responsive?.screenshots || {})) files.add(f);
   for (const o of manifest?.interactions?.opened || []) if (o.shot) files.add(o.shot);
+  const edge = manifest?.edgeStates;
+  if (edge) {
+    if (edge.notFound?.shot) files.add(edge.notFound.shot);
+    if (edge.loading?.shot) files.add(edge.loading.shot);
+    for (const f of edge.validation?.fields || []) if (f.shot) files.add(f.shot);
+    for (const e of edge.empty || []) if (e.shot) files.add(e.shot);
+    for (const t of edge.toasts || []) if (t.shot) files.add(t.shot);
+  }
   const v = manifest?.interactions?.scroll?.video;
   if (v?.file) files.add(v.file);
   return [...files].filter(isSafeDeepFile);

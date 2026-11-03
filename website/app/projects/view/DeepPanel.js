@@ -1,12 +1,14 @@
 'use client';
 
 // The deep-capture card on the project page. It shows only when the snapshot
-// has a responsive or interaction capture saved with it.
+// has a responsive interaction, edge-state or provenance capture saved with it.
 
 import { useEffect, useState } from 'react';
 import { vaultFetch } from '../vault-ui';
 import ResponsivePanel from './ResponsivePanel';
 import InteractionsPanel from './InteractionsPanel';
+import EdgeStatesPanel from './EdgeStatesPanel';
+import ProvenancePanel from './ProvenancePanel';
 import './deep.css';
 
 export default function DeepPanel({ snapshot }) {
@@ -34,6 +36,8 @@ export default function DeepPanel({ snapshot }) {
   const tabs = [
     data.responsive && { id: 'responsive', label: 'Responsive' },
     data.interactions && { id: 'interactions', label: 'Interactions' },
+    data.edgeStates && { id: 'edge', label: 'Edge states' },
+    data.provenance && { id: 'provenance', label: 'Where it comes from' },
   ].filter(Boolean);
   if (!tabs.length) return null;
   const active = tab || tabs[0].id;
@@ -54,6 +58,8 @@ export default function DeepPanel({ snapshot }) {
       <div className="dp-body">
         {active === 'responsive' && data.responsive && <ResponsivePanel snapshotId={id} data={{ ...data.responsive, available: data.available }} />}
         {active === 'interactions' && data.interactions && <InteractionsPanel snapshotId={id} data={{ ...data.interactions, available: data.available }} />}
+        {active === 'edge' && data.edgeStates && <EdgeStatesPanel snapshotId={id} data={{ ...data.edgeStates, available: data.available }} />}
+        {active === 'provenance' && data.provenance && <ProvenancePanel data={data.provenance} />}
       </div>
     </section>
   );

@@ -4,6 +4,7 @@
 // before anything is spent; free accounts see them locked with a link to Pro.
 
 import { DEEP_OPTIONS, deepAllowed } from '../../../lib/deep.js';
+import { PRO_OPTIONS } from '../../../lib/pro-capture.js';
 import './deep.css';
 
 export default function DeepOptions({ deep, onChange, limits, disabled }) {
@@ -12,7 +13,7 @@ export default function DeepOptions({ deep, onChange, limits, disabled }) {
     <fieldset className="dp-options" disabled={disabled}>
       <legend>Deep options <span className="vt-chip vt-chip-pin">Pro</span></legend>
       <div className="dp-option-grid">
-        {DEEP_OPTIONS.map((o) => (
+        {[...DEEP_OPTIONS, ...PRO_OPTIONS].map((o) => (
           <label key={o.key} className={`dp-option ${deep[o.key] ? 'is-on' : ''} ${allowed ? '' : 'is-locked'}`}>
             <input
               type="checkbox"
