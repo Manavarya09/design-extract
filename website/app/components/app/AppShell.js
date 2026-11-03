@@ -12,6 +12,7 @@
 // PaywallDialog with that tool's copy.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import useAccount from '../account/useAccount';
 import useWorkspaces from '../workspace/useWorkspaces';
@@ -71,7 +72,7 @@ function NavItem({ item, active, collapsed, state, projectId, aiOff, onNavigate 
   const off = item.ai && aiOff;
   return (
     <li className={`dla-item${active ? ' is-active' : ''}${locked ? ' is-locked' : ''}`}>
-      <a
+      <Link
         href={href}
         aria-current={active ? 'page' : undefined}
         title={collapsed ? `${item.label}${locked ? ` (${item.min === 'agency' ? 'Agency' : PLAN.name})` : ''}${off ? `. ${AI_OFF}` : ''}` : off ? AI_OFF : undefined}
@@ -80,7 +81,7 @@ function NavItem({ item, active, collapsed, state, projectId, aiOff, onNavigate 
         <Icon name={item.icon} />
         <span className="dla-item-label">{item.label}</span>
         {off && !collapsed && <span className="dla-item-note">Not set up</span>}
-      </a>
+      </Link>
       {locked && (
         <button
           type="button"
@@ -114,11 +115,11 @@ function Sidebar({ collapsed, onCollapse, state, projectId, aiOff, pathname, sea
   return (
     <div className="dla-side-inner">
       <div className="dla-brand">
-        <a href="/dashboard" className="dla-brand-link" aria-label="designlang overview" onClick={onNavigate}>
+        <Link href="/dashboard" className="dla-brand-link" aria-label="designlang overview" onClick={onNavigate}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand-mark.svg" alt="" width={22} height={22} />
           <span className="dla-brand-word">designlang</span>
-        </a>
+        </Link>
         {!inDrawer && (
           <button type="button" className="dla-icon-btn dla-collapse" onClick={onCollapse} aria-label={collapsed ? 'Expand the sidebar' : 'Collapse the sidebar'} aria-pressed={collapsed} title={collapsed ? 'Expand ([)' : 'Collapse ([)'}>
             <Icon name="collapse" />
@@ -200,7 +201,7 @@ function Allowances({ summary }) {
         <div className="dla-pop dla-pop-allow" role="dialog" aria-label="This month’s allowances">
           <p className="dla-pop-title">This month</p>
           {list.map((m) => <Meter key={m.key} m={m} />)}
-          <a className="dla-pop-link" href="/account/usage">Usage and billing</a>
+          <Link className="dla-pop-link" href="/account/usage">Usage and billing</Link>
         </div>
       )}
     </div>
@@ -238,9 +239,9 @@ function AccountButton({ state }) {
             <span className="vt-clip">{user.email}</span>
             <span className={`dla-plan dla-plan-${state.plan}`}>{state.name}</span>
           </div>
-          <a role="menuitem" href="/account"><Icon name="settings" size={16} />Settings</a>
-          <a role="menuitem" href="/account/usage"><Icon name="usage" size={16} />Usage and billing</a>
-          <a role="menuitem" href="/workspace"><Icon name="team" size={16} />Team</a>
+          <Link role="menuitem" href="/account"><Icon name="settings" size={16} />Settings</Link>
+          <Link role="menuitem" href="/account/usage"><Icon name="usage" size={16} />Usage and billing</Link>
+          <Link role="menuitem" href="/workspace"><Icon name="team" size={16} />Team</Link>
           <a role="menuitem" href={siteHref('/')}><Icon name="external" size={16} />designlang.app</a>
           <button type="button" role="menuitem" onClick={async () => { await signOut(); window.location.href = siteHref('/'); }}><Icon name="signout" size={16} />Sign out</button>
         </div>

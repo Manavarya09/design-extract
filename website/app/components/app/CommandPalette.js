@@ -5,6 +5,7 @@
 // from the overview summary at once and the full list once it loads.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { openPaywall } from '../../../lib/api.js';
 import { paletteResults } from '../../../lib/app-nav.js';
 import { useCurrentWorkspaceId } from '../workspace/useWorkspaces';
@@ -42,11 +43,14 @@ export default function CommandPalette({ open, onClose, state, projectId, summar
   const flat = groups.flatMap((g) => g.items);
   useEffect(() => { setSel(0); }, [q]);
 
+  const router = useRouter();
   const go = (item) => {
     if (!item) return;
     onClose();
     if (item.locked && item.feature) { openPaywall('pro_only', item.feature); return; }
-    window.location.href = item.href;
+    // In-app paths move without a reload; anything else is a normal page load.
+    if (/^\/(?!\/)/.test(item.href)) router.push(item.href);
+    else window.location.href = item.href;
   };
 
   const onKey = (e) => {
