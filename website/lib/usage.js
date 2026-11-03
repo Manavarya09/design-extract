@@ -73,7 +73,8 @@ export function barGeometry(series, { width = 600, height = 160, gap = 3 } = {})
     const h = d.units ? Math.max(3, (d.units / max) * height) : 0;
     return { x: +(i * (w + gap)).toFixed(2), y: +(height - h).toFixed(2), w: +w.toFixed(2), h: +h.toFixed(2), date: d.date, units: d.units };
   });
-  return { bars, max, ticks: [0, Math.ceil(max / 2), max] };
+  // Small maxima would repeat a tick (0, 1, 1), so keep each one once.
+  return { bars, max, ticks: [...new Set([0, Math.ceil(max / 2), max])] };
 }
 
 // The ring's stroke dash for r = radius: [filled, gap].
