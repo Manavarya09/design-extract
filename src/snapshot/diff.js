@@ -47,6 +47,7 @@ function matchNumbers(a, b, eq) {
 // ---------------------------------------------------------------- colours
 
 const RANKED_ROLES = new Set(['secondary', 'accent']);
+const ROLE_WEIGHT = { primary: 0.5, text: 0.3, background: 0.3, secondary: 0.15, accent: 0.15 };
 
 // Is this colour painted on the page in that snapshot (palette or any role)?
 function onPage(snapshot, hex) {
@@ -74,12 +75,12 @@ function diffColors(a, b) {
       && (!to || onPage(a, to)) && (!from || onPage(b, from));
     const sev = reassigned ? 'minor' : 'major';
     const tag = reassigned ? { reassigned: true } : null;
-    if (from && !to) { changes.push(change(key, 'colors', 'removed', sev, from, null, tag)); roleItems.push(0); continue; }
-    if (!from && to) { changes.push(change(key, 'colors', 'added', sev, null, to, tag)); roleItems.push(0); continue; }
+    if (from && !to) { changes.push(change(key, 'colors', 'removed', sev, from, null, tag)); roleItems.push([role, reassigned ? 1 : 0]); continue; }
+    if (!from && to) { changes.push(change(key, 'colors', 'added', sev, null, to, tag)); roleItems.push([role, reassigned ? 1 : 0]); continue; }
     const de = deltaE(from, to);
-    if (de < COLOR.equal) { roleItems.push(1); continue; }
+    if (de < COLOR.equal) { roleItems.push([role, 1]); continue; }
     changes.push(change(key, 'colors', 'changed', sev, from, to, { deltaE: de, ...tag }));
-    roleItems.push(clamp01(1 - de / COLOR.changed));
+    roleItems.push([role, reassigned ? 1 : clamp01(1 - de / COLOR.changed)]);
   }
 
   // Surface is a role in the snapshot but not one of the five alerting roles.
@@ -134,7 +135,10 @@ function diffColors(a, b) {
     den += w; num += w * (de < COLOR.equal ? 1 : clamp01(1 - de / COLOR.changed));
   }
   for (const c of [...all.unmatchedA, ...all.unmatchedB]) den += paletteWeight(c);
-  for (const s of roleItems) { den += 0.1; num += 0.1 * s; }
+  // A role weighs like a visible share of the page: the primary colour moving is
+  // a rebrand even when buttons cover 0.3% of it (a local stripe.com rebrand
+  // scored 4 of 100 at a flat 0.1). A reassigned role painted nothing new.
+  for (const [role, s] of roleItems) { const w = ROLE_WEIGHT[role] ?? 0.1; den += w; num += w * s; }
   return { changes, suppressed, d: den ? 1 - num / den : 0 };
 }
 

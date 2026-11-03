@@ -151,6 +151,19 @@ describe('components: parts are not components', () => {
   });
 });
 
+describe('diff: drift score weighs the primary colour', () => {
+  // Local stripe.com copy, brand violet -> green: buttons cover 0.3% of the page.
+  const snap = (primary) => ({
+    roles: { primary, text: '#061b31', background: '#ffffff' },
+    colors: [{ hex: '#ffffff', share: 0.745, count: 319 }, { hex: '#e5edf5', share: 0.132, count: 58 }, { hex: '#061b31', share: 0.109, count: 324 }, { hex: primary, share: 0.003, count: 1532 }],
+  });
+  it('a primary colour change alone scores past the alert threshold of 5', () => {
+    const d = diffSnapshots(snap('#533afd'), snap('#0a7c5c'));
+    assert.equal(d.severity, 'major');
+    assert.ok(d.score >= 5, `score ${d.score}`);
+  });
+});
+
 describe('diff: a heading size change reads as one role change', () => {
   // Local stripe.com copy before/after `h1{font-size:72px}` (captured scale, trimmed)
   const before = { typography: { body: { size: 16 }, scale: [
