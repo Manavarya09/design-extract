@@ -148,7 +148,7 @@ test('Design Debt: a scan costs 1 credit and saves a score with a plan', async (
   const before = await used();
   await page.getByRole('button', { name: /Score now/ }).click();
   await expect(page.getByText('Consolidation plan').first()).toBeVisible({ timeout: 120_000 });
-  await expect(page.getByText(/\d+ out of 100/)).toBeVisible();
+  await expect(page.locator('main')).toContainText(/\d+ out of 100/);
   expect(await used()).toBe(before + 1);
   await shot(page, 'pro-09-debt');
   await page.goto(projectUrl);

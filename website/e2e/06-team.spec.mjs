@@ -69,6 +69,8 @@ test('the seat limit: 3 members + 2 open invites fill Team, the 6th is refused',
   await page.goto('/workspace');
   await page.getByRole('combobox', { name: 'Workspace' }).selectOption({ label: 'E2E Team' });
   await expect(page.getByRole('heading', { name: 'E2E Team' })).toBeVisible();
+  // A paid workspace in use: the header doesn't upsell.
+  await expect(page.locator('header .nav-cta')).toHaveCount(0);
   await expect(page.locator('.ws-seatfull')).toContainText('All 5 seats are taken or held by open invites');
   await expect(page.locator('.ws-invite-form input[type=email]')).toBeDisabled();
   await expect(page.getByText('0 seats left')).toBeVisible();

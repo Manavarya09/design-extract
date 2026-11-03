@@ -45,7 +45,6 @@ test('free: each Pro feature shows its own wall and spends nothing', async ({ pa
   // Dialogs opened by a Pro action, with the feature's own headline.
   const walls = [
     { path: `/projects/debt?id=${project}`, button: /Score now/, title: 'Design Debt history is part of Pro' },
-    { path: `/projects/deep?id=${project}`, button: /^Start/, title: 'Deep Crawl is part of Pro' },
     { path: `/projects/docs?id=${project}`, button: /Publish docs site/, title: 'Hosted docs sites are part of Pro' },
   ];
   for (const w of walls) {
@@ -63,6 +62,7 @@ test('free: each Pro feature shows its own wall and spends nothing', async ({ pa
   // Pages that say so inline, with a way to Pro.
   const inline = [
     { path: '/monitors', text: 'Monitoring is part of Pro' },
+    { path: `/projects/deep?id=${project}`, text: 'Deep Crawl is part of Pro' },
     { path: `/projects/system?project=${project}`, text: 'Token systems are part of Pro' },
     { path: `/projects/view?id=${project}&tab=assets`, text: 'The asset pack is part of Pro' },
     { path: `/projects/view?id=${project}&tab=robustness`, text: /part of Pro/ },
