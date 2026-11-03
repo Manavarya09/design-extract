@@ -20,6 +20,59 @@ const MAX_DEPTH = 6;
 // the hash says nothing about the page.
 export const MIN_ELEMENTS = 25;
 
+// Hostile pages are the input here, so HTML is read by a single linear scan:
+// no backtracking regular expressions, closing tags found with indexOf, input
+// capped. Cost is O(n) in the capped size whatever the page contains.
+export const MAX_HTML_CHARS = 200_000;
+const MAX_TAG_CHARS = 4096;
+const RAW_TEXT = new Set(['script', 'style', 'noscript', 'template', 'svg', 'textarea', 'title']);
+const isNameChar = (c) => (c >= 97 && c <= 122) || (c >= 65 && c <= 90) || (c >= 48 && c <= 57) || c === 45 || c === 58;
+
+/**
+ * Calls onTag({ closing, tag, attrs, selfClose }) for every tag, in order.
+ * Comments are skipped; the body of script/style/svg/etc. is skipped to its
+ * closing tag (an unterminated one skips the rest of the page).
+ */
+export function scanTags(html, onTag) {
+  const src = String(html || '').slice(0, MAX_HTML_CHARS);
+  const lower = src.toLowerCase();
+  const n = src.length;
+  let i = 0;
+  let gt = -1; // cached position of the next '>' at or after i
+  while (i < n) {
+    const lt = src.indexOf('<', i);
+    if (lt < 0) break;
+    if (src.startsWith('<!--', lt)) {
+      const end = src.indexOf('-->', lt + 4);
+      if (end < 0) break;
+      i = end + 3;
+      continue;
+    }
+    let p = lt + 1;
+    const closing = src.charCodeAt(p) === 47;
+    if (closing) p++;
+    const nameStart = p;
+    while (p < n && isNameChar(src.charCodeAt(p))) p++;
+    const first = src.charCodeAt(nameStart);
+    const letter = (first >= 97 && first <= 122) || (first >= 65 && first <= 90);
+    if (p === nameStart || !letter) { i = lt + 1; continue; }
+    if (gt < p) {
+      gt = src.indexOf('>', p);
+      if (gt < 0) break; // no tag can close after this point
+    }
+    if (gt - lt > MAX_TAG_CHARS) { i = lt + 1; continue; } // not a real tag
+    const tag = lower.slice(nameStart, p);
+    const attrs = src.slice(p, gt);
+    onTag({ closing, tag, attrs, selfClose: attrs.endsWith('/') });
+    i = gt + 1;
+    if (!closing && RAW_TEXT.has(tag) && !attrs.endsWith('/')) {
+      const end = lower.indexOf('</' + tag, i);
+      if (end < 0) break;
+      i = end; // the closing tag is then scanned normally
+    }
+  }
+}
+
 const bucket = (n) => (n <= 0 ? 0 : Math.floor(Math.log2(n)) + 1);
 
 /**
@@ -28,31 +81,25 @@ const bucket = (n) => (n <= 0 ? 0 : Math.floor(Math.log2(n)) + 1);
  * not be deduped by hash.
  */
 export function skeletonOfHtml(html) {
-  let src = String(html || '').slice(0, 2_000_000);
-  src = src
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1\s*>/gi, '')
-    .replace(/<svg\b[\s\S]*?<\/svg\s*>/gi, '<svg></svg>');
-  const re = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b[^>]*?(\/?)>/g;
   const stack = [];
   const shape = new Set();
   const counts = Object.fromEntries(COUNTED.map((t) => [t, 0]));
   let elements = 0;
-  let m;
-  while ((m = re.exec(src))) {
-    const closing = m[1] === '/';
-    const tag = m[2].toLowerCase();
+  scanTags(html, ({ closing, tag, selfClose }) => {
     if (closing) {
       const at = stack.lastIndexOf(tag);
       if (at >= 0) stack.length = at;
-      continue;
+      return;
     }
     elements++;
     if (tag in counts) counts[tag]++;
     const depth = stack.length;
     if (STRUCTURAL.has(tag) && depth <= MAX_DEPTH) shape.add(`${Math.min(depth, MAX_DEPTH)}:${tag}`);
-    if (!VOID.has(tag) && m[3] !== '/') stack.push(tag);
-  }
+    if (!VOID.has(tag) && !selfClose) {
+      stack.push(tag);
+      if (stack.length > 512) stack.shift(); // pathological nesting stays bounded
+    }
+  });
   const sig = [...shape].sort().join('|') + '#' + COUNTED.map((t) => `${t}${bucket(counts[t])}`).join(',');
   return {
     hash: createHash('sha1').update(sig).digest('hex').slice(0, 12),
@@ -68,19 +115,53 @@ const SKIP_PATH = /\/(login|signin|sign-in|signup|sign-up|register|logout|auth|c
 export function extractNavLinks(html, baseUrl, { max = 200 } = {}) {
   let base;
   try { base = new URL(baseUrl); } catch { return []; }
-  const src = String(html || '').slice(0, 2_000_000).replace(/<!--[\s\S]*?-->/g, '');
-  const zones = [...src.matchAll(/<(nav|header|footer)\b[\s\S]*?<\/\1\s*>/gi)].map((z) => z[0]);
-  const text = zones.length ? zones.join('\n') : src;
+  const zoneTags = new Set(['nav', 'header', 'footer']);
+  const inZone = [];
+  const anywhere = [];
+  let depth = 0; // how many open nav/header/footer we are inside
+  scanTags(html, ({ closing, tag, attrs }) => {
+    if (zoneTags.has(tag)) { depth = closing ? Math.max(0, depth - 1) : depth + 1; return; }
+    if (closing || tag !== 'a') return;
+    const href = hrefOf(attrs);
+    if (href == null) return;
+    (depth > 0 ? inZone : anywhere).push(href);
+  });
   const out = [];
   const seen = new Set();
-  for (const a of text.matchAll(/<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
-    const url = normalizePageUrl(a[1] ?? a[2], base);
+  for (const href of inZone.length ? inZone : anywhere) {
+    const url = normalizePageUrl(href, base);
     if (!url || seen.has(url)) continue;
     seen.add(url);
     out.push(url);
     if (out.length >= max) break;
   }
   return out;
+}
+
+// The href value of a tag's attribute text, found by a linear scan.
+function hrefOf(attrs) {
+  const lower = attrs.toLowerCase();
+  let from = 0;
+  while (from < lower.length) {
+    const at = lower.indexOf('href', from);
+    if (at < 0) return null;
+    from = at + 4;
+    if (at > 0 && !/\s/.test(lower[at - 1])) continue;
+    let p = from;
+    while (p < attrs.length && /\s/.test(attrs[p])) p++;
+    if (attrs[p] !== '=') continue;
+    p++;
+    while (p < attrs.length && /\s/.test(attrs[p])) p++;
+    const q = attrs[p];
+    if (q === '"' || q === "'") {
+      const end = attrs.indexOf(q, p + 1);
+      return end < 0 ? null : attrs.slice(p + 1, end);
+    }
+    let e = p;
+    while (e < attrs.length && !/\s/.test(attrs[e])) e++;
+    return attrs.slice(p, e);
+  }
+  return null;
 }
 
 /** An absolute, fragment-free, same-origin page URL, or null. */
