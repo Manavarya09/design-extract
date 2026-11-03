@@ -17,7 +17,7 @@ import {
   roundLength, round3, MIN_COLOR_SHARE, MIN_COLOR_COUNT,
 } from './normalize.js';
 
-export { diffSnapshots, changeKeys, summarizeDiff } from './diff.js';
+export { diffSnapshots, changeKeys, summarizeDiff, describeChange, changeLabel } from './diff.js';
 export { deltaE, hexToOklab, matchColors } from './color.js';
 
 export const SCHEMA_VERSION = 1;
@@ -93,6 +93,21 @@ function pickRoles(design, backdrop) {
     fontHeading: heading?.name || null,
     fontBody: body?.name || null,
   };
+}
+
+// The size a page sets each text role in: h1-h3 from the largest scale entry
+// used on that tag, body from the extractor's body style. Read by tag, not by
+// the role scale's labels, which shift when content adds or drops a size.
+function buildTypeRoles(design) {
+  const t = design.typography || {};
+  const out = {};
+  for (const tag of ['h1', 'h2', 'h3']) {
+    const sizes = (t.scale || []).filter(e => (e.tags || []).includes(tag)).map(e => parsePx(e.size)).filter(n => n != null);
+    if (sizes.length) out[tag] = roundLength(Math.max(...sizes));
+  }
+  const body = parsePx(t.body?.size);
+  if (body != null) out.body = roundLength(body);
+  return out;
 }
 
 function buildFonts(design) {
@@ -186,6 +201,7 @@ export function toSnapshot(design, { url, viewport, capturedAt } = {}) {
     colors: buildColors(design, backdrop),
     fonts: buildFonts(design),
     sizes: normalizeLengths((design.typography?.scale || []).map(s => s.size)),
+    typeRoles: buildTypeRoles(design),
     spacing: { base: spacingBase, scale: normalizeLengths(design.spacing?.scale) },
     radii: normalizeLengths((design.borders?.radii || []).map(r => r.value ?? r), { allowZero: false }),
     shadows: buildShadows(design, backdrop),

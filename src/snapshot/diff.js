@@ -8,6 +8,7 @@ import {
 } from './noise.js';
 import { round1 } from './normalize.js';
 import { diffStack, stackLine } from '../stack-xray/snapshot.js';
+import { getSignatures, nameOf } from '../stack-xray/engine.js';
 
 const SEV_ORDER = { major: 0, minor: 1, patch: 2 };
 const CAT_ORDER = ['colors', 'type', 'spacing', 'shape', 'motion', 'components', 'tokens', 'stack'];
@@ -176,15 +177,38 @@ function diffType(a, b) {
     else suppressed.push({ key, reason: 'below-share-threshold' });
   }
 
+  // Role sizes: "H1 48px -> 72px" is what a person notices, so it is
+  // reported as itself (minor) and the scale values it moved are not repeated.
+  const tra = a.typeRoles || {}, trb = b.typeRoles || {};
+  const movedSizes = new Set();
+  let roleSizeN = 0, roleSizeD = 0;
+  if (a.typeRoles && b.typeRoles) {
+    for (const role of ['h1', 'h2', 'h3', 'body']) {
+      const from = tra[role] ?? null, to = trb[role] ?? null;
+      if (from == null || to == null) continue;
+      roleSizeN++;
+      if (lengthsEqual(from, to)) continue;
+      roleSizeD++;
+      changes.push(change(`type.size.${role}`, 'type', 'changed', 'minor', from, to));
+      movedSizes.add(from); movedSizes.add(to);
+    }
+  }
+
   // Font-size scale.
   const sz = matchNumbers(a.sizes || [], b.sizes || [], lengthsEqual);
+  for (const list of [sz.unmatchedA, sz.unmatchedB]) {
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (movedSizes.has(list[i])) { suppressed.push({ key: `sizes.value:${list[i]}`, reason: 'covered-by-role-size' }); list.splice(i, 1); }
+    }
+  }
   for (const v of sz.unmatchedA) changes.push(change(`sizes.value:${v}`, 'type', 'removed', 'patch', v, null));
   for (const v of sz.unmatchedB) changes.push(change(`sizes.value:${v}`, 'type', 'added', 'patch', null, v));
 
   const dRoles = roleCount ? roleMismatch / roleCount : 0;
   const dSet = Math.max(totalA, totalB) > 0 ? 1 - overlap / Math.max(totalA, totalB) : 0;
   const dSizes = 1 - ratio(sz.matched, sz.matched + sz.unmatchedA.length + sz.unmatchedB.length) || 0;
-  const d = 0.4 * dRoles + 0.3 * dSet + 0.3 * (sz.matched + sz.unmatchedA.length + sz.unmatchedB.length ? dSizes : 0);
+  const dRoleSizes = roleSizeN ? roleSizeD / roleSizeN : 0;
+  const d = 0.4 * dRoles + 0.2 * dSet + 0.2 * (sz.matched + sz.unmatchedA.length + sz.unmatchedB.length ? dSizes : 0) + 0.2 * dRoleSizes;
   return { changes, suppressed, d };
 }
 
@@ -434,6 +458,17 @@ export function diffSnapshots(a, b, { volatileKeys = [] } = {}) {
     }
   }
 
+  // Named tokens restate values. When the values of that kind already moved
+  // ("H1 48px -> 72px"), "token primitive.fontSize.body added" is the same
+  // change in engine terms, so it is held back.
+  const valueCats = new Set(changes.filter(c => c.category !== 'tokens').map(c => c.category));
+  for (let i = changes.length - 1; i >= 0; i--) {
+    const c = changes[i];
+    if (c.category !== 'tokens') continue;
+    const cat = c.key.startsWith('tokens.primitive.fontSize.') ? 'type' : c.key.startsWith('tokens.semantic.color.') ? 'colors' : null;
+    if (cat && valueCats.has(cat)) { suppressed.push({ key: c.key, reason: 'covered-by-values' }); changes.splice(i, 1); }
+  }
+
   sortChanges(changes);
   suppressed.sort((x, y) => (x.key < y.key ? -1 : x.key > y.key ? 1 : x.reason < y.reason ? -1 : 1));
   const counts = { major: 0, minor: 0, patch: 0 };
@@ -491,6 +526,8 @@ function oneLine(c) {
     if (c.kind === 'changed') return `${label} font changed (${c.from} → ${c.to})`;
     return `${label} font ${c.kind} (${c.from || c.to})`;
   }
+  const ts = key.match(/^type\.size\.(h[1-6]|body)$/);
+  if (ts) return `${ts[1] === 'body' ? 'body text' : ts[1].toUpperCase()} size ${px(c.from)} → ${px(c.to)}`;
   if (key === 'spacing.base') {
     return c.kind === 'changed' ? `spacing base unit ${px(c.from)} → ${px(c.to)}` : `spacing base unit ${c.kind} (${px(c.from ?? c.to)})`;
   }
@@ -513,6 +550,36 @@ function oneLine(c) {
   if (key.startsWith('font.family:')) return `font ${c.from || c.to} ${c.kind}`;
   const g = groupOf(key);
   return `${NOUN[g] || g || key} ${fmt(c.from ?? c.to)} ${c.kind}`;
+}
+
+// One change as a sentence: "primary colour changed (#533afd → #0a7c5c, ΔE 32)".
+export function describeChange(c) {
+  return oneLine(c);
+}
+
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+
+// A short noun for the thing that changed, for list rows: "Primary colour",
+// "H1 size", "Button radius". Never an engine key.
+export function changeLabel(c) {
+  const key = String(c?.key || '');
+  if (key.startsWith('colors.role.')) return cap(ROLE_LABEL[key.slice(12)] || `${key.slice(12)} colour`);
+  if (key === 'font.heading') return 'Heading font';
+  if (key === 'font.body') return 'Body font';
+  if (key.startsWith('font.family:')) return `Font ${key.slice(12)}`;
+  const ts = key.match(/^type\.size\.(h[1-6]|body)$/);
+  if (ts) return ts[1] === 'body' ? 'Body text size' : `${ts[1].toUpperCase()} size`;
+  if (key === 'spacing.base') return 'Spacing base unit';
+  const comp = key.match(/^components\.([a-zA-Z]+)\.radius$/);
+  if (comp) return `${cap(comp[1].replace(/s$/, ''))} radius`;
+  if (key.startsWith('components.')) return cap(key.slice(11).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase());
+  if (key.startsWith('stack.')) return nameOf(key.slice(6), getSignatures());
+  if (key.startsWith('tokens.')) return `Token ${key.slice(7)}`;
+  if (key.startsWith('shadows.')) return 'Shadow';
+  const g = groupOf(key);
+  if (g === 'radii.value') return 'Corner radius';
+  if (g && NOUN[g]) return cap(NOUN[g]);
+  return cap(key.replace(/[._:-]+/g, ' ').trim()) || 'Change';
 }
 
 // Human-readable lines for UIs, emails and the CLI. Several plain add/remove
