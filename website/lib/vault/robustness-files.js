@@ -19,7 +19,8 @@ const DAY = 24 * 3600 * 1000;
 const RESULT = 'result.json.gz';
 const SUMMARY = 'summary.json';
 // Only these names are ever read back: a folder, then a plain file name.
-const SAFE_FILE = /^(shots|cvd)\/[a-z0-9][a-z0-9._-]*\.(jpg|png)$/;
+// Condition ids are camelCase (forcedColors.jpg), so upper case is allowed.
+const SAFE_FILE = /^(shots|cvd)\/[A-Za-z0-9][A-Za-z0-9._-]*\.(jpg|png)$/;
 const TYPES = { jpg: 'image/jpeg', png: 'image/png' };
 
 export function isSafeRobustnessFile(name) {
