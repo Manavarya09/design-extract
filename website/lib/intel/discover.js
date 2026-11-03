@@ -10,7 +10,7 @@ export const KINDS = ['home', 'pricing', 'product', 'changelog', 'blog', 'career
 const RULES = {
   pricing: { path: /^\/(pricing|plans?|prices?|price-plans|buy)(\/|$)/, label: /^(pricing|plans( (&|and) pricing)?|prices)$/i },
   product: { path: /^\/(product|products|features?|platform|solutions?|tour|how-it-works)(\/|$)/, label: /^(product|products|features|platform|solutions?|tour)$/i },
-  changelog: { path: /^\/(changelog|change-log|release-notes|releases|whats-new|what-s-new|updates|now|new)(\/|$)/, label: /^(changelog|release notes|what'?s new|updates|now|new)$/i },
+  changelog: { path: /^\/(changelog|change-log|release-notes|releases|whats-new|what-s-new|updates|now)(\/|$)/, label: /^(changelog|release notes|what'?s new|updates|now)$/i },
   blog: { path: /^\/(blog|news|journal|stories|articles|insights|newsroom|press)(\/|$)/, label: /^(blog|news|journal|stories|newsroom)$/i },
   careers: { path: /^\/(careers|jobs|join-us|join|work-with-us|hiring|about\/careers|company\/careers)(\/|$)/, label: /^(careers|jobs|we'?re hiring|join us)$/i },
   docs: { path: /^\/(docs|documentation|developers?|guides|help|api|reference|learn)(\/|$)/, label: /^(docs|documentation|developers?|api|help( center)?)$/i },

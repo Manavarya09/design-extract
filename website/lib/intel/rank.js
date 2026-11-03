@@ -111,7 +111,7 @@ export function marketTrends(competitors) {
   if (rewrote.length >= 2) out.push({ id: 'trend.rewrites', kind: 'rewrites', text: `${rewrote.length} of ${n} competitors rewrote their homepage headline this quarter.`, facts: { count: rewrote.length, total: n, names: rewrote.map((c) => c.name) } });
 
   // Shipping cadence this week.
-  const posts = rivals.map((c) => ({ name: c.name, count: (c.changesWeek || []).filter((x) => x.kind === 'changelog_post').length })).filter((x) => x.count > 0).sort((a, b) => b.count - a.count);
+  const posts = rivals.map((c) => ({ name: c.name, count: (c.changesWeek || []).filter((x) => x.kind === 'changelog_post').reduce((n, x) => n + (x.facts?.count || 1), 0) })).filter((x) => x.count > 0).sort((a, b) => b.count - a.count);
   if (posts.length) {
     const top = posts[0];
     out.push({ id: 'trend.cadence', kind: 'cadence', text: `${top.name} shipped the most this week: ${top.count} changelog ${plural(top.count, 'post')}.`, facts: { name: top.name, count: top.count, total_posts: posts.reduce((s, x) => s + x.count, 0) } });

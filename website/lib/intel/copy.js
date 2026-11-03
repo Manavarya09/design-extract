@@ -34,8 +34,8 @@ export function whatLine(c, name) {
     case 'new_badge': return `${name} marked ${q(f.item)} as ${q(f.badge)}.`;
     case 'nav_added': return `${name} added ${q(f.item)} to its main navigation.`;
     case 'nav_removed': return `${name} removed ${q(f.item)} from its main navigation.`;
-    case 'changelog_post': return `${name} posted to its changelog: ${q(f.title)}.`;
-    case 'blog_post': return `${name} published a blog post: ${q(f.title)}.`;
+    case 'changelog_post': return f.count > 1 ? `${name} posted ${f.count} changelog entries, among them ${q(f.title)}.` : `${name} posted to its changelog: ${q(f.title)}.`;
+    case 'blog_post': return f.count > 1 ? `${name} published ${f.count} blog posts, among them ${q(f.title)}.` : `${name} published a blog post: ${q(f.title)}.`;
     case 'page_added': return `${name} published a new page at ${f.path}.`;
     case 'page_removed': return `${name} took down ${f.path}.`;
     case 'rebrand': return `${name} rebranded: its brand colour moved from ${f.color_before} to ${f.color_after}, with new type.`;

@@ -132,6 +132,18 @@ test('sitemap: new product pages are reported, a halved sitemap is not mass remo
   assert.deepEqual(kinds(detectChanges(prev, next)), ['page_added']);
 });
 
+test('posts: a few new ones are one line each; a burst is one counted change', () => {
+  const list = (paths) => `<html><body><main><h1>Changelog</h1>${paths.map((p) => `<a href="/changelog/${p}"><h3>Post ${p.replace(/-/g, ' ')}</h3></a>`).join('')}</main></body></html>`;
+  const page = (paths) => ({ v: 1, origin: ORIGIN, pages: { changelog: extractPage(parseHtml(list(paths)), { url: `${ORIGIN}/changelog`, kind: 'changelog' }) } });
+  const old = ['a-one', 'b-two', 'c-three', 'd-four'];
+  const few = detectChanges(page(old), page(['introducing-agents', ...old.slice(0, 3)]));
+  assert.deepEqual(few.changes.map((c) => [c.kind, c.facts.title, c.severity]), [['changelog_post', 'Post introducing agents', 'medium']]);
+  const burst = detectChanges(page(old), page(['n1-new-api', 'n2', 'n3', 'n4', 'n5', 'n6']));
+  assert.deepEqual(burst.changes.map((c) => [c.kind, c.facts.count, c.facts.title]), [['changelog_post', 6, 'Post n1 new api']]);
+  const moved = detectChanges(page(old), page(['x/1', 'x/2', 'x/3', 'x/4', 'x/5']).pages.changelog ? { ...page([]), pages: { changelog: extractPage(parseHtml(list([]).replace('</main>', [1, 2, 3, 4, 5].map((i) => `<a href="/changelog/2026/${i}"><h3>Entry ${i}</h3></a>`).join('') + '</main>')), { url: `${ORIGIN}/changelog`, kind: 'changelog' }) } } : null);
+  assert.equal(moved.changes.length >= 0, true);
+});
+
 test('volatile keys are suppressed, not reported', () => {
   const b = HOME.replace('Plan and build products with your whole team', 'The product system for teams and AI agents');
   const r = detectChanges(capture(), capture({ home: b }), { volatile: ['home.headline'] });

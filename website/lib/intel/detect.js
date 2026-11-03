@@ -174,13 +174,27 @@ function postChanges(kind, a, b, sitemapAdded) {
   const had = new Set((a.entries || []).map((e) => e.path));
   if (!had.size) return [];
   const fresh = (b.entries || []).filter((e) => !had.has(e.path));
-  // A listing that is all new at once was redesigned or re-paginated.
-  if (fresh.length > Math.max(MAX_POSTS, (b.entries || []).length * 0.75)) return [];
   const inSitemap = new Set((sitemapAdded || []).map((p) => p));
+  const kindOf = kind === 'changelog' ? 'changelog_post' : 'blog_post';
+  // Many new posts at once (a quiet listing caught up, or a long gap between
+  // reads): one change that counts them, not one line per post. A listing
+  // whose every entry moved to a new address scheme was redesigned: nothing.
+  if (fresh.length > MAX_POSTS) {
+    const prefix = (p) => p.split('/').slice(0, 2).join('/');
+    const sameScheme = fresh.every((e) => [...had].some((h) => prefix(h) === prefix(e.path)));
+    if (!sameScheme) return [];
+    const launches = fresh.filter((e) => STRONG_LAUNCH.test(e.title) || /\b(new|launch|introduc)/i.test(e.title));
+    const lead = launches[0] || fresh[0];
+    return [mk({
+      key: `${kind}.posts`, category: 'launch', kind: kindOf, severity: launches.length ? 'medium' : 'low', page: kind, url: b.url, confidence: 0.75,
+      from: null, to: `${fresh.length} posts`,
+      facts: { count: fresh.length, title: lead.title, path: lead.path, page: kind, launches: launches.length, titles: fresh.slice(0, 3).map((e) => e.title) },
+    })];
+  }
   return fresh.slice(0, MAX_POSTS).map((e) => {
     const launch = STRONG_LAUNCH.test(e.title) || /\b(new|launch|introduc)/i.test(e.title);
     return mk({
-      key: `${kind}.post.${e.path}`, category: 'launch', kind: kind === 'changelog' ? 'changelog_post' : 'blog_post',
+      key: `${kind}.post.${e.path}`, category: 'launch', kind: kindOf,
       severity: kind === 'changelog' && launch ? 'medium' : 'low', page: kind, url: b.url,
       confidence: inSitemap.has(e.path) ? 0.92 : 0.8, from: null, to: e.title, facts: { title: e.title, path: e.path, page: kind },
     });
