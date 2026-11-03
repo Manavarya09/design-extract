@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="designlang">
   <title>designlang</title>
-  <!-- The dl ligature for navy backgrounds, in the lighter --purple. -->
+  <!-- The dl ligature for navy backgrounds, in the site's lighter purple (#a66ef0). -->
   <path d="M35 40A14 14 0 1 0 35 40.01M35 54V15A7.5 7.5 0 0 1 50 15V44A10 10 0 0 0 60 54" fill="none" stroke="#a66ef0" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
