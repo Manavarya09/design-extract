@@ -7,6 +7,7 @@ import StructuredData from './components/StructuredData';
 import MobileMenu from './components/MobileMenu';
 import AccountMenu from './components/account/AccountMenu';
 import NavLinks from './components/NavLinks';
+import RevealObserver from './components/RevealObserver';
 import PaywallDialog from './components/account/PaywallDialog';
 import {
   SITE_URL,
@@ -211,6 +212,8 @@ function Footer() {
             <span>Built by <a href="https://www.manavaryasingh.com" target="_blank" rel="noreferrer">Manav Arya Singh</a></span>
           </div>
           <div className="ftr-bottom-right">
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
             <span>© {new Date().getFullYear()} designlang. MIT licensed.</span>
           </div>
         </div>
@@ -226,12 +229,19 @@ export default function RootLayout({ children }) {
       : null;
 
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${script.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${script.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
         <link rel="author" href="https://manavaryasingh.com" />
         <link rel="me" href="https://github.com/Manavarya09" />
+        {/* Scroll reveals hide content only once JS is running and motion is
+            allowed; globals.css also forces it visible after 3s as a fallback. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-anim')}catch(e){}",
+          }}
+        />
         <StructuredData />
         {adsenseClient ? (
           // eslint-disable-next-line @next/next/no-sync-scripts
@@ -248,6 +258,7 @@ export default function RootLayout({ children }) {
         <Footer />
         <SponsorSlot />
         <PaywallDialog />
+        <RevealObserver />
         {/* Vercel-only scripts: they 404 on the static site. */}
         {!STATIC_SITE && <Analytics />}
         {!STATIC_SITE && <SpeedInsights />}

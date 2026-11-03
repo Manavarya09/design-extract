@@ -60,17 +60,18 @@ function Hero() {
         <div className="hero-grid">
           <div className="hero-copy">
             <h1 className="h1">
-              Read any site&rsquo;s
-              <svg className="hero-squiggle" viewBox="0 0 120 60" aria-hidden fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 48C22 20 40 10 52 22s-6 30 12 26S96 22 110 10" />
-                <path d="M94 8l16 2-4 15" />
-              </svg>
+              Read any <span className="nowrap">site&rsquo;s<span className="hero-squiggle-anchor" aria-hidden>
+                <svg className="hero-squiggle" viewBox="0 0 120 60" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 48C22 20 40 10 52 22s-6 30 12 26S96 22 110 10" />
+                  <path d="M94 8l16 2-4 15" />
+                </svg>
+              </span></span>
               <br />
               <strong>design system</strong>
             </h1>
             <p className="lede">
-              Paste a URL. designlang opens it in a real browser and hands back its colours, type,
-              spacing and components as tokens for Tailwind, CSS, Figma and your AI editor.
+              Paste a URL and a real browser reads its colours, type and spacing, then hands them
+              back as tokens for Tailwind, Figma and your AI editor.
             </p>
             <div className="hero-cta">
               <a href="#demo" className="btn-pill">Read a site<span className="btn-pill-arrow"><Arrow /></span></a>
@@ -173,14 +174,14 @@ function FeaturesSection() {
         </header>
 
         <div className="stat-row">
-          <div className="stat-tile tone-purple"><span className="stat-num">11</span><span className="stat-label">output formats, from Tailwind to SwiftUI</span></div>
-          <div className="stat-tile tone-lime"><span className="stat-num">26</span><span className="stat-label">capabilities in one command</span></div>
-          <div className="stat-tile tone-grey"><span className="stat-num">MIT</span><span className="stat-label">licensed. The CLI is free, for good.</span></div>
+          <div className="stat-tile tone-purple" data-reveal style={{ '--i': 0 }}><span className="stat-num" data-count="11">11</span><span className="stat-label">output formats, from Tailwind to SwiftUI</span></div>
+          <div className="stat-tile tone-lime" data-reveal style={{ '--i': 1 }}><span className="stat-num" data-count="26">26</span><span className="stat-label">capabilities in one command</span></div>
+          <div className="stat-tile tone-grey" data-reveal style={{ '--i': 2 }}><span className="stat-num">MIT</span><span className="stat-label">licensed. The CLI is free, for good.</span></div>
         </div>
 
         <div className="feature-grid">
-          {FEATURES_GRID.map(({ tone, Art, title, body }) => (
-            <article key={title} className={`feature-card ${tone}`}>
+          {FEATURES_GRID.map(({ tone, Art, title, body }, i) => (
+            <article key={title} className={`feature-card ${tone}`} data-reveal style={{ '--i': i % 3 }}>
               <Art className="feature-art" />
               <h3>{title}</h3>
               <p>{body}</p>
