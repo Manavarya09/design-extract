@@ -95,7 +95,10 @@ export function readTarGz(gz, { limits = TAR_LIMITS } = {}) {
       const prefix = str(h, 345, 155);
       name = prefix ? `${prefix}/${str(h, 0, 100)}` : str(h, 0, 100);
     }
-    // GitHub wraps everything in "<owner>-<repo>-<sha>/"
+    // GitHub wraps everything in "<owner>-<repo>-<sha>/". An absolute name, or
+    // one whose top folder is a dot segment, is refused before that is cut.
+    const top = name.split('/')[0];
+    if (!top || top === '.' || top === '..' || name.startsWith('/')) { skipped.push({ path: name.slice(0, 160), reason: 'unsafe_name' }); continue; }
     const rel = name.replace(/\/+$/, '').split('/').slice(1).join('/');
     if (!rel) continue;
     if (type === '5') continue;
