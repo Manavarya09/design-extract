@@ -6,6 +6,9 @@
 // read is skipped rather than guessed. Cost is linear in the input.
 
 export const MAX_CSS_BYTES = 4 * 1024 * 1024;
+// Bounds for untrusted input: nesting depth, a resolved selector, selectors per
+// rule, '&' substitutions per sheet, a declaration, and a selector we will rate.
+export const LIMITS = { depth: 16, selector: 4096, perRule: 50, ampersands: 5000, decl: 4096, specSelector: 2048, specDepth: 8 };
 
 export function stripComments(text, { lineComments = false } = {}) {
   let out = '';
@@ -66,7 +69,7 @@ function parseDecl(raw) {
   if (colon <= 0) return null;
   const prop = raw.slice(0, colon).trim();
   if (!/^(--[\w-]+|\$[\w-]+|@[\w-]+|-?[a-zA-Z][\w-]*)$/.test(prop)) return null;
-  let value = raw.slice(colon + 1).trim();
+  let value = raw.slice(colon + 1, colon + 1 + LIMITS.decl).trim();
   let important = false;
   const m = /\s*!\s*important\s*$/i.exec(value);
   if (m) { important = true; value = value.slice(0, m.index).trim(); }
@@ -75,9 +78,16 @@ function parseDecl(raw) {
   return { prop: keep ? prop : prop.toLowerCase(), value, important };
 }
 
-function joinSelector(parent, sel) {
-  if (!parent) return sel;
-  return sel.includes('&') ? sel.replaceAll('&', parent) : `${parent} ${sel}`;
+// Length checks come before the string is built, so a nest of `& &` can never
+// allocate more than LIMITS.selector characters. Returns null past a limit.
+function joinSelector(parent, sel, budget) {
+  if (!parent) return sel.length <= LIMITS.selector ? sel : null;
+  let amps = 0;
+  for (let i = 0; i < sel.length; i++) if (sel.charCodeAt(i) === 38) amps++;
+  const length = amps ? sel.length - amps + amps * parent.length : parent.length + 1 + sel.length;
+  if (length > LIMITS.selector || budget.ampersands + amps > LIMITS.ampersands) return null;
+  budget.ampersands += amps;
+  return amps ? sel.replaceAll('&', parent) : `${parent} ${sel}`;
 }
 
 /**
@@ -90,7 +100,8 @@ export function parseCss(text, { lang = 'css', sheet = '' } = {}) {
   const rules = [];
   const decls = [];
   // kind: 'root' | 'rule' | 'container' | 'opaque'
-  const stack = [{ kind: 'root', selector: '', context: '', rule: null }];
+  const stack = [{ kind: 'root', selector: '', first: '', context: '', rule: null }];
+  const budget = { ampersands: 0 };
   let buf = '';
   let paren = 0;
   let quote = null;
@@ -138,20 +149,24 @@ export function parseCss(text, { lang = 'css', sheet = '' } = {}) {
       if (prelude.startsWith('@')) {
         const name = /^@([\w-]+)/.exec(prelude)?.[1]?.toLowerCase() || '';
         if (OPAQUE.has(name)) {
-          stack.push({ kind: 'opaque', selector: parent.selector, context: parent.context, rule: null });
+          stack.push({ kind: 'opaque', selector: parent.selector, first: parent.first, context: parent.context, rule: null });
         } else if (CONTAINERS.has(name)) {
-          stack.push({ kind: 'container', selector: parent.selector, context: `${parent.context}${parent.context ? ' ' : ''}${prelude.slice(0, 120)}`, rule: parent.rule });
+          stack.push({ kind: 'container', selector: parent.selector, first: parent.first, context: `${parent.context}${parent.context ? ' ' : ''}${prelude.slice(0, 120)}`, rule: parent.rule });
         } else {
-          stack.push({ kind: 'container', selector: parent.selector, context: parent.context, rule: parent.rule });
+          stack.push({ kind: 'container', selector: parent.selector, first: parent.first, context: parent.context, rule: parent.rule });
         }
-      } else if (parent.kind === 'opaque') {
-        stack.push({ kind: 'opaque', selector: parent.selector, context: parent.context, rule: null });
+      } else if (parent.kind === 'opaque' || stack.length >= LIMITS.depth) {
+        stack.push({ kind: 'opaque', selector: parent.selector, first: parent.first, context: parent.context, rule: null });
       } else {
-        const parentSel = parent.selector ? splitTopLevel(parent.selector, ',')[0] : '';
-        const sels = splitTopLevel(prelude, ',').map((s) => joinSelector(parentSel, s));
-        const rule = { selectors: sels, context: parent.context, sheet, important: 0, declCount: 0 };
-        rules.push(rule);
-        stack.push({ kind: 'rule', selector: sels.join(', '), context: parent.context, rule });
+        const sels = splitTopLevel(prelude.slice(0, LIMITS.selector * 2), ',').slice(0, LIMITS.perRule)
+          .map((x) => joinSelector(parent.first, x, budget)).filter((x) => x !== null);
+        if (!sels.length) {
+          stack.push({ kind: 'opaque', selector: parent.selector, first: parent.first, context: parent.context, rule: null });
+        } else {
+          const rule = { selectors: sels, context: parent.context, sheet, important: 0, declCount: 0 };
+          rules.push(rule);
+          stack.push({ kind: 'rule', selector: sels[0], first: sels[0], context: parent.context, rule });
+        }
       }
       continue;
     }
@@ -180,29 +195,39 @@ function balanced(str, openIdx) {
 
 const cmp = (a, b) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]);
 
-/** [ids, classes, types] for one complex selector. */
-export function specificity(selector) {
-  let s = String(selector || '').replace(/"[^"]*"|'[^']*'/g, '""');
+/**
+ * [ids, classes, types] for one complex selector. Selectors longer than
+ * LIMITS.specSelector, or nested deeper than LIMITS.specDepth, rate [0,0,0]:
+ * they are not worth the time and a hostile one must not cost any.
+ */
+export function specificity(selector, depth = 0) {
+  if (depth > LIMITS.specDepth) return [0, 0, 0];
+  const raw = String(selector || '');
+  if (raw.length > LIMITS.specSelector) return [0, 0, 0];
+  const src = raw.replace(/"[^"]*"|'[^']*'/g, '""');
   const total = [0, 0, 0];
-  const add = (t) => { total[0] += t[0]; total[1] += t[1]; total[2] += t[2]; };
 
-  // Functional pseudo-classes first.
+  // Functional pseudo-classes: one forward pass, each character visited once per level.
+  const fn = /:(where|is|not|has|matches|-webkit-any|-moz-any)\(/gi;
+  let s = '';
+  let pos = 0;
   for (;;) {
-    const m = /:(where|is|not|has|matches|-webkit-any|-moz-any)\(/i.exec(s);
-    if (!m) break;
+    fn.lastIndex = pos;
+    const m = fn.exec(src);
+    if (!m) { s += src.slice(pos); break; }
     const open = m.index + m[0].length - 1;
-    const close = balanced(s, open);
-    if (close === -1) { s = s.slice(0, m.index); break; }
-    const inner = s.slice(open + 1, close);
+    const close = balanced(src, open);
+    s += src.slice(pos, m.index) + ' ';
+    if (close === -1) break; // unclosed: drop the rest
     if (m[1].toLowerCase() !== 'where') {
       let best = [0, 0, 0];
-      for (const part of splitTopLevel(inner, ',')) {
-        const sp = specificity(part);
+      for (const part of splitTopLevel(src.slice(open + 1, close), ',')) {
+        const sp = specificity(part, depth + 1);
         if (cmp(sp, best) > 0) best = sp;
       }
-      add(best);
+      total[0] += best[0]; total[1] += best[1]; total[2] += best[2];
     }
-    s = `${s.slice(0, m.index)} ${s.slice(close + 1)}`;
+    pos = close + 1;
   }
 
   s = s.replace(/\[[^\]]*\]/g, () => { total[1]++; return ' '; });

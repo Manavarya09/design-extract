@@ -9,7 +9,7 @@ export { analyzeSheets, REPORT_KIND } from './analyze.js';
 export { scoreStats, applyEffect, applyEffects, gradeFor, WEIGHTS, emptyStats, categoryCoverage } from './score.js';
 export { parseCss, specificity } from './css.js';
 export { clusterColors, clusterLengths, DEFAULT_DELTA_E } from './cluster.js';
-export { collectUrl, collectPaths, findStyles, defaultFetchText, isUrlTarget, LIMITS } from './source.js';
+export { collectUrl, collectPaths, findStyles, HTML_LIMITS, defaultFetchText, isUrlTarget, LIMITS } from './source.js';
 export { formatText, formatMarkdown, formatJson } from './format.js';
 
 /** Score a URL or a path/glob. `options.fetchText` and `options.guard` are for hosted use. */

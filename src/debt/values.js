@@ -93,7 +93,7 @@ const GENERIC_FAMILY = new Set(['serif', 'sans-serif', 'monospace', 'cursive', '
  * (empty when the property is not a design value).
  */
 export function readDeclaration(prop, value) {
-  const v = String(value).trim();
+  const v = String(value).slice(0, 2000).trim(); // bounded: the regexes below are not run on more
   const out = [];
   const tokenOnly = isTokenRef(v);
   const varOnly = /var\(/i.test(v) || tokenOnly;

@@ -61,20 +61,57 @@ function attr(tag, name) {
   return m ? (m[1] ?? m[2] ?? m[3] ?? '') : null;
 }
 
-/** { links[], styles[] } from an HTML string. Linear, bounded. */
+export const HTML_LIMITS = { tags: 500, tagChars: 4096, styleBlocks: 200, styleBytes: 4 * 1024 * 1024 };
+
+/**
+ * { links[], styles[] } from an HTML string. One forward indexOf scan per tag
+ * name over a lowercased copy; each opener looks for its closer once, and the
+ * scan stops at the first opener with no closer, so unclosed openers cost O(n)
+ * in total. Tag and block counts are capped.
+ */
 export function findStyles(html) {
+  const src = String(html ?? '');
+  const lower = src.replace(/[A-Z]+/g, (m) => m.toLowerCase()); // ASCII only, so indexes match src
   const links = [];
   const styles = [];
-  for (const m of html.matchAll(/<link\b[^>]*>/gi)) {
-    const tag = m[0];
+
+  let at = 0;
+  let seen = 0;
+  while (seen < HTML_LIMITS.tags) {
+    const i = lower.indexOf('<link', at);
+    if (i === -1) break;
+    seen++;
+    const c = lower.charCodeAt(i + 5);
+    const end = lower.indexOf('>', i);
+    if (end === -1) break; // no closer anywhere after: nothing more to find
+    at = end + 1;
+    if (!(c === 32 || c === 9 || c === 10 || c === 13 || c === 47 || c === 62)) continue; // <linkfoo
+    if (end - i > HTML_LIMITS.tagChars) continue;
+    const tag = src.slice(i, end + 1);
     const rel = (attr(tag, 'rel') || '').toLowerCase();
     const as = (attr(tag, 'as') || '').toLowerCase();
     if (!(rel.split(/\s+/).includes('stylesheet') || (rel.includes('preload') && as === 'style'))) continue;
     const href = attr(tag, 'href');
     if (href) links.push(href.replace(/&amp;/g, '&'));
   }
-  for (const m of html.matchAll(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi)) {
-    if (m[2].trim()) styles.push({ text: m[2], lang: /lang\s*=\s*["']?(scss|sass|less)/i.exec(m[1])?.[1]?.toLowerCase() || 'css' });
+
+  at = 0;
+  let bytes = 0;
+  while (styles.length < HTML_LIMITS.styleBlocks && bytes < HTML_LIMITS.styleBytes) {
+    const i = lower.indexOf('<style', at);
+    if (i === -1) break;
+    const gt = lower.indexOf('>', i);
+    if (gt === -1) break;
+    const c = lower.charCodeAt(i + 6);
+    if (!(c === 32 || c === 9 || c === 10 || c === 13 || c === 62)) { at = gt + 1; continue; }
+    const close = lower.indexOf('</style', gt);
+    if (close === -1) break; // an unclosed <style> ends the scan; later openers have no closer either
+    at = close + 7;
+    const text = src.slice(gt + 1, close);
+    if (!text.trim()) continue;
+    bytes += text.length;
+    const head = src.slice(i, Math.min(gt, i + HTML_LIMITS.tagChars));
+    styles.push({ text, lang: /lang\s*=\s*["']?(scss|sass|less)/i.exec(head)?.[1]?.toLowerCase() || 'css' });
   }
   return { links, styles };
 }
