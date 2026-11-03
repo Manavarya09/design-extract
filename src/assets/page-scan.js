@@ -147,10 +147,11 @@ export function scanDom(opts) {
     if (own.trim()) return own.trim().slice(0, 60);
     const ctl = svg.closest('a, button, [role="button"], label, summary');
     if (!ctl) return '';
+    // Only an icon-only control is named after its icon: next to text ("GitHub
+    // Universe recap  ->") the label describes the link, not the arrow.
+    if ((ctl.textContent || '').replace(/\s+/g, '').length) return '';
     const named = ctl.getAttribute('aria-label') || ctl.getAttribute('title') || '';
-    if (named.trim()) return named.trim().slice(0, 60);
-    const text = (ctl.textContent || '').replace(/\s+/g, ' ').trim();
-    return text && text.length <= 32 ? text : '';
+    return named.trim().slice(0, 60);
   };
   const hrefOf = (svg) => {
     const a = svg.closest('a[href]');
