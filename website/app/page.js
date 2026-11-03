@@ -1,20 +1,11 @@
 import Theatre from './components/theatre/Theatre';
-import Grainient from './components/Grainient';
 import RedditMarquee from './components/RedditMarquee';
 import CopyCmd from './components/CopyCmd';
+import BrandMarks from './components/BrandMarks';
+import { ReadIllustration, TokensIllustration, PlatformsIllustration, EditorIllustration, ContrastIllustration, DriftIllustration } from './components/Illustrations';
 import { FAQ } from './seo-config';
+import { PLAN } from '../lib/plan.js';
 
-const FEATURES = [
-  { tag: 'tokens', title: 'W3C DTCG tokens', body: 'Primitive, semantic and composite tokens — straight to Tailwind, CSS vars, Figma variables, shadcn theme.' },
-  { tag: 'multi-platform', title: 'iOS, Android, Flutter, Web', body: 'One run, eight platforms. SwiftUI, Compose, Dart, React, Vue, Svelte, WordPress block theme.' },
-  { tag: 'mcp', title: 'Stdio MCP server', body: 'Plug into Claude Code, Cursor or Windsurf. Your editor speaks design tokens natively.' },
-  { tag: 'a11y', title: 'WCAG remediation', body: 'Real contrast audit, with the smallest hue-shift that passes AA. Not just a red badge.' },
-  { tag: 'voice', title: 'Voice + anatomy', body: 'Real headlines, real CTAs, real component slots — extracted, named, and typed.' },
-  { tag: 'pdf', title: 'Brand books, native PDF', body: 'Print-ready brand guidelines with chapter breaks, running footers and DTCG attached.' },
-  { tag: 'css health', title: 'CSS health audit', body: 'Specificity, dead rules, duplicate declarations. Fix what AI agents will trip over.' },
-  { tag: 'dark mode', title: 'Dark-mode pairing', body: 'Walks both themes, diffs them, and emits a dual token set. No guessing.' },
-  { tag: 'ci', title: 'Drift CI bot', body: 'Snapshots design tokens. Fails the build when the system silently drifts.' },
-];
 
 // Real comments from r/ClaudeAI launch thread.
 // https://www.reddit.com/r/ClaudeAI/comments/1sm23sp/
@@ -40,221 +31,166 @@ const GALLERY = [
   { host: 'spotify.com', slug: 'spotify-com', primary: '#1ed760', accent: '#346e4a', bg: '#121212', grade: 'A-' },
 ];
 
+function Sparkle({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden fill="currentColor">
+      <path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z" />
+    </svg>
+  );
+}
+
+function Arrow() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 14 14 4M6 4h8v8" />
+    </svg>
+  );
+}
+
+// Real values from the stripe.com read in public/gallery/stripe-com.
+const STRIPE = {
+  palette: [['#533afd', 'brand'], ['#061b31', 'text'], ['#e5edf5', 'surface'], ['#81b81a', 'accent']],
+  spacing: [28, 32, 40, 48, 64],
+};
+
 function Hero() {
   return (
-    <section className="hero" id="extract">
-      <div className="hero-bg" aria-hidden>
-        <Grainient
-          color1="#5c1414"
-          color2="#0b0b0c"
-          color3="#1c0a0a"
-          timeSpeed={0.06}
-          colorBalance={0.0}
-          warpStrength={0.8}
-          warpFrequency={3.5}
-          warpSpeed={0.8}
-          warpAmplitude={40.0}
-          blendAngle={0.0}
-          blendSoftness={0.2}
-          rotationAmount={300.0}
-          noiseScale={2.0}
-          grainAmount={0.06}
-          grainScale={2.0}
-          grainAnimated={false}
-          contrast={1.0}
-          gamma={1.0}
-          saturation={0.6}
-          centerX={0.0}
-          centerY={0.0}
-          zoom={0.85}
-        />
-      </div>
+    <section className="hero">
       <div className="wrap">
-        <div className="hero-copy">
-          <h1 className="h1">Read any website&rsquo;s design system.</h1>
-          <p className="lede">
-            Paste a URL. designlang opens it in a real browser and hands back its colours, type,
-            spacing and components as tokens for Tailwind, CSS, Figma and your AI editor.
-          </p>
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <h1 className="h1">
+              Read any site&rsquo;s
+              <svg className="hero-squiggle" viewBox="0 0 120 60" aria-hidden fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 48C22 20 40 10 52 22s-6 30 12 26S96 22 110 10" />
+                <path d="M94 8l16 2-4 15" />
+              </svg>
+              <br />
+              <strong>design system</strong>
+            </h1>
+            <p className="lede">
+              Paste a URL. designlang opens it in a real browser and hands back its colours, type,
+              spacing and components as tokens for Tailwind, CSS, Figma and your AI editor.
+            </p>
+            <div className="hero-cta">
+              <a href="#demo" className="btn-pill">Read a site<span className="btn-pill-arrow"><Arrow /></span></a>
+              <CopyCmd cmd="npx designlang stripe.com" />
+            </div>
+            <p className="hero-note">Your first live read here is free. The CLI is free and open source.</p>
+          </div>
+
+          <div className="hero-art" role="img" aria-label="What designlang read from stripe.com: its palette, its typeface Söhne at weight 300, its spacing scale and the token for its brand colour">
+            <div className="art-card art-palette">
+              <div className="art-card-head"><span>Palette</span><span>stripe.com</span></div>
+              <div className="art-swatches">
+                {STRIPE.palette.map(([hex, role]) => (
+                  <div key={hex} className="art-swatch"><span style={{ background: hex }} /><code>{hex}</code><small>{role}</small></div>
+                ))}
+              </div>
+              <svg className="art-cursor" viewBox="0 0 24 24" aria-hidden><path d="M5 3l14 8-6 1.6L10 19z" fill="#1b1d3a" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+            </div>
+            <div className="art-card art-type">
+              <b>Aa</b>
+              <span>Söhne, 300</span>
+              <p>Financial infrastructure to grow your revenue.</p>
+            </div>
+            <div className="art-card art-spacing">
+              <div className="art-card-head"><span>Spacing</span><span>px</span></div>
+              <div className="art-ruler">
+                {STRIPE.spacing.map((px) => (
+                  <div key={px}><i style={{ height: px * 0.9 }} /><code>{px}</code></div>
+                ))}
+              </div>
+            </div>
+            <div className="art-card art-token">
+              <code>color.action.primary</code>
+              <span><i style={{ background: '#533afd' }} />#533afd</span>
+            </div>
+            <Sparkle className="art-star" />
+          </div>
         </div>
-        <div className="hero-stage">
-          <Theatre autoStart="stripe.com" redirectOnSubmit />
-        </div>
-        <div className="hero-cli">
-          <span>Prefer the terminal? The CLI is free and open source.</span>
-          <CopyCmd cmd="npx designlang stripe.com" />
+
+        <div className="logo-strip">
+          <p className="logo-strip-label">Reads the design systems of</p>
+          <BrandMarks />
         </div>
       </div>
     </section>
   );
 }
 
+function Showcase() {
+  return (
+    <section className="showcase" id="demo">
+      <Sparkle className="showcase-star" />
+      <div className="wrap">
+        <header className="showcase-head">
+          <h2 className="h2">Your whole design system<br /><strong>in one run</strong></h2>
+          <p className="showcase-sub"><span className="mark-bar">Paste a URL and watch a real browser read it, live.</span></p>
+        </header>
+        <div className="showcase-frame">
+          <span className="showcase-chip showcase-chip-1"><i style={{ background: '#533afd' }} />primary #533afd</span>
+          <span className="showcase-chip showcase-chip-2">Söhne 300</span>
+          <span className="showcase-chip showcase-chip-3">AA 7.4</span>
+          <div className="app-window">
+            <div className="app-bar">
+              <span className="app-bar-brand">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand-mark.svg" alt="" width={20} height={20} />
+                designlang
+              </span>
+              <span className="app-bar-tabs" aria-hidden>
+                <span className="is-on">Read</span><span>Motion</span><span>Studio</span>
+              </span>
+              <span className="app-bar-plan">{PLAN.name}, {PLAN.price}/{PLAN.period}</span>
+            </div>
+            <div className="app-body">
+              <Theatre autoStart="stripe.com" redirectOnSubmit />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const FEATURES_GRID = [
+  { tone: 'tone-purple', Art: TokensIllustration, title: 'W3C design tokens, linked', body: 'Primitive, semantic and composite layers, ready for Tailwind, CSS variables, Figma variables and shadcn.' },
+  { tone: 'tone-lime', Art: PlatformsIllustration, title: 'One run, eleven outputs', body: 'SwiftUI, Jetpack Compose, Flutter, a WordPress block theme and every web format. No second tool.' },
+  { tone: 'tone-white', Art: EditorIllustration, title: 'Lives inside your editor', body: 'An MCP server for Claude Code, Cursor and Windsurf, plus AGENTS.md and .cursorrules written for you.' },
+  { tone: 'tone-grey', Art: ReadIllustration, title: 'Reads the live page', body: 'A real browser renders the site, so you get what shipped: computed colours, fonts and spacing, not guesses.' },
+  { tone: 'tone-white', Art: ContrastIllustration, title: 'Contrast, fixed for you', body: 'A WCAG audit of every colour pair, with the smallest hue shift that passes AA.' },
+  { tone: 'tone-navy', Art: DriftIllustration, title: 'A CI check for drift', body: 'Snapshot your tokens and fail the build when the live design system quietly changes.' },
+];
+
 function FeaturesSection() {
   return (
-    <section className="section bento-section">
+    <section className="section">
       <div className="wrap">
-        <header className="bento-head">
-          <h2 className="h2">Everything you would build by hand.</h2>
-          <p className="lede">
-            Nine extractors, eleven emitters, one design system — for the open web, every native runtime, and your AI editor.
-          </p>
+        <header className="section-head">
+          <h2 className="h2">Everything you&rsquo;d build <strong>by hand</strong></h2>
+          <p className="lede"><span className="mark-bar mark-bar-purple">Nine extractors, eleven output formats, one design system.</span></p>
         </header>
 
-        <div className="bento">
-          {/* Row 1: hero card (DTCG, full width) */}
-          <article className="bento-card bento-hero">
-            <div className="bento-card-text">
-              <h3>W3C DTCG tokens, fully linked.</h3>
-              <p>
-                Primitive, semantic and composite layers. Drop-in for Tailwind, CSS vars, Figma variables,
-                shadcn theme, and React / Vue / Svelte. Reads from the live DOM — the names match
-                what your designers actually shipped.
-              </p>
-            </div>
-            <div className="bento-card-viz" aria-hidden>
-              <div className="dtcg-tree">
-                <div className="dtcg-row"><span className="dtcg-key">primitive.color.brand.500</span><span className="dtcg-swatch" style={{ background: '#dc2626' }} /><span className="dtcg-val">#dc2626</span></div>
-                <div className="dtcg-row dtcg-indent"><span className="dtcg-key">↳ semantic.color.action.primary</span><span className="dtcg-swatch" style={{ background: '#dc2626' }} /><span className="dtcg-val">{'{primitive.color.brand.500}'}</span></div>
-                <div className="dtcg-row dtcg-indent2"><span className="dtcg-key">↳ button.solid.background</span><span className="dtcg-swatch" style={{ background: '#dc2626' }} /><span className="dtcg-val">{'{semantic.color.action.primary}'}</span></div>
-                <div className="dtcg-row" style={{ marginTop: 10 }}><span className="dtcg-key">primitive.spacing.4</span><span className="dtcg-bar" style={{ width: 16 }} /><span className="dtcg-val">16px</span></div>
-                <div className="dtcg-row dtcg-indent"><span className="dtcg-key">↳ semantic.spacing.gutter</span><span className="dtcg-bar" style={{ width: 16 }} /><span className="dtcg-val">{'{primitive.spacing.4}'}</span></div>
-              </div>
-            </div>
-          </article>
-
-          {/* Row 2: two big cards */}
-          <article className="bento-card bento-2">
-            <div className="bento-card-text">
-              <h3>One run, eleven outputs.</h3>
-              <p>iOS SwiftUI, Android Compose, Flutter Dart, WordPress block theme, plus every web format. No second tool.</p>
-            </div>
-            <div className="bento-card-viz bento-platforms" aria-hidden>
-              {[
-                ['Tailwind', '#06b6d4'],
-                ['CSS',      '#264de4'],
-                ['shadcn',   '#0f172a'],
-                ['Figma',    '#a259ff'],
-                ['React',    '#61dafb'],
-                ['Vue',      '#42b883'],
-                ['Svelte',   '#ff3e00'],
-                ['iOS',      '#0071e3'],
-                ['Android',  '#3ddc84'],
-                ['Flutter',  '#02569b'],
-                ['WP',       '#21759b'],
-                ['PDF',      '#dc2626'],
-              ].map(([label, color]) => (
-                <span key={label} className="platform-chip" style={{ background: color }}>{label}</span>
-              ))}
-            </div>
-          </article>
-
-          <article className="bento-card bento-2">
-            <div className="bento-card-text">
-              <h3>Lives inside your editor.</h3>
-              <p>Stdio MCP for Claude Code, Cursor, Windsurf. Plus auto-generated AGENTS.md / .cursorrules / Claude skills.</p>
-            </div>
-            <div className="bento-card-viz" aria-hidden>
-              <pre className="mcp-snippet">
-                <span className="tok-com">{'# .claude/mcp.json'}</span>{'\n'}
-                <span className="tok-pun">{'{'}</span>{'\n'}
-                {'  '}<span className="tok-key">{'"designlang"'}</span>: <span className="tok-pun">{'{'}</span>{'\n'}
-                {'    '}<span className="tok-key">{'"command"'}</span>: <span className="tok-str">{'"npx"'}</span>,{'\n'}
-                {'    '}<span className="tok-key">{'"args"'}</span>: <span className="tok-str">{'["designlang","mcp"]'}</span>{'\n'}
-                {'  '}<span className="tok-pun">{'}'}</span>{'\n'}
-                <span className="tok-pun">{'}'}</span>
-              </pre>
-            </div>
-          </article>
-
-          {/* Row 3: three small cards */}
-          <article className="bento-card bento-3">
-            <h3>WCAG remediation.</h3>
-            <p>The smallest hue-shift that passes AA. Not just a red badge.</p>
-            <div className="bento-card-viz" aria-hidden>
-              <div className="a11y-pair">
-                <div className="a11y-tile a11y-fail" style={{ background: '#7f1d1d', color: '#a06868' }}>
-                  <span className="a11y-aa">Aa</span>
-                  <span className="a11y-ratio">2.1, fails</span>
-                </div>
-                <span className="a11y-arrow">→</span>
-                <div className="a11y-tile a11y-pass" style={{ background: '#7f1d1d', color: '#ffffff' }}>
-                  <span className="a11y-aa">Aa</span>
-                  <span className="a11y-ratio">7.4, passes AA</span>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article className="bento-card bento-3">
-            <h3>Real CTAs, real headlines.</h3>
-            <p>The brand voice extracted from the page itself — not Lorem ipsum.</p>
-            <div className="bento-card-viz" aria-hidden>
-              <blockquote className="voice-quote">
-                &ldquo;Make payments your competitive advantage.&rdquo;
-                <span className="voice-meta">Headline, stripe.com</span>
-              </blockquote>
-            </div>
-          </article>
-
-          <article className="bento-card bento-3">
-            <h3>Brand books, native PDF.</h3>
-            <p>13 chapters, page bookmarks, running footer, tokens attached.</p>
-            <div className="bento-card-viz" aria-hidden>
-              <div className="pdf-cover">
-                <div className="pdf-cover-band" />
-                <div className="pdf-cover-title">Stripe</div>
-                <div className="pdf-cover-meta">Brand book, 13 chapters</div>
-              </div>
-            </div>
-          </article>
-
-          {/* Row 4: three small cards */}
-          <article className="bento-card bento-3">
-            <h3>CSS health audit.</h3>
-            <p>Specificity, dead rules, duplicates. Fix what AI agents trip over.</p>
-            <div className="bento-card-viz" aria-hidden>
-              <div className="health-bars">
-                <div className="health-row"><span className="health-label mono">specificity</span><span className="health-bar"><span style={{ width: '78%', background: '#fde68a' }} /></span><span className="health-num mono">B+</span></div>
-                <div className="health-row"><span className="health-label mono">dead rules</span><span className="health-bar"><span style={{ width: '92%', background: '#86efac' }} /></span><span className="health-num mono">A</span></div>
-                <div className="health-row"><span className="health-label mono">duplicates</span><span className="health-bar"><span style={{ width: '64%', background: '#fdba74' }} /></span><span className="health-num mono">B−</span></div>
-              </div>
-            </div>
-          </article>
-
-          <article className="bento-card bento-3">
-            <h3>Dual extraction.</h3>
-            <p>Walks both themes, diffs them, emits one set of paired tokens.</p>
-            <div className="bento-card-viz" aria-hidden>
-              <div className="dual-themes">
-                <div className="theme-tile theme-light">
-                  <span className="mono">light</span>
-                  <span className="theme-swatches"><i style={{ background: '#fafafa' }} /><i style={{ background: '#171717' }} /><i style={{ background: '#dc2626' }} /></span>
-                </div>
-                <div className="theme-tile theme-dark">
-                  <span className="mono">dark</span>
-                  <span className="theme-swatches"><i style={{ background: '#0a0a0a' }} /><i style={{ background: '#fafafa' }} /><i style={{ background: '#ff5757' }} /></span>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article className="bento-card bento-3">
-            <h3>Drift CI bot.</h3>
-            <p>Snapshot your tokens. Fail the build when the live system silently moves.</p>
-            <div className="bento-card-viz" aria-hidden>
-              <div className="ci-log mono">
-                <div><span className="ci-pass">✓</span> 47 tokens in sync</div>
-                <div><span className="ci-warn">!</span> accent hue shifted</div>
-                <div><span className="ci-pass">✓</span> all checks passing</div>
-              </div>
-            </div>
-          </article>
+        <div className="stat-row">
+          <div className="stat-tile tone-purple"><span className="stat-num">11</span><span className="stat-label">output formats, from Tailwind to SwiftUI</span></div>
+          <div className="stat-tile tone-lime"><span className="stat-num">26</span><span className="stat-label">capabilities in one command</span></div>
+          <div className="stat-tile tone-grey"><span className="stat-num">MIT</span><span className="stat-label">licensed. The CLI is free, for good.</span></div>
         </div>
 
-        <div style={{ marginTop: 32, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-          <a href="/features" className="btn btn-primary">See all 26 capabilities</a>
-          <a href="/blog/mcp-launch" className="btn btn-ghost">Wire it into your editor</a>
-          <span className="faint" style={{ fontSize: 14, marginLeft: 'auto' }}>Every feature here is free in the CLI.</span>
+        <div className="feature-grid">
+          {FEATURES_GRID.map(({ tone, Art, title, body }) => (
+            <article key={title} className={`feature-card ${tone}`}>
+              <Art className="feature-art" />
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </article>
+          ))}
+        </div>
+
+        <div className="section-actions">
+          <a href="/features" className="btn-pill">See all 26 capabilities<span className="btn-pill-arrow"><Arrow /></span></a>
+          <a href="/blog/mcp-launch" className="btn">Set up the MCP server</a>
         </div>
       </div>
     </section>
@@ -265,7 +201,7 @@ function RedditSection() {
   return (
     <section className="section rdt-section">
       <div className="wrap" style={{ textAlign: 'center', marginBottom: 36 }}>
-        <h2 className="h2">What developers said at launch</h2>
+        <h2 className="h2">What developers said <strong>at launch</strong></h2>
         <p className="lede" style={{ margin: '0 auto' }}>
           Unedited comments from the r/ClaudeAI launch thread.
         </p>
@@ -279,7 +215,7 @@ function GallerySection() {
   return (
     <section className="section">
       <div className="wrap">
-        <h2 className="h2">Real extractions, on this site.</h2>
+        <h2 className="h2">Real reads, <strong>on this site</strong></h2>
         <p className="lede" style={{ marginBottom: 36 }}>
           Eight brands. Eight real <code className="kbd">npx designlang &lt;host&gt;</code> runs. Click any card to open the actual brand book.
         </p>
@@ -312,7 +248,7 @@ function GallerySection() {
           ))}
         </div>
         <div style={{ marginTop: 28, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <a href="/gallery" className="btn btn-ghost">Browse gallery</a>
+          <a href="/gallery" className="btn">Browse the gallery</a>
         </div>
       </div>
     </section>
@@ -323,7 +259,7 @@ function FaqSection() {
   return (
     <section id="faq" className="section">
       <div className="wrap-narrow">
-        <h2 className="h2">Questions</h2>
+        <h2 className="h2">Good <span className="script">questions</span></h2>
         <p className="lede" style={{ marginBottom: 36 }}>
           Quick answers about installing designlang, the output formats, the MCP server, and how it compares to Style Dictionary, Subframe, v0 and design-extractor.com.
         </p>
@@ -379,35 +315,16 @@ function SeoCopySection() {
   );
 }
 
-function CtaSection() {
-  return (
-    <section className="section">
-      <div className="wrap" style={{ display: 'flex', justifyContent: 'center' }}>
-        <div className="card" style={{ maxWidth: 720, width: '100%', padding: '36px 32px', textAlign: 'center' }}>
-          <h2 className="h2" style={{ fontSize: 32 }}>Two seconds to first token.</h2>
-          <p className="lede" style={{ margin: '0 auto 24px' }}>
-            Drop the command, get the system. Pipe it into Tailwind, your MCP-aware editor, or a PDF.
-          </p>
-          <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
-            <code className="kbd" style={{ fontSize: 13, padding: '8px 14px' }}>npx designlang stripe.com</code>
-            <a href="#extract" className="btn btn-primary">Read a site</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function Home() {
   return (
     <main>
       <Hero />
+      <Showcase />
       <FeaturesSection />
       <RedditSection />
       <GallerySection />
       <SeoCopySection />
       <FaqSection />
-      <CtaSection />
     </main>
   );
 }
