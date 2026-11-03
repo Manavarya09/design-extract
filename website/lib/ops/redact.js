@@ -18,7 +18,7 @@ const PATTERNS = [
   [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 [redacted]'],
   [/\b(?:sk|pk|rk|re|whsec|sbp|sb_secret|sb_publishable|dk|dodo)_[A-Za-z0-9_-]{10,}/g, '[key]'],
   // GitHub tokens (fine-grained and classic) and designlang's own key prefixes.
-  [/\b(?:github_pat|gh[pousr]|dlk|dla|dlx)_[A-Za-z0-9_]{10,}/g, '[key]'],
+  [/\b(?:github_pat|gh[pousr]|dlk|dla|dlx)_[A-Za-z0-9_-]{10,}/g, '[key]'],
   [/(https?:\/\/|postgres(?:ql)?:\/\/)([^\s/:@]+):([^\s/@]+)@/gi, '$1[redacted]@'],
   [/([?&;](?:token|access_token|refresh_token|key|apikey|api_key|secret|password|code|sig|signature)=)[^&\s"']+/gi, '$1[redacted]'],
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g, '[email]'],
