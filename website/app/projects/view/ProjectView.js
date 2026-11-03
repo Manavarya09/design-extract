@@ -16,6 +16,7 @@ import DeepPanel from './DeepPanel';
 import { anyCapture, totalLabel } from '../../../lib/pro-capture.js';
 import RobustnessPanel from './RobustnessPanel';
 import './robustness.css';
+import StackPanel from './StackPanel';
 
 function useQueryParam(name) {
   const [value, setValue] = useState(undefined);
@@ -193,6 +194,9 @@ export default function ProjectView() {
   useEffect(() => { if (tabParam === 'robustness') setTab('robustness'); }, [tabParam]);
   const [selected, setSelected] = useState(null);
   useEffect(() => { if (snapshotParam) setSelected(snapshotParam); }, [snapshotParam]);
+  const tabParam = useQueryParam('tab');
+  const [tab, setTab] = useState('design');
+  useEffect(() => { if (tabParam === 'stack') setTab('stack'); }, [tabParam]);
   const path = id ? `/api/vault/projects/${encodeURIComponent(id)}${selected ? `?snapshot=${selected}` : ''}` : null;
   const { gate, status, data, error, code, refetch } = useVaultData(path);
   const [busy, setBusy] = useState(false);
@@ -336,7 +340,13 @@ export default function ProjectView() {
               </div>
 
               <div className="vt-stack">
-                {current && (
+                <div className="sx-switch" role="tablist" aria-label="Project views">
+                  {[['design', 'Design'], ['stack', 'Stack']].map(([key, label]) => (
+                    <button key={key} type="button" role="tab" aria-selected={tab === key} className="sx-seg" onClick={() => setTab(key)}>{label}</button>
+                  ))}
+                </div>
+                {current && tab === 'stack' && <StackPanel projectId={id} snapshotId={current.id} />}
+                {current && tab === 'design' && (
                   <>
                     <section className="vt-card" aria-labelledby="vt-cur">
                       <div className="vt-card-head">
