@@ -5,9 +5,12 @@
 //   .well-known https://<host>/.well-known/designlang-verify.txt  containing the token
 // The check is injectable so tests need no network. The default fetcher
 // refuses non-public hosts (string check plus every resolved address) and
-// never follows redirects: a redirect could point at an internal address, and
-// an owner can serve the file directly.
+// never follows redirects. It resolves the name once, requires every answer to
+// be public, and pins the socket to that address (see pinnedLookup), so the
+// connection cannot be rebound to an internal IP after the check. Responses
+// are capped at 2 KB and the whole request at 5 s.
 
+import https from 'node:https';
 import dns from 'node:dns/promises';
 import { validateTargetUrl } from '../url-safety.js';
 
@@ -46,34 +49,81 @@ export async function checkDns(host, token, { resolveTxt = dns.resolveTxt } = {}
   return false;
 }
 
-export async function defaultFetchText(url, { timeoutMs = 5000, maxBytes = 2048 } = {}) {
+const isPublicIp = (address, family) =>
+  validateTargetUrl(`https://${family === 6 ? `[${address}]` : address}/`).ok;
+
+/**
+ * Resolve once and return a validated address. Every address the name
+ * resolves to must be public (a mixed answer is refused), so a hostile
+ * resolver can't slip a private one in beside a public one.
+ */
+export async function resolvePublic(hostname, { lookup = dns.lookup } = {}) {
+  const addrs = await lookup(hostname, { all: true });
+  if (!addrs?.length) throw new Error('no address');
+  for (const { address, family } of addrs) {
+    if (!isPublicIp(address, family)) throw new Error('non-public address');
+  }
+  return addrs[0];
+}
+
+/**
+ * A `lookup` for https.request that only ever answers with the pinned,
+ * pre-validated address, and checks it again at connect time. The socket
+ * therefore cannot be rebound to another IP between our check and the connect.
+ */
+export function pinnedLookup({ address, family }) {
+  return (_hostname, options, cb) => {
+    const done = typeof options === 'function' ? options : cb;
+    const wantAll = typeof options === 'object' && options?.all;
+    if (!isPublicIp(address, family)) return done(new Error('non-public address'));
+    return wantAll ? done(null, [{ address, family }]) : done(null, address, family);
+  };
+}
+
+export async function defaultFetchText(url, { timeoutMs = 5000, maxBytes = 2048, lookup } = {}) {
   const check = validateTargetUrl(url);
   if (!check.ok) throw new Error(check.reason);
-  const { hostname } = new URL(check.url);
-  const addrs = await dns.lookup(hostname, { all: true });
-  if (!addrs.length) throw new Error('no address');
-  for (const { address, family } of addrs) {
-    const lit = family === 6 ? `[${address}]` : address;
-    if (!validateTargetUrl(`https://${lit}/`).ok) throw new Error('non-public address');
-  }
-  const res = await fetch(check.url, {
-    redirect: 'manual',
-    signal: AbortSignal.timeout(timeoutMs),
-    headers: { 'user-agent': 'designlang-verify/1 (+https://designlang.app/bot)' },
+  const target = new URL(check.url);
+  if (target.protocol !== 'https:') throw new Error('https only');
+  const pinned = await resolvePublic(target.hostname, { lookup });
+
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        host: target.hostname,
+        servername: target.hostname,
+        port: 443,
+        path: `${target.pathname}${target.search}`,
+        method: 'GET',
+        lookup: pinnedLookup(pinned),
+        headers: { 'user-agent': 'designlang-verify/1 (+https://designlang.app/bot)', accept: 'text/plain' },
+      },
+      (res) => {
+        // Never follow a redirect: it could point anywhere.
+        if (res.statusCode !== 200) {
+          res.resume();
+          return resolve(null);
+        }
+        let text = '';
+        let size = 0;
+        res.setEncoding('utf8');
+        res.on('data', (chunk) => {
+          size += Buffer.byteLength(chunk);
+          text += chunk;
+          if (size >= maxBytes) {
+            res.destroy();
+            resolve(text.slice(0, maxBytes));
+          }
+        });
+        res.on('end', () => resolve(text));
+        res.on('error', reject);
+      },
+    );
+    const timer = setTimeout(() => req.destroy(new Error('timeout')), timeoutMs);
+    req.on('error', reject);
+    req.on('close', () => clearTimeout(timer));
+    req.end();
   });
-  if (res.status !== 200) return null;
-  const reader = res.body.getReader();
-  let text = '';
-  let size = 0;
-  const dec = new TextDecoder();
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    text += dec.decode(value, { stream: true });
-    if (size >= maxBytes) { await reader.cancel(); break; }
-  }
-  return text;
 }
 
 export async function checkWellKnown(host, token, { fetchText = defaultFetchText } = {}) {

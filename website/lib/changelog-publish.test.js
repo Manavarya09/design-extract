@@ -4,7 +4,7 @@ import {
   createLog, getPublicLog, listListed, publishConfirmedChange, unpublishLog, updateLog, verifyLog, ChangelogError,
 } from './changelog/publish.js';
 import { checkDns, checkWellKnown, instructions, verifyDomain } from './changelog/verify.js';
-import { newToken } from './changelog/refs.js';
+import { newToken } from './changelog/tokens.js';
 
 // A tiny in-memory stand-in for the parts of the Supabase client used here.
 function fakeDb(seed = {}) {
@@ -155,7 +155,71 @@ test('the public API hides unlisted slugs, unpublished logs and private fields',
   assert.equal((await getPublicLog(db, 'stripe-com')).log.listed, true);
   assert.equal((await listListed(db))[0].latest.headline, 'Primary moved from #111111 to #222222');
 
+  const oldToken = row.token;
   await unpublishLog(db, 'u1', log.id);
+  assert.equal(await getPublicLog(db, oldToken), null);
   assert.equal(await getPublicLog(db, row.token), null);
   assert.equal(await getPublicLog(db, 'stripe-com'), null);
+});
+
+test('a verified owner can only list under an address derived from their host', async () => {
+  const db = setup();
+  const log = await createLog(db, 'u1', 'p1');
+  db.t.public_logs[0].verified_at = '2026-11-01T00:00:00Z';
+  for (const slug of ['apple', 'stripe-evil', 'stripe-com-official', 'www']) {
+    await assert.rejects(updateLog(db, 'u1', log.id, { listed: true, slug }), { code: 'bad_slug' });
+    assert.equal(db.t.public_logs[0].listed, false);
+  }
+  assert.equal((await updateLog(db, 'u1', log.id, { listed: true, slug: 'stripe' })).slug, 'stripe');
+  const { allowedSlugs } = await import('./changelog/refs.js');
+  assert.deepEqual(allowedSlugs('www.shop.example.co.uk'), ['shop-example-co-uk', 'shop-example']);
+  assert.deepEqual(allowedSlugs('evil.github.io'), ['evil-github-io', 'evil-github']);
+  assert.deepEqual(allowedSlugs('localhost'), []);
+});
+
+test('the token never appears in a public response and rotates when a log is unlisted', async () => {
+  const db = setup();
+  const log = await createLog(db, 'u1', 'p1');
+  const row = db.t.public_logs[0];
+  row.verified_at = '2026-11-01T00:00:00Z';
+  const first = row.token;
+  await updateLog(db, 'u1', log.id, { listed: true });
+
+  const bySlug = await getPublicLog(db, 'stripe-com');
+  assert.equal(bySlug.log.token, undefined);
+  assert.equal((await getPublicLog(db, first)).log.token, undefined);
+  assert.equal((await listListed(db))[0].token, undefined);
+  assert.doesNotMatch(JSON.stringify([bySlug, await listListed(db)]), new RegExp(first));
+
+  await updateLog(db, 'u1', log.id, { listed: false });
+  assert.notEqual(row.token, first);
+  assert.equal(await getPublicLog(db, first), null);
+
+  await updateLog(db, 'u1', log.id, { listed: true });
+  const second = row.token;
+  await unpublishLog(db, 'u1', log.id);
+  assert.notEqual(row.token, second);
+});
+
+test('well-known fetch resolves once and pins the connection to the checked address', async () => {
+  const { pinnedLookup, resolvePublic, defaultFetchText } = await import('./changelog/verify.js');
+  const pub = [{ address: '93.184.216.34', family: 4 }];
+
+  assert.deepEqual(await resolvePublic('example.com', { lookup: async () => pub }), pub[0]);
+  await assert.rejects(resolvePublic('x.test', { lookup: async () => [...pub, { address: '10.0.0.5', family: 4 }] }), /non-public/);
+  await assert.rejects(resolvePublic('x.test', { lookup: async () => [{ address: '169.254.169.254', family: 4 }] }), /non-public/);
+  await assert.rejects(resolvePublic('x.test', { lookup: async () => [] }), /no address/);
+
+  // Whatever name the socket asks for, it only ever gets the pinned address.
+  const lookup = pinnedLookup(pub[0]);
+  const one = await new Promise((res) => lookup('rebound.example', {}, (e, a, f) => res({ e, a, f })));
+  assert.deepEqual(one, { e: null, a: '93.184.216.34', f: 4 });
+  const all = await new Promise((res) => lookup('rebound.example', { all: true }, (e, a) => res(a)));
+  assert.deepEqual(all, pub);
+  // A pinned private address is refused at connect time too.
+  const bad = pinnedLookup({ address: '127.0.0.1', family: 4 });
+  assert.ok((await new Promise((res) => bad('x', {}, (e) => res(e)))) instanceof Error);
+
+  // A hostname whose resolver answers private is refused before any connection.
+  await assert.rejects(defaultFetchText('https://rebind.test/.well-known/x', { lookup: async () => [{ address: '10.1.1.1', family: 4 }] }), /non-public/);
 });

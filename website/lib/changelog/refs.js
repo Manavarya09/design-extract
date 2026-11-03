@@ -4,9 +4,7 @@
 //   /log/u_<22 chars>   unlisted: the unguessable token (16 random bytes)
 //   /log/<slug>         listed: only after the owner verified the domain
 // Tokens start with "u_" and slugs can't contain "_", so a ref is never
-// ambiguous.
-
-import { randomBytes } from 'node:crypto';
+// ambiguous. Browser-safe: token generation lives in tokens.js.
 
 // Pages and folders under /log that a slug must not shadow.
 export const RESERVED_SLUGS = new Set([
@@ -15,14 +13,6 @@ export const RESERVED_SLUGS = new Set([
 
 const TOKEN_RE = /^u_[A-Za-z0-9_-]{22}$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
-
-export function newToken() {
-  return `u_${randomBytes(16).toString('base64url')}`;
-}
-
-export function newVerifyToken() {
-  return randomBytes(16).toString('hex');
-}
 
 export function isToken(s) {
   return TOKEN_RE.test(String(s || ''));
@@ -62,6 +52,16 @@ export function hostOf(rawUrl) {
 }
 
 // The ref a public URL should use.
-export function refPath(log) {
-  return log.listed && log.slug ? log.slug : log.token;
+// Slugs a verified host may list under: the host with dots as hyphens
+// ("blog-stripe-com") and the same without its TLD ("blog-stripe"). Never an
+// arbitrary name, so a verified owner can't take another brand's address.
+export function allowedSlugs(host) {
+  const parts = String(host || '').toLowerCase().replace(/^www\./, '').split('.').filter(Boolean);
+  if (parts.length < 2) return [];
+  const sld = new Set(['co', 'com', 'org', 'net', 'gov', 'edu', 'ac']);
+  const drop = parts.length >= 3 && sld.has(parts[parts.length - 2]) && parts[parts.length - 1].length === 2 ? 2 : 1;
+  const out = [parts.join('-'), parts.slice(0, -drop).join('-')]
+    .map((x) => x.replace(/[^a-z0-9-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, ''))
+    .filter(isSlug);
+  return [...new Set(out)];
 }

@@ -3,7 +3,8 @@
 // fake. Nothing here reads snapshots: entries are narrated copies.
 
 import { narrateDiff } from './narrate.js';
-import { hostOf, isSlug, newToken, newVerifyToken, parseRef, slugFromHost } from './refs.js';
+import { allowedSlugs, hostOf, parseRef, slugFromHost } from './refs.js';
+import { newToken, newVerifyToken } from './tokens.js';
 import { instructions, verifyDomain } from './verify.js';
 
 export const MAX_LOGS_PER_USER = 10;
@@ -27,7 +28,6 @@ export function publicLog(row) {
     title: row.title,
     host: row.host,
     site_url: row.site_url,
-    token: row.token,
     slug: row.listed ? row.slug : null,
     listed: !!row.listed,
     enabled: row.enabled !== false,
@@ -139,6 +139,7 @@ async function ownedLog(db, userId, id) {
 export function ownerView(row) {
   return {
     ...publicLog(row),
+    token: row.token,
     project_id: row.project_id,
     slug: row.slug || null,
     verification: row.verified_at ? null : instructions(row.host, row.verify_token),
@@ -207,11 +208,15 @@ export async function updateLog(db, userId, id, patch) {
       throw new ChangelogError('verify_required', 'Verify your domain before listing this changelog publicly.', 403);
     }
     const slug = patch.slug ?? row.slug ?? slugFromHost(row.host);
-    if (!isSlug(slug)) throw new ChangelogError('bad_slug', 'Use 3 to 40 lowercase letters, numbers and single hyphens.');
+    if (!allowedSlugs(row.host).includes(slug)) {
+      throw new ChangelogError('bad_slug', `The address must come from your verified domain: ${allowedSlugs(row.host).join(' or ')}.`);
+    }
     set.slug = slug;
     set.listed = true;
   } else if (patch.listed === false) {
     set.listed = false;
+    // Anyone who learned the old link while it was listed loses it.
+    if (row.listed) set.token = newToken();
   }
 
   if (!Object.keys(set).length) return ownerView(row);
@@ -225,10 +230,15 @@ export async function updateLog(db, userId, id, patch) {
 
 /** Take the log offline now. Entries are kept so it can be re-published. */
 export async function unpublishLog(db, userId, id) {
-  await ownedLog(db, userId, id);
+  const row = await ownedLog(db, userId, id);
   const { data, error } = await db
     .from('public_logs')
-    .update({ enabled: false, listed: false, unpublished_at: new Date().toISOString() })
+    .update({
+      enabled: false,
+      listed: false,
+      unpublished_at: new Date().toISOString(),
+      ...(row.listed && { token: newToken() }),
+    })
     .eq('id', id)
     .eq('user_id', userId)
     .select('*')
@@ -241,6 +251,24 @@ export async function deleteLog(db, userId, id) {
   await ownedLog(db, userId, id);
   const { error } = await db.from('public_logs').delete().eq('id', id).eq('user_id', userId);
   if (error) throw error;
+}
+
+/** One entry plus its log, for the screenshot route. Null unless public. */
+export async function getPublicEntry(db, ref, entryId) {
+  const parsed = parseRef(ref);
+  if (!parsed) return null;
+  const col = parsed.by === 'token' ? 'token' : 'slug';
+  let q = db.from('public_logs').select(PUBLIC_COLUMNS).eq(col, parsed.value).eq('enabled', true);
+  if (parsed.by === 'slug') q = q.eq('listed', true);
+  const { data: log } = await q.maybeSingle();
+  if (!log) return null;
+  const { data: entry } = await db
+    .from('public_log_entries')
+    .select(ENTRY_COLUMNS)
+    .eq('log_id', log.id)
+    .eq('id', entryId)
+    .maybeSingle();
+  return entry ? { log: publicLog(log), entry } : null;
 }
 
 export async function verifyLog(db, userId, id, deps) {

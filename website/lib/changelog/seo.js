@@ -14,8 +14,11 @@ export function robotsFor(log) {
   return isIndexable(log) ? 'index,follow' : 'noindex,nofollow';
 }
 
-export function pageUrl(log, site = SITE) {
-  return `${site}/log/${log.listed && log.slug ? log.slug : log.token}`;
+// A listed log has one canonical address, its slug. An unlisted one is
+// addressed by the ref the caller already used; the public log never carries
+// its token.
+export function pageUrl(log, { ref, site = SITE } = {}) {
+  return `${site}/log/${log.listed && log.slug ? log.slug : ref}`;
 }
 
 export function pageTitle(log) {
@@ -36,8 +39,8 @@ export function pageDescription(log, entries) {
  * an ItemList of Articles (one per change), the site as `about`, and a
  * breadcrumb. Capped at 50 items to keep the page small.
  */
-export function jsonLd(log, entries, site = SITE) {
-  const url = pageUrl(log, site);
+export function jsonLd(log, entries, { ref, site = SITE } = {}) {
+  const url = pageUrl(log, { ref, site });
   const items = entries.slice(0, 50).map((e, i) => ({
     '@type': 'ListItem',
     position: i + 1,

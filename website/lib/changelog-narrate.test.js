@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { narrateDiff } from './changelog/narrate.js';
-import { isSlug, isToken, newToken, parseRef, slugFromHost } from './changelog/refs.js';
+import { isSlug, isToken, parseRef, slugFromHost } from './changelog/refs.js';
+import { newToken } from './changelog/tokens.js';
 import { changelogBadge, relativeTime } from './changelog/badge.js';
 import { isIndexable, jsonLd, pageUrl, robotsFor, safeJson } from './changelog/seo.js';
 
@@ -75,11 +76,11 @@ test('only a verified, listed log is indexable', () => {
   assert.equal(robotsFor({ ...LOG, verified_at: null }), 'noindex,nofollow');
   assert.equal(robotsFor({ ...LOG, enabled: false }), 'noindex,nofollow');
   assert.equal(pageUrl(LOG), 'https://designlang.app/log/stripe-com');
-  assert.equal(pageUrl({ ...LOG, listed: false }), `https://designlang.app/log/${LOG.token}`);
+  assert.equal(pageUrl({ ...LOG, listed: false }, { ref: LOG.token }), `https://designlang.app/log/${LOG.token}`);
 });
 
 test('JSON-LD describes the page, its changes and a breadcrumb, and cannot break out of a script tag', () => {
-  const ld = jsonLd(LOG, ENTRIES);
+  const ld = jsonLd(LOG, ENTRIES, { ref: LOG.token });
   const types = ld['@graph'].map((n) => n['@type']);
   assert.deepEqual(types, ['CollectionPage', 'BreadcrumbList']);
   const list = ld['@graph'][0].mainEntity.itemListElement;
