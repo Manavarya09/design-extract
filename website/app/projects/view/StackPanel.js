@@ -8,10 +8,12 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { vaultFetch } from '../vault-ui';
 import { formatWhen } from '../../../lib/vault/view.js';
+import { shortVersion } from '../../../lib/stack-xray/format.js';
 import './stack.css';
 
 const TONES = ['purple', 'lime', 'grey', 'purple', 'grey', 'lime', 'purple', 'grey', 'lime'];
 const KIND_LABEL = { exact: 'Exact', floor: 'At least', major: 'Major only', build: 'Build id' };
+
 
 function Mark({ name, logo, marks }) {
   const d = logo && marks?.[logo];
@@ -24,11 +26,13 @@ function Mark({ name, logo, marks }) {
   );
 }
 
-function VersionChip({ item }) {
+function VersionChip({ item, full = false }) {
   if (!item.version) return null;
+  const shown = full ? item.version : shortVersion(item.version);
+  const title = [shown !== item.version ? item.version : null, item.versionNote].filter(Boolean).join(' · ');
   return (
-    <span className={`sx-ver sx-ver-${item.versionKind || 'exact'}`} title={item.versionNote || undefined}>
-      {item.version}
+    <span className={`sx-ver sx-ver-${item.versionKind || 'exact'}`} title={title || undefined}>
+      {shown}
     </span>
   );
 }
@@ -84,7 +88,7 @@ function Drawer({ item, marks, onClose }) {
         <section>
           <h4>Version</h4>
           {item.version ? (
-            <p className="sx-line"><VersionChip item={item} /> <span>{KIND_LABEL[item.versionKind]}</span></p>
+            <p className="sx-line"><VersionChip item={item} full /> <span>{KIND_LABEL[item.versionKind]}</span></p>
           ) : <p className="sx-line">Not exposed by this page.</p>}
           {item.versionNote && <p className="vt-meta">{item.versionNote}</p>}
         </section>
@@ -212,6 +216,10 @@ export default function StackPanel({ projectId, snapshotId }) {
           </div>
         )}
       </section>
+
+      {total === 0 && (
+        <p className="vt-note">No known framework, library or service was found. The page is probably hand-built, or its bundles do not say what they contain.</p>
+      )}
 
       <div className="sx-bento">
         {data.groups.map((g, i) => (

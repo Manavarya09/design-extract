@@ -23,9 +23,12 @@ const count = async (q) => {
 
 async function facts(db, userId) {
   const head = { count: 'exact', head: true };
+  // Guarded repos belong to a workspace (a GitHub App installation), not a user.
+  const { data: members } = await db.from('workspace_members').select('workspace_id').eq('user_id', userId);
+  const ws = (members || []).map((m) => m.workspace_id);
   const [rethemes, guardRepos, agentKeys, competeGroups] = await Promise.all([
     count(db.from('retheme_jobs').select('id', head).eq('user_id', userId)),
-    count(db.from('guard_repos').select('id', head).eq('user_id', userId)),
+    ws.length ? count(db.from('guard_repos').select('id', head).in('workspace_id', ws).eq('enabled', true)) : 0,
     count(db.from('context_keys').select('id', head).eq('user_id', userId).is('revoked_at', null)),
     count(db.from('compete_groups').select('id', head).eq('user_id', userId)),
   ]);

@@ -36,6 +36,18 @@ function normaliseFamily(raw) {
   return first;
 }
 
+// 'sans-serif' | 'serif' | 'monospace' | null: the generic most stacks end with.
+const GENERIC_OF = { 'sans-serif': 'sans-serif', 'ui-sans-serif': 'sans-serif', 'system-ui': 'sans-serif', '-apple-system': 'sans-serif', blinkmacsystemfont: 'sans-serif', serif: 'serif', 'ui-serif': 'serif', monospace: 'monospace', 'ui-monospace': 'monospace' };
+function genericOf(stacks) {
+  const tally = {};
+  for (const stack of stacks.slice(0, 200)) {
+    const parts = String(stack || '').replace(/["']/g, '').split(',').map(p => p.trim().toLowerCase());
+    const g = parts.map(p => GENERIC_OF[p]).find(Boolean);
+    if (g) tally[g] = (tally[g] || 0) + 1;
+  }
+  return Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+}
+
 function isMeaningfulFamily(name) {
   if (!name) return false;
   const lower = name.toLowerCase();
@@ -356,14 +368,15 @@ export function extractTypography(computedStyles, options = {}) {
   const families = [...familyCount.entries()]
     .sort((a, b) => MONO_FAMILY_RE.test(a[0]) - MONO_FAMILY_RE.test(b[0]) || b[1] - a[1])
     .map(([name, count]) => {
-      if (MONO_FAMILY_RE.test(name)) return { name, count, usage: 'mono' };
-      const usedOn = computedStyles
-        .filter(el => el.fontFamily?.includes(name) && rendersText(el))
-        .map(el => el.tag);
+      const usedEls = computedStyles.filter(el => el.fontFamily?.includes(name) && rendersText(el));
+      // The generic family the stack falls back to says what kind of face the site meant.
+      const generic = genericOf(usedEls.map(el => el.fontFamily));
+      if (MONO_FAMILY_RE.test(name)) return { name, count, usage: 'mono', ...(generic && { generic }) };
+      const usedOn = usedEls.map(el => el.tag);
       const headingUse = usedOn.some(t => /^h[1-6]$/.test(t));
       const bodyUse = usedOn.some(t => ['p', 'span', 'li', 'div'].includes(t));
       // A family on neither (buttons, inputs) is not a body font.
-      return { name, count, usage: headingUse && bodyUse ? 'all' : headingUse ? 'headings' : bodyUse ? 'body' : 'other' };
+      return { name, count, usage: headingUse && bodyUse ? 'all' : headingUse ? 'headings' : bodyUse ? 'body' : 'other', ...(generic && { generic }) };
     });
 
   // Build type scale from unique sizes

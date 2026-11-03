@@ -28,7 +28,7 @@ const OPEN_PATTERNS = [
 
 // Words in a licence field that mean paid or restricted use.
 const COMMERCIAL_RE = /\b(eula|end[- ]user licen[sc]e|licen[sc]ed to|may not be (?:copied|redistributed|embedded)|all rights reserved|commercial licen[sc]e|webfont licen[sc]e|desktop licen[sc]e|proprietary)\b/i;
-const FOUNDRY_RE = /\b(monotype|linotype|hoefler|frere-jones|type network|klim|commercial type|dalton maag|fontfont|\bitc\b|berthold|adobe systems|emigre|village|lineto|grilli|colophon|pangram|optimo|production type|sharp type|abc dinamo|typotheque|paratype|fontshop|h&co|h&amp;co)\b/i;
+const FOUNDRY_RE = /\b(apple inc|apple computer|monotype|linotype|hoefler|frere-jones|type network|klim|commercial type|dalton maag|fontfont|\bitc\b|berthold|adobe systems|emigre|village|lineto|grilli|colophon|pangram|optimo|production type|sharp type|abc dinamo|dinamo|u\.s\. graphics|displaay|swiss typefaces|fontsmith|newlyn|klim type|typotheque|paratype|fontshop|h&co|h&amp;co)\b/i;
 const COMMERCIAL_HOSTS = new Set(['typography-com', 'monotype', 'webtype', 'webink']);
 
 // OS/2 fsType low bits: how the foundry lets the font be embedded.
@@ -75,9 +75,25 @@ export function classifyLicence(font) {
   if (googleHost) return done('open', 'Open source (Google Fonts)', open, 'high');
   if (open) return done('open', 'Open source', open, 'medium');
 
+  // A self-hosted copy of a Google Fonts family that does not repeat its licence
+  // in the name table (common in older builds): open when the file's own
+  // designer or foundry is the one Google lists for that family.
+  if (inGoogle && Array.isArray(inGoogle.dn)) {
+    const fileCredits = [names.designer, names.manufacturer, names.copyright, font.nameTable?.foundry].filter(Boolean).join(' ').toLowerCase();
+    const credited = inGoogle.dn.find((d) => d && fileCredits.includes(String(d).toLowerCase()));
+    if (credited) {
+      evidence.push(`The file credits ${credited}, who Google Fonts lists for ${inGoogle.n}`);
+      return done('open', 'Open source (same family as Google Fonts)', 'Open licence, as published on Google Fonts', 'medium',
+        `This looks like a self-hosted copy of ${inGoogle.n}, which Google Fonts publishes under an open licence. The file itself does not state one. ${VERIFY_NOTE}`);
+    }
+  }
+
   const commercialHost = COMMERCIAL_HOSTS.has(providerId);
   if (commercialHost) evidence.push(`Served from ${font.provider.label}, a paid font service`);
-  const commercialText = COMMERCIAL_RE.test(licenceText) || COMMERCIAL_RE.test(names.copyright || '');
+  // "All rights reserved" is boilerplate in the copyright line of open and paid
+  // fonts alike (IBM Plex says it), so on its own in the copyright it is no evidence.
+  const copyrightText = String(names.copyright || '').replace(/all rights reserved\.?/gi, '');
+  const commercialText = COMMERCIAL_RE.test(licenceText) || COMMERCIAL_RE.test(copyrightText);
   if (commercialText) evidence.push('Licence or copyright text points to a paid or restricted licence');
   const foundry = FOUNDRY_RE.exec([names.manufacturer, names.copyright, names.trademark, names.vendorUrl].filter(Boolean).join(' '));
   if (foundry) evidence.push(`Foundry in the file: ${foundry[0]}`);

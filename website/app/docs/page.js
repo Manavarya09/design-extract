@@ -6,7 +6,7 @@ import JsonLd from '../components/marketing/JsonLd';
 
 export const metadata = {
   title: 'Docs — designlang',
-  description: 'Help center for designlang: getting started, the CLI reference, Cloud guides for every feature, MCP setup, the GitHub Action, the Figma plugin, the Chrome extension, the API and billing.',
+  description: "Help center for designlang: getting started, the CLI reference, MCP setup, the GitHub Action, the Figma plugin, the API and billing.",
   alternates: { canonical: `${SITE_URL}/docs` },
   openGraph: { title: 'designlang docs', description: 'Guides for the CLI and designlang Cloud.', url: `${SITE_URL}/docs` },
 };

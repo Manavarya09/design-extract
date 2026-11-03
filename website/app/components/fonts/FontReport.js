@@ -97,16 +97,54 @@ function Sample({ family, weight = 400 }) {
   );
 }
 
+// Whether the viewer's device has a family installed (fonts we do not serve can
+// only be shown that way). null while checking.
+function useInstalled(names, enabled) {
+  const [found, setFound] = useState(null);
+  const key = names.join('|');
+  useEffect(() => {
+    if (!enabled) return;
+    let hit = null;
+    try {
+      for (const n of key.split('|')) if (n && document.fonts.check(`16px ${cssFamily(n)}`) && localDiffers(n)) { hit = n; break; }
+    } catch { /* treat as missing */ }
+    setFound(hit || false);
+  }, [key, enabled]);
+  return found;
+}
+
+// document.fonts.check() is true for any name when no web font is pending, so
+// compare a rendered width with the generic fallback to see whether the family exists.
+function localDiffers(name) {
+  const c = document.createElement('canvas').getContext('2d');
+  if (!c) return false;
+  const probe = 'mmmmmmmmmmlli WQ@#';
+  return ['monospace', 'serif'].some((fallback) => {
+    c.font = `72px ${fallback}`;
+    const base = c.measureText(probe).width;
+    c.font = `72px ${cssFamily(name)}, ${fallback}`;
+    return c.measureText(probe).width !== base;
+  });
+}
+
 function OriginalSpecimen({ font }) {
   useStylesheet(font.specimen.original.cssUrl);
   const local = font.specimen.original.source === 'installed';
+  const names = [font.displayName, font.nameTable?.family, font.family].filter(Boolean);
+  const installed = useInstalled([...new Set(names)], local);
+  const name = font.displayName || font.family;
   return (
     <div className="ft-spec is-original">
-      <div className="ft-spec-head"><b>{font.family}</b><small>Original</small></div>
-      <Sample family={font.family} />
+      <div className="ft-spec-head"><b>{name}</b><small>Original</small></div>
+      {local && installed === false ? (
+        <div className="ft-spec-sample ft-spec-missing" role="note">
+          <p><b>{name}</b> is not installed on this device, and designlang does not serve its file, so it cannot be drawn here.</p>
+          <p>The alternatives beside it are sized to its measured metrics, so they show the space it takes.</p>
+        </div>
+      ) : <Sample family={local ? installed || name : font.family} />}
       <p className="ft-spec-note">
         {local
-          ? 'Shown from a copy installed on your device, if you have one. designlang does not serve this font.'
+          ? installed ? 'Shown from the copy installed on your device. designlang does not serve this font.' : 'Not served by designlang.'
           : 'Loaded from Google Fonts.'}
       </p>
     </div>
@@ -120,7 +158,7 @@ function AlternativeSpecimen({ alt, original, fit }) {
   const natural = Math.round((100 / alt.overrides.sizeAdjust - 1) * 1000) / 10;
   return (
     <div className="ft-spec">
-      <div className="ft-spec-head"><b>{alt.family}</b><small>{alt.score}% match</small></div>
+      <div className="ft-spec-head"><b>{alt.family}</b><small>{alt.usual ? 'Usual pick, ' : ''}{alt.score}% metric match</small></div>
       <Sample family={family} />
       <ul className="ft-spec-reasons">{alt.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
       <p className="ft-spec-note">
@@ -152,7 +190,7 @@ function Alternatives({ font }) {
       </div>
       <div className="ft-specimens">
         <OriginalSpecimen font={font} />
-        {font.alternatives.map((a) => <AlternativeSpecimen key={a.family} alt={a} original={font.family} fit={fit} />)}
+        {font.alternatives.map((a) => <AlternativeSpecimen key={a.family} alt={a} original={font.displayName || font.family} fit={fit} />)}
       </div>
       <div className="ft-switch" role="group" aria-label="Show the CSS for">
         {font.alternatives.map((a) => (
@@ -170,6 +208,8 @@ function Facts({ font }) {
   const nt = font.nameTable;
   const rows = [
     ['Served by', font.provider?.label || (font.hosting === 'self-hosted' ? 'The site itself' : font.hosting === 'local' ? 'The visitor\'s device' : 'Unknown')],
+    ['CSS name', (font.cssFamilies || [font.family]).join(', ')],
+    font.subsets?.length > 0 && ['Script subsets', `${font.subsets.length} (${font.subsets.slice(0, 4).join(', ')}${font.subsets.length > 4 ? '…' : ''})`],
     nt?.family && ['Name in the file', `${nt.family}${nt.subfamily ? ` ${nt.subfamily}` : ''}`],
     nt?.version && ['Version', nt.version.replace(/^Version\s*/i, '')],
     nt?.foundry && ['Foundry', nt.foundry],
@@ -204,7 +244,7 @@ function FontCard({ font, pro }) {
   return (
     <article className="vt-card ft-font" aria-labelledby={`ft-${font.family}`}>
       <div className="ft-font-top">
-        <h3 id={`ft-${font.family}`}>{font.family}</h3>
+        <h3 id={`ft-${font.family}`}>{font.displayName || font.family}</h3>
         {lic && <span className={`ft-badge ft-badge-${lic.kind}`}>{LICENCE_TEXT[lic.kind]}{lic.licence && lic.kind === 'open' ? `, ${lic.licence}` : ''}</span>}
       </div>
       <Facts font={font} />
@@ -230,8 +270,9 @@ function Roles({ roles }) {
         {items.map(([label, r]) => (
           <li key={label} className="ft-role">
             <small>{label}</small>
-            <b style={r ? { fontFamily: `${cssFamily(r.family)}, system-ui, sans-serif` } : undefined}>{r ? r.family : 'None'}</b>
+            <b style={r ? { fontFamily: `${cssFamily(r.family)}, system-ui, sans-serif` } : undefined}>{r ? r.displayName || r.family : 'None'}</b>
             {r?.inherited && <i>Inherits from the page</i>}
+            {r?.loadedOnly && <i>Loaded, not used on this page</i>}
           </li>
         ))}
       </ul>
@@ -274,6 +315,12 @@ export default function FontReport({ report }) {
       {!fonts.length && <p className="vt-note">No web fonts were loaded. This page uses system fonts.</p>}
       <Roles roles={report.roles} />
       {fonts.map((f) => <FontCard key={f.family} font={f} pro={pro} />)}
+      {(report.iconFonts?.length > 0 || report.fallbacks?.length > 0) && (
+        <p className="vt-note">
+          {report.iconFonts?.length > 0 && <>Icon fonts left out: {report.iconFonts.slice(0, 6).join(', ')}{report.iconFonts.length > 6 ? ` and ${report.iconFonts.length - 6} more` : ''}. </>}
+          {report.fallbacks?.length > 0 && <>The site already defines metric-matched fallbacks ({report.fallbacks.slice(0, 3).join(', ')}).</>}
+        </p>
+      )}
       {!pro && <Locked items={report.locked || []} />}
       <p className="vt-note">{report.verify}</p>
     </div>

@@ -5,6 +5,10 @@ const staticSite = process.env.STATIC_SITE === '1';
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   ...(staticSite && { output: 'export', images: { unoptimized: true } }),
+  // Ship CSS inside the HTML instead of seven render-blocking stylesheet
+  // requests (~20 KB gzipped in all). Lighthouse on slow 4G: LCP on the
+  // marketing pages fell by about a second. See docs/inlineCss in Next.
+  experimental: { inlineCss: true },
   turbopack: {},
   webpack: (config, { isServer }) => {
     if (isServer) {
@@ -17,6 +21,9 @@ const nextConfig = {
   },
   // Friendly badge URLs: /badge/stripe.com → /api/badge/stripe.com
   ...(!staticSite && {
+    async redirects() {
+      return [{ source: '/design-system', destination: '/design-systems', permanent: true }];
+    },
     async rewrites() {
       return [
         { source: '/badge/:host', destination: '/api/badge/:host' },

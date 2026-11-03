@@ -78,7 +78,10 @@ export function analyzeTailwind(sig) {
       weight,
     });
   } else if (utilities.length >= 6 && variantNames.length >= 2) {
-    hits.push({ type: 'class', detail: `${utilities.length} utility classes with responsive/state variants`, weight: 0.5 });
+    // A handful of utility-shaped names is common in hand-written CSS (sm:flex-row,
+    // ps-0). On its own it stays under the threshold; Tailwind's CSS (--tw-*
+    // properties, its banner, its layers) is what confirms it.
+    hits.push({ type: 'class', detail: `${utilities.length} utility-style classes with responsive/state variants`, weight: 0.4 });
   }
   if (!hits.length && !/--tw-|tailwind/i.test(sig.css)) return { hits, version: null, extras };
 

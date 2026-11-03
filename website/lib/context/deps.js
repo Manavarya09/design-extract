@@ -9,6 +9,7 @@ import { adminClient, accountsConfigured, getUser } from '../account.js';
 import { limiter } from './limiter.js';
 import { createServerCache } from './service.js';
 import { workspaceRole } from '../workspace/access.js';
+import { guardServerForProject } from '../guard/store.js';
 
 const gunzipAsync = promisify(gunzip);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -89,7 +90,7 @@ let cache;
 export function defaultDeps() {
   if (!accountsConfigured()) return null;
   cache ??= createServerCache();
-  return { store: supabaseStore, limiter, cache, getUser };
+  return { store: supabaseStore, limiter, cache, getUser, guard: { serverForProject: (id) => guardServerForProject(id) } };
 }
 
 export function unavailable() {

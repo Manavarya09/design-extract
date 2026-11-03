@@ -190,11 +190,14 @@ test('an API request in progress is in-flight work until it finishes', async () 
   const s = await serve(async (req, res) => { await gate; json(res, {}); });
   try {
     const p = fetch(`${s.base}/api/slow`);
-    await settle();
+    // Wait for the request to reach the server rather than guessing a delay;
+    // on a loaded machine one tick is not always enough.
+    const until = async (ok) => { for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10)); };
+    await until(() => s.inflight.size() === 1);
     assert.equal(s.inflight.size(), 1);
     release();
     await (await p).text();
-    await settle();
+    await until(() => s.inflight.size() === 0);
     assert.equal(s.inflight.size(), 0);
   } finally { await s.close(); }
 });

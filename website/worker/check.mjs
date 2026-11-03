@@ -88,6 +88,7 @@ export async function runCheck(monitor, deps) {
     if (!last) {
       // First check ever (or the baseline was pruned): store it, alert nothing.
       const id = await store(deps, monitor, snapshot, hash, shot, runId);
+      if (deps.guardDrift) await deps.guardDrift({ monitor, snapshotId: id, snapshot });
       await deps.insertCheck({ monitor_id: monitor.id, outcome: 'changed', snapshot_id: id, change_keys: [], note: 'baseline snapshot' });
       await deps.updateMonitor(monitor.id, {
         ...done, ...resetStatus, pending: null, last_snapshot_id: id, next_run_at: nextRunAfterSuccess(monitor, now).toISOString(),
@@ -104,6 +105,8 @@ export async function runCheck(monitor, deps) {
     let snapshotId = null;
     if (d.store) {
       snapshotId = await store(deps, monitor, snapshot, hash, shot, runId);
+      // Brand Guard: score the live site against the workspace brand (never throws).
+      if (deps.guardDrift) await deps.guardDrift({ monitor, snapshotId, snapshot });
       // Docs sites of the project take the new snapshot; a confirmed change also goes on their changelog page.
       if (deps.refreshDocs) {
         await deps.refreshDocs({
