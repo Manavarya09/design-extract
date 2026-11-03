@@ -12,6 +12,7 @@ export const MAX_COST_USD = 0.02;    // per brief; the fast model normally spend
 const MAX_FACT_CHARS = 160;
 
 const q = (s) => `"${String(s ?? '').replace(/"/g, "'")}"`;
+const list = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const PAGE = { home: 'homepage', pricing: 'pricing page', product: 'product page', signup: 'signup page', changelog: 'changelog', blog: 'blog' };
 const pageName = (p) => PAGE[p] || `${p || 'site'} page`;
 
@@ -25,7 +26,7 @@ export function whatLine(c, name) {
     case 'tier_removed': return `${name} removed its ${f.tier} plan.`;
     case 'tier_renamed': return `${name} renamed its ${f.from} plan to ${f.to}.`;
     case 'features_changed': return f.limited
-      ? `${name} dropped "unlimited" from ${f.limited} ${f.tier} feature${f.limited === 1 ? '' : 's'}: ${f.limited_items.map(q).join(' and ')}.`
+      ? `${name} dropped "unlimited" from ${f.limited} ${f.tier} feature${f.limited === 1 ? '' : 's'}: ${list(f.limited_items.map(q))}.`
       : `${name} changed what ${f.tier} includes: ${f.added} added, ${f.removed} removed.`;
     case 'new_hero': return `${name} shipped a new homepage hero: ${q(f.headline_after)}.`;
     case 'headline_changed': return `${name} rewrote its ${pageName(f.page)} headline to ${q(f.after)}.`;
