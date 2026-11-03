@@ -2,166 +2,107 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=360" />
+  <meta name="viewport" content="width=392" />
   <title>designlang</title>
-  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
-  <style>
-    :root {
-      --paper: #f3f1ea;
-      --ink: #0a0908;
-      --ink-2: #403c34;
-      --ink-3: #8b8778;
-      --accent: #ff4800;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
-    body {
-      width: 360px;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
-      font-size: 14px;
-      line-height: 1.4;
-    }
-    .pad { padding: 18px 18px 20px; }
-    .bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 18px 10px;
-      border-bottom: 1px solid var(--ink);
-    }
-    .mono {
-      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink-2);
-    }
-    .mark {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: ui-monospace, Menlo, monospace;
-      font-weight: 600;
-    }
-    .mark svg { width: 16px; height: 16px; }
-    h1 {
-      margin: 16px 0 10px;
-      font-family: 'Iowan Old Style', Georgia, serif;
-      font-size: 22px;
-      font-weight: 400;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-    }
-    h1 em { color: var(--accent); font-style: italic; }
-    p { margin: 0 0 14px; color: var(--ink-2); }
-    .url {
-      display: block;
-      background: #fff;
-      border: 1px solid var(--ink);
-      padding: 10px 12px;
-      font: 12px ui-monospace, Menlo, monospace;
-      color: var(--ink);
-      word-break: break-all;
-      white-space: pre-wrap;
-      margin-bottom: 12px;
-    }
-    button, a.button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      width: 100%;
-      padding: 12px 14px;
-      font: 13px ui-monospace, Menlo, monospace;
-      letter-spacing: 0.03em;
-      background: var(--ink);
-      color: var(--paper);
-      border: 1px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--accent);
-      cursor: pointer;
-      text-decoration: none;
-      transition: transform 120ms, box-shadow 120ms;
-    }
-    button:hover, a.button:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 5px 5px 0 var(--accent);
-    }
-    button:active, a.button:active {
-      transform: translate(3px, 3px);
-      box-shadow: 1px 1px 0 var(--accent);
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .secondary {
-      display: inline-flex;
-      justify-content: center;
-      padding: 9px 10px;
-      border: 1px solid var(--ink);
-      background: transparent;
-      color: var(--ink);
-      font: 11px ui-monospace, Menlo, monospace;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      text-decoration: none;
-      box-shadow: none;
-    }
-    .secondary:hover {
-      background: var(--ink);
-      color: var(--paper);
-      transform: none;
-      box-shadow: none;
-    }
-    .hint {
-      margin-top: 12px;
-      font: 11px ui-monospace, Menlo, monospace;
-      color: var(--ink-3);
-      line-height: 1.5;
-    }
-    .hint code { color: var(--ink); }
-  </style>
+  <link rel="icon" href="icons/icon-32.png" />
+  <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-  <div class="bar">
-    <span class="mark">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" fill="#F3F1EA"/>
-        <circle cx="13" cy="20" r="7.5" fill="none" stroke="#0A0908" stroke-width="4.5"/>
-        <rect x="19" y="4" width="4.5" height="25" fill="#0A0908"/>
-        <rect x="25" y="25" width="4" height="4" fill="#FF4800"/>
-      </svg>
-      designlang
+  <header class="top">
+    <span class="brand">
+      <img src="icons/icon-32.png" alt="" width="24" height="24" />
+      design<span>lang</span>
     </span>
-    <span class="mono">v7.0</span>
-  </div>
+    <button type="button" class="acct" id="acct-btn" aria-label="Account key"><span id="acct-label">Add key</span></button>
+  </header>
 
-  <div class="pad">
-    <h1>Read this page as a <em>design system</em>.</h1>
-    <p>Extracts DTCG tokens, Tailwind config, Figma variables, an MCP companion, and native iOS / Android / Flutter / WordPress outputs.</p>
+  <p class="sr-only" id="live" role="status" aria-live="polite"></p>
 
-    <span class="url" id="url-display">—</span>
+  <!-- Reading the tab -->
+  <section id="view-loading" class="stage" aria-busy="true">
+    <div class="card card-pad skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="note">Reading this page&hellip;</p>
+  </section>
 
-    <button id="extract-btn">
-      Extract on designlang
-      <span>↗</span>
-    </button>
+  <!-- A page that cannot be read (chrome://, the web store, a file) -->
+  <section id="view-blocked" class="stage" hidden>
+    <div class="card card-pad tone-purple">
+      <h1 class="h">Open a website to preview it</h1>
+      <p id="blocked-why" class="p">Browser pages like this one cannot be read by extensions.</p>
+    </div>
+  </section>
 
-    <div class="row">
-      <a class="secondary" id="copy-cli" href="#">Copy CLI</a>
-      <a class="secondary" href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noopener">GitHub</a>
+  <!-- The preview -->
+  <section id="view-main" class="stage" hidden>
+    <div class="card hero">
+      <div class="hero-top">
+        <span class="chip chip-lime">Local preview</span>
+        <span class="hero-meta" id="hero-meta"></span>
+      </div>
+      <h1 class="hero-host" id="hero-host"></h1>
+      <p class="hero-title" id="hero-title"></p>
+      <div class="strip" id="strip" role="img" aria-label="Colour balance of the page"></div>
     </div>
 
-    <div class="hint">
-      Prefer the CLI? <code>npx designlang &lt;url&gt;</code>. MCP server:
-      <code>designlang mcp</code>.
+    <div class="card card-pad">
+      <div class="card-head">
+        <h2 class="h2">Palette</h2>
+        <span class="small" id="palette-hint">Tap a swatch to copy</span>
+      </div>
+      <ul class="swatches" id="swatches"></ul>
     </div>
-  </div>
 
-  <script src="popup.js"></script>
+    <div class="pair">
+      <div class="card card-pad tone-purple">
+        <h2 class="h2">Type</h2>
+        <ul class="fonts" id="fonts"></ul>
+      </div>
+      <div class="card card-pad tone-lime">
+        <h2 class="h2">Tokens</h2>
+        <dl class="tokens" id="tokens"></dl>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="save-btn">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="save-label">Save to my projects</span>
+      </button>
+      <button type="button" class="btn btn-quiet" id="copy-btn">Copy CSS</button>
+    </div>
+    <p class="small cost" id="cost">Reads the page on our servers and uses 1 credit.</p>
+
+    <div class="result" id="result" hidden></div>
+  </section>
+
+  <!-- Sign-in: paste a key -->
+  <section id="view-key" class="stage" hidden>
+    <div class="card card-pad">
+      <h1 class="h" id="key-title">Connect your account</h1>
+      <p class="p" id="key-intro">Saving runs a real read on designlang.app and keeps it in your projects. Paste a key to connect.</p>
+      <form id="key-form" novalidate>
+        <label class="label" for="key-input">designlang key</label>
+        <input class="input" id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="dlx_&hellip;" aria-describedby="key-help key-error" />
+        <p class="small" id="key-help">Make one on <a href="#" id="key-link">designlang.app/extension</a>. It stays in this browser.</p>
+        <p class="error" id="key-error" role="alert" hidden></p>
+        <div class="actions actions-tight">
+          <button type="submit" class="btn btn-primary" id="key-save"><span class="spinner" aria-hidden="true"></span><span id="key-save-label">Connect</span></button>
+          <button type="button" class="btn btn-quiet" id="key-cancel">Back</button>
+        </div>
+      </form>
+      <div id="key-connected" hidden>
+        <p class="p" id="key-plan"></p>
+        <button type="button" class="btn btn-quiet" id="key-remove">Remove key from this browser</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <a href="#" id="foot-site">designlang.app</a>
+    <span aria-hidden="true">&middot;</span>
+    <a href="#" id="foot-projects">My projects</a>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
 </body>
 </html>
