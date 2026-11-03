@@ -270,3 +270,6 @@ export function renderPausedEmail({ monitor, reason, siteUrl = DEFAULT_SITE }) {
 export function renderOwnerNotice({ subject, lines }) {
   return { subject, html: `<pre style="font-family:ui-monospace,Menlo,monospace;font-size:13px;">${escapeHtml(lines.join('\n'))}</pre>`, text: lines.join('\n') };
 }
+
+// Building blocks for other emails (the weekly report).
+export { shell, button, chip, severityChip, footerHtml, changeRow };

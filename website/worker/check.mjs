@@ -5,7 +5,8 @@
 import {
   isConfirmRun, decideCheck, failureTransition, nextRunAfterSuccess, snapshotHash, robotsAllows,
 } from '../lib/monitor-logic.js';
-import { buildSummary } from '../lib/alerts.js';
+import { buildSummary, diffUrl } from '../lib/alerts.js';
+import { buildAlertMessage } from '../lib/integrations/slack.js';
 
 function pathOf(url) {
   try { const u = new URL(url); return u.pathname + u.search; } catch { return '/'; }
@@ -106,6 +107,13 @@ export async function runCheck(monitor, deps) {
           user_id: monitor.user_id, monitor_id: monitor.id, from_snapshot: last.id, to_snapshot: snapshotId,
           severity: d.alert.severity, summary: buildSummary(d.alert, monitor.url),
         });
+        // And to Slack, when the user connected it (never throws).
+        if (deps.notifySlack) {
+          await deps.notifySlack(monitor.user_id, 'alert', buildAlertMessage({
+            summary: buildSummary(d.alert, monitor.url), severity: d.alert.severity, url: monitor.url,
+            diffUrl: diffUrl(deps.siteUrl, monitor.project_id, last.id, snapshotId),
+          }));
+        }
         // A confirmed change also goes on the project's public changelog, if it has one.
         if (deps.publishChange) {
           await deps.publishChange({

@@ -6,6 +6,7 @@ import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { planDigest, unsubscribeHeaders, sendBudget, dailyJobDue } from '../lib/alerts.js';
 import { renderDigestEmail, renderOwnerNotice } from '../lib/email.js';
+import { runWeekly } from './weekly.mjs';
 
 export const DB_WARN_BYTES = 350 * 1024 * 1024;
 const HOUR = 3600 * 1000;
@@ -177,6 +178,7 @@ export async function runDaily(deps, { now = new Date(), hourUtc = 8 } = {}) {
   await step('prune', () => deps.pruneChecks());
   await step('size', () => checkDbSize(deps, { now }));
   await step('backups', () => checkBackups(deps, { now }));
+  await step('weekly', () => runWeekly(deps, { now, hourUtc }));
   await deps.setState('daily', { date: now.toISOString().slice(0, 10) });
   return result;
 }

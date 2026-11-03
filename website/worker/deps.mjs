@@ -12,6 +12,8 @@ import { getLocalBrowserOptions } from '../lib/browser.js';
 import { sendEmail as resend, renderFailingEmail, renderQuotaEmail, renderPlanEndedEmail, renderPausedEmail } from '../lib/email.js';
 import { botUserAgent, ROBOTS_MAX_BYTES } from '../lib/monitor-logic.js';
 import { sweep } from './daily.mjs';
+import { decryptSecret, integrationsConfigured } from '../lib/integrations/crypto.js';
+import { sendSlack } from '../lib/integrations/slack.js';
 
 const EXTRACT_TIMEOUT_MS = 90_000;
 const ROBOTS_TIMEOUT_MS = 8_000;
@@ -180,6 +182,47 @@ export async function createDeps(env = process.env) {
       const res = await sendEmail({ to, ...msg });
       if (res.sent || res.logged) await countEmail();
       else log('email not sent', kind, res.error);
+    },
+
+    // Slack (lib/integrations). Never throws. kind: 'alert' | 'weekly'.
+    async notifySlack(userId, kind, message) {
+      try {
+        if (!integrationsConfigured(env)) return { ok: false, skipped: true };
+        const row = (await db.from('integrations').select('*').eq('user_id', userId).eq('kind', 'slack').maybeSingle()).data;
+        if (!row || row.status === 'revoked') return { ok: false, skipped: true };
+        if (kind === 'alert' ? !row.alerts : !row.weekly_report) return { ok: false, skipped: true };
+        const res = await sendSlack(decryptSecret(row.secret_enc, env.INTEGRATIONS_SECRET), message);
+        const failures = res.ok ? 0 : row.consecutive_failures + 1;
+        await db.from('integrations').update({
+          status: res.revoked ? 'revoked' : res.ok ? 'ok' : failures >= 3 ? 'failing' : row.status,
+          consecutive_failures: failures,
+          last_ok_at: res.ok ? new Date().toISOString() : row.last_ok_at,
+          last_error: res.ok ? null : String(res.error || '').slice(0, 300),
+          updated_at: new Date().toISOString(),
+        }).eq('user_id', userId).eq('kind', 'slack');
+        if (!res.ok) log('slack not sent', kind, userId, res.error);
+        return { ok: res.ok };
+      } catch (err) {
+        log('slack failed', kind, err.message);
+        return { ok: false };
+      }
+    },
+    // weekly.mjs: users with monitors, whether they get the email, and whether Slack is on.
+    async weeklyUsers() {
+      const monitors = must(await db.from('monitors').select('user_id, notify_email'), 'monitors') || [];
+      const byUser = new Map();
+      for (const m of monitors) byUser.set(m.user_id, byUser.get(m.user_id) || m.notify_email !== false);
+      if (!byUser.size) return [];
+      const ids = [...byUser.keys()];
+      const emails = new Map((must(await db.from('profiles').select('id, email').in('id', ids), 'profiles') || []).map((r) => [r.id, r.email]));
+      const slack = new Set((must(await db.from('integrations').select('user_id').eq('kind', 'slack').eq('weekly_report', true)
+        .neq('status', 'revoked').in('user_id', ids), 'integrations') || []).map((r) => r.user_id));
+      return ids
+        .map((id) => ({ userId: id, email: byUser.get(id) ? emails.get(id) || null : null, slack: slack.has(id) }))
+        .filter((u) => u.email || u.slack);
+    },
+    async weeklyData(userId, since) {
+      return must(await db.rpc('weekly_report_data', { p_user: userId, p_since: since.toISOString() }), 'weekly_report_data') || [];
     },
 
     // daily.mjs
