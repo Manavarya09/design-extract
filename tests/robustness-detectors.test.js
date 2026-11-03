@@ -302,7 +302,7 @@ describe('real-world patterns', () => {
     try {
       await page.evaluate(freezeMotion);
       const stops = [];
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 14; i++) {
         await page.keyboard.press('Tab');
         const s = await page.evaluate(sampleFocus);
         if (!s) break;
@@ -311,6 +311,9 @@ describe('real-world patterns', () => {
       const res = evaluateFocus(stops);
       const by = (re) => res.issues.filter((i) => re.test(`${i.selector} ${i.text}`));
       assert.deepEqual(by(/a\.gov/), [], JSON.stringify(res.issues));
+      // vercel.com: the skip link shows itself, the nav button's ring is on its span.
+      assert.deepEqual(by(/Skip to content/).filter((i) => i.type === 'focus-none'), [], JSON.stringify(res.issues));
+      assert.deepEqual(by(/navgroup/).filter((i) => i.type === 'focus-none'), [], JSON.stringify(res.issues));
       assert.deepEqual(by(/Search Amazon/).filter((i) => i.type === 'focus-none'), [], JSON.stringify(res.issues));
       assert.deepEqual(by(/select/).filter((i) => i.type === 'focus-obscured'), [], JSON.stringify(res.issues));
       assert.ok(by(/a\.under/).some((i) => i.type === 'focus-obscured' && /div\.pinned/.test(i.detail)), JSON.stringify(res.issues));

@@ -151,9 +151,14 @@ export function evaluateFocusStop(s) {
   for (const a of s.ancestors || []) {
     for (const ind of indicatorsOf(a.focused || {}, a.unfocused, { self: false })) found.push({ ...ind, source: `${ind.source} on a wrapper` });
   }
+  for (const d of s.descendants || []) {
+    for (const ind of indicatorsOf(d.focused || {}, d.unfocused, { self: false })) found.push({ ...ind, source: `${ind.source} on its content` });
+  }
+  // A skip link that is hidden until it takes focus: appearing is the change.
+  if (s.appears) found.push({ source: 'appears on focus', thickness: 2, color: parseRgba(s.focused?.color) || { r: 0, g: 0, b: 0, a: 1 }, appears: true });
   const valid = found.filter((x) => x.color);
   if (!valid.length) return { level: 'none', thickness: 0, contrast: 0, source: null, obscured: !!s.obscured, ...(s.obscuredBy && { obscuredBy: s.obscuredBy }) };
-  const judged = valid.map((ind) => ({ ...ind, contrast: Math.round(_contrast(toHex(ind.color), toHex(bg)) * 100) / 100 }));
+  const judged = valid.map((ind) => ({ ...ind, contrast: ind.appears ? 21 : Math.round(_contrast(toHex(ind.color), toHex(bg)) * 100) / 100 }));
   const rank = (j) => (j.thickness >= 2 && j.contrast >= 3 ? 1000 : 0) + Math.min(j.contrast, 21) * 10 + j.thickness;
   const best = judged.sort((a, b) => rank(b) - rank(a))[0];
   const level = best.thickness >= 2 && best.contrast >= 3 ? 'ok' : 'weak';

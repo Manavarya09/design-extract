@@ -656,12 +656,32 @@ export function sampleFocus() {
   // around a link): read the three nearest ancestors as well.
   const ups = [];
   for (let p = el.parentElement; p && ups.length < 3 && p !== document.body; p = p.parentElement) ups.push(p);
+  // ...or on its content: vercel.com draws the ring on a span inside the
+  // button (group-focus-visible). The first few descendants that cover most of
+  // the element are read too.
+  const er = el.getBoundingClientRect();
+  const downs = [];
+  for (const d of el.querySelectorAll('*')) {
+    if (downs.length >= 4) break;
+    const dr = d.getBoundingClientRect();
+    if (dr.width * dr.height >= 0.5 * er.width * er.height && dr.width > 0) downs.push(d);
+  }
+  // Where it is and whether it can be seen: a skip link that is off-screen
+  // until focused shows itself, and that is its indicator.
+  const seen = () => {
+    const q = el.getBoundingClientRect();
+    const st = getComputedStyle(el);
+    const clipped = (st.clip && /rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)/.test(st.clip)) || /^inset\((50|100)%\)$/.test(st.clipPath);
+    return q.width > 2 && q.height > 2 && !clipped && q.right > 0 && q.bottom > 0 && q.left < innerWidth && parseFloat(st.opacity) > 0.1 && st.visibility !== 'hidden';
+  };
   const read = (n) => {
     const s = getComputedStyle(n);
     return { outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth, outlineColor: s.outlineColor, boxShadow: s.boxShadow, borderColor: s.borderTopColor, borderWidth: s.borderTopWidth, borderStyle: s.borderTopStyle, backgroundColor: s.backgroundColor };
   };
   const focused = cs0();
   const focusedUps = ups.map(read);
+  const focusedDowns = downs.map(read);
+  const shownFocused = seen();
   const r = el.getBoundingClientRect();
   // What covers the middle of the focused element? Only something pinned to
   // the window (a sticky header, a cookie bar) obscures focus (2.4.11). A
@@ -688,7 +708,9 @@ export function sampleFocus() {
   // Unfocused styles, then put the focus back.
   let unfocused = null;
   let unfocusedUps = [];
-  try { el.blur(); unfocused = cs0(); unfocusedUps = ups.map(read); el.focus({ focusVisible: true, preventScroll: true }); } catch { /* keep going */ }
+  let unfocusedDowns = [];
+  let shownUnfocused = true;
+  try { el.blur(); unfocused = cs0(); unfocusedUps = ups.map(read); unfocusedDowns = downs.map(read); shownUnfocused = seen(); el.focus({ focusVisible: true, preventScroll: true }); } catch { /* keep going */ }
   // Adjacent background: nearest opaque ancestor background.
   let bg = null;
   for (let p = el; p; p = p.parentElement) {
@@ -703,6 +725,8 @@ export function sampleFocus() {
   return {
     selector: sel, text: (el.innerText || el.getAttribute('aria-label') || el.value || '').replace(/\s+/g, ' ').trim().slice(0, 36),
     focused, unfocused, ancestors: focusedUps.map((f, i) => ({ focused: f, unfocused: unfocusedUps[i] || null })),
+    descendants: focusedDowns.map((f, i) => ({ focused: f, unfocused: unfocusedDowns[i] || null })),
+    appears: shownFocused && !shownUnfocused,
     adjacentBackground: bg || 'rgb(255, 255, 255)', obscured, obscuredBy, inView, width: r.width, height: r.height,
   };
 }
