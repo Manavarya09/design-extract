@@ -12,6 +12,8 @@ import { mapWorkspaceError } from '../workspace/errors.js';
 import { enrichStack } from '../stack-xray/probe.js';
 import { docsExtras } from '../dssite/extras.js';
 import { refreshProjectSites } from '../dssite/service.js';
+import { deepAllowed } from '../deep.js';
+import { stripStackForFree } from '../stack-xray/view.js';
 
 export const MAX_SNAPSHOT_BYTES = 64 * 1024;
 export const VIEWPORT = { w: 1440, h: 900 };
@@ -147,4 +149,14 @@ export async function ownedSnapshot(db, user, id) {
 export async function readLimits(db, user, workspaceId = null) {
   const { data } = await db.rpc('vault_limits', { p_user: user.id, p_workspace: workspaceId });
   return data || null;
+}
+
+// A snapshot as the caller's plan may see it. Stack versions, how they were
+// read and the evidence are Pro (see /api/vault/stack); every route that hands
+// out a whole snapshot goes through this so the line is drawn in one place.
+// `limits` can be passed when the route has already read them.
+export async function snapshotForPlan(db, user, snapshot, limits) {
+  if (!snapshot?.data) return snapshot;
+  const l = limits !== undefined ? limits : await readLimits(db, user, snapshot.workspace_id ?? null);
+  return deepAllowed(l) ? snapshot : stripStackForFree(snapshot);
 }

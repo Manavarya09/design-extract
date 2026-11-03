@@ -2,11 +2,9 @@
 // and the full newest snapshot (or the one named by ?snapshot=).
 
 import {
-  SNAPSHOT_LIST_COLUMNS, dbFailure, ownedSnapshot, readLimits, requireUser,
+  SNAPSHOT_LIST_COLUMNS, dbFailure, ownedSnapshot, readLimits, requireUser, snapshotForPlan,
 } from '../../../../../lib/vault/core.js';
 import { projectAccess } from '../../../../../lib/workspace/access.js';
-import { deepAllowed } from '../../../../../lib/deep.js';
-import { stripStackForFree } from '../../../../../lib/stack-xray/view.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,6 +29,6 @@ export async function GET(request, { params }) {
 
   const limits = await readLimits(db, user, project.workspace_id);
   // Stack versions and evidence are a Pro part of the Stack X-ray, same check as /api/vault/stack.
-  const current = found && !deepAllowed(limits) ? stripStackForFree(found) : found;
+  const current = found ? await snapshotForPlan(db, user, found, limits) : found;
   return Response.json({ project, role, timeline, current, limits });
 }

@@ -1,7 +1,7 @@
 // GET  /api/vault/snapshots/:id  one snapshot with its data
 // POST /api/vault/snapshots/:id  { label?, pinned? } the only two things that can change
 
-import { dbFailure, fail, ownedSnapshot, requireUser } from '../../../../../lib/vault/core.js';
+import { dbFailure, fail, ownedSnapshot, requireUser, snapshotForPlan } from '../../../../../lib/vault/core.js';
 import { snapshotAccess } from '../../../../../lib/workspace/access.js';
 
 export const runtime = 'nodejs';
@@ -13,7 +13,7 @@ export async function GET(request, { params }) {
   const { id } = await params;
   const snapshot = await ownedSnapshot(auth.db, auth.user, id);
   if (!snapshot) return fail(404, 'not_found', 'Snapshot not found.');
-  return Response.json({ snapshot });
+  return Response.json({ snapshot: await snapshotForPlan(auth.db, auth.user, snapshot) });
 }
 
 export async function POST(request, { params }) {
