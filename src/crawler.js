@@ -249,10 +249,22 @@ export async function crawlPage(url, options = {}) {
     // Hover / focus probe after the main read: it adds attributes and freezes transitions.
     if (states) lightData.stateProbe = await probeControlStates(page).catch(() => null);
     // Web app manifest (one small GET, capped): theme_color / icons feed brand assets.
+    // Fetched from inside the page, same origin only and without following
+    // redirects, so it goes through the browser's routed (and, when hosted,
+    // guarded and proxied) network like every other request.
     if (lightData.manifest) {
       try {
-        const resp = await page.request.get(lightData.manifest, { timeout: 4000 });
-        if (resp.ok()) lightData.manifestJson = JSON.parse((await resp.text()).slice(0, 200000));
+        const text = await page.evaluate(async (href) => {
+          const u = new URL(href, location.href);
+          if (u.origin !== location.origin) return null;
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 4000);
+          try {
+            const r = await fetch(u.href, { redirect: 'error', credentials: 'omit', signal: ctrl.signal });
+            return r.ok ? (await r.text()).slice(0, 200000) : null;
+          } finally { clearTimeout(t); }
+        }, lightData.manifest);
+        if (text) lightData.manifestJson = JSON.parse(text);
       } catch { /* manifest is optional */ }
     }
     if (interactState) lightData.interactState = interactState;

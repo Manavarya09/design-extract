@@ -52,12 +52,26 @@ async function findLogoHandle(page) {
   return null;
 }
 
+// Downloaded from inside the page so the request goes through the browser's
+// routed network (the hosted request guard and egress proxy), not around it.
+// Cross-origin logos without CORS come back null and the caller falls back.
 async function fetchImgBytes(page, url) {
   try {
-    const resp = await page.request.get(url, { timeout: 10000 });
-    if (!resp.ok()) return null;
-    const buf = await resp.body();
-    return buf;
+    const b64 = await page.evaluate(async (href) => {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 10000);
+      try {
+        const r = await fetch(href, { credentials: 'omit', signal: ctrl.signal });
+        if (!r.ok) return null;
+        const buf = await r.arrayBuffer();
+        if (buf.byteLength > 5 * 1024 * 1024) return null;
+        let bin = '';
+        const bytes = new Uint8Array(buf);
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return btoa(bin);
+      } catch { return null; } finally { clearTimeout(t); }
+    }, url);
+    return b64 ? Buffer.from(b64, 'base64') : null;
   } catch { return null; }
 }
 
