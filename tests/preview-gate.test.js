@@ -377,3 +377,11 @@ test('gate with a committed baseline file needs no key for the baseline', async 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("the workflow shown on /integrations pins the current release", async () => {
+  const { ACTION_REF, gateWorkflow } = await import("../website/lib/integrations/setup.js");
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal(ACTION_REF, `v${pkg.version}`, "bump ACTION_REF in website/lib/integrations/setup.js");
+  assert.match(gateWorkflow(), /github-action@v\d/);
+  assert.match(gateWorkflow(), /secrets\.DESIGNLANG_KEY/);
+});
