@@ -14,6 +14,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.3.3",
     "@vercel/speed-insights": "^2.0.0",
+    "imagetracerjs": "^1.2.6",
     "jszip": "^3.10.1",
     "motion": "^12.38.0",
     "next": "16.4.3",
