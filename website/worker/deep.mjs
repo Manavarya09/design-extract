@@ -102,7 +102,13 @@ export async function runDeepJob(job, deps, caps = DEEP_CAPS) {
     if (homeFetch) state.bytes += homeFetch.bytes || 0;
     const nav = homeFetch ? extractNavLinks(homeFetch.html, home) : [];
     const sitemap = await deps.fetchSitemapUrls(home).catch(() => []);
-    const ranked = rankSitemapUrls(sitemap, home, caps.maxProbes);
+    // Probe a few candidates per page we will read, not the whole sitemap:
+    // vercel.com's ~1 MB pages spent the entire byte cap on probes and the
+    // job then read nothing.
+    const limit = Math.min(job.max_pages, caps.maxPages ?? job.max_pages);
+    const maxProbes = Math.min(caps.maxProbes, Math.max(40, limit * (caps.probesPerPage ?? 4)));
+    const probeBudget = caps.maxBytes * (caps.probeBytesShare ?? 0.5);
+    const ranked = rankSitemapUrls(sitemap, home, maxProbes);
     const seen = new Set();
     const candidates = [];
     for (const raw of [home, ...nav, ...ranked]) {
@@ -110,15 +116,18 @@ export async function runDeepJob(job, deps, caps = DEEP_CAPS) {
       if (!url || seen.has(url) || !url.startsWith(origin)) continue;
       seen.add(url);
       if (!allowed(url)) { state.skipped++; continue; }
-      if (candidates.length < caps.maxProbes) candidates.push(url);
+      if (candidates.length < maxProbes) candidates.push(url);
     }
     state.discovered = candidates.length;
     state.phase = 'probing';
     await touch(true);
 
     // 3. Probe: DOM-structure hash per page. The home page is already fetched.
+    // Out of probe budget is not out of job budget: stop probing and read
+    // what was found.
+    const probesDone = () => stopNow() || state.bytes > probeBudget;
     const probed = await pool(candidates, caps.concurrency, async (url) => {
-      if (stopNow()) return null;
+      if (probesDone()) return null;
       const res = url === home && homeFetch ? homeFetch : await withTimeout(deps.fetchHtml(url), caps.probeMs + 2000, 'probe').catch(() => null);
       state.probed++;
       if (!res) return { url, hash: null, ok: false };
@@ -126,9 +135,8 @@ export async function runDeepJob(job, deps, caps = DEEP_CAPS) {
       const sk = skeletonOfHtml(res.html);
       await touch();
       return { url, hash: sk.hash, ok: sk.ok };
-    }, stopNow);
+    }, probesDone);
     const pages = probed.filter(Boolean);
-    const limit = Math.min(job.max_pages, caps.maxPages ?? job.max_pages);
     const { selected, templates } = pickSamples(pages.length ? pages : [{ url: home }], { limit, perTemplate: caps.perTemplate });
     state.sampled = selected.length;
     state.templates = templates.length;
