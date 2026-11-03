@@ -50,7 +50,7 @@ function download(blob, name) {
 
 // ---- start -------------------------------------------------------------
 
-function StartCard({ info, host, busy, onStart, blocked, events, error }) {
+export function StartCard({ info, host, busy, onStart, blocked, events, error }) {
   const cost = info.cost;
   return (
     <section className="vt-card vt-tone-purple kt-start" aria-labelledby="kt-start-h">
@@ -87,7 +87,7 @@ function StartCard({ info, host, busy, onStart, blocked, events, error }) {
 
 // ---- summary -----------------------------------------------------------
 
-function Summary({ kit, onDownload, downloading }) {
+export function Summary({ kit, onDownload, downloading }) {
   const r = kit.result;
   return (
     <div className="kt-summary">
@@ -207,7 +207,7 @@ function Compare({ result, media, kind }) {
   );
 }
 
-function Gallery({ kit }) {
+export function Gallery({ kit }) {
   const result = kit.result;
   const kinds = orderedComponents(result);
   const [kind, setKind] = useState(kinds[0]);
