@@ -40,6 +40,7 @@ export default function GalleryFeatured({ items }) {
               key={t}
               type="button"
               className={`gal-filter-chip ${tag === t ? 'is-on' : ''}`}
+              aria-pressed={tag === t}
               onClick={() => setTag(t)}
             >
               {t}
@@ -49,12 +50,16 @@ export default function GalleryFeatured({ items }) {
         <button
           type="button"
           className={`gal-filter-chip ${byGrade ? 'is-on' : ''}`}
+          aria-pressed={byGrade}
           onClick={() => setByGrade((v) => !v)}
         >
-          {byGrade ? '↓ by grade' : 'sort: A→Z'}
+          {byGrade ? 'Sorted by grade' : 'Sort by grade'}
         </button>
       </div>
 
+      {shown.length === 0 ? (
+        <div className="state-card"><h3>No brands <strong>match</strong></h3><p>Try another category.</p></div>
+      ) : null}
       <div className="gallery-grid">
         {shown.map((g) => (
           <a key={g.host} href={`/gallery/${g.slug}`} className="gal-card gal-real">
@@ -78,7 +83,7 @@ export default function GalleryFeatured({ items }) {
                   window.location.href = `/watch?u=${encodeURIComponent('https://' + g.host)}`;
                 }}
               >
-                ▶ watch
+                Watch
               </span>
             </div>
           </a>

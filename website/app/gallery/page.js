@@ -1,5 +1,6 @@
 import { listRecent } from '../../lib/cache';
 import GalleryFeatured from './GalleryFeatured';
+import { ReadIllustration } from '../components/Illustrations';
 
 // Regenerated at most every 10 minutes (and exported as-is for the static site),
 // instead of listing Blob storage on every visit.
@@ -72,66 +73,79 @@ export default async function Gallery() {
 
   return (
     <main>
-      <section className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
-        <div className="wrap">
-          <h1 className="h1" style={{ fontSize: 'clamp(40px, 5.5vw, 64px)', maxWidth: '14ch' }}>
-            Real extractions, on this site.
-          </h1>
-          <p className="lede" style={{ marginTop: 20 }}>
-            Dozens of well-known design systems pulled with <code className="kbd">npx designlang &lt;host&gt;</code>{' '}
-            — each graded on a real run. Click any card to open the actual brand book the CLI produced
-            (colour, type, spacing, motion, anatomy, voice, a11y), or hit <strong>▶ watch</strong> to see
-            it read live.
-          </p>
+      <section className="pg-hero">
+        <div className="wrap pg-hero-grid">
+          <div>
+            <h1 className="h1">
+              Real extractions, <strong>on this</strong> <span className="script">site</span>.
+            </h1>
+            <p className="lede">
+              Dozens of well-known design systems pulled with <code className="kbd">npx designlang &lt;host&gt;</code>,
+              each graded on a real run. Open a card for the actual brand book the CLI produced
+              (colour, type, spacing, motion, anatomy, voice, a11y), or choose <strong>Watch</strong> to see
+              it read live.
+            </p>
+          </div>
+          <div className="pg-art tone-purple" data-reveal><ReadIllustration /></div>
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 24 }}>
+      <section className="section">
         <div className="wrap">
-          <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
-            <h2 className="h2" style={{ fontSize: 28, margin: 0 }}>Featured.</h2>
-            <span className="mono faint" style={{ fontSize: 12 }}>{FEATURED.length} graded brand books. Filter them, or watch one being read.</span>
+          <header className="pg-section-head">
+            <div>
+              <h2 className="h2">Featured <strong>brands</strong></h2>
+              <p className="lede">Filter by category, or sort by grade.</p>
+            </div>
+            <span className="count-pill">{FEATURED.length} graded brand books</span>
           </header>
           <GalleryFeatured items={FEATURED} />
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 24 }}>
+      <section className="section" style={{ paddingBottom: 8 }}>
         <div className="wrap">
-          <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
-            <h2 className="h2" style={{ fontSize: 28, margin: 0 }}>Recent runs.</h2>
-            <span className="mono faint" style={{ fontSize: 12 }}>
+          <header className="pg-section-head">
+            <div>
+              <h2 className="h2">Recent <strong>runs</strong></h2>
+              <p className="lede">Sites other people just had read, newest first.</p>
+            </div>
+            <span className="count-pill">
               {entries.length > 0 ? `${entries.length} recent reads` : 'No recent reads yet'}
             </span>
           </header>
           {entries.length === 0 ? (
-            <div className="card" style={{ padding: '36px 32px', textAlign: 'center' }}>
-              <p className="lede" style={{ margin: '0 auto 18px' }}>
-                Nothing in the live cache yet. Run an extraction from the homepage to add the first one.
-              </p>
-              <a href="/#extract" className="btn btn-primary">Run an extraction</a>
+            <div className="state-card" data-reveal>
+              <ReadIllustration />
+              <h3>Nothing here <strong>yet</strong></h3>
+              <p>Recent reads show up here as people run extractions. Read a site and yours will be the first.</p>
+              <a href="/#extract" className="btn-pill">
+                Run an extraction
+                <span className="btn-pill-arrow" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
+                </span>
+              </a>
             </div>
           ) : (
-            <div className="gallery-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
-              {entries.map((e) => {
+            <div className="gallery-grid recent-grid">
+              {entries.map((e, i) => {
                 const palette = [e.primary, e.secondary, e.accent, e.foreground, e.background].filter(Boolean);
-                const a = palette[0] || '#7f1d1d';
-                const b = palette[palette.length - 1] || '#000';
+                const a = palette[0] || '#a66ef0';
                 return (
-                  <a key={e.hash} href={`/x/${e.hash}`} className="gal-card" style={{ aspectRatio: 'auto', display: 'block' }}>
-                    <div style={{ display: 'flex', height: 110 }}>
+                  <a key={e.hash} href={`/x/${e.hash}`} className="gal-card recent-card" data-reveal style={{ '--i': i % 4 }}>
+                    <div className="recent-swatches">
                       {palette.length > 0
-                        ? palette.map((c, i) => <div key={i} style={{ flex: 1, background: c }} />)
+                        ? palette.map((c, j) => <div key={j} style={{ flex: 1, background: c }} />)
                         : <div style={{ flex: 1, background: a }} />}
                     </div>
-                    <div style={{ padding: '14px 16px 16px' }}>
-                      <div className="h3" style={{ fontSize: 16, marginBottom: 4 }}>{host(e.url)}</div>
-                      <div className="mono faint" style={{ fontSize: 10, letterSpacing: '0.1em', marginBottom: 10 }}>
-                        {[e.intent, e.material, e.library].filter((x) => x && x !== 'unknown').join(', ') || '—'}
+                    <div className="recent-body">
+                      <div className="recent-host">{host(e.url)}</div>
+                      <div className="recent-sub">
+                        {[e.intent, e.material, e.library].filter((x) => x && x !== 'unknown').join(', ') || 'Design system'}
                       </div>
-                      <div className="mono" style={{ fontSize: 11, color: 'var(--fg-2)', display: 'flex', justifyContent: 'space-between', paddingTop: 10, borderTop: '1px solid var(--hairline)' }}>
+                      <div className="recent-foot">
                         <span>{e.colors} colors</span>
-                        <span className="faint">{relTime(e.generatedAt)}</span>
+                        <span>{relTime(e.generatedAt)}</span>
                       </div>
                     </div>
                   </a>

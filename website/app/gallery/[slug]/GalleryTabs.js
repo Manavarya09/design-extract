@@ -81,9 +81,9 @@ export default function GalleryTabs({ slug, files = [] }) {
           ))}
         </div>
         <div className="gb-source-actions">
-          <span className="mono faint" style={{ fontSize: 11 }}>{(tab?.body || '').length.toLocaleString()} chars</span>
-          <button type="button" className="gb-copy" onClick={copy}>{copied ? 'copied!' : 'copy'}</button>
-          <a href={`/gallery/${slug}/brand.html`} target="_blank" rel="noreferrer" className="gb-copy gb-pdf">brand book ↗</a>
+          <span className="gb-chars">{(tab?.body || '').length.toLocaleString()} chars</span>
+          <button type="button" className="gb-copy" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+          <a href={`/gallery/${slug}/brand.html`} target="_blank" rel="noreferrer" className="gb-copy gb-pdf">Brand book</a>
         </div>
       </div>
       <pre className="gb-source-body">{tab?.body || ''}</pre>
