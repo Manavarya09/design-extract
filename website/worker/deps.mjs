@@ -5,7 +5,7 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { adminClient } from '../lib/account.js';
-import * as safety from '../lib/url-safety.js';
+import { assertPublicCompat } from '../lib/monitors-api.js';
 import { createRequestGuard } from '../lib/net-guard.js';
 import { getLocalBrowserOptions } from '../lib/browser.js';
 import { sendEmail as resend, renderFailingEmail, renderQuotaEmail, renderPlanEndedEmail, renderPausedEmail } from '../lib/email.js';
@@ -56,12 +56,9 @@ export async function createDeps(env = process.env) {
   const userEmail = async (userId) =>
     (await db.from('profiles').select('email').eq('id', userId).maybeSingle()).data?.email || null;
 
-  // assertPublicUrl is stream A's. Until it lands, fall back to the
-  // synchronous check. STUB: drop the fallback when stream A merges.
-  const assertPublicUrl = async (url) => {
-    if (typeof safety.assertPublicUrl === 'function') return safety.assertPublicUrl(url);
-    return safety.validateTargetUrl(url);
-  };
+  // Stream A's assertPublicUrl (async, resolves DNS), with a temporary
+  // fallback to the synchronous check inside assertPublicCompat.
+  const assertPublicUrl = assertPublicCompat;
 
   async function fetchRobots(pageUrl) {
     let url = new URL('/robots.txt', pageUrl).toString();
