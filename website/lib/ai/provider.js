@@ -82,6 +82,8 @@ export function modelFor(env = {}, name = 'openai', tier = 'main') {
  * @param {{ name?: 'openai'|'anthropic', apiKey?: string, env?: object, fetch?: Function, openaiClient?: object }} cfg
  */
 export function createAI({ name, apiKey, env = {}, fetch: fetchImpl, openaiClient } = {}) {
+  // An explicit key without a known vendor must not fall back to the server's key.
+  if (apiKey && !VENDORS.includes(name)) throw new AIError('auth', 'Unknown key vendor.');
   const sel = name ? { name, apiKey } : resolveProvider(env);
   if (!sel || (!sel.apiKey && !openaiClient)) throw new AIError('auth', 'No AI provider is configured.');
   const backend = sel.name === 'anthropic'
