@@ -18,9 +18,11 @@
     "motion": "^12.38.0",
     "next": "16.4.3",
     "ogl": "^1.0.11",
+    "pixelmatch": "^7.2.0",
     "playwright-core": "^1.61.0",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "sharp": "^0.35.5"
   },
   "overrides": {
     "postcss": ">=8.5.26"
