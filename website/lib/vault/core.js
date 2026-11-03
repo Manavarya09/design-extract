@@ -6,7 +6,9 @@ import { createHash } from 'node:crypto';
 import { accountsConfigured, adminClient, getUser } from '../account.js';
 import { toSnapshot } from '../../../src/snapshot/index.js';
 import { buildBundle } from './bundle.js';
-import { isUuid, writeSnapshotFiles } from './files.js';
+import { writeSnapshotFiles } from './files.js';
+import { projectAccess, snapshotAccess } from '../workspace/access.js';
+import { mapWorkspaceError } from '../workspace/errors.js';
 
 export const MAX_SNAPSHOT_BYTES = 64 * 1024;
 export const VIEWPORT = { w: 1440, h: 900 };
@@ -34,9 +36,9 @@ const SQL_REFUSALS = {
 // A Response for a database error, or null when it is not one we know.
 export function sqlRefusal(error) {
   if (!error) return null;
-  const hit = SQL_REFUSALS[String(error.message || '').trim()];
+  const hit = SQL_REFUSALS[String(error.message || '').trim()] || mapWorkspaceError(error);
   if (hit) return fail(...hit);
-  if (error.code === '23505') return fail(409, 'project_exists', 'You already have a project with that name.');
+  if (error.code === '23505') return fail(409, 'project_exists', 'There is already a project with that name in this workspace.');
   return null;
 }
 
@@ -71,10 +73,13 @@ export function hostOf(url) {
 
 // A snapshot row without its data, plus the bits of data the lists show.
 export const SNAPSHOT_LIST_COLUMNS =
-  'id, project_id, url, source, label, pinned, has_screenshot, has_bundle, content_hash, created_at, roles:data->roles, scores:data->scores';
+  'id, project_id, url, source, label, pinned, is_baseline, has_screenshot, has_bundle, content_hash, created_at, roles:data->roles, scores:data->scores';
 
-export async function createProjectRow(db, user, { name, root_url }) {
-  const { data, error } = await db.rpc('create_project', { p_user: user.id, p_name: name, p_root_url: root_url });
+// workspace_id is optional: without it the project goes in the user's personal workspace.
+export async function createProjectRow(db, user, { name, root_url, workspace_id = null }) {
+  const { data, error } = await db.rpc('create_project', {
+    p_user: user.id, p_name: name, p_root_url: root_url, p_workspace: workspace_id,
+  });
   if (error) return { response: sqlRefusal(error) || dbFailure(error, 'create_project') };
   return { id: data };
 }
@@ -91,7 +96,7 @@ export async function saveDesign({ db, user, project, url, design, source = 'man
   const { data: latest, error: latestErr } = await db
     .from('snapshots')
     .select(SNAPSHOT_LIST_COLUMNS)
-    .eq('project_id', project.id).eq('user_id', user.id).eq('url', url)
+    .eq('project_id', project.id).eq('url', url)
     .order('created_at', { ascending: false }).limit(1);
   if (latestErr) return { response: dbFailure(latestErr, 'latest snapshot') };
   if (latest?.[0]?.content_hash === hash) return { snapshot: latest[0], duplicate: true };
@@ -118,23 +123,21 @@ export async function saveDesign({ db, user, project, url, design, source = 'man
   return { snapshot: row || { id, ...flags }, duplicate: false };
 }
 
-// One of this user's projects, or null.
+// A project the user can read through any workspace role, or null. Routes that
+// write use projectAccess(db, user, id, 'snapshot.save') (and so on) directly,
+// which says whether it was missing or only forbidden.
 export async function ownedProject(db, user, id) {
-  if (!isUuid(id)) return null;
-  const { data } = await db.from('projects').select('id, name, root_url, created_at').eq('id', id).eq('user_id', user.id).maybeSingle();
-  return data || null;
+  const got = await projectAccess(db, user, id);
+  return got instanceof Response ? null : { ...got.project, role: got.role };
 }
 
-// A snapshot (with its data) that belongs to this user, or null.
+// A snapshot (with its data) in a workspace the user belongs to, or null.
 export async function ownedSnapshot(db, user, id) {
-  if (!isUuid(id)) return null;
-  const { data } = await db.from('snapshots')
-    .select('id, project_id, url, source, label, pinned, has_screenshot, has_bundle, created_at, data')
-    .eq('id', id).eq('user_id', user.id).maybeSingle();
-  return data || null;
+  const got = await snapshotAccess(db, user, id);
+  return got instanceof Response ? null : got.snapshot;
 }
 
-export async function readLimits(db, user) {
-  const { data } = await db.rpc('vault_limits', { p_user: user.id });
+export async function readLimits(db, user, workspaceId = null) {
+  const { data } = await db.rpc('vault_limits', { p_user: user.id, p_workspace: workspaceId });
   return data || null;
 }

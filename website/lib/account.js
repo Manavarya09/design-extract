@@ -62,6 +62,9 @@ export function interpretClaim(data) {
       error: 'You have used this month\'s credits. They reset on the 1st (UTC), or run it free with npx designlang.',
     };
   }
+  if (billed === 'forbidden') {
+    return { ok: false, status: 403, code: 'forbidden', error: 'Your role in this workspace does not allow running sites.' };
+  }
   if (billed === 'denied') {
     return {
       ok: false, status: 402, code: 'subscribe',
@@ -74,7 +77,7 @@ export function interpretClaim(data) {
 // Spend credits for this request (one per page run by default). Returns
 // { user, billed, runId, used, limit } when the run may go ahead, or a
 // Response to send back (401 sign in, 402 subscribe or out of credits).
-export async function claimLiveRun(request, tool, url, { units = 1, source = 'web' } = {}) {
+export async function claimLiveRun(request, tool, url, { units = 1, source = 'web', workspace = null } = {}) {
   if (!accountsConfigured()) {
     if (process.env.NODE_ENV === 'production') {
       return deny(503, 'accounts_unavailable', 'Live runs are unavailable right now. Try again soon.');
@@ -91,6 +94,7 @@ export async function claimLiveRun(request, tool, url, { units = 1, source = 'we
     p_url: String(url).slice(0, 2048),
     p_units: units,
     p_source: source,
+    p_workspace: workspace,
   });
   if (error) {
     console.error('[account] claim_credits failed', error.message);

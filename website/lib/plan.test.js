@@ -27,3 +27,20 @@ test('credit lines for Pro and Free', () => {
   assert.equal(pro, '142 of 200 credits left, resets 1 Dec');
   assert.equal(creditLine({ monthly: false, credits_used: 1, credits_limit: 3 }), '2 of 3 free runs left');
 });
+
+import { PLANS, WORKSPACE_PLAN_KEYS, planPrice, enterpriseMailto } from './plan.js';
+
+test('Team and Agency copy matches the decisions', () => {
+  assert.deepEqual([PLANS.team.price, PLANS.team.yearlyPrice, PLANS.team.seats, PLANS.team.projects, PLANS.team.credits, PLANS.team.monitors],
+    ['$29', '$290', 5, 50, 1000, 25]);
+  assert.deepEqual([PLANS.agency.price, PLANS.agency.yearlyPrice, PLANS.agency.seats, PLANS.agency.projects, PLANS.agency.credits, PLANS.agency.monitors],
+    ['$79', '$790', 15, 200, 3500, 100]);
+  assert.deepEqual(WORKSPACE_PLAN_KEYS, ['team', 'agency']);
+  assert.equal(planPrice('team', 'year'), '$290/year');
+  assert.equal(planPrice('agency'), '$79/month');
+  assert.equal(planPrice('nope'), null);
+});
+
+test('enterprise is a mailto', () => {
+  assert.match(enterpriseMailto(), /^mailto:[^?]+\?subject=designlang%20Enterprise$/);
+});

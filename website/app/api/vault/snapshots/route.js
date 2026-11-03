@@ -7,8 +7,9 @@
 
 import { getCachedByHash } from '../../../../lib/cache.js';
 import {
-  createProjectRow, fail, hostOf, ownedProject, requireUser, saveDesign,
+  createProjectRow, fail, hostOf, requireUser, saveDesign,
 } from '../../../../lib/vault/core.js';
+import { projectAccess, resolveWorkspace } from '../../../../lib/workspace/access.js';
 import { assertPublicUrl } from '../../../../lib/vault/guard.js';
 
 export const runtime = 'nodejs';
@@ -32,13 +33,16 @@ export async function POST(request) {
 
   let project;
   if (body?.project_id) {
-    project = await ownedProject(db, user, String(body.project_id));
-    if (!project) return fail(404, 'not_found', 'Project not found.');
+    const access = await projectAccess(db, user, String(body.project_id), 'snapshot.save');
+    if (access instanceof Response) return access;
+    project = access.project;
   } else if (body?.project) {
     const name = String(body.project.name || '').trim().slice(0, 80) || hostOf(check.url);
     const rootCheck = await assertPublicUrl(body.project.root_url || check.url);
     if (!rootCheck.ok) return fail(400, 'bad_url', rootCheck.reason || 'That URL cannot be read.');
-    const made = await createProjectRow(db, user, { name, root_url: rootCheck.url });
+    const ws = await resolveWorkspace(db, user, body.project.workspace_id, 'project.create');
+    if (ws instanceof Response) return ws;
+    const made = await createProjectRow(db, user, { name, root_url: rootCheck.url, workspace_id: ws.workspaceId });
     if (made.response) return made.response;
     project = { id: made.id, name, root_url: rootCheck.url };
   } else {

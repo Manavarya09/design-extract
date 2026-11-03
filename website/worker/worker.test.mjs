@@ -12,7 +12,7 @@ const NOW = Date.parse('2026-12-01T10:00:00Z');
 const MIN = 60_000;
 
 const monitor = (over = {}) => ({
-  id: 'mon-1', user_id: 'u1', project_id: 'p1', url: 'https://example.com/', interval_hours: 24, status: 'active',
+  id: 'mon-1', user_id: 'u1', workspace_id: 'w1', project_id: 'p1', url: 'https://example.com/', interval_hours: 24, status: 'active',
   min_severity: 'minor', notify_email: true, pending: null, consecutive_failures: 0, failing_since: null,
   last_snapshot_id: 'snap-0', ...over,
 });
@@ -27,7 +27,7 @@ function world({ snapshotData = { roles: { primary: '#111111' } }, captured = { 
     fetchRobots: async () => robots,
     claimCredits: async () => { w.claims++; return claim; },
     releaseCredits: async (id) => { w.released.push(id); },
-    pauseUserMonitors: async (u, status) => { w.paused.push([u, status]); return 2; },
+    pauseWorkspaceMonitors: async (ws, status) => { w.paused.push([ws, status]); return 2; },
     extract: async () => { if (extractError) throw new Error(extractError); return { design: captured, shot: Buffer.from('webp') }; },
     toSnapshot: (design) => ({ v: 1, capturedAt: 'x', ...design }),
     diffSnapshots: (a, b) => {
@@ -176,7 +176,7 @@ test('a recovered monitor goes back to active with a clean slate', async () => {
 test('out of credits pauses the user\'s monitors as quota, once, with one email', async () => {
   const w = world({ claim: { billed: 'quota' } });
   assert.equal(await runCheck(monitor(), w.deps), 'quota');
-  assert.deepEqual(w.paused, [['u1', 'quota']]);
+  assert.deepEqual(w.paused, [['w1', 'quota']]);
   assert.deepEqual(w.notes.map((n) => n[0]), ['quota']);
   assert.equal(w.saved.length, 0);
 });
@@ -184,13 +184,13 @@ test('out of credits pauses the user\'s monitors as quota, once, with one email'
 test('a plan that no longer allows monitors pauses them and says so', async () => {
   const w = world({ claim: { billed: 'denied' } });
   assert.equal(await runCheck(monitor(), w.deps), 'denied');
-  assert.deepEqual(w.paused, [['u1', 'paused']]);
+  assert.deepEqual(w.paused, [['w1', 'paused']]);
   assert.deepEqual(w.notes.map((n) => n[0]), ['plan_ended']);
 });
 
 test('no email when another monitor of the user already paused them', async () => {
   const w = world({ claim: { billed: 'quota' } });
-  w.deps.pauseUserMonitors = async () => 0;
+  w.deps.pauseWorkspaceMonitors = async () => 0;
   await runCheck(monitor(), w.deps);
   assert.equal(w.notes.length, 0);
 });

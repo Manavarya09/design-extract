@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ErrorNote, Gate, Swatch, vaultFetch, useVaultData } from './vault-ui';
 import { formatWhen, hostOf, paletteOf } from '../../lib/vault/view.js';
+import { useCurrentWorkspaceId } from '../components/workspace/useWorkspaces';
 
 const TONES = ['vt-tone-purple', 'vt-tone-lime', 'vt-tone-grey', ''];
 
@@ -12,7 +13,7 @@ export function projectHref(id) {
 
 // Enter a site, make a project for it, and read it once so the first
 // snapshot is there when the project opens.
-function StartForm({ limits, onCreated, compact }) {
+function StartForm({ limits, onCreated, compact, workspaceId }) {
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
@@ -25,7 +26,7 @@ function StartForm({ limits, onCreated, compact }) {
     const root_url = /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
 
     setBusy('Creating the project');
-    const made = await vaultFetch('/api/vault/projects', { method: 'POST', body: JSON.stringify({ root_url }) });
+    const made = await vaultFetch('/api/vault/projects', { method: 'POST', body: JSON.stringify({ root_url, ...(workspaceId && { workspace_id: workspaceId }) }) });
     if (!made.ok) {
       setBusy(null);
       setError(made.body);
@@ -96,7 +97,11 @@ function ProjectCard({ project, tone }) {
 }
 
 export default function ProjectsView() {
-  const { gate, status, data, error, code, refetch } = useVaultData('/api/vault/projects');
+  const wsId = useCurrentWorkspaceId();
+  const { gate, status, data, error, code, refetch } = useVaultData(
+    wsId === undefined ? null : `/api/vault/projects${wsId ? `?workspace=${encodeURIComponent(wsId)}` : ''}`,
+  );
+  const viewer = data?.workspace?.role === 'viewer';
   const open = (id) => { window.location.href = projectHref(id); };
 
   return (
@@ -132,8 +137,9 @@ export default function ProjectsView() {
             We read its colours, type and spacing and save them as the first snapshot. Come back later, read it
             again, and designlang shows you exactly what changed.
           </p>
-          <StartForm limits={data.limits} onCreated={open} />
-          <p className="vt-limit">Reading a site uses one credit.</p>
+          {viewer
+            ? <p className="vt-limit">You can read this workspace&apos;s projects. Editors and above start new ones.</p>
+            : <><StartForm limits={data.limits} onCreated={open} workspaceId={wsId} /><p className="vt-limit">Reading a site uses one credit.</p></>}
         </div>
       )}
 
@@ -142,10 +148,12 @@ export default function ProjectsView() {
           <div className="vt-grid">
             {data.projects.map((p, i) => <ProjectCard key={p.id} project={p} tone={TONES[i % TONES.length]} />)}
           </div>
-          <section className="vt-card vt-tone-lime" style={{ marginTop: 18 }} aria-labelledby="vt-new">
-            <div className="vt-card-head"><h2 id="vt-new" style={{ color: 'var(--navy)' }}>Add another site</h2></div>
-            <StartForm limits={data.limits} onCreated={open} compact />
-          </section>
+          {!viewer && (
+            <section className="vt-card vt-tone-lime" style={{ marginTop: 18 }} aria-labelledby="vt-new">
+              <div className="vt-card-head"><h2 id="vt-new" style={{ color: 'var(--navy)' }}>Add another site</h2></div>
+              <StartForm limits={data.limits} onCreated={open} compact workspaceId={wsId} />
+            </section>
+          )}
         </>
       )}
     </>

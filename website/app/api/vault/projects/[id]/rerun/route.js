@@ -6,7 +6,8 @@ import { extractDesignLanguage } from '../../../../../../../src/index.js';
 import { claimLiveRun, releaseRun } from '../../../../../../lib/account.js';
 import { getBrowserOptions } from '../../../../../../lib/browser.js';
 import { assertPublicUrl, createRequestGuard } from '../../../../../../lib/vault/guard.js';
-import { fail, hostOf, ownedProject, requireUser, saveDesign } from '../../../../../../lib/vault/core.js';
+import { fail, hostOf, requireUser, saveDesign } from '../../../../../../lib/vault/core.js';
+import { projectAccess } from '../../../../../../lib/workspace/access.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,8 +27,9 @@ export async function POST(request, { params }) {
   const { user, db } = auth;
 
   const { id } = await params;
-  const project = await ownedProject(db, user, id);
-  if (!project) return fail(404, 'not_found', 'Project not found.');
+  const access = await projectAccess(db, user, id, 'credits.spend');
+  if (access instanceof Response) return access;
+  const { project } = access;
 
   let body = {};
   try { body = await request.json(); } catch { /* no body is fine */ }
@@ -41,7 +43,7 @@ export async function POST(request, { params }) {
   }
   const targetUrl = check.url;
 
-  const claim = await claimLiveRun(request, 'extract', targetUrl, { units: 1, source: 'web' });
+  const claim = await claimLiveRun(request, 'extract', targetUrl, { units: 1, source: 'web', workspace: project.workspace_id });
   if (claim instanceof Response) return claim;
 
   try {

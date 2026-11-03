@@ -8,6 +8,7 @@ import { promisify } from 'node:util';
 import { adminClient, accountsConfigured, getUser } from '../account.js';
 import { limiter } from './limiter.js';
 import { createServerCache } from './service.js';
+import { workspaceRole } from '../workspace/access.js';
 
 const gunzipAsync = promisify(gunzip);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -22,6 +23,13 @@ async function rpc(name, args) {
   return data;
 }
 
+// The workspace role of a user on a project, or null (also for a missing project).
+async function projectRole(userId, projectId) {
+  if (!UUID.test(String(projectId))) return null;
+  const { data } = await adminClient().from('projects').select('workspace_id').eq('id', projectId).maybeSingle();
+  return data ? workspaceRole(adminClient(), userId, data.workspace_id) : null;
+}
+
 export const supabaseStore = {
   useKey: (hash, units) => rpc('use_context_key', { p_hash: hash, p_units: units }),
   usageFor: (userId, projectId) => rpc('context_usage_for', { p_user: userId, p_project: projectId }),
@@ -33,11 +41,12 @@ export const supabaseStore = {
     });
   },
 
+  // Any member can see the list (labels and prefixes); minting and revoking are admin jobs in SQL.
   async listKeys(userId, projectId) {
+    if (!(await projectRole(userId, projectId))) throw new Error('project_not_found');
     const { data, error } = await adminClient()
       .from('context_keys')
       .select('id, label, key_prefix, follow_latest, snapshot_id, created_at, last_used_at, revoked_at')
-      .eq('user_id', userId)
       .eq('project_id', projectId)
       .order('created_at', { ascending: false })
       .limit(50);
@@ -54,8 +63,7 @@ export const supabaseStore = {
   },
 
   async latestSnapshotMeta(userId, projectId) {
-    const own = await adminClient().from('projects').select('id').eq('id', projectId).eq('user_id', userId).maybeSingle();
-    if (!own.data) throw new Error('project_not_found');
+    if (!(await projectRole(userId, projectId))) throw new Error('project_not_found');
     const { data } = await adminClient()
       .from('snapshots').select('id, label, created_at').eq('project_id', projectId)
       .order('created_at', { ascending: false }).limit(1);

@@ -1,9 +1,15 @@
 // Subscriptions through Dodo Payments (merchant of record, so no registered
 // business is needed and Dodo handles GST and foreign sales tax).
 //
-// Env: DODO_API_KEY, DODO_PRODUCT_ID_MONTHLY and DODO_PRODUCT_ID_YEARLY (the two
-// Pro products), DODO_WEBHOOK_SECRET (whsec_...), DODO_MODE ('live' or 'test',
-// default test), SITE_URL.
+// Env: DODO_API_KEY, DODO_WEBHOOK_SECRET (whsec_...), DODO_MODE ('live' or
+// 'test', default test), SITE_URL, and one product id per plan and interval:
+//   DODO_PRODUCT_ID_MONTHLY / DODO_PRODUCT_ID_YEARLY                (Pro)
+//   DODO_PRODUCT_ID_TEAM_MONTHLY / DODO_PRODUCT_ID_TEAM_YEARLY      (Team)
+//   DODO_PRODUCT_ID_AGENCY_MONTHLY / DODO_PRODUCT_ID_AGENCY_YEARLY  (Agency)
+//
+// Pro is bought by a person and lands on their profile. Team and Agency are
+// bought for a workspace (the checkout carries its id) and land on that
+// workspace row, where the seats and the pooled credits come from.
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { adminClient } from './account.js';
@@ -22,28 +28,58 @@ function siteUrl() {
 export const PLAN_IDS = {
   pro_monthly: { plan: 'pro', interval: 'month' },
   pro_yearly: { plan: 'pro', interval: 'year' },
+  team_monthly: { plan: 'team', interval: 'month' },
+  team_yearly: { plan: 'team', interval: 'year' },
+  agency_monthly: { plan: 'agency', interval: 'month' },
+  agency_yearly: { plan: 'agency', interval: 'year' },
 };
 
-const INTERVAL_PLAN_ID = { month: 'pro_monthly', year: 'pro_yearly' };
+// The env var holding each plan id's Dodo product.
+export const PRODUCT_ENV = {
+  pro_monthly: 'DODO_PRODUCT_ID_MONTHLY',
+  pro_yearly: 'DODO_PRODUCT_ID_YEARLY',
+  team_monthly: 'DODO_PRODUCT_ID_TEAM_MONTHLY',
+  team_yearly: 'DODO_PRODUCT_ID_TEAM_YEARLY',
+  agency_monthly: 'DODO_PRODUCT_ID_AGENCY_MONTHLY',
+  agency_yearly: 'DODO_PRODUCT_ID_AGENCY_YEARLY',
+};
+
+export const WORKSPACE_PLANS = ['team', 'agency'];
 
 export function isInterval(v) {
   return v === 'month' || v === 'year';
 }
 
-export function productIdFor(interval, env = process.env) {
-  return (interval === 'year' ? env.DODO_PRODUCT_ID_YEARLY : env.DODO_PRODUCT_ID_MONTHLY) || null;
+export function isWorkspacePlan(plan) {
+  return WORKSPACE_PLANS.includes(plan);
+}
+
+export function isSellablePlan(plan) {
+  return plan === 'pro' || isWorkspacePlan(plan);
+}
+
+// 'team' + 'year' -> 'team_yearly'; null for anything we don't sell.
+export function planIdFor(plan, interval) {
+  if (!isSellablePlan(plan) || !isInterval(interval)) return null;
+  return `${plan}_${interval === 'year' ? 'yearly' : 'monthly'}`;
+}
+
+export function productIdFor(interval, env = process.env, plan = 'pro') {
+  const id = planIdFor(plan, interval);
+  return (id && env[PRODUCT_ENV[id]]) || null;
 }
 
 // Which plan a Dodo product id is, or null for one we don't sell.
 export function planForProduct(productId, env = process.env) {
   if (!productId) return null;
-  if (productId === env.DODO_PRODUCT_ID_MONTHLY) return PLAN_IDS.pro_monthly;
-  if (productId === env.DODO_PRODUCT_ID_YEARLY) return PLAN_IDS.pro_yearly;
+  for (const [id, name] of Object.entries(PRODUCT_ENV)) {
+    if (env[name] && env[name] === productId) return PLAN_IDS[id];
+  }
   return null;
 }
 
-export function billingConfigured() {
-  return !!(process.env.DODO_API_KEY && (process.env.DODO_PRODUCT_ID_MONTHLY || process.env.DODO_PRODUCT_ID_YEARLY));
+export function billingConfigured(env = process.env) {
+  return !!(env.DODO_API_KEY && Object.values(PRODUCT_ENV).some((name) => env[name]));
 }
 
 async function dodo(path, { method = 'POST', body } = {}) {
@@ -62,31 +98,43 @@ async function dodo(path, { method = 'POST', body } = {}) {
 
 // The request body for a hosted checkout. user_id and the plan id ride along
 // in the metadata so the webhook knows whose subscription it is and which plan.
-export function checkoutBody(user, profile, interval = 'month', env = process.env) {
+// For Team and Agency, `workspace` ({ id, dodo_customer_id }) says what is
+// being bought; its id is carried too, and the customer is the workspace's.
+export function checkoutBody(user, profile, interval = 'month', env = process.env, { plan = 'pro', workspace = null } = {}) {
   if (!isInterval(interval)) throw new Error('unknown billing interval');
-  const productId = productIdFor(interval, env);
-  if (!productId) throw new Error(`no Dodo product configured for ${interval}ly billing`);
+  if (!isSellablePlan(plan)) throw new Error('unknown plan');
+  if (isWorkspacePlan(plan) && !workspace?.id) throw new Error('Team and Agency are bought for a workspace');
+  if (plan === 'pro' && workspace) throw new Error('Pro is a personal plan');
+  const productId = productIdFor(interval, env, plan);
+  if (!productId) throw new Error(`no Dodo product configured for ${plan} ${interval}ly billing`);
   const site = (env.SITE_URL || 'https://designlang.app').replace(/\/$/, '');
-  const planId = INTERVAL_PLAN_ID[interval];
+  const planId = planIdFor(plan, interval);
+  const owner = workspace || profile;
   return {
     product_cart: [{ product_id: productId, quantity: 1 }],
-    customer: profile?.dodo_customer_id ? { customer_id: profile.dodo_customer_id } : { email: user.email },
-    metadata: { user_id: user.id, plan_id: planId, plan: PLAN_IDS[planId].plan, interval },
-    return_url: `${site}/account?checkout=done`,
+    customer: owner?.dodo_customer_id ? { customer_id: owner.dodo_customer_id } : { email: user.email },
+    metadata: {
+      user_id: user.id,
+      plan_id: planId,
+      plan: PLAN_IDS[planId].plan,
+      interval,
+      ...(workspace && { workspace_id: workspace.id }),
+    },
+    return_url: workspace ? `${site}/workspace?checkout=done` : `${site}/account?checkout=done`,
     cancel_url: `${site}/pricing`,
   };
 }
 
-// A hosted checkout page for Pro, monthly or yearly.
-export async function createCheckout(user, profile, interval = 'month') {
-  const json = await dodo('/checkouts', { body: checkoutBody(user, profile, interval) });
+// A hosted checkout page, monthly or yearly, for Pro or a workspace plan.
+export async function createCheckout(user, profile, interval = 'month', opts = {}) {
+  const json = await dodo('/checkouts', { body: checkoutBody(user, profile, interval, process.env, opts) });
   return json.checkout_url;
 }
 
 // The Dodo customer portal, where people change their card or cancel.
-export async function createPortalLink(customerId) {
+export async function createPortalLink(customerId, returnPath = '/account') {
   const json = await dodo(
-    `/customers/${encodeURIComponent(customerId)}/customer-portal/session?return_url=${encodeURIComponent(`${siteUrl()}/account`)}`
+    `/customers/${encodeURIComponent(customerId)}/customer-portal/session?return_url=${encodeURIComponent(`${siteUrl()}${returnPath}`)}`
   );
   return json.link;
 }
@@ -110,32 +158,44 @@ export function verifyWebhook(headers, rawBody, secret = process.env.DODO_WEBHOO
   });
 }
 
-// What a subscription event means for the profile row, or null to ignore it.
-export function profileUpdateFor(event, env = process.env) {
+const EVENT_STATUS = {
+  'subscription.active': 'active',
+  'subscription.renewed': 'active',
+  'subscription.unpaused': 'active',
+  'subscription.plan_changed': 'active',
+  'subscription.on_hold': 'on_hold',
+  'subscription.past_due': 'on_hold',
+  'subscription.paused': 'on_hold',
+  'subscription.cancelled': 'cancelled',
+  'subscription.failed': 'failed',
+  'subscription.expired': 'expired',
+};
+
+// What a subscription event changes, or null to ignore it:
+//   { target: 'profile' | 'workspace', id, update }
+// The product decides the plan (our checkout metadata is the fallback). Team
+// and Agency go to the workspace named in the metadata; an event for one of
+// them with no workspace is dropped rather than credited to a person, and a
+// Pro event that names a workspace is dropped too.
+export function subscriptionChangeFor(event, env = process.env) {
   if (!event?.type?.startsWith('subscription.')) return null;
   const sub = event.data || {};
   const userId = sub.metadata?.user_id;
-  if (!userId) return null;
+  const workspaceId = sub.metadata?.workspace_id || null;
+  if (!userId && !workspaceId) return null;
 
-  const status = {
-    'subscription.active': 'active',
-    'subscription.renewed': 'active',
-    'subscription.unpaused': 'active',
-    'subscription.plan_changed': 'active',
-    'subscription.on_hold': 'on_hold',
-    'subscription.past_due': 'on_hold',
-    'subscription.paused': 'on_hold',
-    'subscription.cancelled': 'cancelled',
-    'subscription.failed': 'failed',
-    'subscription.expired': 'expired',
-  }[event.type] || (event.type === 'subscription.updated' ? sub.status : null);
+  const status = EVENT_STATUS[event.type] || (event.type === 'subscription.updated' ? sub.status : null);
   if (!status) return null;
 
-  // The product decides the plan; our own checkout metadata is the fallback.
   const sold = planForProduct(sub.product_id, env) || PLAN_IDS[sub.metadata?.plan_id] || null;
+  const forWorkspace = sold ? isWorkspacePlan(sold.plan) : !!workspaceId;
+  if (sold?.plan === 'pro' && workspaceId) return null;
+  if (forWorkspace && !workspaceId) return null;
+  if (!forWorkspace && !userId) return null;
 
   return {
-    userId,
+    target: forWorkspace ? 'workspace' : 'profile',
+    id: forWorkspace ? workspaceId : userId,
     update: {
       paid_plan: sold?.plan || null,
       billing_interval: sold?.interval || null,
@@ -148,9 +208,16 @@ export function profileUpdateFor(event, env = process.env) {
   };
 }
 
+// The personal-subscription view of the above: what the event means for a
+// profile row, or null (including for workspace subscriptions).
+export function profileUpdateFor(event, env = process.env) {
+  const change = subscriptionChangeFor(event, env);
+  return change?.target === 'profile' ? { userId: change.id, update: change.update } : null;
+}
+
 // webhookId (the webhook-id header) makes a replayed delivery a no-op.
 export async function applyWebhookEvent(event, webhookId) {
-  const change = profileUpdateFor(event);
+  const change = subscriptionChangeFor(event);
   if (!change) return false;
   const db = adminClient();
   if (webhookId) {
@@ -162,11 +229,18 @@ export async function applyWebhookEvent(event, webhookId) {
     if (!data?.length) return false; // already applied
   }
   const update = Object.fromEntries(Object.entries(change.update).filter(([, v]) => v !== null));
-  const { error } = await db.from('profiles').update(update).eq('id', change.userId);
+  let query = db.from(change.target === 'workspace' ? 'workspaces' : 'profiles').update(update).eq('id', change.id);
+  // Only team workspaces carry a subscription.
+  if (change.target === 'workspace') query = query.eq('kind', 'team');
+  const { data: rows, error } = await query.select('id');
   if (error) {
     // Let Dodo's retry through.
     if (webhookId) await db.from('webhook_events').delete().eq('id', webhookId);
-    throw new Error(`profile update failed: ${error.message}`);
+    throw new Error(`${change.target} update failed: ${error.message}`);
+  }
+  if (change.target === 'workspace' && !rows?.length) {
+    console.error('[billing] subscription event for a workspace that does not exist', change.id);
+    return false;
   }
   return true;
 }

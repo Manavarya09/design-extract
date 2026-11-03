@@ -129,3 +129,113 @@ test('webhook falls back to checkout metadata, and leaves the plan alone when un
   ).update;
   assert.equal(bogus.paid_plan, null);
 });
+
+// ---- Team and Agency ----
+
+import { subscriptionChangeFor, productIdFor, billingConfigured, planIdFor } from './billing.js';
+
+const TEAM_ENV = {
+  ...ENV,
+  DODO_API_KEY: 'k',
+  DODO_PRODUCT_ID_TEAM_MONTHLY: 'pdt_team_m',
+  DODO_PRODUCT_ID_TEAM_YEARLY: 'pdt_team_y',
+  DODO_PRODUCT_ID_AGENCY_MONTHLY: 'pdt_agency_m',
+  DODO_PRODUCT_ID_AGENCY_YEARLY: 'pdt_agency_y',
+};
+
+test('every plan and interval has its own product env var', () => {
+  assert.equal(productIdFor('month', TEAM_ENV, 'team'), 'pdt_team_m');
+  assert.equal(productIdFor('year', TEAM_ENV, 'team'), 'pdt_team_y');
+  assert.equal(productIdFor('month', TEAM_ENV, 'agency'), 'pdt_agency_m');
+  assert.equal(productIdFor('year', TEAM_ENV, 'agency'), 'pdt_agency_y');
+  assert.equal(productIdFor('month', TEAM_ENV), 'pdt_month', 'pro is the default');
+  assert.equal(productIdFor('month', {}, 'team'), null);
+  assert.equal(productIdFor('month', TEAM_ENV, 'enterprise'), null);
+  assert.equal(planIdFor('agency', 'year'), 'agency_yearly');
+  assert.equal(planIdFor('free', 'year'), null);
+});
+
+test('billing counts as configured with only a team product set', () => {
+  assert.equal(billingConfigured({ DODO_API_KEY: 'k', DODO_PRODUCT_ID_AGENCY_YEARLY: 'p' }), true);
+  assert.equal(billingConfigured({ DODO_PRODUCT_ID_AGENCY_YEARLY: 'p' }), false);
+});
+
+test('products map to plans', () => {
+  assert.deepEqual(planForProduct('pdt_team_m', TEAM_ENV), { plan: 'team', interval: 'month' });
+  assert.deepEqual(planForProduct('pdt_team_y', TEAM_ENV), { plan: 'team', interval: 'year' });
+  assert.deepEqual(planForProduct('pdt_agency_m', TEAM_ENV), { plan: 'agency', interval: 'month' });
+  assert.deepEqual(planForProduct('pdt_agency_y', TEAM_ENV), { plan: 'agency', interval: 'year' });
+  assert.deepEqual(planForProduct('pdt_month', TEAM_ENV), { plan: 'pro', interval: 'month' });
+});
+
+test('a team checkout carries the workspace, bills the workspace customer and returns to /workspace', () => {
+  const user = { id: 'u1', email: 'a@b.co' };
+  const body = checkoutBody(user, { dodo_customer_id: 'cus_personal' }, 'year', TEAM_ENV, { plan: 'agency', workspace: { id: 'w1', dodo_customer_id: 'cus_ws' } });
+  assert.deepEqual(body.product_cart, [{ product_id: 'pdt_agency_y', quantity: 1 }]);
+  assert.deepEqual(body.customer, { customer_id: 'cus_ws' }, 'not the buyer\'s personal customer');
+  assert.deepEqual(body.metadata, { user_id: 'u1', plan_id: 'agency_yearly', plan: 'agency', interval: 'year', workspace_id: 'w1' });
+  assert.equal(body.return_url, 'https://designlang.app/workspace?checkout=done');
+  const fresh = checkoutBody(user, null, 'month', TEAM_ENV, { plan: 'team', workspace: { id: 'w1' } });
+  assert.deepEqual(fresh.customer, { email: 'a@b.co' });
+});
+
+test('team checkout needs a workspace, and pro cannot have one', () => {
+  const user = { id: 'u1', email: 'a@b.co' };
+  assert.throws(() => checkoutBody(user, null, 'month', TEAM_ENV, { plan: 'team' }), /workspace/);
+  assert.throws(() => checkoutBody(user, null, 'month', TEAM_ENV, { plan: 'pro', workspace: { id: 'w1' } }), /personal/);
+  assert.throws(() => checkoutBody(user, null, 'month', TEAM_ENV, { plan: 'enterprise', workspace: { id: 'w1' } }), /plan/);
+  assert.throws(() => checkoutBody(user, null, 'month', ENV, { plan: 'team', workspace: { id: 'w1' } }), /team/);
+});
+
+test('the webhook sends a Team subscription to the workspace, not the person', () => {
+  const change = subscriptionChangeFor({
+    type: 'subscription.active',
+    data: {
+      product_id: 'pdt_team_y', subscription_id: 'sub_9', customer: { customer_id: 'cus_ws' },
+      next_billing_date: '2027-11-11T00:00:00Z', metadata: { user_id: 'u1', workspace_id: 'w1' },
+    },
+  }, TEAM_ENV);
+  assert.equal(change.target, 'workspace');
+  assert.equal(change.id, 'w1');
+  assert.equal(change.update.paid_plan, 'team');
+  assert.equal(change.update.billing_interval, 'year');
+  assert.equal(change.update.subscription_status, 'active');
+  assert.equal(change.update.dodo_customer_id, 'cus_ws');
+  assert.equal(profileUpdateFor({ type: 'subscription.active', data: { product_id: 'pdt_team_y', metadata: { user_id: 'u1', workspace_id: 'w1' } } }, TEAM_ENV), null);
+});
+
+test('agency, and a move between Team and Agency, follow the product', () => {
+  const ev = (product_id, type = 'subscription.plan_changed') => ({ type, data: { product_id, metadata: { user_id: 'u1', workspace_id: 'w1' } } });
+  assert.equal(subscriptionChangeFor(ev('pdt_agency_m'), TEAM_ENV).update.paid_plan, 'agency');
+  assert.equal(subscriptionChangeFor(ev('pdt_team_m'), TEAM_ENV).update.paid_plan, 'team');
+  assert.equal(subscriptionChangeFor(ev('pdt_agency_y', 'subscription.cancelled'), TEAM_ENV).update.subscription_status, 'cancelled');
+  assert.equal(subscriptionChangeFor(ev('pdt_agency_y', 'subscription.expired'), TEAM_ENV).update.subscription_status, 'expired');
+});
+
+test('a Team event with no workspace is dropped, never credited to the buyer', () => {
+  const noWorkspace = { type: 'subscription.active', data: { product_id: 'pdt_team_m', metadata: { user_id: 'u1' } } };
+  assert.equal(subscriptionChangeFor(noWorkspace, TEAM_ENV), null);
+  const byMeta = { type: 'subscription.active', data: { metadata: { user_id: 'u1', plan_id: 'agency_monthly' } } };
+  assert.equal(subscriptionChangeFor(byMeta, TEAM_ENV), null);
+});
+
+test('a Pro event that names a workspace is dropped', () => {
+  const ev = { type: 'subscription.active', data: { product_id: 'pdt_month', metadata: { user_id: 'u1', workspace_id: 'w1' } } };
+  assert.equal(subscriptionChangeFor(ev, TEAM_ENV), null);
+});
+
+test('a status-only event for a workspace (no product) keeps its plan', () => {
+  const ev = { type: 'subscription.on_hold', data: { metadata: { user_id: 'u1', workspace_id: 'w1' } } };
+  const change = subscriptionChangeFor(ev, TEAM_ENV);
+  assert.equal(change.target, 'workspace');
+  assert.equal(change.update.subscription_status, 'on_hold');
+  assert.equal(change.update.paid_plan, null);
+});
+
+test('Pro webhooks behave as before', () => {
+  const change = subscriptionChangeFor({ type: 'subscription.active', data: { product_id: 'pdt_year', metadata: { user_id: 'u1' } } }, TEAM_ENV);
+  assert.equal(change.target, 'profile');
+  assert.equal(change.id, 'u1');
+  assert.equal(change.update.paid_plan, 'pro');
+  assert.equal(subscriptionChangeFor({ type: 'payment.succeeded', data: { metadata: { user_id: 'u1' } } }, TEAM_ENV), null);
+});

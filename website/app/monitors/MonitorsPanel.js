@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import useAccount from '../components/account/useAccount';
 import { apiFetch, openPaywall, startCheckout, LIVE_API } from '../../lib/api.js';
+import { useCurrentWorkspaceId } from '../components/workspace/useWorkspaces';
 import './monitors.css';
 
 const CADENCES = [
@@ -50,8 +51,11 @@ function when(iso) {
   return diff > 0 ? `in ${text}` : `${text} ago`;
 }
 
-export default function MonitorsPanel({ projectId = null, compact = false }) {
+export default function MonitorsPanel({ projectId = null, compact = false, workspaceId = undefined }) {
   const { enabled, loading, user } = useAccount();
+  // A project page names its own workspace; the monitors page uses the one picked in the nav.
+  const currentWs = useCurrentWorkspaceId();
+  const ws = workspaceId ?? currentWs;
   const [data, setData] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [error, setError] = useState(null);
@@ -62,13 +66,14 @@ export default function MonitorsPanel({ projectId = null, compact = false }) {
   const [form, setForm] = useState({ url: '', interval: 168, project: projectId || '', newName: '' });
 
   const load = useCallback(async () => {
-    const res = await apiFetch('/api/monitors');
+    if (ws === undefined) return;
+    const res = await apiFetch(`/api/monitors${ws ? `?workspace=${encodeURIComponent(ws)}` : ''}`);
     const body = await res.json().catch(() => null);
     if (!res.ok) { setLoadError(body?.error || 'Could not load your monitors.'); return; }
     setLoadError(null);
     setData(body);
     setForm((f) => (f.project || !body.projects?.length ? f : { ...f, project: projectId || body.projects[0].id }));
-  }, [projectId]);
+  }, [projectId, ws]);
 
   useEffect(() => { if (user) load(); }, [user, load]);
 
@@ -97,7 +102,7 @@ export default function MonitorsPanel({ projectId = null, compact = false }) {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        url: form.url, interval_hours: form.interval, min_severity: 'minor',
+        url: form.url, interval_hours: form.interval, min_severity: 'minor', ...(ws && { workspace_id: ws }),
         ...(newProject ? { project_name: form.newName || host(form.url).split('/')[0] } : { project_id: form.project }),
       }),
     });

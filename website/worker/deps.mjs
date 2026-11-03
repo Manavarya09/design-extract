@@ -119,9 +119,9 @@ export async function createDeps(env = process.env) {
     async claimDue(limit) {
       return must(await db.rpc('claim_due_monitors', { p_limit: limit }), 'claim_due_monitors') || [];
     },
-    async claimCredits(userId, url) {
+    async claimCredits(monitor) {
       const { data, error } = await db.rpc('claim_credits', {
-        p_user: userId, p_tool: 'extract', p_url: String(url).slice(0, 2048), p_units: 1, p_source: 'monitor',
+        p_user: monitor.user_id, p_tool: 'extract', p_url: String(monitor.url).slice(0, 2048), p_units: 1, p_source: 'monitor', p_monitor: monitor.id,
       });
       if (error) return { billed: 'error', error: error.message };
       return data;
@@ -162,8 +162,8 @@ export async function createDeps(env = process.env) {
     async updateMonitor(id, patch) {
       must(await db.from('monitors').update(patch).eq('id', id), 'update monitor');
     },
-    async pauseUserMonitors(userId, status) {
-      const rows = must(await db.from('monitors').update({ status, pending: null }).eq('user_id', userId)
+    async pauseWorkspaceMonitors(workspaceId, status) {
+      const rows = must(await db.from('monitors').update({ status, pending: null }).eq('workspace_id', workspaceId)
         .in('status', ['active', 'failing']).select('id'), 'pause monitors');
       return rows?.length || 0;
     },
@@ -205,7 +205,7 @@ export async function createDeps(env = process.env) {
       return must(await db.from('monitors').select('id, user_id').eq('status', 'quota'), 'quota monitors') || [];
     },
     async resumeMonitor(userId, id) {
-      const { error } = await db.rpc('update_monitor', { p_user: userId, p_id: id, p_status: 'active' });
+      const { error } = await db.rpc('update_monitor', { p_user: null, p_id: id, p_status: 'active' });
       return !error;
     },
     async dbSizeBytes() {

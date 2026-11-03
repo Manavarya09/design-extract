@@ -1,0 +1,22 @@
+/* Five plan cards. Extends the .price-* rules in globals.css: light grey page,
+   navy ink, purple and lime tints, soft 22px cards, pill buttons. */
+
+.price-toggle { max-width: 460px; margin: 0 0 20px; }
+.price-grid-5 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr)); }
+.price-grid-5 .price-card { padding: 26px; gap: 16px; }
+.price-grid-5 .price-amount { font-size: clamp(40px, 4.4vw, 52px); }
+.price-grid-5 .price-amount span { display: block; margin: 6px 0 0; font-size: 14px; }
+.price-grid-5 .price-amount-text { font-size: 30px; letter-spacing: -0.03em; }
+.price-grid-5 .price-cmd { font-size: 12px; padding: 12px 14px; }
+.price-card-team { background: var(--lime); }
+.price-card-team .price-tag { background: var(--surface); }
+.price-card-team .price-blurb, .price-card-team .price-amount span { color: var(--navy); }
+.price-card-agency { background: var(--purple-tint); }
+.price-card-agency .price-tag { background: var(--surface); }
+.price-card-ent { background: var(--raised); }
+.price-card .paywall-btn { text-align: center; }
+.price-card .paywall-btn:last-child { margin-top: auto; }
+.price-card .vt-select { min-height: 44px; }
+.price-field { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: -8px; }
+.price-alt { font-size: 13px; font-weight: 600; text-align: center; text-decoration: underline; text-underline-offset: 3px; color: var(--navy); }
+.price-card :focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }

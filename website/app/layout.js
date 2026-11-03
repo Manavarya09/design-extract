@@ -6,6 +6,7 @@ import SponsorSlot from './components/SponsorSlot';
 import StructuredData from './components/StructuredData';
 import MobileMenu from './components/MobileMenu';
 import AccountMenu from './components/account/AccountMenu';
+import WorkspaceSwitcher from './components/workspace/WorkspaceSwitcher';
 import NavLinks from './components/NavLinks';
 import RevealObserver from './components/RevealObserver';
 import PaywallDialog from './components/account/PaywallDialog';
@@ -137,6 +138,7 @@ async function Nav() {
             </svg>
             <span className="mono">{formatStars(stars)}</span>
           </a>
+          <WorkspaceSwitcher />
           <AccountMenu />
           <a href="/pricing" className="nav-cta">Get Pro</a>
           <MobileMenu stars={formatStars(stars)} />

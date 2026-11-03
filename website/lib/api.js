@@ -41,12 +41,13 @@ export async function paywallFrom(res) {
   return body;
 }
 
-// Redirect to Dodo's hosted checkout.
-export async function startCheckout(interval = 'month') {
+// Redirect to Dodo's hosted checkout. Pro by default; { plan: 'team' | 'agency',
+// workspaceId } buys a workspace plan.
+export async function startCheckout(interval = 'month', { plan, workspaceId } = {}) {
   const res = await apiFetch('/api/billing/checkout', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ interval }),
+    body: JSON.stringify({ interval, ...(plan && { plan }), ...(workspaceId && { workspace_id: workspaceId }) }),
   });
   const body = await res.json().catch(() => null);
   if (res.ok && body?.url) {
@@ -57,8 +58,12 @@ export async function startCheckout(interval = 'month') {
   return body?.error || 'Could not start checkout.';
 }
 
-export async function openBillingPortal() {
-  const res = await apiFetch('/api/billing/portal', { method: 'POST' });
+export async function openBillingPortal({ workspaceId } = {}) {
+  const res = await apiFetch('/api/billing/portal', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(workspaceId ? { workspace_id: workspaceId } : {}),
+  });
   const body = await res.json().catch(() => null);
   if (res.ok && body?.url) {
     window.location.href = body.url;

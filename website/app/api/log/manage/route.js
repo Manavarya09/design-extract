@@ -1,10 +1,11 @@
 // Owner routes (signed in).
-//   GET  /api/log/manage                       the caller's changelogs
+//   GET  /api/log/manage[?workspace=<id>]      a workspace's changelogs (the personal one by default)
 //   POST /api/log/manage  { projectId }        publish a project (unlisted)
 // The browser proxy allows GET and POST only, so every change is a POST.
 
 import { failure, db, requireUser } from '../../../../lib/changelog/http.js';
 import { createLog, listOwnerLogs } from '../../../../lib/changelog/publish.js';
+import { resolveWorkspace } from '../../../../lib/workspace/access.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,9 @@ export async function GET(request) {
   const user = await requireUser(request);
   if (user instanceof Response) return user;
   try {
-    return Response.json({ logs: await listOwnerLogs(db(), user.id) }, { headers: noStore });
+    const ws = await resolveWorkspace(db(), user, new URL(request.url).searchParams.get('workspace'));
+    if (ws instanceof Response) return ws;
+    return Response.json({ logs: await listOwnerLogs(db(), ws.workspaceId), role: ws.role }, { headers: noStore });
   } catch (err) {
     return failure(err);
   }

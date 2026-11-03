@@ -52,10 +52,10 @@ export async function runCheck(monitor, deps) {
 
   // 3. Credits: 1 per scheduled check, none for the confirm re-run.
   if (!confirming) {
-    const claim = await deps.claimCredits(monitor.user_id, monitor.url);
+    const claim = await deps.claimCredits(monitor);
     if (claim.billed === 'quota' || claim.billed === 'denied') {
       const status = claim.billed === 'quota' ? 'quota' : 'paused';
-      const n = await deps.pauseUserMonitors(monitor.user_id, status);
+      const n = await deps.pauseWorkspaceMonitors(monitor.workspace_id, status);
       if (n > 0) await deps.notify(claim.billed === 'quota' ? 'quota' : 'plan_ended', { monitor, count: n });
       return claim.billed;
     }

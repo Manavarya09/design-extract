@@ -21,6 +21,64 @@ export const PLAN = {
   ],
 };
 
+// Every plan on the pricing page. Free and Pro are personal; Team and Agency
+// are bought for a workspace and its seats share the credits. The limits
+// themselves live in the `plans` table (see the workspaces migration), and the
+// prices on the Dodo products.
+export const PLANS = {
+  free: {
+    key: 'free', name: 'Free', price: '$0', yearlyPrice: '$0', seats: 1, credits: FREE_RUNS, projects: 1, monitors: 0,
+    perks: [
+      `${FREE_RUNS} live runs on designlang.app`,
+      'The CLI, with every feature, on your own machine',
+      '1 project in the Vault',
+    ],
+  },
+  pro: {
+    key: 'pro', name: PLAN.name, price: PLAN.price, yearlyPrice: PLAN.yearlyPrice, seats: 1, credits: PLAN.credits,
+    projects: PLAN.projects, monitors: PLAN.monitors, perks: PLAN.perks,
+  },
+  team: {
+    key: 'team', name: 'Team', price: '$29', yearlyPrice: '$290', seats: 5, credits: 1000, projects: 50, monitors: 25,
+    perks: [
+      '5 seats, with owner, admin, editor and viewer roles',
+      '1,000 credits a month, shared by the whole team',
+      '50 projects and 25 monitors, checked daily',
+      'Comments on snapshots, tokens and components, with @mentions',
+    ],
+  },
+  agency: {
+    key: 'agency', name: 'Agency', price: '$79', yearlyPrice: '$790', seats: 15, credits: 3500, projects: 200, monitors: 100,
+    perks: [
+      '15 seats and the same roles as Team',
+      '3,500 credits a month, shared',
+      '200 projects and 100 monitors, checked daily',
+      'Everything in Team',
+    ],
+  },
+};
+
+// The plans you can buy for a workspace, in the order they are shown.
+export const WORKSPACE_PLAN_KEYS = ['team', 'agency'];
+
+export const ENTERPRISE = {
+  name: 'Enterprise',
+  email: 'manavarya0178@gmail.com',
+  perks: ['More seats, credits and monitors than Agency', 'Invoicing and a signed agreement', 'Help setting it up'],
+};
+
+export function enterpriseMailto() {
+  const subject = encodeURIComponent('designlang Enterprise');
+  return `mailto:${ENTERPRISE.email}?subject=${subject}`;
+}
+
+// "$29/month" or "$290/year" for a plan key and billing interval.
+export function planPrice(key, interval = 'month') {
+  const plan = PLANS[key];
+  if (!plan) return null;
+  return interval === 'year' ? `${plan.yearlyPrice}/year` : `${plan.price}/month`;
+}
+
 // The two ways to pay for Pro, keyed by billing interval.
 export const INTERVALS = {
   month: { price: PLAN.price, period: 'month', label: 'Monthly' },

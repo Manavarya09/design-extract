@@ -110,6 +110,8 @@
 .vt-link:disabled { opacity: .5; }
 
 /* Specimens */
+.vt-swatch-cell { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.vt-swatch-cell .vt-swatch { width: 100%; }
 .vt-palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
 .vt-type-specimen { display: grid; gap: 4px; padding: 18px 20px; border-radius: 18px; background: var(--raised); min-width: 0; }
 .vt-type-specimen b { font-size: clamp(34px, 5vw, 52px); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
