@@ -341,13 +341,18 @@ function readNotFound() {
   const HINT = /(404|not found|doesn.t exist|does not exist|can.t (find|be found)|couldn.t (find|be found)|cannot be found|no longer|missing|gone|lost|oops)/i;
   const heads = Array.from(document.querySelectorAll('h1, h2, h3, [class*="title" i]'))
     .filter((h) => E.vis(h) && E.clean(h.textContent) && !banner(h) && !h.querySelector('img, svg:only-child') && E.clean(h.textContent).length < 160);
-  const heading = heads.find((h) => HINT.test(E.clean(h.textContent))) || heads.find((h) => h.tagName === 'H1') || heads[0];
+  // A page whose only "not found" words are in its title or an image (github.com
+  // draws its 404 as a picture, and its first heading is a footer's) is named
+  // by its title, not by whatever heading comes first.
+  const hinted = heads.find((h) => HINT.test(E.clean(h.textContent)));
+  const titleSays = HINT.test(document.title) ? E.clean(document.title.split(/\s[·|–-]\s/)[0]) : '';
+  const heading = hinted || heads.find((h) => h.tagName === 'H1') || (titleSays ? null : heads[0]);
   const action = Array.from(main.querySelectorAll('a[href], button')).find((a) => E.vis(a) && E.clean(a.textContent).length > 1 && E.clean(a.textContent).length < 40);
   const art = Array.from(main.querySelectorAll('svg, img, picture, canvas')).filter((x) => E.vis(x)).sort((a, b) => (b.getBoundingClientRect().width * b.getBoundingClientRect().height) - (a.getBoundingClientRect().width * a.getBoundingClientRect().height))[0];
   const paragraph = Array.from(main.querySelectorAll('p')).find((p) => E.vis(p) && E.clean(p.textContent).length > 8);
   return {
     title: document.title,
-    heading: heading ? E.clean(heading.textContent).slice(0, 140) : '',
+    heading: heading ? E.clean(heading.textContent).slice(0, 140) : titleSays.slice(0, 140),
     text: E.clean(paragraph ? paragraph.textContent : '').slice(0, 220),
     hintText: text.slice(0, 600),
     action: action ? E.clean(action.textContent).slice(0, 40) : '',

@@ -291,6 +291,9 @@ test('when the root answers an unknown path with sign-in, a section\'s 404 page 
   const srv = http.createServer((req, res) => {
     if (req.url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><title>Acme</title><h1>Acme</h1>'); return; }
     if (/^\/designlang-404-/.test(req.url)) { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><title>Acme</title><h1>Log in to Acme</h1><button>Continue with email</button>'); return; }
+    // A github.com-style 404: the words are in the title and a picture, and the
+    // first heading on the page belongs to the footer.
+    if (/^\/docs\//.test(req.url)) { res.writeHead(404, { 'content-type': 'text/html' }); res.end('<!doctype html><meta charset="utf-8"><title>Page not found · Acme</title><main><img alt="404 This is not the page you are looking for" width="400" height="200" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></main><footer><h2>The developer newsletter</h2></footer>'); return; }
     res.writeHead(404, { 'content-type': 'text/html' }); res.end('<!doctype html><title>Docs</title><main><h1>Not found</h1><p>This page does not exist.</p></main>');
   });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
@@ -299,7 +302,7 @@ test('when the root answers an unknown path with sign-in, a section\'s 404 page 
     assert.ok(!r.errors.some((e) => e.part === 'notFound'), JSON.stringify(r.errors));
     assert.equal(r.notFound.captured, true, JSON.stringify(r.notFound));
     assert.match(r.notFound.url, /\/docs\/designlang-404-/);
-    assert.equal(r.notFound.heading, 'Not found');
+    assert.equal(r.notFound.heading, 'Page not found');
     assert.equal(r.notFound.probes.length, 1);
     assert.match(r.notFound.probes[0].reason, /sign-in/);
   } finally { srv.close(); }
