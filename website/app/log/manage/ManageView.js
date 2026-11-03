@@ -8,6 +8,8 @@ import useAccount from '../../components/account/useAccount';
 import { supabase } from '../../../lib/supabase-browser.js';
 import { apiFetch, openPaywall } from '../../../lib/api.js';
 import CopyCode from '../CopyCode';
+import { SkeletonPage } from '../../components/ui/Skeleton';
+import EmptyState from '../../components/ui/EmptyState';
 import '../log.css';
 
 async function call(path, body) {
@@ -112,7 +114,7 @@ export default function ManageView() {
   useEffect(() => { if (user) load().catch(() => setProjects([])); }, [user, load]);
 
   if (!enabled) return <p className="cl-note">Accounts are coming soon.</p>;
-  if (loading) return <p className="cl-note">Loading&hellip;</p>;
+  if (loading) return <SkeletonPage label="Loading" lines={3} />;
   if (!user) {
     return (
       <div className="cl-note">
@@ -121,9 +123,9 @@ export default function ManageView() {
       </div>
     );
   }
-  if (!projects) return <p className="cl-note">Loading&hellip;</p>;
+  if (!projects) return <SkeletonPage label="Loading your projects" lines={4} />;
   if (!projects.length) {
-    return <div className="cl-note"><h2>No projects yet</h2><p>Save a snapshot of a site to a project first, then publish its changelog here.</p></div>;
+    return <EmptyState tone="purple" title="No projects yet" action={{ label: 'Start a project', href: '/dashboard#db-new' }}>Save a snapshot of a site to a project first, then publish its changelog here.</EmptyState>;
   }
 
   const byProject = new Map(logs.map((l) => [l.project_id, l]));

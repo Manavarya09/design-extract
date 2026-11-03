@@ -8,6 +8,8 @@ import useAccount from '../components/account/useAccount';
 import CodeBlock from '../components/context/CodeBlock';
 import { LIVE_API, openPaywall } from '../../lib/api.js';
 import { vaultFetch } from '../projects/vault-ui';
+import { SkeletonPage, SkeletonRows } from '../components/ui/Skeleton';
+import EmptyState from '../components/ui/EmptyState';
 import '../components/context/context.css';
 import './extension.css';
 
@@ -50,7 +52,7 @@ export default function ExtensionKeys() {
   };
 
   if (!LIVE_API) return <p className="vt-note">Keys are made on designlang.app.</p>;
-  if (loading) return <p className="vt-note" role="status">Loading…</p>;
+  if (loading) return <SkeletonPage label="Loading" lines={2} />;
   if (!enabled) return <p className="vt-note">Accounts are coming soon.</p>;
   if (!user) {
     return (
@@ -74,6 +76,10 @@ export default function ExtensionKeys() {
         <span className="vt-meta">Up to 5 keys. They only save sites to your projects.</span>
       </div>
       {error && <p className="vt-error" role="alert">{error}</p>}
+      {keys === null && !error && <SkeletonRows rows={2} />}
+      {keys && keys.length === 0 && (
+        <EmptyState compact level={3} tone="grey" title="No keys yet">Make a key, paste it into the extension popup, and sites you save from Chrome land in your projects.</EmptyState>
+      )}
       {keys && keys.length > 0 && (
         <ul className="ext-keys" aria-label="Your extension keys">
           {keys.map((k) => (

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import useAccount from '../components/account/useAccount';
+import { SkeletonPage } from '../components/ui/Skeleton';
 import ProjectAgentPanel from '../components/context/ProjectAgentPanel';
 import { openPaywall } from '../../lib/api.js';
 
@@ -17,7 +18,7 @@ export default function ConnectView() {
     setProjectId(UUID.test(id) ? id : null);
   }, []);
 
-  if (projectId === undefined || loading) return <p className="acct-lede">Loading…</p>;
+  if (projectId === undefined || loading) return <SkeletonPage label="Loading" lines={3} />;
   if (!enabled) return <p className="acct-lede">Accounts are coming soon.</p>;
   if (!user) {
     return (

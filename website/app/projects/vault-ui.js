@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import useAccount from '../components/account/useAccount';
+import { SkeletonPage } from '../components/ui/Skeleton';
 import { apiFetch, openPaywall } from '../../lib/api.js';
 import { paywallFor } from '../../lib/paywall.js';
 import { SEVERITY_LABEL, inkOn, isHex } from '../../lib/vault/view.js';
@@ -54,7 +55,7 @@ export function useVaultData(path) {
 }
 
 export function Gate({ gate, what = 'your projects' }) {
-  if (gate === 'loading') return <p className="vt-note" role="status">Loading…</p>;
+  if (gate === 'loading') return <SkeletonPage label="Loading" lines={3} />;
   if (gate === 'disabled') return <p className="vt-note">Projects are coming soon to this build.</p>;
   if (gate !== 'signed-out') return null;
   return (

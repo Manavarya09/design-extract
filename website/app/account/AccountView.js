@@ -6,7 +6,7 @@ import { supabase, signOut } from '../../lib/supabase-browser.js';
 import { openBillingPortal, openPaywall, startCheckout } from '../../lib/api.js';
 import { PLAN, INTERVALS, FREE_RUNS, creditLine } from '../../lib/plan.js';
 import IntervalToggle from '../components/account/IntervalToggle';
-import { SkeletonPage } from '../components/ui/Skeleton';
+import { SkeletonPage, SkeletonRows } from '../components/ui/Skeleton';
 import EmptyState from '../components/ui/EmptyState';
 
 // Where to run a site again: /watch takes ?u=, the others ?url=.
@@ -33,7 +33,7 @@ function planLine(profile, paid) {
 export default function AccountView() {
   const { enabled, loading, user, profile, credits, paid, refresh } = useAccount();
   const [interval, setInterval] = useState('month');
-  const [runs, setRuns] = useState([]);
+  const [runs, setRuns] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [justPaid, setJustPaid] = useState(false);
@@ -122,7 +122,9 @@ export default function AccountView() {
       </section>
 
       <h2 className="acct-subtitle">Your runs</h2>
-      {runs.length === 0 ? (
+      {runs === null ? (
+        <SkeletonRows rows={3} />
+      ) : runs.length === 0 ? (
         <EmptyState tone="purple" title="No runs yet" action={{ label: 'Read a site', href: '/' }} secondary={{ label: 'Try a motion read', href: '/motion' }}>
           Every site you run on designlang.app is listed here, with a link to run it again.
         </EmptyState>
