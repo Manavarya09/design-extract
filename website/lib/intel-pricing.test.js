@@ -58,6 +58,11 @@ test('Notion-style: toggle seen, hidden monthly price not read, badge kept off t
   assert.ok(p.confidence >= 0.8);
 });
 
+test('a footnote marker is not part of the plan name', () => {
+  const p = extractPricing(parseHtml(readFileSync(new URL('./intel/fixtures/pricing-notion-style.html', import.meta.url), 'utf8').replace('<h2>Plus</h2>', '<h2>Plus*</h2>')));
+  assert.equal(p.plans[1].name, 'Plus');
+});
+
 test('a page without a pricing table has no plans', () => {
   assert.equal(extractPricing(parseHtml('<main><h1>Ship faster</h1><p>Teams save $2M a year.</p><ul><li>Free trial</li><li>Fast</li></ul></main>')), null);
 });

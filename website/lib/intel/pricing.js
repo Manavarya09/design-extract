@@ -106,18 +106,19 @@ function findPlanRow(root) {
 const normName = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
 
 const BADGE_TAIL = /\s+(most popular|popular|recommended|best value|new)$/i;
+const FOOTNOTE = /\s*[*†‡]+$/;   // 'Plus*' points at a footnote; the plan is 'Plus'
 
 function planName(card, lines) {
   for (const [n] of walk(card)) {
     if (!isEl(n) || !HEADINGS.includes(n.tag)) continue;
-    const t = lineOf(n).replace(BADGE_TAIL, '');
+    const t = lineOf(n).replace(BADGE_TAIL, '').replace(FOOTNOTE, '');
     if (t && t.length <= 40 && !marker(t) && !BADGE_RE.test(t)) return t;
     if (t && FREE_RE.test(t)) return t;
   }
   for (const l of lines) {
     if (l.length < 2 || l.length > 30 || BADGE_RE.test(l) || /^(monthly|yearly|annual|annually)$/i.test(l)) continue;
     if (pricesIn(l).length || USAGE_RE.test(l) || /\d/.test(l) && l.length < 6) continue;
-    return l;
+    return l.replace(FOOTNOTE, '');
   }
   return null;
 }
