@@ -111,6 +111,7 @@ export default function ProjectsView() {
           <h1 className="vt-title">Your <strong>projects</strong></h1>
           <p className="vt-sub">Every version of a site&apos;s design system, saved. Pick two and see what moved.</p>
         </div>
+        <a className="vt-btn vt-btn-quiet vt-btn-sm" href="/projects/history">Time Machine</a>
         {status === 'ready' && data.projects.length > 0 && (
           <span className="vt-count" style={{ background: 'var(--surface)' }}>
             {data.projects.length}{data.limits ? ` of ${data.limits.max_projects}` : ''} projects

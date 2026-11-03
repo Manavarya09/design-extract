@@ -21,6 +21,8 @@ import { createDeepDeps } from './deep-deps.mjs';
 import { deepTick } from './deep-loop.mjs';
 import { runDeepJob } from './deep.mjs';
 import { DEEP_CAPS } from '../lib/deep/limits.js';
+import { createTimemachineDeps } from './timemachine-deps.mjs';
+import { tickTimemachine } from './timemachine-loop.mjs';
 
 const WATCHDOG_MS = 4 * 60 * 1000; // a check never takes this long; if it does, Chromium is wedged
 
@@ -46,6 +48,7 @@ const digestHour = Number.isFinite(Number(process.env.DIGEST_HOUR_UTC)) ? Number
 
 const deps = await createDeps();
 const bulkDeps = createBulkDeps();
+const tmDeps = await createTimemachineDeps();
 const state = { running: new Set() };
 const deepDeps = createDeepDeps(deps);
 const deepState = { running: null };
@@ -103,6 +106,7 @@ async function main() {
     await tick({ state, concurrency, claimDue: (n) => deps.claimDue(n), run: watched, log });
     await bulkTick({ state, concurrency, deps: bulkDeps, log });
     await deepTick({ state: deepState, claim: () => deepDeps.claim(), run: watchedDeep, log });
+    await tickTimemachine({ state, concurrency, deps: tmDeps, log });
     if (!once) await housekeeping();
     if (once) {
       await Promise.all([...state.running, deepState.running].filter(Boolean));
