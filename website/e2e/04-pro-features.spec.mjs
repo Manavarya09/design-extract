@@ -122,6 +122,8 @@ test('monitors: create one, the worker checks it, a change is confirmed and show
 
   await page.goto('/monitors');
   await expect(page.getByText('vercel.com').first()).toBeVisible();
+  await expect(page.locator('.mon-last')).toContainText(/Change confirmed: \d+ changes in /);
+  await expect(page.locator('.mon-last')).not.toContainText('colors.palette');
   await shot(page, 'pro-14-monitors');
   await page.goto(`/projects/diff?id=${project}&a=${alert.from_snapshot}&b=${alert.to_snapshot}`);
   await expect(page.locator('main')).toContainText(/changed|Colou?r/i, { timeout: 60_000 });
