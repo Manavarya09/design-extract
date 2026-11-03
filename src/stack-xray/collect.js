@@ -10,9 +10,19 @@
 
 import { scanScript, scanStylesheet } from './engine.js';
 
-const MAX_SCRIPTS = 30;
+const MAX_SCRIPTS = 50;
 const MAX_SCRIPT_BYTES = 2_500_000;
 const MAX_HTML = 220_000;
+const HTML_TAIL = 60_000;   // of MAX_HTML: router contexts and hydration data sit at the end of <body>
+
+// Ad, tag and pixel hosts. Their bundles never carry the site's own stack, and
+// on a marketing page they can fill the whole script budget before the app's
+// chunks load, so they are not scanned or counted.
+const TRACKER_HOST = /(?:^|\.)(?:facebook\.net|facebook\.com|googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|licdn\.com|linkedin\.com|bing\.com|clarity\.ms|hotjar\.com|tiktok\.com|twitter\.com|ads-twitter\.com|redditstatic\.com|snapchat\.com|pinimg\.com|quora\.com|criteo\.(?:com|net)|taboola\.com|outbrain\.com|adroll\.com|hubspot\.com|hs-scripts\.com|hs-analytics\.net|cookielaw\.org|onetrust\.com|cookiebot\.com|segment\.(?:com|io)|intercom(?:cdn)?\.(?:io|com)|demdex\.net|omtrdc\.net|6sc\.co|bizible\.com|marketo\.(?:net|com)|g2crowd\.com|qualified\.com|drift\.com|zdassets\.com)$/i;
+
+function isTracker(url) {
+  try { return TRACKER_HOST.test(new URL(url).hostname); } catch { return false; }
+}
 const MAX_CLASS_TOKENS = 8000;
 
 // [global name, dotted path to its version or null]
@@ -23,7 +33,8 @@ const GLOBALS = [
   ['angular', 'version.full'], ['__svelte', null], ['AOS', null], ['TweenMax', null], ['bodymovin', null],
   ['$nuxt', null], ['__NUXT__', null], ['___gatsby', null], ['_remixContext', null], ['Shopify', null],
   ['gtag', null], ['mixpanel', null], ['amplitude', null], ['hj', null], ['wixBiSession', null],
-  ['_$HY', null], ['__PREACT_DEVTOOLS__', null],
+  ['_$HY', null], ['__PREACT_DEVTOOLS__', null], ['__VINEXT_HYDRATED_AT', null], ['__reactRouterContext', null],
+  ['Turbo', null],
 ];
 
 /** Start listening for the document headers and script bodies. Call before navigating. */
@@ -33,9 +44,12 @@ export function attachStackCapture(page) {
     try {
       const req = res.request();
       const type = req.resourceType();
-      if (type === 'document' && !state.headers && req.frame() === page.mainFrame()) {
-        state.headers = res.headers();
-      } else if (type === 'script' && state.scripts < MAX_SCRIPTS) {
+      if (type === 'document' && req.frame() === page.mainFrame()) {
+        // A redirect hop (http -> https, apex -> www, a geo redirect) carries
+        // the redirector's headers, not the page's. Keep the last real answer.
+        const status = res.status();
+        if (status < 300 || status >= 400) state.headers = res.headers();
+      } else if (type === 'script' && state.scripts < MAX_SCRIPTS && !isTracker(res.url())) {
         state.scripts++;
         state.pending.push(
           res.body().then((buf) => {
@@ -50,10 +64,13 @@ export function attachStackCapture(page) {
 }
 
 /* eslint-disable no-undef */
-function readInPage({ globals, maxHtml, maxTokens }) {
+function readInPage({ globals, maxHtml, htmlTail, maxTokens }) {
   const attr = (el, n) => el.getAttribute(n) || '';
+  const whole = document.documentElement.outerHTML;
   const out = {
-    html: document.documentElement.outerHTML.slice(0, maxHtml),
+    // Head and tail: the start has metas and links, the end has the scripts
+    // that carry router and hydration context.
+    html: whole.length <= maxHtml ? whole : `${whole.slice(0, maxHtml - htmlTail)}\n<!-- ... -->\n${whole.slice(-htmlTail)}`,
     scripts: Array.from(document.scripts).map((s) => s.src).filter(Boolean).slice(0, 300),
     styles: Array.from(document.querySelectorAll('link[rel~="stylesheet"]')).map((l) => l.href).filter(Boolean).slice(0, 150),
     links: [
@@ -101,7 +118,7 @@ function readInPage({ globals, maxHtml, maxTokens }) {
 export async function collectStackSignals(page, capture, { cssCoverage = [] } = {}) {
   let page_ = null;
   try {
-    page_ = await page.evaluate(readInPage, { globals: GLOBALS, maxHtml: MAX_HTML, maxTokens: MAX_CLASS_TOKENS });
+    page_ = await page.evaluate(readInPage, { globals: GLOBALS, maxHtml: MAX_HTML, htmlTail: HTML_TAIL, maxTokens: MAX_CLASS_TOKENS });
   } catch { return null; }
   if (capture?.pending?.length) await Promise.race([Promise.allSettled(capture.pending), new Promise((r) => setTimeout(r, 4000))]);
   const g = page_.globals || {};
