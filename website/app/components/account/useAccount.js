@@ -1,6 +1,7 @@
 'use client';
 
-// The signed-in user and their profile row (plan, free run, subscription).
+// The signed-in user, their profile row (subscription) and credit status
+// (credits used and left), both read through row-level security.
 // enabled is false when the site is built without Supabase.
 
 import { useCallback, useEffect, useState } from 'react';
@@ -15,23 +16,26 @@ export function hasPaidAccess(profile) {
 }
 
 export default function useAccount() {
-  const [state, setState] = useState({ enabled: false, loading: true, user: null, profile: null });
+  const [state, setState] = useState({ enabled: false, loading: true, user: null, profile: null, credits: null });
 
   const load = useCallback(async (session) => {
     const sb = supabase();
     const user = session?.user || null;
     if (!sb || !user) {
-      setState({ enabled: !!sb, loading: false, user: null, profile: null });
+      setState({ enabled: !!sb, loading: false, user: null, profile: null, credits: null });
       return;
     }
-    const { data } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-    setState({ enabled: true, loading: false, user, profile: data || null });
+    const [{ data }, { data: credits }] = await Promise.all([
+      sb.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+      sb.from('credit_status').select('*').eq('user_id', user.id).maybeSingle(),
+    ]);
+    setState({ enabled: true, loading: false, user, profile: data || null, credits: credits || null });
   }, []);
 
   useEffect(() => {
     const sb = supabase();
     if (!sb) {
-      setState({ enabled: false, loading: false, user: null, profile: null });
+      setState({ enabled: false, loading: false, user: null, profile: null, credits: null });
       return undefined;
     }
     sb.auth.getSession().then(({ data }) => load(data.session));

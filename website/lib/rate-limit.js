@@ -104,16 +104,61 @@ export async function checkRateBlob(
   };
 }
 
-// Site-wide budget for reads that launch a browser (extract, motion, studio).
-// The per-IP limit doesn't bound the total, and every live read costs Vercel
-// CPU: the Hobby allowance ran out on 2026-11-02 and paused the account. The
-// in-memory check comes first, and the Blob check fails closed, so the cap
-// holds when Blob is unavailable. Concurrent reads can overshoot by a few (no
-// atomic counter on Blob); the in-memory check bounds that per instance.
-export const LIVE_READS_PER_DAY = Number(process.env.LIVE_READS_PER_DAY) || 20;
+// Concurrency limit for reads that launch a browser (extract, motion, studio).
+// There is no site-wide daily cap any more: credits bound each user's usage,
+// and this bounds how many browsers run at once on the one machine. Up to
+// MAX_INTERACTIVE run together (default 2), up to MAX_QUEUE wait (default 6),
+// and anything beyond that is refused so the route can answer 429 with
+// Retry-After. One run per user at a time, when the caller passes a key.
+export function createSemaphore({ max = 2, maxQueue = 6 } = {}) {
+  let active = 0;
+  const waiting = [];
+  const holders = new Set();
 
-export async function checkLiveReadBudget() {
-  const mem = checkRate('live-reads:all', { limit: LIVE_READS_PER_DAY });
-  if (!mem.allowed) return mem;
-  return checkRateBlob('live-reads:all', { limit: LIVE_READS_PER_DAY, failClosed: true });
+  function grant(key) {
+    active += 1;
+    if (key) holders.add(key);
+    let done = false;
+    return () => {
+      if (done) return;
+      done = true;
+      active -= 1;
+      if (key) holders.delete(key);
+      const next = waiting.shift();
+      if (next) next.resolve(grant(next.key));
+    };
+  }
+
+  return {
+    // Resolves to { release } to go ahead, or { busy: 'full' | 'user' } to refuse.
+    acquire(key) {
+      if (key && (holders.has(key) || waiting.some((w) => w.key === key))) return Promise.resolve({ busy: 'user' });
+      if (active < max) return Promise.resolve({ release: grant(key) });
+      if (waiting.length >= maxQueue) return Promise.resolve({ busy: 'full' });
+      return new Promise((resolve) => {
+        waiting.push({ key, resolve: (release) => resolve({ release }) });
+      });
+    },
+    stats: () => ({ active, queued: waiting.length }),
+  };
+}
+
+export const RETRY_AFTER_S = 15;
+
+const interactive = createSemaphore({
+  max: Number(process.env.MAX_INTERACTIVE) || 2,
+  maxQueue: Number(process.env.MAX_INTERACTIVE_QUEUE) || 6,
+});
+
+export function acquireInteractive(key) {
+  return interactive.acquire(key);
+}
+
+// The 429 for a refused acquireInteractive() result.
+export function busyResponse(busy, host) {
+  const cli = `npx designlang ${host}`;
+  const error = busy === 'user'
+    ? 'You already have a run in progress. Wait for it to finish, then try again.'
+    : `The site is busy with live reads right now. Try again in a moment, or run it locally: ${cli}`;
+  return Response.json({ error, cli }, { status: 429, headers: { 'retry-after': String(RETRY_AFTER_S) } });
 }

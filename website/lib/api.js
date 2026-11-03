@@ -1,7 +1,7 @@
 // Calls to the live tools. The static site on Cloudflare has no server, so
 // it reaches the API server at NEXT_PUBLIC_API_BASE (api.designlang.app); the
 // full Next build serves /api itself. Requests carry the Supabase token, and a
-// 401/402 from the paywall opens the sign-in / subscribe dialog.
+// 401/402 from the paywall opens the sign-in / subscribe / out-of-credits dialog.
 
 import { STATIC_SITE } from './static-site.js';
 import { supabase } from './supabase-browser.js';
@@ -36,14 +36,18 @@ export function openPaywall(code) {
 export async function paywallFrom(res) {
   if (res.status !== 401 && res.status !== 402) return null;
   const body = await res.clone().json().catch(() => null);
-  if (body?.code !== 'sign_in' && body?.code !== 'subscribe') return null;
+  if (body?.code !== 'sign_in' && body?.code !== 'subscribe' && body?.code !== 'quota') return null;
   openPaywall(body.code);
   return body;
 }
 
 // Redirect to Dodo's hosted checkout.
-export async function startCheckout() {
-  const res = await apiFetch('/api/billing/checkout', { method: 'POST' });
+export async function startCheckout(interval = 'month') {
+  const res = await apiFetch('/api/billing/checkout', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ interval }),
+  });
   const body = await res.json().catch(() => null);
   if (res.ok && body?.url) {
     window.location.href = body.url;

@@ -15,7 +15,7 @@ export async function POST(request) {
   let event;
   try { event = JSON.parse(raw); } catch { return Response.json({ error: 'bad json' }, { status: 400 }); }
   try {
-    await applyWebhookEvent(event);
+    await applyWebhookEvent(event, request.headers.get('webhook-id'));
   } catch (err) {
     // A 5xx makes Dodo retry the delivery.
     console.error('[billing] webhook failed', event?.type, err.message);
