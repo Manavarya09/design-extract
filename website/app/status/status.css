@@ -1,6 +1,6 @@
 /* The /status and /admin/ops pages. Uses the site tokens from globals.css. */
 
-.ops-page { max-width: 960px; margin: 0 auto; padding: 96px 16px 64px; color: var(--fg); }
+.ops-page { max-width: var(--maxw); margin: 0 auto; padding: 96px var(--gutter) 64px; color: var(--fg); }
 .ops-title { font-size: clamp(30px, 5vw, 44px); letter-spacing: -0.03em; font-weight: 500; margin: 0 0 20px; }
 .ops-title strong { font-weight: 800; }
 .ops-banner { border-radius: 22px; padding: 18px 22px; font-weight: 700; margin: 0 0 20px; background: var(--surface); }

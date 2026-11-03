@@ -2,7 +2,7 @@
    page, navy ink, purple and lime bento cards, 22px radius, pill buttons. No
    hard shadows, no heavy outlines. Built for 375px up with no sideways scroll. */
 
-.db-page { max-width: 1120px; margin: 0 auto; padding: 56px 20px 40px; overflow-x: clip; }
+.db-page { max-width: var(--maxw); margin: 0 auto; padding: 56px var(--gutter) 40px; overflow-x: clip; }
 .db-stack { display: grid; gap: 18px; min-width: 0; }
 .db-stack > * { min-width: 0; }
 .db-page code, .db-report code { font-family: var(--ff-mono); font-size: 12.5px; overflow-wrap: anywhere; word-break: break-word; }
