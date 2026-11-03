@@ -6,8 +6,16 @@ import { useEffect, useState } from 'react';
 import { vaultFetch } from '../../projects/vault-ui';
 import { whenText } from './useFontReport';
 
-export default function SavedReports({ projectId = null, current = null, refreshKey = 0, onOpen }) {
+export default function SavedReports({ projectId = null, current = null, refreshKey = 0, onOpen, autoOpen = false }) {
   const [state, setState] = useState({ reports: [], locked: false, loaded: false });
+  const [opened, setOpened] = useState(false);
+
+  // With autoOpen, the latest saved report opens by itself, so the tab shows a report rather than a list.
+  useEffect(() => {
+    if (!autoOpen || opened || current || !state.reports.length) return;
+    setOpened(true);
+    onOpen(state.reports[0].id);
+  }, [autoOpen, opened, current, state.reports, onOpen]);
 
   useEffect(() => {
     let cancelled = false;
