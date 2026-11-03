@@ -2,7 +2,26 @@
    navy ink, purple and lime tints, soft 22px cards, pill buttons. */
 
 .price-toggle { max-width: 460px; margin: 0 0 20px; }
-.price-grid-5 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr)); }
+.price-grid-5 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .price-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .price-grid-5 { grid-template-columns: 1fr; } }
+/* Enterprise is a quote, not a plan: a full-width strip under the four plans. */
+.price-grid-5 .price-card-ent {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr) auto;
+  grid-template-areas: "head perks cta" "amount perks cta" "blurb perks cta";
+  column-gap: 32px; row-gap: 6px; align-items: start;
+}
+.price-card-ent .price-card-head { grid-area: head; justify-content: flex-start; }
+.price-card-ent .price-amount { grid-area: amount; }
+.price-card-ent .price-blurb { grid-area: blurb; margin: 0; }
+.price-card-ent ul { grid-area: perks; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 0 0 32px; border-top: 0; border-left: 1px solid rgba(27,29,58,0.12); }
+.price-card-ent .paywall-btn { grid-area: cta; align-self: center; margin-top: 0 !important; white-space: nowrap; }
+@media (max-width: 900px) {
+  .price-grid-5 .price-card-ent { display: flex; flex-direction: column; gap: 16px; }
+  .price-card-ent ul { grid-template-columns: 1fr; padding: 20px 0 0; border-left: 0; border-top: 1px solid rgba(27,29,58,0.12); }
+}
 .price-grid-5 .price-card { padding: 26px; gap: 16px; }
 .price-grid-5 .price-amount { font-size: clamp(40px, 4.4vw, 52px); }
 .price-grid-5 .price-amount span { display: block; margin: 6px 0 0; font-size: 14px; }
