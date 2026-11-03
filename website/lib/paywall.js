@@ -50,6 +50,11 @@ const FEATURE_PATHS = [
   [/^\/api\/timemachine/, 'timemachine'],
   [/^\/api\/vault\/deep|^\/api\/deep/, 'deep'],
   [/^\/api\/vault\/projects\/[^/]+\/rerun/, 'capture'],
+  [/^\/api\/vault\/projects\/[^/]+\/robustness/, 'robustness'],
+  [/^\/api\/vault\/projects\/[^/]+\/assets/, 'assets'],
+  [/^\/api\/vault\/systems/, 'system'],
+  [/^\/api\/debt/, 'debt'],
+  [/^\/api\/ds\/manage/, 'docs'],
   [/^\/api\/vault/, 'projects'],
   [/^\/api\/workspaces?/, 'workspace'],
   [/^\/api\/invites/, 'workspace'],
@@ -114,6 +119,31 @@ export const FEATURES = {
     name: 'Deep Crawl',
     headline: 'Deep Crawl is part of Pro',
     gets: ['Read 50 to 200 pages of a site in one run', 'Group pages by template', 'About 10 pages per credit'],
+  },
+  robustness: {
+    name: 'Robustness',
+    headline: 'The robustness matrix is part of Pro',
+    gets: ['The page under RTL, 200% text, 320px reflow, forced colours and dark mode', 'WCAG 2.2 target size, focus and contrast checks', '3 credits a run, returned if nothing was measured'],
+  },
+  assets: {
+    name: 'Asset pack',
+    headline: 'The asset pack is part of Pro',
+    gets: ['Every icon as SVG, matched to the icon libraries', 'A logo kit, favicons and social images', '2 credits a pack, returned if nothing was found'],
+  },
+  system: {
+    name: 'Token system',
+    headline: 'Token systems are part of Pro',
+    gets: ['Primitives, semantic tokens and components from a snapshot', 'A dark mode that passes WCAG AA', 'Save, export and diff against the live site'],
+  },
+  debt: {
+    name: 'Design Debt',
+    headline: 'Design Debt history is part of Pro',
+    gets: ['A saved score for every scan, with the trend', 'A ranked cleanup plan per project', 'The cleanup pull request bot'],
+  },
+  docs: {
+    name: 'Docs sites',
+    headline: 'Hosted docs sites are part of Pro',
+    gets: [`${PLAN.docsSites} hosted design-system docs sites`, 'Versions, a password and a static ZIP export', 'Updates by itself when you save a snapshot'],
   },
   context: {
     name: 'Agent connection',
@@ -180,6 +210,14 @@ export function paywallCopy({ reason, feature = 'run', signedIn = true, resetOn 
         actions: [{ id: 'plans', label: 'Compare Team and Agency', kind: 'primary' }, { id: 'close', label: 'Not now', kind: 'quiet' }],
       };
     case 'limit':
+      if (f === FEATURES.docs) {
+        return {
+          reason: r, feature, title: 'Your plan is full',
+          body: 'You have published all the docs sites your plan allows. Delete one, or move up a plan.',
+          gets: f.gets, cli: null,
+          actions: [{ id: 'plans', label: 'See plans', kind: 'primary' }, { id: 'close', label: 'Not now', kind: 'quiet' }],
+        };
+      }
       return {
         reason: r, feature, title: f === FEATURES.changelog ? f.headline : 'Your plan is full',
         body: f === FEATURES.changelog
