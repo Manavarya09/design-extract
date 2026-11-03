@@ -77,6 +77,15 @@ test('a site that uses one library: verdict, vote share and per-icon names', asy
   assert.equal(m.libraries[0].share, 0.75);
 });
 
+test('exact matches on shapes every library draws alike are no verdict (apple.com: chevron, x, play)', async () => {
+  const generic = { 'chevron-down': svg('<path d="m6 9 6 6 6-6"/>', STROKE), x: svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', STROKE), plus: LIB_ICONS.plus };
+  const lib = { gen: fixtureLibrary('gen', 'Generic', { style: 'stroke', strokeWidth: 2, linecap: 'round', grid: 24 }, generic) };
+  const m = await matchIcons(iconsFrom(Object.values(generic)), { libraries: ['gen'], load: async (id) => lib[id] });
+  assert.equal(m.libraries[0].exact, 3);
+  assert.equal(m.libraries[0].specific, 0);
+  assert.equal(m.verdict, null);
+});
+
 test('a shape two libraries draw the same splits its vote, and the site style breaks the tie', async () => {
   const roundPlus = iconsFrom([LIB_ICONS.plus]);
   const a = await matchIcons(roundPlus, { libraries: ['fixa', 'fixb'], load });

@@ -28,7 +28,12 @@ export function libraryHeadline(manifest) {
   const v = manifest?.library?.verdict;
   const n = manifest?.counts?.icons || 0;
   if (!n) return 'No icons were found on this page.';
-  if (!v) return `${n} icon${n === 1 ? '' : 's'}, none matched a known library: they look custom or come from one we do not carry.`;
+  if (!v) {
+    const some = (manifest?.icons || []).filter((i) => i.match?.tier === 'exact').length;
+    return some
+      ? `${n} icon${n === 1 ? '' : 's'}, mostly drawn for this site: ${some} match a library exactly, too few (or too plain, like chevrons and crosses) to say the site uses it.`
+      : `${n} icon${n === 1 ? '' : 's'}, none matched a known library: they look custom or come from one we do not carry.`;
+  }
   return `${v.name}${v.variant ? ` (${v.variant})` : ''}: ${v.exact} of ${v.total} icons match its artwork exactly.`;
 }
 

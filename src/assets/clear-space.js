@@ -95,7 +95,7 @@ export function judgeObserved(clear, observed) {
  * the smallest width where it and every larger width pass `threshold`; nothing
  * passing means the largest tested width. With no measurements it falls back
  * to a share of the native size.
- * Returns { width, height, basis: 'measured' | 'estimated' }.
+ * Returns { width, height, basis: 'measured' | 'site' | 'estimated' }.
  */
 export function minimumSize({ width, height, survival = [], threshold = 0.85 }) {
   const aspect = width / height;
@@ -108,6 +108,13 @@ export function minimumSize({ width, height, survival = [], threshold = 0.85 }) 
   for (let i = curve.length - 1; i >= 0; i--) {
     if (curve[i].iou >= threshold) w = curve[i].width;
     else break;
+  }
+  // The site itself shows the logo at `width`; a rule asking for more than the
+  // brand's own use (a thin 212px wordmark measured at 256) is not a rule
+  // anyone can follow, so the size it is used at is the minimum.
+  if (width >= 12 && w > width) {
+    const used = Math.round(width);
+    return { width: used, height: Math.max(1, Math.round(used / aspect)), basis: 'site' };
   }
   return { width: Math.round(w), height: Math.max(1, Math.round(w / aspect)), basis: 'measured' };
 }

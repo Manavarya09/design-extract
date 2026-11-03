@@ -29,6 +29,8 @@ test('badges: exact, close with a percentage, and custom', () => {
 test('library headline', () => {
   assert.match(libraryHeadline({ counts: { icons: 0 } }), /No icons/);
   assert.match(libraryHeadline({ counts: { icons: 1 }, library: { verdict: null } }), /1 icon, none matched/);
+  // apple.com: chevron, x and play match exactly, which names no library.
+  assert.match(libraryHeadline({ counts: { icons: 6 }, library: { verdict: null }, icons: [{ match: { tier: 'exact' } }, { match: { tier: 'exact' } }, { match: null }] }), /6 icons, mostly drawn for this site: 2 match a library exactly/);
   assert.equal(libraryHeadline({ counts: { icons: 12 }, library: { verdict: { name: 'Lucide', variant: 'outline', exact: 10, total: 12 } } }), 'Lucide (outline): 10 of 12 icons match its artwork exactly.');
 });
 

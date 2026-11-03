@@ -56,6 +56,7 @@ function IconTile({ icon }) {
           : <span className="as-missing">Large</span>}
       </div>
       <b className="as-icon-name" title={icon.name}>{icon.name}</b>
+      {icon.color && <span className="vt-meta as-icon-color"><i style={{ background: icon.color }} aria-hidden /> {icon.color} on the page</span>}
       <span className={`as-badge as-badge-${badge.tone}`}>{badge.text}</span>
       <span className="vt-meta">{icon.uses === 1 ? 'Used once' : `Used ${icon.uses} times`}</span>
       <button
@@ -121,6 +122,32 @@ function IconsCard({ manifest, projectId }) {
   );
 }
 
+// Small svgs that are not interface icons (payment and customer logos, pieces
+// of product illustrations), listed apart so the icon grid stays usable.
+function GraphicsCard({ manifest, projectId }) {
+  const list = manifest.graphics || [];
+  const [open, setOpen] = useState(false);
+  if (!list.length) return null;
+  return (
+    <section className="vt-card vt-tone-grey" aria-labelledby="as-graphics">
+      <div className="vt-card-head"><h2 id="as-graphics">Other graphics</h2><p>{list.length} kept out of the icon set</p></div>
+      <p className="vt-meta" style={{ margin: '0 0 10px' }}>Payment-method and customer logos, wordmarks and illustration parts the page drew as small SVGs. They are in <code>other-graphics/</code> in the ZIP.</p>
+      <button type="button" className="vt-btn vt-btn-quiet vt-btn-sm" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide' : `Show ${list.length}`}</button>
+      {open && (
+        <ul className="as-files" style={{ marginTop: 12 }}>
+          {list.map((g) => (
+            <li key={g.file}>
+              <div className="as-file-art"><PackImage projectId={projectId} file={g.file} alt={g.name} /></div>
+              <b title={g.name} className="as-icon-name">{g.name}</b>
+              <span className="vt-meta">{g.reason}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function LogosCard({ manifest, projectId }) {
   const items = manifest.logos.items;
   return (
@@ -145,10 +172,20 @@ function LogosCard({ manifest, projectId }) {
 }
 
 function FilesCard({ manifest, projectId }) {
-  if (!manifest.files.length) return null;
+  const has = (re) => manifest.files.some((f) => re.test(f.role));
+  const missing = [!has(/^favicon/) && 'a favicon', !has(/apple-touch|app-icon|maskable/) && 'app icons', !has(/^(og|twitter)/) && 'a social share image'].filter(Boolean);
+  if (!manifest.files.length) {
+    return (
+      <section className="vt-card vt-tone-grey" aria-labelledby="as-files">
+        <div className="vt-card-head"><h2 id="as-files">Favicons, app icons and social images</h2></div>
+        <p className="vt-note">The page declares none that could be read.</p>
+      </section>
+    );
+  }
   return (
     <section className="vt-card vt-tone-grey" aria-labelledby="as-files">
       <div className="vt-card-head"><h2 id="as-files">Favicons, app icons and social images</h2><p>{manifest.files.length} files</p></div>
+      {missing.length > 0 && <p className="vt-meta" style={{ margin: '0 0 10px' }}>Not found on the page: {missing.join(', ')}.</p>}
       <ul className="as-files">
         {manifest.files.map((f) => (
           <li key={f.file}>
@@ -216,8 +253,8 @@ function KitCard({ manifest, projectId }) {
       </div>
       <div className="vt-stats">
         <div className="vt-stat"><strong>{c.unit}px</strong>clear space (x)</div>
-        <div className="vt-stat"><strong>{kit.minimumSize.width}px</strong>minimum width{kit.minimumSize.basis === 'estimated' ? ' (est.)' : ''}</div>
-        <div className="vt-stat"><strong>{kit.brand.hex}</strong>on-brand colour</div>
+        <div className="vt-stat"><strong>{kit.minimumSize.width}px</strong>minimum width{kit.minimumSize.basis === 'estimated' ? ' (est.)' : kit.minimumSize.basis === 'site' ? ' (as the site uses it)' : ''}</div>
+        <div className="vt-stat"><strong>{kit.brand.hex}</strong>{kit.brand.neutral ? 'plate (black and white brand)' : `on-brand colour, from ${kit.brand.source}`}</div>
         <div className="vt-stat"><strong>{kit.variants.length}</strong>versions</div>
       </div>
       <p className="as-lede" style={{ color: 'var(--navy)' }}>
@@ -320,6 +357,7 @@ export default function AssetsTab({ projectId, canEdit }) {
           <IconsCard manifest={manifest} projectId={projectId} />
           <KitCard manifest={manifest} projectId={projectId} />
           <LogosCard manifest={manifest} projectId={projectId} />
+          <GraphicsCard manifest={manifest} projectId={projectId} />
           <TreatmentCard manifest={manifest} />
           <FilesCard manifest={manifest} projectId={projectId} />
         </div>
