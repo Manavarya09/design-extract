@@ -74,14 +74,16 @@ export function engineAuthFor(url, record) {
   if (!record || !record.secret) return null;
   const host = hostOf(url);
   if (!host || host !== String(record.host).toLowerCase()) return null;
-  const origin = new URL(url).origin;
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'https:') return null;   // a credential is never sent over http
+  const origin = parsed.origin;
   if (record.kind === 'basic') {
-    return { hostAuth: { host, basic: { username: record.secret.username, password: record.secret.password, origin } } };
+    return { hostAuth: { host, origin, basic: { username: record.secret.username, password: record.secret.password } } };
   }
   if (record.kind === 'cookie') {
-    return { cookies: record.secret.cookies.map((c) => ({ name: c.name, value: c.value, url: origin })) };
+    return { hostAuth: { host, origin, cookies: record.secret.cookies.map((c) => ({ name: c.name, value: c.value })) } };
   }
-  return { hostAuth: { host, headers: { [record.secret.name]: record.secret.value } } };
+  return { hostAuth: { host, origin, headers: { [record.secret.name]: record.secret.value } } };
 }
 
 // What the UI and logs may say about a credential: never the value.

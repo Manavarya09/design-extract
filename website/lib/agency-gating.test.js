@@ -73,13 +73,14 @@ test('credentials parse by kind and reject header injection', () => {
 test('a credential is used for its own host only', () => {
   const basic = { host: 'staging.acme.com', kind: 'basic', secret: { username: 'u', password: 'p' } };
   const hit = engineAuthFor('https://staging.acme.com/pricing?x=1', basic);
-  assert.equal(hit.hostAuth.basic.origin, 'https://staging.acme.com');
+  assert.equal(hit.hostAuth.origin, 'https://staging.acme.com');
   assert.equal(hit.hostAuth.host, 'staging.acme.com');
   for (const url of ['https://acme.com/', 'https://evil.com/', 'https://staging.acme.com.evil.com/', 'https://x.staging.acme.com/', 'not a url']) {
     assert.equal(engineAuthFor(url, basic), null, url);
   }
   const cookie = engineAuthFor('https://staging.acme.com/', { host: 'staging.acme.com', kind: 'cookie', secret: { cookies: [{ name: 's', value: 'v' }] } });
-  assert.deepEqual(cookie.cookies, [{ name: 's', value: 'v', url: 'https://staging.acme.com' }]);
+  assert.deepEqual(cookie.hostAuth, { host: 'staging.acme.com', origin: 'https://staging.acme.com', cookies: [{ name: 's', value: 'v' }] });
+  assert.equal(engineAuthFor('http://staging.acme.com/', basic), null);
   const header = engineAuthFor('https://staging.acme.com/', { host: 'staging.acme.com', kind: 'header', secret: { name: 'X-K', value: 'v' } });
   assert.deepEqual(header.hostAuth.headers, { 'X-K': 'v' });
   assert.equal(engineAuthFor('https://staging.acme.com/', null), null);
