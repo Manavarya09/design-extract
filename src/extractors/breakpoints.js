@@ -1,18 +1,12 @@
+import { parseWidthConditions } from './responsive-tokens.js';
+
 export function extractBreakpoints(mediaQueries) {
   const bpSet = new Map(); // px value -> type
 
   for (const query of mediaQueries) {
-    const minMatch = query.match(/min-width:\s*([\d.]+)(px|em|rem)/);
-    if (minMatch) {
-      let px = parseFloat(minMatch[1]);
-      if (minMatch[2] === 'em' || minMatch[2] === 'rem') px *= 16;
-      bpSet.set(Math.round(px), 'min-width');
-    }
-    const maxMatch = query.match(/max-width:\s*([\d.]+)(px|em|rem)/);
-    if (maxMatch) {
-      let px = parseFloat(maxMatch[1]);
-      if (maxMatch[2] === 'em' || maxMatch[2] === 'rem') px *= 16;
-      bpSet.set(Math.round(px), 'max-width');
+    // Also reads em/rem and the modern range syntax: (width >= 768px).
+    for (const c of parseWidthConditions(query)) {
+      bpSet.set(Math.round(c.px), `${c.kind}-width`);
     }
   }
 

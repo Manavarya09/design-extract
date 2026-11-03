@@ -15,7 +15,7 @@ import { fileURLToPath } from 'url';
 import { basename, dirname, join, resolve } from 'path';
 import { scoreSite, summarize, readDesignlang, readDembrandt, COLOR_TOLERANCE } from './score.js';
 
-const DEMBRANDT_VERSION = '0.33.0';
+const DEMBRANDT_VERSION = process.env.DEMBRANDT_VERSION || '0.33.0';
 const TIMEOUT_MS = Number(process.env.BENCH_TIMEOUT_MS) || 180_000;
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 

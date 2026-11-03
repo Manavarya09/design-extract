@@ -4,6 +4,8 @@ import { mkdirSync } from 'fs';
 import { join } from 'path';
 import { extractMediaDarkColors } from './extractors/dark-mode-pair.js';
 import { startScreencast } from './screencast.js';
+import { dismissConsent } from './utils/consent.js';
+import { probeControlStates } from './extractors/state-probe.js';
 
 const MAX_ELEMENTS = 5000;
 
@@ -92,6 +94,9 @@ export async function crawlPage(url, options = {}) {
     userAgent,
     deepInteract = false,
     motionRuntime = false,
+    consent = true,   // dismiss cookie banners so the overlay is not read as the site
+    states = true,    // probe real hover/focus styles on a few controls (~0.5s)
+    lazy = false,     // opt-in (--lazy): one bounded scroll pass so lazy-rendered sections exist before styles are read
     selector,
     channel,
     wsEndpoint,  // Remote browser (e.g. Browserless). When set, skips local launch.
@@ -192,6 +197,13 @@ export async function crawlPage(url, options = {}) {
     if (wait > 0) await page.waitForTimeout(wait);
     await page.evaluate(() => document.fonts.ready).catch(() => {});
 
+    // Robustness (ideas shared with Dembrandt: consent banners in iframes and
+    // shadow roots; lazy content that only renders after a scroll). Both are
+    // bounded and cost almost nothing on pages that need neither.
+    let consentResult = null;
+    if (consent) consentResult = await dismissConsent(page);
+    if (lazy) await triggerLazyContent(page);
+
     // The page has loaded and settled: the part worth watching is over. Stop the
     // cast before reading CSS coverage — in single-process Chromium (the
     // serverless build) a running screencast deadlocks stopCSSCoverage.
@@ -233,6 +245,16 @@ export async function crawlPage(url, options = {}) {
 
     const lightData = await extractPageData(page, ignore, selector);
     lightData.cssCoverage = cssCoverage;
+    if (consentResult?.dismissed) lightData.consentDismissed = consentResult;
+    // Hover / focus probe after the main read: it adds attributes and freezes transitions.
+    if (states) lightData.stateProbe = await probeControlStates(page).catch(() => null);
+    // Web app manifest (one small GET, capped): theme_color / icons feed brand assets.
+    if (lightData.manifest) {
+      try {
+        const resp = await page.request.get(lightData.manifest, { timeout: 4000 });
+        if (resp.ok()) lightData.manifestJson = JSON.parse((await resp.text()).slice(0, 200000));
+      } catch { /* manifest is optional */ }
+    }
     if (interactState) lightData.interactState = interactState;
     if (motionRuntimeObs) lightData.motionRuntime = motionRuntimeObs;
 
@@ -341,6 +363,26 @@ export async function crawlPage(url, options = {}) {
   } finally {
     await browser.close();
   }
+}
+
+// Scroll through the page once so IntersectionObserver / loading="lazy"
+// content renders before styles are read. Bounded: at most ~6 viewports and
+// ~600ms, then back to the top.
+async function triggerLazyContent(page) {
+  try {
+    const grew = await page.evaluate(async () => {
+      const h0 = document.documentElement.scrollHeight;
+      const vh = window.innerHeight;
+      const limit = Math.min(h0, vh * 6);
+      for (let y = vh; y < limit; y += vh) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 90));
+      }
+      window.scrollTo(0, 0);
+      return document.documentElement.scrollHeight - h0;
+    });
+    if (grew > 0) await page.waitForLoadState('networkidle', { timeout: 1000 }).catch(() => {});
+  } catch { /* best effort */ }
 }
 
 function mergeStyles(primary, additionalPages) {
@@ -823,8 +865,22 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
         if (node.nodeType === 3 && node.textContent && node.textContent.trim()) { hasText = true; break; }
       }
 
+      // Per-side borders and static outlines, only when present: the shorthand
+      // fields above cannot tell a divider (bottom only) from a box.
+      let borderSides = null;
+      if (parseFloat(cs.borderTopWidth) || parseFloat(cs.borderRightWidth) || parseFloat(cs.borderBottomWidth) || parseFloat(cs.borderLeftWidth)) {
+        borderSides = {
+          t: [cs.borderTopWidth, cs.borderTopStyle, cs.borderTopColor],
+          r: [cs.borderRightWidth, cs.borderRightStyle, cs.borderRightColor],
+          b: [cs.borderBottomWidth, cs.borderBottomStyle, cs.borderBottomColor],
+          l: [cs.borderLeftWidth, cs.borderLeftStyle, cs.borderLeftColor],
+        };
+      }
+      const outline = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0)
+        ? [cs.outlineStyle, cs.outlineWidth, cs.outlineColor, cs.outlineOffset] : null;
+
       results.computedStyles.push({
-        tag, classList, role, area, hasText, lineWidth,
+        tag, classList, role, area, hasText, lineWidth, borderSides, outline,
         // Box geometry — measure (chars per line), container ladders and
         // section rhythm all need the rendered width, not just the area.
         width: Math.round(rect.width),
@@ -908,15 +964,21 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
     }
 
     // Media queries
+    // Walk grouping rules too: @media inside @layer, @supports, @container and
+    // CSS nesting is how Tailwind v4 and most modern builds ship breakpoints,
+    // and a top-level-only scan sees none of them.
     try {
-      for (const sheet of document.styleSheets) {
-        try {
-          for (const rule of sheet.cssRules) {
-            if (rule instanceof CSSMediaRule) {
-              results.mediaQueries.push(rule.conditionText || rule.media.mediaText);
-            }
+      const walkMedia = (rules, depth) => {
+        for (const rule of rules) {
+          if (rule instanceof CSSMediaRule) results.mediaQueries.push(rule.conditionText || rule.media.mediaText);
+          if (depth < 6) {
+            try { if (rule.cssRules && rule.cssRules.length) walkMedia(rule.cssRules, depth + 1); } catch { /* skip */ }
+            try { if (rule.styleSheet) walkMedia(rule.styleSheet.cssRules, depth + 1); } catch { /* cross-origin @import */ }
           }
-        } catch { /* cross-origin — already tracked */ }
+        }
+      };
+      for (const sheet of document.styleSheets) {
+        try { walkMedia(sheet.cssRules, 0); } catch { /* cross-origin — already tracked */ }
       }
     } catch { /* no access */ }
 
@@ -1181,9 +1243,49 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
     }
 
     // v10.3 — favicons, manifest, JSON-LD.
-    results.favicons = Array.from(document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]'))
-      .slice(0, 10)
-      .map(l => ({ rel: l.getAttribute('rel'), href: l.href, sizes: l.getAttribute('sizes') || '', type: l.getAttribute('type') || '' }));
+    results.favicons = Array.from(document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"], link[rel~="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"], link[rel="mask-icon"]'))
+      .slice(0, 16)
+      .map(l => ({ rel: l.getAttribute('rel'), href: l.href, sizes: l.getAttribute('sizes') || '', type: l.getAttribute('type') || '', color: l.getAttribute('color') || '' }));
+    // Logo colours: the fills of the header logo SVG (gradient fills resolved to
+    // their stops). A logo is the one place a brand states its colour on purpose.
+    results.logoColors = (() => {
+      try {
+        const roots = document.querySelectorAll('header a[href="/"] svg, header [class*="logo" i] svg, nav a[href="/"] svg, nav [class*="logo" i] svg, a[href="/"] > svg, [aria-label*="logo" i] svg, svg[class*="logo" i], svg[aria-label*="logo" i]');
+        for (const svg of roots) {
+          const r = svg.getBoundingClientRect();
+          if (r.width < 14 || r.width > 320 || r.height < 10 || r.height > 140 || r.top > 300) continue;
+          const found = new Map();
+          const add = (c, w) => { if (c) found.set(c, (found.get(c) || 0) + w); };
+          const resolve = (v) => {
+            const m = /^url\(["']?#([^"')]+)["']?\)$/.exec(v || '');
+            if (!m) return v;
+            const g = svg.querySelector('#' + CSS.escape(m[1])) || document.getElementById(m[1]);
+            const stop = g && g.querySelector('stop');
+            return stop ? getComputedStyle(stop).stopColor : null;
+          };
+          for (const n of svg.querySelectorAll('path, circle, rect, polygon, ellipse, g')) {
+            const cs = getComputedStyle(n);
+            const fill = resolve(cs.fill);
+            if (fill && fill !== 'none') add(fill, 1);
+            const stroke = resolve(cs.stroke);
+            if (stroke && stroke !== 'none' && parseFloat(cs.strokeWidth) > 0) add(stroke, 0.5);
+          }
+          if (found.size) return Array.from(found, ([color, weight]) => ({ color, weight })).sort((a, b) => b.weight - a.weight).slice(0, 6);
+        }
+      } catch { /* optional */ }
+      return [];
+    })();
+
+    // Brand-asset metas: colours the site publishes about itself.
+    results.metas = {};
+    for (const m of document.querySelectorAll('meta[name], meta[property]')) {
+      const key = (m.getAttribute('name') || m.getAttribute('property') || '').toLowerCase();
+      if (!/^(theme-color|msapplication-tilecolor|og:image|twitter:image|og:site_name|application-name)$/.test(key)) continue;
+      if (key === 'theme-color' && m.getAttribute('media')) continue;
+      if (!results.metas[key]) results.metas[key] = m.getAttribute('content') || '';
+    }
+    results.themeColorMedia = Array.from(document.querySelectorAll('meta[name="theme-color"][media]'))
+      .map(m => ({ media: m.getAttribute('media'), content: m.getAttribute('content') || '' }));
     const manifestLink = document.querySelector('link[rel="manifest"]');
     results.manifest = manifestLink ? manifestLink.href : null;
     results.jsonLd = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
