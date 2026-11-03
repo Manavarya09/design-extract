@@ -1,4 +1,4 @@
-export function extractFonts({ fontFaces = [], googleFontsLinks = [], documentFonts = [] }) {
+export function extractFonts({ fontFaces = [], googleFontsLinks = [], documentFonts = [], loadedFiles = [] }) {
   const fontMap = new Map();
 
   // Parse Google Fonts URLs into a lookup: family -> weights
@@ -78,5 +78,5 @@ export function extractFonts({ fontFaces = [], googleFontsLinks = [], documentFo
     ? `https://fonts.googleapis.com/css2?${[...googleFamilies].map(([f, w]) => `family=${f.replace(/ /g, '+')}:wght@${w.join(';')}`).join('&')}&display=swap`
     : '');
 
-  return { fonts, googleFontsUrl, systemFonts };
+  return { fonts, googleFontsUrl, systemFonts, loadedFiles };
 }
