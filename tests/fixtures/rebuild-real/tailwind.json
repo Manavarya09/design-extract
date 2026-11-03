@@ -1,0 +1,65 @@
+{
+ "v": 1,
+ "url": "https://tailwindcss.com",
+ "finalUrl": "https://tailwindcss.com",
+ "roles": {
+  "primary": "#000d1a",
+  "secondary": "#1a6599",
+  "accent": null,
+  "text": "#000000",
+  "background": "#000000",
+  "surface": "#000102",
+  "fontHeading": "inter",
+  "fontBody": "inter"
+ },
+ "colors": [
+  {
+   "hex": "#000000",
+   "share": 0.528
+  },
+  {
+   "hex": "#ffffff",
+   "share": 0.472
+  }
+ ],
+ "sizes": [
+  12,
+  13,
+  14,
+  16,
+  17,
+  18,
+  20,
+  24,
+  30,
+  36,
+  40,
+  96
+ ],
+ "spacing": {
+  "base": 4,
+  "scale": [
+   1,
+   57,
+   64,
+   72,
+   96
+  ]
+ },
+ "radii": [
+  4,
+  8,
+  12,
+  16,
+  24,
+  32
+ ],
+ "componentStyles": {
+  "buttons": {
+   "radius": 4
+  },
+  "inputs": {
+   "radius": 0
+  }
+ }
+}

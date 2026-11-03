@@ -1,0 +1,13 @@
+// www.designlang.app: 301 every request to the apex (cloudflare/www-redirect.js).
+// Deploy order matters once: run `npx wrangler deploy` (wrangler.jsonc, which
+// no longer claims www) first, then `npx wrangler deploy -c wrangler.www.jsonc`
+// so the www custom domain moves to this Worker.
+{
+  "name": "designlang-www",
+  "main": "cloudflare/www-redirect.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "www.designlang.app", "custom_domain": true }
+  ]
+}

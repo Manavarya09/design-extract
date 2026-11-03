@@ -1141,6 +1141,67 @@
     "html": "<link rel=\"stylesheet\" href=\"https://cloud.typography.com/123/456/css/fonts.css\">"
    },
    "expect": {}
+  },
+  "vinext": {
+   "input": {
+    "js": "window.next={version:e.version??Ie,...e}\nthrow new Error(\"[vinext] Unknown navigation kind: \"\nwindow.__VINEXT_HYDRATED_AT=t",
+    "scripts": [
+     "https://static.example.app/web/_next/static/chunks/C_JJxWoe.js"
+    ],
+    "html": "<link rel=\"stylesheet\" href=\"/_next/static/css/Tpxbzi3N.css\" data-precedence=\"vite-rsc/client-reference\">",
+    "globals": {
+     "next": "1.3.0",
+     "__VINEXT_HYDRATED_AT": true
+    }
+   },
+   "expect": {
+    "version": "1.3.0",
+    "kind": "exact"
+   }
+  },
+  "rails": {
+   "input": {
+    "metas": [
+     {
+      "name": "csrf-param",
+      "content": "authenticity_token"
+     },
+     {
+      "name": "csrf-token",
+      "content": "abc"
+     }
+    ]
+   },
+   "expect": {}
+  },
+  "turbo": {
+   "input": {
+    "metas": [
+     {
+      "name": "turbo-cache-control",
+      "content": "no-cache"
+     }
+    ],
+    "html": "<turbo-frame id=\"x\"></turbo-frame>"
+   },
+   "expect": {}
+  },
+  "primer": {
+   "input": {
+    "styles": [
+     "https://github.githubassets.com/assets/primer-5e94d7f3a59af8da.css",
+     "https://github.githubassets.com/assets/primer-react-css.ba034927734f385e.module.css"
+    ],
+    "css": "@layer primer-react{",
+    "classes": [
+     "Primer_Brand__Button-module__Button___scH9Z Primer_Brand__Text-module__Text___XeGJJ color-fg-muted color-bg-accent-emphasis Button--primary Box-row"
+    ]
+   },
+   "expect": {
+    "extras": {
+     "packages": "primer-brand"
+    }
+   }
   }
  }
 }

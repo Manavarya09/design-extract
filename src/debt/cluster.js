@@ -3,8 +3,19 @@
 
 import { deltaE, toOklab } from '../check/color.js';
 
-export const DEFAULT_DELTA_E = 4;       // OKLab dE (100 x distance); about 4 JNDs, no visible difference side by side
-export const spacingTolerance = (px) => Math.max(1, px * 0.05);
+// OKLab dE (100 x distance). About 2 is one just-noticeable difference: #333
+// and #343434 (0.4), #e5e7eb and #e5e5e5 (0.8) merge; #111 and #171717 (2.7),
+// or a blue tint and a lilac tint of the same lightness (2.8), stay apart.
+export const DEFAULT_DELTA_E = 2;
+// Hues further apart than this never merge when both colours carry some chroma.
+export const HUE_GUARD_DEG = 25;
+const HUE_GUARD_CHROMA = 0.02;
+// Pure white and black are the anchors of every palette: only a near-identical
+// value (#fefefe) joins them, so #fafafa stays a surface of its own.
+const ANCHOR_DELTA_E = 1;
+// Off-grid values merge (7px into 8px, 15px into 16px); below 4px a whole pixel
+// is a different value (1px hairline vs 2px), so only fractions merge there.
+export const spacingTolerance = (px) => (px < 4 ? 0.5 : Math.max(1, px * 0.05));
 
 /**
  * clusterBy(items, near) -> [{ rep, members[], count }]
@@ -20,11 +31,32 @@ export function clusterBy(items, near) {
   return groups;
 }
 
+function hueOf(hex) {
+  const [, a, b] = toOklab(hex);
+  const chroma = Math.hypot(a, b);
+  let h = (Math.atan2(b, a) * 180) / Math.PI;
+  if (h < 0) h += 360;
+  return { h, chroma };
+}
+
+/** Whether two opaque colours are near-duplicates at `threshold`. */
+export function nearColor(hexA, hexB, threshold = DEFAULT_DELTA_E) {
+  const d = deltaE(hexA, hexB);
+  const anchor = /^#(?:ffffff|000000)$/i.test(hexA) || /^#(?:ffffff|000000)$/i.test(hexB);
+  if (d > (anchor ? Math.min(threshold, ANCHOR_DELTA_E) : threshold)) return false;
+  const x = hueOf(hexA), y = hueOf(hexB);
+  if (x.chroma >= HUE_GUARD_CHROMA && y.chroma >= HUE_GUARD_CHROMA) {
+    const dh = Math.abs(x.h - y.h) % 360;
+    if (Math.min(dh, 360 - dh) > HUE_GUARD_DEG) return false;
+  }
+  return true;
+}
+
 /** Opaque colours cluster by dE; translucent ones only merge when identical (already one key). */
 export function clusterColors(items, threshold = DEFAULT_DELTA_E) {
   const opaque = items.filter((i) => i.alpha === 1);
   const translucent = items.filter((i) => i.alpha !== 1);
-  const groups = clusterBy(opaque, (rep, it) => deltaE(rep.hex, it.hex) <= threshold);
+  const groups = clusterBy(opaque, (rep, it) => nearColor(rep.hex, it.hex, threshold));
   for (const g of groups) {
     g.maxDeltaE = Math.round(Math.max(0, ...g.members.map((m) => deltaE(g.rep.hex, m.hex))) * 10) / 10;
   }
@@ -32,8 +64,12 @@ export function clusterColors(items, threshold = DEFAULT_DELTA_E) {
   return groups;
 }
 
-export function clusterLengths(items) {
-  return clusterBy(items, (rep, it) => Math.abs(rep.px - it.px) <= spacingTolerance(rep.px));
+// Type scales step by 1-2px at text sizes (12, 13, 14, 16), so only half a
+// pixel merges there; display sizes allow 3%.
+export const fontSizeTolerance = (px) => Math.max(0.5, px * 0.03);
+
+export function clusterLengths(items, tolerance = spacingTolerance) {
+  return clusterBy(items, (rep, it) => Math.abs(rep.px - it.px) <= tolerance(rep.px));
 }
 
 /** Font families are merged by primary family name only (Inter vs "Inter", Inter,sans-serif). */
@@ -41,8 +77,11 @@ export function clusterFamilies(items) {
   return clusterBy(items, (rep, it) => rep.key === it.key);
 }
 
+// OKLCH hue (degrees) upper bounds for colour names. OKLCH puts pure red at
+// 29, orange 55-70, yellow 95-110, green 140-150, cyan 195, blue 264,
+// violet 290-300 and magenta 328.
 const HUES = [
-  [15, 'red'], [45, 'orange'], [75, 'yellow'], [165, 'green'], [200, 'teal'], [265, 'blue'], [315, 'purple'], [350, 'pink'], [360, 'red'],
+  [12, 'pink'], [38, 'red'], [80, 'orange'], [118, 'yellow'], [170, 'green'], [220, 'teal'], [275, 'blue'], [315, 'purple'], [360, 'pink'],
 ];
 
 /** { family, lightness } for naming and grouping a colour: gray, red, blue... */
@@ -56,11 +95,13 @@ export function colorFamily(hex) {
   return { family: name, lightness: L, chroma };
 }
 
-/** A proposed token name for a colour, unique within `taken`. */
-export function proposeColorName(hex, taken) {
+/** A proposed token name for a colour, unique within `taken`. Translucent ones get an alpha suffix. */
+export function proposeColorName(hex, taken, alpha = 1) {
   const { family, lightness } = colorFamily(hex);
+  const isWhite = /^#ffffff$/i.test(hex), isBlack = /^#000000$/i.test(hex);
   const step = Math.min(9, Math.max(1, Math.round((1 - lightness) * 10))) * 100;
-  let name = `--color-${family}-${step}`;
+  const base = isWhite ? '--color-white' : isBlack ? '--color-black' : `--color-${family}-${step}`;
+  let name = alpha < 1 ? `${base}-a${Math.round(alpha * 100)}` : base;
   for (let n = 2; taken.has(name); n++) name = `--color-${family}-${step}-${n}`;
   taken.add(name);
   return name;

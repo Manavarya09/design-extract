@@ -1,0 +1,159 @@
+{
+ "v": 1,
+ "url": "https://stripe.com",
+ "finalUrl": "https://stripe.com",
+ "roles": {
+  "primary": "#533afd",
+  "secondary": "#061b31",
+  "accent": "#00d66f",
+  "text": "#061b31",
+  "background": "#ffffff",
+  "surface": "#e5edf5",
+  "fontHeading": "sohne-var",
+  "fontBody": "sohne-var"
+ },
+ "colors": [
+  {
+   "hex": "#ffffff",
+   "share": 0.745
+  },
+  {
+   "hex": "#e5edf5",
+   "share": 0.132
+  },
+  {
+   "hex": "#061b31",
+   "share": 0.109
+  },
+  {
+   "hex": "#f2f7fe",
+   "share": 0.011
+  },
+  {
+   "hex": "#533afd",
+   "share": 0.003
+  },
+  {
+   "hex": "#000000",
+   "share": 0
+  },
+  {
+   "hex": "#50617a",
+   "share": 0
+  },
+  {
+   "hex": "#64748d",
+   "share": 0
+  },
+  {
+   "hex": "#0000ee",
+   "share": 0
+  },
+  {
+   "hex": "#7389ff",
+   "share": 0
+  },
+  {
+   "hex": "#7f7dfc",
+   "share": 0
+  },
+  {
+   "hex": "#3c4f69",
+   "share": 0
+  },
+  {
+   "hex": "#273951",
+   "share": 0
+  },
+  {
+   "hex": "#1a2c44",
+   "share": 0
+  },
+  {
+   "hex": "#ff6118",
+   "share": 0
+  },
+  {
+   "hex": "#b9b9f9",
+   "share": 0
+  },
+  {
+   "hex": "#7d8ba4",
+   "share": 0
+  },
+  {
+   "hex": "#d6d9fc",
+   "share": 0
+  },
+  {
+   "hex": "#839bc8",
+   "share": 0
+  },
+  {
+   "hex": "#a3b5d6",
+   "share": 0
+  },
+  {
+   "hex": "#b7b7b7",
+   "share": 0
+  },
+  {
+   "hex": "#8087ff",
+   "share": 0
+  },
+  {
+   "hex": "#81b81a",
+   "share": 0
+  }
+ ],
+ "sizes": [
+  8,
+  9,
+  10,
+  11,
+  12,
+  14,
+  16,
+  18,
+  20,
+  22,
+  26,
+  32,
+  48,
+  56
+ ],
+ "spacing": {
+  "base": 2,
+  "scale": [
+   1,
+   28,
+   32,
+   40,
+   48,
+   52,
+   60,
+   64,
+   72,
+   80,
+   96
+  ]
+ },
+ "radii": [
+  1,
+  4,
+  8,
+  16,
+  100
+ ],
+ "componentStyles": {
+  "buttons": {
+   "radius": 4
+  },
+  "cards": {
+   "radius": 0
+  },
+  "inputs": {
+   "radius": 0
+  }
+ }
+}

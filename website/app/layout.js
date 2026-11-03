@@ -33,19 +33,25 @@ const script = Caveat({
   weight: ['600'],
   variable: '--font-script',
   display: 'swap',
+  // Used for a word or two, never above-the-fold body text: don't let it
+  // compete with the main face for bandwidth on first load.
+  preload: false,
 });
 
 const mono = Geist_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
   display: 'swap',
+  preload: false, // code samples sit below the fold
 });
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    template: '%s — designlang',
+    // Pages pass their full title (most end in "— designlang"), so the
+    // template adds nothing; '%s — designlang' doubled the brand.
+    template: '%s',
   },
   description: SITE_DESCRIPTION,
   keywords: SITE_KEYWORDS,
@@ -55,10 +61,12 @@ export const metadata = {
   applicationName: SITE_NAME,
   category: 'developer tools',
   generator: 'Next.js',
-  alternates: { canonical: SITE_URL },
+  // './' resolves to each page's own path: a page that sets no canonical of
+  // its own points at itself, never at the homepage.
+  alternates: { canonical: './' },
   openGraph: {
     type: 'website',
-    url: SITE_URL,
+    url: './',
     siteName: SITE_NAME,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
@@ -150,7 +158,7 @@ async function Nav() {
           </a>
           <WorkspaceSwitcher />
           <AccountMenu />
-          <a href="/pricing" className="nav-cta">Get Pro</a>
+          <a href="/pricing" className="nav-cta">See plans</a>
           <MobileMenu stars={stars} />
         </div>
       </header>
@@ -162,9 +170,9 @@ function Footer() {
   return (
     <footer className="ftr">
       <div className="ftr-cta">
-        <h2>Read your first site <strong>free</strong></h2>
-        <a href="/watch" className="btn-pill">
-          Start reading
+        <h2>Open your first re-theme pull request</h2>
+        <a href="/retheme" className="btn-pill">
+          Re-theme my app
           <span className="btn-pill-arrow" aria-hidden>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
           </span>
@@ -178,7 +186,7 @@ function Footer() {
             <span>designlang</span>
           </a>
           <p className="ftr-tag">
-            Read any website’s design system and take it into Tailwind, Figma, native apps and your AI editor.
+            Re-theme your app to any site’s design, keep your AI on-brand, and know when a competitor changes. The CLI that reads the sites is free.
           </p>
           <div className="ftr-actions">
             <a className="btn btn-sm" href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer">npm i designlang</a>
@@ -188,24 +196,32 @@ function Footer() {
 
         <div className="ftr-cols">
           <div className="ftr-col">
-            <span className="ftr-title">Product</span>
-            <a href="/watch">Watch it read</a>
-            <a href="/features">Features</a>
-            <a href="/gallery">Gallery</a>
-            <a href="/spec">DESIGN.md spec</a>
-            <a href="/vs/design-extractor">vs design-extractor</a>
-            <a href="/compare/dembrandt">vs Dembrandt</a>
+            <span className="ftr-title">The three jobs</span>
+            <a href="/retheme">Re-theme</a>
+            <a href="/guard">Brand Guard</a>
+            <a href="/intel">Competitor intel</a>
+            <a href="/features">Features by job</a>
             <a href="/pricing">Pricing</a>
-            <a href="/integrations">Integrations</a>
+            <span className="ftr-title" style={{ marginTop: 14 }}>Inside the jobs</span>
+            <a href="/features/verified-clone">Verified Clone</a>
+            <a href="/features/brand-context">Brand Context</a>
+            <a href="/features/design-debt">Design Debt Score</a>
+            <a href="/features/competitor-watch">Competitor Watch</a>
+            <a href="/features/monitoring">Monitoring</a>
+            <a href="/features/time-machine">Time Machine</a>
+            <a href="/features/deep-crawl">Deep Crawl</a>
+            <a href="/features/agency">Agency</a>
           </div>
           <div className="ftr-col">
-            <span className="ftr-title">Cloud</span>
-            <a href="/features/time-machine">Time Machine</a>
-            <a href="/features/monitoring">Monitoring</a>
-            <a href="/features/brand-context">Brand Context</a>
-            <a href="/features/deep-crawl">Deep Crawl</a>
-            <a href="/features/competitor-watch">Competitor Watch</a>
-            <a href="/features/agency">Agency</a>
+            <span className="ftr-title">Free tools</span>
+            <a href="/watch">Watch it read</a>
+            <a href="/gallery">Gallery</a>
+            <a href="/studio">Studio</a>
+            <a href="/motion">Motion analyzer</a>
+            <a href="/spec">DESIGN.md spec</a>
+            <a href="/integrations">Integrations</a>
+            <a href="/vs/design-extractor">vs design-extractor</a>
+            <a href="/compare/dembrandt">vs Dembrandt</a>
           </div>
           <div className="ftr-col">
             <span className="ftr-title">Docs</span>
@@ -262,15 +278,14 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable} ${script.variable}`} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
         <link rel="author" href="https://manavaryasingh.com" />
         <link rel="me" href="https://github.com/Manavarya09" />
-        {/* Scroll reveals hide content only once JS is running and motion is
-            allowed; globals.css also forces it visible after 3s as a fallback. */}
+        {/* Scroll reveals and the homepage mocks wait only once JS is running
+            and motion is allowed; reveals are forced visible after 3s and the
+            mocks played after 6s if their observer never starts. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-anim')}catch(e){}",
+            __html: "try{if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.classList.add('js-anim','play-ready');setTimeout(function(){if(!d.dataset.play)document.querySelectorAll('[data-play]').forEach(function(e){e.classList.add('is-playing')})},6000)}}catch(e){}",
           }}
         />
         <StructuredData />

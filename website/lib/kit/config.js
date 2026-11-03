@@ -1,12 +1,9 @@
 // Verified Clone: what a kit run costs and how it is bounded.
 //
 // One run is 10 credits, shown before it starts and refunded if no kit comes
-// out. The model is the assistant's Sonnet 5.5 entry (same id, same pricing,
-// same lowest thinking setting it accepts).
+// out. It runs on the provider's main tier (see lib/ai/provider.js).
 
 import { MODELS } from '../assistant/config.js';
-
-export { estimateCostUsd } from '../assistant/config.js';
 
 export const KIT_CREDITS = 10;
 export const MAX_ROUNDS = 3;          // repair rounds after the first generation

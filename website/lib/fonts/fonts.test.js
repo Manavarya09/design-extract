@@ -334,7 +334,21 @@ test('pro report: a font the file does not license gets three free alternatives,
   design.fonts.fonts = [{ family: 'Acme Grotesk', source: 'self-hosted', weights: ['400', '700'], styles: ['normal'], urls: ['url(https://cdn.acme.test/ag.ttf)'] }];
   design.fonts.loadedFiles = [];
   const stripped = async () => ({ ok: true, bytes: stripLicence(load('InterTight-Regular.subset.ttf')) });
-  const r = await analyseDesign(design, { tier: 'pro', fetchBytes: stripped, now: NOW });
+  const copy = await analyseDesign(design, { tier: 'pro', fetchBytes: stripped, now: NOW });
+  // The file is still Inter Tight by its name table and vendor, and Google Fonts
+  // publishes Inter Tight under an open licence: no alternatives are needed.
+  assert.equal(copy.fonts[0].licence.kind, 'open');
+  assert.equal(copy.fonts[0].licence.confidence, 'medium');
+  assert.equal(copy.fonts[0].alternatives.length, 0);
+
+  // The same metrics under a name Google Fonts does not have.
+  const parsed = parseFont(stripLicence(load('InterTight-Regular.subset.ttf')));
+  const identified = { fonts: [{
+    family: 'Acme Grotesk', source: 'self-hosted', weights: ['400', '700'], styles: ['normal'], provider: null, kind: 'self-hosted',
+    files: [{ host: 'cdn.acme.test', file: 'ag.ttf', format: 'ttf', analysed: true }],
+    nameTable: { family: 'Acme Grotesk', foundry: null }, names: {}, metrics: parsed.metrics, variable: false, axes: [],
+  }] };
+  const r = buildReport({ url: 'https://acme.test/', identified, typography: design.typography, tier: 'pro', now: NOW });
   const f = r.fonts[0];
   assert.equal(f.licence.kind, 'unknown');
   assert.equal(f.alternatives.length, 3);
@@ -406,5 +420,89 @@ test('the hosted fetch refuses private addresses without a network call', async 
   const { guardedFetchBytes } = await import('./service.js');
   for (const url of ['http://127.0.0.1/a.woff2', 'http://169.254.169.254/latest', 'https://localhost/a.woff2', 'http://[64:ff9b::7f00:1]/a', 'file:///etc/passwd']) {
     assert.deepEqual(await guardedFetchBytes(url), { ok: false, reason: 'blocked' }, url);
+  }
+});
+
+// ---- real sites (captured 2026-11-03) ------------------------------------------
+
+// Metrics as read from the sites' own files (ratios of the em).
+const SOHNE = { family: 'Söhne VF', x: 0.523, h: 0.718, w: 0.439, cls: 'sans', clsKnown: true, weights: [400, 500, 600], italic: false };
+const LYON = { family: 'Lyon Text Web', x: 0.47, h: 0.66, w: 0.46, cls: 'serif', clsKnown: true, weights: [400, 700], italic: true };
+
+test('alternatives: Söhne gets the faces a designer would pick, never a CJK or Hebrew family (stripe.com)', () => {
+  const plain = rankAlternatives(SOHNE, { limit: 10 }).map((a) => a.family);
+  for (const f of plain) assert.ok(!findFamily(f).sc, `${f} is drawn for another script first`);
+  assert.ok(!plain.includes('Murecho') && !plain.includes('Heebo'), plain.join());
+  // Heebo is Roboto with Hebrew: two families with the same metrics show once.
+  const withSubs = rankAlternatives(SOHNE, { limit: 3, prefer: ['Inter', 'Geist', 'Hanken Grotesk'] });
+  assert.deepEqual(withSubs.map((a) => a.family).sort(), ['Geist', 'Hanken Grotesk', 'Inter']);
+  assert.ok(withSubs.every((a) => a.usual && a.reasons[0].startsWith('a common free stand-in')));
+  assert.ok(withSubs.every((a, i) => i === 0 || a.score <= withSubs[i - 1].score));
+});
+
+test('alternatives: a serif text face gets serif text faces, not display or Arabic families (notion.so Lyon)', () => {
+  const alts = rankAlternatives(LYON, { limit: 5 });
+  assert.ok(alts.every((a) => ['serif', 'slab'].includes(a.class) && !a.entry.sc), alts.map((a) => `${a.family}:${a.class}`).join());
+});
+
+test('alternatives: a face with no class evidence gets sans text faces only (palantir.net Proxima Nova)', () => {
+  const t = describeTarget({ family: 'Proxima Nova', metrics: { unitsPerEm: 1000, xHeight: 468, capHeight: 667, widthAvg: 470 }, weights: ['400', '700'] });
+  assert.equal(t.clsKnown, false);
+  const alts = rankAlternatives(t, { limit: 5 });
+  assert.ok(alts.every((a) => a.class === 'sans'), alts.map((a) => `${a.family}:${a.class}`).join());
+});
+
+test('usual substitutes are found under the names sites really use', async () => {
+  const { usualSubstitutes } = await import('./similarity.js');
+  assert.deepEqual(usualSubstitutes('Söhne VF'), ['Inter', 'Geist', 'Hanken Grotesk']);
+  assert.deepEqual(usualSubstitutes('sohne-var'), ['Inter', 'Geist', 'Hanken Grotesk']);
+  assert.ok(usualSubstitutes('Airbnb Cereal VF'));
+  assert.ok(usualSubstitutes('Lyon Text Web'));
+  assert.ok(usualSubstitutes('FreightBig Pro'));
+  assert.ok(usualSubstitutes('Proxima Nova'));
+  assert.equal(usualSubstitutes('Spotify Mix UI'), null);
+});
+
+test('licence: a self-hosted Google family whose file credits the Google designer is open (notion.so Inter 3.19)', () => {
+  const lic = classifyLicence({
+    family: 'NotionInter', kind: 'self-hosted', provider: null,
+    nameTable: { family: 'Inter', foundry: 'Rasmus Andersson' },
+    names: { family: 'Inter', manufacturer: 'Rasmus Andersson', copyright: 'Copyright (c) 2016-2020 The Inter Project Authors' },
+    metrics: { fsType: 0 },
+  });
+  assert.equal(lic.kind, 'open');
+  assert.equal(lic.confidence, 'medium');
+});
+
+test('licence: "All rights reserved" in a copyright line is not evidence of a paid licence (notion.so iA Writer Mono)', () => {
+  const lic = classifyLicence({
+    family: 'iA Writer Mono', kind: 'self-hosted', provider: null, nameTable: { family: 'iA Writer Mono S' },
+    names: { copyright: 'Copyright 2017 IBM Corp. All rights reserved.', manufacturer: 'Bold Monday' }, metrics: {},
+  });
+  assert.equal(lic.kind, 'unknown');
+  const klim = classifyLicence({ family: 'sohne-var', kind: 'self-hosted', provider: null, nameTable: { family: 'Söhne VF' }, names: { manufacturer: 'Klim Type Foundry' }, metrics: {} });
+  assert.equal(klim.kind, 'commercial');
+});
+
+test('report: roles carry the file name of a CSS family, and a loaded mono face fills the code role (stripe.com)', () => {
+  const sohne = { family: 'sohne-var', source: 'web', kind: 'self-hosted', provider: null, weights: [], styles: [], files: [], nameTable: { family: 'Söhne VF' }, names: { manufacturer: 'Klim Type Foundry' }, metrics: { unitsPerEm: 1000, xHeight: 523, capHeight: 718, widthAvg: 439, ascender: 1050, descender: -300, lineGap: 0 } };
+  const scp = { family: 'SourceCodePro', source: 'web', kind: 'self-hosted', provider: null, weights: ['500'], styles: [], files: [], nameTable: { family: 'Source Code Pro' }, names: {}, metrics: { unitsPerEm: 1000, xHeight: 480, capHeight: 660, widthAvg: 600, fixedPitch: true, ascender: 984, descender: -273, lineGap: 0 } };
+  const r = buildReport({ url: 'https://stripe.com/', identified: { fonts: [sohne, scp] }, typography: { families: [{ name: 'sohne-var', count: 515, usage: 'all', generic: 'sans-serif' }] }, tier: 'pro', now: NOW });
+  assert.equal(r.fonts[0].displayName, 'Söhne');
+  assert.equal(r.roles.heading.displayName, 'Söhne');
+  assert.equal(r.roles.mono.family, 'SourceCodePro');
+  assert.equal(r.roles.mono.loadedOnly, true);
+  assert.deepEqual(r.fonts[0].alternatives.map((a) => a.family).sort(), ['Geist', 'Hanken Grotesk', 'Inter']);
+  // Source Code Pro is itself a Google family: no stand-ins, a pointer instead.
+  assert.equal(r.fonts[1].alternatives.length, 0);
+  assert.match(r.fonts[1].alternativesNote, /itself on Google Fonts/);
+});
+
+test('css2 URLs ask a static family for the weights it has, a variable one for its range', () => {
+  assert.match(googleCssUrl(findFamily('Lato')), /family=Lato:wght@100;300;400;700;900&/);
+  assert.match(googleCssUrl(findFamily('PT Sans')), /wght@400;700&/);
+  assert.match(googleCssUrl(findFamily('Inter')), /wght@100\.\.900&/);
+  for (const f of catalogue.families) {
+    if (f.ws) assert.ok(f.ws.every((w) => w >= f.wt[0] && w <= f.wt[1]), f.n);
   }
 });

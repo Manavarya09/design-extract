@@ -2,67 +2,30 @@ export const SITE_URL = 'https://designlang.app';
 export const SITE_NAME = 'designlang';
 export const TWITTER = '@manavaryasingh';
 
-export const SITE_TITLE =
-  "designlang — Open-source design extractor (design-extractor.com alternative). Tokens, Tailwind, Figma, MCP, iOS, Android, Flutter, WordPress.";
+// Positioning: AI writes most UI, and AI-built UI looks generic and
+// off-brand. designlang reads any site's design system and makes your AI build
+// on-brand, through three paid jobs on top of the free CLI. Kept to search
+// lengths: title <= 60 characters, description <= 160.
+export const SITE_TITLE = 'designlang: make your AI build on-brand UI from any website';
 
 export const SITE_DESCRIPTION =
-  'designlang is the open-source design extractor that turns any URL into a complete design system in seconds. ' +
-  'A free, MIT-licensed alternative to design-extractor.com — same DESIGN.md output, no signup, scriptable CLI, ' +
-  'plus W3C DTCG tokens (primitive · semantic · composite), Tailwind config, CSS variables, Figma variables, shadcn/ui theme, ' +
-  'React / Vue / Svelte themes, iOS SwiftUI, Android Jetpack Compose, Flutter, WordPress block themes, and a print-ready brand-book PDF. ' +
-  'Ships a stdio MCP server for Claude Code, Cursor, and Windsurf, plus auto-generated AGENTS.md / .cursorrules for AI agents. ' +
-  'Includes a CSS health audit, WCAG contrast remediation, semantic region classifier, reusable component clustering, dark-mode pairing, ' +
-  'and a CI drift bot. 2,500+ stars on GitHub.';
+  "Re-theme your app to any site's design in a pull request, keep Cursor and Claude on-brand, and watch competitors. Free open-source CLI: npx designlang <url>.";
 
+// One clear, quotable definition, reused by llms.txt and JSON-LD.
+export const DEFINITION =
+  'designlang is an open-source tool that reads the design system of any live website (colors, typography, spacing, radii, shadows, motion and components) and exports it as W3C DTCG tokens, a Tailwind theme, CSS variables, a shadcn/ui theme and rules that AI coding agents such as Cursor and Claude Code follow.';
+
+// The meta keywords tag is ignored by Google; this short list is kept for
+// other engines and as the SoftwareApplication keywords.
 export const SITE_KEYWORDS = [
-  // Primary product terms
-  'design system extractor', 'extract design system from website', 'extract design tokens from url', 'website to design tokens',
-  'designlang', 'designlang.app', 'design extractor', 'design extractor cli', 'design extractor open source', 'design extractor free',
-  // DTCG / W3C
-  'W3C DTCG', 'W3C design tokens', 'DTCG tokens', 'DTCG format', 'design tokens format', 'design tokens generator', 'design token extractor',
-  'primitive tokens', 'semantic tokens', 'composite tokens', 'alias tokens',
-  // Output formats
-  'website to tailwind config', 'tailwind config generator', 'tailwind preset from website',
-  'website to css variables', 'website to figma variables', 'figma variables generator', 'figma tokens import',
-  'website to shadcn theme', 'shadcn theme generator', 'shadcn/ui theme extractor',
-  'react theme from website', 'vue theme from website', 'svelte theme from website',
-  'iOS SwiftUI tokens', 'Android Jetpack Compose tokens', 'Flutter theme from website', 'WordPress block theme generator',
-  'multi-platform design tokens',
-  // PDF brand books
-  'brand book PDF', 'brand guidelines PDF', 'brand book generator', 'auto generate brand book',
-  // MCP and AI agents
-  'MCP server design tokens', 'MCP server Claude Code', 'MCP server Cursor', 'MCP server Windsurf',
-  'Claude Code design rules', 'Claude Code skills', 'Cursor project rules', 'Windsurf rules',
-  'AGENTS.md design system', 'agent rules emitter', 'design tokens for AI agents', 'AI coding agents design system',
-  'Claude Artifacts design tokens', 'Lovable design tokens', 'Cursor design tokens', 'v0 design tokens',
-  'design tokens MCP', 'DESIGN.md generator', 'DESIGN.md extractor', 'agent-native design system',
-  // Audits
-  'CSS health audit', 'CSS specificity audit', 'unused CSS analyzer',
-  'WCAG contrast remediation', 'accessibility remediation', 'color contrast fixer', 'WCAG AA',
-  'semantic regions classifier', 'component cluster detection', 'reusable component detection',
-  'dark mode diff', 'dark-mode pairing', 'responsive breakpoint capture', 'interaction state capture',
-  // Tooling adjacency / alternatives
-  'style dictionary alternative', 'tokens studio alternative', 'subframe alternative', 'v0 alternative',
-  'builder.io alternative', 'project wallace alternative', 'supernova alternative', 'specify alternative',
-  'dembrandt alternative', 'html.to.design alternative',
-  // design-extractor.com — every search variant we want to outrank
-  'design-extractor.com', 'design-extractor.com alternative', 'design-extractor.com vs designlang',
-  'design extractor', 'design extractor alternative', 'design extractor open source', 'design extractor cli',
-  'design extractor free', 'design extractor without signup', 'design extractor no signup',
-  'design extractor github', 'design extractor npm', 'design extractor mcp',
-  'design extractor with PDF', 'design extractor with Tailwind', 'design extractor for Cursor',
-  'design extractor for Claude Code', 'design extractor figma',
-  'best design extractor', 'free design extractor cli', 'open source design extractor 2026',
-  'extract design system from url free', 'extract DESIGN.md from website', 'auto generate DESIGN.md',
-  'designextractor', 'design-extractor com',
-  // CI / studio
-  'design regression CI', 'design drift CI', 'design system CI', 'token drift detection',
-  'website to Storybook', 'website to Next.js', 'clone website design', 'one click website clone',
-  // CSS / browser tech
-  'css extractor', 'extract css from website', 'Playwright design extractor', 'headless browser design extraction',
-  'open source design system tool', 'CLI design system tool', 'npx designlang', 'free design tokens cli',
-  // Author
-  'Manav Arya Singh',
+  // The three jobs
+  're-theme app to website design', 'brand guard', 'on-brand AI UI', 'brand rules MCP',
+  'design system pull request check', 'competitor design monitoring', 'competitor pricing change alerts',
+  // The CLI
+  'design system extractor', 'extract design tokens from website', 'website to tailwind theme',
+  'shadcn theme generator', 'W3C DTCG design tokens', 'design tokens for AI agents',
+  'MCP server design system', 'Cursor design system rules', 'Claude Code design system',
+  'design system audit', 'npx designlang', 'open source design extractor',
 ];
 
 // Common questions (used both in JSON-LD FAQPage and the visible FAQ section).
@@ -72,6 +35,10 @@ export const FAQ = [
   {
     q: 'What is designlang?',
     a: 'designlang is an open-source CLI that crawls any live website with a headless browser and emits its complete design system: W3C DTCG tokens (primitive, semantic, composite), Tailwind config, CSS variables, Figma variables, shadcn/ui theme, plus native emitters for iOS SwiftUI, Android Jetpack Compose, Flutter and WordPress, and a print-ready brand-book PDF. It runs locally and ships an MCP server so Claude Code, Cursor and Windsurf can read live extractions as native tools.',
+  },
+  {
+    q: 'What do the paid plans do?',
+    a: 'Three jobs. Re-theme opens a pull request that puts an app in another site’s design: tokens, Tailwind config, shadcn components and fonts, with before and after screenshots and a brand-match score. Brand Guard serves brand rules to Cursor and Claude over MCP and checks every pull request for off-brand values, with a one-click fix commit. Competitor intel watches competitors’ key pages, alerts on pricing changes, rebrands and launches, and sends a weekly design brief. Pro is $9 a month, Team $29 and Agency $79.',
   },
   {
     q: 'How do I install designlang?',
@@ -87,7 +54,7 @@ export const FAQ = [
   },
   {
     q: 'Is designlang free and open source?',
-    a: 'Yes. designlang is MIT-licensed and fully open source on GitHub. The CLI is free with no signup. The hosted demo at designlang.app is rate-limited to two extractions per IP per day; the CLI is unlimited.',
+    a: 'Yes. designlang is MIT-licensed and fully open source on GitHub. The CLI is free with no signup and no limit. designlang.app gives 3 free live runs after sign-in; the paid plans add the three hosted jobs.',
   },
   {
     q: 'What output formats does designlang support?',

@@ -2,9 +2,8 @@ import CopyCmd from '../../components/CopyCmd';
 import { DriftIllustration } from '../../components/Illustrations';
 
 export const metadata = {
-  title: 'designlang vs design-extractor.com — best free, open-source design extractor (2026)',
-  description:
-    'designlang vs design-extractor.com: an honest feature-by-feature comparison. designlang is the free, MIT, open-source design extractor that ships DESIGN.md plus DTCG tokens, Tailwind config, Figma variables, multi-platform emitters (iOS, Android, Flutter, WordPress), brand-book PDF, MCP server for Claude Code / Cursor / Windsurf, drift CI, clone command, and a local studio — without any signup. design-extractor.com is hosted, gated, and ships a single DESIGN.md.',
+  title: 'designlang vs design-extractor.com: a free, open-source alternative',
+  description: "designlang and design-extractor.com compared. Both write DESIGN.md; designlang is MIT licensed, needs no signup and adds DTCG, Tailwind, shadcn and MCP.",
   alternates: { canonical: 'https://designlang.app/vs/design-extractor' },
   keywords: [
     'designlang vs design-extractor.com',

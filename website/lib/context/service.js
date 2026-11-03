@@ -62,6 +62,15 @@ async function serverFor(deps, auth) {
   const cacheKey = `${auth.project_id}:${follow ? 'latest' : auth.snapshot_id}`;
   const hit = deps.cache.get(cacheKey);
   if (hit) return hit;
+  // A project that is its workspace's Brand Guard brand serves the brand rules
+  // (lib/guard/mcp.js), a superset of the plain project server.
+  if (deps.guard) {
+    const guarded = await deps.guard.serverForProject(auth.project_id).catch((err) => {
+      console.error('[context] brand guard lookup failed', err?.message);
+      return null;
+    });
+    if (guarded) { deps.cache.set(cacheKey, guarded); return guarded; }
+  }
   const snap = await deps.store.loadSnapshot({ projectId: auth.project_id, snapshotId: auth.snapshot_id, followLatest: follow });
   if (!snap) return null;
   const bundle = await deps.store.loadBundle(snap.id).catch(() => null);

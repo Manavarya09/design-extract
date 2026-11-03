@@ -55,6 +55,13 @@ body{font-family:"Own Face",serif}h1{font-family:"Cross Face",serif}</style>
     assert.ok(loaded.includes(`${otherOrigin}/cross.woff2`), loaded.join());
     const own = data.light.fontData.fontFaces.find((f) => f.family === 'Own Face');
     assert.match(own.src, /own\.woff2/, 'the readable @font-face still gives its src');
+    assert.ok(own.src.includes(`${url}own.woff2`), `a relative src is made absolute: ${own.src}`);
+    // The cross-origin sheet has no CORS headers, but the browser loaded it: its
+    // rules are read from that response, and its relative src resolves against the
+    // stylesheet's origin, not the page's (stripe.com, vercel.com, notion.so).
+    const cross = data.light.fontData.fontFaces.find((f) => f.family === 'Cross Face');
+    assert.ok(cross, data.light.fontData.fontFaces.map((f) => f.family).join());
+    assert.ok(cross.src.includes(`${otherOrigin}/cross.woff2`), cross.src);
   });
 
   it('extractFonts passes the loaded files on', () => {

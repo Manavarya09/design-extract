@@ -23,7 +23,7 @@ export const WEIGHTS = { pixel: 0.35, perceptual: 0.45, geometry: 0.2 };
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 const r1 = (n) => Math.round(n * 10) / 10;
 
-async function blocks(buf, cols, rows) {
+export async function blocks(buf, cols, rows) {
   const { data } = await sharp(buf).flatten({ background: '#ffffff' }).resize(cols, rows, { fit: 'fill', kernel: 'lanczos3' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const out = [];
   for (let i = 0; i < cols * rows; i++) out.push(toHex({ r: data[i * 3], g: data[i * 3 + 1], b: data[i * 3 + 2] }));

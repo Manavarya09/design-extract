@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "url": "https://vercel.com",
+ "finalUrl": "https://vercel.com",
+ "roles": {
+  "primary": "#0072f5",
+  "secondary": null,
+  "accent": null,
+  "text": "#171717",
+  "background": "#ffffff",
+  "surface": "#ffffff",
+  "fontHeading": "geistsans",
+  "fontBody": "geistsans"
+ },
+ "colors": [
+  {
+   "hex": "#ffffff",
+   "share": 0.973
+  },
+  {
+   "hex": "#171717",
+   "share": 0.026
+  },
+  {
+   "hex": "#4489ff",
+   "share": 0.001
+  },
+  {
+   "hex": "#ebebeb",
+   "share": 0
+  },
+  {
+   "hex": "#4d4d4d",
+   "share": 0
+  },
+  {
+   "hex": "#8f8f8f",
+   "share": 0
+  },
+  {
+   "hex": "#000000",
+   "share": 0
+  }
+ ],
+ "sizes": [
+  11,
+  12,
+  13,
+  14,
+  16,
+  18,
+  20,
+  22,
+  24,
+  56,
+  64
+ ],
+ "spacing": {
+  "base": 4,
+  "scale": [
+   1,
+   32,
+   40,
+   80
+  ]
+ },
+ "radii": [
+  4,
+  7,
+  12,
+  20
+ ],
+ "componentStyles": {
+  "buttons": {
+   "radius": 6
+  },
+  "cards": {
+   "radius": 12
+  },
+  "inputs": {
+   "radius": 0
+  }
+ }
+}

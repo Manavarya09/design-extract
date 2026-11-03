@@ -1179,6 +1179,101 @@
       "usage": "designlang rebuild [url] [options]"
     },
     {
+      "name": "retheme",
+      "description": "Re-theme a local app in a site's design system: rewrites its theme files (shadcn variables, Tailwind theme, CSS variables, font stacks) in place. Free and local: no PR, no verification",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--dir <dir>",
+          "short": null,
+          "long": "--dir",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "the app to re-theme",
+          "default": "."
+        },
+        {
+          "flags": "--from <file>",
+          "short": null,
+          "long": "--from",
+          "arg": "file",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "use a saved snapshot or extraction JSON instead of reading the URL"
+        },
+        {
+          "flags": "--mode <mode>",
+          "short": null,
+          "long": "--mode",
+          "arg": "mode",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "'site' (follow the site's light or dark look) or 'both' (generated light, dark in .dark)"
+        },
+        {
+          "flags": "--no-dark",
+          "short": null,
+          "long": "--no-dark",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": true,
+          "description": "leave the dark theme alone"
+        },
+        {
+          "flags": "--no-fonts",
+          "short": null,
+          "long": "--no-fonts",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": true,
+          "description": "leave fonts alone"
+        },
+        {
+          "flags": "--no-components",
+          "short": null,
+          "long": "--no-components",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": true,
+          "description": "leave shadcn component files alone"
+        },
+        {
+          "flags": "--cleanup",
+          "short": null,
+          "long": "--cleanup",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "also replace hardcoded colours with the theme tokens"
+        },
+        {
+          "flags": "--dry-run",
+          "short": null,
+          "long": "--dry-run",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "print the diff and write nothing"
+        }
+      ],
+      "usage": "designlang retheme <url> [options]"
+    },
+    {
       "name": "brand",
       "description": "Generate a full brand-guidelines book — colour, type, spacing, motion, voice, components, accessibility, tokens, and how-to-use guidance",
       "arguments": [
@@ -1810,6 +1905,26 @@
           "variadic": false,
           "negated": false,
           "description": "exit 1 when the score is below this (0-100)"
+        },
+        {
+          "flags": "--browser",
+          "short": null,
+          "long": "--browser",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "load the page in Chromium to read CSS added by scripts (default: only when plain HTTP finds little or no CSS)"
+        },
+        {
+          "flags": "--no-browser",
+          "short": null,
+          "long": "--no-browser",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": true,
+          "description": "read over plain HTTP only, never start a browser"
         }
       ],
       "usage": "designlang debt <targets...> [options]"

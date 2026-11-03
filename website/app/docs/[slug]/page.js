@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { SITE_URL } from '../../seo-config';
+import { pageMeta } from '../../../lib/seo/meta.js';
 import { DOCS, getDoc } from '../../../lib/marketing/docs.js';
 import { docLd } from '../../../lib/marketing/schema.js';
 import DocsShell from '../../components/marketing/DocsShell';
@@ -18,14 +18,14 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const d = getDoc(slug);
   if (!d) return {};
-  const url = `${SITE_URL}/docs/${slug}`;
-  const title = `${d.title} — designlang docs`;
-  return {
-    title,
+  return pageMeta({
+    title: `${d.title} — designlang docs`,
     description: d.summary,
-    alternates: { canonical: url },
-    openGraph: { title, description: d.summary, url, type: 'article' },
-  };
+    path: `/docs/${slug}`,
+    type: 'article',
+    image: `/docs/${slug}/opengraph-image`,
+    ...(d.blocks.length ? { markdown: `/docs/${slug}.md` } : {}),
+  });
 }
 
 export default async function DocPage({ params }) {

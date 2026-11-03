@@ -3,8 +3,7 @@ import MotionAnalyzer from './MotionAnalyzer';
 
 export const metadata = {
   title: 'Motionlang — extract & analyze a website’s motion language',
-  description:
-    'Paste any URL and see its motion language come alive: easing curves with riding dots, duration scale, detected springs, every keyframe replayed, transitioned properties, scroll-linked animation, and a motion "feel" fingerprint. Copy the motion tokens, Framer Motion presets, or CSS.',
+  description: "Extract a website's motion language: transition durations, easing curves, keyframes and scroll effects, exported as motion tokens.",
   alternates: { canonical: `${SITE_URL}/motion` },
   openGraph: {
     title: 'Motionlang — analyze a website’s motion language',

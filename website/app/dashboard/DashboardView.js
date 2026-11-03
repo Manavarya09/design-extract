@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { ErrorNote, Gate, Swatch, vaultFetch, useVaultData } from '../projects/vault-ui';
 import { ShareLinksList } from '../components/share/SharePanel';
-import OnboardingChecklist from '../components/onboarding/OnboardingChecklist';
+import JobsStrip from './JobsStrip';
 import { SkeletonGrid } from '../components/ui/Skeleton';
 import EmptyState from '../components/ui/EmptyState';
 import { creditsLine, hostOfUrl, reopenHref, timeAgo, TOOL_LABEL } from '../../lib/dashboard/summary.js';
@@ -213,7 +213,7 @@ export default function DashboardView() {
       <div className="vt-head">
         <div>
           <h1 className="vt-title"><strong>Dashboard</strong></h1>
-          <p className="vt-sub">Your projects, reads, credits and alerts at a glance.</p>
+          <p className="vt-sub">Your re-themes, brand score and competitor brief first, then projects, reads and credits.</p>
         </div>
         {status === 'ready' && data.credits && <span className="vt-count" style={{ background: 'var(--surface)' }}>{creditsLine(data.credits)}</span>}
       </div>
@@ -231,7 +231,7 @@ export default function DashboardView() {
 
       {!gate && status === 'ready' && (
         <div className="db-bento">
-          <div className="db-span-12"><OnboardingChecklist /></div>
+          <div className="db-span-12"><JobsStrip jobs={data.jobs} /></div>
           <section className="vt-card vt-tone-lime db-span-8" aria-labelledby="db-qa">
             <h2 id="db-qa" className="db-card-title" style={{ color: 'var(--navy)' }}>Quick actions</h2>
             <p className="db-sub" style={{ color: 'var(--navy)', marginBottom: 16 }}>Reading a site uses one credit.</p>

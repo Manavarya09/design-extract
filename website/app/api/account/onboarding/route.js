@@ -1,10 +1,12 @@
 // GET  /api/account/onboarding -> the signed-in user's onboarding view
-//        { steps, done, total, pct, next, status, showWelcome, showChecklist }
-// POST /api/account/onboarding { step } | { seen: true } | { dismiss: true } | { restart: true } | { finish: true }
+//        { steps, goal, done, total, pct, next, status, showWelcome, showChecklist }
+// POST /api/account/onboarding { goal } | { step } | { seen: true } | { dismiss: true } | { restart: true } | { finish: true }
 //        -> the new view
 //
-// Progress is stored on profiles.onboarding. Steps also count as done when the
-// account already has the work (a run, a project, a monitor, an agent key).
+// Progress is stored on profiles.onboarding. The steps are the three jobs
+// (re-theme, Brand Guard, competitor intel); a job also counts as set up when
+// the account already has it. The re-theme and Guard tables belong to those
+// jobs; until they exist the count is 0 and only saved progress counts.
 // The first GET sends the welcome email, once.
 
 import { getUser, adminClient } from '../../../../lib/account.js';
@@ -21,14 +23,16 @@ const count = async (q) => {
 
 async function facts(db, userId) {
   const head = { count: 'exact', head: true };
-  const [runs, projects, monitors, agentKeys, extensionKeys] = await Promise.all([
-    count(db.from('runs').select('id', head).eq('user_id', userId)),
-    count(db.from('projects').select('id', head).eq('user_id', userId)),
-    count(db.from('monitors').select('id', head).eq('user_id', userId)),
+  // Guarded repos belong to a workspace (a GitHub App installation), not a user.
+  const { data: members } = await db.from('workspace_members').select('workspace_id').eq('user_id', userId);
+  const ws = (members || []).map((m) => m.workspace_id);
+  const [rethemes, guardRepos, agentKeys, competeGroups] = await Promise.all([
+    count(db.from('retheme_jobs').select('id', head).eq('user_id', userId)),
+    ws.length ? count(db.from('guard_repos').select('id', head).in('workspace_id', ws).eq('enabled', true)) : 0,
     count(db.from('context_keys').select('id', head).eq('user_id', userId).is('revoked_at', null)),
-    count(db.from('extension_keys').select('id', head).eq('user_id', userId).is('revoked_at', null)),
+    count(db.from('compete_groups').select('id', head).eq('user_id', userId)),
   ]);
-  return { runs, projects, monitors, agentKeys: agentKeys + extensionKeys };
+  return { rethemes, guardRepos, agentKeys, competeGroups };
 }
 
 const headers = { 'cache-control': 'no-store' };
@@ -68,13 +72,13 @@ export async function POST(request) {
   if (!user) return Response.json({ error: 'Sign in first.', code: 'sign_in' }, { status: 401 });
   const body = await request.json().catch(() => null);
   const ok = body && typeof body === 'object'
-    && (STEP_IDS.includes(body.step) || body.seen === true || body.dismiss === true || body.restart === true || body.finish === true);
+    && (STEP_IDS.includes(body.goal) || STEP_IDS.includes(body.step) || body.seen === true || body.dismiss === true || body.restart === true || body.finish === true);
   if (!ok) return Response.json({ error: 'Unknown change.', code: 'bad_request' }, { status: 400 });
 
   const db = adminClient();
   const { data: profile, error } = await db.from('profiles').select('onboarding').eq('id', user.id).maybeSingle();
   if (error) return Response.json({ error: 'Could not save your progress.' }, { status: 503 });
-  const state = applyOnboarding(profile?.onboarding, { step: body.step, seen: body.seen === true, dismiss: body.dismiss === true, restart: body.restart === true, finish: body.finish === true });
+  const state = applyOnboarding(profile?.onboarding, { goal: body.goal, step: body.step, seen: body.seen === true, dismiss: body.dismiss === true, restart: body.restart === true, finish: body.finish === true });
   const { error: saveError } = await db.from('profiles').update({ onboarding: state }).eq('id', user.id);
   if (saveError) return Response.json({ error: 'Could not save your progress.' }, { status: 503 });
   return respond(db, user.id, state);

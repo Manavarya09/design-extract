@@ -48,7 +48,7 @@
   --radius-lg: 28px;
 
   --maxw: 1480px; /* page width, gutters included */
-  --gutter: 20px; /* side padding on every page */
+  --gutter: clamp(16px, 2.8vw, 40px); /* side padding on every page */
   --nav-h: 64px;
 
   --ff-sans: var(--font-sans), -apple-system, 'Segoe UI', system-ui, sans-serif;
@@ -1463,10 +1463,11 @@ footer.ftr {
 .ftr-actions .btn:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
 .ftr-cols {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 28px 32px;
 }
-@media (max-width: 720px) { .ftr-cols { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1100px) { .ftr-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .ftr-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ftr-col { display: flex; flex-direction: column; gap: 10px; }
 .ftr-title { font-size: 14px; font-weight: 700; color: var(--lime); margin-bottom: 4px; }
 .ftr-col a { color: #c9cbe0; font-size: 14.5px; transition: color .15s ease; }

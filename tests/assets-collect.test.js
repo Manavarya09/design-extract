@@ -268,3 +268,38 @@ test('duotone: an SVG colour-table filter, or greyscale under a blend layer', ()
   assert.deepEqual(d.colors, ['#6c47ff']);
   assert.equal(detectDuotone(layered.slice(0, 1)).detected, false, 'one greyscale+blend image is not a pattern');
 });
+
+// ---- logo ownership, from candidates captured on real sites (2026-11-03) ----
+
+test('logo variants: customer walls, promo tiles and buttons drawn as svg are not the brand logo', () => {
+  const c = (o) => ({ kind: 'svg', svg: `<svg>${o.id}</svg>`, tone: 'unknown', rect: { x: 0, y: 0, w: 142, h: 34 }, visible: { light: true, dark: true }, score: 4, inHomeLink: false, ...o });
+  // stripe.com: the wordmark links to the locale's home page, a sign-in button
+  // is an svg in the header, and a carousel shows customers.
+  const stripe = classifyLogos([
+    c({ id: 's1', zone: 'header', score: 9, rect: { x: 0, y: 0, w: 60, h: 25 }, hint: 'hds-link navigation-menu-home-link hds-navigation-menu', domPath: 'header:1>a:1>svg:1' }),
+    c({ id: 's4', zone: 'header', hint: 'navigation-item__sign-in__mask hds-button navigation-cta-button', domPath: 'header:1>a:3>svg:1' }),
+    c({ id: 's5', zone: 'main', hint: 'hds-link logo-carousel__item openai', domPath: 'main:1>a:1>svg:1' }),
+    c({ id: 's6', zone: 'main', hint: 'hds-link logo-carousel__item amazon', domPath: 'main:1>a:2>svg:1' }),
+  ], { site: 'stripe.com' });
+  assert.equal(stripe.primary.id, 's1');
+  assert.deepEqual(stripe.alternates.map((a) => a.id), []);
+  assert.equal(stripe.foreign, 3);
+  assert.match(stripe.notes.join(' '), /Left out 3/);
+
+  // apple.com: promo tiles carry "logo-image" and the site word; the apple itself is in the home link.
+  const apple = classifyLogos([
+    c({ id: 'a1', kind: 'img', svg: undefined, bytes: Buffer.from('a'), zone: 'main', score: 6, hint: 'headline tile-headline logo-image tile-copy-wrapper /v/homepage/images/logos/apple-watch-series-12/a/promo_logo', domPath: 'main:1>img:1' }),
+    c({ id: 'a2', zone: 'nav', score: 7, inHomeLink: true, rect: { x: 0, y: 0, w: 14, h: 44 }, hint: 'globalnav-image-regular globalnav-link-image globalnav-link globalnav-link-apple apple', domPath: 'nav:1>a:1>svg:1' }),
+  ], { site: 'www.apple.com' });
+  assert.equal(apple.primary.id, 'a2');
+
+  // linear.app: the header logo uses currentColor; a light-toned customer logo in
+  // the page body is not its dark variant.
+  const linear = classifyLogos([
+    c({ id: 'l1', zone: 'header', score: 9, tone: 'adaptive', rect: { x: 0, y: 0, w: 88, h: 22 }, hint: 'tztsqg_logolink linear', domPath: 'header:1>a:1>svg:1' }),
+    c({ id: 'l4', zone: 'main', tone: 'light', rect: { x: 0, y: 0, w: 90, h: 19 }, hint: 'mr81zg_item mr81zg_root fzcv4w_inset', domPath: 'main:1>div:4>svg:1' }),
+  ], { site: 'linear.app' });
+  assert.equal(linear.primary.id, 'l1');
+  assert.equal(linear.dark, null);
+  assert.match(linear.notes.join(' '), /currentColor/);
+});

@@ -63,6 +63,39 @@ export function Brand({ right }) {
   );
 }
 
+// A whole card for text pages (guides, docs, hubs): a two-weight headline,
+// a summary, and a coloured panel holding up to three command or label chips.
+// panel: 'lime' | 'purple' | 'navy'.
+export function TextCard({ path, lead, strong, summary, chips = [], panel = 'lime' }) {
+  const bg = panel === 'purple' ? C.purpleSoft : panel === 'navy' ? C.navy : C.lime;
+  const chipBg = [C.navy, C.white, panel === 'purple' ? C.lime : C.purpleSoft];
+  const chipFg = [C.white, C.navy, C.navy];
+  const long = `${lead || ''}${strong || ''}`.length > 34;
+  return (
+    <Frame>
+      <Brand right={path} />
+      <div style={{ display: 'flex', flex: 1, alignItems: 'center', gap: 40, marginTop: 24 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', fontSize: long ? 60 : 78, lineHeight: 1.06, letterSpacing: -2.5, color: C.navy }}>
+            {lead ? <span style={{ fontWeight: 400 }}>{lead}&nbsp;</span> : null}
+            {strong ? <span style={{ fontWeight: 800 }}>{strong}</span> : null}
+          </div>
+          {summary ? (
+            <div style={{ display: 'flex', marginTop: 24, fontSize: 26, lineHeight: 1.4, color: C.ink2, maxWidth: 600 }}>{summary}</div>
+          ) : null}
+        </div>
+        {chips.length ? (
+          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 16, width: 400, height: 340, borderRadius: 40, background: bg, padding: 32 }}>
+            {chips.slice(0, 3).map((c, i) => (
+              <div key={c} style={{ display: 'flex', padding: '16px 22px', borderRadius: 18, background: chipBg[i], color: chipFg[i], fontSize: 24, fontWeight: 800 }}>{c}</div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </Frame>
+  );
+}
+
 // Outer frame shared by every image.
 export function Frame({ children }) {
   return (

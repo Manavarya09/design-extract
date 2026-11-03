@@ -13,6 +13,7 @@ import { buildSpec } from './spec.js';
 import { baselineDefs } from './baseline.js';
 import { runLoop } from './loop.js';
 import { generateDefs, repairDefs } from './ai.js';
+import { createAI, resolveProvider, aiConfigured, modelFor } from '../ai/provider.js';
 import { KIT_CREDITS, KIT_MODEL, KIT_VERSION, MAX_ROUNDS, RATE, RUN_TIMEOUT_MS } from './config.js';
 import { buildKitZip } from './zip.js';
 
@@ -30,7 +31,6 @@ async function signedIn(request, deps) {
 export const KIT_FACTS = Object.freeze({
   credits: KIT_CREDITS,
   rounds: MAX_ROUNDS,
-  model: KIT_MODEL.id,
   components: ['Button', 'Input', 'Card', 'Badge', 'Nav', 'Hero', 'Section'],
 });
 
@@ -48,7 +48,8 @@ export async function handleList(request, deps) {
       cost: KIT_FACTS,
       hasSnapshot: !!loaded.snapshot,
       site: loaded.snapshot?.url || null,
-      available: !!deps.env.ANTHROPIC_API_KEY,
+      available: aiConfigured(deps.env),
+      model: modelFor(deps.env, resolveProvider(deps.env)?.name, KIT_MODEL.tier),
       credits: credits ? { used: credits.credits_used, limit: credits.credits_limit, plan: credits.plan } : null,
       kits,
     });
@@ -106,7 +107,7 @@ function withTimeout(ms) {
  * The run itself. Returns the stored result or throws an Error with .code.
  * `emit` gets progress events.
  */
-export async function executeKit({ deps, apiKey, loaded, url, signal, emit }) {
+export async function executeKit({ deps, ai, loaded, url, signal, emit }) {
   const facts = buildFacts({ snapshot: loaded.snapshot, bundle: loaded.bundle, snapshotId: loaded.snapshotId });
   emit({ type: 'progress', stage: 'capture' });
   let capture;
@@ -131,8 +132,8 @@ export async function executeKit({ deps, apiKey, loaded, url, signal, emit }) {
     loop = await runLoop({
       spec, pngs, baseline, renderer, signal, onProgress: (e) => emit({ type: 'progress', ...e }),
       ai: {
-        generate: ({ spec: sp, baseline: b }) => generateDefs({ deps, apiKey, spec: sp, baseline: b, signal }),
-        repair: ({ spec: sp, items, round }) => repairDefs({ deps, apiKey, spec: sp, items, round, signal }),
+        generate: ({ spec: sp, baseline: b }) => generateDefs({ ai, spec: sp, baseline: b, signal }),
+        repair: ({ spec: sp, items, round }) => repairDefs({ ai, spec: sp, items, round, signal }),
       },
     });
   } catch (err) {
@@ -149,7 +150,7 @@ export async function executeKit({ deps, apiKey, loaded, url, signal, emit }) {
     host: facts.brand.host,
     url,
     createdAt: new Date().toISOString(),
-    model: KIT_MODEL.id,
+    model: ai.modelFor(KIT_MODEL.tier),
     vars: spec.vars,
     overall: loop.overall,
     components: loop.components,
@@ -175,8 +176,9 @@ export async function handleRun(request, deps) {
   const rate = deps.limiter.take(`kit-hr:${userId}`, RATE.perHour, 3_600_000);
   if (!rate.allowed) return fail(429, 'rate_limited', 'You have started a lot of kits this hour. Try again later.', { 'retry-after': String(rate.retryAfter) });
 
-  const apiKey = deps.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return fail(503, 'kit_unavailable', 'Kits are unavailable right now. Try again soon.');
+  const sel = resolveProvider(deps.env);
+  if (!sel) return fail(503, 'kit_unavailable', 'Kits are unavailable: no AI provider is configured on this server. You were not charged.');
+  const ai = createAI({ ...sel, env: deps.env, fetch: deps.fetch, openaiClient: deps.openaiClient });
 
   let loaded;
   try { loaded = await deps.store.loadFacts(userId, project); } catch { return fail(503, 'unavailable', 'Could not load the project. Try again in a minute.'); }
@@ -208,10 +210,10 @@ export async function handleRun(request, deps) {
   const stream = new ReadableStream({
     async start(controller) {
       const send = (obj) => { try { controller.enqueue(encoder.encode(sseEvent(obj))); } catch { /* the client left; the run carries on and is saved */ } };
-      send({ type: 'meta', kitId, credits: KIT_CREDITS, model: KIT_MODEL.id, rounds: MAX_ROUNDS });
+      send({ type: 'meta', kitId, credits: KIT_CREDITS, model: ai.modelFor(KIT_MODEL.tier), rounds: MAX_ROUNDS });
       const timer = withTimeout(deps.timeoutMs ?? RUN_TIMEOUT_MS);
       try {
-        const out = await executeKit({ deps, apiKey, loaded, url: check.url || url, signal: timer.signal, emit: send });
+        const out = await executeKit({ deps, ai, loaded, url: check.url || url, signal: timer.signal, emit: send });
         await deps.store.finishKit(kitId, out);
         send({ type: 'done', id: kitId, overall: out.overall, costUsd: out.costUsd, credits: KIT_CREDITS, used: claim.used ?? null, limit: claim.limit ?? null });
       } catch (err) {

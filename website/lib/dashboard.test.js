@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { jobsSummary, rethemeStatus, guardStatus, intelStatus } from './dashboard/jobs.js';
 import {
   tokenRows, filterRows, countByCategory, toCss, toTailwind, toDtcg, slug,
 } from './dashboard/tokens.js';
@@ -286,4 +287,34 @@ test('rerun and reopen targets', () => {
   assert.equal(rerunTarget({ url: 'https://x.com/a b' }).href, '/?url=https%3A%2F%2Fx.com%2Fa%20b');
   assert.equal(reopenHref({ project_id: 'p&1' }), '/projects/view?id=p%261');
   assert.equal(reopenHref({}), null);
+});
+
+test('jobs: nothing set up gives three empty states', () => {
+  const j = jobsSummary();
+  assert.equal(j.retheme.state, 'empty');
+  assert.equal(j.guard.state, 'empty');
+  assert.equal(j.intel.state, 'empty');
+});
+
+test('jobs: the latest re-theme pull request is shaped for the card', () => {
+  const r = rethemeStatus({ source_host: 'stripe.com', repo: 'acme/web', pr_number: '142', pr_url: 'https://example.com/acme/web/pull/142', status: 'weird', brand_score: 96.4, created_at: '2026-11-02T00:00:00Z' });
+  assert.equal(r.latest.title, 'Re-theme to stripe.com');
+  assert.equal(r.latest.number, 142);
+  assert.equal(r.latest.status, 'open', 'unknown statuses read as open');
+  assert.equal(r.latest.score, 96);
+});
+
+test('jobs: a Guard check wins over the Design Debt fallback, which wins over nothing', () => {
+  assert.equal(guardStatus({ score: 88, repo: 'acme/web', flagged: 3 }, { score: 40 }).source, 'guard');
+  const d = guardStatus(null, { score: 140, host: 'acme.com' });
+  assert.deepEqual([d.source, d.score, d.target], ['debt', 100, 'acme.com']);
+  assert.equal(guardStatus(null, { score: null }).state, 'empty');
+});
+
+test('jobs: a brief under 8 days old is this week, and groups without a brief count as watching', () => {
+  const now = new Date('2026-11-10T00:00:00Z');
+  assert.equal(intelStatus({ created_at: '2026-11-09T00:00:00Z', change_count: 4 }, [], now).brief.current, true);
+  assert.equal(intelStatus({ created_at: '2026-10-01T00:00:00Z' }, [], now).brief.current, false);
+  const w = intelStatus(null, [{ last_digest_at: '2026-11-03T00:00:00Z' }, { last_digest_at: null }], now);
+  assert.deepEqual([w.state, w.watching, w.lastDigestAt], ['watching', 2, '2026-11-03T00:00:00Z']);
 });

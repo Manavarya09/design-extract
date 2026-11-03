@@ -2,35 +2,16 @@ import Theatre from './components/theatre/Theatre';
 import RedditMarquee from './components/RedditMarquee';
 import CopyCmd from './components/CopyCmd';
 import BrandMarks from './components/BrandMarks';
-import BrandLogo from './components/BrandLogo';
-import { ReadIllustration, TokensIllustration, PlatformsIllustration, EditorIllustration, ContrastIllustration, DriftIllustration } from './components/Illustrations';
+import { RethemeMock, GuardMock, IntelMock } from './components/home/JobMocks';
+import PlayOnView from './components/home/PlayOnView';
+import { JobGlyph } from './components/onboarding/JobGlyph';
 import { FAQ } from './seo-config';
-import { PLAN } from '../lib/plan.js';
-
-
-// Real comments from r/ClaudeAI launch thread.
-// https://www.reddit.com/r/ClaudeAI/comments/1sm23sp/
-const REDDIT = [
-  { sub: 'r/ClaudeAI', user: 'u/PewPewDiie', body: 'Is the background representative of the token burn and the ungodly amount of work this task seems like for the model?', up: 39, href: 'https://www.reddit.com/r/ClaudeAI/comments/1sm23sp/' },
-  { sub: 'r/ClaudeAI', user: 'u/crypt0amat00r', body: 'Just turned this into an openclaw skill and tested it out. Works great! This is going to be super useful.', up: 17, href: 'https://www.reddit.com/r/ClaudeAI/comments/1sm23sp/' },
-  { sub: 'r/ClaudeAI', user: 'u/BeginningReflection4', body: 'yeah I want that background as much as I want the tool lol', up: 16, href: 'https://www.reddit.com/r/ClaudeAI/comments/1sm23sp/' },
-  { sub: 'r/ClaudeAI', user: 'u/Fidel___Castro', body: 'this is diabolical and will make so many companies unhappy, but I love it', up: 5, href: 'https://www.reddit.com/r/ClaudeAI/comments/1sm23sp/' },
-  { sub: 'r/ClaudeAI', user: 'u/llufnam', body: 'This my friend is bloody awesome! Starred.', up: 4, href: 'https://www.reddit.com/r/ClaudeAI/comments/1sm23sp/' },
-  { sub: 'r/ClaudeAI', user: 'u/crypt0amat00r', body: 'Yes! I have a dedicated "scraper" agent and this is the perfect addition to its skillset. Thank you!', up: 4, href: 'https://www.reddit.com/r/ClaudeAI/comments/1sm23sp/' },
-];
-
-// Real extractions from npx designlang <host>. Pre-rendered into
-// /public/gallery/<slug>/ so each card opens the actual brand book.
-const GALLERY = [
-  { host: 'stripe.com',  slug: 'stripe-com',  primary: '#533afd', accent: '#e5edf5', bg: '#ffffff', grade: 'B'  },
-  { host: 'linear.app',  slug: 'linear-app',  primary: '#5e6ad2', accent: '#e4f222', bg: '#08090a', grade: 'A'  },
-  { host: 'vercel.com',  slug: 'vercel-com',  primary: '#0068d6', accent: '#52aeff', bg: '#fafafa', grade: 'A'  },
-  { host: 'notion.so',   slug: 'notion-so',   primary: '#455dd3', accent: '#0075de', bg: '#ffffff', grade: 'A-' },
-  { host: 'figma.com',   slug: 'figma-com',   primary: '#00b6ff', accent: '#e4ff97', bg: '#ffffff', grade: 'A'  },
-  { host: 'apple.com',   slug: 'apple-com',   primary: '#0071e3', accent: '#f5f5f7', bg: '#ffffff', grade: 'A+' },
-  { host: 'arc.net',     slug: 'arc-net',     primary: '#2702c2', accent: '#fffadd', bg: '#fffcec', grade: 'A'  },
-  { host: 'spotify.com', slug: 'spotify-com', primary: '#1ed760', accent: '#346e4a', bg: '#121212', grade: 'A-' },
-];
+import { PLAN, PLANS, jobLines } from '../lib/plan.js';
+import { JOBS, DEPTH } from '../lib/marketing/jobs.js';
+import { getFeature } from '../lib/marketing/features.js';
+import JsonLd from './components/marketing/JsonLd';
+import { homeLd } from '../lib/marketing/schema.js';
+import './home.css';
 
 function Arrow() {
   return (
@@ -146,92 +127,168 @@ function Showcase() {
   );
 }
 
-const FEATURES_GRID = [
-  { tone: 'tone-purple', Art: TokensIllustration, title: 'W3C design tokens, linked', body: 'Primitive, semantic and composite layers, ready for Tailwind, CSS variables, Figma variables and shadcn.' },
-  { tone: 'tone-lime', Art: PlatformsIllustration, title: 'One run, eleven outputs', body: 'SwiftUI, Jetpack Compose, Flutter, a WordPress block theme and every web format. No second tool.' },
-  { tone: 'tone-white', Art: EditorIllustration, title: 'Lives inside your editor', body: 'An MCP server for Claude Code, Cursor and Windsurf, plus AGENTS.md and .cursorrules written for you.' },
-  { tone: 'tone-grey', Art: ReadIllustration, title: 'Reads the live page', body: 'A real browser renders the site, so you get what shipped: computed colours, fonts and spacing, not guesses.' },
-  { tone: 'tone-white', Art: ContrastIllustration, title: 'Contrast, fixed for you', body: 'A WCAG audit of every colour pair, with the smallest hue shift that passes AA.' },
-  { tone: 'tone-navy', Art: DriftIllustration, title: 'A CI check for drift', body: 'Snapshot your tokens and fail the build when the live design system quietly changes.' },
-];
-
-function FeaturesSection() {
+function Depth({ job }) {
   return (
-    <section className="section">
+    <div className="jb-depth">
+      <h3>Behind it</h3>
+      <ul>
+        {job.features.map((slug) => {
+          const f = getFeature(slug);
+          return f ? <li key={slug}><a href={`/features/${slug}`}>{f.name}</a></li> : null;
+        })}
+        {job.tools.map(([name]) => <li key={name}><span>{name}</span></li>)}
+      </ul>
+    </div>
+  );
+}
+
+function Job({ job, Mock, flip, outputsLabel }) {
+  return (
+    <section className={`jb jb-${job.key}${flip ? ' jb-flip' : ''}`} id={job.key} aria-labelledby={`jb-${job.key}`}>
+      <div className="jb-copy">
+        <span className="jb-name"><JobGlyph job={job.key} />{job.name}</span>
+        <h2 id={`jb-${job.key}`} className="jb-h2">{job.title}</h2>
+        <p className="jb-pitch">{job.pitch}</p>
+        <div className="jb-outputs">
+          <h3>{outputsLabel}</h3>
+          <ul>{job.outputs.map((o) => <li key={o}>{o}</li>)}</ul>
+        </div>
+        <div className="jb-actions">
+          <a className="btn-pill" href={job.href}>{job.cta}<span className="btn-pill-arrow"><Arrow /></span></a>
+        </div>
+        <Depth job={job} />
+      </div>
+      <div className="jb-mock"><Mock /></div>
+    </section>
+  );
+}
+
+function Jobs() {
+  return (
+    <div className="wrap jb-list" id="jobs">
+      <Job job={JOBS.retheme} Mock={RethemeMock} outputsLabel="In the pull request" />
+      <Job job={JOBS.guard} Mock={GuardMock} flip outputsLabel="What it covers" />
+      <Job job={JOBS.intel} Mock={IntelMock} outputsLabel="What you hear about" />
+    </div>
+  );
+}
+
+function DepthSection() {
+  return (
+    <section className="section" aria-labelledby="dp-title">
       <div className="wrap">
-        <header className="section-head">
-          <h2 className="h2">Everything you&rsquo;d build <strong>by hand</strong></h2>
-          <p className="lede"><span className="mark-bar mark-bar-purple">Nine extractors, eleven output formats, one design system.</span></p>
+        <div className="dp">
+          <div className="dp-head">
+            <h2 id="dp-title" className="dp-h2">Depth inside every report</h2>
+            <p>
+              The three jobs stand on the same read. These come with it, whichever job you use, so a re-theme, a
+              flagged pull request or a competitor alert can always show its working.
+            </p>
+          </div>
+          <dl className="dp-grid">
+            {DEPTH.map(([name, body]) => (
+              <div key={name}><dt>{name}</dt><dd>{body}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// From bench/results/2026-11-03-after.md and 2026-09-15-baseline.md.
+function ProofSection() {
+  return (
+    <section className="section" aria-labelledby="pf-title">
+      <div className="wrap">
+        <header className="pf-head">
+          <h2 id="pf-title" className="dp-h2">A better read, measured</h2>
+          <p>
+            Every job is only as good as the read underneath it. We score it against hand-checked ground truth for
+            each site, and run a rival extractor on the same sites with default settings.
+          </p>
         </header>
-
-        <div className="stat-row">
-          <div className="stat-tile tone-purple" data-reveal style={{ '--i': 0 }}><span className="stat-num" data-count="11">11</span><span className="stat-label">output formats, from Tailwind to SwiftUI</span></div>
-          <div className="stat-tile tone-lime" data-reveal style={{ '--i': 1 }}><span className="stat-num" data-count="26">26</span><span className="stat-label">capabilities in one command</span></div>
-          <div className="stat-tile tone-grey" data-reveal style={{ '--i': 2 }}><span className="stat-num">MIT</span><span className="stat-label">licensed. The CLI is free, for good.</span></div>
+        <div className="pf-grid">
+          <div className="pf-tile pf-tile-main">
+            <span className="pf-num">7 of 8</span>
+            <span className="pf-label">sites where designlang named the right brand colour, within ΔE 10. Dembrandt named 4 of 8.</span>
+          </div>
+          <div className="pf-tile">
+            <span className="pf-num">10.3s</span>
+            <span className="pf-label">median time for a full read. Dembrandt took 29.4s on the same machine.</span>
+          </div>
+          <div className="pf-tile">
+            <span className="pf-num">8 of 8</span>
+            <span className="pf-label">body fonts named correctly. Both tools got all eight.</span>
+          </div>
         </div>
-
-        <div className="feature-grid">
-          {FEATURES_GRID.map(({ tone, Art, title, body }, i) => (
-            <article key={title} className={`feature-card ${tone}`} data-reveal style={{ '--i': i % 3 }}>
-              <Art className="feature-art" />
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </article>
-          ))}
-        </div>
-
-        <div className="section-actions">
-          <a href="/features" className="btn-pill">See all 26 capabilities<span className="btn-pill-arrow"><Arrow /></span></a>
-          <a href="/blog/mcp-launch" className="btn">Set up the MCP server</a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function RedditSection() {
-  return (
-    <section className="section rdt-section">
-      <div className="wrap" style={{ textAlign: 'center', marginBottom: 36 }}>
-        <h2 className="h2">What developers said <strong>at launch</strong></h2>
-        <p className="lede" style={{ margin: '0 auto' }}>
-          Unedited comments from the r/ClaudeAI launch thread.
+        <p className="pf-source">
+          designlang 13.3.2 against Dembrandt 0.39.2 on 3 November 2026, 8 sites: stripe.com, linear.app, gov.uk,
+          duolingo.com, hubspot.com, paypal.com, supabase.com and framer.com. paypal.com is the one we still miss. On an
+          earlier 27-site run in September designlang was behind on colour, 9 of 17 against 12 of 17; the{' '}
+          <a href="https://github.com/Manavarya09/design-extract/blob/main/docs/plans/2026-11-03-dembrandt-parity.md">parity notes</a>{' '}
+          say what changed. Reproduce it with <code>node bench/run.mjs</code>, or read the <a href="/compare/dembrandt">full comparison</a>.
         </p>
       </div>
-      <RedditMarquee />
+      <div className="pf-voices">
+        <div className="wrap"><h3 className="pf-voices-h">What developers said when the CLI launched on r/ClaudeAI</h3></div>
+        <RedditMarquee />
+      </div>
     </section>
   );
 }
 
-function GallerySection() {
+
+function CliSection() {
   return (
-    <section className="section">
+    <section className="section" aria-labelledby="cli-title">
       <div className="wrap">
-        <h2 className="h2">Real reads, <strong>on this site</strong></h2>
-        <p className="lede" style={{ marginBottom: 36 }}>
-          Eight brands. Eight real <code className="kbd">npx designlang &lt;host&gt;</code> runs. Click any card to open the actual brand book.
-        </p>
-        <div className="gallery-grid">
-          {GALLERY.map(g => (
-            <a
-              key={g.host}
-              href={`/gallery/${g.slug}`}
-              className="gal-card gal-real"
-            >
-              <div
-                className="gal-swatch"
-                style={{ background: g.primary }}
-              />
-              <BrandLogo host={g.host} background={g.primary} />
-              <div className="gal-meta">
-                <span className="gal-host">{g.host}</span>
-                <span className="gal-grade">Brand book</span>
-              </div>
-            </a>
-          ))}
+        <div className="cli">
+          <div>
+            <h2 id="cli-title" className="dp-h2">The CLI stays free</h2>
+            <p>
+              The reader behind all three jobs is an open-source command-line tool. It runs on your machine with no
+              account and no key, and it will stay MIT licensed.
+            </p>
+            <CopyCmd cmd="npx designlang stripe.com" />
+          </div>
+          <ul className="cli-list">
+            <li><b>Every output format</b><span>DTCG tokens, Tailwind, CSS variables, Figma variables, shadcn, SwiftUI, Compose, Flutter and WordPress.</span></li>
+            <li><b>A local MCP server</b><span><code>npx designlang mcp</code> gives Claude Code, Cursor and Windsurf the tokens from your last read.</span></li>
+            <li><b>A drift check for CI</b><span><code>npx designlang ci</code> fails a build when the live design system changes.</span></li>
+            <li><b>Brand Check</b><span><code>npx designlang check</code> lints your code against the tokens.</span></li>
+          </ul>
         </div>
-        <div style={{ marginTop: 28, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <a href="/gallery" className="btn">Browse the gallery</a>
+      </div>
+    </section>
+  );
+}
+
+function PricingSection() {
+  const paid = ['pro', 'team', 'agency'];
+  return (
+    <section className="section" aria-labelledby="pr-title">
+      <div className="wrap">
+        <header className="pf-head">
+          <h2 id="pr-title" className="dp-h2">Every plan does all three jobs</h2>
+          <p>Plans differ in how much of each job you get and how many people share it. Credits for one-off reads are on top.</p>
+        </header>
+        <div className="hp-grid">
+          {paid.map((key) => {
+            const p = PLANS[key];
+            return (
+              <a key={key} href="/pricing" className={`hp-card hp-${key}`}>
+                <span className="hp-name">{p.name}</span>
+                <span className="hp-price">{p.price}<small>a month</small></span>
+                <ul>{jobLines(key).map((l) => <li key={l.job}>{l.label}</li>)}</ul>
+                <span className="hp-extra">{key === 'pro' ? 'Just you' : key === 'team' ? `${p.seats} seats, a shared brand and repos` : `${p.seats} seats and white-label briefs`}</span>
+              </a>
+            );
+          })}
+        </div>
+        <div className="section-actions">
+          <a href="/pricing" className="btn-pill">Compare plans<span className="btn-pill-arrow"><Arrow /></span></a>
+          <a href="/features" className="btn">Every feature, by job</a>
         </div>
       </div>
     </section>
@@ -242,10 +299,7 @@ function FaqSection() {
   return (
     <section id="faq" className="section">
       <div className="wrap-narrow">
-        <h2 className="h2">Good <span className="script">questions</span></h2>
-        <p className="lede" style={{ marginBottom: 36 }}>
-          Quick answers about installing designlang, the output formats, the MCP server, and how it compares to Style Dictionary, Subframe, v0 and design-extractor.com.
-        </p>
+        <h2 className="dp-h2">Questions</h2>
         <div className="faq-list">
           {FAQ.map((item, i) => (
             <details key={i} className="faq-item" open={i === 0}>
@@ -263,34 +317,20 @@ function SeoCopySection() {
   return (
     <section id="about" className="section seo-copy-section">
       <div className="wrap-narrow seo-copy">
-        <h2 className="h2">An open-source CLI that turns any URL into a complete design system.</h2>
+        <h2 className="dp-h2">About designlang</h2>
         <div className="seo-prose">
           <p>
-            <strong>designlang</strong> is a free, MIT-licensed command-line tool that points a headless Chromium browser at any
-            live website and reads its design system off the rendered DOM. One run emits W3C{' '}
-            <strong>DTCG tokens</strong> in primitive, semantic and composite layers, plus a Tailwind config, CSS variables,
-            Figma Variables JSON, a shadcn/ui theme, React / Vue / Svelte theme objects, iOS SwiftUI extensions,
-            Android Jetpack Compose <code>Theme.kt</code>, Flutter <code>ThemeData</code>, a WordPress block theme, and a
-            print-ready brand-book PDF with chapter bookmarks and the tokens embedded as a file attachment.
+            <strong>designlang</strong> reads the design system of any live website with a real browser: colours, type,
+            spacing, radii, shadows, motion and components, taken from the rendered page rather than guessed from
+            class names. The free, MIT-licensed CLI emits W3C <strong>DTCG tokens</strong>, a Tailwind config, CSS
+            variables, Figma variables, a shadcn/ui theme and native themes for SwiftUI, Jetpack Compose and Flutter,
+            and runs a stdio <strong>MCP server</strong> for Claude Code, Cursor and Windsurf.
           </p>
           <p>
-            designlang is built for the AI-coding era. The bundled <strong>stdio MCP server</strong> exposes every extracted
-            artefact — colours, typography, spacing, motion, anatomy, accessibility findings — to Claude Code, Cursor and
-            Windsurf as native MCP resources. The CLI also writes <code>AGENTS.md</code>, <code>.cursorrules</code> and
-            Claude Code skills directly into your repo so any agent can read the system without prompting.
-          </p>
-          <p>
-            Beyond extraction, designlang ships a <strong>CSS health audit</strong> (specificity graph, dead-rule detection,
-            duplicate declaration count, <code>@keyframes</code> catalogue), a <strong>WCAG remediation</strong> step that
-            picks the smallest hue-shift to pass AA, a <strong>semantic region classifier</strong> for navs / hero / pricing
-            / testimonials / footer, <strong>component clustering</strong> with variant and slot detection, dark-mode pairing,
-            authenticated crawling, and a <strong>CI drift bot</strong> that fails the build when the system silently changes.
-          </p>
-          <p>
-            Designed as a strict superset of <a href="/vs/design-extractor">design-extractor.com</a>, designlang ships the
-            entire DESIGN.md spec (see <a href="/spec">the spec page</a>) plus everything you actually need to build the design.
-            The CLI is free and open source, with no signup or API key. Try it on <a href="#extract">any URL above</a> or run{' '}
-            <code className="kbd" style={{ fontSize: 12 }}>npx designlang stripe.com</code> in your terminal.
+            designlang.app turns that read into three paid jobs. <a href="/retheme">Re-theme</a> opens a pull request
+            that puts your app in another site’s design. <a href="/guard">Brand Guard</a> serves your brand rules to AI
+            editors over MCP and checks every pull request for off-brand values. <a href="/intel">Competitor intel</a>{' '}
+            watches competitors’ key pages and sends a weekly design brief.
           </p>
         </div>
       </div>
@@ -300,14 +340,18 @@ function SeoCopySection() {
 
 export default function Home() {
   return (
-    <main>
+    <main className="home">
+      <JsonLd data={homeLd(FAQ)} />
       <Hero />
       <Showcase />
-      <FeaturesSection />
-      <RedditSection />
-      <GallerySection />
-      <SeoCopySection />
+      <Jobs />
+      <DepthSection />
+      <ProofSection />
+      <CliSection />
+      <PricingSection />
       <FaqSection />
+      <SeoCopySection />
+      <PlayOnView />
     </main>
   );
 }

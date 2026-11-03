@@ -51,7 +51,19 @@ export function defaultHostChecker() {
   return defaultCheckerPromise;
 }
 
-function once(url, address, { timeoutMs, maxBytes, deadlineMs }) {
+// The page a font is fetched for, sent as Referer and Origin the way a browser
+// sends them for a font request. Sites that refuse hotlinking (apple.com answers
+// 404 without them) then serve the file they serve their own pages.
+function pageHeaders(referer) {
+  if (!referer) return {};
+  try {
+    const r = new URL(referer);
+    if (r.protocol !== 'https:' && r.protocol !== 'http:') return {};
+    return { referer: `${r.origin}${r.pathname}`, origin: r.origin };
+  } catch { return {}; }
+}
+
+function once(url, address, { timeoutMs, maxBytes, deadlineMs, referer }) {
   const u = new URL(url);
   const lib = u.protocol === 'https:' ? https : http;
   return new Promise((resolve) => {
@@ -66,7 +78,7 @@ function once(url, address, { timeoutMs, maxBytes, deadlineMs }) {
       method: 'GET',
       agent: false,
       servername: net.isIP(u.hostname) ? undefined : u.hostname,
-      headers: { host: u.host, accept: 'font/woff2,font/woff,font/ttf,font/otf,*/*;q=0.5', 'accept-encoding': 'identity', 'user-agent': 'designlang-font-intel' },
+      headers: { host: u.host, accept: 'font/woff2,font/woff,font/ttf,font/otf,*/*;q=0.5', 'accept-encoding': 'identity', 'user-agent': 'designlang-font-intel', ...pageHeaders(referer) },
       // Connect to the validated address, keep the name for TLS and Host.
       lookup: (_host, opts, cb) => {
         const family = net.isIP(address);
@@ -107,9 +119,10 @@ function once(url, address, { timeoutMs, maxBytes, deadlineMs }) {
  * Fetch a font file.
  *   -> { ok: true, bytes, finalUrl } or { ok: false, reason }
  * reason is one of: bad_url, timeout (idle or total deadline), blocked, too_large, timeout, network, too_many_redirects, http_<status>.
- * `extraPorts` exists for tests that serve fixtures on ephemeral ports.
+ * `extraPorts` exists for tests that serve fixtures on ephemeral ports. `referer` is
+ * the page the font belongs to (sent as Referer and Origin).
  */
-export async function fetchFontBytes(url, { checker, maxBytes = DEFAULT_MAX_BYTES, timeoutMs = DEFAULT_TIMEOUT_MS, deadlineMs = DEFAULT_DEADLINE_MS, extraPorts = [] } = {}) {
+export async function fetchFontBytes(url, { checker, maxBytes = DEFAULT_MAX_BYTES, timeoutMs = DEFAULT_TIMEOUT_MS, deadlineMs = DEFAULT_DEADLINE_MS, extraPorts = [], referer } = {}) {
   const endsAt = Date.now() + deadlineMs;
   const guard = checker || await defaultHostChecker();
   let current = url;
@@ -128,7 +141,7 @@ export async function fetchFontBytes(url, { checker, maxBytes = DEFAULT_MAX_BYTE
     ]).finally(() => clearTimeout(lookupTimer));
     if (verdict.timedOut) return { ok: false, reason: 'timeout' };
     if (!verdict.ok || !verdict.addresses?.length) return { ok: false, reason: 'blocked' };
-    const r = await once(current, verdict.addresses[0], { timeoutMs, maxBytes, deadlineMs: left() });
+    const r = await once(current, verdict.addresses[0], { timeoutMs, maxBytes, deadlineMs: left(), referer });
     if (r.redirect) {
       try { current = new URL(r.redirect, current).href; } catch { return { ok: false, reason: 'bad_url' }; }
       continue;

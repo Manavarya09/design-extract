@@ -3,8 +3,7 @@ import StudioPlayground from './StudioPlayground';
 
 export const metadata = {
   title: 'Studio — edit a website’s design system live, then export',
-  description:
-    'Paste any URL and get a living design studio: edit the extracted tokens in an inspector and watch a wall of real components — and a rebuilt page — restyle in real time. Live WCAG contrast grading, paper/white/dark backdrops, then export DTCG tokens, CSS variables, or a Tailwind theme. Share your variant as a link.',
+  description: "Edit a website's design system live in the browser (colors, type and spacing), then export it as DTCG tokens, Tailwind or CSS.",
   alternates: { canonical: `${SITE_URL}/studio` },
   openGraph: {
     title: 'Studio — edit a website’s design system live',

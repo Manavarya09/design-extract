@@ -56,7 +56,9 @@ export function colorLiterals(value) {
   const seen = [];
   for (const m of masked.matchAll(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\([^)]*\)/gi)) {
     const p = parseColor(m[0]);
-    if (p) { out.push({ raw: m[0], hex: p.hex, alpha: p.alpha, key: colorKey(p) }); seen.push([m.index, m.index + m[0].length]); }
+    if (p) seen.push([m.index, m.index + m[0].length]);
+    // rgba(255,255,255,0) is "transparent" spelled out: not a colour choice.
+    if (p && p.alpha > 0) out.push({ raw: m[0], hex: p.hex, alpha: p.alpha, key: colorKey(p) });
   }
   for (const m of masked.matchAll(NAMED_RE)) {
     if (NAMED_SKIP.has(m[0].toLowerCase())) continue;

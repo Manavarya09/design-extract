@@ -1,0 +1,65 @@
+{
+ "v": 1,
+ "url": "https://www.figma.com",
+ "finalUrl": "https://www.figma.com",
+ "roles": {
+  "primary": null,
+  "secondary": null,
+  "accent": null,
+  "text": "#000000",
+  "background": "#ffffff",
+  "surface": "#000000",
+  "fontHeading": "figmasans",
+  "fontBody": "figmasans"
+ },
+ "colors": [
+  {
+   "hex": "#ffffff",
+   "share": 0.916
+  },
+  {
+   "hex": "#000000",
+   "share": 0.084
+  }
+ ],
+ "sizes": [
+  12,
+  14,
+  16,
+  18,
+  24,
+  30,
+  44,
+  56,
+  88
+ ],
+ "spacing": {
+  "base": 2,
+  "scale": [
+   2,
+   40,
+   46,
+   53,
+   64,
+   70,
+   80,
+   101,
+   120
+  ]
+ },
+ "radii": [
+  2,
+  8,
+  16,
+  24,
+  50
+ ],
+ "componentStyles": {
+  "buttons": {
+   "radius": 9999
+  },
+  "cards": {
+   "radius": 8
+  }
+ }
+}

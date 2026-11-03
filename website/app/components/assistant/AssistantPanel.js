@@ -111,7 +111,7 @@ function KeySettings({ status, onChange }) {
   return (
     <div className="as-keys">
       <p>
-        Use your own Anthropic API key and messages cost no designlang credits. It is stored encrypted on the server and is never sent back to your browser.
+        Use your own OpenAI or Anthropic API key and messages cost no designlang credits. It is stored encrypted on the server and is never sent back to your browser.
       </p>
       {status?.savedKey && (
         <p className="as-saved">Saved key: <code>{status.savedKey}</code>{' '}
@@ -122,9 +122,9 @@ function KeySettings({ status, onChange }) {
         <p className="as-error" role="alert">Saving your own key is not set up on this server.</p>
       ) : (
         <form onSubmit={save} className="as-keyform">
-          <label htmlFor="as-key-input" className="as-label">{status?.savedKey ? 'Replace key' : 'Anthropic API key'}</label>
+          <label htmlFor="as-key-input" className="as-label">{status?.savedKey ? 'Replace key' : 'OpenAI or Anthropic API key'}</label>
           <div className="as-row">
-            <input id="as-key-input" className="as-input" type="password" autoComplete="off" spellCheck={false} placeholder="sk-ant-…" value={value} onChange={(e) => setValue(e.target.value)} maxLength={260} />
+            <input id="as-key-input" className="as-input" type="password" autoComplete="off" spellCheck={false} placeholder="sk-…" value={value} onChange={(e) => setValue(e.target.value)} maxLength={260} />
             <button type="submit" className="as-btn" disabled={busy || value.trim().length < 20}>{busy ? 'Saving…' : 'Save key'}</button>
           </div>
         </form>
@@ -250,7 +250,7 @@ export default function AssistantPanel({ projectId }) {
 
       {noKey && (
         <p className="as-banner" role="status">
-          Bring your own key to use the assistant. Add an Anthropic API key under <strong>API key</strong>. It costs no credits.
+          Bring your own key to use the assistant. Add an OpenAI or Anthropic API key under <strong>API key</strong>. It costs no credits.
         </p>
       )}
       {showKeys && <div id="as-keys"><KeySettings status={status} onChange={loadStatus} /></div>}

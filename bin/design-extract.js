@@ -1786,6 +1786,84 @@ program
     }
   });
 
+// ── Retheme command — your app in another site's design (local, free) ──
+program
+  .command('retheme <url>')
+  .description("Re-theme a local app in a site's design system: rewrites its theme files (shadcn variables, Tailwind theme, CSS variables, font stacks) in place. Free and local: no PR, no verification")
+  .option('--dir <dir>', 'the app to re-theme', '.')
+  .option('--from <file>', 'use a saved snapshot or extraction JSON instead of reading the URL')
+  .option('--mode <mode>', "'site' (follow the site's light or dark look) or 'both' (generated light, dark in .dark)")
+  .option('--no-dark', 'leave the dark theme alone')
+  .option('--no-fonts', 'leave fonts alone')
+  .option('--no-components', 'leave shadcn component files alone')
+  .option('--cleanup', 'also replace hardcoded colours with the theme tokens')
+  .option('--dry-run', 'print the diff and write nothing')
+  .action(async (url, opts) => {
+    try {
+      const { planRetheme, readRepoDir, writeChanges } = await import('../src/retheme/index.js');
+      const { unifiedDiff } = await import('../src/check/index.js');
+      const { toSnapshot } = await import('../src/snapshot/index.js');
+      const { isSnapshot } = await import('../src/rebuild/index.js');
+      let snapshot;
+      if (opts.from) {
+        const obj = JSON.parse(readFileSync(resolve(opts.from), 'utf-8'));
+        snapshot = isSnapshot(obj) ? obj : toSnapshot(obj, { url: obj?.meta?.url });
+      } else {
+        if (!url.startsWith('http')) url = `https://${url}`;
+        validateUrl(url);
+        const spinner = ora(`Extracting ${url}...`).start();
+        try {
+          snapshot = toSnapshot(await extractDesignLanguage(url), { url });
+          spinner.stop();
+        } catch (err) { spinner.fail('Extraction failed'); throw err; }
+      }
+      const dir = resolve(opts.dir);
+      const { files, skipped: unread } = await readRepoDir(dir);
+      if (!files.size) { console.error(chalk.red(`\n  No readable source files in ${dir}.\n`)); process.exit(1); }
+      const plan = planRetheme({
+        files, snapshot,
+        options: { mode: opts.mode, darkMode: opts.dark, fonts: opts.fonts, components: opts.components, cleanup: !!opts.cleanup },
+      });
+
+      console.log('');
+      console.log(`  ${chalk.bold('Re-theme')} ${chalk.gray('·')} ${chalk.cyan(plan.theme.host || 'snapshot')} ${chalk.gray('·')} ${plan.stack.framework} ${chalk.gray('/')} ${plan.stack.styling}`);
+      if (plan.empty) {
+        console.log(chalk.yellow('\n  Nothing to change.'));
+        for (const s of plan.skipped) console.log(chalk.gray(`  - ${s.why}`));
+        console.log('');
+        return;
+      }
+      const changes = new Map();
+      for (const c of plan.commits) {
+        const n = c.changes.reduce((sum, ch) => sum + (ch.details?.length || 1), 0);
+        console.log(`  ${chalk.green('•')} ${c.title} ${chalk.gray(`(${n} change${n === 1 ? '' : 's'} in ${c.changes.length} file${c.changes.length === 1 ? '' : 's'})`)}`);
+        for (const ch of c.changes) changes.set(ch.path, ch);
+      }
+      for (const n of plan.notes) console.log(chalk.gray(`  - ${n}`));
+      for (const s of plan.skipped) console.log(chalk.gray(`  - skipped ${s.what}: ${s.why}`));
+      const unsafe = unread.filter((s) => ['symlink', 'unsafe_name'].includes(s.reason));
+      if (unsafe.length) console.log(chalk.gray(`  - ${unsafe.length} link(s) or unusual file name(s) were not read`));
+
+      const finalText = new Map([...changes.keys()].map((p) => [p, plan.after.get(p)]));
+      if (opts.dryRun) {
+        for (const [p, text] of finalText) console.log(`\n${unifiedDiff(p, files.get(p), text)}`);
+        console.log(chalk.gray('\n  Dry run: nothing was written.\n'));
+        return;
+      }
+      const { written, refused } = await writeChanges(dir, [...finalText].map(([path, after]) => ({ path, after })));
+      console.log('');
+      for (const p of written) console.log(`  ${chalk.green('✓')} ${chalk.gray(join(dir, p))}`);
+      for (const r of refused) console.log(`  ${chalk.red('✗')} ${chalk.gray(`${r.path} (${r.reason})`)}`);
+      console.log('');
+      console.log(chalk.gray('  Review with git diff; undo with git checkout -- <files>.'));
+      console.log(chalk.gray('  The hosted re-theme adds free font alternatives, before/after renders, a brand match score and a draft PR: https://designlang.app/retheme'));
+      console.log('');
+    } catch (err) {
+      console.error(chalk.red(`\n  Retheme failed: ${err.message}\n`));
+      process.exit(1);
+    }
+  });
+
 // ── Brand command — full editorial brand-guidelines book ────
 program
   .command('brand <url>')
@@ -2215,6 +2293,8 @@ program
   .option('--json', 'shorthand for --format json')
   .option('--delta-e <n>', 'OKLab distance under which two colours count as near-duplicates', parseFloat)
   .option('--fail-under <score>', 'exit 1 when the score is below this (0-100)', parseFloat)
+  .option('--browser', 'load the page in Chromium to read CSS added by scripts (default: only when plain HTTP finds little or no CSS)')
+  .option('--no-browser', 'read over plain HTTP only, never start a browser')
   .action(async (targets, opts) => {
     try {
       const { runDebt } = await import('../src/debt/cli.js');

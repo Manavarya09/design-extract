@@ -1,7 +1,6 @@
 export const metadata = {
   title: 'designlang on Claude Code, Cursor and Windsurf — the MCP launch',
-  description:
-    'How to wire designlang into Claude Code, Cursor and Windsurf with one command. Live extraction tokens, accessibility findings, component anatomy and CSS health — all readable as MCP resources by your AI editor.',
+  description: "designlang ships an MCP server, so Claude Code, Cursor and Windsurf can read any website's design tokens as native tools. Setup and examples.",
   alternates: { canonical: 'https://designlang.app/blog/mcp-launch' },
   openGraph: {
     title: 'designlang × MCP — extract once, ground every prompt',
