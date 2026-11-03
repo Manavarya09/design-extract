@@ -8,7 +8,7 @@ import { newToken } from './changelog/tokens.js';
 
 // A tiny in-memory stand-in for the parts of the Supabase client used here.
 function fakeDb(seed = {}) {
-  const t = { projects: [], public_logs: [], public_log_entries: [], ...seed };
+  const t = { projects: [], public_logs: [], public_log_entries: [], workspace_members: [], ...seed };
   let n = 0;
   const builder = (table) => {
     const filters = [];
@@ -53,7 +53,7 @@ function fakeDb(seed = {}) {
     from: builder,
     rpc: async (name, a) => {
       assert.equal(name, 'create_public_log');
-      const row = { id: `log${++n}`, user_id: a.p_user, project_id: a.p_project, title: a.p_title, site_url: a.p_site_url,
+      const row = { id: `log${++n}`, user_id: a.p_user, workspace_id: t.projects.find((p) => p.id === a.p_project)?.workspace_id, project_id: a.p_project, title: a.p_title, site_url: a.p_site_url,
         host: a.p_host, token: a.p_token, verify_token: a.p_verify_token, slug: null, listed: false, enabled: true,
         verified_at: null, show_screenshots: false, footer_line: null, created_at: '2026-11-01T00:00:00Z' };
       t.public_logs.push(row);
@@ -66,9 +66,31 @@ const DIFF = { score: 8, severity: 'major', changes: [
   { key: 'colors.role.primary', category: 'colors', kind: 'changed', severity: 'major', from: '#111111', to: '#222222', deltaE: 5 },
 ] };
 
+const WS = '11111111-1111-4111-8111-111111111111';
+
+// u1 owns the workspace; u2 is an admin, u3 an editor, u4 a viewer; u5 is outside it.
 function setup() {
-  return fakeDb({ projects: [{ id: 'p1', user_id: 'u1', name: 'Stripe', root_url: 'https://www.stripe.com/' }] });
+  return fakeDb({
+    projects: [{ id: 'p1', user_id: 'u1', workspace_id: WS, name: 'Stripe', root_url: 'https://www.stripe.com/' }],
+    workspace_members: [
+      { workspace_id: WS, user_id: 'u1', role: 'owner' }, { workspace_id: WS, user_id: 'u2', role: 'admin' },
+      { workspace_id: WS, user_id: 'u3', role: 'editor' }, { workspace_id: WS, user_id: 'u4', role: 'viewer' },
+    ],
+  });
 }
+
+test('publishing a changelog is for admins and owners of the workspace', async () => {
+  const db = setup();
+  const log = await createLog(db, 'u2', 'p1');
+  assert.equal(log.verified, false);
+  await assert.rejects(createLog(db, 'u3', 'p1'), { code: 'forbidden', status: 403 });
+  await assert.rejects(createLog(db, 'u4', 'p1'), { code: 'forbidden' });
+  await assert.rejects(createLog(db, 'u5', 'p1'), { code: 'not_found' });
+  // The same split applies to changing and removing it.
+  await assert.rejects(updateLog(db, 'u3', log.id, { title: 'x' }), { code: 'forbidden' });
+  await assert.rejects(unpublishLog(db, 'u5', log.id), { code: 'not_found' });
+  assert.equal((await updateLog(db, 'u1', log.id, { title: 'Renamed' })).title, 'Renamed');
+});
 
 test('createLog is unlisted by default, owner only', async () => {
   const db = setup();

@@ -3,6 +3,8 @@
 // fake. Nothing here reads snapshots: entries are narrated copies.
 
 import { narrateDiff } from './narrate.js';
+import { can } from '../workspace/permissions.js';
+import { workspaceRole } from '../workspace/access.js';
 import { allowedSlugs, hostOf, parseRef, slugFromHost } from './refs.js';
 import { newToken, newVerifyToken } from './tokens.js';
 import { instructions, verifyDomain } from './verify.js';
@@ -130,9 +132,16 @@ export async function listListed(db, limit = 60) {
 
 /* ---- owner operations (the caller has already authenticated the user) ---- */
 
+// Publishing is an admin job in the log's workspace. Someone outside it gets
+// "not found", as if the log did not exist.
 async function ownedLog(db, userId, id) {
-  const { data } = await db.from('public_logs').select('*').eq('id', id).eq('user_id', userId).maybeSingle();
+  const { data } = await db.from('public_logs').select('*').eq('id', id).maybeSingle();
   if (!data) throw new ChangelogError('not_found', 'Changelog not found.', 404);
+  const role = await workspaceRole(db, userId, data.workspace_id);
+  if (!role) throw new ChangelogError('not_found', 'Changelog not found.', 404);
+  if (!can(role, 'log.publish')) {
+    throw new ChangelogError('forbidden', 'Only admins and owners can change a published changelog.', 403);
+  }
   return data;
 }
 
@@ -148,19 +157,23 @@ export function ownerView(row) {
   };
 }
 
-export async function listOwnerLogs(db, userId) {
-  const { data } = await db.from('public_logs').select('*').eq('user_id', userId).order('created_at', { ascending: false });
+// The changelogs of a workspace the caller belongs to (the route has checked that).
+export async function listOwnerLogs(db, workspaceId) {
+  const { data } = await db.from('public_logs').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false });
   return (data || []).map(ownerView);
 }
 
 export async function createLog(db, userId, projectId) {
   const { data: project } = await db
     .from('projects')
-    .select('id, name, root_url')
+    .select('id, name, root_url, workspace_id')
     .eq('id', projectId)
-    .eq('user_id', userId)
     .maybeSingle();
-  if (!project) throw new ChangelogError('not_found', 'Project not found.', 404);
+  const role = project ? await workspaceRole(db, userId, project.workspace_id) : null;
+  if (!role) throw new ChangelogError('not_found', 'Project not found.', 404);
+  if (!can(role, 'log.publish')) {
+    throw new ChangelogError('forbidden', 'Only admins and owners can publish a changelog.', 403);
+  }
   const host = hostOf(project.root_url);
   let siteUrl = null;
   try {
@@ -186,6 +199,7 @@ export async function createLog(db, userId, projectId) {
       throw new ChangelogError('log_limit', `You can publish up to ${MAX_LOGS_PER_USER} changelogs.`, 402);
     }
     if (/project_not_found/.test(error.message)) throw new ChangelogError('not_found', 'Project not found.', 404);
+    if (/forbidden/.test(error.message)) throw new ChangelogError('forbidden', 'Only admins and owners can publish a changelog.', 403);
     throw error;
   }
   return ownerView(data);
@@ -225,7 +239,7 @@ export async function updateLog(db, userId, id, patch) {
   }
 
   if (!Object.keys(set).length) return ownerView(row);
-  const { data, error } = await db.from('public_logs').update(set).eq('id', id).eq('user_id', userId).select('*').single();
+  const { data, error } = await db.from('public_logs').update(set).eq('id', id).select('*').single();
   if (error) {
     if (error.code === '23505') throw new ChangelogError('slug_taken', 'That address is taken.', 409);
     throw error;
@@ -245,7 +259,6 @@ export async function unpublishLog(db, userId, id) {
       ...(row.listed && { token: newToken() }),
     })
     .eq('id', id)
-    .eq('user_id', userId)
     .select('*')
     .single();
   if (error) throw error;
@@ -254,7 +267,7 @@ export async function unpublishLog(db, userId, id) {
 
 export async function deleteLog(db, userId, id) {
   await ownedLog(db, userId, id);
-  const { error } = await db.from('public_logs').delete().eq('id', id).eq('user_id', userId);
+  const { error } = await db.from('public_logs').delete().eq('id', id);
   if (error) throw error;
 }
 
@@ -291,7 +304,6 @@ export async function verifyLog(db, userId, id, deps) {
     .from('public_logs')
     .update({ verified_at: new Date().toISOString(), verified_via: res.via })
     .eq('id', id)
-    .eq('user_id', userId)
     .select('*')
     .single();
   if (error) throw error;

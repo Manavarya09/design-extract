@@ -7,6 +7,7 @@ import { BUNDLE_FILES } from '../../../../../../lib/vault/bundle.js';
 import { readBundle, readShot } from '../../../../../../lib/vault/files.js';
 import { fail, requireUser } from '../../../../../../lib/vault/core.js';
 import { isUuid } from '../../../../../../lib/vault/files.js';
+import { snapshotAccess } from '../../../../../../lib/workspace/access.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,8 +20,8 @@ export async function GET(request, { params }) {
   const { id, kind } = await params;
   if (!isUuid(id)) return fail(404, 'not_found', 'Snapshot not found.');
 
-  const { data: snap } = await auth.db.from('snapshots').select('id, url').eq('id', id).eq('user_id', auth.user.id).maybeSingle();
-  if (!snap) return fail(404, 'not_found', 'Snapshot not found.');
+  const access = await snapshotAccess(auth.db, auth.user, id, 'workspace.view', 'id, url, workspace_id');
+  if (access instanceof Response) return access;
 
   if (kind === 'shot') {
     const buf = await readShot(id);

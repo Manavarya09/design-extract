@@ -86,7 +86,7 @@ export function parseUpdateBody(body) {
  */
 export function mapMonitorError(message, limits = null) {
   const m = String(message || '');
-  const key = ['monitor_limit', 'interval_too_short', 'bad_interval', 'project_not_found', 'monitor_not_found', 'bad_status', 'project_limit']
+  const key = ['monitor_limit', 'interval_too_short', 'bad_interval', 'project_not_found', 'monitor_not_found', 'bad_status', 'project_limit', 'workspace_not_found', 'forbidden']
     .find((k) => m.includes(k));
   if (!key && /duplicate key|monitors_user_project_url/.test(m)) {
     return { status: 409, code: 'monitor_exists', error: 'You already watch this page in that project.' };
@@ -107,6 +107,10 @@ export function mapMonitorError(message, limits = null) {
       return { status: 409, code: 'project_limit', error: 'You have reached your project limit.' };
     case 'monitor_not_found':
       return { status: 404, code: 'not_found', error: 'That monitor was not found.' };
+    case 'workspace_not_found':
+      return { status: 404, code: 'not_found', error: 'That workspace was not found.' };
+    case 'forbidden':
+      return { status: 403, code: 'forbidden', error: 'Your role in this workspace does not allow changing monitors. Ask an editor or admin.' };
     case 'bad_status':
       return { status: 400, code: 'bad_request', error: 'Unknown status.' };
     default:

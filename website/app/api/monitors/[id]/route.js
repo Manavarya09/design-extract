@@ -6,6 +6,7 @@
 //        GET and POST today; the page uses it.
 
 import { accountsConfigured, adminClient, getUser } from '../../../../lib/account.js';
+import { workspaceRole } from '../../../../lib/workspace/access.js';
 import { isUuid, parseUpdateBody, mapMonitorError, publicMonitor } from '../../../../lib/monitors-api.js';
 
 export const runtime = 'nodejs';
@@ -25,9 +26,8 @@ async function context(request, params) {
 }
 
 async function remove(user, id) {
-  const { data, error } = await adminClient().from('monitors').delete().eq('id', id).eq('user_id', user.id).select('id');
+  const { error } = await adminClient().rpc('delete_monitor', { p_user: user.id, p_id: id });
   if (error) return fail(mapMonitorError(error.message));
-  if (!data?.length) return fail(mapMonitorError('monitor_not_found'));
   return Response.json({ ok: true });
 }
 
@@ -46,7 +46,8 @@ async function update(user, id, body) {
     const limits = { plan: 'pro', max_monitors: 1 };
     // A downgraded account that tries to resume lands here: tell it why.
     if (/monitor_limit/.test(error.message)) {
-      const { data: l } = await adminClient().rpc('monitor_limits', { p_user: user.id });
+      const { data: m } = await adminClient().from('monitors').select('workspace_id').eq('id', id).maybeSingle();
+      const { data: l } = await adminClient().rpc('monitor_limits', { p_user: user.id, p_workspace: m?.workspace_id ?? null });
       Object.assign(limits, Array.isArray(l) ? l[0] : l);
     }
     return fail(mapMonitorError(error.message, limits));
@@ -58,8 +59,8 @@ export async function GET(request, { params }) {
   const c = await context(request, params);
   if (c.res) return c.res;
   const db = adminClient();
-  const { data: monitor } = await db.from('monitors').select('*').eq('id', c.id).eq('user_id', c.user.id).maybeSingle();
-  if (!monitor) return fail(mapMonitorError('monitor_not_found'));
+  const { data: monitor } = await db.from('monitors').select('*').eq('id', c.id).maybeSingle();
+  if (!monitor || !(await workspaceRole(db, c.user.id, monitor.workspace_id))) return fail(mapMonitorError('monitor_not_found'));
   const { data: checks } = await db.from('monitor_checks')
     .select('id, checked_at, outcome, drift_score, snapshot_id, note')
     .eq('monitor_id', c.id).order('checked_at', { ascending: false }).limit(20);

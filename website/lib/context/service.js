@@ -153,6 +153,7 @@ function userError(status, code, error) {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SQL_ERRORS = {
   project_not_found: [404, 'Project not found.'],
+  forbidden: [403, 'Only admins and owners of the workspace can create or revoke tokens.'],
   key_limit: [409, 'This project is at its token limit. Revoke one to create another.'],
   pin_required: [402, 'Free plans serve a pinned snapshot. Pick a snapshot, or upgrade to follow the latest.'],
   snapshot_not_found: [404, 'That snapshot is not in this project.'],
