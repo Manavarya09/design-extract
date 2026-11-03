@@ -230,9 +230,12 @@ export async function POST(request) {
               try { controller.enqueue(ndjson(frameEvent(frame))); } catch { /* stream closed */ }
             }
           : undefined;
-        const theatreOpts = theatre
-          ? { onScreencastFrame, screencastOpts: THEATRE_SCREENCAST_OPTS }
-          : {};
+        // The viewport screenshot rides along in the cache, so "Save as a project"
+        // keeps it with the snapshot instead of saving one with no picture.
+        const theatreOpts = {
+          viewportScreenshot: true,
+          ...(theatre && { onScreencastFrame, screencastOpts: THEATRE_SCREENCAST_OPTS }),
+        };
 
         let design;
         try {
