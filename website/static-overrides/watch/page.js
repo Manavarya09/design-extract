@@ -40,7 +40,7 @@ export default function WatchPage() {
             </h1>
             <p className="lede" style={{ marginTop: 18, maxWidth: '52ch' }}>
               Real headless Chromium opens the page and reads its design system in real time.
-              Your first run is free when you sign in. Then share the result.
+              Your first read is free. Sign in for 3 more, or run any site free in your terminal.
             </p>
           </div>
         </section>

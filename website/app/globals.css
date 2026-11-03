@@ -2126,3 +2126,13 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
 /* Pill inputs show focus on the whole pill. */
 .dx-form:focus-within, .thtr-form:focus-within { outline: 2px solid var(--purple-btn); outline-offset: 3px; }
 .dx-form-input:focus, .thtr-form-input:focus { outline: none; }
+
+/* Public site account button */
+.pub-acct { position: relative; }
+.pub-acct-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--hairline-2); background: var(--lime); color: var(--navy); font: 700 15px/1 var(--ff-sans); cursor: pointer; }
+.pub-acct-btn:focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
+.pub-acct-menu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; padding: 12px; border-radius: 14px; background: var(--surface); box-shadow: 0 12px 32px rgba(27, 29, 58, .14); z-index: 60; }
+.pub-acct-name { margin: 0 0 2px; font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pub-acct-left { margin: 0 0 10px; font-size: 13px; color: var(--fg-3); }
+.pub-acct-menu button { width: 100%; height: 36px; border: 1px solid var(--hairline-2); border-radius: 999px; background: none; font: 600 14px/1 var(--ff-sans); color: var(--fg); cursor: pointer; }
+.pub-acct-menu button:hover { background: var(--bg-2); }

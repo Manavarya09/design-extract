@@ -45,7 +45,7 @@ function Hero() {
               <a href="#demo" className="btn-pill">Read a site<span className="btn-pill-arrow"><Arrow /></span></a>
               <CopyCmd cmd="npx designlang stripe.com" />
             </div>
-            <p className="hero-note">Free and open source. MIT licensed.</p>
+            <p className="hero-note">Your first read here is free. Sign in for 3 more. The CLI is free and open source.</p>
           </div>
 
           <div className="hero-art" role="img" aria-label="What designlang read from stripe.com: its palette, its typeface Söhne at weight 300, its spacing scale and the token for its brand colour">

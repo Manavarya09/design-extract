@@ -7,6 +7,8 @@ import StructuredData from './components/StructuredData';
 import StarCount from './components/StarCount';
 import MobileMenu from './components/MobileMenu';
 import SiteChrome from './components/SiteChrome';
+import AccountButton from './components/public/AccountButton';
+import SignInDialog from './components/public/SignInDialog';
 import NavLinks from './components/NavLinks';
 import RevealObserver from './components/RevealObserver';
 import {
@@ -153,6 +155,7 @@ async function Nav() {
             </svg>
             <StarCount initial={stars} />
           </a>
+          <AccountButton />
           <a href="/docs/getting-started" className="nav-cta">Get the CLI</a>
           <MobileMenu stars={stars} />
         </div>
@@ -277,6 +280,7 @@ export default function RootLayout({ children }) {
         <SiteChrome nav={<Nav />} footer={<Footer />} extras={<SponsorSlot />}>
           {children}
         </SiteChrome>
+        <SignInDialog />
         <RevealObserver />
         {/* Vercel-only scripts: they 404 on the static site. */}
         {!STATIC_SITE && <Analytics />}

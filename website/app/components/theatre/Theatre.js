@@ -6,8 +6,6 @@ import BrowserStage from './BrowserStage.js';
 import SystemRail from './SystemRail.js';
 import StageTicker from './StageTicker.js';
 import ResultViewer from '../ResultViewer.js';
-import ShareExtractionButton from '../ShareExtractionButton.js';
-import SaveToProject from './SaveToProject';
 import { livePausedMessage } from '../../../lib/static-site.js';
 import { LIVE_API, apiFetch, paywallFrom } from '../../../lib/api.js';
 import { STRIPE_SAMPLE } from './sample.js';
@@ -107,7 +105,7 @@ export default function Theatre({
         runningRef.current = false;
         return;
       }
-      const gated = await paywallFrom(res);
+      const gated = await paywallFrom(res, url);
       if (gated) {
         dispatch({ type: 'error', error: gated.error });
         runningRef.current = false;
@@ -229,8 +227,6 @@ export default function Theatre({
           <div className="thtr-output-head">
             <h3 className="thtr-output-title">Everything designlang read from {hostOf(activeUrl)}</h3>
             <div className="thtr-actions">
-              {state.hash && <ShareExtractionButton url={activeUrl} hash={state.hash} summary={state.summary} files={state.files} />}
-              {state.hash && <SaveToProject url={activeUrl} hash={state.hash} />}
             </div>
           </div>
           <ResultViewer files={state.files} onDownloadZip={handleDownload} downloadBusy={downloadBusy} />
