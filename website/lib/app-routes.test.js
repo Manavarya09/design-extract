@@ -1,0 +1,134 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  APP_PREFIXES, APP_ORIGIN, SITE_ORIGIN, appHref, isAppPath, isSharedPath, oauthRedirect, routeRequest, siteHref,
+} from './app-routes.js';
+import { respond } from '../cloudflare/site.js';
+import { NAV_ITEMS } from './app-nav.js';
+
+const WEB = join(dirname(fileURLToPath(import.meta.url)), '..');
+const jsonc = (file) => JSON.parse(readFileSync(join(WEB, file), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+
+test('app paths: prefixes and what sits below them, nothing that only starts the same', () => {
+  for (const p of ['/dashboard', '/dashboard/', '/projects/view', '/account/usage', '/log/manage', '/retheme?project=1', '/intel']) {
+    assert.equal(isAppPath(p), true, p);
+  }
+  for (const p of ['/', '/pricing', '/features/brand-context', '/docs', '/log', '/log/view', '/s', '/ds/view', '/gallery', '/accounting', '/guardian']) {
+    assert.equal(isAppPath(p), false, p);
+  }
+});
+
+test('shared files are served on both hosts', () => {
+  for (const p of ['/_next/static/chunks/a.js', '/brand-mark.svg', '/robots.txt', '/favicon.ico', '/404']) assert.equal(isSharedPath(p), true, p);
+  for (const p of ['/pricing', '/dashboard', '/']) assert.equal(isSharedPath(p), false, p);
+});
+
+test('designlang.app sends app routes to the app host with the path and query kept', () => {
+  assert.deepEqual(routeRequest('https://designlang.app/projects/view?id=abc&tab=assets'), {
+    action: 'redirect', status: 301, location: 'https://app.designlang.app/projects/view?id=abc&tab=assets',
+  });
+  assert.equal(routeRequest('https://designlang.app/dashboard/').location, 'https://app.designlang.app/dashboard/');
+  assert.equal(routeRequest('https://designlang.app/account').location, 'https://app.designlang.app/account');
+  for (const p of ['/', '/pricing', '/features', '/docs/mcp', '/gallery/stripe.com', '/brand-mark.svg', '/_next/static/x.js']) {
+    assert.deepEqual(routeRequest(`https://designlang.app${p}`), { action: 'pass' }, p);
+  }
+});
+
+test('app.designlang.app: / is the overview, app routes stay, marketing pages go home', () => {
+  assert.deepEqual(routeRequest('https://app.designlang.app/?welcome=pro'), {
+    action: 'redirect', status: 302, location: 'https://app.designlang.app/dashboard/?welcome=pro',
+  });
+  assert.equal(routeRequest('https://app.designlang.app/').location, 'https://app.designlang.app/dashboard/');
+  for (const p of ['/dashboard/', '/retheme', '/guard', '/projects/kit?id=1', '/account/usage', '/_next/static/a.css', '/favicon.svg', '/404']) {
+    assert.deepEqual(routeRequest(`https://app.designlang.app${p}`), { action: 'pass' }, p);
+  }
+  assert.deepEqual(routeRequest('https://app.designlang.app/pricing?interval=year'), {
+    action: 'redirect', status: 301, location: 'https://designlang.app/pricing?interval=year',
+  });
+  assert.equal(routeRequest('https://app.designlang.app/features/agency').location, 'https://designlang.app/features/agency');
+});
+
+test('other hosts (localhost, previews) always pass', () => {
+  for (const u of ['http://localhost:3000/pricing', 'http://localhost:3000/dashboard', 'https://designlang.example.workers.dev/', 'not a url']) {
+    assert.deepEqual(routeRequest(u), { action: 'pass' }, u);
+  }
+});
+
+test('the Worker redirects only GET and HEAD, and hands everything else to the assets', () => {
+  const r = respond(new Request('https://designlang.app/guard?x=1'));
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('location'), 'https://app.designlang.app/guard?x=1');
+  const home = respond(new Request('https://app.designlang.app/?welcome=team'));
+  assert.equal(home.status, 302);
+  assert.equal(home.headers.get('cache-control'), 'no-store');
+  assert.equal(respond(new Request('https://designlang.app/pricing')), null);
+  assert.equal(respond(new Request('https://designlang.app/dashboard', { method: 'POST' })), null);
+});
+
+test('wrangler.jsonc runs the Worker first for exactly the app routes', () => {
+  const site = jsonc('wrangler.jsonc');
+  assert.equal(site.main, 'cloudflare/site.js');
+  assert.equal(site.assets.binding, 'ASSETS');
+  const want = APP_PREFIXES.flatMap((p) => [p, `${p}/*`]).sort();
+  assert.deepEqual([...site.assets.run_worker_first].sort(), want);
+  assert.deepEqual(site.routes, [{ pattern: 'designlang.app', custom_domain: true }]);
+});
+
+test('wrangler.app.jsonc serves the same export on app.designlang.app', () => {
+  const app = jsonc('wrangler.app.jsonc');
+  const site = jsonc('wrangler.jsonc');
+  assert.notEqual(app.name, site.name);
+  assert.equal(app.main, site.main);
+  assert.equal(app.assets.directory, site.assets.directory);
+  assert.deepEqual(app.routes, [{ pattern: 'app.designlang.app', custom_domain: true }]);
+  assert.deepEqual(app.assets.run_worker_first, ['/*', '!/_next/*']);
+});
+
+test('links between the hosts are absolute only on the real hosts', () => {
+  assert.equal(appHref('/dashboard', 'designlang.app'), `${APP_ORIGIN}/dashboard`);
+  assert.equal(appHref('/dashboard', 'app.designlang.app'), '/dashboard');
+  assert.equal(appHref('/dashboard', 'localhost'), '/dashboard');
+  assert.equal(siteHref('/pricing', 'app.designlang.app'), `${SITE_ORIGIN}/pricing`);
+  assert.equal(siteHref('/pricing', 'designlang.app'), '/pricing');
+});
+
+test('OAuth returns to the app host after a sign-in on the marketing site', () => {
+  assert.equal(oauthRedirect('https://designlang.app/pricing'), 'https://app.designlang.app/dashboard/');
+  assert.equal(oauthRedirect('https://designlang.app/'), 'https://app.designlang.app/dashboard/');
+  assert.equal(oauthRedirect('https://designlang.app/retheme?project=p1'), 'https://app.designlang.app/retheme?project=p1');
+  assert.equal(oauthRedirect('https://app.designlang.app/guard#rules'), 'https://app.designlang.app/guard');
+  assert.equal(oauthRedirect('http://localhost:3000/pricing'), 'http://localhost:3000/pricing');
+});
+
+// Every page under app/ either belongs to the app (and the sidebar reaches
+// it) or is a marketing / public page. Nothing is orphaned.
+function pages(dir, base = '') {
+  const out = [];
+  for (const name of readdirSync(dir)) {
+    if (name === 'api' || name.startsWith('_') || name === 'components') continue;
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) out.push(...pages(full, `${base}/${name}`));
+    else if (name === 'page.js') out.push(base || '/');
+  }
+  return out;
+}
+
+// App pages reached from inside another page rather than the sidebar.
+const REACHED_FROM_A_PAGE = {
+  '/projects/view': '/projects', '/projects/diff': '/projects/view', '/projects/tokens': '/projects/view', '/projects/debt': '/projects/view',
+  '/debt/report': '/debt', '/workspace/join': 'an invite link', '/admin/ops': 'operators only',
+};
+
+test('every app page is in the sidebar or linked from a page that is', () => {
+  const hrefs = new Set(NAV_ITEMS.map((i) => i.path));
+  const appPages = pages(join(WEB, 'app')).filter(isAppPath);
+  assert.ok(appPages.length > 20);
+  for (const p of appPages) {
+    assert.ok(hrefs.has(p) || REACHED_FROM_A_PAGE[p], `${p} has no way in from the app`);
+  }
+  for (const i of NAV_ITEMS) assert.equal(isAppPath(i.path), true, `${i.id} points outside the app`);
+  assert.ok(existsSync(join(WEB, 'app/dashboard/page.js')));
+});
