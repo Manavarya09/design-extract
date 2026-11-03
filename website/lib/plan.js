@@ -47,7 +47,7 @@ export function jobLines(key) {
   return [
     { job: 'retheme', label: `${n(l.rethemes)} re-theme pull requests a month` },
     { job: 'guard', label: `${n(l.prChecks)} pull request checks a month, and MCP brand rules in your editor` },
-    { job: 'intel', label: `${n(l.competitors)} competitors watched, with alerts and the weekly brief` },
+    { job: 'intel', label: `${n(l.competitors)} competitors watched daily, with instant alerts and the Monday brief${key === 'agency' ? ' (white-label)' : ''}` },
   ];
 }
 
