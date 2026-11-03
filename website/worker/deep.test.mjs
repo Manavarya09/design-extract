@@ -151,6 +151,15 @@ test('the byte cap stops the crawl', async () => {
   assert.ok(w.probes.length < 15, `probed ${w.probes.length}`);
 });
 
+test('heavy HTML probes leave room to read pages (probing gets half the data budget)', async () => {
+  const pages = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`/s${i}/x`, `kind${i % 12}`]));
+  const w = world({ pages, opts: { probeBytes: 500_000 } });
+  const caps = { ...DEEP_CAPS, maxBytes: 10_000_000 };
+  assert.equal(await runDeepJob(job(), w.deps, caps), 'done');
+  assert.ok(w.extracted.length > 0, 'read at least one page');
+  assert.ok(w.probes.length <= 14, `probed ${w.probes.length}`);
+});
+
 test('the request cap stops the crawl', async () => {
   const pages = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`/s${i}/x`, `kind${i}`]));
   const w = world({ pages, opts: { requests: DEEP_CAPS.maxRequests + 1 } });
