@@ -21,7 +21,9 @@ function walk(dir, out = []) {
 // [{ file, line, code }] for every place the source answers 402.
 export function find402Codes() {
   const found = [];
-  for (const file of [...walk(join(ROOT, 'lib')), ...walk(join(ROOT, 'app', 'api'))]) {
+  // logos.js is SVG path data, where 402 is just a number.
+  const files = [...walk(join(ROOT, 'lib')), ...walk(join(ROOT, 'app', 'api'))].filter((f) => !f.endsWith('stack-xray/logos.js'));
+  for (const file of files) {
     const lines = readFileSync(file, 'utf8').split('\n');
     lines.forEach((line, i) => {
       if (!/\b402\b/.test(line)) return;
