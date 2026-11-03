@@ -134,11 +134,20 @@ const INTERNAL_SUFFIXES = [
   'localdomain', 'intranet', 'corp', 'private',
 ];
 
-// Wildcard-DNS services that turn "a.b.c.d.<svc>" into A a.b.c.d. These are
-// the cheapest DNS-rebinding aid, so the embedded IP is checked synchronously.
-const WILDCARD_DNS = ['nip.io', 'sslip.io', 'xip.io', 'traefik.me', 'localtest.me', 'lvh.me', 'vcap.me'];
+// Wildcard-DNS services that map a name containing an IP to that IP
+// (a.b.c.d.nip.io, foo-10-0-0-1.sslip.io, 0a000001.nip.io, and sslip.io's
+// dashed IPv6 form 2a01-4f8--1.sslip.io). Defence in depth only: the DNS check
+// in net-guard.js and the egress proxy are what actually enforce safety.
+const WILDCARD_DNS = [
+  'nip.io', 'sslip.io', 'xip.io', 'xip.name', 'traefik.me', 'nip.direct', '1u.ms',
+  'localtest.me', 'lvh.me', 'vcap.me', 'localhost.direct', 'local.gd', 'lacolhost.com',
+  'localho.st', 'fuf.me', 'lcl.host', 'localdev.me', 'ip6-localhost',
+];
 // Names that always point at loopback.
-const ALWAYS_LOOPBACK = ['localtest.me', 'lvh.me', 'vcap.me'];
+const ALWAYS_LOOPBACK = [
+  'localtest.me', 'lvh.me', 'vcap.me', 'localhost.direct', 'local.gd', 'lacolhost.com',
+  'localho.st', 'fuf.me', 'lcl.host', 'localdev.me', 'ip6-localhost', 'ip6-loopback',
+];
 
 function endsWithDomain(host, domain) {
   return host === domain || host.endsWith(`.${domain}`);
@@ -149,6 +158,33 @@ export function normalizeHost(host) {
   let h = String(host || '').trim().toLowerCase();
   if (h.startsWith('[') && h.endsWith(']')) h = h.slice(1, -1);
   return h.replace(/\.+$/, '');
+}
+
+// Every IP address a wildcard-DNS prefix could encode, wherever it sits in a
+// label: dotted or dashed IPv4 (also behind a prefix such as "foo-127-0-0-1"),
+// 8-digit hex IPv4, and dashed IPv6 ('-' stands for ':').
+function embeddedAddresses(prefix) {
+  const out = [];
+  const flat = prefix.replace(/\./g, '-');
+  for (const m of prefix.matchAll(/(?<!\d)(\d{1,3})[.-](\d{1,3})[.-](\d{1,3})[.-](\d{1,3})(?!\d)/g)) {
+    out.push(`${m[1]}.${m[2]}.${m[3]}.${m[4]}`);
+  }
+  for (const m of prefix.matchAll(/[0-9a-f]{8}/g)) {
+    const n = parseInt(m[0], 16);
+    out.push(`${n >>> 24}.${(n >>> 16) & 255}.${(n >>> 8) & 255}.${n & 255}`);
+  }
+  // IPv6: try every start offset of every hex/dash run, so a prefix like
+  // "app-fe80--1" still reveals fe80::1.
+  for (const run of flat.match(/[0-9a-f-]{2,}/g) || []) {
+    for (let i = 0; i < run.length; i++) {
+      // Start at the run's start or just after a dash, never on a dash, so the
+      // tail of a public address ("4f8--1" inside 2a01-4f8--1) isn't misread.
+      if (i > 0 && (run[i - 1] !== '-' || run[i] === '-')) continue;
+      const cand = run.slice(i).replace(/^-(?!-)/, '').replace(/-/g, ':');
+      if (cand.includes(':') && parseIPv6(cand)) out.push(cand);
+    }
+  }
+  return out;
 }
 
 // Syntactic hostname check for a normalized, non-IP hostname.
@@ -164,20 +200,9 @@ export function hostnameProblem(host) {
   }
   for (const d of WILDCARD_DNS) {
     if (!host.endsWith(`.${d}`)) continue;
-    const labels = host.slice(0, -(d.length + 1)).split('.');
-    // 10.0.0.1.nip.io, www.10-0-0-1.nip.io, 0a000001.nip.io
-    for (let i = 0; i + 4 <= labels.length; i++) {
-      const cand = labels.slice(i, i + 4).join('.');
-      if (IPV4.test(cand) && !isPublicIp(cand)) return 'Private IP addresses are not allowed';
-    }
-    for (const l of labels) {
-      const dashed = l.replace(/-/g, '.');
-      if (IPV4.test(dashed) && !isPublicIp(dashed)) return 'Private IP addresses are not allowed';
-      if (/^[0-9a-f]{8}$/.test(l)) {
-        const n = parseInt(l, 16);
-        const ip = `${n >>> 24}.${(n >>> 16) & 255}.${(n >>> 8) & 255}.${n & 255}`;
-        if (!isPublicIp(ip)) return 'Private IP addresses are not allowed';
-      }
+    const embedded = host.slice(0, -(d.length + 1));
+    if (embeddedAddresses(embedded).some((ip) => !isPublicIp(ip))) {
+      return 'Private IP addresses are not allowed';
     }
   }
   return null;

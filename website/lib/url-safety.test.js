@@ -213,6 +213,29 @@ for (const u of ACCEPTED_URLS) {
   });
 }
 
+const WILDCARD_REJECTED = [
+  // IPv4 embedded in part of a label, behind or ahead of other text.
+  'foo-127-0-0-1.sslip.io', 'app.foo-10-0-0-1.sslip.io', 'x169-254-169-254.nip.io', '127-0-0-1-app.nip.io',
+  'a.b.192.168.1.1.nip.io', 'pre-0a000001-post.nip.io', 'zz7f000001.nip.io', 'foo.169.254.169.254.xip.io',
+  // sslip.io dashed IPv6 ('-' -> ':').
+  '--1.sslip.io', 'fe80--1.sslip.io', 'fd00-1--2.sslip.io', 'app-fe80--1.sslip.io', '0-0-0-0-0-ffff-7f00-1.sslip.io',
+  '--ffff-127-0-0-1.sslip.io',
+  // Loopback wildcard domains.
+  'localhost.direct', 'api.localhost.direct', 'local.gd', 'foo.local.gd', 'lacolhost.com', 'x.localho.st',
+  'fuf.me', 'a.b.lcl.host', 'myapp.localdev.me', 'foo.vcap.me',
+];
+for (const u of WILDCARD_REJECTED) {
+  test(`rejects wildcard-DNS host ${u}`, () => {
+    assert.equal(validateTargetUrl(u).ok, false, u);
+  });
+}
+
+test('wildcard-DNS hosts embedding a public address are not rejected syntactically', () => {
+  for (const u of ['foo-8-8-8-8.sslip.io', '8.8.8.8.nip.io', '2a01-4f8-c17-b8f-1-2-3-4.sslip.io']) {
+    assert.equal(validateTargetUrl(u).ok, true, u);
+  }
+});
+
 test('strips the trailing dot from an accepted hostname', () => {
   assert.equal(validateTargetUrl('https://example.com.').url, 'https://example.com/');
 });
