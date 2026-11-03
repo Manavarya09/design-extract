@@ -91,12 +91,12 @@ export default async function GuidePage({ params }) {
         <div className="wrap">
           <div className="cta-band">
             <div>
-              <h2>Make your AI build <strong>on-brand</strong></h2>
-              <p>Read a site with the free CLI, or let designlang re-theme your repo and keep Cursor and Claude on your brand.</p>
+              <h2>Try it on <strong>any site</strong></h2>
+              <p>One command, no account: <code>npx designlang stripe.com</code>.</p>
             </div>
             <div className="cta-band-actions">
               <PillLink href="/docs/getting-started">Get started free</PillLink>
-              <a href="/pricing" className="btn">See pricing</a>
+              <a href="/docs/cli-reference" className="btn">CLI reference</a>
             </div>
           </div>
         </div>

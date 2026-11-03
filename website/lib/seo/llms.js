@@ -35,7 +35,6 @@ const INSTALL = [
 const DIFFERS = [
   '- vs **Style Dictionary / Tokens Studio**: designlang reads from a live URL. They read from hand-authored token sources or a Figma file.',
   '- vs **Subframe / v0 / Builder.io / Lovable**: those tools create UI. designlang extracts an existing system from a URL and feeds it to them.',
-  '- vs **Supernova**: Supernova manages a system authored in Figma or Storybook (Pro $399/month per its pricing page, checked 3 November 2026). designlang reads a live site. See https://designlang.app/compare/supernova',
   '- vs **design-extractor.com**: both write DESIGN.md; designlang is MIT licensed, needs no signup and adds DTCG, Tailwind, shadcn, multi-platform emitters, an MCP server and a brand-book PDF. See https://designlang.app/vs/design-extractor',
 ];
 
@@ -44,7 +43,7 @@ export function buildLlms({ version, definition, plans, freeRuns, jobs, jobLimit
   const featureName = Object.fromEntries(features.map((f) => [f.slug, f.name]));
   L.push('# designlang', '');
   L.push(`> ${definition}`, '');
-  L.push('In 2026 AI writes most UI, and UI written by AI tends to look generic and off-brand. designlang reads the design system of any live site and makes your AI build on-brand. The open-source CLI that does the reading is free. designlang.app sells three jobs on top of it.', '');
+  L.push('designlang reads the design system of any live site in a real browser and gives it back as tokens and rules your AI editor can follow. It is a free, open-source CLI.', '');
 
   L.push('## Key facts', '');
   L.push('- Command: `npx designlang <url>` (npm package `designlang`, Node.js 20 or later, no account or API key).');
@@ -56,21 +55,6 @@ export function buildLlms({ version, definition, plans, freeRuns, jobs, jobLimit
   L.push('- Author: Manav Arya Singh (https://manavaryasingh.com). The DESIGN.md spec is CC BY 4.0.');
   L.push('');
 
-  L.push('## designlang.app: the three paid jobs', '');
-  for (const j of jobs) {
-    const depth = (j.features || []).map((s) => `[${featureName[s] || s}](${SITE}/features/${s})`).concat((j.tools || []).map(([name]) => name));
-    L.push(`- [${j.name}](${SITE}${j.href}): ${j.title}. ${j.pitch}${depth.length ? ` Supporting depth: ${depth.join(', ')}.` : ''}`);
-  }
-  L.push('');
-
-  L.push('## Pricing', '');
-  L.push(`- Free: the CLI, unlimited, on your own machine; ${freeRuns} live runs on designlang.app.`);
-  for (const key of ['pro', 'team', 'agency']) {
-    const p = plans[key];
-    const jobsLine = jobLimits?.[key] ? ` Includes ${allowance(jobLimits[key])};` : '';
-    L.push(`- ${p.name}: ${p.price} a month (${p.yearlyPrice} a year).${jobsLine} ${p.seats} seat${p.seats > 1 ? 's' : ''}, ${n(p.credits)} credits a month for one-off reads, ${p.projects} projects, ${p.monitors} monitors.`);
-  }
-  L.push(`- Enterprise on request. Details: ${SITE}/pricing`, '');
 
   L.push('## Quick install', '', ...INSTALL, '', 'Requires Node.js 20 or later. No account, no API key.', '');
 
@@ -88,11 +72,8 @@ export function buildLlms({ version, definition, plans, freeRuns, jobs, jobLimit
 
   L.push('## Docs', '');
   for (const d of docs) L.push(`- [${d.title}](${SITE}/docs/${d.slug}): ${d.summary}`);
-  L.push(`- [API reference](${SITE}/docs/api)`, '');
-
-  L.push('## Feature pages', '');
-  for (const f of features) L.push(`- [${f.name}](${SITE}/features/${f.slug}): ${f.summary}`);
   L.push('');
+
 
   L.push('## How it differs from comparable tools', '', ...DIFFERS);
   for (const c of comparisons || []) L.push(`- [${c.title}](${SITE}/compare/${c.slug})`);

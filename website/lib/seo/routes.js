@@ -16,26 +16,16 @@ const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(proces
 
 // Routes that are private, app-only or share links. robots.txt disallows them
 // and their pages carry noindex. Kept here so the tests can check both agree.
-export const PRIVATE_PREFIXES = [
-  '/api/', '/account', '/admin', '/dashboard', '/projects', '/workspace', '/settings',
-  '/monitors', '/compete', '/agency', '/bulk', '/history', '/reports', '/assistant',
-  '/connect', '/search', '/integrations', '/fonts', '/s$', '/s?', '/ds/', '/g/', '/x/', '/log/manage', '/log/embed', '/debt/report',
-];
+export const PRIVATE_PREFIXES = ['/api/'];
 
 // Static marketing pages: [path, source file under website/, priority].
-// Pages of the product (lib/app-routes.js: /retheme, /guard, /intel, /debt,
-// /extension ...) are served on app.designlang.app and 301 there from this
-// host, so this host's sitemap does not list them.
 const STATIC = [
   ['/', 'app/page.js', 1.0],
   ['/features', 'app/features/page.js', 0.9],
-  ['/pricing', 'app/pricing/page.js', 0.9],
   ['/design-systems', 'app/design-systems/page.js', 0.9],
   ['/guides', 'app/guides/page.js', 0.8],
   ['/gallery', 'app/gallery/page.js', 0.8],
   ['/docs', 'app/docs/page.js', 0.8],
-  ['/docs/api', 'app/docs/api/page.js', 0.6],
-  ['/watch', 'app/watch/page.js', 0.7],
   ['/studio', 'app/studio/page.js', 0.7],
   ['/motion', 'app/motion/page.js', 0.7],
   ['/spec', 'app/spec/page.js', 0.7],
@@ -43,11 +33,8 @@ const STATIC = [
   ['/vs/design-extractor', 'app/vs/design-extractor/page.js', 0.7],
   ['/drift', 'app/drift/page.js', 0.6],
   ['/build', 'app/build/page.js', 0.5],
-  ['/log', 'app/log/page.js', 0.5],
-  ['/bot', 'app/bot/page.js', 0.4],
   ['/changelog', 'app/changelog/page.js', 0.6],
   ['/blog/mcp-launch', 'app/blog/mcp-launch/page.js', 0.5],
-  ['/status', 'app/status/page.js', 0.3],
   ['/privacy', 'app/privacy/page.js', 0.2],
   ['/terms', 'app/terms/page.js', 0.2],
 ];
@@ -75,7 +62,6 @@ export function indexableRoutes() {
   const docsDate = lastCommit('lib/marketing/docs.js');
   for (const d of DOCS) routes.push({ path: `/docs/${d.slug}`, priority: 0.6, lastModified: d.slug === 'cli-reference' ? latest(docsDate, lastCommit('lib/docs/cli-reference.json')) : docsDate });
   const featDate = lastCommit('lib/marketing/features.js');
-  for (const slug of FEATURE_ORDER) routes.push({ path: `/features/${slug}`, priority: 0.8, lastModified: featDate });
   const cmpDate = lastCommit('lib/marketing/compare.js');
   for (const slug of COMPARE_ORDER) routes.push({ path: `/compare/${slug}`, priority: 0.6, lastModified: cmpDate });
   for (const g of GUIDES) routes.push({ path: `/guides/${g.slug}`, priority: 0.8, lastModified: new Date(`${g.updated}T00:00:00Z`).toISOString() });

@@ -46,7 +46,6 @@ export default async function BrandPage({ params }) {
   const date = fmtDate(b.generatedAt);
   const art = [...b.colors.roles.map((r) => r.hex), ...b.colors.neutrals.map((x) => x.hex)].slice(0, 8);
   const maxSpace = Math.max(...b.spacing, 1);
-  const retheme = `/retheme?site=${encodeURIComponent(b.host)}`;
 
   return (
     <main>
@@ -65,8 +64,8 @@ export default async function BrandPage({ params }) {
               {b.elements ? <span className="count-pill">{n(b.elements)} elements read</span> : null}
             </div>
             <div className="pg-hero-cta">
-              <PillLink href={retheme}>Use this design system in your app</PillLink>
-              <a href="#downloads" className="btn">Download tokens</a>
+              <PillLink href="#downloads">Download tokens</PillLink>
+              <a href="/docs/getting-started" className="btn">Read it yourself</a>
             </div>
           </div>
           <div className="dsx-hero-art" aria-hidden>
@@ -291,12 +290,12 @@ export default async function BrandPage({ params }) {
         <div className="wrap">
           <div className="cta-band" data-reveal>
             <div>
-              <h2>Use the {b.name} look in <strong>your app</strong></h2>
-              <p>Retheme opens a pull request that maps these tokens onto your Tailwind or shadcn theme. Brand Guard keeps Cursor and Claude on it afterwards.</p>
+              <h2>Read <strong>{b.host}</strong> yourself</h2>
+              <p>Run the free CLI to get these tokens, plus a Tailwind config, a shadcn theme and rules for Cursor and Claude.</p>
             </div>
             <div className="cta-band-actions">
-              <PillLink href={retheme}>Retheme my repo</PillLink>
-              <a href="/guard" className="btn">Brand Guard</a>
+              <PillLink href="/docs/getting-started">Get started</PillLink>
+              <a href="/docs/cli-reference" className="btn">CLI reference</a>
             </div>
           </div>
         </div>

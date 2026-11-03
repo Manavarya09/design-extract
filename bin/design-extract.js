@@ -9,7 +9,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const PKG_VERSION = JSON.parse(readFileSync(resolve(__dirname, '..', 'package.json'), 'utf-8')).version;
 import chalk from 'chalk';
 import ora from 'ora';
-import { extractDesignLanguage, stackBasicList } from '../src/index.js';
+import { extractDesignLanguage } from '../src/index.js';
 import { refineWithSmart } from '../src/classifiers/smart.js';
 import { crawlCanonicalPages } from '../src/multipage.js';
 import { crawlSite } from '../src/site.js';
@@ -137,9 +137,6 @@ program
   .option('--ignore <selectors...>', 'CSS selectors to remove before extraction')
   .option('--ignore-widgets', 'Also ignore a curated list of third-party widgets (Intercom, Drift, HubSpot chat, cookie banners, reCAPTCHA, etc.)  See `designlang widgets`.')
   .option('--storybook', 'Emit a runnable Storybook project (stories/, .storybook/, package.json) alongside the extraction')
-  .option('--no-consent', 'do not try to dismiss cookie/consent banners before extracting')
-  .option('--no-states', 'skip the hover/focus state probe (saves ~0.5s)')
-  .option('--lazy', 'scroll the page once before reading styles so lazy-rendered sections exist (can raise the element count past the 5000 cap on huge pages)')
   .option('--selector <css>', 'only extract design from elements matching this CSS selector (e.g. ".pricing-card")')
   .option('--system-chrome', 'use the system Chrome install instead of the bundled Chromium (skips the 150MB Playwright download)')
   .option('--tokens-legacy', 'Emit pre-v7 flat token JSON (backward compat)')
@@ -150,8 +147,6 @@ program
   .option('--no-prompts', 'skip writing the prompt-pack directory')
   .option('--no-design-md', 'skip writing the agent-native DESIGN.md (single-file, 8-section, YAML front matter)')
   .option('--responsive-shots', 'capture full-page PNGs at 4 breakpoints × (light,dark)')
-  .option('--responsive-deep', 'run the extraction at mobile 390, tablet 834 and desktop 1440 with device emulation: per-width tokens, what changes between them, screenshots, DTCG modes and a Tailwind responsive config')
-  .option('--interaction-capture', 'safely open menus, modals, tabs, accordions and tooltips, record hover/focus/active/disabled styles, and record scroll animations as WebM plus Framer Motion and CSS @keyframes')
   .option('--perf', 'measure Core Web Vitals + bundle profile (LCP/CLS/INP, JS/CSS/font/img bytes, third-party count)')
   .option('--palette <n>', 'compress the extracted palette to N perceptually distinct colours via LAB-space k-means (default: emit every unique colour)', parseInt)
   .option('--pdf', 'also render a print-ready brand-book PDF (chapter bookmarks, running footer, embedded tokens)')
@@ -242,13 +237,7 @@ program
         deepInteract: merged.deepInteract || merged.full,
         motionRuntime: merged.motionRuntime || merged.full,
         selector: merged.selector,
-        consent: opts.consent !== false,
-        states: opts.states !== false,
-        lazy: opts.lazy === true,
         channel: merged.systemChrome ? 'chrome' : undefined,
-        deepResponsive: merged.responsiveDeep === true,
-        deepInteractions: merged.interactionCapture === true,
-        deepOutDir: outDir,
       });
 
       // Responsive capture
@@ -471,10 +460,6 @@ program
       if (design.darkModePaired && design.darkModePaired.available) {
         files.push({ name: `${prefix}-dark-mode.json`, content: JSON.stringify(design.darkModePaired, null, 2), label: 'Dark Mode Pairing' });
       }
-      if (design.deep) {
-        const { deepArtifacts } = await import('../src/deep/index.js');
-        files.push(...deepArtifacts(design.deep, prefix));
-      }
       if (design.responsiveShots && Array.isArray(design.responsiveShots.shots) && design.responsiveShots.shots.length) {
         files.push({ name: `${prefix}-responsive.json`, content: JSON.stringify(design.responsiveShots, null, 2), label: 'Responsive Screenshots index' });
       }
@@ -489,10 +474,6 @@ program
       }
       if (design.stackIntel) {
         files.push({ name: `${prefix}-stack-intel.json`, content: JSON.stringify(design.stackIntel, null, 2), label: 'Stack Intel (CMS/analytics/experimentation)' });
-      }
-      if (design.stackXray?.detections?.length) {
-        // The free list: names and groups. Versions, confidence and evidence are part of designlang Cloud (Pro).
-        files.push({ name: `${prefix}-stack.json`, content: JSON.stringify({ signaturesVersion: design.stackXray.signaturesVersion, stack: stackBasicList(design.stackXray) }, null, 2), label: 'Stack (frameworks, CSS, component and icon libraries)' });
       }
       if (design.formStates) {
         files.push({ name: `${prefix}-form-states.json`, content: JSON.stringify(design.formStates, null, 2), label: 'Forms + States' });
@@ -1249,7 +1230,6 @@ program
         library: design.componentLibrary?.library,
         tone: design.voice?.tone,
         stack: design.stack?.framework,
-        detected: (design.stackXray?.detections || []).filter(d => !d.implied && ['framework', 'css', 'component', 'icons', 'animation'].includes(d.group)).slice(0, 8).map(d => d.name),
         intent: design.pageIntent?.type,
       };
     }
@@ -1292,7 +1272,6 @@ program
       console.log(line('Colours', `${summary.colors} tokens`));
       console.log(line('WCAG', summary.wcag != null ? `${summary.wcag}%` : chalk.gray('—')));
       console.log(line('Stack', [summary.stack, summary.library].filter(Boolean).join(' · ') || chalk.gray('—')));
-      if (summary.detected?.length) console.log(line('Detected', summary.detected.join(chalk.gray(' · '))));
       console.log(line('Material', summary.material || chalk.gray('—')));
       console.log(line('Tone', summary.tone || chalk.gray('—')));
       console.log(line('Intent', summary.intent || chalk.gray('—')));
@@ -1723,147 +1702,6 @@ program
     }
   });
 
-// ── Rebuild command — a clean 3-tier token system with dark mode
-program
-  .command('rebuild [url]')
-  .description('Rebuild the site as a 3-tier token system (primitives, semantics, components) with a WCAG-checked dark mode. Deterministic, no AI')
-  .option('--from <file>', 'use a saved snapshot or extraction JSON instead of fetching a URL')
-  .option('-o, --out <dir>', 'output directory', './design-system-rebuild')
-  .option('--brand <hex>', 'set the brand colour instead of the extracted one')
-  .option('--hue <deg>', 'rotate the brand ramp to this hue (0-360)')
-  .option('--curve <n>', 'lightness curve exponent, 0.6-1.8 (default 1)')
-  .option('--chroma <n>', 'chroma multiplier, 0.2-1.6 (default 1)')
-  .option('--contrast <ratio>', 'text contrast target, 3-7 (default 4.5, WCAG AA)')
-  .option('--neutral-tint <n>', 'how much of the brand hue the greys carry, 0-3 (default 1)')
-  .option('--json', 'print the system as JSON to stdout and write nothing')
-  .action(async (url, opts) => {
-    try {
-      const params = {
-        brand: opts.brand, hue: opts.hue, curve: opts.curve, chroma: opts.chroma,
-        contrast: opts.contrast, neutralTint: opts.neutralTint,
-      };
-      const { rebuildFromJson, exportAll } = await import('../src/rebuild/index.js');
-      let system;
-      if (opts.from) {
-        system = rebuildFromJson(JSON.parse(readFileSync(resolve(opts.from), 'utf-8')), params);
-      } else {
-        if (!url) { console.error(chalk.red('\n  Give a URL, or --from <file>.\n')); process.exit(1); }
-        if (!url.startsWith('http')) url = `https://${url}`;
-        validateUrl(url);
-        const spinner = ora(`Extracting ${url}...`).start();
-        try {
-          const design = await extractDesignLanguage(url);
-          spinner.text = 'Rebuilding the token system...';
-          system = rebuildFromJson(design, params);
-          spinner.stop();
-        } catch (err) { spinner.fail('Extraction failed'); throw err; }
-      }
-
-      if (opts.json) { console.log(JSON.stringify(system, null, 2)); return; }
-
-      const outDir = resolve(opts.out);
-      const files = exportAll(system);
-      for (const [rel, text] of Object.entries(files)) {
-        const p = join(outDir, rel);
-        mkdirSync(dirname(p), { recursive: true });
-        writeFileSync(p, text);
-      }
-
-      const { light, dark } = system.summary;
-      console.log('');
-      console.log(`  ${chalk.bold('Token system')} ${chalk.gray('·')} ${chalk.cyan(system.source.host || 'snapshot')} ${chalk.gray('·')} brand ${chalk.cyan(system.resolved.light.primary)}`);
-      console.log(`  ${chalk.gray(`Contrast: light ${light.pass}/${light.total}, dark ${dark.pass}/${dark.total} pairs pass (text target ${system.params.contrast}:1)`)}`);
-      const failing = [...system.matrix.light, ...system.matrix.dark].filter((p) => !p.pass);
-      if (failing.length) console.log(`  ${chalk.yellow(`${failing.length} pair(s) cannot reach their target; see CONTRAST.md`)}`);
-      console.log('');
-      for (const rel of Object.keys(files)) console.log(`  ${chalk.green('✓')} ${chalk.gray(join(outDir, rel))}`);
-      console.log('');
-      console.log(chalk.gray('  Read EXPLAIN.md for the reason behind every mapping.'));
-      console.log('');
-    } catch (err) {
-      console.error(chalk.red(`\n  Rebuild failed: ${err.message}\n`));
-      process.exit(1);
-    }
-  });
-
-// ── Retheme command — your app in another site's design (local, free) ──
-program
-  .command('retheme <url>')
-  .description("Re-theme a local app in a site's design system: rewrites its theme files (shadcn variables, Tailwind theme, CSS variables, font stacks) in place. Free and local: no PR, no verification")
-  .option('--dir <dir>', 'the app to re-theme', '.')
-  .option('--from <file>', 'use a saved snapshot or extraction JSON instead of reading the URL')
-  .option('--mode <mode>', "'site' (follow the site's light or dark look) or 'both' (generated light, dark in .dark)")
-  .option('--no-dark', 'leave the dark theme alone')
-  .option('--no-fonts', 'leave fonts alone')
-  .option('--no-components', 'leave shadcn component files alone')
-  .option('--cleanup', 'also replace hardcoded colours with the theme tokens')
-  .option('--dry-run', 'print the diff and write nothing')
-  .action(async (url, opts) => {
-    try {
-      const { planRetheme, readRepoDir, writeChanges } = await import('../src/retheme/index.js');
-      const { unifiedDiff } = await import('../src/check/index.js');
-      const { toSnapshot } = await import('../src/snapshot/index.js');
-      const { isSnapshot } = await import('../src/rebuild/index.js');
-      let snapshot;
-      if (opts.from) {
-        const obj = JSON.parse(readFileSync(resolve(opts.from), 'utf-8'));
-        snapshot = isSnapshot(obj) ? obj : toSnapshot(obj, { url: obj?.meta?.url });
-      } else {
-        if (!url.startsWith('http')) url = `https://${url}`;
-        validateUrl(url);
-        const spinner = ora(`Extracting ${url}...`).start();
-        try {
-          snapshot = toSnapshot(await extractDesignLanguage(url), { url });
-          spinner.stop();
-        } catch (err) { spinner.fail('Extraction failed'); throw err; }
-      }
-      const dir = resolve(opts.dir);
-      const { files, skipped: unread } = await readRepoDir(dir);
-      if (!files.size) { console.error(chalk.red(`\n  No readable source files in ${dir}.\n`)); process.exit(1); }
-      const plan = planRetheme({
-        files, snapshot,
-        options: { mode: opts.mode, darkMode: opts.dark, fonts: opts.fonts, components: opts.components, cleanup: !!opts.cleanup },
-      });
-
-      console.log('');
-      console.log(`  ${chalk.bold('Re-theme')} ${chalk.gray('·')} ${chalk.cyan(plan.theme.host || 'snapshot')} ${chalk.gray('·')} ${plan.stack.framework} ${chalk.gray('/')} ${plan.stack.styling}`);
-      if (plan.empty) {
-        console.log(chalk.yellow('\n  Nothing to change.'));
-        for (const s of plan.skipped) console.log(chalk.gray(`  - ${s.why}`));
-        console.log('');
-        return;
-      }
-      const changes = new Map();
-      for (const c of plan.commits) {
-        const n = c.changes.reduce((sum, ch) => sum + (ch.details?.length || 1), 0);
-        console.log(`  ${chalk.green('•')} ${c.title} ${chalk.gray(`(${n} change${n === 1 ? '' : 's'} in ${c.changes.length} file${c.changes.length === 1 ? '' : 's'})`)}`);
-        for (const ch of c.changes) changes.set(ch.path, ch);
-      }
-      for (const n of plan.notes) console.log(chalk.gray(`  - ${n}`));
-      for (const s of plan.skipped) console.log(chalk.gray(`  - skipped ${s.what}: ${s.why}`));
-      const unsafe = unread.filter((s) => ['symlink', 'unsafe_name'].includes(s.reason));
-      if (unsafe.length) console.log(chalk.gray(`  - ${unsafe.length} link(s) or unusual file name(s) were not read`));
-
-      const finalText = new Map([...changes.keys()].map((p) => [p, plan.after.get(p)]));
-      if (opts.dryRun) {
-        for (const [p, text] of finalText) console.log(`\n${unifiedDiff(p, files.get(p), text)}`);
-        console.log(chalk.gray('\n  Dry run: nothing was written.\n'));
-        return;
-      }
-      const { written, refused } = await writeChanges(dir, [...finalText].map(([path, after]) => ({ path, after })));
-      console.log('');
-      for (const p of written) console.log(`  ${chalk.green('✓')} ${chalk.gray(join(dir, p))}`);
-      for (const r of refused) console.log(`  ${chalk.red('✗')} ${chalk.gray(`${r.path} (${r.reason})`)}`);
-      console.log('');
-      console.log(chalk.gray('  Review with git diff; undo with git checkout -- <files>.'));
-      console.log(chalk.gray('  The hosted re-theme adds free font alternatives, before/after renders, a brand match score and a draft PR: https://designlang.app/retheme'));
-      console.log('');
-    } catch (err) {
-      console.error(chalk.red(`\n  Retheme failed: ${err.message}\n`));
-      process.exit(1);
-    }
-  });
-
 // ── Brand command — full editorial brand-guidelines book ────
 program
   .command('brand <url>')
@@ -2227,80 +2065,6 @@ program
       console.log('');
       const { EXIT } = await import('../src/exit-codes.js');
       process.exit(r.findings.some(f => f.severity === 'error') ? EXIT.DRIFT : EXIT.OK);
-    } catch (err) {
-      const { exitCodeForError } = await import('../src/exit-codes.js');
-      process.stderr.write(chalk.red(`\n  Error: ${err.message}\n\n`));
-      process.exit(exitCodeForError(err));
-    }
-  });
-
-// ── Robustness: colour vision, WCAG 2.2 and 320px reflow (free pack) ──
-program
-  .command('robustness <url>')
-  .description('Colour-vision simulation, WCAG 2.2 checks (target size, focus, contrast) and the 320px reflow check. The full stress matrix is in designlang Cloud Pro.')
-  .option('-o, --out <dir>', 'output directory', './design-extract-output')
-  .option('--json', 'print the full result as JSON on stdout')
-  .option('-q, --quiet', 'suppress output except the result file path')
-  .option('--strict', 'exit 1 when any check fails (for CI)')
-  .option('--system-chrome', 'use the system Chrome install instead of the bundled Chromium')
-  .action(async (url, opts, command) => {
-    if (!url.startsWith('http')) url = `https://${url}`;
-    validateUrl(url);
-    try {
-      const { runRobustnessCommand } = await import('../src/robustness/cli.js');
-      await runRobustnessCommand(url, { ...opts, out: resolveOut(opts, command, './design-extract-output') }, { chalk, createSpinner, exit: (c) => process.exit(c) });
-    } catch (err) {
-      const { exitCodeForError } = await import('../src/exit-codes.js');
-      process.stderr.write(chalk.red(`\n  Error: ${err.message}\n\n`));
-      process.exit(exitCodeForError(err));
-    }
-  });
-
-// ── Brand Check: lint source against a design system ───────
-program
-  .command('check [paths...]')
-  .description('Lint code for hardcoded or off-palette colours, spacing, radii and fonts; suggests the nearest token')
-  .option('--tokens <file>', 'design system: designlang tokens .json, a snapshot, or a CSS variables file')
-  .option('--context <url>', 'fetch the system from a Brand Context Server project (key in DESIGNLANG_KEY)')
-  .option('--key <key>', 'context key (prefer the DESIGNLANG_KEY env var)')
-  .option('--tolerance <dE>', 'colour distance that still counts as a near miss', parseFloat)
-  .option('--allow <hex...>', 'hex colours that are always allowed')
-  .option('--no-contrast', 'skip the AA contrast check')
-  .option('--fix', 'write the safe fixes (exact and near matches) to the files')
-  .option('--fix-all', 'also write low-confidence fixes')
-  .option('--diff', 'print the fixes as a unified diff instead of writing')
-  .option('--format <format>', 'text | json | markdown | github')
-  .option('--annotations <kind>', 'github: emit workflow annotations')
-  .option('--fail-on <level>', 'error | warn | none', 'error')
-  .action(async (paths, opts) => {
-    try {
-      const { runCheck } = await import('../src/check/cli.js');
-      const { exitCode, output } = await runCheck(paths, { ...opts, color: process.stdout.isTTY });
-      const { writeThenExit } = await import('../src/exit-codes.js');
-      writeThenExit(process.stdout, output + '\n', exitCode);
-    } catch (err) {
-      const { exitCodeForError } = await import('../src/exit-codes.js');
-      process.stderr.write(chalk.red(`\n  Error: ${err.message}\n\n`));
-      process.exit(exitCodeForError(err));
-    }
-  });
-
-// ── Design Debt: tokenised vs hardcoded values, duplicates, hotspots ──
-program
-  .command('debt <targets...>')
-  .description('Score design debt for a URL, stylesheet, folder or glob: token coverage, near-duplicate values, !important hotspots, unused variables, and a ranked consolidation plan')
-  .option('--format <format>', 'text | json | markdown (default text)')
-  .option('--json', 'shorthand for --format json')
-  .option('--delta-e <n>', 'OKLab distance under which two colours count as near-duplicates', parseFloat)
-  .option('--fail-under <score>', 'exit 1 when the score is below this (0-100)', parseFloat)
-  .option('--browser', 'load the page in Chromium to read CSS added by scripts (default: only when plain HTTP finds little or no CSS)')
-  .option('--no-browser', 'read over plain HTTP only, never start a browser')
-  .action(async (targets, opts) => {
-    try {
-      const { runDebt } = await import('../src/debt/cli.js');
-      const { exitCode, output } = await runDebt(targets, { ...opts, color: process.stdout.isTTY });
-      const { writeThenExit } = await import('../src/exit-codes.js');
-      writeThenExit(process.stdout, output + '\n', exitCode);
     } catch (err) {
       const { exitCodeForError } = await import('../src/exit-codes.js');
       process.stderr.write(chalk.red(`\n  Error: ${err.message}\n\n`));
@@ -2778,47 +2542,6 @@ program
     console.log(`  ${chalk.green('\u2713')} ${chalk.gray(file)}`);
     console.log(`  ${chalk.gray(`${corpus.size} systems, vector v${corpus.version}`)}`);
     console.log('');
-  });
-
-// ── Fonts: who serves each web font and what its file says ──────
-program
-  .command('fonts <url>')
-  .description('Identify the web fonts a page loads: host, file format, name table family, version and foundry')
-  .option('--json', 'emit machine-readable JSON')
-  .option('-q, --quiet', 'print nothing but the result')
-  .action(async (url, opts) => {
-    if (!url.startsWith('http')) url = `https://${url}`;
-    validateUrl(url);
-    const spinner = opts.quiet || opts.json ? null : ora('Reading the page and its font files...').start();
-    try {
-      const { identifyFonts } = await import('../src/font-intel/identify.js');
-      const { formatFontLines } = await import('../src/font-intel/format.js');
-      const design = await extractDesignLanguage(url);
-      const identified = await identifyFonts(design.fonts, { baseUrl: design.meta.url, detail: 'basic' });
-      spinner?.stop();
-      if (opts.json) {
-        console.log(JSON.stringify({ url: design.meta.url, fonts: identified.fonts }, null, 2));
-        return;
-      }
-      if (!opts.quiet) {
-        console.log('');
-        console.log(chalk.bold('  Web fonts'));
-        console.log(chalk.gray(`  ${design.meta.url}`));
-      }
-      console.log('');
-      if (!identified.fonts.length) console.log('  No web fonts were loaded. The page uses system fonts.');
-      for (const font of identified.fonts) {
-        const [head, ...rest] = formatFontLines(font);
-        console.log(`  ${chalk.bold(head)}`);
-        for (const line of rest) console.log(chalk.gray(`  ${line}`));
-        console.log('');
-      }
-      if (!opts.quiet) console.log(chalk.gray('  Licence checks, free alternatives and specimens: designlang.app/fonts (Pro).\n'));
-    } catch (err) {
-      spinner?.fail('Font check failed');
-      console.error(chalk.red(`\n  ${err.message}\n`));
-      process.exit(1);
-    }
   });
 
 // ── MCP server command ─────────────────────────────────────

@@ -1,3 +1,4 @@
+import { publicBlocks } from './public-filter.js';
 // Help center content as plain data, rendered by app/docs/[slug]/page.js.
 // No MDX. Blocks are tuples:
 //   ['p', text]  ['h2', text]  ['h3', text]  ['ul', [text...]]  ['ol', [text...]]
@@ -8,12 +9,10 @@
 export const DOC_GROUPS = [
   'Start here',
   'Command line',
-  'designlang Cloud',
   'Connect your tools',
-  'Account',
 ];
 
-export const DOCS = [
+const ALL_DOCS = [
   {
     slug: 'getting-started',
     group: 'Start here',
@@ -34,13 +33,8 @@ export const DOCS = [
         '`--json` prints the raw result for scripts and CI.',
       ]],
       ['p', 'The full list is in the [CLI reference](/docs/cli-reference).'],
-      ['h2', 'Option 2: designlang.app'],
-      ['p', 'Paste an address on the [watch page](/watch) and the site is read for you. Signed-in accounts get 3 free runs. After that, [Pro](/pricing) is $9 a month with 200 credits. A saved result becomes a project in the Vault, which unlocks comparing, monitoring and sharing.'],
-      ['callout', 'The CLI and the website run the same engine. The CLI is MIT licensed and unlimited. The website adds hosting: history, scheduled checks, alerts, teams and an API.', 'note'],
       ['h2', 'What next'],
       ['ul', [
-        'Save a result and compare two versions: [Vault and diff](/docs/cloud-vault).',
-        'Get told when a site changes: [Monitoring](/docs/cloud-monitoring).',
         'Give your AI editor the real brand rules: [MCP setup](/docs/mcp).',
         'Catch drift on pull requests: [GitHub Action](/docs/github-action).',
       ]],
@@ -385,6 +379,14 @@ export const DOCS = [
   },
 ];
 
+// The public site documents the free CLI and its integrations only.
+const HIDDEN_GROUPS = new Set(['designlang Cloud', 'Account']);
+const HIDDEN_SLUGS = new Set(['chrome-extension']);
+export const DOCS = ALL_DOCS
+  .filter((d) => !HIDDEN_GROUPS.has(d.group) && !HIDDEN_SLUGS.has(d.slug))
+  .map((d) => ({ ...d, blocks: publicBlocks(d.blocks) }));
+
+
 export function getDoc(slug) {
   return DOCS.find((d) => d.slug === slug) || null;
 }
@@ -394,6 +396,4 @@ export function docsByGroup() {
 }
 
 // Entries that live elsewhere but belong in the sidebar and in search.
-export const EXTERNAL_DOCS = [
-  { href: '/docs/api', title: 'API reference', summary: 'Endpoints, authentication and error codes for the HTTP API.', group: 'Connect your tools' },
-];
+export const EXTERNAL_DOCS = [];

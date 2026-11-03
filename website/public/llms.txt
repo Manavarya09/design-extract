@@ -2,7 +2,7 @@
 
 > designlang is an open-source tool that reads the design system of any live website (colors, typography, spacing, radii, shadows, motion and components) and exports it as W3C DTCG tokens, a Tailwind theme, CSS variables, a shadcn/ui theme and rules that AI coding agents such as Cursor and Claude Code follow.
 
-In 2026 AI writes most UI, and UI written by AI tends to look generic and off-brand. designlang reads the design system of any live site and makes your AI build on-brand. The open-source CLI that does the reading is free. designlang.app sells three jobs on top of it.
+designlang reads the design system of any live site in a real browser and gives it back as tokens and rules your AI editor can follow. It is a free, open-source CLI.
 
 ## Key facts
 
@@ -13,20 +13,6 @@ In 2026 AI writes most UI, and UI written by AI tends to look generic and off-br
 - MCP: `designlang mcp` runs a stdio MCP server that gives Claude Code, Cursor and Windsurf the extracted tokens as tools.
 - Accuracy: on an 8-site benchmark run by the author on 3 November 2026, designlang 13.3.2 found the brand's primary colour on 7/8 sites against 4/8 for Dembrandt 0.39.2, with a median run of 10.3 s against 29.4 s. Method and results: https://github.com/Manavarya09/design-extract/blob/main/bench/results/2026-11-03-after.md
 - Author: Manav Arya Singh (https://manavaryasingh.com). The DESIGN.md spec is CC BY 4.0.
-
-## designlang.app: the three paid jobs
-
-- [Re-theme](https://designlang.app/retheme): Your app in any site’s design. Paste a site’s address and connect a GitHub repo. designlang opens a pull request against your app that rewrites the tokens, the Tailwind config, the shadcn theme and the fonts to match, and attaches before and after screenshots of your own pages with a brand-match score. You review and merge it like any other PR. Supporting depth: [Verified Clone](https://designlang.app/features/verified-clone), Token system rebuild, Font intelligence, Asset pack and logo kit.
-- [Brand Guard](https://designlang.app/guard): Your AI can’t go off-brand. Brand Guard hands your brand rules to Cursor and Claude over MCP while they write code, so the first draft already uses your tokens. Then every pull request is checked: off-brand colours, spacing and fonts are flagged on the line that adds them, with a one-click fix commit. A drift dashboard watches the live site as well. Supporting depth: [Brand Context](https://designlang.app/features/brand-context), [Design Debt Score](https://designlang.app/features/design-debt), Brand Check, Hosted docs site.
-- [Competitor intel](https://designlang.app/intel): Know the moment a competitor changes. Add your competitors’ home, pricing and product pages. designlang reads them every day and alerts you when a price changes, a rebrand lands or a launch page goes up. Each Monday a design intelligence brief lists what changed, with before and after screenshots and a line on why it matters. Supporting depth: [Competitor Watch](https://designlang.app/features/competitor-watch), [Monitoring](https://designlang.app/features/monitoring), [Time Machine](https://designlang.app/features/time-machine), [Deep Crawl](https://designlang.app/features/deep-crawl), [Agency](https://designlang.app/features/agency), Stack X-ray.
-
-## Pricing
-
-- Free: the CLI, unlimited, on your own machine; 3 live runs on designlang.app.
-- Pro: $9 a month ($90 a year). Includes each month 5 re-theme pull requests, 300 pull request checks and 5 competitors watched; 1 seat, 200 credits a month for one-off reads, 10 projects, 10 monitors.
-- Team: $29 a month ($290 a year). Includes each month 20 re-theme pull requests, 1,500 pull request checks and 20 competitors watched; 5 seats, 1,000 credits a month for one-off reads, 50 projects, 25 monitors.
-- Agency: $79 a month ($790 a year). Includes each month 60 re-theme pull requests, 5,000 pull request checks and 100 competitors watched; 15 seats, 3,500 credits a month for one-off reads, 200 projects, 100 monitors.
-- Enterprise on request. Details: https://designlang.app/pricing
 
 ## Quick install
 
@@ -47,7 +33,6 @@ Requires Node.js 20 or later. No account, no API key.
 - [How to make Cursor and Claude Code follow your design system with MCP](https://designlang.app/guides/cursor-claude-design-system-mcp): Stop AI editors inventing colours. Connect Cursor or Claude Code to your real design tokens over MCP, add rules files, and lint the result in CI. Markdown: https://designlang.app/guides/cursor-claude-design-system-mcp.md
 - [How to convert a website into a Tailwind theme](https://designlang.app/guides/website-to-tailwind-theme): Generate a Tailwind v3 config or a Tailwind v4 @theme block from any live site’s real colours, type scale, spacing and radii, with real stripe.com output. Markdown: https://designlang.app/guides/website-to-tailwind-theme.md
 - [How to make a shadcn/ui theme from any website](https://designlang.app/guides/shadcn-theme-from-website): Create shadcn/ui CSS variables from a live site’s brand colours and radius in one command, then apply them to every component. Real stripe.com theme shown. Markdown: https://designlang.app/guides/shadcn-theme-from-website.md
-- [How to monitor competitor website design changes](https://designlang.app/guides/monitor-competitor-website-changes): Track when a competitor changes its colours, fonts, spacing or components. Compare sites from the CLI, keep a history, and get alerts on real changes. Markdown: https://designlang.app/guides/monitor-competitor-website-changes.md
 - [How to run a design system audit on any website](https://designlang.app/guides/design-system-audit): Audit a site’s design system for colour sprawl, off-scale spacing, contrast failures and design debt, with a scored report and a ranked fix plan. Markdown: https://designlang.app/guides/design-system-audit.md
 
 ## Design systems of real websites
@@ -90,39 +75,16 @@ Measured by designlang from each site's public pages; downloadable as DTCG, Tail
 
 - [Getting started](https://designlang.app/docs/getting-started): Read your first site from the command line or the browser in about a minute.
 - [CLI reference](https://designlang.app/docs/cli-reference): Every command and flag in the designlang CLI, generated from the source.
-- [Vault and diff](https://designlang.app/docs/cloud-vault): Save snapshots into projects, compare any two, and share the result.
-- [Monitoring](https://designlang.app/docs/cloud-monitoring): Scheduled checks, the confirm re-run, alerts and the public changelog.
-- [Time Machine](https://designlang.app/docs/cloud-time-machine): Read a site’s history from the Internet Archive.
-- [Deep Crawl](https://designlang.app/docs/cloud-deep-crawl): Read 50 to 200 pages of one site and get a merged system and a cleanup plan.
-- [Competitor Watch](https://designlang.app/docs/cloud-competitor-watch): Compare your site with up to four others and get a weekly digest.
-- [Agency tools and the API](https://designlang.app/docs/cloud-agency): White-label reports, bulk runs, authenticated reads and the HTTP API.
-- [Workspaces and roles](https://designlang.app/docs/cloud-teams): Share projects, credits and comments with your team.
 - [MCP setup](https://designlang.app/docs/mcp): Connect Claude Code, Cursor or any MCP client to designlang, locally or hosted.
 - [GitHub Action (Preview Gate)](https://designlang.app/docs/github-action): Diff the design of every preview deploy and comment on the pull request.
 - [Figma plugin](https://designlang.app/docs/figma-plugin): Sync a saved project into Figma variables and styles.
-- [Chrome extension](https://designlang.app/docs/chrome-extension): Preview any site from the toolbar and save it to your projects.
-- [Billing and credits FAQ](https://designlang.app/docs/billing): What a credit buys, what the plans include, and how cancelling works.
-- [API reference](https://designlang.app/docs/api)
-
-## Feature pages
-
-- [Time Machine](https://designlang.app/features/time-machine): Read a site’s design system from the Internet Archive and see every rebrand on a timeline.
-- [Design Debt Score](https://designlang.app/features/design-debt): A 0 to 100 score for how much of a site’s styling resolves to a design token, with a ranked fix list and a trend line.
-- [Monitoring](https://designlang.app/features/monitoring): Scheduled checks that email you only when a confirmed design change happens.
-- [Brand Context](https://designlang.app/features/brand-context): Serve a saved project’s tokens and rules to Claude Code, Cursor and any MCP client, and check code against them.
-- [Deep Crawl](https://designlang.app/features/deep-crawl): A background job that samples a site by page template and returns one merged system, an inventory and a cleanup plan.
-- [Verified Clone](https://designlang.app/features/verified-clone): Generate a UI kit from a saved project, re-render it against the source, repair what is off and read the measured score.
-- [Competitor Watch](https://designlang.app/features/competitor-watch): Compare palettes, type, spacing and accessibility side by side, with a weekly digest and trend charts.
-- [Agency](https://designlang.app/features/agency): Client-ready brand reports under your own name, bulk extraction, authenticated crawling and an HTTP API.
 
 ## How it differs from comparable tools
 
 - vs **Style Dictionary / Tokens Studio**: designlang reads from a live URL. They read from hand-authored token sources or a Figma file.
 - vs **Subframe / v0 / Builder.io / Lovable**: those tools create UI. designlang extracts an existing system from a URL and feeds it to them.
-- vs **Supernova**: Supernova manages a system authored in Figma or Storybook (Pro $399/month per its pricing page, checked 3 November 2026). designlang reads a live site. See https://designlang.app/compare/supernova
 - vs **design-extractor.com**: both write DESIGN.md; designlang is MIT licensed, needs no signup and adds DTCG, Tailwind, shadcn, multi-platform emitters, an MCP server and a brand-book PDF. See https://designlang.app/vs/design-extractor
 - [designlang vs Dembrandt: an honest comparison](https://designlang.app/compare/dembrandt)
-- [designlang vs Supernova: reading a system versus managing one](https://designlang.app/compare/supernova)
 - [designlang vs Tokens Studio: extracting tokens versus authoring them](https://designlang.app/compare/tokens-studio)
 
 ## More

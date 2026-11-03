@@ -1,7 +1,7 @@
 {
   "name": "designlang",
   "version": "13.3.2",
-  "description": "Extract any website's design system into design tokens (W3C DTCG), a Tailwind theme, shadcn/ui theme, CSS variables and Figma variables, with an MCP server so Cursor and Claude Code build on-brand UI.",
+  "description": "Extract the complete design language from any website and ship it — clone to a working Next.js starter, guard tokens with a CI drift bot, or browse everything in a local studio. Outputs W3C DTCG tokens, motion tokens, typed anatomy stubs, Tailwind config, and ready-to-paste v0 / Lovable / Cursor / Claude-Artifacts prompts.",
   "type": "module",
   "bin": {
     "designlang": "./bin/design-extract.js"
@@ -11,8 +11,6 @@
     ".": "./src/index.js",
     "./api": "./src/api.js",
     "./mcp": "./src/mcp/index.js",
-    "./check": "./src/check/index.js",
-    "./rebuild": "./src/rebuild/index.js",
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -21,13 +19,13 @@
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.0",
     "chalk": "^5.3.0",
     "commander": "^15.0.0",
     "ora": "^9.4.0",
     "pdf-lib": "^1.17.1",
     "pixelmatch": "^7.2.0",
-    "playwright": "~1.61.0",
+    "playwright": "^1.61.0",
     "pngjs": "^7.0.0"
   },
   "engines": {
@@ -36,34 +34,28 @@
   "keywords": [
     "design-system",
     "design-tokens",
-    "dtcg",
-    "w3c-design-tokens",
-    "design-system-extractor",
-    "extract-design-tokens",
-    "website-to-tailwind",
+    "design-language",
+    "css",
     "tailwind",
-    "tailwind-theme",
-    "shadcn",
-    "shadcn-ui",
-    "css-variables",
-    "figma-variables",
-    "mcp",
-    "mcp-server",
-    "model-context-protocol",
-    "cursor",
-    "claude-code",
-    "ai-agents",
-    "brand",
-    "brand-guidelines",
-    "design-md",
-    "typography",
-    "colors",
-    "motion",
     "playwright",
-    "wcag",
-    "design-drift",
-    "cli",
-    "design-language"
+    "extraction",
+    "colors",
+    "typography",
+    "claude-code",
+    "plugin",
+    "wordpress",
+    "vue",
+    "svelte",
+    "json",
+    "ci-cd",
+    "motion",
+    "animation",
+    "component-anatomy",
+    "brand-voice",
+    "token-lint",
+    "visual-diff",
+    "design-similarity",
+    "design-dna"
   ],
   "author": {
     "name": "Manav Arya Singh",

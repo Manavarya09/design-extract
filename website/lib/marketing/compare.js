@@ -1,3 +1,4 @@
+import { publicRows, publicFaq, isPublicText } from './public-filter.js';
 // Comparison pages at /compare/<slug>. Every row is either from our own
 // repo (bench results, the parity matrix in docs/plans) or from the rival's
 // public page, named in `sources`. Where we could not check something, the
@@ -15,9 +16,9 @@ export const BENCH = {
   repo: 'https://github.com/Manavarya09/design-extract/blob/main/bench/results/2026-11-03-after.md',
 };
 
-export const COMPARE_ORDER = ['dembrandt', 'supernova', 'tokens-studio'];
+export const COMPARE_ORDER = ['dembrandt', 'tokens-studio'];
 
-export const COMPARISONS = {
+const ALL_COMPARISONS = {
   dembrandt: {
     slug: 'dembrandt',
     name: 'Dembrandt',
@@ -157,6 +158,15 @@ export const COMPARISONS = {
     ],
   },
 };
+
+// The public site compares the free CLI only.
+export const COMPARISONS = Object.fromEntries(Object.entries(ALL_COMPARISONS).map(([k, c]) => [k, {
+  ...c,
+  rows: publicRows(c.rows),
+  faq: publicFaq(c.faq),
+  verdict: c.verdict && { ...c.verdict, us: (c.verdict.us || []).filter(isPublicText) },
+  sources: (c.sources || []).filter(([label]) => !/^designlang (pricing|plans)/i.test(label)),
+}]));
 
 export function compareList() {
   return COMPARE_ORDER.map((s) => COMPARISONS[s]);

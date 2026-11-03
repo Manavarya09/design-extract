@@ -6,12 +6,9 @@ import SponsorSlot from './components/SponsorSlot';
 import StructuredData from './components/StructuredData';
 import StarCount from './components/StarCount';
 import MobileMenu from './components/MobileMenu';
-import AccountMenu from './components/account/AccountMenu';
 import SiteChrome from './components/SiteChrome';
 import NavLinks from './components/NavLinks';
 import RevealObserver from './components/RevealObserver';
-import PaywallDialog from './components/account/PaywallDialog';
-import WelcomeDialog from './components/onboarding/WelcomeDialog';
 import {
   SITE_URL,
   SITE_NAME,
@@ -156,7 +153,7 @@ async function Nav() {
             </svg>
             <StarCount initial={stars} />
           </a>
-          <AccountMenu />
+          <a href="/docs/getting-started" className="nav-cta">Get the CLI</a>
           <MobileMenu stars={stars} />
         </div>
       </header>
@@ -168,9 +165,9 @@ function Footer() {
   return (
     <footer className="ftr">
       <div className="ftr-cta">
-        <h2>Open your first re-theme pull request</h2>
-        <a href="/retheme" className="btn-pill">
-          Re-theme my app
+        <h2>Read any site’s design system from your terminal</h2>
+        <a href="/docs/getting-started" className="btn-pill">
+          Get started
           <span className="btn-pill-arrow" aria-hidden>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
           </span>
@@ -184,7 +181,7 @@ function Footer() {
             <span>designlang</span>
           </a>
           <p className="ftr-tag">
-            Re-theme your app to any site’s design, keep your AI on-brand, and know when a competitor changes. The CLI that reads the sites is free.
+            Reads any site’s design system in a real browser and hands it back as tokens for Tailwind, Figma and your AI editor. Free and open source.
           </p>
           <div className="ftr-actions">
             <a className="btn btn-sm" href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer">npm i designlang</a>
@@ -194,30 +191,11 @@ function Footer() {
 
         <div className="ftr-cols">
           <div className="ftr-col">
-            <span className="ftr-title">The three jobs</span>
-            <a href="/retheme">Re-theme</a>
-            <a href="/guard">Brand Guard</a>
-            <a href="/intel">Competitor intel</a>
-            <a href="/features">Features by job</a>
-            <a href="/pricing">Pricing</a>
-            <span className="ftr-title" style={{ marginTop: 14 }}>Inside the jobs</span>
-            <a href="/features/verified-clone">Verified Clone</a>
-            <a href="/features/brand-context">Brand Context</a>
-            <a href="/features/design-debt">Design Debt Score</a>
-            <a href="/features/competitor-watch">Competitor Watch</a>
-            <a href="/features/monitoring">Monitoring</a>
-            <a href="/features/time-machine">Time Machine</a>
-            <a href="/features/deep-crawl">Deep Crawl</a>
-            <a href="/features/agency">Agency</a>
-          </div>
-          <div className="ftr-col">
             <span className="ftr-title">Free tools</span>
-            <a href="/watch">Watch it read</a>
             <a href="/gallery">Gallery</a>
             <a href="/studio">Studio</a>
             <a href="/motion">Motion analyzer</a>
             <a href="/spec">DESIGN.md spec</a>
-            <a href="/integrations">Integrations</a>
             <a href="/vs/design-extractor">vs design-extractor</a>
             <a href="/compare/dembrandt">vs Dembrandt</a>
           </div>
@@ -225,7 +203,6 @@ function Footer() {
             <span className="ftr-title">Docs</span>
             <a href="/docs">Help center</a>
             <a href="/docs/cli-reference">CLI reference</a>
-            <a href="/docs/api">API reference</a>
             <a href="/docs/mcp">MCP setup</a>
             <a href="/changelog">Changelog</a>
             <span className="ftr-title" style={{ marginTop: 14 }}>Install</span>
@@ -241,7 +218,6 @@ function Footer() {
             <a href="/features#mcp">Windsurf (MCP)</a>
             <a href="/docs/figma-plugin">Figma plugin</a>
             <a href="/docs/github-action">GitHub Action</a>
-            <a href="/docs/chrome-extension">Chrome extension</a>
           </div>
           <div className="ftr-col">
             <span className="ftr-title">Crawlers</span>
@@ -301,8 +277,6 @@ export default function RootLayout({ children }) {
         <SiteChrome nav={<Nav />} footer={<Footer />} extras={<SponsorSlot />}>
           {children}
         </SiteChrome>
-        <PaywallDialog />
-        <WelcomeDialog />
         <RevealObserver />
         {/* Vercel-only scripts: they 404 on the static site. */}
         {!STATIC_SITE && <Analytics />}

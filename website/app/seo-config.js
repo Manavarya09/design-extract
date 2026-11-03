@@ -2,14 +2,11 @@ export const SITE_URL = 'https://designlang.app';
 export const SITE_NAME = 'designlang';
 export const TWITTER = '@manavaryasingh';
 
-// Positioning: AI writes most UI, and AI-built UI looks generic and
-// off-brand. designlang reads any site's design system and makes your AI build
-// on-brand, through three paid jobs on top of the free CLI. Kept to search
-// lengths: title <= 60 characters, description <= 160.
-export const SITE_TITLE = 'designlang: make your AI build on-brand UI from any website';
+// Kept to search lengths: title <= 60 characters, description <= 160.
+export const SITE_TITLE = 'designlang: read any website’s design system';
 
 export const SITE_DESCRIPTION =
-  "Re-theme your app to any site's design in a pull request, keep Cursor and Claude on-brand, and watch competitors. Free open-source CLI: npx designlang <url>.";
+  "Open-source CLI: reads any live site's colours, type and spacing and exports DTCG tokens, Tailwind, shadcn and rules for Cursor and Claude. npx designlang <url>.";
 
 // One clear, quotable definition, reused by llms.txt and JSON-LD.
 export const DEFINITION =
@@ -18,10 +15,6 @@ export const DEFINITION =
 // The meta keywords tag is ignored by Google; this short list is kept for
 // other engines and as the SoftwareApplication keywords.
 export const SITE_KEYWORDS = [
-  // The three jobs
-  're-theme app to website design', 'brand guard', 'on-brand AI UI', 'brand rules MCP',
-  'design system pull request check', 'competitor design monitoring', 'competitor pricing change alerts',
-  // The CLI
   'design system extractor', 'extract design tokens from website', 'website to tailwind theme',
   'shadcn theme generator', 'W3C DTCG design tokens', 'design tokens for AI agents',
   'MCP server design system', 'Cursor design system rules', 'Claude Code design system',
@@ -37,10 +30,6 @@ export const FAQ = [
     a: 'designlang is an open-source CLI that crawls any live website with a headless browser and emits its complete design system: W3C DTCG tokens (primitive, semantic, composite), Tailwind config, CSS variables, Figma variables, shadcn/ui theme, plus native emitters for iOS SwiftUI, Android Jetpack Compose, Flutter and WordPress, and a print-ready brand-book PDF. It runs locally and ships an MCP server so Claude Code, Cursor and Windsurf can read live extractions as native tools.',
   },
   {
-    q: 'What do the paid plans do?',
-    a: 'Three jobs. Re-theme opens a pull request that puts an app in another site’s design: tokens, Tailwind config, shadcn components and fonts, with before and after screenshots and a brand-match score. Brand Guard serves brand rules to Cursor and Claude over MCP and checks every pull request for off-brand values, with a one-click fix commit. Competitor intel watches competitors’ key pages, alerts on pricing changes, rebrands and launches, and sends a weekly design brief. Pro is $9 a month, Team $29 and Agency $79.',
-  },
-  {
     q: 'How do I install designlang?',
     a: 'Run `npx designlang <url>` — no install, no account, no API key. The package is on npm as `designlang` and requires Node.js 20 or later. The full source is on GitHub at github.com/Manavarya09/design-extract under the MIT licence.',
   },
@@ -54,7 +43,7 @@ export const FAQ = [
   },
   {
     q: 'Is designlang free and open source?',
-    a: 'Yes. designlang is MIT-licensed and fully open source on GitHub. The CLI is free with no signup and no limit. designlang.app gives 3 free live runs after sign-in; the paid plans add the three hosted jobs.',
+    a: 'Yes. designlang is MIT-licensed and fully open source on GitHub. The CLI is free with no signup and no limit.',
   },
   {
     q: 'What output formats does designlang support?',

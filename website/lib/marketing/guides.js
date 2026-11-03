@@ -1,3 +1,4 @@
+import { publicBlocks, publicFaq, isPublicText } from './public-filter.js';
 // How-to guides for high-intent searches, rendered by app/guides/[slug]/page.js.
 // Blocks use the same tuples as lib/marketing/docs.js. Every command here is a
 // real designlang CLI command, and every output block was captured by running
@@ -5,7 +6,7 @@
 
 const RUN = 'Captured with designlang 13.3.2 on 3 November 2026.';
 
-export const GUIDES = [
+const ALL_GUIDES = [
   {
     slug: 'extract-design-tokens-from-website',
     title: 'How to extract design tokens from any website',
@@ -714,6 +715,18 @@ npx designlang check src --tokens tokens.json --fail-on error --format github`],
     ],
   },
 ];
+
+// The public site keeps the CLI guides, cleaned of hosted-product mentions.
+export const GUIDES = ALL_GUIDES
+  .filter((g) => g.slug !== 'monitor-competitor-website-changes')
+  .map((g) => ({
+    ...g,
+    description: g.description,
+    steps: (g.steps || []).filter((st) => isPublicText(st)),
+    blocks: publicBlocks(g.blocks),
+    faq: publicFaq(g.faq),
+    related: (g.related || []).filter((r) => isPublicText(r)),
+  }));
 
 export function getGuide(slug) {
   return GUIDES.find((g) => g.slug === slug) || null;

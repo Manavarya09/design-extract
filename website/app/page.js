@@ -2,13 +2,7 @@ import Theatre from './components/theatre/Theatre';
 import RedditMarquee from './components/RedditMarquee';
 import CopyCmd from './components/CopyCmd';
 import BrandMarks from './components/BrandMarks';
-import { RethemeMock, GuardMock, IntelMock } from './components/home/JobMocks';
-import PlayOnView from './components/home/PlayOnView';
-import { JobGlyph } from './components/onboarding/JobGlyph';
 import { FAQ } from './seo-config';
-import { PLAN, PLANS, jobLines } from '../lib/plan.js';
-import { JOBS, DEPTH } from '../lib/marketing/jobs.js';
-import { getFeature } from '../lib/marketing/features.js';
 import JsonLd from './components/marketing/JsonLd';
 import { homeLd } from '../lib/marketing/schema.js';
 import './home.css';
@@ -51,7 +45,7 @@ function Hero() {
               <a href="#demo" className="btn-pill">Read a site<span className="btn-pill-arrow"><Arrow /></span></a>
               <CopyCmd cmd="npx designlang stripe.com" />
             </div>
-            <p className="hero-note">Your first live read here is free. The CLI is free and open source.</p>
+            <p className="hero-note">Free and open source. MIT licensed.</p>
           </div>
 
           <div className="hero-art" role="img" aria-label="What designlang read from stripe.com: its palette, its typeface Söhne at weight 300, its spacing scale and the token for its brand colour">
@@ -115,7 +109,6 @@ function Showcase() {
               <span className="app-bar-tabs" aria-hidden>
                 <span className="is-on">Read</span><span>Motion</span><span>Studio</span>
               </span>
-              <span className="app-bar-plan">{PLAN.name}, {PLAN.price}/{PLAN.period}</span>
             </div>
             <div className="app-body">
               <Theatre autoStart="stripe.com" redirectOnSubmit />
@@ -127,74 +120,9 @@ function Showcase() {
   );
 }
 
-function Depth({ job }) {
-  return (
-    <div className="jb-depth">
-      <h3>Behind it</h3>
-      <ul>
-        {job.features.map((slug) => {
-          const f = getFeature(slug);
-          return f ? <li key={slug}><a href={`/features/${slug}`}>{f.name}</a></li> : null;
-        })}
-        {job.tools.map(([name]) => <li key={name}><span>{name}</span></li>)}
-      </ul>
-    </div>
-  );
-}
 
-function Job({ job, Mock, flip, outputsLabel }) {
-  return (
-    <section className={`jb jb-${job.key}${flip ? ' jb-flip' : ''}`} id={job.key} aria-labelledby={`jb-${job.key}`}>
-      <div className="jb-copy">
-        <span className="jb-name"><JobGlyph job={job.key} />{job.name}</span>
-        <h2 id={`jb-${job.key}`} className="jb-h2">{job.title}</h2>
-        <p className="jb-pitch">{job.pitch}</p>
-        <div className="jb-outputs">
-          <h3>{outputsLabel}</h3>
-          <ul>{job.outputs.map((o) => <li key={o}>{o}</li>)}</ul>
-        </div>
-        <div className="jb-actions">
-          <a className="btn-pill" href={job.href}>{job.cta}<span className="btn-pill-arrow"><Arrow /></span></a>
-        </div>
-        <Depth job={job} />
-      </div>
-      <div className="jb-mock"><Mock /></div>
-    </section>
-  );
-}
 
-function Jobs() {
-  return (
-    <div className="wrap jb-list" id="jobs">
-      <Job job={JOBS.retheme} Mock={RethemeMock} outputsLabel="In the pull request" />
-      <Job job={JOBS.guard} Mock={GuardMock} flip outputsLabel="What it covers" />
-      <Job job={JOBS.intel} Mock={IntelMock} outputsLabel="What you hear about" />
-    </div>
-  );
-}
 
-function DepthSection() {
-  return (
-    <section className="section" aria-labelledby="dp-title">
-      <div className="wrap">
-        <div className="dp">
-          <div className="dp-head">
-            <h2 id="dp-title" className="dp-h2">Depth inside every report</h2>
-            <p>
-              The three jobs stand on the same read. These come with it, whichever job you use, so a re-theme, a
-              flagged pull request or a competitor alert can always show its working.
-            </p>
-          </div>
-          <dl className="dp-grid">
-            {DEPTH.map(([name, body]) => (
-              <div key={name}><dt>{name}</dt><dd>{body}</dd></div>
-            ))}
-          </dl>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // From bench/results/2026-11-03-after.md and 2026-09-15-baseline.md.
 function ProofSection() {
@@ -264,36 +192,6 @@ function CliSection() {
   );
 }
 
-function PricingSection() {
-  const paid = ['pro', 'team', 'agency'];
-  return (
-    <section className="section" aria-labelledby="pr-title">
-      <div className="wrap">
-        <header className="pf-head">
-          <h2 id="pr-title" className="dp-h2">Every plan does all three jobs</h2>
-          <p>Plans differ in how much of each job you get and how many people share it. Credits for one-off reads are on top.</p>
-        </header>
-        <div className="hp-grid">
-          {paid.map((key) => {
-            const p = PLANS[key];
-            return (
-              <a key={key} href="/pricing" className={`hp-card hp-${key}`}>
-                <span className="hp-name">{p.name}</span>
-                <span className="hp-price">{p.price}<small>a month</small></span>
-                <ul>{jobLines(key).map((l) => <li key={l.job}>{l.label}</li>)}</ul>
-                <span className="hp-extra">{key === 'pro' ? 'Just you' : key === 'team' ? `${p.seats} seats, a shared brand and repos` : `${p.seats} seats and white-label briefs`}</span>
-              </a>
-            );
-          })}
-        </div>
-        <div className="section-actions">
-          <a href="/pricing" className="btn-pill">Compare plans<span className="btn-pill-arrow"><Arrow /></span></a>
-          <a href="/features" className="btn">Every feature, by job</a>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function FaqSection() {
   return (
@@ -326,12 +224,6 @@ function SeoCopySection() {
             variables, Figma variables, a shadcn/ui theme and native themes for SwiftUI, Jetpack Compose and Flutter,
             and runs a stdio <strong>MCP server</strong> for Claude Code, Cursor and Windsurf.
           </p>
-          <p>
-            designlang.app turns that read into three paid jobs. <a href="/retheme">Re-theme</a> opens a pull request
-            that puts your app in another site’s design. <a href="/guard">Brand Guard</a> serves your brand rules to AI
-            editors over MCP and checks every pull request for off-brand values. <a href="/intel">Competitor intel</a>{' '}
-            watches competitors’ key pages and sends a weekly design brief.
-          </p>
         </div>
       </div>
     </section>
@@ -344,14 +236,10 @@ export default function Home() {
       <JsonLd data={homeLd(FAQ)} />
       <Hero />
       <Showcase />
-      <Jobs />
-      <DepthSection />
       <ProofSection />
       <CliSection />
-      <PricingSection />
       <FaqSection />
       <SeoCopySection />
-      <PlayOnView />
     </main>
   );
 }

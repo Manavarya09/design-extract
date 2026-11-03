@@ -30,9 +30,6 @@ const aside = (path) =>
 const REDIRECTS = `/badge/* /badge.svg 200
 /design-system /design-systems 301
 /x/* /gallery 302
-/log/* /log/view/ 200
-/ds/* /ds/view/ 200
-/brief/* /brief/view/ 200
 `;
 
 // Next exports each OG image without an extension, so name its type. One rule

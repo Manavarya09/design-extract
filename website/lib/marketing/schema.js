@@ -95,9 +95,6 @@ export function planOffers() {
   const n = (v) => v.toLocaleString('en-US');
   return [
     { '@type': 'Offer', name: 'designlang CLI (open source)', description: 'The MIT-licensed command-line tool, unlimited, on your own machine.', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: 'https://www.npmjs.com/package/designlang' },
-    monthly('pro', `${PLANS.pro.credits} credits a month, ${PLANS.pro.projects} projects and ${PLANS.pro.monitors} monitors for one person.`),
-    monthly('team', `${PLANS.team.seats} seats sharing ${n(PLANS.team.credits)} credits a month, ${PLANS.team.projects} projects and ${PLANS.team.monitors} monitors.`),
-    monthly('agency', `${PLANS.agency.seats} seats sharing ${n(PLANS.agency.credits)} credits a month, ${PLANS.agency.projects} projects and ${PLANS.agency.monitors} monitors.`),
   ];
 }
 

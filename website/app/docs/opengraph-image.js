@@ -3,7 +3,7 @@ import { OG_SIZE, C, Brand, Frame, ogFonts } from '../og-card';
 
 export const dynamic = 'force-static';
 export const runtime = 'nodejs';
-export const alt = 'designlang docs: a help center for the CLI and designlang Cloud, with a lime panel of command-line text.';
+export const alt = 'designlang docs: a help center for the CLI, with a lime panel of command-line text.';
 export const size = OG_SIZE;
 export const contentType = 'image/png';
 
@@ -20,7 +20,7 @@ export default async function Image() {
               <span style={{ fontWeight: 800 }}>center</span>
             </div>
             <div style={{ display: 'flex', marginTop: 24, fontSize: 28, lineHeight: 1.4, color: C.ink2, maxWidth: 560 }}>
-              The CLI, MCP, the GitHub Action, the Figma plugin, the API and every Cloud feature.
+              The CLI, MCP, the GitHub Action and the Figma plugin.
             </div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 16, width: 400, height: 360, borderRadius: 40, background: C.lime, padding: 36 }}>

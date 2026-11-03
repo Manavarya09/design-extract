@@ -4,5 +4,5 @@ export const STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === '1';
 
 export function livePausedMessage(rawUrl) {
   const host = String(rawUrl || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-  return `Live reads are paused on this site. Run it on your machine: npx designlang ${host || '<site>'}`;
+  return `Run it on your machine: npx designlang ${host || '<site>'}`;
 }

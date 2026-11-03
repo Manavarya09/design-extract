@@ -176,7 +176,7 @@ export default async function ComparePage({ params }) {
             </div>
             <div className="cta-band-actions">
               <CopyCmd cmd="npx designlang stripe.com" hint="" />
-              <PillLink href="/watch">Try it live</PillLink>
+              <PillLink href="/docs/getting-started">Get started</PillLink>
             </div>
           </div>
         </div>
