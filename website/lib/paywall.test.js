@@ -22,7 +22,7 @@ function walk(dir, out = []) {
 export function find402Codes() {
   const found = [];
   // logos.js is SVG path data, where 402 is just a number.
-  const files = [...walk(join(ROOT, 'lib')), ...walk(join(ROOT, 'app', 'api'))].filter((f) => !f.endsWith('stack-xray/logos.js'));
+  const files = [...walk(join(ROOT, 'lib')), ...walk(join(ROOT, 'app', 'api'))].filter((f) => !f.endsWith('stack-xray/logos.js') && !/lib\/(ai\/chat-completions|ai-atlas\.test)\.js$/.test(f)); // the AI files read an upstream provider's 402, they never answer one
   for (const file of files) {
     const lines = readFileSync(file, 'utf8').split('\n');
     lines.forEach((line, i) => {

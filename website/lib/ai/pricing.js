@@ -4,6 +4,7 @@
 // the most expensive default so a cost cap errs on the side of stopping early.
 
 export const DEFAULT_MODELS = {
+  atlas: { main: 'moonshotai/kimi-k3.1-pro', fast: 'zai-org/glm-5.3-flash' },
   openai: { main: 'gpt-6.1-sol', fast: 'gpt-6-luna' },
   anthropic: { main: 'claude-sonnet-5-5', fast: 'claude-haiku-5-5' },
 };
@@ -23,6 +24,17 @@ export const PRICES = {
   'gpt-5.4-nano': { input: 0.2, output: 1.25 },
   'gpt-5-mini': { input: 0.25, output: 2 },
   'gpt-5-nano': { input: 0.05, output: 0.4 },
+  // Atlas Cloud, USD per million tokens, from https://www.atlascloud.ai/pricing
+  // and the model pages under https://www.atlascloud.ai/models (checked 2026-11-04).
+  'moonshotai/kimi-k3.1-pro': { input: 2, output: 10 },
+  'moonshotai/kimi-k3.1-pro-highspeed': { input: 4, output: 20 },
+  'zai-org/glm-5.3-flash': { input: 0.15, output: 0.5 },
+  'minimaxai/minimax-m3.1-flash': { input: 0.15, output: 0.6 },
+  'deepseek-ai/deepseek-v4.1-flash': { input: 0.3, output: 1.2 },
+  'deepseek-ai/deepseek-v4.1-flash-1017': { input: 0.3, output: 1.2 },
+  'google/gemini-4-argon': { input: 1.6, output: 8 },
+  'google/gemini-4-argon-developer': { input: 1.2, output: 6 },
+  'tencent/hy4-preview': { input: 0.834, output: 2.501 },
   'claude-sonnet-5-5': { input: 2, output: 10 },
   'claude-haiku-5-5': { input: 0.1, output: 0.5 },
 };
