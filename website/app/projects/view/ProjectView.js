@@ -14,6 +14,8 @@ import AssistantPanel from '../../components/assistant/AssistantPanel';
 import DeepOptions from './DeepOptions';
 import DeepPanel from './DeepPanel';
 import { anyCapture, totalLabel } from '../../../lib/pro-capture.js';
+import RobustnessPanel from './RobustnessPanel';
+import './robustness.css';
 
 function useQueryParam(name) {
   const [value, setValue] = useState(undefined);
@@ -186,6 +188,9 @@ function deepNote(result, asked) {
 export default function ProjectView() {
   const id = useQueryParam('id');
   const snapshotParam = useQueryParam('snapshot');
+  const tabParam = useQueryParam('tab');
+  const [tab, setTab] = useState('overview');
+  useEffect(() => { if (tabParam === 'robustness') setTab('robustness'); }, [tabParam]);
   const [selected, setSelected] = useState(null);
   useEffect(() => { if (snapshotParam) setSelected(snapshotParam); }, [snapshotParam]);
   const path = id ? `/api/vault/projects/${encodeURIComponent(id)}${selected ? `?snapshot=${selected}` : ''}` : null;
@@ -268,6 +273,16 @@ export default function ProjectView() {
           {busy && <p className="vt-note" role="status">Reading {hostOf(project.root_url)}. {anyCapture(deep) ? 'Deep options take a minute or two.' : 'This takes about 20 seconds.'}</p>}
           {note && <p className="vt-banner" role="status" style={{ padding: '12px 18px', borderRadius: 16, background: 'var(--lime)', color: 'var(--navy)', fontWeight: 500 }}>{note}</p>}
           {actionError && <ErrorNote error={actionError.error} code={actionError.code} />}
+          <div className="rb-tabs" role="tablist" aria-label="Project sections">
+            <button type="button" role="tab" id="tab-overview" aria-selected={tab === 'overview'} aria-controls="panel-main" className="rb-tab" onClick={() => setTab('overview')}>Overview</button>
+            <button type="button" role="tab" id="tab-robustness" aria-selected={tab === 'robustness'} aria-controls="panel-main" className="rb-tab" onClick={() => setTab('robustness')}>Robustness</button>
+          </div>
+          {tab === 'robustness' ? (
+            <div role="tabpanel" id="panel-main" aria-labelledby="tab-robustness">
+              <RobustnessPanel projectId={id} project={project} canEdit={canEdit} />
+            </div>
+          ) : (
+          <div role="tabpanel" id="panel-main" aria-labelledby="tab-overview">
           {canEdit && <DeepOptions deep={deep} onChange={setDeep} limits={data.limits} disabled={busy} />}
 
           {timeline.length === 0 ? (
@@ -345,6 +360,8 @@ export default function ProjectView() {
                 )}
               </div>
             </div>
+          )}
+          </div>
           )}
         </>
       )}
