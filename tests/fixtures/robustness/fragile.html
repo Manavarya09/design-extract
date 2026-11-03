@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fragile fixture</title>
+<style>
+  body { margin: 0; font: 16px/1.4 Arial, sans-serif; background: #fff; color: #222; }
+  .wrap { width: 760px; margin: 0 auto; padding: 16px; }
+  .hero { width: 700px; height: 60px; background: #eef; }
+  .label { height: 28px; width: 150px; overflow: hidden; background: #fde; border: 1px solid #c39; }
+  .stack { position: relative; height: 56px; }
+  .stack span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+  .stack span + span { top: 6px; left: 12px; }
+  .note { height: 24px; overflow: hidden; line-height: 24px; background: #eef; }
+  .chip { display: inline-block; width: 80px; overflow: hidden; white-space: nowrap; background: #efe; }
+  .dim { color: #bbbbbb; }
+  a.plain { color: #6a6ad0; text-decoration: none; }
+  .tiny { display: flex; gap: 2px; }
+  .tiny button { width: 16px; height: 16px; padding: 0; border: 0; background: #ddd; }
+  .iconbtn { width: 40px; height: 40px; border: 0; background: #08c url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><circle cx='10' cy='10' r='8' fill='white'/></svg>") center no-repeat; }
+  .spin { display: inline-block; width: 24px; height: 24px; background: #c33; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  button.go, input.field { outline: none; border: 0; background: #e6e6f5; padding: 8px 14px; }
+  .success, .danger { display: inline-block; padding: 4px 10px; color: #fff; }
+  .success { background: #5a9a3a; } .danger { background: #d94f3d; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Harbour Analytics</h1>
+  <div class="hero">A fixed hero banner that is wider than a phone</div>
+  <p>Read our <a class="plain" href="#a">latest pricing update</a> before you decide.</p>
+  <div class="note">Free shipping on orders</div>
+  <p><span class="chip">Free trial</span></p>
+  <p class="dim">Fine print in a pale grey that is hard to read.</p>
+  <div class="label">Quarterly performance summary for all regions</div>
+  <div class="stack"><span>Overlapping headline text</span><span>Another line on top of it</span></div>
+  <div class="tiny"><button type="button" aria-label="a">a</button><button type="button" aria-label="b">b</button><button type="button" aria-label="c">c</button></div>
+  <p><button class="iconbtn" type="button" aria-label="Play"></button> <span class="spin"></span></p>
+  <p><button class="go" type="button">Continue</button> <input class="field" aria-label="Email" placeholder="Email"></p>
+  <p><span class="success">Approved</span> <span class="danger">Declined</span></p>
+</div>
+</body>
+</html>
