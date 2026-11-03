@@ -1,0 +1,19 @@
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+.top { display: flex; justify-content: space-between; padding: 20px 32px; border-bottom: 1px solid var(--border); }
+.top nav a { margin-left: 20px; color: var(--text-muted); }
+.logo { font-weight: 700; color: var(--text); text-decoration: none; }
+.hero { padding: 96px 32px; max-width: 760px; }
+.hero h1 { font-size: 48px; margin: 0 0 16px; }
+.hero p { color: #77736a; font-size: 18px; }
+.button { display: inline-block; padding: 12px 20px; border-radius: var(--radius); background: var(--brand); color: #fff; text-decoration: none; border: 0; }
+.button:hover { background: var(--brand-hover); }
+.button--ghost { background: transparent; color: #2f6f4f; border: 1px solid var(--border); }
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 0 32px 64px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-card); }
+.contact { display: flex; gap: 8px; padding: 0 32px 96px; }
+.field { padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); font: inherit; }
