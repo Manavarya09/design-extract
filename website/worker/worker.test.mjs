@@ -106,6 +106,17 @@ test('an unchanged site stores nothing and costs one credit', async () => {
   assert.equal(new Date(w.updates[0].next_run_at).getTime() > NOW + 24 * 3600 * 1000, true);
 });
 
+test('after an engine calibration bump a difference becomes the new baseline, with no alert', async () => {
+  const w = world({ snapshotData: { roles: { primary: '#111111' } }, captured: { calibration: 2, roles: { primary: '#222222' } } });
+  assert.equal(await runCheck(monitor(), w.deps), 'suppressed');
+  assert.equal(w.saved.length, 1);
+  assert.equal(w.alerts.length, 0);
+  assert.deepEqual(w.checks[0].change_keys, []);
+  assert.match(w.checks[0].note, /engine update/);
+  assert.equal(w.updates[0].last_snapshot_id, 'snap-1');
+  assert.equal(w.updates[0].pending, null);
+});
+
 test('a change goes pending first: no snapshot, no alert, re-check in 10 minutes', async () => {
   const w = world({ captured: { roles: { primary: '#222222' } } });
   assert.equal(await runCheck(monitor(), w.deps), 'pending');

@@ -21,6 +21,10 @@ export { diffSnapshots, changeKeys, summarizeDiff } from './diff.js';
 export { deltaE, hexToOklab, matchColors } from './color.js';
 
 export const SCHEMA_VERSION = 1;
+// Bump when the engine starts measuring the same page differently (a parser
+// fix, a new role rule). Monitors re-baseline silently across a bump instead
+// of alerting on the engine's own change. 1 = snapshots without the field.
+export const CALIBRATION = 2;
 const DEFAULT_VIEWPORT = { w: 1440, h: 900 };
 const MAX_COLORS = 40;
 const MAX_SHADOWS = 12;
@@ -71,7 +75,12 @@ function pickRoles(design, backdrop) {
   const fam = (design.typography?.families || []).map(f => ({
     name: normalizeFont(f), usage: f?.usage || '', count: f?.count || 0,
   })).filter(f => f.name);
-  const body = fam.find(f => f.usage === 'body') || fam.find(f => f.usage === 'all')
+  // Families arrive most-used first. The body face is the most-used family
+  // that sets body copy, whether or not it also sets headings: on arc.net one
+  // stray <p> in Avenir Next (count 1, 'body') must not outrank ABC Oracle,
+  // which sets 107 text elements ('all').
+  const byCount = [...fam].sort((x, y) => y.count - x.count);
+  const body = byCount.find(f => f.usage === 'body' || f.usage === 'all')
     || fam.find(f => f.usage !== 'mono' && f.usage !== 'display') || fam[0];
   const heading = fam.find(f => f.usage === 'heading' || f.usage === 'display') || body;
   return {
@@ -159,6 +168,7 @@ export function toSnapshot(design, { url, viewport, capturedAt } = {}) {
 
   return {
     v: SCHEMA_VERSION,
+    calibration: CALIBRATION,
     url: url || meta.url || null,
     finalUrl: meta.finalUrl || meta.url || url || null,
     capturedAt: capturedAt || meta.timestamp || null,

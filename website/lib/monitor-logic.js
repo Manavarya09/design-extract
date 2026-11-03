@@ -146,6 +146,8 @@ export function topSeverity(changes) {
  *   monitor      the row (uses .pending and .min_severity)
  *   diff         diffSnapshots(last, candidate): { score, changes[] }
  *   recentChecks monitor_checks rows, newest first, each with change_keys[]
+ *   rebaseline   true when the stored snapshot was measured by an older
+ *                engine calibration (see needsRebaseline)
  *
  * Returns
  *   outcome   'unchanged' | 'pending' | 'suppressed' | 'changed'
@@ -156,8 +158,19 @@ export function topSeverity(changes) {
  *   note      human reason, shown in the checks list
  *   nextRunAt either the confirm delay or null (use the normal schedule)
  */
-export function decideCheck({ monitor, diff, recentChecks = [], now = Date.now() }) {
+export function decideCheck({ monitor, diff, recentChecks = [], now = Date.now(), rebaseline = false }) {
   const allKeys = [...new Set(diff.changes.map((c) => c.key))].sort();
+
+  // The engine now measures differently from the stored snapshot (a parser
+  // fix, a better role pick). Any difference may be ours, not the site's, so
+  // the candidate becomes the new baseline without an alert, and its keys stay
+  // out of volatile memory.
+  if (rebaseline && allKeys.length) {
+    return {
+      allKeys: [], alert: null, store: true, nextRunAt: null, outcome: 'suppressed', pending: null,
+      note: `new baseline after an engine update (${allKeys.length} measured differences not alerted)`,
+    };
+  }
   const volatile = new Set(volatileKeys(recentChecks));
   const flapping = allKeys.filter((k) => volatile.has(k));
   const alertable = allKeys.filter((k) => !volatile.has(k));
@@ -207,6 +220,13 @@ export function decideCheck({ monitor, diff, recentChecks = [], now = Date.now()
     note: [alert ? `confirmed: ${confirmed.join(', ')}` : `confirmed, below the alert threshold: ${confirmed.join(', ')}`, flapNote]
       .filter(Boolean).join('; '),
   };
+}
+
+// A snapshot records the engine calibration that measured it. When the
+// stored one predates the current calibration, differences can come from the
+// engine itself. Snapshots from before the field existed count as 1.
+export function needsRebaseline(stored, candidate) {
+  return (stored?.calibration ?? 1) !== (candidate?.calibration ?? 1);
 }
 
 // ---- robots.txt ---------------------------------------------------------

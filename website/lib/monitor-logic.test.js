@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   jitterMs, nextRunAfterSuccess, nextRunForConfirm, retryDelayHours, failureTransition,
   claimBudget, clampConcurrency, leaseExpiresAt, isDue, isConfirmRun, volatileKeys,
-  shouldAlert, restrictDiff, decideCheck, robotsAllows, snapshotHash, botUserAgent,
+  shouldAlert, restrictDiff, decideCheck, robotsAllows, snapshotHash, botUserAgent, needsRebaseline,
   HOUR, MINUTE, JITTER_MAX_MS, LEASE_MS, CONFIRM_DELAY_MS,
   globMatches, ROBOTS_MAX_BYTES, ROBOTS_MAX_RULES, ROBOTS_MAX_PATTERN,
 } from './monitor-logic.js';
@@ -121,6 +121,25 @@ test('no changes and nothing pending is unchanged and stores nothing', () => {
   assert.equal(d.outcome, 'unchanged');
   assert.equal(d.store, false);
   assert.equal(d.alert, null);
+});
+
+test('across an engine calibration bump, differences re-baseline silently', () => {
+  const d = decideCheck({ monitor: mon(), diff: diffOf(['colors.role.primary', 'font.body'], 30, 'major'), now: NOW, rebaseline: true });
+  assert.equal(d.outcome, 'suppressed');
+  assert.equal(d.store, true);
+  assert.equal(d.alert, null);
+  assert.equal(d.pending, null);
+  assert.deepEqual(d.allKeys, []);   // engine differences stay out of volatile memory
+  assert.match(d.note, /engine update/);
+  // Nothing measured differently: an ordinary unchanged check.
+  assert.equal(decideCheck({ monitor: mon(), diff: diffOf([]), now: NOW, rebaseline: true }).outcome, 'unchanged');
+});
+
+test('needsRebaseline compares calibrations, treating a missing one as 1', () => {
+  assert.equal(needsRebaseline({ v: 1 }, { v: 1 }), false);
+  assert.equal(needsRebaseline({ v: 1 }, { v: 1, calibration: 2 }), true);
+  assert.equal(needsRebaseline({ calibration: 2 }, { calibration: 2 }), false);
+  assert.equal(needsRebaseline(null, { calibration: 1 }), false);
 });
 
 test('first sighting of a change goes pending, with no alert and no snapshot', () => {
