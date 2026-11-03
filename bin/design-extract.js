@@ -2700,6 +2700,47 @@ program
     console.log('');
   });
 
+// ── Fonts: who serves each web font and what its file says ──────
+program
+  .command('fonts <url>')
+  .description('Identify the web fonts a page loads: host, file format, name table family, version and foundry')
+  .option('--json', 'emit machine-readable JSON')
+  .option('-q, --quiet', 'print nothing but the result')
+  .action(async (url, opts) => {
+    if (!url.startsWith('http')) url = `https://${url}`;
+    validateUrl(url);
+    const spinner = opts.quiet || opts.json ? null : ora('Reading the page and its font files...').start();
+    try {
+      const { identifyFonts } = await import('../src/font-intel/identify.js');
+      const { formatFontLines } = await import('../src/font-intel/format.js');
+      const design = await extractDesignLanguage(url);
+      const identified = await identifyFonts(design.fonts, { baseUrl: design.meta.url, detail: 'basic' });
+      spinner?.stop();
+      if (opts.json) {
+        console.log(JSON.stringify({ url: design.meta.url, fonts: identified.fonts }, null, 2));
+        return;
+      }
+      if (!opts.quiet) {
+        console.log('');
+        console.log(chalk.bold('  Web fonts'));
+        console.log(chalk.gray(`  ${design.meta.url}`));
+      }
+      console.log('');
+      if (!identified.fonts.length) console.log('  No web fonts were loaded. The page uses system fonts.');
+      for (const font of identified.fonts) {
+        const [head, ...rest] = formatFontLines(font);
+        console.log(`  ${chalk.bold(head)}`);
+        for (const line of rest) console.log(chalk.gray(`  ${line}`));
+        console.log('');
+      }
+      if (!opts.quiet) console.log(chalk.gray('  Licence checks, free alternatives and specimens: designlang.app/fonts (Pro).\n'));
+    } catch (err) {
+      spinner?.fail('Font check failed');
+      console.error(chalk.red(`\n  ${err.message}\n`));
+      process.exit(1);
+    }
+  });
+
 // ── MCP server command ─────────────────────────────────────
 program
   .command('mcp')

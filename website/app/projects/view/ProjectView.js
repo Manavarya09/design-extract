@@ -15,6 +15,8 @@ import DeepOptions from './DeepOptions';
 import DeepPanel from './DeepPanel';
 import { anyCapture, totalLabel } from '../../../lib/pro-capture.js';
 import RobustnessPanel from './RobustnessPanel';
+import FontsPanel from './FontsPanel';
+import '../../components/fonts/fonts.css';
 import './robustness.css';
 import StackPanel from './StackPanel';
 
@@ -198,6 +200,7 @@ const PROJECT_TABS = [
   { id: 'robustness', label: 'Robustness' },
   { id: 'edge', label: 'Edge states', aliases: ['edge-states'] },
   { id: 'provenance', label: 'Provenance' },
+  { id: 'fonts', label: 'Fonts' },
 ];
 
 function tabFromParam(value) {
@@ -319,6 +322,7 @@ export default function ProjectView() {
           <ProjectTabs tab={tab} onTab={setTab} links={projectLinks(id)} />
           {tab !== 'overview' ? (
             <div role="tabpanel" id="panel-main" aria-labelledby={`tab-${tab}`}>
+              {tab === 'fonts' && <FontsPanel projectId={id} canEdit={canEdit} />}
               {tab === 'robustness' && <RobustnessPanel projectId={id} project={project} canEdit={canEdit} />}
               {tab === 'stack' && (current ? <StackPanel projectId={id} snapshotId={current.id} /> : <TabEmpty />)}
               {tab === 'edge' && (current ? <DeepPanel snapshot={current} only="edge" /> : <TabEmpty />)}

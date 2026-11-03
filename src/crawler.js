@@ -227,6 +227,13 @@ export async function crawlPage(url, options = {}) {
     }
     const page = await context.newPage();
 
+    // Font files the page really loads, from the network. Font intelligence reads
+    // these when a stylesheet's @font-face rules cannot be read from the page.
+    const loadedFontFiles = new Set();
+    page.on('response', (res) => {
+      try { if (loadedFontFiles.size < 60 && res.request().resourceType() === 'font') loadedFontFiles.add(res.url()); } catch { /* page closed */ }
+    });
+
     // Theatre (opt-in): tap what Chromium paints and stream it to the caller as
     // throttled JPEG frames. Best-effort — a screencast that won't start must
     // never break the extraction, so it's wrapped and degrades to silence.
@@ -303,6 +310,7 @@ export async function crawlPage(url, options = {}) {
     const lightData = await extractPageData(page, ignore, selector);
     lightData.cssCoverage = cssCoverage;
     lightData.stackXray = await collectStackSignals(page, stackCapture, { cssCoverage }).catch(() => null);
+    if (lightData.fontData) lightData.fontData.loadedFiles = [...loadedFontFiles];
     if (consentResult?.dismissed) lightData.consentDismissed = consentResult;
     // Hover / focus probe after the main read: it adds attributes and freezes transitions.
     if (states) lightData.stateProbe = await probeControlStates(page).catch(() => null);

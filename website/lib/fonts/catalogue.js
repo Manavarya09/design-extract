@@ -1,0 +1,28 @@
+// The bundled Google Fonts metrics snapshot (see scripts/build-font-catalogue.mjs).
+// Numbers and names only; no font files.
+
+import snapshot from './data/google-fonts-metrics.json' with { type: 'json' };
+
+export const catalogue = snapshot;
+export const CATALOGUE_AS_OF = snapshot.asOf;
+
+export const normName = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+const byName = new Map(snapshot.families.map((f) => [normName(f.n), f]));
+
+// The catalogue entry for a family name ("Inter", "inter", "Inter Tight"), or null.
+export function findFamily(name) {
+  return byName.get(normName(name)) || null;
+}
+
+// The Google Fonts specimen page for a family.
+export function googleFontsUrl(family) {
+  return `https://fonts.google.com/specimen/${encodeURIComponent(family).replace(/%20/g, '+')}`;
+}
+
+// css2 stylesheet URL that loads the upright styles of a family in a page.
+export function googleCssUrl(entry) {
+  const [lo, hi] = entry.wt;
+  const name = encodeURIComponent(entry.n).replace(/%20/g, '+');
+  return `https://fonts.googleapis.com/css2?family=${name}:wght@${lo === hi ? lo : `${lo}..${hi}`}&display=swap`;
+}
