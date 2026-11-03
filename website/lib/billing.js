@@ -1,8 +1,9 @@
 // Subscriptions through Dodo Payments (merchant of record, so no registered
 // business is needed and Dodo handles GST and foreign sales tax).
 //
-// Env: DODO_API_KEY, DODO_PRODUCT_ID (the monthly plan), DODO_WEBHOOK_SECRET
-// (whsec_...), DODO_MODE ('live' or 'test', default test), SITE_URL.
+// Env: DODO_API_KEY, DODO_PRODUCT_ID_MONTHLY and DODO_PRODUCT_ID_YEARLY (the two
+// Pro products), DODO_WEBHOOK_SECRET (whsec_...), DODO_MODE ('live' or 'test',
+// default test), SITE_URL.
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { adminClient } from './account.js';
@@ -17,8 +18,32 @@ function siteUrl() {
   return (process.env.SITE_URL || 'https://designlang.app').replace(/\/$/, '');
 }
 
+// Checkout ids sent as metadata, and what each one means.
+export const PLAN_IDS = {
+  pro_monthly: { plan: 'pro', interval: 'month' },
+  pro_yearly: { plan: 'pro', interval: 'year' },
+};
+
+const INTERVAL_PLAN_ID = { month: 'pro_monthly', year: 'pro_yearly' };
+
+export function isInterval(v) {
+  return v === 'month' || v === 'year';
+}
+
+export function productIdFor(interval, env = process.env) {
+  return (interval === 'year' ? env.DODO_PRODUCT_ID_YEARLY : env.DODO_PRODUCT_ID_MONTHLY) || null;
+}
+
+// Which plan a Dodo product id is, or null for one we don't sell.
+export function planForProduct(productId, env = process.env) {
+  if (!productId) return null;
+  if (productId === env.DODO_PRODUCT_ID_MONTHLY) return PLAN_IDS.pro_monthly;
+  if (productId === env.DODO_PRODUCT_ID_YEARLY) return PLAN_IDS.pro_yearly;
+  return null;
+}
+
 export function billingConfigured() {
-  return !!(process.env.DODO_API_KEY && process.env.DODO_PRODUCT_ID);
+  return !!(process.env.DODO_API_KEY && (process.env.DODO_PRODUCT_ID_MONTHLY || process.env.DODO_PRODUCT_ID_YEARLY));
 }
 
 async function dodo(path, { method = 'POST', body } = {}) {
@@ -35,17 +60,26 @@ async function dodo(path, { method = 'POST', body } = {}) {
   return json;
 }
 
-// A hosted checkout page for the monthly plan. user_id rides along in the
-// metadata so the webhook knows whose subscription it is.
-export async function createCheckout(user, profile) {
-  const body = {
-    product_cart: [{ product_id: process.env.DODO_PRODUCT_ID, quantity: 1 }],
+// The request body for a hosted checkout. user_id and the plan id ride along
+// in the metadata so the webhook knows whose subscription it is and which plan.
+export function checkoutBody(user, profile, interval = 'month', env = process.env) {
+  if (!isInterval(interval)) throw new Error('unknown billing interval');
+  const productId = productIdFor(interval, env);
+  if (!productId) throw new Error(`no Dodo product configured for ${interval}ly billing`);
+  const site = (env.SITE_URL || 'https://designlang.app').replace(/\/$/, '');
+  const planId = INTERVAL_PLAN_ID[interval];
+  return {
+    product_cart: [{ product_id: productId, quantity: 1 }],
     customer: profile?.dodo_customer_id ? { customer_id: profile.dodo_customer_id } : { email: user.email },
-    metadata: { user_id: user.id },
-    return_url: `${siteUrl()}/account?checkout=done`,
-    cancel_url: `${siteUrl()}/pricing`,
+    metadata: { user_id: user.id, plan_id: planId, plan: PLAN_IDS[planId].plan, interval },
+    return_url: `${site}/account?checkout=done`,
+    cancel_url: `${site}/pricing`,
   };
-  const json = await dodo('/checkouts', { body });
+}
+
+// A hosted checkout page for Pro, monthly or yearly.
+export async function createCheckout(user, profile, interval = 'month') {
+  const json = await dodo('/checkouts', { body: checkoutBody(user, profile, interval) });
   return json.checkout_url;
 }
 
@@ -77,7 +111,7 @@ export function verifyWebhook(headers, rawBody, secret = process.env.DODO_WEBHOO
 }
 
 // What a subscription event means for the profile row, or null to ignore it.
-export function profileUpdateFor(event) {
+export function profileUpdateFor(event, env = process.env) {
   if (!event?.type?.startsWith('subscription.')) return null;
   const sub = event.data || {};
   const userId = sub.metadata?.user_id;
@@ -97,9 +131,14 @@ export function profileUpdateFor(event) {
   }[event.type] || (event.type === 'subscription.updated' ? sub.status : null);
   if (!status) return null;
 
+  // The product decides the plan; our own checkout metadata is the fallback.
+  const sold = planForProduct(sub.product_id, env) || PLAN_IDS[sub.metadata?.plan_id] || null;
+
   return {
     userId,
     update: {
+      paid_plan: sold?.plan || null,
+      billing_interval: sold?.interval || null,
       subscription_status: status,
       subscription_id: sub.subscription_id || null,
       dodo_customer_id: sub.customer?.customer_id || null,
@@ -109,11 +148,25 @@ export function profileUpdateFor(event) {
   };
 }
 
-export async function applyWebhookEvent(event) {
+// webhookId (the webhook-id header) makes a replayed delivery a no-op.
+export async function applyWebhookEvent(event, webhookId) {
   const change = profileUpdateFor(event);
   if (!change) return false;
+  const db = adminClient();
+  if (webhookId) {
+    const { data, error: seenError } = await db
+      .from('webhook_events')
+      .upsert({ id: webhookId }, { onConflict: 'id', ignoreDuplicates: true })
+      .select('id');
+    if (seenError) throw new Error(`webhook dedupe failed: ${seenError.message}`);
+    if (!data?.length) return false; // already applied
+  }
   const update = Object.fromEntries(Object.entries(change.update).filter(([, v]) => v !== null));
-  const { error } = await adminClient().from('profiles').update(update).eq('id', change.userId);
-  if (error) throw new Error(`profile update failed: ${error.message}`);
+  const { error } = await db.from('profiles').update(update).eq('id', change.userId);
+  if (error) {
+    // Let Dodo's retry through.
+    if (webhookId) await db.from('webhook_events').delete().eq('id', webhookId);
+    throw new Error(`profile update failed: ${error.message}`);
+  }
   return true;
 }
