@@ -383,8 +383,6 @@ export default function ProjectView() {
                 </section>
 
                 <MonitorsPanel projectId={id} compact workspaceId={project.workspace_id} />
-                <ProjectAgentPanel projectId={id} />
-                <AssistantPanel projectId={id} />
               </div>
 
               <div className="vt-stack">
@@ -411,6 +409,14 @@ export default function ProjectView() {
                   </>
                 )}
               </div>
+            </div>
+          )}
+          {/* Agent tokens and the assistant need room for their two columns, so
+              they run the full width under the timeline and the snapshot. */}
+          {timeline.length > 0 && (
+            <div className="vt-stack" style={{ marginTop: 18 }}>
+              <ProjectAgentPanel projectId={id} />
+              <AssistantPanel projectId={id} />
             </div>
           )}
           </div>

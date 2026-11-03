@@ -1,0 +1,105 @@
+// Which host serves which page. designlang.app is the marketing site and
+// app.designlang.app is the product; both serve the same static export
+// (scripts/build-static.mjs), and the Worker in cloudflare/site.js sends each
+// request to the right host with routeRequest(). The app shell
+// (app/components/app) and the marketing nav use isAppPath() for the same
+// decision, so a page never shows the wrong chrome. Pure, so the tests can
+// pin it (app-routes.test.js).
+
+export const SITE_HOST = 'designlang.app';
+export const APP_HOST = 'app.designlang.app';
+export const SITE_ORIGIN = `https://${SITE_HOST}`;
+export const APP_ORIGIN = `https://${APP_HOST}`;
+
+// The overview. The app host's "/" goes here, query kept (?welcome=pro). No
+// trailing slash: the export writes dashboard.html, which the assets serve at
+// /dashboard (html_handling auto-trailing-slash).
+export const APP_HOME = '/dashboard';
+
+// Every route that belongs to the product. A path matches a prefix when it
+// is the prefix itself or sits below it (/projects/view matches /projects).
+// /log is public (published changelogs); only /log/manage is the app.
+export const APP_PREFIXES = Object.freeze([
+  '/dashboard',
+  '/retheme', '/guard', '/intel',
+  '/projects', '/search', '/history',
+  '/debt', '/fonts', '/monitors', '/compete', '/assistant', '/log/manage',
+  '/workspace', '/integrations', '/connect', '/extension', '/settings',
+  '/account', '/agency', '/bulk', '/reports', '/admin',
+]);
+
+function cleanPath(pathname) {
+  const p = String(pathname || '/').split(/[?#]/)[0] || '/';
+  return p.length > 1 ? p.replace(/\/+$/, '') || '/' : p;
+}
+
+export function isAppPath(pathname) {
+  const p = cleanPath(pathname);
+  return APP_PREFIXES.some((pre) => p === pre || p.startsWith(`${pre}/`));
+}
+
+// Files both hosts serve as they are: the build's scripts and styles, images,
+// fonts, the 404 page, robots.txt and the like (anything with an extension).
+export function isSharedPath(pathname) {
+  const p = cleanPath(pathname);
+  if (p.startsWith('/_next/')) return true;
+  if (p === '/404') return true;
+  const last = p.slice(p.lastIndexOf('/') + 1);
+  return /\.[a-z0-9]{1,8}$/i.test(last);
+}
+
+/**
+ * What to do with a request URL:
+ *   { action: 'pass' }                          serve the static file
+ *   { action: 'redirect', location, status }    send the browser elsewhere
+ * Hosts other than the two (localhost, *.workers.dev previews) always pass,
+ * so a preview serves every page.
+ */
+export function routeRequest(rawUrl) {
+  let url;
+  try { url = new URL(rawUrl); } catch { return { action: 'pass' }; }
+  const host = url.hostname.toLowerCase();
+  const path = url.pathname;
+  const tail = `${path}${url.search}`;
+
+  if (host === SITE_HOST) {
+    if (isAppPath(path)) return { action: 'redirect', status: 301, location: `${APP_ORIGIN}${tail}` };
+    return { action: 'pass' };
+  }
+  if (host === APP_HOST) {
+    if (path === '/' || path === '') return { action: 'redirect', status: 302, location: `${APP_ORIGIN}${APP_HOME}${url.search}` };
+    if (isAppPath(path) || isSharedPath(path)) return { action: 'pass' };
+    return { action: 'redirect', status: 301, location: `${SITE_ORIGIN}${tail}` };
+  }
+  return { action: 'pass' };
+}
+
+// An absolute link to a page of the product from wherever the page is open.
+// On the two real hosts it is the app host; elsewhere (localhost, previews)
+// it stays relative so local builds keep working.
+export function appHref(path = APP_HOME, hostname = typeof window === 'undefined' ? '' : window.location.hostname) {
+  const p = path.startsWith('/') ? path : `/${path}`;
+  const h = String(hostname || '').toLowerCase();
+  if (h === SITE_HOST || h === `www.${SITE_HOST}`) return `${APP_ORIGIN}${p}`;
+  return p;
+}
+
+// The same for marketing pages linked from inside the app.
+export function siteHref(path = '/', hostname = typeof window === 'undefined' ? '' : window.location.hostname) {
+  const p = path.startsWith('/') ? path : `/${path}`;
+  return String(hostname || '').toLowerCase() === APP_HOST ? `${SITE_ORIGIN}${p}` : p;
+}
+
+// Where OAuth sends people back after sign-in. Signing in on the marketing
+// site lands in the app; signing in inside the app returns to the same page.
+// Anywhere else (localhost) it is the page you were on.
+export function oauthRedirect(href) {
+  let url;
+  try { url = new URL(href); } catch { return href; }
+  const host = url.hostname.toLowerCase();
+  if (host === SITE_HOST || host === `www.${SITE_HOST}`) {
+    return isAppPath(url.pathname) ? `${APP_ORIGIN}${url.pathname}${url.search}` : `${APP_ORIGIN}${APP_HOME}`;
+  }
+  url.hash = '';
+  return url.toString();
+}

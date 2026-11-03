@@ -59,7 +59,10 @@ export default function WelcomeDialog() {
     loadOnboarding().then((v) => { if (v && !v.showWelcome) write(user.id, 'done'); });
   }, [enabled, user]);
 
-  const open = !!view?.showWelcome && !!user;
+  // Straight back from checkout the overview shows its own welcome instead.
+  const [afterCheckout, setAfterCheckout] = useState(false);
+  useEffect(() => { setAfterCheckout(new URLSearchParams(window.location.search).has('welcome')); }, []);
+  const open = !!view?.showWelcome && !!user && !afterCheckout;
   useEffect(() => {
     const d = ref.current;
     if (open && d && !d.open) d.showModal();

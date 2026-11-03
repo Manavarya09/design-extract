@@ -1,0 +1,24 @@
+// app.designlang.app: the product. The same static export as the marketing
+// site (`npm run build:static`, out/), deployed as its own Worker with
+// `npx wrangler deploy -c wrangler.app.jsonc`.
+//
+// The Worker (cloudflare/site.js) runs first for every page (not the hashed
+// /_next/ build files): "/" goes to the overview with the query kept
+// (?welcome=pro after checkout), app routes are served, and marketing pages
+// 301 to designlang.app. Requests under /_next/ never invoke it.
+{
+  "name": "designlang-app",
+  "main": "cloudflare/site.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "app.designlang.app", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/*", "!/_next/*"]
+  }
+}

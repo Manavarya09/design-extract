@@ -1,30 +1,26 @@
 'use client';
 
-// Nav slot: "Sign in" when signed out, a link to /account when signed in.
-// Renders nothing on a build without Supabase.
+// The marketing nav's account slot. Signed out: "Sign in" and "See plans".
+// Signed in: "Open app" (the product on app.designlang.app), plus "See plans"
+// only for Free accounts; paid plans never see an upsell. Nothing shows while
+// the session loads (lib/app-nav.js navActions).
 
 import useAccount from './useAccount';
 import { openPaywall } from '../../../lib/api.js';
+import { appHref } from '../../../lib/app-routes.js';
+import { navActions } from '../../../lib/app-nav.js';
 
 export default function AccountMenu() {
-  const { enabled, loading, user, paid } = useAccount();
-  if (!enabled || loading) return null;
-
-  if (!user) {
-    return (
-      <button type="button" className="nav-account" onClick={() => openPaywall('sign_in')}>
-        Sign in
-      </button>
-    );
-  }
-  const initial = (user.email || '?').slice(0, 1).toUpperCase();
+  const account = useAccount();
+  const paid = account.paid || (!!account.credits?.plan && account.credits.plan !== 'free');
+  const show = navActions({ ...account, paid });
   return (
     <>
-    <a href="/dashboard" className="nav-account nav-dashboard">Dashboard</a>
-    <a href="/account" className="nav-account" aria-label="Your account">
-      <span className="nav-account-avatar" aria-hidden>{initial}</span>
-      <span>{paid ? 'Pro' : 'Account'}</span>
-    </a>
+      {show.signIn && (
+        <button type="button" className="nav-account" onClick={() => openPaywall('sign_in')}>Sign in</button>
+      )}
+      {show.openApp && <a href={appHref('/dashboard')} className="nav-cta nav-open-app">Open app</a>}
+      {show.plans && <a href="/pricing" className={show.openApp ? 'nav-account' : 'nav-cta'}>See plans</a>}
     </>
   );
 }

@@ -101,7 +101,7 @@ export async function handleChat(request, deps) {
 
   const key = await resolveKey(deps, userId);
   if (!key) {
-    return fail(409, 'byok_required', 'The assistant has no AI provider configured on this server. Add your own OpenAI or Anthropic API key to use it (it never spends credits).');
+    return fail(409, 'byok_required', "AI isn't set up yet on this server. Add your own OpenAI or Anthropic API key to use the assistant (it never spends credits).");
   }
   if (key.unreadable) return fail(409, 'byok_unreadable', 'Your saved key could not be read. Add it again in the key settings.');
 

@@ -78,7 +78,7 @@ test('checkout body for monthly carries the monthly product and plan metadata', 
   assert.deepEqual(body.product_cart, [{ product_id: 'pdt_month', quantity: 1 }]);
   assert.deepEqual(body.customer, { email: 'a@b.co' });
   assert.deepEqual(body.metadata, { user_id: 'u1', plan_id: 'pro_monthly', plan: 'pro', interval: 'month' });
-  assert.equal(body.return_url, 'https://designlang.app/account?checkout=done');
+  assert.equal(body.return_url, 'https://app.designlang.app/?welcome=pro');
   assert.equal(body.cancel_url, 'https://designlang.app/pricing');
 });
 
@@ -168,13 +168,13 @@ test('products map to plans', () => {
   assert.deepEqual(planForProduct('pdt_month', TEAM_ENV), { plan: 'pro', interval: 'month' });
 });
 
-test('a team checkout carries the workspace, bills the workspace customer and returns to /workspace', () => {
+test('a team checkout carries the workspace, bills the workspace customer and returns to the app in that workspace', () => {
   const user = { id: 'u1', email: 'a@b.co' };
   const body = checkoutBody(user, { dodo_customer_id: 'cus_personal' }, 'year', TEAM_ENV, { plan: 'agency', workspace: { id: 'w1', dodo_customer_id: 'cus_ws' } });
   assert.deepEqual(body.product_cart, [{ product_id: 'pdt_agency_y', quantity: 1 }]);
   assert.deepEqual(body.customer, { customer_id: 'cus_ws' }, 'not the buyer\'s personal customer');
   assert.deepEqual(body.metadata, { user_id: 'u1', plan_id: 'agency_yearly', plan: 'agency', interval: 'year', workspace_id: 'w1' });
-  assert.equal(body.return_url, 'https://designlang.app/workspace?checkout=done');
+  assert.equal(body.return_url, 'https://app.designlang.app/?welcome=agency&workspace=w1');
   const fresh = checkoutBody(user, null, 'month', TEAM_ENV, { plan: 'team', workspace: { id: 'w1' } });
   assert.deepEqual(fresh.customer, { email: 'a@b.co' });
 });
@@ -238,4 +238,16 @@ test('Pro webhooks behave as before', () => {
   assert.equal(change.id, 'u1');
   assert.equal(change.update.paid_plan, 'pro');
   assert.equal(subscriptionChangeFor({ type: 'payment.succeeded', data: { metadata: { user_id: 'u1' } } }, TEAM_ENV), null);
+});
+
+test('the post-checkout success URL is the app overview with a one-time welcome', async () => {
+  const { checkoutSuccessUrl, appUrl } = await import('./billing.js');
+  assert.equal(checkoutSuccessUrl('pro', {}, {}), 'https://app.designlang.app/?welcome=pro');
+  assert.equal(checkoutSuccessUrl('team', { workspaceId: 'w9' }, {}), 'https://app.designlang.app/?welcome=team&workspace=w9');
+  assert.equal(checkoutSuccessUrl('pro', {}, { APP_URL: 'https://app.example.test/' }), 'https://app.example.test/?welcome=pro');
+  assert.equal(appUrl({}), 'https://app.designlang.app');
+  // The marketing SITE_URL no longer decides where a paid person lands.
+  const body = checkoutBody({ id: 'u1', email: 'a@b.co' }, null, 'month', { ...ENV, SITE_URL: 'https://designlang.app' });
+  assert.ok(body.return_url.startsWith('https://app.designlang.app/?welcome='));
+  assert.equal(body.cancel_url, 'https://designlang.app/pricing');
 });

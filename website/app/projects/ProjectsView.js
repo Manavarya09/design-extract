@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ErrorNote, Gate, Swatch, vaultFetch, useVaultData } from './vault-ui';
 import { formatWhen, hostOf, paletteOf } from '../../lib/vault/view.js';
 import { useCurrentWorkspaceId } from '../components/workspace/useWorkspaces';
+import { forProjectHref, navItem } from '../../lib/app-nav.js';
 
 const TONES = ['vt-tone-purple', 'vt-tone-lime', 'vt-tone-grey', ''];
 
@@ -74,11 +75,11 @@ function StartForm({ limits, onCreated, compact, workspaceId }) {
   );
 }
 
-function ProjectCard({ project, tone }) {
+function ProjectCard({ project, tone, tool }) {
   const colors = paletteOf(project.latest?.roles ? { roles: project.latest.roles } : null, 8);
   const host = hostOf(project.root_url);
   return (
-    <a href={projectHref(project.id)} className={`vt-project ${tone}`} style={tone ? undefined : { background: 'var(--surface)' }}>
+    <a href={(tool && forProjectHref(tool, project.id)) || projectHref(project.id)} className={`vt-project ${tone}`} style={tone ? undefined : { background: 'var(--surface)' }}>
       <div className="vt-strip" aria-hidden={colors.length > 0}>
         {colors.length
           ? colors.map((c) => <span key={c.hex} style={{ background: c.hex }} title={c.hex} />)
@@ -102,6 +103,12 @@ export default function ProjectsView() {
     wsId === undefined ? null : `/api/vault/projects${wsId ? `?workspace=${encodeURIComponent(wsId)}` : ''}`,
   );
   const viewer = data?.workspace?.role === 'viewer';
+  // Opened from a project tool in the sidebar (?for=kit): each card opens that tool.
+  const [tool, setTool] = useState(null);
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('for');
+    setTool(navItem(t)?.project ? t : null);
+  }, []);
   const open = (id) => { window.location.href = projectHref(id); };
 
   return (
@@ -119,6 +126,11 @@ export default function ProjectsView() {
         )}
       </div>
 
+      {tool && (
+        <p className="vt-banner" role="status" style={{ margin: '0 0 16px', padding: '12px 16px', borderRadius: 14, background: 'var(--purple-tint)', color: 'var(--navy)', fontSize: 14 }}>
+          Choose a project to open its {navItem(tool).label}. <a href="/projects" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>Just show projects</a>
+        </p>
+      )}
       <Gate gate={gate} />
 
       {!gate && status === 'loading' && (
@@ -147,7 +159,7 @@ export default function ProjectsView() {
       {!gate && status === 'ready' && data.projects.length > 0 && (
         <>
           <div className="vt-grid">
-            {data.projects.map((p, i) => <ProjectCard key={p.id} project={p} tone={TONES[i % TONES.length]} />)}
+            {data.projects.map((p, i) => <ProjectCard key={p.id} project={p} tone={TONES[i % TONES.length]} tool={tool} />)}
           </div>
           {!viewer && (
             <section className="vt-card vt-tone-lime" style={{ marginTop: 18 }} aria-labelledby="vt-new">

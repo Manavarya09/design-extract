@@ -11,6 +11,8 @@ import IntervalToggle from '../components/account/IntervalToggle';
 import { openPaywall, startCheckout } from '../../lib/api.js';
 import { ENTERPRISE, FREE_RUNS, PLANS, enterpriseMailto, jobLines } from '../../lib/plan.js';
 import { JOBS } from '../../lib/marketing/jobs.js';
+import { appHref } from '../../lib/app-routes.js';
+import { pricingAction } from '../../lib/app-nav.js';
 import { JobGlyph } from '../components/onboarding/JobGlyph';
 import '../components/onboarding/onboarding.css';
 import './pricing.css';
@@ -44,12 +46,15 @@ function Jobs({ planKey }) {
 }
 
 function ProAction({ interval }) {
-  const { enabled, loading, user, paid } = useAccount();
+  const { enabled, loading, user, paid, credits } = useAccount();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   if (!enabled) return <p className="acct-note">Accounts are coming soon.</p>;
   if (loading) return null;
-  if (paid) return <a className="paywall-btn" href="/account">You&apos;re on Pro. Manage it</a>;
+  // Any paid plan already covers what Pro does.
+  if (paid || pricingAction({ user, plan: credits?.plan, card: 'pro' }) === 'open_app' || (user && credits?.plan && credits.plan !== 'free')) {
+    return <a className="paywall-btn" href={appHref('/dashboard')}>Open the app</a>;
+  }
   const go = async () => {
     if (!user) { openPaywall('sign_in'); return; }
     setBusy(true);
@@ -81,6 +86,11 @@ function TeamAction({ planKey, interval }) {
   if (status === 'loading' || status === 'idle') return null;
 
   const owned = workspaces.filter((w) => w.kind === 'team' && w.role === 'owner');
+  // Already on this plan in a workspace you belong to: go and use it.
+  const onIt = workspaces.find((w) => pricingAction({ user, plan: w.plan, card: planKey }) === 'open_app');
+  if (onIt && !owned.some((w) => w.plan === 'free')) {
+    return <a className="paywall-btn" href={appHref('/dashboard')}>Open the app</a>;
+  }
   if (!owned.length) {
     return <a className="paywall-btn" href="/workspace?new=1">Create a team workspace</a>;
   }

@@ -7,7 +7,7 @@ import StructuredData from './components/StructuredData';
 import StarCount from './components/StarCount';
 import MobileMenu from './components/MobileMenu';
 import AccountMenu from './components/account/AccountMenu';
-import WorkspaceSwitcher from './components/workspace/WorkspaceSwitcher';
+import SiteChrome from './components/SiteChrome';
 import NavLinks from './components/NavLinks';
 import RevealObserver from './components/RevealObserver';
 import PaywallDialog from './components/account/PaywallDialog';
@@ -156,9 +156,7 @@ async function Nav() {
             </svg>
             <StarCount initial={stars} />
           </a>
-          <WorkspaceSwitcher />
           <AccountMenu />
-          <a href="/pricing" className="nav-cta">See plans</a>
           <MobileMenu stars={stars} />
         </div>
       </header>
@@ -299,10 +297,10 @@ export default function RootLayout({ children }) {
         ) : null}
       </head>
       <body>
-        <Nav />
-        {children}
-        <Footer />
-        <SponsorSlot />
+        {/* App routes get the app shell instead of the marketing nav and footer. */}
+        <SiteChrome nav={<Nav />} footer={<Footer />} extras={<SponsorSlot />}>
+          {children}
+        </SiteChrome>
         <PaywallDialog />
         <WelcomeDialog />
         <RevealObserver />

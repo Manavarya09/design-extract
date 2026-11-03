@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import WorkspaceSwitcher from './workspace/WorkspaceSwitcher';
+import { appHref } from '../../lib/app-routes.js';
 import StarCount from './StarCount';
 
 export default function MobileMenu({ stars }) {
@@ -48,22 +48,19 @@ export default function MobileMenu({ stars }) {
               <span className="nav-burger-bar is-x1" />
               <span className="nav-burger-bar is-x2" />
             </button>
-            <WorkspaceSwitcher variant="sheet" />
             <nav className="nav-sheet-links" aria-label="primary">
               <a href="/retheme" onClick={() => setOpen(false)}>Re-theme: your app in any site’s design</a>
               <a href="/guard" onClick={() => setOpen(false)}>Brand Guard: your AI can’t go off-brand</a>
               <a href="/intel" onClick={() => setOpen(false)}>Competitor intel: know when they change</a>
               <a href="/features" onClick={() => setOpen(false)}>Features</a>
               <a href="/pricing" onClick={() => setOpen(false)}>Pricing</a>
-              <a href="/dashboard" onClick={() => setOpen(false)}>Dashboard</a>
               <a href="/watch" onClick={() => setOpen(false)}>Watch it read a site</a>
               <a href="/gallery" onClick={() => setOpen(false)}>Gallery</a>
               <a href="/studio" onClick={() => setOpen(false)}>Studio</a>
               <a href="/motion" onClick={() => setOpen(false)}>Motion analyzer</a>
               <a href="/docs" onClick={() => setOpen(false)}>Docs</a>
               <a href="/changelog" onClick={() => setOpen(false)}>Changelog</a>
-              <a href="/account" onClick={() => setOpen(false)}>Account</a>
-              <a href="/workspace" onClick={() => setOpen(false)}>Workspace</a>
+              <a href={appHref('/dashboard')} onClick={() => setOpen(false)}>Open the app</a>
             </nav>
             <div className="nav-sheet-meta">
               <a href="/retheme" className="btn-pill nav-sheet-cta" onClick={() => setOpen(false)}>

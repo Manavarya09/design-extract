@@ -1,0 +1,279 @@
+/* The app shell on app.designlang.app. The site's tokens (globals.css): the
+   light grey page, navy ink, purple and lime, soft rounded panels. Denser
+   than the marketing pages: 13.5px interface type, 32px rows, and the full
+   width beside the sidebar. */
+
+.dla {
+  --ap-side: 248px;
+  --ap-side-min: 64px;
+  --ap-top: 56px;
+  --ap-pad: clamp(16px, 2.2vw, 32px);
+  --ap-row: 32px;
+  --ap-r: 9px;
+  --ap-panel-r: 16px;
+  --ap-ink: var(--fg);
+  --ap-muted: var(--fg-3);
+  --ap-hover: rgba(28, 31, 59, 0.055);
+  display: grid;
+  grid-template-columns: var(--ap-side) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 14px;
+}
+.dla.is-collapsed { --ap-side: var(--ap-side-min); }
+.dla :focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
+html.dla-locked, html.dla-locked body { overflow: hidden; }
+
+.dla-skip {
+  position: fixed; left: 12px; top: -60px; z-index: 100;
+  padding: 10px 14px; border-radius: 10px; background: var(--navy); color: #fff; font-weight: 600;
+}
+.dla-skip:focus { top: 12px; color: #fff; }
+
+/* ---- sidebar ---------------------------------------------------------- */
+
+.dla-side {
+  position: sticky; top: 0; height: 100dvh; min-width: 0;
+  border-right: 1px solid var(--hairline);
+}
+.dla-side-inner { display: flex; flex-direction: column; height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 10px 10px 12px; scrollbar-width: thin; }
+.dla-brand { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 40px; padding: 0 2px 0 8px; margin-bottom: 6px; }
+.dla-brand-link { display: inline-flex; align-items: center; gap: 9px; min-width: 0; color: var(--fg); font-weight: 750; font-size: 15px; letter-spacing: -0.02em; border-radius: 8px; }
+.dla-brand-link:hover { color: var(--fg); }
+.dla-icon-btn {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none;
+  border-radius: 8px; color: var(--fg-2); background: transparent; border: 0; cursor: pointer;
+}
+.dla-icon-btn:hover { background: var(--ap-hover); color: var(--fg); }
+
+.dla-nav { display: flex; flex-direction: column; gap: 2px; }
+.dla-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.dla-group-head {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  margin-top: 12px; padding: 4px 10px; border: 0; background: none; border-radius: 6px;
+  font: inherit; font-size: 12px; font-weight: 600; color: var(--ap-muted); cursor: pointer; text-align: left;
+}
+.dla-group-head:hover { color: var(--fg-2); }
+.dla-group-chev { transition: transform .15s ease; transform: rotate(90deg); }
+.dla-group-head[aria-expanded='false'] .dla-group-chev { transform: rotate(0deg); }
+.dla-group-rule { display: block; height: 1px; margin: 10px 12px; background: var(--hairline); }
+
+.dla-item { position: relative; }
+.dla-item > a {
+  display: flex; align-items: center; gap: 10px; height: var(--ap-row); padding: 0 10px;
+  border-radius: var(--ap-r); color: var(--fg-2); font-size: 13.5px; font-weight: 500; white-space: nowrap;
+}
+.dla-item > a svg { color: var(--ap-muted); flex: none; }
+.dla-item > a:hover { background: var(--ap-hover); color: var(--fg); }
+.dla-item.is-active > a { background: var(--surface); color: var(--fg); font-weight: 650; box-shadow: 0 1px 2px rgba(28, 31, 59, 0.07); }
+.dla-item.is-active > a svg { color: var(--purple-ink); }
+.dla-item-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dla-item.is-locked > a { padding-right: 34px; }
+.dla-item-note { margin-left: auto; font-size: 11.5px; color: var(--ap-muted); font-weight: 500; }
+.dla-lock {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px;
+  border: 0; background: transparent; color: var(--ap-muted); cursor: pointer;
+}
+.dla-lock:hover { background: var(--purple-tint); color: var(--purple-ink); }
+
+.dla-side-foot { position: sticky; bottom: -12px; margin: auto -10px -12px; padding: 12px 10px; display: flex; flex-direction: column; gap: 6px; background: var(--bg); }
+.dla-foot-link { display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 10px; border-radius: var(--ap-r); color: var(--ap-muted); font-size: 13px; }
+.dla-foot-link:hover { background: var(--ap-hover); color: var(--fg); }
+
+.dla-upgrade { padding: 14px; border-radius: 14px; background: var(--purple-tint); }
+.dla-upgrade-title { margin: 0 0 4px; font-size: 13.5px; font-weight: 700; color: var(--navy); letter-spacing: -0.01em; }
+.dla-upgrade-body { margin: 0 0 12px; font-size: 12.5px; line-height: 1.45; color: var(--fg-2); }
+.dla-upgrade-btn {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px;
+  background: var(--navy); color: #fff; font-size: 12.5px; font-weight: 600;
+}
+.dla-upgrade-btn:hover { background: var(--navy-2); color: #fff; }
+
+/* Folded to icons */
+.dla.is-collapsed .dla-side-inner { padding-left: 12px; padding-right: 12px; }
+.dla.is-collapsed .dla-brand { flex-direction: column; height: auto; gap: 8px; padding: 4px 0; }
+.dla.is-collapsed .dla-brand-word,
+.dla.is-collapsed .dla-side .dla-item-label,
+.dla.is-collapsed .dla-side .dla-foot-link span,
+.dla.is-collapsed .dla-side .dla-lock { display: none; }
+.dla.is-collapsed .dla-side .dla-item > a,
+.dla.is-collapsed .dla-side .dla-foot-link { justify-content: center; padding: 0; }
+.dla.is-collapsed .dla-collapse svg { transform: scaleX(-1); }
+
+/* ---- top bar ---------------------------------------------------------- */
+
+.dla-body { min-width: 0; display: flex; flex-direction: column; }
+.dla-top {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 10px; height: var(--ap-top); padding: 0 var(--ap-pad);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--hairline);
+}
+.dla-menu { display: none; margin-left: -6px; }
+.dla-ws .ws-switch-select {
+  height: 36px; max-width: 200px; padding: 0 30px 0 12px; border-radius: 10px;
+  font-size: 13.5px; font-weight: 600; background-color: var(--surface);
+}
+.dla-search {
+  display: flex; align-items: center; gap: 9px; flex: 1 1 auto; max-width: 460px; min-width: 0; height: 36px;
+  padding: 0 8px 0 12px; border-radius: 10px; border: 1px solid var(--hairline-2); background: var(--surface);
+  color: var(--ap-muted); font: inherit; font-size: 13.5px; cursor: pointer; text-align: left;
+}
+.dla-search:hover { border-color: rgba(28, 31, 59, 0.3); }
+.dla-search-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dla kbd, .dla-cmd kbd {
+  display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 5px; border-radius: 5px;
+  background: var(--raised); color: var(--fg-2); font: 600 11px/1 var(--ff-sans); border: 1px solid var(--hairline);
+}
+.dla-top-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+.dla-pop-wrap { position: relative; }
+.dla-allow {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 8px; border-radius: 999px;
+  border: 1px solid var(--hairline-2); background: var(--surface); color: var(--fg); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
+}
+.dla-allow:hover { border-color: rgba(28, 31, 59, 0.3); }
+.dla-allow svg { flex: none; width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--lime); color: var(--navy); }
+.dla-allow b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.dla-allow-more { color: var(--ap-muted); padding-left: 8px; border-left: 1px solid var(--hairline-2); }
+.dla-allow.is-low svg { background: var(--purple-tint); color: var(--purple-ink); }
+
+.dla-pop {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; min-width: 240px;
+  padding: 8px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lift), 0 0 0 1px var(--hairline);
+}
+.dla-pop-allow { width: 300px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.dla-pop-title { margin: 0; font-size: 13px; font-weight: 700; }
+.dla-pop-link { font-size: 13px; font-weight: 600; color: var(--purple-ink); }
+.dla-meter-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--fg-2); }
+.dla-meter-top b { color: var(--fg); font-weight: 650; font-variant-numeric: tabular-nums; }
+.dla-meter-bar { height: 6px; margin: 6px 0 4px; border-radius: 99px; background: var(--raised); overflow: hidden; }
+.dla-meter-bar span { display: block; height: 100%; border-radius: inherit; background: var(--navy); }
+.dla-meter-sub { font-size: 12px; color: var(--ap-muted); }
+
+.dla-avatar, .dla-avatar-ghost {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
+  border: 0; padding: 0; background: var(--navy); color: #fff; font: 700 13px/1 var(--ff-sans); cursor: pointer;
+}
+.dla-avatar-ghost { background: var(--raised); cursor: default; }
+.dla-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.dla-signin {
+  height: 36px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--navy); color: #fff;
+  font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.dla-signin:hover { background: var(--navy-2); }
+.dla-pop-menu { width: 248px; display: flex; flex-direction: column; }
+.dla-pop-menu a, .dla-pop-menu button {
+  display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px;
+  color: var(--fg); font: inherit; font-size: 13.5px; background: none; border: 0; cursor: pointer; text-align: left;
+}
+.dla-pop-menu a svg, .dla-pop-menu button svg { color: var(--ap-muted); }
+.dla-pop-menu a:hover, .dla-pop-menu button:hover { background: var(--raised); color: var(--fg); }
+.dla-pop-who { display: grid; gap: 2px; padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--hairline); }
+.dla-pop-who b { font-size: 13.5px; }
+.dla-pop-who span { font-size: 12.5px; color: var(--ap-muted); }
+.dla-plan { justify-self: start; margin-top: 6px; padding: 2px 8px; border-radius: 99px; font-size: 11.5px !important; font-weight: 700; background: var(--raised); color: var(--fg-2) !important; }
+.dla-plan-pro, .dla-plan-team, .dla-plan-agency { background: var(--lime); color: var(--navy) !important; }
+
+/* ---- main area: the tool pages, full width beside the sidebar -------- */
+
+.dla-main { flex: 1; min-width: 0; padding: 24px var(--ap-pad) 56px; outline: none; }
+.dla-main > main,
+.dla-main .vt-page,
+.dla-main .acct-page,
+.dla-main .cl-page,
+.dla-main .ops-page { max-width: none; margin: 0; padding: 0; }
+.dla-main .vt-head { align-items: flex-end; margin-bottom: 20px; gap: 14px; }
+.dla-main .vt-title,
+.dla-main .acct-title { font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; margin: 0; }
+.dla-main .vt-title strong, .dla-main .acct-title strong { font-weight: 700; }
+.dla-main .vt-sub, .dla-main .acct-lede { margin: 6px 0 0; font-size: 14px; line-height: 1.5; max-width: 72ch; }
+.dla-main .acct-lede { margin-bottom: 20px; }
+.dla-main .acct-subtitle { margin: 32px 0 12px; font-size: 17px; font-weight: 700; }
+.dla-main .vt-crumb { margin-bottom: 10px; font-size: 13px; }
+.dla-main .vt-card { border-radius: var(--ap-panel-r); padding: 20px; }
+.dla-main .vt-card h2 { font-size: 16px; }
+.dla-main .vt-btn { min-height: 38px; padding: 0 18px; font-size: 14px; }
+.dla-main .vt-btn-sm { min-height: 32px; padding: 0 14px; font-size: 13px; }
+.dla-main .vt-empty { border-radius: 18px; max-width: none; }
+.dla-main .vt-empty h2 { font-size: clamp(20px, 2.2vw, 26px); }
+
+/* ---- phone and tablet: the sidebar becomes a drawer -------------------- */
+
+.dla-drawer { position: fixed; inset: 0; z-index: 80; }
+.dla-scrim { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(27, 29, 58, 0.34); cursor: pointer; }
+.dla-drawer-panel {
+  position: absolute; left: 0; top: 0; bottom: 0; width: min(300px, 86vw);
+  background: var(--bg); box-shadow: var(--shadow-lift); animation: dla-in .18s ease-out;
+}
+.dla-drawer-panel .dla-side-inner { padding-top: 10px; }
+.dla-drawer-close { position: absolute; right: 10px; top: 14px; z-index: 1; }
+@keyframes dla-in { from { transform: translateX(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 1280px) { .dla-allow-more { display: none; } }
+@media (max-width: 900px) {
+  .dla { grid-template-columns: minmax(0, 1fr); }
+  .dla > .dla-side { display: none; }
+  .dla-menu { display: inline-grid; }
+}
+@media (max-width: 640px) {
+  .dla-top { gap: 6px; }
+  .dla-search { flex: 0 0 36px; width: 36px; padding: 0; justify-content: center; }
+  .dla-search-text, .dla-search kbd { display: none; }
+  .dla-ws .ws-switch-select { max-width: 132px; }
+  .dla-allow { padding: 0 10px 0 6px; }
+  .dla-main { padding-top: 18px; }
+}
+@media (max-width: 380px) { .dla-allow { padding: 0 10px 0 6px; gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { .dla-drawer-panel { animation: none; } .dla-group-chev { transition: none; } }
+
+/* ---- command palette -------------------------------------------------- */
+
+.dla-cmd {
+  width: min(640px, calc(100vw - 24px)); max-height: min(560px, 76vh); margin: 12vh auto auto; padding: 0;
+  border: 0; border-radius: 16px; background: var(--surface); color: var(--fg);
+  box-shadow: var(--shadow-lift), 0 0 0 1px var(--hairline);
+}
+.dla-cmd::backdrop { background: rgba(27, 29, 58, 0.3); }
+.dla-cmd-box { display: flex; flex-direction: column; max-height: inherit; }
+.dla-cmd-field { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 54px; border-bottom: 1px solid var(--hairline); color: var(--ap-muted, var(--fg-3)); }
+.dla-cmd-field input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; font: inherit; font-size: 15.5px; color: var(--fg); }
+.dla-cmd-field input::placeholder { color: var(--fg-3); }
+.dla-cmd-field input:focus-visible { outline: none; }
+.dla-cmd-list { overflow-y: auto; padding: 6px 8px 8px; }
+.dla-cmd-group { margin: 10px 8px 4px; font-size: 12px; font-weight: 600; color: var(--fg-3); }
+.dla-cmd-row { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; border-radius: 9px; cursor: pointer; }
+.dla-cmd-row.is-sel { background: var(--raised); }
+.dla-cmd-label { font-size: 14px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dla-cmd-hint { font-size: 13px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dla-cmd-lock { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 2px 8px; border-radius: 99px; background: var(--purple-tint); color: var(--purple-ink); font-size: 11.5px; font-weight: 700; }
+.dla-cmd-empty { margin: 18px 10px; color: var(--fg-2); font-size: 14px; }
+.dla-cmd-foot { display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--hairline); font-size: 12px; color: var(--fg-3); }
+.dla-cmd-foot span { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 640px) { .dla-cmd-hint { display: none; } .dla-cmd { margin-top: 8vh; } }
+
+/* The job pages were built as standalone pages with a marketing hero. Inside
+   the shell the sidebar already names the page, so the eyebrows go, the
+   heroes get compact, and every page uses the full width. */
+.dla-main .rt-page,
+.dla-main .gd-page,
+.dla-main .db-page,
+.dla-main .in-page { max-width: none; margin: 0; padding: 0; }
+.dla-main .rt-eyebrow,
+.dla-main .gd-eyebrow,
+.dla-main .in-eyebrow { display: none; }
+.dla-main .rt-hero { gap: 8px; padding: 22px 24px; border-radius: var(--ap-panel-r); }
+.dla-main .rt-hero h1,
+.dla-main .gd-page h1,
+.dla-main .in-page h1,
+.dla-main .db-page h1 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; max-width: none; }
+.dla-main .rt-hero h1 em, .dla-main .rt-hero h1 strong { font-weight: 700; }
+.dla-main .rt-hero p { font-size: 14px; }
+.dla-main .gd-intro, .dla-main .db-hero { padding: 22px 24px; border-radius: var(--ap-panel-r); }
+.dla-main .gd-intro h2, .dla-main .db-hero h2 { font-size: clamp(20px, 2.2vw, 26px); }
+/* Sentence case for small labels everywhere in the app. */
+.dla-main th, .dla-main figcaption, .dla-main .gd-kind, .dla-main .vt-vs-side b,
+.dla-main .db-ba h3, .dla-main .db-hot h3, .dla-main .dp-heat th, .dla-main .ctx-eyebrow { text-transform: none; letter-spacing: 0; }

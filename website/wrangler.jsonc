@@ -1,9 +1,16 @@
-// Cloudflare deploy for the static site: `npm run build:static`, then
+// Cloudflare deploy for the marketing site: `npm run build:static`, then
 // `npx wrangler deploy` from website/. Static asset requests are free.
 // www.designlang.app is not served here: it 301s to the apex from its own
 // Worker (wrangler.www.jsonc), so every URL has one canonical host.
+//
+// The product lives on app.designlang.app (wrangler.app.jsonc, same out/).
+// The Worker (cloudflare/site.js) runs first only for the app routes below and
+// 301s them there, path and query kept; every other request is served
+// straight from the assets without invoking it. Keep the list in step with
+// APP_PREFIXES in lib/app-routes.js (app-routes.test.js checks it).
 {
   "name": "designlang",
+  "main": "cloudflare/site.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "routes": [
@@ -11,7 +18,33 @@
   ],
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": [
+      "/dashboard", "/dashboard/*",
+      "/retheme", "/retheme/*",
+      "/guard", "/guard/*",
+      "/intel", "/intel/*",
+      "/projects", "/projects/*",
+      "/search", "/search/*",
+      "/history", "/history/*",
+      "/debt", "/debt/*",
+      "/fonts", "/fonts/*",
+      "/monitors", "/monitors/*",
+      "/compete", "/compete/*",
+      "/assistant", "/assistant/*",
+      "/log/manage", "/log/manage/*",
+      "/workspace", "/workspace/*",
+      "/integrations", "/integrations/*",
+      "/connect", "/connect/*",
+      "/extension", "/extension/*",
+      "/settings", "/settings/*",
+      "/account", "/account/*",
+      "/agency", "/agency/*",
+      "/bulk", "/bulk/*",
+      "/reports", "/reports/*",
+      "/admin", "/admin/*"
+    ]
   }
 }

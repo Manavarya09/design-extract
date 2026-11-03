@@ -415,7 +415,7 @@ describe('assistant on openai', () => {
     assert.equal(res.status, 409);
     const body = await res.json();
     assert.equal(body.code, 'byok_required');
-    assert.match(body.error, /no AI provider configured/);
+    assert.match(body.error, /AI isn't set up yet/);
     assert.deepEqual(deps.log.claims, []);
   });
 
