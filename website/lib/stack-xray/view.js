@@ -82,3 +82,19 @@ export function buildStackView({ rows = [], current = null, pro = false }) {
   out.snapshotsWithStack = withStack.length;
   return out;
 }
+
+/**
+ * A copy of a snapshot with the Pro part of the stack removed: versions, how
+ * they were read, and the evidence. Names and groups stay. Other routes that
+ * hand out whole snapshots use this for plans without Pro capture.
+ */
+export function stripStackForFree(snapshot) {
+  const data = snapshot?.data;
+  if (!data || typeof data !== 'object') return snapshot;
+  if (!('stack' in data) && !('stackEvidence' in data)) return snapshot;
+  const { stackEvidence, stack, ...rest } = data;
+  const out = { ...rest };
+  if (Array.isArray(stack)) out.stack = stack.map((e) => ({ id: e.id, group: e.group }));
+  else if (stack !== undefined) out.stack = stack;
+  return { ...snapshot, data: out };
+}

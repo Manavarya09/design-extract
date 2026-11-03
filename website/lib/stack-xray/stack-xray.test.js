@@ -155,3 +155,18 @@ test('snapshot fields round-trip into the view', () => {
   assert.equal(view.groups[0].items[0].version, '4.5.2');
   assert.ok(view.groups[0].items[0].evidence.length > 0);
 });
+
+test('stripStackForFree keeps names and groups but drops versions, kinds and evidence', async () => {
+  const { stripStackForFree } = await import('./view.js');
+  const snap = { id: 's1', data: { colors: [1], stack: [{ id: 'next', group: 'framework', v: '14.2.3', k: 'exact' }], stackEvidence: evidence } };
+  const out = stripStackForFree(snap);
+  assert.deepEqual(out.data.stack, [{ id: 'next', group: 'framework' }]);
+  assert.equal(out.data.stackEvidence, undefined);
+  assert.deepEqual(out.data.colors, [1]);
+  assert.ok(!JSON.stringify(out).includes('14.2.3'));
+  assert.ok(!JSON.stringify(out).includes('window.next'));
+  assert.equal(snap.data.stack[0].v, '14.2.3', 'the input is not changed');
+  assert.equal(stripStackForFree(null), null);
+  const none = { id: 's2', data: { colors: [] } };
+  assert.equal(stripStackForFree(none), none);
+});
