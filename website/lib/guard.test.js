@@ -645,6 +645,9 @@ describe('webhook flows', () => {
     assert.equal(claimDecision({ ...inst, workspace_id: 'w2' }, { workspaceId: 'w1', now }).code, 'claimed_elsewhere');
     assert.equal(claimDecision(null, { workspaceId: 'w1', now }).code, 'unknown_installation');
     assert.equal(claimDecision({ ...inst, created_at: new Date(now - 3 * 86400000).toISOString() }, { workspaceId: 'w1', now }).code, 'too_old');
+    // Fail closed: no GitHub identity, or an installation with no known sender, never links.
+    assert.equal(claimDecision(inst, { workspaceId: 'w1', githubUserId: null, now }).code, 'github_required');
+    assert.equal(claimDecision({ ...inst, sender_id: null }, { workspaceId: 'w1', githubUserId: 55, now }).code, 'other_installer');
   });
 });
 

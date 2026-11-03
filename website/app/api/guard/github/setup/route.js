@@ -33,6 +33,7 @@ const REFUSED = {
   claimed_elsewhere: [409, 'This GitHub installation is already linked to another workspace.'],
   too_old: [409, 'This installation link has expired. Open the install link from /guard again.'],
   other_installer: [403, 'This installation was made by a different GitHub account than the one you signed in with.'],
+  github_required: [403, 'Sign in to designlang with GitHub (the account that installs the App) to link an installation.'],
 };
 
 export async function POST(request) {

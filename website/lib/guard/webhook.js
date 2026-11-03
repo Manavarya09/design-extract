@@ -61,7 +61,9 @@ export function claimDecision(inst, { workspaceId, githubUserId = null, now = Da
   if (inst.workspace_id && inst.workspace_id !== workspaceId) return { ok: false, code: 'claimed_elsewhere' };
   if (inst.workspace_id === workspaceId) return { ok: true, already: true };
   if (now - new Date(inst.created_at).getTime() > maxAgeMs) return { ok: false, code: 'too_old' };
-  if (githubUserId != null && inst.sender_id != null && String(inst.sender_id) !== String(githubUserId)) return { ok: false, code: 'other_installer' };
+  // Fail closed: only the GitHub account that installed the App can link it.
+  if (githubUserId == null) return { ok: false, code: 'github_required' };
+  if (inst.sender_id == null || String(inst.sender_id) !== String(githubUserId)) return { ok: false, code: 'other_installer' };
   return { ok: true };
 }
 
