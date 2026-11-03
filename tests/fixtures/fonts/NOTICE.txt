@@ -1,0 +1,13 @@
+Fonts in this folder are test fixtures. Each is licensed under the SIL Open Font
+License, Version 1.1 (https://openfontlicense.org). They are not part of the
+designlang package.
+
+Geist-Regular.subset.ttf, Geist-latin-variable.woff2, GeistMono-latin-variable.woff2
+  Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+  The two .woff2 files are the Latin subsets Next.js ships for its dev overlay.
+  The .ttf is a Basic Latin subset (U+0020-007E) of the same family.
+
+InterTight-Regular.subset.ttf, InterTight-Regular.subset.woff
+  Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
+  Basic Latin subsets (U+0020-007E) made with fonttools pyftsubset, keeping every
+  name record. Neither family declares a Reserved Font Name.
