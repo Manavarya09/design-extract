@@ -1,15 +1,16 @@
 'use client';
 
-// The centre pill nav. The current section is the filled pill.
+// The centre pill nav: the three jobs first, then features, pricing and docs.
+// The current section is the filled pill. The free tools (Watch, Gallery,
+// Studio, Motion) live in the footer and the mobile menu.
 
 import { usePathname } from 'next/navigation';
 
 const LINKS = [
-  ['/watch', 'Watch'],
+  ['/retheme', 'Re-theme'],
+  ['/guard', 'Brand Guard'],
+  ['/intel', 'Competitor intel'],
   ['/features', 'Features'],
-  ['/gallery', 'Gallery'],
-  ['/studio', 'Studio'],
-  ['/motion', 'Motion'],
   ['/pricing', 'Pricing'],
   ['/docs', 'Docs'],
 ];
