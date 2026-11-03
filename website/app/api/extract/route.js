@@ -11,7 +11,7 @@
 import { extractDesignLanguage } from '../../../../src/index.js';
 import { assertPublicUrl } from '../../../../website/lib/net-guard.js';
 import { guardController } from '../../../../website/lib/stream-guard.js';
-import { acquireInteractive, busyResponse } from '../../../../website/lib/rate-limit.js';
+import { acquireInteractive, busyResponse, laneFor } from '../../../../website/lib/rate-limit.js';
 import { claimLiveRun, releaseRun } from '../../../../website/lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../../website/lib/cache.js';
 import { buildFiles, buildSummary } from '../../../../website/lib/build-files.js';
@@ -186,10 +186,10 @@ export async function POST(request) {
   // hit costs a credit but no browser. The slot is held until the stream ends.
   let release = () => {};
   if (!cached) {
-    const slot = await acquireInteractive(claim.user?.id);
+    const slot = await acquireInteractive(claim.user?.id, { lane: laneFor(claim) });
     if (slot.busy) {
       await releaseRun(claim);
-      return busyResponse(slot.busy, host);
+      return busyResponse(slot.busy, host, slot.queue);
     }
     release = slot.release;
   }
