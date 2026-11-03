@@ -74,9 +74,10 @@ export async function claimLiveRun(request, tool, url) {
   return { user, billed: data };
 }
 
-// Hand back the free run when the live read it paid for failed.
-export async function refundFreeRun(claim) {
-  if (claim?.billed !== 'free' || !claim.user) return;
-  const { error } = await adminClient().rpc('refund_free_run', { p_user: claim.user.id });
-  if (error) console.error('[account] refund_free_run failed', error.message);
+// Undo a claim whose run never delivered a result, giving back the free run
+// if that's what it used. Only call this before anything reached the user.
+export async function releaseRun(claim) {
+  if (!claim?.user || (claim.billed !== 'free' && claim.billed !== 'paid')) return;
+  const { error } = await adminClient().rpc('release_run', { p_user: claim.user.id, p_billed: claim.billed });
+  if (error) console.error('[account] release_run failed', error.message);
 }

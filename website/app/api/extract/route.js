@@ -11,7 +11,7 @@
 import { extractDesignLanguage } from '../../../../src/index.js';
 import { validateTargetUrl } from '../../../../website/lib/url-safety.js';
 import { checkLiveReadBudget } from '../../../../website/lib/rate-limit.js';
-import { claimLiveRun, refundFreeRun } from '../../../../website/lib/account.js';
+import { claimLiveRun, releaseRun } from '../../../../website/lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../../website/lib/cache.js';
 import { buildFiles, buildSummary } from '../../../../website/lib/build-files.js';
 import { wantsTheatre, frameEvent, THEATRE_SCREENCAST_OPTS } from '../../../../website/lib/theatre.js';
@@ -176,11 +176,16 @@ export async function POST(request) {
 
   // Live runs need an account: one free run, then a subscription. Replays
   // (replayOnly, above) stay open so the homepage hero can loop for everyone.
+  // The claim comes first so only signed-in, entitled callers spend the
+  // site-wide budget.
   const host = new URL(targetUrl).hostname;
+  const claim = await claimLiveRun(request, 'extract', targetUrl);
+  if (claim instanceof Response) return claim;
   if (!cached) {
     // Site-wide cap, so a burst can't overload the one server.
     const budget = await checkLiveReadBudget();
     if (!budget.allowed) {
+      await releaseRun(claim);
       return Response.json(
         {
           error: 'The site is busy with live reads right now. Try again later, or run it locally: npx designlang ' + host,
@@ -191,9 +196,10 @@ export async function POST(request) {
       );
     }
   }
-  const claim = await claimLiveRun(request, 'extract', targetUrl);
-  if (claim instanceof Response) return claim;
 
+  // Set once the result reaches the client; after that a failure (cache or
+  // reel write) must not hand the run back.
+  let delivered = false;
   const stream = new ReadableStream({
     async start(controller) {
       try {
@@ -256,6 +262,7 @@ export async function POST(request) {
 
         controller.enqueue(ndjson({ type: 'summary', summary: buildSummary(design) }));
         controller.enqueue(ndjson({ type: 'files', files }));
+        delivered = true;
 
         // Persist BEFORE the stream closes. On serverless the instance is
         // frozen once the response ends, so a fire-and-forget write gets
@@ -270,7 +277,7 @@ export async function POST(request) {
       } catch (err) {
         console.error('[extract] failed', { url: targetUrl, ip, message: err?.message });
         // A failed read shouldn't use up someone's only free run.
-        await refundFreeRun(claim);
+        if (!delivered) await releaseRun(claim);
         controller.enqueue(ndjson({ type: 'error', error: err?.message || 'Extraction failed' }));
       } finally {
         controller.close();

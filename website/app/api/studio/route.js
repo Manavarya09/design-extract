@@ -13,7 +13,7 @@ import { formatDtcgTokens } from '../../../../src/formatters/dtcg-tokens.js';
 import { studioHtml } from '../../../../src/studio.js';
 import { validateTargetUrl } from '../../../../website/lib/url-safety.js';
 import { checkLiveReadBudget } from '../../../../website/lib/rate-limit.js';
-import { claimLiveRun, refundFreeRun } from '../../../../website/lib/account.js';
+import { claimLiveRun, releaseRun } from '../../../../website/lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../../website/lib/cache.js';
 import { getBrowserOptions, getLocalBrowserOptions, isBrowserlessFailure } from '../../../../website/lib/browser.js';
 
@@ -73,12 +73,17 @@ export async function POST(request) {
   // Live runs need an account: one free run, then a subscription.
   const key = cacheKey(targetUrl);
   const cached = await getCached(key);
-  if (!cached) {
-    const budget = await checkLiveReadBudget();
-    if (!budget.allowed) return rateLimited(targetUrl, budget.resetAt);
-  }
+  // The claim comes first so only signed-in, entitled callers spend the
+  // site-wide budget.
   const claim = await claimLiveRun(request, 'studio', targetUrl);
   if (claim instanceof Response) return claim;
+  if (!cached) {
+    const budget = await checkLiveReadBudget();
+    if (!budget.allowed) {
+      await releaseRun(claim);
+      return rateLimited(targetUrl, budget.resetAt);
+    }
+  }
 
   let design;
   let wasCached = false;
@@ -95,6 +100,8 @@ export async function POST(request) {
         if (browserOpts.wsEndpoint && isBrowserlessFailure(err)) {
           design = await extractDesignLanguage(targetUrl, await getLocalBrowserOptions());
         } else {
+          // Only a failed read hands the run back, never a later render error.
+          await releaseRun(claim);
           throw err;
         }
       }
@@ -105,7 +112,6 @@ export async function POST(request) {
     return Response.json({ html, hostname: hostPrefix(targetUrl), cached: wasCached });
   } catch (err) {
     console.error('[studio] failed', { url: targetUrl, ip, message: err?.message });
-    await refundFreeRun(claim);
     return Response.json({ error: err?.message || 'Extraction failed' }, { status: 500 });
   }
 }

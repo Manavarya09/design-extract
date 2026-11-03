@@ -92,22 +92,25 @@ $$;
 revoke execute on function public.claim_run(uuid, text, text) from public, anon, authenticated;
 grant execute on function public.claim_run(uuid, text, text) to service_role;
 
--- Give the free run back when a live read fails, so an error doesn't cost
--- someone their only try. Removes that run from the history too.
-create function public.refund_free_run(p_user uuid) returns void
+-- Undo a claimed run that never delivered a result (the read failed, or the
+-- site was too busy to start it): drop it from the history and, if it was
+-- the free run, give the free run back.
+create function public.release_run(p_user uuid, p_billed text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   last_run bigint;
 begin
   select id into last_run from public.runs
-    where user_id = p_user and billed_as = 'free'
+    where user_id = p_user and billed_as = p_billed
     order by created_at desc limit 1;
   if last_run is null then return; end if;
   delete from public.runs where id = last_run;
-  update public.profiles set free_runs_used = greatest(free_runs_used - 1, 0), updated_at = now()
-    where id = p_user;
+  if p_billed = 'free' then
+    update public.profiles set free_runs_used = greatest(free_runs_used - 1, 0), updated_at = now()
+      where id = p_user;
+  end if;
 end;
 $$;
 
-revoke execute on function public.refund_free_run(uuid) from public, anon, authenticated;
-grant execute on function public.refund_free_run(uuid) to service_role;
+revoke execute on function public.release_run(uuid, text) from public, anon, authenticated;
+grant execute on function public.release_run(uuid, text) to service_role;

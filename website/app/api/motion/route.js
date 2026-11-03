@@ -9,7 +9,7 @@
 import { extractDesignLanguage } from '../../../../src/index.js';
 import { validateTargetUrl } from '../../../lib/url-safety.js';
 import { checkLiveReadBudget } from '../../../lib/rate-limit.js';
-import { claimLiveRun, refundFreeRun } from '../../../lib/account.js';
+import { claimLiveRun, releaseRun } from '../../../lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../lib/cache.js';
 import { getBrowserOptions, getLocalBrowserOptions, isBrowserlessFailure } from '../../../lib/browser.js';
 import { formatMotionTokens } from '../../../../src/formatters/motion-tokens.js';
@@ -61,11 +61,14 @@ export async function POST(request) {
   const key = cacheKey(targetUrl);
   const cached = await getCached(key);
   const host = new URL(targetUrl).hostname;
-  if (!cached?.design && !(await checkLiveReadBudget()).allowed) {
-    return err(429, `The site is busy with live reads right now. Try again later, or run it locally: npx designlang ${host}`, { cli: `npx designlang ${host}` });
-  }
+  // The claim comes first so only signed-in, entitled callers spend the
+  // site-wide budget.
   const claim = await claimLiveRun(request, 'motion', targetUrl);
   if (claim instanceof Response) return claim;
+  if (!cached?.design && !(await checkLiveReadBudget()).allowed) {
+    await releaseRun(claim);
+    return err(429, `The site is busy with live reads right now. Try again later, or run it locally: npx designlang ${host}`, { cli: `npx designlang ${host}` });
+  }
   if (cached?.design) return Response.json(present(cached.design, true));
 
   const browserOpts = await getBrowserOptions();
@@ -76,7 +79,7 @@ export async function POST(request) {
     if (browserOpts.wsEndpoint && isBrowserlessFailure(e)) {
       design = await extractDesignLanguage(targetUrl, await getLocalBrowserOptions());
     } else {
-      await refundFreeRun(claim);
+      await releaseRun(claim);
       return err(500, e?.message || 'Extraction failed');
     }
   }
