@@ -1,6 +1,6 @@
 'use client';
 
-// The five pricing cards with one monthly/yearly switch. Free and Enterprise
+// The pricing cards: four plans and an Enterprise strip, with one monthly/yearly switch. Free and Enterprise
 // need no account; Pro is bought for yourself; Team and Agency are bought for
 // a team workspace you own (you pick which, or make one first).
 
@@ -9,7 +9,10 @@ import useAccount from '../components/account/useAccount';
 import useWorkspaces from '../components/workspace/useWorkspaces';
 import IntervalToggle from '../components/account/IntervalToggle';
 import { openPaywall, startCheckout } from '../../lib/api.js';
-import { ENTERPRISE, FREE_RUNS, PLANS, enterpriseMailto } from '../../lib/plan.js';
+import { ENTERPRISE, FREE_RUNS, PLANS, enterpriseMailto, jobLines } from '../../lib/plan.js';
+import { JOBS } from '../../lib/marketing/jobs.js';
+import { JobGlyph } from '../components/onboarding/JobGlyph';
+import '../components/onboarding/onboarding.css';
 import './pricing.css';
 
 function Amount({ plan, interval }) {
@@ -22,8 +25,22 @@ function Amount({ plan, interval }) {
   );
 }
 
-function Perks({ items }) {
-  return <ul>{items.map((p) => <li key={p}>{p}</li>)}</ul>;
+function Perks({ items, label }) {
+  return <ul aria-label={label}>{items.map((p) => <li key={p}>{p}</li>)}</ul>;
+}
+
+// The lead of a paid card: the three jobs and this plan's allowance of each.
+function Jobs({ planKey }) {
+  return (
+    <ul className="price-jobs" aria-label="The three jobs on this plan">
+      {jobLines(planKey).map((l) => (
+        <li key={l.job}>
+          <JobGlyph job={l.job} />
+          <span><a href={JOBS[l.job].href}>{JOBS[l.job].title}</a>{l.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function ProAction({ interval }) {
@@ -99,34 +116,37 @@ export default function PricingPlans() {
       <div className="price-toggle"><IntervalToggle value={interval} onChange={setInterval} /></div>
       <div className="price-grid price-grid-5">
         <section className="price-card" aria-labelledby="plan-free">
-          <div className="price-card-head"><h2 id="plan-free">Free</h2><span className="price-tag">CLI and {FREE_RUNS} runs</span></div>
+          <div className="price-card-head"><h2 id="plan-free">Free</h2><span className="price-tag">The CLI</span></div>
           <Amount plan={PLANS.free} interval={interval} />
-          <p className="price-blurb">Every feature on your own machine, plus a taste of the website.</p>
-          <Perks items={PLANS.free.perks} />
+          <p className="price-blurb">Read any site on your own machine. The three jobs need a paid plan.</p>
+          <Perks items={PLANS.free.perks} label="What Free includes" />
           <code className="price-cmd">npx designlang stripe.com</code>
         </section>
 
         <section className="price-card price-card-pro" aria-labelledby="plan-pro">
           <div className="price-card-head"><h2 id="plan-pro">Pro</h2><span className="price-tag">Just you</span></div>
           <Amount plan={PLANS.pro} interval={interval} />
-          <p className="price-blurb">Run it in the browser, with nothing to install.</p>
-          <Perks items={PLANS.pro.perks} />
+          <p className="price-blurb">All three jobs for one person and one product.</p>
+          <Jobs planKey="pro" />
+          <Perks items={PLANS.pro.perks} label="Also on Pro" />
           <ProAction interval={interval} />
         </section>
 
         <section className="price-card price-card-team" aria-labelledby="plan-team">
           <div className="price-card-head"><h2 id="plan-team">Team</h2><span className="price-tag">5 seats</span></div>
           <Amount plan={PLANS.team} interval={interval} />
-          <p className="price-blurb">A shared workspace for a small design or product team.</p>
-          <Perks items={PLANS.team.perks} />
+          <p className="price-blurb">All three jobs for a product team on one brand.</p>
+          <Jobs planKey="team" />
+          <Perks items={PLANS.team.perks} label="Also on Team" />
           <TeamAction planKey="team" interval={interval} />
         </section>
 
         <section className="price-card price-card-agency" aria-labelledby="plan-agency">
           <div className="price-card-head"><h2 id="plan-agency">Agency</h2><span className="price-tag">15 seats</span></div>
           <Amount plan={PLANS.agency} interval={interval} />
-          <p className="price-blurb">For studios that watch many client sites.</p>
-          <Perks items={PLANS.agency.perks} />
+          <p className="price-blurb">All three jobs for studios running many clients.</p>
+          <Jobs planKey="agency" />
+          <Perks items={PLANS.agency.perks} label="Also on Agency" />
           <TeamAction planKey="agency" interval={interval} />
         </section>
 
@@ -134,7 +154,7 @@ export default function PricingPlans() {
           <div className="price-card-head"><h2 id="plan-ent">{ENTERPRISE.name}</h2><span className="price-tag">Custom</span></div>
           <p className="price-amount price-amount-text">Talk to us</p>
           <p className="price-blurb">When Agency is not enough.</p>
-          <Perks items={ENTERPRISE.perks} />
+          <Perks items={ENTERPRISE.perks} label="What Enterprise includes" />
           <a className="paywall-btn paywall-btn-quiet" href={enterpriseMailto()}>Email us</a>
         </section>
       </div>
