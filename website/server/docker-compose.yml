@@ -4,12 +4,48 @@ services:
     build:
       context: ../..
       dockerfile: website/server/Dockerfile
+    # The worker runs this same image, so it is built once.
+    image: designlang-api:local
     env_file: .env
+    environment:
+      # Two interactive browsers at once; the worker is the third.
+      MAX_INTERACTIVE: "2"
     volumes:
       - data:/data
     restart: unless-stopped
     # Chromium needs more shared memory than Docker's 64 MB default.
     shm_size: 1gb
+
+  # The monitor worker: claims due monitors from Postgres, extracts, diffs,
+  # confirms changes and sends alert emails. Its own container, so a wedged
+  # Chromium here can't take the API down (and the other way round).
+  worker:
+    image: designlang-api:local
+    command: ["node", "worker/index.mjs"]
+    working_dir: /app/website
+    env_file: .env
+    environment:
+      WORKER_CONCURRENCY: "${WORKER_CONCURRENCY:-1}"
+    volumes:
+      - data:/data
+    depends_on:
+      - api
+    restart: unless-stopped
+    shm_size: 1gb
+    mem_limit: 4g
+    # Let a running check finish on `docker compose stop`.
+    stop_grace_period: 70s
+
+  # Nightly pg_dump of the Supabase database to /data/backups (see backup.sh).
+  backup:
+    image: postgres:17-alpine
+    entrypoint: ["sh", "/backup.sh", "loop"]
+    env_file: .env
+    volumes:
+      - data:/data
+      - ./backup.sh:/backup.sh:ro
+    restart: unless-stopped
+    mem_limit: 512m
 
   caddy:
     image: caddy:2
