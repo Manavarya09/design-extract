@@ -6,7 +6,18 @@
 // from everywhere (/watch). Everything is put back afterwards, so the Vercel
 // build is unchanged.
 
-import { renameSync, existsSync, cpSync, rmSync, writeFileSync } from 'node:fs';
+import { renameSync, existsSync, cpSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+
+// Public build settings for the static site (Supabase URL and anon key, API
+// server), kept out of git in .env.static. Values already in the env win.
+const STATIC_ENV = existsSync('.env.static')
+  ? Object.fromEntries(
+      readFileSync('.env.static', 'utf8').split('\n')
+        .map((l) => l.match(/^\s*([A-Z0-9_]+)=(.*)$/))
+        .filter(Boolean)
+        .map(([, k, v]) => [k, v.trim()])
+    )
+  : {};
 import { spawnSync } from 'node:child_process';
 
 // proxy.js is the API server's CORS layer; a static export can't have one.
@@ -40,7 +51,7 @@ try {
   }
   const res = spawnSync('npx', ['next', 'build', '--webpack'], {
     stdio: 'inherit',
-    env: { ...process.env, STATIC_SITE: '1', NEXT_PUBLIC_STATIC_SITE: '1' },
+    env: { ...STATIC_ENV, ...process.env, STATIC_SITE: '1', NEXT_PUBLIC_STATIC_SITE: '1' },
   });
   status = res.status ?? 1;
   if (status === 0) {
