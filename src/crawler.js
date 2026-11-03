@@ -90,6 +90,7 @@ export async function crawlPage(url, options = {}) {
     width = 1280, height = 800, wait = 0, dark = false, depth = 0,
     screenshots = false, outDir = '', executablePath, browserArgs,
     cookies, headers, ignore,
+    hostAuth,   // Hosted agency crawl: { host, basic?: {username,password,origin}, headers? } sent to that host only.
     insecure = false,
     userAgent,
     deepInteract = false,
@@ -153,11 +154,20 @@ export async function crawlPage(url, options = {}) {
       ignoreHTTPSErrors: insecure,
       ...(userAgent && { userAgent }),
       ...(headers && { extraHTTPHeaders: headers }),
+      ...(hostAuth?.basic && { httpCredentials: hostAuth.basic }),
       // With a guard: no downloads, and no service workers (their fetches would
       // bypass context routing).
       ...(guarded && { acceptDownloads: false, serviceWorkers: 'block' }),
     });
     if (guard) await installRequestGuard(context, guard);
+    // Registered after the guard, so it runs first and hands on with fallback().
+    if (hostAuth?.headers) {
+      await context.route('**/*', async (route) => {
+        let h = null;
+        try { if (new URL(route.request().url()).hostname.toLowerCase() === hostAuth.host) h = { ...route.request().headers(), ...hostAuth.headers }; } catch { /* leave it alone */ }
+        await (h ? route.fallback({ headers: h }) : route.fallback()).catch(() => {});
+      });
+    }
 
     // Set cookies if provided
     if (cookies && cookies.length > 0) {
