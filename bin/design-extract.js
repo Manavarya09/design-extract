@@ -2215,6 +2215,8 @@ program
   .option('--json', 'shorthand for --format json')
   .option('--delta-e <n>', 'OKLab distance under which two colours count as near-duplicates', parseFloat)
   .option('--fail-under <score>', 'exit 1 when the score is below this (0-100)', parseFloat)
+  .option('--browser', 'load the page in Chromium to read CSS added by scripts (default: only when plain HTTP finds little or no CSS)')
+  .option('--no-browser', 'read over plain HTTP only, never start a browser')
   .action(async (targets, opts) => {
     try {
       const { runDebt } = await import('../src/debt/cli.js');

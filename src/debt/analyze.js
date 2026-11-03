@@ -7,7 +7,7 @@ import { parseCss, specificity, specWeight } from './css.js';
 import { readDeclaration, varRefs } from './values.js';
 import { parseColor, deltaE as deltaEHex } from '../check/color.js';
 import {
-  clusterColors, clusterLengths, clusterFamilies, colorFamily, proposeColorName, proposeLengthName, DEFAULT_DELTA_E,
+  clusterColors, clusterLengths, clusterFamilies, fontSizeTolerance, colorFamily, proposeColorName, proposeLengthName, DEFAULT_DELTA_E,
 } from './cluster.js';
 import { emptyStats, scoreStats, applyEffect, applyEffects, categoryCoverage } from './score.js';
 
@@ -17,10 +17,14 @@ const IGNORED_VAR = /^--(tw|webkit|moz|ms)-/;
 
 const clean = (s, max = 120) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
-function lengthRoleOf(name) {
+// What a length variable is for, from its name. Spacing words win over "text"
+// (--space-input-text-paddingX is padding) and a bare "size" says nothing on
+// its own (--icon-size, --avatar-size), so it is left out.
+export function lengthRoleOf(rawName) {
+  const name = String(rawName).toLowerCase();
   if (/radius|rounded/.test(name)) return 'radius';
-  if (/font-size|(^|-)text-|(^|-)fs-|type-size/.test(name)) return 'size';
-  if (/spac|space|gap|pad|margin|inset|size/.test(name)) return 'spacing';
+  if (/spac|gap|padding|(^|-)pad(-|$)|margin|inset|gutter/.test(name)) return 'spacing';
+  if (/font-?size|(^|-)fs-|type-?size|(^|-)(font|text|type)-.*size|(^|-)(font|text)-(xs|sm|md|base|lg|xl|\d?xl|\d+)$/.test(name)) return 'size';
   return null;
 }
 
@@ -38,7 +42,96 @@ function bump(map, key, init, where) {
 }
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+// Where design tokens are declared: :root, html, body, :host, a data-theme or
+// colour-scheme attribute, or a theme class (.dark, .theme-x, .QPCBRq_theme).
+const THEME_PART = /^(?::root|html|body|:host|\*|::?backdrop|\[data-[\w-]*(?:theme|mode|scheme|color)[\w-]*(?:[~|^$*]?=[^\]]*)?\]|\.[\w-]*(?:theme|dark|light|mode|tokens|vars|root|palette)[\w-]*)(?:(?::root|\[[^\]]*\]|\.[\w-]+|:(?:not|is|where)\([^)]*\)))*$/i;
+export function isThemeScope(selector) {
+  const parts = String(selector || '').split(',').map((p) => p.trim()).filter(Boolean);
+  return parts.length > 0 && parts.every((p) => THEME_PART.test(p) || p.split(/\s+/).every((q) => THEME_PART.test(q)));
+}
+
+// Cookie banners, chat widgets, captchas and the WordPress admin bar ship their
+// own CSS into the page. It is not the site's design, so it is counted apart
+// (vendor) and left out of the score, the duplicates and the hotspots.
+const VENDOR_SELECTOR = /(?:^|[\s>+~,(])[a-z]*[#.](?:onetrust|ot-sdk|optanon|fides|CybotCookiebot|cky-|cmplz|osano|truste|qc-cmp|didomi|usercentrics|uc-embedding|sp_message|hs-(?:banner|cookie|form|chat)|hubspot-messages|intercom|drift-|zEWidget|zendesk|grecaptcha|g-recaptcha|hcaptcha|wpadminbar|ab-(?:item|icon|label|top|sub))/i;
+export const isVendorSelector = (sel) => VENDOR_SELECTOR.test(String(sel || ''));
+
+// A single-class utility (.d-none, .\!flex, .sr-only:focus) with a few
+// declarations: its !important is the point of the class, a deliberate
+// pattern in Primer, Bootstrap and Tailwind's important modifier, so it is
+// reported but not scored as debt.
+function isUtilityRule(rule, specs) {
+  // Tailwind's important modifier (.\!flex, .flex\!) is a utility by definition.
+  if (rule.selectors.length && rule.selectors.every((sel) => /^\.(?:\\!|[^\s>+~]*\\!$)/.test(sel.trim()) && !/[\s>+~]/.test(sel.trim()))) return true;
+  if (rule.declCount > 3) return false;
+  return rule.selectors.length > 0 && rule.selectors.every((sel, i) => {
+    const sp = specs[i];
+    return /^\.[^\s>+~]+$/.test(sel.trim()) && sp[0] === 0 && sp[1] <= 2 && sp[2] === 0;
+  });
+}
 const familyNoun = (f) => (f === 'gray' ? 'greys' : `${f}s`);
+
+const CAT_NOUN = { color: 'colour', spacing: 'spacing', radius: 'radius', type: 'type' };
+const pctOf = (n, d) => (d ? Math.round((100 * n) / d) : 0);
+const fmtN = (n) => Number(n).toLocaleString('en-US');
+
+/**
+ * Short, specific findings a designer can repeat: how much is hard-coded and
+ * where, which values collapse, and what already has a token. Ranked; the
+ * first two make the headline.
+ */
+export function insightsOf({ stats, cats, cl, items, vendorRules = 0 }) {
+  const out = [];
+  const all = Object.values(stats.cats);
+  const total = all.reduce((n, c) => n + c.tokenised + c.hardcoded, 0);
+  const hard = all.reduce((n, c) => n + c.hardcoded, 0);
+  if (!total) return out;
+  const hardPct = pctOf(hard, total);
+  const worst = Object.entries(cats).filter(([, c]) => c.tokenised + c.hardcoded >= 20 && c.coverage != null)
+    .sort((a, b) => a[1].coverage - b[1].coverage)[0];
+  if (hardPct >= 10) {
+    const where = worst && worst[1].coverage < 100 - hardPct - 5 ? ` (${CAT_NOUN[worst[0]]} is the worst: ${Math.round(100 - worst[1].coverage)}% hard-coded)` : '';
+    out.push({ id: 'coverage', weight: hardPct, text: `${hardPct}% of design values are hard-coded${where}` });
+  } else {
+    out.push({ id: 'coverage', weight: 5, text: `${100 - hardPct}% of design values use tokens` });
+  }
+
+  // Values that collapse: greys first (the classic sprawl), then any colour
+  // family, spacing and font sizes, by how many values go away.
+  const collapses = [];
+  const byFamily = new Map();
+  for (const g of cl.color) {
+    if (g.rep.alpha !== 1) continue;
+    const f = colorFamily(g.rep.hex).family;
+    const e = byFamily.get(f) || { values: 0, groups: 0 };
+    e.values += g.members.length; e.groups += 1;
+    byFamily.set(f, e);
+  }
+  for (const [f, e] of byFamily) {
+    if (e.values >= 4 && e.values - e.groups >= 2) collapses.push({ id: `collapse-${f}`, gone: e.values - e.groups + (f === 'gray' ? 2 : 0), text: `${e.values} ${familyNoun(f)} collapse to ${e.groups}` });
+  }
+  const lenLabel = { spacing: 'spacing values', radius: 'radii', size: 'font sizes' };
+  for (const k of ['spacing', 'size', 'radius']) {
+    const values = cl[k].reduce((n, g) => n + g.members.length, 0);
+    if (values >= 5 && values - cl[k].length >= 3) collapses.push({ id: `collapse-${k}`, gone: values - cl[k].length, text: `${values} ${lenLabel[k]} collapse to ${cl[k].length}` });
+  }
+  collapses.sort((a, b) => b.gone - a.gone);
+  for (const c of collapses.slice(0, 2)) out.push({ id: c.id, weight: c.gone, text: c.text });
+
+  const reuse = items.filter((it) => it.kind === 'use-existing').reduce((n, it) => n + it.uses, 0);
+  if (reuse >= 10) out.push({ id: 'reuse', weight: Math.min(60, reuse / 5), text: `${fmtN(reuse)} hard-coded values already have a matching token` });
+
+  const sp = stats.spec;
+  if (sp.decls && sp.important / sp.decls >= 0.01) {
+    out.push({ id: 'important', weight: Math.min(40, (sp.important / sp.decls) * 1000), text: `${fmtN(sp.important)} !important outside utility classes (${(Math.round((sp.important / sp.decls) * 1000) / 10)}% of declarations)` });
+  }
+  if (vendorRules >= 20) out.push({ id: 'vendor', weight: 0, text: `${fmtN(vendorRules)} rules from cookie banners and widgets were left out` });
+
+  const [first, ...rest] = out;
+  rest.sort((a, b) => b.weight - a.weight);
+  return [first, ...rest];
+}
 
 export function analyzeSheets(sheets, options = {}) {
   const deltaE = Number.isFinite(options.deltaE) ? options.deltaE : DEFAULT_DELTA_E;
@@ -46,12 +139,14 @@ export function analyzeSheets(sheets, options = {}) {
 
   const groups = { color: newGroup(), spacing: newGroup(), radius: newGroup(), size: newGroup(), family: newGroup() };
   const defs = new Map();            // --name -> { name, value, selector, sheet }
-  const refs = new Set();
+  const refs = new Map();           // --name -> how many declarations read it
   const selectors = [];              // { selector, spec, weight, important, decls, sheet }
   const sheetInfo = [];
   let ruleCount = 0;
   let declCount = 0;
   let defDecls = 0;
+  let vendorRules = 0;
+  let vendorDecls = 0;
 
   for (const sheet of sheets) {
     const lang = sheet.lang || 'css';
@@ -61,18 +156,31 @@ export function analyzeSheets(sheets, options = {}) {
     sheetInfo.push({ name: clean(sheet.name, 200), bytes: String(sheet.text || '').length, rules: rules.length, declarations: decls.length });
 
     for (const r of rules) {
-      for (const sel of r.selectors) {
-        const sp = specificity(sel);
-        selectors.push({ selector: clean(sel), spec: sp, weight: specWeight(sp), important: r.important, decls: r.declCount, sheet: sheet.name });
-      }
+      if (isVendorSelector(r.selectors.join(','))) { vendorRules++; continue; }
+      const specs = r.selectors.map((sel) => specificity(sel));
+      const utility = r.important > 0 && isUtilityRule(r, specs);
+      if (utility) stats.spec.utilityImportant += r.important;
+      else stats.spec.important += r.important;
+      r.selectors.forEach((sel, i) => {
+        const sp = specs[i];
+        selectors.push({ selector: clean(sel), spec: sp, weight: specWeight(sp), important: utility ? 0 : r.important, decls: r.declCount, sheet: sheet.name });
+      });
     }
 
     for (const d of decls) {
-      for (const name of varRefs(d.value)) refs.add(name);
+      if (isVendorSelector(d.selector)) { vendorDecls++; continue; }
+      for (const name of varRefs(d.value)) refs.set(name, (refs.get(name) || 0) + 1);
       const isDef = d.prop.startsWith('--') || d.prop[0] === '$' || (d.prop[0] === '@' && lang === 'less');
       if (isDef) {
         defDecls++;
-        if (d.prop.startsWith('--') && !defs.has(d.prop)) defs.set(d.prop, { name: d.prop, value: clean(d.value, 100), selector: clean(d.selector, 60), sheet: sheet.name });
+        if (d.prop.startsWith('--')) {
+          const prev = defs.get(d.prop);
+          const global = isThemeScope(d.selector);
+          if (!prev) defs.set(d.prop, { name: d.prop, value: clean(d.value, 100), selector: clean(d.selector, 60), sheet: sheet.name, global });
+          else if (global && !prev.global) Object.assign(prev, { value: clean(d.value, 100), selector: clean(d.selector, 60), global });
+        } else if (d.prop[0] === '$' || d.prop[0] === '@') {
+          defs.set(d.prop, { name: d.prop, value: clean(d.value, 100), selector: '', sheet: sheet.name, global: true, preprocessor: true });
+        }
         continue;
       }
       if (d.opaque) continue;
@@ -87,30 +195,41 @@ export function analyzeSheets(sheets, options = {}) {
         else if (lit.sub === 'size') bump(groups.size, lit.key, { px: lit.px, display: `${lit.px}px` }, where);
         else bump(groups.family, lit.key, { display: lit.value }, where);
       }
-      if (d.important) stats.spec.important++;
     }
   }
   // Every non-variable declaration counts toward the !important rate.
-  stats.spec.decls = Math.max(0, declCount - defDecls);
+  stats.spec.decls = Math.max(0, declCount - defDecls - vendorDecls);
+  // A page uses part of a design system; the rest of its variables are still
+  // defined. Unused variables are only debt when the whole codebase is read.
+  stats.vars.pageOnly = options.scope === 'page';
 
   // ---- tokens that already exist --------------------------------------------
   const existing = { color: new Map(), spacing: new Map(), radius: new Map(), size: new Map(), family: new Map() };
+  // Several variables can hold one value (--brand-600 and --focus-border). The
+  // one the stylesheets already read most is the one to suggest.
+  const offer = (map, key, name) => {
+    const cur = map.get(key);
+    if (!cur || (refs.get(name) || 0) > (refs.get(cur) || 0)) map.set(key, name);
+  };
   const taken = new Set(defs.keys());
   for (const def of defs.values()) {
+    // Only system-level variables are offered as the token to use: a
+    // component's own --card-padding is not the spacing scale.
+    if (!def.global || !def.name.startsWith('--')) continue;
     const c = parseColor(def.value);
-    if (c) { const k = c.alpha < 1 ? `${c.hex}/${Math.round(c.alpha * 100) / 100}` : c.hex; if (!existing.color.has(k)) existing.color.set(k, def.name); continue; }
+    if (c) { const k = c.alpha < 1 ? `${c.hex}/${Math.round(c.alpha * 100) / 100}` : c.hex; offer(existing.color, k, def.name); continue; }
     const len = /^(-?\d*\.?\d+)(px|rem|em)$/i.exec(def.value);
     if (len) {
       const role = lengthRoleOf(def.name);
       if (role) {
         const px = Math.round(parseFloat(len[1]) * (len[2].toLowerCase() === 'px' ? 1 : 16) * 100) / 100;
-        if (!existing[role].has(String(px))) existing[role].set(String(px), def.name);
+        offer(existing[role], String(px), def.name);
       }
       continue;
     }
     if (/^--font(-family)?-(?!size|weight|line|style)/.test(def.name) || /family/.test(def.name)) {
       const fam = def.value.split(',')[0].trim().replace(/^["']|["']$/g, '').toLowerCase();
-      if (fam && !existing.family.has(fam)) existing.family.set(fam, def.name);
+      if (fam) offer(existing.family, fam, def.name);
     }
   }
 
@@ -119,7 +238,7 @@ export function analyzeSheets(sheets, options = {}) {
     color: clusterColors([...groups.color.values()], deltaE),
     spacing: clusterLengths([...groups.spacing.values()]),
     radius: clusterLengths([...groups.radius.values()]),
-    size: clusterLengths([...groups.size.values()]),
+    size: clusterLengths([...groups.size.values()], fontSizeTolerance),
     family: clusterFamilies([...groups.family.values()]),
   };
   const catOf = { color: 'color', spacing: 'spacing', radius: 'radius', size: 'type', family: 'type' };
@@ -161,7 +280,7 @@ export function analyzeSheets(sheets, options = {}) {
     const matched = g.members.map(exact).find(Boolean) || null;
     let token = matched;
     if (!token) {
-      token = kind === 'color' ? (g.rep.alpha === 1 ? proposeColorName(g.rep.hex, names) : null)
+      token = kind === 'color' ? proposeColorName(g.rep.hex, names, g.rep.alpha)
         : kind === 'family' ? null
           : proposeLengthName(kind === 'spacing' ? 'space' : kind === 'radius' ? 'radius' : 'font-size', g.rep.px, names);
       if (kind === 'family') token = proposeLengthName('font', g.rep.key.replace(/[^a-z0-9]+/g, '-'), names);
@@ -234,7 +353,7 @@ export function analyzeSheets(sheets, options = {}) {
     }
   }
 
-  if (unused.length) {
+  if (unused.length && !stats.vars.pageOnly) {
     items.push({
       id: 'unused-vars', kind: 'unused-vars', category: 'variables', title: `Remove ${plural(unused.length, 'unused CSS variable')}`, uses: 0, values: unused.length, tokens: 0, auto: true,
       from: unused.slice(0, 24).map((u) => ({ value: u.name, uses: 0 })), to: [],
@@ -269,22 +388,26 @@ export function analyzeSheets(sheets, options = {}) {
   const cats = Object.fromEntries(Object.entries(stats.cats).map(([k, c]) => [k, {
     tokenised: c.tokenised, hardcoded: c.hardcoded, coverage: categoryCoverage(c), distinct: c.distinct, afterMerge: c.ideal,
   }]));
+  const insights = insightsOf({ stats, cats, cl, items, vendorRules });
 
   return {
     kind: REPORT_KIND,
     v: 1,
     score: base.score,
     grade: base.grade,
+    headline: insights.slice(0, 2).map((i) => i.text).join('; ') || null,
+    insights,
     parts: base.parts,
     projected: { score: autoAfter.score, grade: autoAfter.grade, parts: autoAfter.parts },
     categories: cats,
     duplicates: duplicateGroups,
     hotspots: { specificity: specHotspots, important: importantHotspots },
     variables: {
-      defined: stats.vars.defined, unusedCount: unused.length,
+      defined: stats.vars.defined, unusedCount: unused.length, scored: !stats.vars.pageOnly,
       unused: unused.slice(0, 40).map((u) => ({ name: u.name, value: u.value })),
     },
-    specificity: { selectors: selectors.length, high: stats.spec.high, ids: stats.spec.ids, important: stats.spec.important, declarations: stats.spec.decls },
+    specificity: { selectors: selectors.length, high: stats.spec.high, ids: stats.spec.ids, important: stats.spec.important, utilityImportant: stats.spec.utilityImportant, declarations: stats.spec.decls },
+    vendor: { rules: vendorRules, declarations: vendorDecls },
     plan,
     totals: { sheets: sheetInfo.length, rules: ruleCount, declarations: declCount, bytes: sheetInfo.reduce((n, s) => n + s.bytes, 0) },
     sheets: sheetInfo.slice(0, 30),

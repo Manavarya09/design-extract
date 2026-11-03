@@ -22,8 +22,8 @@ export function emptyStats() {
   const cat = () => ({ tokenised: 0, hardcoded: 0, distinct: 0, ideal: 0 });
   return {
     cats: { color: cat(), spacing: cat(), radius: cat(), type: cat() },
-    spec: { decls: 0, important: 0, selectors: 0, high: 0, ids: 0 },
-    vars: { defined: 0, unused: 0 },
+    spec: { decls: 0, important: 0, utilityImportant: 0, selectors: 0, high: 0, ids: 0 },
+    vars: { defined: 0, unused: 0, pageOnly: false },
   };
 }
 
@@ -57,7 +57,7 @@ export function scoreStats(stats) {
     const idPenalty = sp.selectors ? Math.min(20, (sp.ids / sp.selectors) * 200) : 0;
     specificity = clamp(100 - importantPenalty - heavyPenalty - idPenalty);
   }
-  const variables = stats.vars.defined ? clamp(100 * (1 - stats.vars.unused / stats.vars.defined)) : null;
+  const variables = stats.vars.defined && !stats.vars.pageOnly ? clamp(100 * (1 - stats.vars.unused / stats.vars.defined)) : null;
 
   const parts = { coverage, duplication, specificity, variables };
   if (coverage == null) return { score: null, grade: '–', parts: roundParts(parts) };
