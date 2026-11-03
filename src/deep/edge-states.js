@@ -28,6 +28,7 @@ import { loadAndSettle, openSession } from './session.js';
 
 export const EDGE_LIMITS = Object.freeze({
   totalMs: 70_000,
+  notFoundMs: 30_000,
   validationMs: 24_000,
   maxForms: 3,
   maxFields: 8,
@@ -286,19 +287,72 @@ function submitGuard() {
   } catch { /* frozen prototype: the network layer still holds */ }
 }
 
-const NOT_FOUND_HINT = /(404|not found|doesn.t exist|does not exist|can.t (find|be found)|couldn.t (find|be found)|no longer (exist|available)|page (is )?(missing|gone)|nothing (here|to see)|lost)/i;
+const NOT_FOUND_HINT = /(404|not found|doesn.t exist|does not exist|can.t (find|be found)|couldn.t (find|be found)|cannot be found|no longer (exist|available)|page (is )?(missing|gone)|nothing (here|to see)|(you.re|are you|got) lost)/i;
+
+// Probes for a 404 page, in order. Many sites answer an unknown top-level path
+// with something else (vercel.com and linear.app treat it as a team or
+// workspace and show a sign-in page, notion.so sends it to the app), while
+// their content sections have a real 404 page; so a few common sections are
+// tried after the root.
+export const NOT_FOUND_SECTIONS = Object.freeze(['', 'docs', 'help', 'blog']);
+
+/** The probe URLs for a site, root first. */
+export function notFoundProbes(url, token = Math.random().toString(36).slice(2, 10), sections = NOT_FOUND_SECTIONS) {
+  const origin = new URL(url).origin;
+  return sections.map((s) => `${origin}/${s ? `${s}/` : ''}designlang-404-${token}`);
+}
+
+/**
+ * Is what a probe landed on a not-found page? `p` is { status, finalUrl,
+ * target, title, heading, text }. Returns { kind } ('http-404', 'error-page',
+ * 'soft-404') or { reason } when it is not.
+ */
+export function judgeNotFound(p) {
+  const status = Number(p.status) || 0;
+  let final;
+  let target;
+  try { final = new URL(p.finalUrl || p.target); target = new URL(p.target); } catch { return { reason: 'unreadable address' }; }
+  const moved = final.href.split('#')[0] !== target.href.split('#')[0];
+  const signal = `${p.title || ''} ${p.heading || ''} ${String(p.text || '').slice(0, 300)}`;
+  const hinted = NOT_FOUND_HINT.test(signal);
+  if (moved) {
+    // A redirect is fine when it lands on the site's own not-found page
+    // (airbnb.com sends every unknown path to /404).
+    if (AUTH_OR_PAY_PATH.test(final.pathname)) return { reason: 'unknown paths redirect to a sign-in page' };
+    if (final.pathname === '/' || final.pathname === '') return { reason: 'unknown paths redirect to the home page' };
+    if (status === 404 || status === 410) return { kind: 'http-404' };
+    if (hinted) return { kind: 'soft-404' };
+    return { reason: 'unknown paths redirect to another page' };
+  }
+  if (status === 404 || status === 410) return { kind: 'http-404' };
+  if (status >= 500) return { kind: 'error-page' };
+  if (hinted) return { kind: 'soft-404' };
+  if (/\b(log ?in|sign ?in)\b/i.test(`${p.title || ''} ${p.heading || ''}`)) return { reason: 'unknown paths show a sign-in page' };
+  return { reason: 'unknown paths serve a normal page with no "not found" message' };
+}
 
 function readNotFound() {
   const E = window.__dlEdge;
   const text = E.clean((document.body || {}).innerText).slice(0, 4000);
   const main = document.querySelector('main') || document.body;
-  const heading = Array.from(document.querySelectorAll('h1, h2, [class*="title" i]')).find((h) => E.vis(h) && E.clean(h.textContent));
+  // The page's own heading, not a cookie banner's or a logo's: an h1 first,
+  // and one that says "not found" over one that does not.
+  const banner = (el) => !!el.closest('[class*="cookie" i], [id*="cookie" i], [class*="consent" i], [id*="consent" i], [aria-label*="cookie" i], [role="dialog"], body > header, header[role="banner"], nav');
+  const HINT = /(404|not found|doesn.t exist|does not exist|can.t (find|be found)|couldn.t (find|be found)|cannot be found|no longer|missing|gone|lost|oops)/i;
+  const heads = Array.from(document.querySelectorAll('h1, h2, h3, [class*="title" i]'))
+    .filter((h) => E.vis(h) && E.clean(h.textContent) && !banner(h) && !h.querySelector('img, svg:only-child') && E.clean(h.textContent).length < 160);
+  // A page whose only "not found" words are in its title or an image (github.com
+  // draws its 404 as a picture, and its first heading is a footer's) is named
+  // by its title, not by whatever heading comes first.
+  const hinted = heads.find((h) => HINT.test(E.clean(h.textContent)));
+  const titleSays = HINT.test(document.title) ? E.clean(document.title.split(/\s[·|–-]\s/)[0]) : '';
+  const heading = hinted || heads.find((h) => h.tagName === 'H1') || (titleSays ? null : heads[0]);
   const action = Array.from(main.querySelectorAll('a[href], button')).find((a) => E.vis(a) && E.clean(a.textContent).length > 1 && E.clean(a.textContent).length < 40);
   const art = Array.from(main.querySelectorAll('svg, img, picture, canvas')).filter((x) => E.vis(x)).sort((a, b) => (b.getBoundingClientRect().width * b.getBoundingClientRect().height) - (a.getBoundingClientRect().width * a.getBoundingClientRect().height))[0];
   const paragraph = Array.from(main.querySelectorAll('p')).find((p) => E.vis(p) && E.clean(p.textContent).length > 8);
   return {
     title: document.title,
-    heading: heading ? E.clean(heading.textContent).slice(0, 140) : '',
+    heading: heading ? E.clean(heading.textContent).slice(0, 140) : titleSays.slice(0, 140),
     text: E.clean(paragraph ? paragraph.textContent : '').slice(0, 220),
     hintText: text.slice(0, 600),
     action: action ? E.clean(action.textContent).slice(0, 40) : '',
@@ -330,7 +384,10 @@ function collectFields(attr) {
     const form = el.form;
     if (form && !forms.has(form)) forms.set(form, forms.size);
     const type = tag === 'input' ? (el.getAttribute('type') || 'text').toLowerCase() : tag;
-    const hasRules = el.required || el.getAttribute('aria-required') === 'true' || !!el.getAttribute('pattern')
+    // A label ending in * marks a required field on forms that validate in
+    // script rather than with the required attribute.
+    const starred = /\*\s*$/.test(label(el));
+    const hasRules = el.required || el.getAttribute('aria-required') === 'true' || !!el.getAttribute('pattern') || starred
       || !!el.getAttribute('minlength') || ['email', 'url', 'number', 'tel'].includes(type) || el.hasAttribute('min') || el.hasAttribute('max');
     el.setAttribute(attr, String(n));
     rows.push({
@@ -537,10 +594,8 @@ async function shoot(page, outDir, shots, limits, name, clip) {
 
 const slug = (s) => String(s || 'x').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'x';
 
-async function captureNotFound(context, url, ctx) {
-  const { counters, outDir, shots, limits } = ctx;
-  const origin = new URL(url).origin;
-  const target = `${origin}/designlang-404-${Math.random().toString(36).slice(2, 10)}`;
+async function probeNotFound(context, target, ctx) {
+  const { counters } = ctx;
   const page = await context.newPage();
   try {
     await installSafetyNets(page, target, counters);
@@ -549,23 +604,40 @@ async function captureNotFound(context, url, ctx) {
       const resp = await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 15_000 });
       status = resp ? resp.status() : 0;
     } catch (err) {
-      return { captured: false, url: target, reason: 'unknown paths redirect away or cannot be read', detail: String(err?.message || err).split('\n')[0].slice(0, 100) };
+      return { done: { url: target, reason: 'the address could not be read', detail: String(err?.message || err).split('\n')[0].slice(0, 100) } };
     }
     await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
     await page.evaluate(() => document.fonts.ready).catch(() => {});
-    const here = new URL(page.url());
-    if (here.pathname !== new URL(target).pathname) return { captured: false, url: target, finalUrl: page.url(), status, reason: 'unknown paths redirect to another page' };
+    await dismissConsent(page).catch(() => null);
     const read = await page.evaluate(readNotFound);
-    const hinted = NOT_FOUND_HINT.test(`${read.title} ${read.heading} ${read.hintText}`);
-    const kind = status === 404 || status === 410 ? 'http-404' : (status >= 500 ? 'error-page' : (hinted ? 'soft-404' : 'none'));
-    if (kind === 'none') return { captured: false, url: target, status, reason: 'unknown paths serve a normal page with no "not found" message' };
+    const verdict = judgeNotFound({ status, finalUrl: page.url(), target, title: read.title, heading: read.heading, text: read.hintText });
+    const finalUrl = page.url();
+    if (!verdict.kind) return { done: { url: target, finalUrl, status, reason: verdict.reason } };
     const { hintText, ...rest } = read;
     void hintText;
-    const shot = await shoot(page, outDir, shots, limits, 'not-found', null);
-    return { captured: true, url: target, status, kind, ...rest, ...(shot && { shot }) };
+    const shot = await shoot(page, ctx.outDir, ctx.shots, ctx.limits, 'not-found', null);
+    return { done: { captured: true, url: target, ...(finalUrl !== target && { finalUrl }), status, kind: verdict.kind, ...rest, ...(shot && { shot }) } };
   } finally {
     await page.close().catch(() => {});
   }
+}
+
+// One context per probe: installSafetyNets closes any other page that opens
+// in its context, so a second probe page in the same context was shut as soon
+// as it opened.
+async function captureNotFound(newContext, url, ctx) {
+  const probes = [];
+  const until = Date.now() + (ctx.limits.notFoundMs || 30_000);
+  for (const target of notFoundProbes(url)) {
+    if (probes.length && Date.now() > until) break;
+    const context = await newContext();
+    let done;
+    try { ({ done } = await probeNotFound(context, target, ctx)); } finally { await context.close().catch(() => {}); }
+    if (done.captured) return { ...done, ...(probes.length && { probes }) };
+    probes.push({ url: done.url, ...(done.finalUrl && { finalUrl: done.finalUrl }), ...(done.status && { status: done.status }), reason: done.reason });
+  }
+  const last = probes[probes.length - 1] || {};
+  return { captured: false, url: last.url, reason: probes[0]?.reason || last.reason, probes };
 }
 
 async function captureValidation(page, ctx, deadline) {
@@ -649,6 +721,46 @@ async function captureValidation(page, ctx, deadline) {
     }
   }
   return { fields, skipped: plan.skipped.slice(0, 30), submitsBlocked: await page.evaluate(() => window.__dlBlockedSubmits || 0).catch(() => 0) };
+}
+
+const FORM_LINK = /\b(contact( us| sales)?|talk to (sales|us)|get in touch|request (a )?demo|book (a )?demo|newsletter|subscribe|feedback)\b/i;
+
+/* eslint-disable no-undef */
+function findFormLink({ pattern, avoid }) {
+  const want = new RegExp(pattern, 'i');
+  const bad = new RegExp(avoid, 'i');
+  for (const a of document.querySelectorAll('a[href]')) {
+    let u;
+    try { u = new URL(a.getAttribute('href'), location.href); } catch { continue; }
+    if (u.origin !== location.origin || u.pathname === location.pathname || bad.test(u.pathname)) continue;
+    const text = `${(a.textContent || '').replace(/\s+/g, ' ').trim()} ${a.getAttribute('aria-label') || ''} ${u.pathname.replace(/[-_/]/g, ' ')}`;
+    if (want.test(text)) return u.href.split('#')[0];
+  }
+  return null;
+}
+/* eslint-enable no-undef */
+
+/**
+ * A home page often has no form with rules. The site's contact, demo or
+ * newsletter page usually does: find a same-origin link to one (never a
+ * sign-in, sign-up or payment path) and read its validation the same way.
+ */
+async function captureValidationElsewhere(session, fresh, home, ctx, deadline) {
+  const link = await home.evaluate(findFormLink, { pattern: FORM_LINK.source, avoid: AUTH_OR_PAY_PATH.source }).catch(() => null);
+  if (!link) return null;
+  const c = await fresh();
+  try {
+    const page = await c.newPage();
+    await installSafetyNets(page, link, ctx.counters);
+    await loadAndSettle(page, link, { gotoTimeoutMs: 15_000, idleMs: 3000 });
+    await dismissConsent(page).catch(() => null);
+    await page.waitForTimeout(300);
+    const v = await captureValidation(page, ctx, deadline);
+    ctx.counters.writesBlocked = (ctx.counters.writesBlocked || 0) + await page.evaluate(() => window.__dlWritesBlocked || 0).catch(() => 0);
+    return { ...v, page: page.url() };
+  } finally {
+    await c.close().catch(() => {});
+  }
 }
 
 const SEARCH_INPUT = 'input[type="search"], input[role="searchbox"], input[name="q"], input[name="query"], input[name="search"], input[placeholder*="search" i]';
@@ -775,7 +887,7 @@ export async function captureEdgeStates(url, options = {}) {
   const outDir = options.outDir ? join(options.outDir, 'edge') : null;
   if (outDir) mkdirSync(outDir, { recursive: true });
   const started = Date.now();
-  const counters = { blockedRequests: 0, blockedNavigations: 0, dialogsDismissed: 0, popupsClosed: 0 };
+  const counters = { blockedRequests: 0, writesBlocked: 0, blockedNavigations: 0, dialogsDismissed: 0, popupsClosed: 0 };
   const shots = { count: 0 };
   const ctx = { counters, outDir, shots, limits };
   const errors = [];
@@ -800,10 +912,7 @@ export async function captureEdgeStates(url, options = {}) {
       return c;
     };
 
-    out.notFound = (await part('notFound', async () => {
-      const c = await fresh();
-      try { return await captureNotFound(c, url, ctx); } finally { await c.close().catch(() => {}); }
-    })) ?? null;
+    out.notFound = (await part('notFound', () => captureNotFound(fresh, url, ctx))) ?? null;
     out.loading = (await part('loading', async () => {
       const c = await fresh();
       try { return await captureLoading(c, url, ctx); } finally { await c.close().catch(() => {}); }
@@ -812,10 +921,11 @@ export async function captureEdgeStates(url, options = {}) {
     const context = await fresh();
     const page = await context.newPage();
 
-    await installSafetyNets(page, url, counters);
+    const nets = await installSafetyNets(page, url, counters, { initialRedirects: 2 });
     await loadAndSettle(page, url);
     await dismissConsent(page).catch(() => null);
     await page.waitForTimeout(300);
+    nets.loaded();
 
     const validation = await part('validation', () => captureValidation(page, ctx, Date.now() + limits.validationMs));
     if (validation) out.validation = validation;
@@ -830,6 +940,12 @@ export async function captureEdgeStates(url, options = {}) {
     const toast = await part('toasts', () => captureToasts(page, ctx, url));
     if (toast) { out.toasts = toast.toasts; out.toastSkipped = toast.skipped; }
     out.validation.submitsBlocked = Math.max(out.validation.submitsBlocked || 0, await page.evaluate(() => window.__dlBlockedSubmits || 0).catch(() => 0));
+    counters.writesBlocked = (counters.writesBlocked || 0) + await page.evaluate(() => window.__dlWritesBlocked || 0).catch(() => 0);
+    const shown = (v) => (v?.fields || []).some((f) => f.message?.text || f.message?.native || f.states?.invalid);
+    if (!shown(out.validation) && Date.now() - started < limits.totalMs - 15_000) {
+      const other = await part('validation', () => captureValidationElsewhere(session, fresh, page, ctx, Date.now() + limits.validationMs));
+      if (other && shown(other)) out.validation = { ...other, submitsBlocked: Math.max(other.submitsBlocked || 0, out.validation.submitsBlocked || 0), skippedHome: out.validation.skipped };
+    }
     await context.close().catch(() => {});
   } finally {
     await session.close();

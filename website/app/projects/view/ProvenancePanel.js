@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
-  chainNodes, fileLabel, kindLabel, originalLabel, specificityLabel, swatchOf, tokenTitle, winnerSummary,
+  chainNodes, changeHint, fileLabel, kindLabel, originalLabel, sheetLine, specificityLabel, swatchOf, tokenTitle, winnerSummary,
 } from '../../../lib/edge-view.js';
 import { CopyButton } from './deep-hooks';
 import './edge.css';
@@ -42,6 +42,8 @@ function Drawer({ token, onClose }) {
           </div>
           <button ref={closeRef} type="button" className="vt-btn vt-btn-quiet vt-btn-sm" onClick={onClose}>Close</button>
         </div>
+
+        <p className="pv-hint">{changeHint(token)}</p>
 
         <section className="pv-block pv-win" aria-label="Winning rule">
           <span className="vt-chip vt-chip-pin">Winning rule</span>
@@ -125,7 +127,7 @@ export default function ProvenancePanel({ data }) {
         <summary>Stylesheets read ({data.sheets?.length || 0})</summary>
         <ul className="vt-suppressed">
           {(data.sheets || []).map((s, i) => (
-            <li key={i}>{s.inline ? 'inline <style> in the page' : fileLabel({ url: s.url, line: 0 }).replace(/:0$/, '')} (source map: {s.sourceMap})</li>
+            <li key={i}>{sheetLine(s)}</li>
           ))}
         </ul>
       </details>
