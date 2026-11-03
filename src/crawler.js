@@ -29,7 +29,7 @@ async function gotoWithRetry(page, url, opts, retries = 3, guarded = false) {
 // navigations are additionally limited to http(s). WebSockets, which context
 // routing does not see, are routed through the same check where the Playwright
 // version supports it.
-async function installRequestGuard(context, requestGuard) {
+export async function installRequestGuard(context, requestGuard) {
   await context.route('**/*', async (route) => {
     const req = route.request();
     let allow = false;
@@ -58,7 +58,7 @@ async function installRequestGuard(context, requestGuard) {
 // out. Otherwise DESIGNLANG_HOSTED_GUARD=1 (set on the hosted server only) loads
 // the hosted guard and egress proxy from the website tree, and refuses to run
 // unless the host firewall is confirmed. Fails closed if it cannot be loaded.
-async function resolveGuard(requestGuard, egressProxy) {
+export async function resolveGuard(requestGuard, egressProxy) {
   if (requestGuard === false) return { guard: null, proxy: null };
   if (typeof requestGuard === 'function' || egressProxy) {
     return { guard: typeof requestGuard === 'function' ? requestGuard : null, proxy: egressProxy || null };
