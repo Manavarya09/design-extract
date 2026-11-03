@@ -7,6 +7,7 @@ import { BUNDLE_FILES } from '../../../lib/vault/bundle-names.js';
 import { fontsOf, formatWhen, hostOf, paletteOf, spacingRows } from '../../../lib/vault/view.js';
 import MonitorsPanel from '../../monitors/MonitorsPanel';
 import ProjectAgentPanel from '../../components/context/ProjectAgentPanel';
+import CommentsDrawer, { openComments } from '../../components/workspace/CommentsDrawer';
 
 function useQueryParam(name) {
   const [value, setValue] = useState(undefined);
@@ -72,7 +73,7 @@ function Downloads({ snapshot }) {
   );
 }
 
-function Specimens({ data }) {
+function Specimens({ data, canComment }) {
   const palette = paletteOf(data, 12);
   const fonts = fontsOf(data);
   const rows = spacingRows(data, data);
@@ -83,7 +84,15 @@ function Specimens({ data }) {
         <div className="vt-card-head"><h2 id="vt-pal">Palette</h2><p>{palette.length} colours</p></div>
         {palette.length ? (
           <div className="vt-palette">
-            {palette.map((c) => <Swatch key={c.hex} hex={c.hex} role={c.role} size="lg" label={c.hex} />)}
+            {palette.map((c) => (
+              <div key={c.hex} className="vt-swatch-cell">
+                <Swatch hex={c.hex} role={c.role} size="lg" label={c.hex} />
+                {canComment && (
+                  <button type="button" className="vt-link" aria-label={`Comment on ${c.hex}${c.role ? `, ${c.role}` : ''}`}
+                    onClick={() => openComments({ kind: 'token', key: c.role ? `colors.role.${c.role}` : `colors.${c.hex}` })}>Comment</button>
+                )}
+              </div>
+            ))}
           </div>
         ) : <p className="vt-note">No colours were captured.</p>}
       </section>
@@ -96,6 +105,10 @@ function Specimens({ data }) {
               <div key={f.family} className="vt-type-specimen">
                 <b style={{ fontFamily: `"${f.family}", system-ui, sans-serif` }}>Aa Gg</b>
                 <span>{f.family}{f.role ? `, ${f.role.toLowerCase()}` : ''}</span>
+                {canComment && (
+                  <button type="button" className="vt-link" style={{ justifySelf: 'start' }} aria-label={`Comment on ${f.family}`}
+                    onClick={() => openComments({ kind: 'token', key: `typography.${f.family}` })}>Comment</button>
+                )}
               </div>
             ))}
           </div>
@@ -156,7 +169,9 @@ function ComparePicker({ project, timeline, defaultA, defaultB }) {
 
 export default function ProjectView() {
   const id = useQueryParam('id');
+  const snapshotParam = useQueryParam('snapshot');
   const [selected, setSelected] = useState(null);
+  useEffect(() => { if (snapshotParam) setSelected(snapshotParam); }, [snapshotParam]);
   const path = id ? `/api/vault/projects/${encodeURIComponent(id)}${selected ? `?snapshot=${selected}` : ''}` : null;
   const { gate, status, data, error, code, refetch } = useVaultData(path);
   const [busy, setBusy] = useState(false);
@@ -170,6 +185,16 @@ export default function ProjectView() {
     if (!res.ok) { setActionError(res.body); return; }
     setNote(res.body.duplicate ? 'Nothing changed since the last snapshot, so nothing new was saved.' : 'Saved a new snapshot.');
     setSelected(null);
+    refetch();
+  };
+
+  const baseline = async (snap) => {
+    setActionError(null); setNote(null);
+    const res = await vaultFetch(`/api/vault/snapshots/${snap.id}/baseline`, { method: 'POST', body: '{}' });
+    if (!res.ok) { setActionError(res.body); return; }
+    setNote(res.body.monitors_updated
+      ? 'Rolled back: the monitor on this page now compares against this snapshot.'
+      : 'Marked as the baseline. A monitor added for this page will compare against it.');
     refetch();
   };
 
@@ -189,6 +214,7 @@ export default function ProjectView() {
   }
 
   const project = data?.project;
+  const canEdit = data ? data.role !== 'viewer' : false;
   const timeline = data?.timeline || [];
   const current = data?.current;
   const latestTwo = timeline.length >= 2 ? [timeline[1].id, timeline[0].id] : ['', ''];
@@ -211,9 +237,14 @@ export default function ProjectView() {
                 {data.limits ? ` of ${data.limits.max_snapshots_per_project} allowed` : ''}
               </p>
             </div>
-            <button type="button" className="vt-btn" onClick={rerun} disabled={busy}>
-              {busy ? 'Reading the site…' : 'Read again (1 credit)'}
-            </button>
+            <div className="vt-chips">
+              <CommentsDrawer snapshot={current} />
+              {canEdit && (
+                <button type="button" className="vt-btn" onClick={rerun} disabled={busy}>
+                  {busy ? 'Reading the site…' : 'Read again (1 credit)'}
+                </button>
+              )}
+            </div>
           </div>
           {busy && <p className="vt-note" role="status">Reading {hostOf(project.root_url)}. This takes about 20 seconds.</p>}
           {note && <p className="vt-banner" role="status" style={{ padding: '12px 18px', borderRadius: 16, background: 'var(--lime)', color: 'var(--navy)', fontWeight: 500 }}>{note}</p>}
@@ -223,7 +254,9 @@ export default function ProjectView() {
             <div className="vt-empty vt-tone-lime">
               <h2>Take the first snapshot</h2>
               <p>Read {hostOf(project.root_url)} now and this project starts its history. Each later read can be compared with this one.</p>
-              <button type="button" className="vt-btn vt-btn-navy" onClick={rerun} disabled={busy}>{busy ? 'Reading…' : 'Read it now (1 credit)'}</button>
+              {canEdit
+                ? <button type="button" className="vt-btn vt-btn-navy" onClick={rerun} disabled={busy}>{busy ? 'Reading…' : 'Read it now (1 credit)'}</button>
+                : <p className="vt-note" style={{ color: 'var(--navy)' }}>An editor needs to take the first snapshot.</p>}
             </div>
           ) : (
             <div className="vt-layout">
@@ -237,6 +270,7 @@ export default function ProjectView() {
                         <div className="vt-snap" aria-current={current?.id === s.id}>
                           <div className="vt-snap-top">
                             <span className="vt-snap-when">{formatWhen(s.created_at)}</span>
+                            {s.is_baseline && <span className="vt-chip vt-chip-base">Baseline</span>}
                             {s.pinned && <span className="vt-chip vt-chip-pin">Pinned</span>}
                           </div>
                           <div className="vt-snap-strip" aria-hidden>
@@ -245,7 +279,10 @@ export default function ProjectView() {
                           {(s.label || s.source === 'monitor') && <span className="vt-meta">{s.label || 'From a monitor'}</span>}
                           <div className="vt-snap-actions">
                             {current?.id !== s.id && <button type="button" className="vt-link" onClick={() => setSelected(s.id)}>View</button>}
-                            <button type="button" className="vt-link" onClick={() => pin(s)}>{s.pinned ? 'Unpin' : 'Pin'}</button>
+                            {canEdit && <button type="button" className="vt-link" onClick={() => pin(s)}>{s.pinned ? 'Unpin' : 'Pin'}</button>}
+                            {canEdit && !s.is_baseline && (
+                              <button type="button" className="vt-link" aria-label={`Make the snapshot from ${formatWhen(s.created_at)} the baseline monitors compare against`} onClick={() => baseline(s)}>Make baseline</button>
+                            )}
                           </div>
                         </div>
                       </li>
@@ -258,7 +295,7 @@ export default function ProjectView() {
                   <ComparePicker project={project} timeline={timeline} defaultA={latestTwo[0]} defaultB={latestTwo[1]} />
                 </section>
 
-                <MonitorsPanel projectId={id} compact />
+                <MonitorsPanel projectId={id} compact workspaceId={project.workspace_id} />
                 <ProjectAgentPanel projectId={id} />
               </div>
 
@@ -272,7 +309,7 @@ export default function ProjectView() {
                       </div>
                       <Screenshot snapshot={current} />
                     </section>
-                    <Specimens data={current.data} />
+                    <Specimens data={current.data} canComment={canEdit} />
                     <section className="vt-card vt-tone-lime" aria-labelledby="vt-exp">
                       <div className="vt-card-head"><h2 id="vt-exp" style={{ color: 'var(--navy)' }}>Export this snapshot</h2></div>
                       <Downloads snapshot={current} />

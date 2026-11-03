@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import WorkspaceSwitcher from './workspace/WorkspaceSwitcher';
 
 export default function MobileMenu({ stars }) {
   const [open, setOpen] = useState(false);
@@ -46,6 +47,7 @@ export default function MobileMenu({ stars }) {
               <span className="nav-burger-bar is-x1" />
               <span className="nav-burger-bar is-x2" />
             </button>
+            <WorkspaceSwitcher variant="sheet" />
             <nav className="nav-sheet-links" aria-label="primary">
               <a href="/watch"     onClick={() => setOpen(false)}>Watch it read a site</a>
               <a href="/features"  onClick={() => setOpen(false)}>Features</a>
@@ -59,6 +61,7 @@ export default function MobileMenu({ stars }) {
               <a href="/build"     onClick={() => setOpen(false)}>Build</a>
               <a href="/pricing"   onClick={() => setOpen(false)}>Pricing</a>
               <a href="/account"   onClick={() => setOpen(false)}>Account</a>
+              <a href="/workspace" onClick={() => setOpen(false)}>Workspace</a>
             </nav>
             <div className="nav-sheet-meta">
               <a href="/watch" className="btn-pill nav-sheet-cta" onClick={() => setOpen(false)}>

@@ -38,13 +38,7 @@ export function maskEmail(email) {
   return `${name.slice(0, 1)}***@${host}`;
 }
 
-// { used, seats, left, full } from the overview's numbers.
-export function seatSummary(seatsUsed, seats) {
-  const used = Number(seatsUsed) || 0;
-  const total = Math.max(Number(seats) || 0, 0);
-  const left = Math.max(total - used, 0);
-  return { used, seats: total, left, full: left === 0 };
-}
+export { seatSummary } from './seats.js';
 
 export function inviteLink(siteUrl, token) {
   return `${siteUrl.replace(/\/$/, '')}/workspace/join?token=${encodeURIComponent(token)}`;
