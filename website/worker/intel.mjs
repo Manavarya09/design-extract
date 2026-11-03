@@ -18,6 +18,7 @@ import { importance, isInstant } from '../lib/intel/rank.js';
 import { instantAllowed, nextCheckAt } from '../lib/intel/plan.js';
 import { whatLine, whyLine } from '../lib/intel/copy.js';
 import { cropPair } from '../lib/intel/crop.js';
+import { filterPages } from '../lib/intel/safety.js';
 
 export const PAGES_MAX_AGE_MS = 30 * 86_400_000;   // rediscover pages monthly
 const FAIL_AFTER = 3;
@@ -52,16 +53,26 @@ export async function runIntelJob(comp, deps) {
     if (!robotsAllows(robots, '/')) return fail('robots.txt does not allow the designlang bot', { status: 'paused' });
 
     const confirming = !!comp.pending?.items?.length;
-    const pagesFresh = comp.pages?.length && comp.pages_at && now - Date.parse(comp.pages_at) < PAGES_MAX_AGE_MS;
+    // Every page we load or keep must be on this competitor's site and public,
+    // checked now (a stored page list is not trusted).
+    const allowPages = async (list) => {
+      const f = await filterPages(list, comp.url, { assert: deps.assertPublicUrl });
+      if (f.blocked.length) deps.log('intel pages blocked', comp.host, f.blocked.map((b) => `${b.url} (${b.reason})`).join(', '));
+      return f.pages;
+    };
+    const stored = comp.pages?.length ? await allowPages(comp.pages) : [];
+    const pagesFresh = stored.length && comp.pages_at && now - Date.parse(comp.pages_at) < PAGES_MAX_AGE_MS;
     const res = await deps.capture({
       origin: comp.url,
-      pages: pagesFresh ? comp.pages : null,
+      allowPages,
+      pages: pagesFresh ? stored : null,
       only: confirming ? pagesToRecheck(comp.pending) : null,
       design: !confirming || needsDesign(comp.pending),
       sitemap: !confirming,
       prevSitemap: comp.sitemap_paths || null,
     });
     const capture = res.capture;
+    const savedPages = res.pages?.length ? await allowPages(res.pages) : [];
     const captureId = await deps.saveCapture({ competitor: comp, kind: confirming ? 'confirm' : 'scheduled', data: capture, shots: Object.keys(res.shots || {}) });
     await deps.writeShots(captureId, res.shots || {}).catch((e) => deps.log('intel shots not saved', e.message));
 
@@ -70,7 +81,8 @@ export async function runIntelJob(comp, deps) {
     const history = [...(Array.isArray(comp.history) ? comp.history : []), watchValues(capture)].slice(-VOLATILE_WINDOW);
     const patch = {
       ...done, consecutive_failures: 0, last_error: null, status: 'active', history,
-      ...(!pagesFresh && res.pages?.length && { pages: res.pages, pages_at: at.toISOString() }),
+      ...(!pagesFresh && savedPages.length && { pages: savedPages, pages_at: at.toISOString() }),
+      ...(pagesFresh && stored.length < comp.pages.length && { pages: stored }),   // forget pages that are no longer safe
       ...(res.sitemapPaths && { sitemap_paths: res.sitemapPaths }),
     };
 

@@ -15,6 +15,7 @@
 
 import { extractPage } from './extract.js';
 import { discoverPages, sitemapPaths, diffSitemap } from './discover.js';
+import { sameSite } from './safety.js';
 
 export const VIEWPORT = { width: 1440, height: 900 };
 export const SHOT_KINDS = new Set(['home', 'pricing']);
@@ -93,7 +94,7 @@ async function settle(page) {
  * returned as { kind, url, error }.
  * -> { kind, url, model, shot: Buffer | null, height }
  */
-export async function capturePage(context, { kind, url }, { screenshot = SHOT_KINDS.has(kind) } = {}) {
+export async function capturePage(context, { kind, url }, { screenshot = SHOT_KINDS.has(kind), site = null } = {}) {
   const page = await context.newPage();
   try {
     if (!screenshot) {
@@ -102,8 +103,12 @@ export async function capturePage(context, { kind, url }, { screenshot = SHOT_KI
         return ['image', 'media', 'font'].includes(t) ? route.abort('blockedbyclient') : route.fallback();
       });
     }
+    if (site && !sameSite(url, site)) return { kind, url, error: 'off_site' };
     const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: NAV_TIMEOUT_MS });
     if (res && res.status() >= 400) return { kind, url, error: `HTTP ${res.status()}` };
+    // A redirect off the competitor's site is not read (the request guard
+    // already refused anything private; this keeps us on the one site).
+    if (site && !sameSite(page.url(), site)) return { kind, url, error: 'redirected_off_site' };
     await settle(page);
     await page.addStyleTag({ content: HIDE_OVERLAYS_CSS }).catch(() => {});
     const tree = await page.evaluate(serializePage);
@@ -139,23 +144,27 @@ export function slimDesign(snapshot) {
  *   sitemap      async (origin) => [url], or null to skip
  *   prevSitemap  the paths stored from the last read
  *   requestGuard (url) => Promise<boolean>, for every request the pages make
+ *   allowPages   async (pages) => pages: drops anything off the site or not public (safety.js)
  * -> { capture, shots: { kind: Buffer }, pages, sitemapPaths, errors }
  */
-export async function captureCompetitor({ browser, origin, pages = null, only = null, design = null, sitemap = null, prevSitemap = null, requestGuard = null, userAgent, installGuard = null, now = new Date() }) {
+export async function captureCompetitor({ browser, origin, pages = null, only = null, design = null, sitemap = null, prevSitemap = null, requestGuard = null, userAgent, installGuard = null, allowPages = null, now = new Date() }) {
   const context = await browser.newContext({ viewport: VIEWPORT, userAgent, locale: 'en-US', timezoneId: 'UTC', serviceWorkers: 'block', reducedMotion: 'reduce' });
   const errors = [];
   try {
     if (requestGuard && installGuard) await installGuard(context, requestGuard);
-    const home = await capturePage(context, { kind: 'home', url: `${new URL(origin).origin}/` });
+    const site = new URL(origin).origin;
+    const home = await capturePage(context, { kind: 'home', url: `${site}/` }, { site });
     if (home.error) throw new Error(`home page: ${home.error}`);
     let sitemapUrls = [];
     if (sitemap) sitemapUrls = await sitemap(origin).catch(() => []);
-    const list = pages?.length ? pages : discoverPages({ origin, nav: home.model.nav, links: home.model.links, sitemapUrls });
+    let list = pages?.length ? pages : discoverPages({ origin, nav: home.model.nav, links: home.model.links, sitemapUrls });
+    if (allowPages) list = await allowPages(list);
+    else list = list.filter((p) => sameSite(p.url, site));
     const out = { home: home.model };
     const shots = home.shot ? { home: home.shot } : {};
     for (const p of list) {
       if (p.kind === 'home' || (only && !only.includes(p.kind))) continue;
-      const r = await capturePage(context, p);
+      const r = await capturePage(context, p, { site });
       if (r.error) { errors.push({ kind: p.kind, error: r.error }); continue; }
       out[p.kind] = r.model;
       if (r.shot) shots[p.kind] = r.shot;

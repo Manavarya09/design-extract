@@ -62,7 +62,9 @@ test('first check stores a baseline and schedules tomorrow', async () => {
   assert.equal(w.comp.pages_at, new Date(T0).toISOString());
   const next = Date.parse(w.comp.next_run_at) - T0;
   assert.ok(next >= 24 * 60 * MIN && next < 26 * 60 * MIN);
-  assert.deepEqual(w.calls[0], { origin: ORIGIN, pages: null, only: null, design: true, sitemap: true, prevSitemap: null });
+  const { allowPages, ...call } = w.calls[0];
+  assert.equal(typeof allowPages, 'function');
+  assert.deepEqual(call, { origin: ORIGIN, pages: null, only: null, design: true, sitemap: true, prevSitemap: null });
 });
 
 test('a price change is held, re-checked twice on the pricing page only, then confirmed and alerted', async () => {
@@ -120,6 +122,25 @@ test('failures back off and mark the competitor failing after three; a blocked a
   b.deps.assertPublicUrl = async () => ({ ok: false, reason: 'private address' });
   await b.run();
   assert.equal(b.comp.status, 'blocked');
+});
+
+test('SSRF: stored and discovered pages off the site or on a private address are never captured or saved', async () => {
+  const w = world();
+  w.deps.assertPublicUrl = async (u) => (/127\.0\.0\.1|10\.0\.0\./.test(u) ? { ok: false, reason: 'private' } : { ok: true, url: u });
+  w.comp.pages = [{ kind: 'home', url: `${ORIGIN}/` }, { kind: 'pricing', url: 'http://127.0.0.1/pricing' }, { kind: 'blog', url: 'https://evil.test/blog' }];
+  w.comp.pages_at = new Date(T0).toISOString();
+  const capture = w.deps.capture;
+  w.deps.capture = async (opts) => {
+    const r = await capture(opts);
+    r.pages = [...r.pages, { kind: 'docs', url: 'http://10.0.0.7/docs' }, { kind: 'careers', url: 'https://jobs.evil.test/careers' }];
+    return r;
+  };
+  await w.run();
+  assert.deepEqual(w.calls[0].pages, [{ kind: 'home', url: `${ORIGIN}/` }], 'only the safe stored page is passed to the browser');
+  const kept = await w.calls[0].allowPages([{ kind: 'pricing', url: 'https://www.plane.test/pricing' }, { kind: 'x', url: 'http://127.0.0.1/' }]);
+  assert.deepEqual(kept, [{ kind: 'pricing', url: 'https://www.plane.test/pricing' }]);
+  assert.ok(!JSON.stringify(w.comp.pages || []).match(/127\.0\.0\.1|10\.0\.0\.7|evil\.test/), 'nothing unsafe is saved');
+  assert.ok(w.logs.some((l) => l.includes('intel pages blocked')));
 });
 
 // ---- the weekly scheduling job ------------------------------------------------
