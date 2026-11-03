@@ -5,6 +5,7 @@ import {
   claimBudget, clampConcurrency, leaseExpiresAt, isDue, isConfirmRun, volatileKeys,
   shouldAlert, restrictDiff, decideCheck, robotsAllows, snapshotHash, botUserAgent,
   HOUR, MINUTE, JITTER_MAX_MS, LEASE_MS, CONFIRM_DELAY_MS,
+  globMatches, ROBOTS_MAX_BYTES, ROBOTS_MAX_RULES, ROBOTS_MAX_PATTERN,
 } from './monitor-logic.js';
 
 const NOW = Date.parse('2026-12-01T10:00:00Z');
@@ -227,4 +228,41 @@ test('snapshot hash ignores capturedAt and key order', () => {
 
 test('bot user agent names the version and the bot page', () => {
   assert.equal(botUserAgent('13.3.2'), 'designlang/13.3.2 (+https://designlang.app/bot)');
+});
+
+// ---- robots hardening ----
+
+test('glob matching: prefix, * and trailing $', () => {
+  assert.equal(globMatches('/a', '/abc'), true);
+  assert.equal(globMatches('/a$', '/abc'), false);
+  assert.equal(globMatches('/a$', '/a'), true);
+  assert.equal(globMatches('/*.pdf$', '/x/y.pdf'), true);
+  assert.equal(globMatches('/*.pdf$', '/x/y.pdf?q=1'), false);
+  assert.equal(globMatches('/a*b*c', '/aXXbYYc/z'), true);
+  assert.equal(globMatches('/a*b*c', '/aXXcYYb'), false);
+  assert.equal(globMatches('/a*b$', '/ab'), true);
+  assert.equal(globMatches('/ab*b$', '/ab'), false, 'pieces may not overlap');
+  assert.equal(globMatches('/*', '/anything'), true);
+  assert.equal(globMatches('/(x)[y]+.?^{z}', '/(x)[y]+.?^{z}'), true, 'regex characters are literal');
+});
+
+test('a ReDoS-shaped robots rule finishes fast', () => {
+  const txt = `User-agent: *\nDisallow: /${'a*'.repeat(250)}b$\n`;
+  const path = '/' + 'a'.repeat(2000);
+  const t0 = process.hrtime.bigint();
+  assert.equal(robotsAllows(txt, path), true);
+  assert.ok(Number(process.hrtime.bigint() - t0) / 1e6 < 200);
+});
+
+test('robots.txt over 500 KiB is cut, so a late Disallow is ignored', () => {
+  const pad = '# x\n'.repeat(Math.ceil(ROBOTS_MAX_BYTES / 4) + 10);
+  assert.equal(robotsAllows(`User-agent: *\n${pad}Disallow: /\n`, '/'), true);
+  assert.equal(robotsAllows(`User-agent: *\nDisallow: /\n${pad}`, '/'), false);
+});
+
+test('only the first rules count and over-long rules are ignored', () => {
+  const filler = 'Allow: /ok\n'.repeat(ROBOTS_MAX_RULES);
+  assert.equal(robotsAllows(`User-agent: *\n${filler}Disallow: /\n`, '/page'), true);
+  const long = '/' + 'a'.repeat(ROBOTS_MAX_PATTERN);
+  assert.equal(robotsAllows(`User-agent: *\nDisallow: ${long}\n`, long), true);
 });

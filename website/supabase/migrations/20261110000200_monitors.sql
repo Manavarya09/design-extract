@@ -121,6 +121,8 @@ begin
   if not exists (select 1 from public.projects where id = p_project and user_id = p_user) then
     raise exception 'project_not_found';
   end if;
+  -- Every monitor counts, paused ones too, so pausing and re-adding cannot
+  -- grow the list past the plan (this also covers the running count).
   select count(*) into n from public.monitors where user_id = p_user;
   if n >= pl.max_monitors then raise exception 'monitor_limit'; end if;
 
@@ -140,7 +142,7 @@ create function public.update_monitor(p_user uuid, p_id uuid,
                                       p_min_severity text default null, p_notify_email boolean default null)
 returns public.monitors language plpgsql security definer set search_path = '' as $$
 declare
-  p public.profiles; pl public.plans; m public.monitors;
+  p public.profiles; pl public.plans; m public.monitors; n int;
 begin
   select * into p from public.profiles where id = p_user for update;
   select * into m from public.monitors where id = p_id and user_id = p_user for update;
@@ -148,12 +150,19 @@ begin
   select * into pl from public.plans where key = public.effective_plan(p);
 
   if p_status is not null and p_status not in ('active', 'paused') then raise exception 'bad_status'; end if;
-  if p_interval_hours is not null then
-    if p_interval_hours not in (24, 72, 168) then raise exception 'bad_interval'; end if;
-    if p_interval_hours < pl.min_monitor_interval_hours then raise exception 'interval_too_short'; end if;
+  if p_interval_hours is not null and p_interval_hours not in (24, 72, 168) then raise exception 'bad_interval'; end if;
+  -- Turning a monitor on (from paused, failing-paused or quota) is checked
+  -- like creating one: the plan must allow monitors, the interval must still
+  -- meet the plan minimum, and the other running monitors must leave room.
+  if p_status = 'active' and m.status <> 'active' then
+    if pl.max_monitors <= 0 then raise exception 'monitor_limit'; end if;
+    select count(*) into n from public.monitors
+      where user_id = p_user and id <> p_id and status in ('active', 'failing');
+    if n >= pl.max_monitors then raise exception 'monitor_limit'; end if;
   end if;
-  if p_status = 'active' and m.status <> 'active' and pl.max_monitors <= 0 then
-    raise exception 'monitor_limit';
+  if (p_interval_hours is not null or (p_status = 'active' and m.status <> 'active'))
+     and coalesce(p_interval_hours, m.interval_hours) < pl.min_monitor_interval_hours then
+    raise exception 'interval_too_short';
   end if;
 
   update public.monitors set

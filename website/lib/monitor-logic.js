@@ -211,16 +211,31 @@ export function decideCheck({ monitor, diff, recentChecks = [], now = Date.now()
 
 // ---- robots.txt ---------------------------------------------------------
 
+// Limits on untrusted robots.txt content. RFC 9309 asks parsers to read at
+// least 500 KiB and allows ignoring the rest.
+export const ROBOTS_MAX_BYTES = 500 * 1024;
+export const ROBOTS_MAX_RULES = 512;
+export const ROBOTS_MAX_PATTERN = 512;
+export const ROBOTS_MAX_PATH = 2048;
+
 // Whether robots.txt lets `agent` fetch `path`. Handles User-agent groups,
-// Allow/Disallow with * and $, longest match wins, Allow wins ties. A missing
-// or empty file allows everything.
+// Allow/Disallow with * and a trailing $, longest match wins, Allow wins
+// ties. A missing or empty file allows everything. The text is untrusted:
+// it is cut at 500 KiB, only the first 512 rules count, rules over 512
+// characters are ignored, and matching is a literal glob walk, never a
+// RegExp built from the file.
 export function robotsAllows(text, path = '/', agent = 'designlang') {
   if (!text) return true;
+  let src = String(text);
+  if (src.length > ROBOTS_MAX_BYTES) src = src.slice(0, ROBOTS_MAX_BYTES);
+  if (Buffer.byteLength(src) > ROBOTS_MAX_BYTES) src = Buffer.from(src).subarray(0, ROBOTS_MAX_BYTES).toString();
+  path = String(path).slice(0, ROBOTS_MAX_PATH);
   const want = agent.toLowerCase();
   const groups = [];
   let cur = null;
   let lastWasAgent = false;
-  for (const raw of String(text).split(/\r?\n/)) {
+  let rules = 0;
+  for (const raw of src.split(/\r?\n/)) {
     const line = raw.replace(/#.*/, '').trim();
     if (!line) continue;
     const i = line.indexOf(':');
@@ -229,11 +244,13 @@ export function robotsAllows(text, path = '/', agent = 'designlang') {
     const value = line.slice(i + 1).trim();
     if (field === 'user-agent') {
       if (!cur || !lastWasAgent) { cur = { agents: [], rules: [] }; groups.push(cur); }
-      cur.agents.push(value.toLowerCase());
+      cur.agents.push(value.toLowerCase().slice(0, 100));
       lastWasAgent = true;
     } else if (field === 'allow' || field === 'disallow') {
       lastWasAgent = false;
-      if (cur) cur.rules.push({ allow: field === 'allow', pattern: value });
+      if (rules >= ROBOTS_MAX_RULES) break;
+      rules++;
+      if (cur && value.length <= ROBOTS_MAX_PATTERN) cur.rules.push({ allow: field === 'allow', pattern: value });
     } else {
       lastWasAgent = false;
     }
@@ -244,7 +261,7 @@ export function robotsAllows(text, path = '/', agent = 'designlang') {
   for (const g of chosen) {
     for (const r of g.rules) {
       if (!r.pattern) continue; // "Disallow:" with nothing allows everything
-      if (!patternMatches(r.pattern, path)) continue;
+      if (!globMatches(r.pattern, path)) continue;
       const len = r.pattern.length;
       if (!best || len > best.len || (len === best.len && r.allow)) best = { len, allow: r.allow };
     }
@@ -252,11 +269,30 @@ export function robotsAllows(text, path = '/', agent = 'designlang') {
   return best ? best.allow : true;
 }
 
-function patternMatches(pattern, path) {
+// Prefix match of a robots pattern: '*' matches any run of characters and a
+// trailing '$' anchors the end. Splits on '*' and finds each literal piece
+// left to right with indexOf, so the work is bounded by pattern x path
+// length (both capped) with no backtracking.
+export function globMatches(pattern, path) {
   const anchored = pattern.endsWith('$');
   const body = anchored ? pattern.slice(0, -1) : pattern;
-  const re = new RegExp('^' + body.split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + (anchored ? '$' : ''));
-  return re.test(path);
+  const parts = body.split('*');
+  const first = parts[0];
+  if (!path.startsWith(first)) return false;
+  let pos = first.length;
+  if (parts.length === 1) return anchored ? path.length === first.length : true;
+  const last = parts[parts.length - 1];
+  for (let i = 1; i < parts.length - 1; i++) {
+    if (!parts[i]) continue;
+    const at = path.indexOf(parts[i], pos);
+    if (at < 0) return false;
+    pos = at + parts[i].length;
+  }
+  if (anchored) {
+    // The last piece must end the path, after everything matched so far.
+    return path.length - last.length >= pos && path.endsWith(last);
+  }
+  return last === '' || path.indexOf(last, pos) >= 0;
 }
 
 // ---- snapshot hash ------------------------------------------------------
