@@ -155,3 +155,41 @@ table.cmp.mk-cmp td { vertical-align: top; }
 .cl-cloud-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15.5px; line-height: 1.55; }
 .cl-cloud a { text-decoration: underline; text-underline-offset: 3px; color: var(--navy); }
 .cl-cloud :focus-visible { outline-color: var(--navy); }
+
+
+/* ---- /features: the three jobs, each with its features ---- */
+.fj-list { display: grid; gap: 18px; margin-top: clamp(48px, 6vw, 80px); }
+.fj { padding: clamp(24px, 4vw, 48px); border-radius: var(--radius-lg); scroll-margin-top: calc(var(--nav-h) + 28px); }
+.fj-purple { background: var(--purple-tint); }
+.fj-lime { background: var(--lime-soft); }
+.fj-navy { background: var(--navy); color: #fff; }
+.fj-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+.fj-name { display: inline-flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: var(--navy); }
+.fj-navy .fj-name { color: var(--lime); }
+.fj-navy .fj-name .job-glyph { background: var(--lime); color: var(--navy); }
+.fj-h2 { margin: 16px 0 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.06; letter-spacing: -0.04em; font-weight: 600; color: inherit; }
+.fj-purple .fj-h2, .fj-lime .fj-h2 { color: var(--navy); }
+.fj-sum { margin: 12px 0 0; max-width: 60ch; font-size: 16px; line-height: 1.6; color: var(--fg-2); }
+.fj-navy .fj-sum { color: #d6d8ea; }
+.fj-navy .btn-pill { background: var(--lime); color: var(--navy); }
+.fj-navy .btn-pill .btn-pill-arrow { background: var(--navy); color: var(--lime); }
+.fj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.fj-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 22px; border-radius: var(--radius); background: var(--surface); color: var(--navy); }
+a.fj-card:hover { color: var(--navy); box-shadow: inset 0 0 0 2px var(--purple-soft); }
+.fj-navy a.fj-card:hover { box-shadow: inset 0 0 0 2px var(--lime); }
+.fj-tool { background: rgba(255, 255, 255, 0.55); }
+.fj-navy .fj-tool { background: var(--navy-2); color: #fff; }
+.fj-navy .fj-tool p { color: #c9cbe0; }
+.fj-art { width: 120px; height: 90px; margin-bottom: 8px; }
+.fj-plan { align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: var(--raised); font-size: 12px; font-weight: 700; }
+.fj-navy .fj-tool .fj-plan { background: rgba(255, 255, 255, 0.1); }
+.fj-card h3 { margin: 4px 0 0; font-size: 19px; letter-spacing: -0.02em; }
+.fj-card p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--fg-2); }
+.fd-grid { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .fd-grid { grid-template-columns: 1fr; } }
+.fd-grid > div { padding: 22px; border-radius: var(--radius); background: var(--surface); }
+.fd-grid dt { font-size: 17px; font-weight: 700; color: var(--navy); }
+.fd-grid dd { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--fg-2); }
+#cli { padding-bottom: 0; }
+.fc-group { padding-top: 32px !important; }
+.fc-h3 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--navy); }

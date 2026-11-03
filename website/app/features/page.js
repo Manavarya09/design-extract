@@ -2,7 +2,10 @@ import CopyCmd from '../components/CopyCmd';
 import { TokensIllustration } from '../components/Illustrations';
 import FeatureArt from '../components/marketing/FeatureArt';
 import JsonLd from '../components/marketing/JsonLd';
-import { featureList } from '../../lib/marketing/features.js';
+import { featureList, getFeature } from '../../lib/marketing/features.js';
+import { jobList, DEPTH } from '../../lib/marketing/jobs.js';
+import { JobGlyph } from '../components/onboarding/JobGlyph';
+import '../components/onboarding/onboarding.css';
 import { breadcrumbLd } from '../../lib/marketing/schema.js';
 import { SITE_URL } from '../seo-config';
 import '../marketing.css';
@@ -10,9 +13,9 @@ import '../marketing.css';
 export const metadata = {
   title: 'Features — designlang',
   description:
-    'Everything designlang does: the free CLI (extractors, emitters, MCP server, CSS health, WCAG remediation, brand books, drift CI) and designlang Cloud (Time Machine, monitoring, Brand Context, Deep Crawl, Competitor Watch, Agency).',
+    'designlang, grouped by the three jobs it does: re-theme your app to any site’s design, keep your AI on-brand with Brand Guard, and know when a competitor changes. Plus the depth inside every report and the free CLI.',
   alternates: { canonical: 'https://designlang.app/features' },
-  openGraph: { title: 'Features — designlang', description: 'Everything designlang ships, on one page.' },
+  openGraph: { title: 'Features — designlang', description: 'Every designlang feature, grouped under the three jobs it does.' },
 };
 
 const GROUPS = [
@@ -68,7 +71,40 @@ const TONES = {
   'Agent surface': ['tone-navy', 'tone-navy', 'tone-navy'],
 };
 
-const FLAGSHIP_TONES = { purple: 'tone-purple', lime: 'tone-lime', grey: 'tone-grey', white: 'tone-white', navy: 'tone-navy' };
+const JOB_TONES = { purple: 'fj-purple', lime: 'fj-lime', navy: 'fj-navy' };
+
+function JobGroup({ job }) {
+  const features = job.features.map(getFeature).filter(Boolean);
+  return (
+    <section className={`fj ${JOB_TONES[job.tone]}`} id={`job-${job.key}`} aria-labelledby={`fj-${job.key}`}>
+      <header className="fj-head">
+        <div>
+          <span className="fj-name"><JobGlyph job={job.key} />{job.name}</span>
+          <h2 id={`fj-${job.key}`} className="fj-h2">{job.title}</h2>
+          <p className="fj-sum">{job.summary}</p>
+        </div>
+        <a href={job.href} className="btn-pill">{job.cta}<span className="btn-pill-arrow" aria-hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg></span></a>
+      </header>
+      <div className="fj-grid">
+        {features.map((f) => (
+          <a key={f.slug} href={`/features/${f.slug}`} className="fj-card">
+            <FeatureArt slug={f.slug} className="fj-art" />
+            <span className="fj-plan">{f.status === 'planned' ? 'Planned' : f.plan}</span>
+            <h3>{f.name}</h3>
+            <p>{f.summary}</p>
+          </a>
+        ))}
+        {job.tools.map(([name, body]) => (
+          <div key={name} className="fj-card fj-tool">
+            <span className="fj-plan">In every project</span>
+            <h3>{name}</h3>
+            <p>{body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function Features() {
   const flagship = featureList();
@@ -81,55 +117,56 @@ export default function Features() {
       <section className="pg-hero">
         <div className="wrap pg-hero-grid">
           <div>
-            <h1 className="h1">
-              Everything designlang <strong>does</strong>, from the <span className="script">CLI</span> up.
-            </h1>
+            <h1 className="h1">Every feature, under the job it does</h1>
             <p className="lede">
-              A free, MIT-licensed CLI with twenty-six capabilities, and designlang Cloud on top for history,
-              monitoring and teams. Plug into Tailwind, shadcn, Figma, your iOS app, your build pipeline or your editor.
+              designlang.app sells three jobs: re-theme your app to any site’s design, keep your AI on-brand, and know
+              the moment a competitor changes. Each feature below serves one of them. The free CLI that reads the sites
+              is at the bottom of the page.
             </p>
             <div className="pg-hero-cta">
-              <a href="/watch" className="btn-pill">
-                Watch it read a site
-                <span className="btn-pill-arrow" aria-hidden>
-                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
-                </span>
-              </a>
-              <a href="/gallery" className="btn">Browse the gallery</a>
+              {jobList().map((j) => <a key={j.key} href={`#job-${j.key}`} className="btn">{j.title}</a>)}
             </div>
           </div>
-          <div className="pg-art" data-reveal><TokensIllustration /></div>
+          <div className="pg-art"><TokensIllustration /></div>
         </div>
       </section>
 
-      <section className="section" id="cloud">
+      <div className="wrap fj-list" id="cloud">
+        {jobList().map((j) => <JobGroup key={j.key} job={j} />)}
+      </div>
+
+      <section className="section" id="depth" aria-labelledby="fd-title">
         <div className="wrap">
           <header className="pg-section-head">
             <div>
-              <h2 className="h2">designlang <strong>Cloud</strong></h2>
-              <p className="lede">Eight flagship features, all live today. The cards show which plan each needs.</p>
+              <h2 id="fd-title" className="h2">Depth inside every report</h2>
+              <p className="lede">Not separate products: every read carries these, whichever job it serves.</p>
             </div>
-            <a href="/pricing" className="btn btn-sm">See pricing</a>
           </header>
-          <div className="mk-flag">
-            {flagship.map((f, i) => (
-              <a key={f.slug} href={`/features/${f.slug}`} className={`tile is-link ${FLAGSHIP_TONES[f.tone]}`} data-reveal style={{ '--i': i % 4 }}>
-                <FeatureArt slug={f.slug} className="mk-flag-art" />
-                <span className="tile-chip">{f.status === 'planned' ? 'Planned' : f.plan}</span>
-                <h3>{f.name}</h3>
-                <p>{f.summary}</p>
-              </a>
-            ))}
-          </div>
+          <dl className="fd-grid">
+            {DEPTH.map(([name, body]) => <div key={name}><dt>{name}</dt><dd>{body}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section className="section" id="cli" aria-labelledby="fc-title">
+        <div className="wrap">
+          <header className="pg-section-head">
+            <div>
+              <h2 id="fc-title" className="h2">The free CLI</h2>
+              <p className="lede">The reader behind all three jobs. MIT licensed, no account, every output format.</p>
+            </div>
+            <CopyCmd cmd="npx designlang stripe.com" hint="" />
+          </header>
         </div>
       </section>
 
       {GROUPS.map((g) => (
-        <section className="section" key={g.title} id={g.title === 'Agent surface' ? 'mcp' : g.title === 'Emitters' ? 'emitters' : undefined}>
+        <section className="section fc-group" key={g.title} id={g.title === 'Agent surface' ? 'mcp' : g.title === 'Emitters' ? 'emitters' : undefined}>
           <div className="wrap">
             <header className="pg-section-head">
               <div>
-                <h2 className="h2">{g.title.includes(' ') ? <>{g.title.split(' ')[0]} <strong>{g.title.split(' ').slice(1).join(' ')}</strong></> : <strong>{g.title}</strong>}</h2>
+                <h3 className="fc-h3">{g.title}</h3>
                 <p className="lede">{g.body}</p>
               </div>
               <span className="count-pill">{g.items.length} items</span>
@@ -138,7 +175,7 @@ export default function Features() {
               {g.items.map(([tag, body], i) => {
                 const tones = TONES[g.title];
                 return (
-                  <article key={tag} className={`tile ${tones[i % tones.length]}`} data-reveal style={{ '--i': i % 3 }}>
+                  <article key={tag} className={`tile ${tones[i % tones.length]}`}>
                     <span className="tile-chip">{tag}</span>
                     <p>{body}</p>
                   </article>
@@ -151,9 +188,9 @@ export default function Features() {
 
       <section className="section" style={{ paddingBottom: 8 }}>
         <div className="wrap">
-          <div className="cta-band" data-reveal>
+          <div className="cta-band">
             <div>
-              <h2>One <strong>command</strong>.</h2>
+              <h2>One command</h2>
               <p>Every output above lands in <code className="kbd">./design-extract-output</code> in seconds.</p>
             </div>
             <div className="cta-band-actions">

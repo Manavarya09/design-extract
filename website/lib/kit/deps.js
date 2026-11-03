@@ -7,6 +7,7 @@ import { adminClient, accountsConfigured, getUser, interpretClaim, releaseRun } 
 import { limiter } from '../context/limiter.js';
 import { assistantStore } from '../assistant/deps.js';
 import { workspaceRole } from '../workspace/access.js';
+import { aiEnv } from '../ai/provider.js';
 import { assertPublicUrl, createRequestGuard, hostedEngineOptions, hostedGuardEnabled } from '../net-guard.js';
 import { getLocalBrowserOptions } from '../browser.js';
 import { captureSource } from './capture.js';
@@ -137,7 +138,7 @@ export function defaultDeps() {
     claim,
     release: releaseRun,
     fetch: globalThis.fetch,
-    env: { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || '' },
+    env: aiEnv(),
     assertPublicUrl,
     capture,
     openRenderer: renderer,

@@ -1,21 +1,11 @@
 // Models, prices, credit costs, the fixed system prompt and intent routing.
 // The system prompt is a constant: nothing from a snapshot is ever put in it.
 
+// Modes pick a provider tier, not a model id: provider.js resolves the id
+// (OPENAI_MODEL / OPENAI_MODEL_FAST, or the Anthropic fallbacks) and prices it.
 export const MODELS = {
-  ask: {
-    id: 'claude-haiku-5-5',
-    maxTokens: 2048,
-    // Adaptive thinking at low effort (Haiku 5.5 thinks by default).
-    request: { output_config: { effort: 'low' } },
-    usdPerMTok: { input: 0.1, output: 0.5 },
-  },
-  generate: {
-    id: 'claude-sonnet-5-5',
-    maxTokens: 6000,
-    // The lowest thinking setting Sonnet 5.5 accepts ("disabled" is a 400).
-    request: { thinking: { type: 'between_tools' }, output_config: { effort: 'medium' } },
-    usdPerMTok: { input: 2, output: 10 },
-  },
+  ask: { tier: 'fast', maxTokens: 2048, effort: 'low' },
+  generate: { tier: 'main', maxTokens: 6000, effort: 'medium' },
 };
 
 export const CREDITS = { ask: 1, generate: 3 };
@@ -48,13 +38,6 @@ export function pickMode(message, requested) {
   if (requested === 'ask' || requested === 'generate') return requested;
   const text = String(message || '');
   return GENERATE_VERBS.test(text) && GENERATE_NOUNS.test(text) ? 'generate' : 'ask';
-}
-
-export function estimateCostUsd(mode, usage) {
-  const p = MODELS[mode]?.usdPerMTok;
-  if (!p || !usage) return 0;
-  const cost = ((usage.input_tokens || 0) * p.input + (usage.output_tokens || 0) * p.output) / 1e6;
-  return Math.round(cost * 1e6) / 1e6;
 }
 
 // Older assistant turns keep their words but drop big code blocks, so history
