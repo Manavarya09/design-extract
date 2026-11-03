@@ -83,15 +83,14 @@ export default function MotionAnalyzer() {
   const [copied, setCopied] = useState(null);
   const inputRef = useRef(null);
 
-  // Deep-link / handoff: ?url= prefills and auto-runs once.
+  // Deep-link / handoff: ?url= prefills the input. A live run spends the
+  // visitor's free run, so it waits for their click, never a link alone.
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const incoming = new URLSearchParams(window.location.search).get('url');
     if (incoming && inputRef.current) {
       inputRef.current.value = incoming.replace(/^https?:\/\//, '');
-      run(incoming);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const run = useCallback(async (rawUrl) => {

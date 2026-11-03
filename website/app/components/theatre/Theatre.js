@@ -144,10 +144,13 @@ export default function Theatre({
     }
   }, []);
 
-  // Autoplay on mount. The homepage hero is replay-only (never launches a
-  // browser); /watch passes `live` so a shared ?u= link runs a real extraction.
+  // Autoplay on mount only ever replays a cached reel. A live run spends the
+  // visitor's free run, so a link (?u=) just prefills the site and waits for
+  // their click.
   useEffect(() => {
-    if (autoStart) run(autoStart, { replayOnly: !live });
+    if (!autoStart) return;
+    if (live && inputRef.current) inputRef.current.value = autoStart.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    run(autoStart, { replayOnly: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoStart, live]);
 

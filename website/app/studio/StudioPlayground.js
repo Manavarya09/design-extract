@@ -66,16 +66,14 @@ export default function StudioPlayground() {
     run();
   };
 
-  // Auto-run from ?url= so shared links open straight into the studio.
+  // ?url= prefills the input. A live run spends the visitor's free run, so it
+  // waits for their click, never a shared link alone.
   useEffect(() => {
     try {
       const q = new URL(window.location.href).searchParams.get('url');
-      if (q) {
-        if (inputRef.current) inputRef.current.value = q.replace(/^https?:\/\//i, '');
-        run(q);
-      }
+      if (q && inputRef.current) inputRef.current.value = q.replace(/^https?:\/\//i, '');
     } catch {}
-  }, [run]);
+  }, []);
 
   const loading = status === 'loading';
 
