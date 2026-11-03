@@ -48,7 +48,7 @@ export async function crawlSite({ homepageUrl, homepageDesign, maxPages = 6, ext
     // sections). Top up from sitemap.xml, spread across site sections.
     if (targets.length < want) {
       const have = new Set(targets.map((t) => t.url.replace(/\/$/, '')));
-      const fromMap = rankSitemapUrls(await fetchSitemapUrls(homepageUrl), homepageUrl, want + have.size)
+      const fromMap = rankSitemapUrls(await fetchSitemapUrls(homepageUrl, { requestGuard: crawlerOptions.requestGuard }), homepageUrl, want + have.size)
         .filter((u) => !have.has(u.replace(/\/$/, '')))
         .slice(0, want - targets.length);
       targets.push(...fromMap.map((url) => ({ type: 'sitemap', url, anchor: '' })));
