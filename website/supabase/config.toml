@@ -1,0 +1,11 @@
+# Supabase project for designlang.app accounts. Push auth changes with
+# `supabase config push`; the schema lives in migrations/.
+project_id = "fiofwdvgrsyfspdstypa"
+
+[auth]
+site_url = "https://designlang.app"
+additional_redirect_urls = [
+  "https://designlang.app/**",
+  "https://www.designlang.app/**",
+  "http://localhost:3000/**",
+]
