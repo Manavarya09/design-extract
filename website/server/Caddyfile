@@ -5,7 +5,7 @@ api.designlang.app {
 	encode zstd gzip {
 		minimum_length 512
 		match {
-			header_regexp Content-Type ^(text/|application/(json|javascript|xml)|image/svg\+xml)
+			header_regexp Content-Type ^(text/(html|css|plain|javascript|xml)|application/(json|javascript|xml)|image/svg\+xml)
 		}
 	}
 

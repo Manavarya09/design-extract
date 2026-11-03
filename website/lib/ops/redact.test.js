@@ -77,3 +77,9 @@ test('captureConsole routes console output through the logger and can restore it
   assert.equal(typeof fake.log, 'function');
   assert.notEqual(fake.log.name, '');
 });
+
+test('GitHub tokens and designlang keys are redacted', () => {
+  const out = redact('push with github_pat_11ABCDEFG0123456789_abcdefXYZ and ghp_0123456789abcdefABCDEF and dlk_0123456789abcdef');
+  assert.doesNotMatch(out, /github_pat_11|ghp_0123|dlk_0123/);
+  assert.match(out, /\[key\]/);
+});
