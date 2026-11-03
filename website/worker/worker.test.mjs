@@ -128,7 +128,7 @@ test('a change goes pending first: no snapshot, no alert, re-check in 10 minutes
 
 test('the confirm re-run is free, stores the snapshot and creates the alert', async () => {
   const w = world({ captured: { roles: { primary: '#222222' } } });
-  const pending = { at: new Date(NOW - 10 * MIN).toISOString(), changes: ['roles.primary'] };
+  const pending = { at: new Date(NOW - 10 * MIN).toISOString(), changes: ['roles.primary'], sightings: 2 };
   assert.equal(await runCheck(monitor({ pending }), w.deps), 'changed');
   assert.equal(w.claims, 0, 'no credit for the confirm run');
   assert.equal(w.saved.length, 1);

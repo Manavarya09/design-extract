@@ -11,6 +11,11 @@ export const CONFIRM_DELAY_MS = 10 * MINUTE;
 // A pending candidate older than this is stale (the worker was down); the
 // next check starts over instead of confirming against it.
 export const PENDING_MAX_AGE_MS = 60 * MINUTE;
+// A change must be seen this many times in a row (the scheduled check plus
+// free confirm re-runs 10 minutes apart) before it alerts. Each capture is a
+// fresh browser, so a 50/50 A/B test survives two sightings a quarter of the
+// time but three only an eighth, and flip-backs then hit volatile memory.
+export const REQUIRED_SIGHTINGS = 3;
 export const JITTER_MAX_MS = 30 * MINUTE;
 export const LEASE_MS = 30 * MINUTE;
 export const FAILING_AFTER = 3;
@@ -196,7 +201,7 @@ export function decideCheck({ monitor, diff, recentChecks = [], now = Date.now()
     return {
       ...base,
       outcome: 'pending',
-      pending: { at: new Date(now).toISOString(), changes: alertable },
+      pending: { at: new Date(now).toISOString(), changes: alertable, sightings: 1 },
       note: [`waiting to confirm: ${alertable.join(', ')}`, flapNote].filter(Boolean).join('; '),
       nextRunAt: nextRunForConfirm(now),
     };
@@ -205,6 +210,18 @@ export function decideCheck({ monitor, diff, recentChecks = [], now = Date.now()
   const confirmed = alertable.filter((k) => pendingKeys.includes(k));
   if (!confirmed.length) {
     return { ...base, outcome: 'suppressed', pending: null, note: ['the change did not repeat', flapNote].filter(Boolean).join('; ') };
+  }
+
+  const sightings = (Number(monitor.pending.sightings) || 1) + 1;
+  if (sightings < REQUIRED_SIGHTINGS) {
+    // Seen again; look once more before alerting. Only the repeated keys carry on.
+    return {
+      ...base,
+      outcome: 'pending',
+      pending: { at: new Date(now).toISOString(), changes: confirmed, sightings },
+      note: [`seen ${sightings} times, checking once more: ${confirmed.join(', ')}`, flapNote].filter(Boolean).join('; '),
+      nextRunAt: nextRunForConfirm(now),
+    };
   }
 
   const restricted = restrictDiff(diff, confirmed);
