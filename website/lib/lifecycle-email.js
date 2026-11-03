@@ -58,7 +58,7 @@ export async function deliverAccountEmail({
     if (pref) {
       // Optional mail must carry a working unsubscribe link.
       if (!env.WORKER_HMAC_SECRET) return { sent: false, skipped: 'no_secret' };
-      unsubscribeUrl = prefsUnsubscribeUrl(apiBase || env.API_BASE || siteUrl, userId, pref, env.WORKER_HMAC_SECRET);
+      unsubscribeUrl = prefsUnsubscribeUrl(apiBase || env.API_PUBLIC_URL || siteUrl, userId, pref, env.WORKER_HMAC_SECRET);
     }
 
     if (period) {
