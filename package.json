@@ -20,13 +20,13 @@
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "chalk": "^5.3.0",
     "commander": "^15.0.0",
     "ora": "^9.4.0",
     "pdf-lib": "^1.17.1",
     "pixelmatch": "^7.2.0",
-    "playwright": "^1.61.0",
+    "playwright": "^1.64.1",
     "pngjs": "^7.0.0"
   },
   "engines": {
