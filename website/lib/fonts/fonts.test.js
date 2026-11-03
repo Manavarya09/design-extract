@@ -497,3 +497,12 @@ test('report: roles carry the file name of a CSS family, and a loaded mono face 
   assert.equal(r.fonts[1].alternatives.length, 0);
   assert.match(r.fonts[1].alternativesNote, /itself on Google Fonts/);
 });
+
+test('css2 URLs ask a static family for the weights it has, a variable one for its range', () => {
+  assert.match(googleCssUrl(findFamily('Lato')), /family=Lato:wght@100;300;400;700;900&/);
+  assert.match(googleCssUrl(findFamily('PT Sans')), /wght@400;700&/);
+  assert.match(googleCssUrl(findFamily('Inter')), /wght@100\.\.900&/);
+  for (const f of catalogue.families) {
+    if (f.ws) assert.ok(f.ws.every((w) => w >= f.wt[0] && w <= f.wt[1]), f.n);
+  }
+});

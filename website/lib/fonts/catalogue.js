@@ -26,8 +26,11 @@ export function googleFontsUrl(family) {
 }
 
 // css2 stylesheet URL that loads the upright styles of a family in a page.
+// A static family (no wght axis) must be asked for by its exact weights: css2
+// answers 400 to a range, so the specimen would silently fall back.
 export function googleCssUrl(entry) {
   const [lo, hi] = entry.wt;
   const name = encodeURIComponent(entry.n).replace(/%20/g, '+');
-  return `https://fonts.googleapis.com/css2?family=${name}:wght@${lo === hi ? lo : `${lo}..${hi}`}&display=swap`;
+  const weights = entry.ws?.length ? entry.ws.join(';') : lo === hi ? lo : `${lo}..${hi}`;
+  return `https://fonts.googleapis.com/css2?family=${name}:wght@${weights}&display=swap`;
 }

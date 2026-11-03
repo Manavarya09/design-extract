@@ -74,6 +74,14 @@ function weightRange(f) {
   return ws.length ? [Math.min(...ws), Math.max(...ws)] : [400, 400];
 }
 
+// Upright static weights, for families with no wght axis: the css2 API refuses a
+// weight range (or a weight it does not have) for those.
+function staticWeights(f) {
+  if ((f.axes || []).some((a) => a.tag === 'wght')) return null;
+  const ws = Object.keys(f.fonts || {}).filter((k) => /^\d+$/.test(k)).map(Number).sort((a, b) => a - b);
+  return ws.length ? ws : null;
+}
+
 function widthRange(f) {
   const wdth = (f.axes || []).find((a) => a.tag === 'wdth');
   return wdth ? [Math.round(wdth.min), Math.round(wdth.max)] : null;
@@ -107,6 +115,7 @@ for (const f of meta) {
     w: m.xWidthAvg,
     wt: weightRange(f),
     ...(widthRange(f) && { wd: widthRange(f) }),
+    ...(staticWeights(f) && { ws: staticWeights(f) }),
     ...(hasItalic && { i: 1 }),
     p: typeof f.popularity === 'number' ? f.popularity : 9999,
     // Families made for another script first (Japanese, Hebrew, Arabic...) are
@@ -130,7 +139,7 @@ const snapshot = {
     n: 'family', c: 'class: sans serif slab mono display hand', s: 'display faces: sans | serif | slab', u: 'unitsPerEm',
     x: 'xHeight', h: 'capHeight', a: 'ascent', d: 'descent (positive)', g: 'lineGap', w: 'average Latin character width (font units)',
     wt: 'weight range', wd: 'width axis range (percent)', i: 'has italic', p: 'popularity rank, 1 is most used',
-    sc: 'primary script when it is not Latin (ISO 15924)', dn: 'designers',
+    sc: 'primary script when it is not Latin (ISO 15924)', dn: 'designers', ws: 'static upright weights (no wght axis)',
   },
   families,
 };
