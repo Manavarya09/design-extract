@@ -265,6 +265,20 @@ img, svg { display: block; max-width: 100%; }
   font-size: 15px; color: var(--fg-2);
 }
 
+.nav-pillnav a { white-space: nowrap; }
+@media (max-width: 1480px) {
+  .nav-pillnav a { padding: 0 12px; }
+}
+/* Signed in, the right side also holds the workspace switcher, Dashboard and
+   Account, so the pill nav moves into the menu sooner instead of wrapping. */
+@media (max-width: 1400px) {
+  .nav:has(.ws-switch) .nav-stars { display: none; }
+}
+@media (max-width: 1280px) {
+  .nav:has(.ws-switch) .nav-pillnav { display: none; }
+  .nav:has(.ws-switch) .nav-right { margin-left: auto; }
+  .nav:has(.ws-switch) .nav-burger { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+}
 @media (max-width: 1080px) {
   .nav-stars { display: none; }
 }
