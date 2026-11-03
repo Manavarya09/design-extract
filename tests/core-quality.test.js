@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { extractShadows } from '../src/extractors/shadows.js';
 import { extractMotion } from '../src/extractors/motion.js';
 import { extractColors } from '../src/extractors/colors.js';
+import { extractComponents } from '../src/extractors/components.js';
 import { toSnapshot, diffSnapshots, CALIBRATION } from '../src/snapshot/index.js';
 
 const el = (over) => ({
@@ -122,5 +123,30 @@ describe('snapshot shadows: placeholders and single-use shadows', () => {
     const d = diffSnapshots(toSnapshot({ shadows: { values: A } }, {}), toSnapshot({ shadows: { values: B } }, {}));
     assert.deepEqual(d.changes, []);
     assert.ok(d.suppressed.some(x => x.reason === 'incidental-shadow'));
+  });
+});
+
+describe('components: parts are not components', () => {
+  it('nav items and menu items do not count as navigations or dropdowns', () => {
+    // apple.com class names, captured
+    const styles = [
+      el({ tag: 'nav', classList: 'globalnav' }),
+      ...Array.from({ length: 12 }, () => el({ tag: 'li', classList: 'globalnav-item globalnav-menu' })),
+      ...Array.from({ length: 12 }, () => el({ tag: 'a', classList: 'globalnav-link globalnav-submenu-trigger-link' })),
+      el({ tag: 'div', classList: 'globalnav-flyout globalnav-submenu' }),
+      el({ tag: 'ul', classList: 'ac-gf-menuitem' }),
+    ];
+    const c = extractComponents(styles);
+    assert.equal(c.navigation.count, 1);
+    // Only the 12 `globalnav-menu` tokens name a menu; links, `submenu` and `menuitem` do not.
+    assert.equal(c.dropdowns.count, 12);
+  });
+  it('button radius comes from filled buttons, not square icon buttons', () => {
+    // linear.app: many transparent icon buttons, rounded filled CTAs
+    const styles = [
+      ...Array.from({ length: 30 }, () => el({ tag: 'button', borderRadius: '0px' })),
+      ...Array.from({ length: 5 }, () => el({ tag: 'button', backgroundColor: 'rgb(94, 106, 210)', borderRadius: '8px' })),
+    ];
+    assert.equal(extractComponents(styles).buttons.baseStyle.borderRadius, '8px');
   });
 });
