@@ -3,6 +3,8 @@
 // Read-only. Bearer context key (the same dlk_ tokens as the MCP endpoint).
 //   ?list=1                          the key's project and its snapshots (free of charge)
 //   (no query)                       validated DTCG for the snapshot the key serves; 1 call
+//   ?system=<id>                     a saved token system (Pro, rebuilt from its settings and
+//                                    snapshot copy). Same payload, light plus dark modes.
 //   ?snapshot=<id>[&dark=<id>]       a specific snapshot (and a dark-mode capture of the
 //                                    same site). Only keys that follow the latest snapshot
 //                                    (Pro) may pick; a pinned key serves its pinned snapshot.
@@ -11,6 +13,8 @@
 
 import { authenticate } from '../context/service.js';
 import { buildFigmaDto } from './figma-dto.js';
+import { buildSystem } from '../../../src/rebuild/system.js';
+import { toFigmaDto } from '../../../src/rebuild/export.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HEADERS = {
@@ -36,9 +40,10 @@ export async function handleFigma(request, deps) {
 
   try {
     if (listing) {
-      const [project, snapshots] = await Promise.all([
+      const [project, snapshots, systems] = await Promise.all([
         deps.store.projectInfo(auth.project_id),
         deps.store.listSnapshots(auth.project_id, 30),
+        follow && deps.store.listSystems ? deps.store.listSystems(auth.project_id, 30) : [],
       ]);
       const shown = follow ? snapshots : snapshots.filter((s) => s.id === auth.snapshot_id);
       return json({
@@ -46,7 +51,17 @@ export async function handleFigma(request, deps) {
         serving: follow ? 'latest' : 'pinned',
         canPick: follow,
         snapshots: shown.map((s) => ({ id: s.id, label: s.label || null, createdAt: s.created_at })),
+        systems: (systems || []).map((x) => ({ id: x.id, name: x.name, updatedAt: x.updated_at })),
       });
+    }
+
+    const systemId = params.get('system');
+    if (systemId) {
+      if (!UUID.test(systemId)) return fail(400, 'bad_system', 'Invalid system id.');
+      if (!follow) return fail(402, 'pro_required', 'Token systems need a token that follows the latest snapshot (Pro).');
+      const row = deps.store.loadSystem ? await deps.store.loadSystem({ projectId: auth.project_id, systemId }) : null;
+      if (!row) return fail(404, 'no_system', 'That token system is not available in this project.');
+      return json(toFigmaDto(buildSystem(row.snapshot_data, row.params), { snapshotId: row.snapshot_id }));
     }
 
     const wantId = params.get('snapshot');
