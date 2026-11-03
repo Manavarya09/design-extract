@@ -163,7 +163,7 @@ export function paywallCopy({ reason, feature = 'run', signedIn = true, resetOn 
         reason: r, feature, title: feature === 'run' ? 'Sign in to run it here' : `Sign in to use ${f.name.toLowerCase()}`,
         body: `You get ${FREE_RUNS} free runs on the website. After that, ${PLAN.name} is ${PLAN.price} a ${PLAN.period} or ${PLAN.yearlyPrice} a year, with ${PLAN.credits} credits a month.`,
         gets: [], cli: CLI,
-        actions: [{ id: 'sign_in_github', label: 'Continue with GitHub', kind: 'primary' }, { id: 'sign_in_google', label: 'Continue with Google', kind: 'quiet' }],
+        actions: [{ id: 'sign_in_google', label: 'Continue with Google', kind: 'primary' }, { id: 'sign_in_github', label: 'Continue with GitHub', kind: 'quiet' }],
       };
     case 'quota':
       return {

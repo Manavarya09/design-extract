@@ -7,11 +7,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { PAYWALL_EVENT, startCheckout } from '../../../lib/api.js';
-import { signIn } from '../../../lib/supabase-browser.js';
 import { INTERVALS, nextResetAt } from '../../../lib/plan.js';
 import { FEATURES, REASONS, paywallCopy } from '../../../lib/paywall.js';
 import useAccount from './useAccount';
 import IntervalToggle from './IntervalToggle';
+import ProviderButton from './ProviderButton';
 import '../ui/ui.css';
 
 const LINKS = { plans: '/pricing', usage: '/account/usage' };
@@ -49,9 +49,7 @@ export default function PaywallDialog() {
   const close = () => ref.current?.close();
 
   const run = async (id) => {
-    if (id === 'sign_in_github') signIn('github');
-    else if (id === 'sign_in_google') signIn('google');
-    else if (id === 'close') close();
+    if (id === 'close') close();
     else if (id === 'subscribe') {
       setBusy(true);
       setError(await startCheckout(interval));
@@ -75,6 +73,8 @@ export default function PaywallDialog() {
       {copy.actions.some((a) => a.id === 'subscribe') && <IntervalToggle value={interval} onChange={setInterval} />}
       <div className="paywall-actions">
         {copy.actions.map((a) => {
+          if (a.id === 'sign_in_google') return <ProviderButton key={a.id} provider="google" />;
+          if (a.id === 'sign_in_github') return <ProviderButton key={a.id} provider="github" />;
           const cls = `paywall-btn${a.kind === 'quiet' ? ' paywall-btn-quiet' : ''}`;
           if (LINKS[a.id]) return <a key={a.id} className={cls} href={LINKS[a.id]}>{a.label}</a>;
           const label = a.id === 'subscribe' ? (busy ? 'Opening checkout…' : `Subscribe for ${chosen.price}/${chosen.period}`) : a.label;
