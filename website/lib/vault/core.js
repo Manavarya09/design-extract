@@ -10,6 +10,8 @@ import { writeSnapshotFiles } from './files.js';
 import { projectAccess, snapshotAccess } from '../workspace/access.js';
 import { mapWorkspaceError } from '../workspace/errors.js';
 import { enrichStack } from '../stack-xray/probe.js';
+import { docsExtras } from '../dssite/extras.js';
+import { refreshProjectSites } from '../dssite/service.js';
 
 export const MAX_SNAPSHOT_BYTES = 64 * 1024;
 export const VIEWPORT = { w: 1440, h: 900 };
@@ -120,6 +122,9 @@ export async function saveDesign({ db, user, project, url, design, source = 'man
     const { error: upErr } = await db.from('snapshots').update({ ...flags, ...(label && { label }) }).eq('id', id);
     if (upErr) console.error('[vault] snapshot flags failed', upErr.message);
   }
+
+  // A hosted docs site for this project picks up the new snapshot (never throws).
+  await refreshProjectSites(db, { projectId: project.id, snapshotId: id, data, extras: docsExtras(design), source: 'manual' });
 
   const { data: row } = await db.from('snapshots').select(SNAPSHOT_LIST_COLUMNS).eq('id', id).single();
   return { snapshot: row || { id, ...flags }, duplicate: false };

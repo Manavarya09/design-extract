@@ -66,10 +66,12 @@ export async function runCheck(monitor, deps) {
 
   // 4. Extract with the request guard, the bot user agent and a screenshot.
   let snapshot;
+  let design = null;
   let shot = null;
   try {
     const res = await deps.extract(monitor.url);
     shot = res.shot || null;
+    design = res.design;
     snapshot = deps.toSnapshot(res.design, { url: monitor.url, viewport: { w: 1440, h: 900 } });
   } catch (err) {
     return fail(err);
@@ -102,6 +104,12 @@ export async function runCheck(monitor, deps) {
     let snapshotId = null;
     if (d.store) {
       snapshotId = await store(deps, monitor, snapshot, hash, shot, runId);
+      // Docs sites of the project take the new snapshot; a confirmed change also goes on their changelog page.
+      if (deps.refreshDocs) {
+        await deps.refreshDocs({
+          projectId: monitor.project_id, snapshotId, data: snapshot, design, source: 'monitor', diff: d.alert ? diff : null,
+        });
+      }
       if (d.alert) {
         await deps.insertAlert({
           user_id: monitor.user_id, monitor_id: monitor.id, from_snapshot: last.id, to_snapshot: snapshotId,

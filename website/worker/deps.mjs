@@ -6,6 +6,8 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { adminClient } from '../lib/account.js';
 import { publishConfirmedChange } from '../lib/changelog/publish.js';
+import { docsExtras } from '../lib/dssite/extras.js';
+import { refreshProjectSites } from '../lib/dssite/service.js';
 import { assertPublicCompat } from '../lib/monitors-api.js';
 import { createRequestGuard } from '../lib/net-guard.js';
 import { getLocalBrowserOptions } from '../lib/browser.js';
@@ -161,6 +163,10 @@ export async function createDeps(env = process.env) {
     // Never throws; does nothing when the project has no published log.
     publishChange(change) {
       return publishConfirmedChange(db, change);
+    },
+    // Never throws; does nothing when the project has no docs site.
+    refreshDocs({ design, ...change }) {
+      return refreshProjectSites(db, { ...change, extras: docsExtras(design) });
     },
     async insertAlert(row) {
       must(await db.from('alerts').insert(row), 'insert alert');

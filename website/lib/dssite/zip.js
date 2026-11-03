@@ -14,6 +14,7 @@ import { renderApp, esc } from './render.js';
 import { boot } from './runtime.js';
 import { buildCss } from './styles.js';
 import { availablePages } from './refs.js';
+import { cleanTokenMap } from './token-values.js';
 
 export const pageFile = (id) => (id === 'overview' ? 'index.html' : `${id}.html`);
 
@@ -77,7 +78,7 @@ export function assembleSite({ title, doc, brand: brandInput, version = null, ch
   files['assets/site.css'] = buildCss(brand);
   files['assets/site.js'] = `(${boot.toString()})();\n`;
   for (const [name, content] of Object.entries(downloads)) files[`downloads/${name}`] = content;
-  files['data/design.json'] = JSON.stringify(doc, null, 2);
+  files['data/design.json'] = JSON.stringify({ ...doc, tokens: cleanTokenMap(doc.tokens) }, null, 2);
   files['README.txt'] = README(title);
   return files;
 }

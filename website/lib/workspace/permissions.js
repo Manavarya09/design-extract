@@ -42,6 +42,7 @@ export const ACTIONS = {
   'comment.resolve': 'editor',
   'share.create': 'editor',
   'log.publish': 'admin',
+  'docs.publish': 'admin',            // hosted design-system docs sites
   'context.keys': 'admin',
   'project.auth': 'admin',           // stored crawl credentials (Agency)
   'member.invite': 'admin',

@@ -4,10 +4,11 @@
 // so pruning one cannot break a published site. Derived things (ramps,
 // contrast, names, downloads) are computed from it when a page is drawn.
 
-import { contentHash } from '../vault/core.js';
+import { docContentHash } from './hash.js';
 import { isHex } from './color.js';
 import { safeEasing } from './easing.js';
 import { sanitizeSvg } from './svg.js';
+import { cleanTokenMap } from './token-values.js';
 
 export const DOC_VERSION = 1;
 const num = (n) => (n != null && n !== '' && Number.isFinite(Number(n)) ? Number(n) : null);
@@ -57,9 +58,7 @@ export function buildDoc(snapshot, { title, extras = {} } = {}) {
     componentStyles: Object.fromEntries(Object.entries(s.componentStyles || {}).slice(0, 10)
       .filter(([k, v]) => /^[a-z][\w-]{0,30}$/i.test(k) && num(v?.radius) != null).map(([k, v]) => [k, { radius: num(v.radius) }])),
     scores: { overall: num(s.scores?.overall), a11y: num(s.scores?.a11y) },
-    tokens: Object.fromEntries(Object.entries(s.tokens || {}).slice(0, 400)
-      .filter(([k, v]) => /^[\w.-]{1,120}$/.test(k) && v && typeof v.type === 'string')
-      .map(([k, v]) => [k, { type: v.type, value: v.value }])),
+    tokens: cleanTokenMap(s.tokens),
   };
   const voice = extras.voice;
   if (voice) {
@@ -94,4 +93,4 @@ export function withCarriedExtras(doc, prev) {
 }
 
 // Hash of what the pages show, not when it was captured.
-export const docHash = (doc) => contentHash(doc);
+export const docHash = (doc) => docContentHash(doc);
