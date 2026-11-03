@@ -382,7 +382,8 @@ export function analyzeSheets(sheets, options = {}) {
     it.gain = base.score == null || after.score == null ? 0 : Math.max(0, after.score - base.score);
   }
   items.sort((a, b) => b.gain - a.gain || b.uses - a.uses || a.id.localeCompare(b.id));
-  const plan = items.slice(0, 14).map((it, i) => ({ rank: i + 1, ...it }));
+  // 3748 -> 3,748 in titles: the plan is read, not parsed.
+  const plan = items.slice(0, 14).map((it, i) => ({ rank: i + 1, ...it, title: it.title.replace(/\b\d{4,}\b/g, (d) => fmtN(Number(d))) }));
   const autoAfter = scoreStats(applyEffects(stats, plan.filter((p) => p.auto).map((p) => p.effect)));
 
   const cats = Object.fromEntries(Object.entries(stats.cats).map(([k, c]) => [k, {
