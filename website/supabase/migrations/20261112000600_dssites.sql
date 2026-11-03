@@ -66,6 +66,8 @@ create table public.dssites (
   updated_at timestamptz not null default now(),
   unpublished_at timestamptz,
   constraint dssites_one_per_project unique (project_id),
+  -- A slug is a claim on a name, so it needs the same proof as listing.
+  constraint dssites_slug_needs_proof check (slug is null or verified_at is not null),
   constraint dssites_listed_needs_proof check (
     not listed or (verified_at is not null and slug is not null and enabled))
 );
@@ -89,6 +91,23 @@ create table public.dssite_versions (
   constraint dssite_versions_snapshot unique (site_id, snapshot_id)
 );
 create index dssite_versions_site on public.dssite_versions (site_id, n desc);
+
+-- Proof belongs to a host. If the host ever changes, the old proof, the slug
+-- and the listing go with it, and a new verification token is needed.
+create function public.dssite_host_changed() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.host is distinct from old.host then
+    new.verified_at := null;
+    new.verified_via := null;
+    new.listed := false;
+    new.slug := null;
+    new.verify_token := replace(gen_random_uuid()::text, '-', '');
+  end if;
+  return new;
+end $$;
+create trigger dssites_host_changed before update of host on public.dssites
+  for each row execute function public.dssite_host_changed();
 
 alter table public.dssites enable row level security;
 alter table public.dssite_versions enable row level security;
@@ -116,8 +135,8 @@ language sql stable security definer set search_path = '' as $$
                     where l.plan_key = public.workspace_plan_key(p_ws)), 0);
 $$;
 
--- Create (or re-enable) the site of a project, enforcing the plan cap
--- atomically: the workspace row is locked, so two tabs cannot both take the
+-- Create (or re-enable) the site of a project, enforcing the plan cap on
+-- enabled sites atomically: the workspace row is locked, so two tabs cannot both take the
 -- last slot. Raises: project_not_found, forbidden, pro_only, site_limit.
 create function public.create_dssite(
   p_user uuid, p_project uuid, p_title text, p_site_url text, p_host text,
@@ -139,13 +158,21 @@ begin
   cap := public.dssite_max_for(proj.workspace_id);
   if cap = 0 then raise exception 'pro_only'; end if;
 
+  -- The cap counts enabled sites, the same way on both paths below. An
+  -- unpublished site keeps its row but not its slot, so turning it back on
+  -- has to find a free one.
   select * into existing from public.dssites where project_id = p_project;
   if found then
+    if existing.enabled then return existing; end if;
+    if (select count(*) from public.dssites
+         where workspace_id = proj.workspace_id and enabled and id <> existing.id) >= cap then
+      raise exception 'site_limit';
+    end if;
     update public.dssites set enabled = true, unpublished_at = null, updated_at = now()
       where id = existing.id returning * into made;
     return made;
   end if;
-  if (select count(*) from public.dssites where workspace_id = proj.workspace_id) >= cap then
+  if (select count(*) from public.dssites where workspace_id = proj.workspace_id and enabled) >= cap then
     raise exception 'site_limit';
   end if;
 

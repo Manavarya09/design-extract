@@ -81,18 +81,40 @@ begin
   perform public.create_dssite(pro_u, p3, 'three', 'https://three.example/', 'three.example', 'd_EEEEEEEEEEEEEEEEEEEEEE', 'v3');
   perform pg_temp.expect_error(format('select public.create_dssite(%L, %L, ''four'', ''https://four.example/'', ''four.example'', ''d_FFFFFFFFFFFFFFFFFFFFFF'', ''v4'')', pro_u, p4), 'site_limit');
 
-  -- re-creating an unpublished site keeps its token and does not use a slot
+  -- re-creating an unpublished site keeps its token and takes a free slot
   update public.dssites set enabled = false where id = s1.id;
   assert (public.create_dssite(pro_u, p1, 'one', 'https://one.example/', 'one.example', 'd_GGGGGGGGGGGGGGGGGGGGGG', 'vx')).token = 'd_CCCCCCCCCCCCCCCCCCCCCC', 'token kept';
   assert (select enabled from public.dssites where id = s1.id), 're-enabled';
 
-  -- listing needs proof
+  -- the cap counts enabled sites on both paths: unpublish one, fill its slot
+  -- with a new site, and turning the old one back on is refused
+  update public.dssites set enabled = false where id = s1.id;
+  perform public.create_dssite(pro_u, p4, 'four', 'https://four.example/', 'four.example', 'd_FFFFFFFFFFFFFFFFFFFFFF', 'v4');
+  perform pg_temp.expect_error(format('select public.create_dssite(%L, %L, ''one'', ''https://one.example/'', ''one.example'', ''d_IIIIIIIIIIIIIIIIIIIIII'', ''vy'')', pro_u, p1), 'site_limit');
+  assert not (select enabled from public.dssites where id = s1.id), 'still unpublished';
+  update public.dssites set enabled = false where project_id = p4;
+  perform public.create_dssite(pro_u, p1, 'one', 'https://one.example/', 'one.example', 'd_IIIIIIIIIIIIIIIIIIIIII', 'vy');
+  assert (select enabled from public.dssites where id = s1.id), 'enabled again once a slot is free';
+  delete from public.dssites where project_id = p4;
+
+  -- a slug needs proof, listing needs proof
+  begin
+    update public.dssites set slug = 'one-example' where id = s1.id;
+    raise exception 'slug without proof should fail';
+  exception when check_violation then null; end;
   begin
     update public.dssites set listed = true, slug = 'one-example' where id = s1.id;
     raise exception 'listing without proof should fail';
   exception when check_violation then null; end;
   update public.dssites set verified_at = now(), verified_via = 'dns' where id = s1.id;
   update public.dssites set listed = true, slug = 'one-example' where id = s1.id;
+
+  -- proof belongs to the host: changing it drops proof, slug and listing
+  update public.dssites set host = 'elsewhere.example' where id = s1.id;
+  select * into s1 from public.dssites where id = s1.id;
+  assert s1.verified_at is null and s1.verified_via is null and s1.slug is null and not s1.listed, 'host change resets proof';
+  assert s1.verify_token <> 'v1', 'host change issues a new verify token';
+  update public.dssites set host = 'one.example', verified_at = now(), verified_via = 'dns' where id = s1.id;
 
   -- token and slug shapes are enforced
   begin
