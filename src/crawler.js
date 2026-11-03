@@ -7,16 +7,76 @@ import { startScreencast } from './screencast.js';
 
 const MAX_ELEMENTS = 5000;
 
-async function gotoWithRetry(page, url, opts, retries = 3) {
+async function gotoWithRetry(page, url, opts, retries = 3, guarded = false) {
   for (let i = 0; i < retries; i++) {
     try {
       await page.goto(url, opts);
       return;
     } catch (err) {
+      // A request the guard refused will be refused again; don't retry it.
+      if (guarded && /ERR_BLOCKED_BY_CLIENT|ERR_TUNNEL_CONNECTION_FAILED|ERR_EMPTY_RESPONSE|ERR_PROXY_CONNECTION_FAILED/.test(String(err?.message))) throw err;
       if (i === retries - 1) throw err;
       await page.waitForTimeout(2000 * (i + 1));
     }
   }
+}
+
+// Request guard (hosted server only). Every request the browser context makes,
+// including each redirect hop, sub-resources, fetch/XHR and iframes, is passed
+// to `requestGuard(url) => Promise<boolean>`; false aborts it. Top-level
+// navigations are additionally limited to http(s). WebSockets, which context
+// routing does not see, are routed through the same check where the Playwright
+// version supports it.
+async function installRequestGuard(context, requestGuard) {
+  await context.route('**/*', async (route) => {
+    const req = route.request();
+    let allow = false;
+    try {
+      const url = req.url();
+      const topLevel = req.isNavigationRequest() && !req.frame().parentFrame();
+      if (topLevel && !/^https?:/i.test(url)) allow = false;
+      else allow = (await requestGuard(url)) === true;
+    } catch { allow = false; }
+    try {
+      if (allow) await route.continue();
+      else await route.abort('blockedbyclient');
+    } catch { /* page or context closed mid-flight */ }
+  });
+  if (typeof context.routeWebSocket === 'function') {
+    await context.routeWebSocket(/.*/, async (ws) => {
+      let allow = false;
+      try { allow = (await requestGuard(ws.url())) === true; } catch { allow = false; }
+      if (allow) ws.connectToServer();
+      else ws.close({ code: 1008, reason: 'blocked' });
+    });
+  }
+}
+
+// Resolve the guard to use. Explicit options win; `requestGuard: false` opts
+// out. Otherwise DESIGNLANG_HOSTED_GUARD=1 (set on the hosted server only) loads
+// the hosted guard and egress proxy from the website tree, and refuses to run
+// unless the host firewall is confirmed. Fails closed if it cannot be loaded.
+async function resolveGuard(requestGuard, egressProxy) {
+  if (requestGuard === false) return { guard: null, proxy: null };
+  if (typeof requestGuard === 'function' || egressProxy) {
+    return { guard: typeof requestGuard === 'function' ? requestGuard : null, proxy: egressProxy || null };
+  }
+  if (process.env.DESIGNLANG_HOSTED_GUARD === '1') {
+    const mod = await import('../website/lib/net-guard.js');
+    const hosted = await mod.getHostedGuard();
+    return { guard: hosted.requestGuard, proxy: hosted.egressProxy };
+  }
+  return { guard: null, proxy: null };
+}
+
+// Viewport screenshot as WebP via CDP (Playwright's screenshot API has no webp).
+async function captureViewportWebp(context, page) {
+  try {
+    const cdp = await context.newCDPSession(page);
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'webp', quality: 80 });
+    try { await cdp.detach(); } catch { /* ignore */ }
+    return Buffer.from(data, 'base64');
+  } catch { return null; }
 }
 
 // Cap on waiting for the network to go quiet. Pages with analytics beacons, polling
@@ -35,6 +95,10 @@ export async function crawlPage(url, options = {}) {
     selector,
     channel,
     wsEndpoint,  // Remote browser (e.g. Browserless). When set, skips local launch.
+    requestGuard,       // Hosted: (url) => Promise<boolean> checked on every request.
+    egressProxy,        // Hosted: URL of a filtering forward proxy Chromium runs behind;
+                        // it is what sees redirect hops (context routing does not).
+    viewportScreenshot = false, // Hosted: also return a WebP of the first viewport.
     onScreencastFrame,  // Theatre: opt-in live frame sink. When set, a throttled
     screencastOpts,     // CDP screencast streams what the page paints during load.
   } = options;
@@ -52,7 +116,16 @@ export async function crawlPage(url, options = {}) {
   // Prefer remote browser when wsEndpoint is provided (Browserless v2 / any
   // Playwright-protocol WSS). Skips the @sparticuz/chromium 150MB cold-start
   // tax on Vercel Functions entirely.
+  const { guard, proxy } = await resolveGuard(requestGuard, egressProxy);
+  const guarded = !!(guard || proxy);
   const usingRemote = !!wsEndpoint;
+  if (guarded && usingRemote) {
+    // A remote browser cannot reach the local proxy and context routing misses
+    // redirects, so there is no sound way to guard it. (Message names the remote
+    // browser so callers' Browserless fallback to local Chromium kicks in.)
+    throw new Error('request guard cannot be used with a remote browser (browserless wsEndpoint)');
+  }
+  const go = (pg, u, o) => gotoWithRetry(pg, u, o, 3, guarded);
   // Browserless v2 speaks CDP at the root endpoint — connectOverCDP works
   // across Browserless and any other CDP-compatible service. connect() would
   // require Playwright's protocol on a path like /playwright/chromium.
@@ -65,6 +138,8 @@ export async function crawlPage(url, options = {}) {
         // instead of the 150MB bundled Chromium — see --system-chrome.
         ...(channel && { channel }),
         args: launchArgs,
+        // '<-loopback>' stops Chromium bypassing the proxy for localhost/127.0.0.1.
+        ...(proxy && { proxy: { server: proxy, bypass: '<-loopback>' } }),
       });
   try {
     const context = await browser.newContext({
@@ -73,7 +148,11 @@ export async function crawlPage(url, options = {}) {
       ignoreHTTPSErrors: insecure,
       ...(userAgent && { userAgent }),
       ...(headers && { extraHTTPHeaders: headers }),
+      // With a guard: no downloads, and no service workers (their fetches would
+      // bypass context routing).
+      ...(guarded && { acceptDownloads: false, serviceWorkers: 'block' }),
     });
+    if (guard) await installRequestGuard(context, guard);
 
     // Set cookies if provided
     if (cookies && cookies.length > 0) {
@@ -107,7 +186,7 @@ export async function crawlPage(url, options = {}) {
       await page.coverage.startCSSCoverage();
     } catch { cssCoverageAvailable = false; }
 
-    await gotoWithRetry(page, url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await go(page, url, { waitUntil: 'domcontentloaded', timeout: 30000 });
     // Wait for network to settle — but don't hang on sites with persistent connections
     await page.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_MS }).catch(() => {});
     if (wait > 0) await page.waitForTimeout(wait);
@@ -136,6 +215,7 @@ export async function crawlPage(url, options = {}) {
     }
 
     const title = await page.title();
+    const viewportShot = viewportScreenshot ? await captureViewportWebp(context, page) : null;
 
     // Auto-interact pass (Tier 2): scroll, open menus, hover, open accordions & a first modal.
     let interactState = null;
@@ -186,7 +266,7 @@ export async function crawlPage(url, options = {}) {
       const internalLinks = await discoverInternalLinks(page, url, depth);
       for (const link of internalLinks) {
         try {
-          await gotoWithRetry(page, link, { waitUntil: 'domcontentloaded', timeout: 20000 });
+          await go(page, link, { waitUntil: 'domcontentloaded', timeout: 20000 });
           await page.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_MS }).catch(() => {});
           await page.evaluate(() => document.fonts.ready).catch(() => {});
           const pageData = await extractPageData(page);
@@ -210,9 +290,11 @@ export async function crawlPage(url, options = {}) {
       const darkContext = await browser.newContext({
         viewport: { width, height },
         colorScheme: 'dark',
+        ...(guarded && { acceptDownloads: false, serviceWorkers: 'block' }),
       });
+      if (guard) await installRequestGuard(darkContext, guard);
       const darkPage = await darkContext.newPage();
-      await gotoWithRetry(darkPage, url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await go(darkPage, url, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await darkPage.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_MS }).catch(() => {});
       await darkPage.evaluate(() => document.fonts.ready).catch(() => {});
       darkData = await extractPageData(darkPage);
@@ -243,7 +325,7 @@ export async function crawlPage(url, options = {}) {
       });
     }
 
-    return {
+    const result = {
       url, title,
       light: lightData,
       dark: darkData,
@@ -252,6 +334,10 @@ export async function crawlPage(url, options = {}) {
       pagesAnalyzed: 1 + additionalPages.length,
       componentScreenshots,
     };
+    // Non-enumerable: the raw crawl is embedded in the design as `_raw`, and a
+    // Buffer there would be serialised into every cache entry and design.json.
+    if (viewportShot) Object.defineProperty(result, 'viewportShot', { value: viewportShot, enumerable: false });
+    return result;
   } finally {
     await browser.close();
   }

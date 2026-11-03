@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assertPublicUrl, createRequestGuard, createHostChecker, hostedGuardEnabled } from './net-guard.js';
+import net from 'node:net';
+import http from 'node:http';
+import { assertPublicUrl, createRequestGuard, createHostChecker, hostedGuardEnabled, assertHostedReady, startEgressProxy } from './net-guard.js';
 
 // A fake resolver: name -> list of addresses (or an Error).
 function fakeLookup(table, calls = []) {
@@ -107,7 +109,7 @@ test('the host cache makes one lookup for many concurrent requests', async () =>
 
 test('request guard allows public http(s)/ws(s) and local data:/blob:/about:', async () => {
   const guard = createRequestGuard({ lookup: fakeLookup(DNS) });
-  for (const u of ['https://good.example/', 'http://good.example:8080/x', 'wss://good.example/socket',
+  for (const u of ['https://good.example/', 'http://good.example:80/x', 'wss://good.example/socket',
     'http://93.184.216.34/', 'https://[2606:4700:4700::1111]/', 'data:image/png;base64,AAAA',
     'blob:https://good.example/uuid', 'about:blank']) {
     assert.equal(await guard(u), true, u);
@@ -140,6 +142,112 @@ test('request guard fails closed when the resolver hangs past the timeout', { ti
 test('a throwing onBlock observer does not turn a block into an allow', async () => {
   const guard = createRequestGuard({ lookup: fakeLookup(DNS), onBlock: () => { throw new Error('observer'); } });
   assert.equal(await guard('http://10.0.0.1/'), false);
+});
+
+test('request guard rejects explicit ports other than 80/443 (443 only for https/wss)', async () => {
+  const guard = createRequestGuard({ lookup: fakeLookup(DNS) });
+  const ok = ['http://good.example:80/', 'http://good.example:443/', 'https://good.example:443/', 'ws://good.example:80/', 'wss://good.example:443/'];
+  const bad = ['http://good.example:8080/', 'https://good.example:8443/', 'https://good.example:80/', 'wss://good.example:80/',
+    'http://good.example:22/', 'http://good.example:6379/', 'http://93.184.216.34:3000/'];
+  for (const u of ok) assert.equal(await guard(u), true, u);
+  for (const u of bad) assert.equal(await guard(u), false, u);
+});
+
+test('the default DNS cache is short (5 s), not a minute', async () => {
+  let t = 0;
+  let n = 0;
+  // createRequestGuard builds its checker with the default cacheMs.
+  const guard = createRequestGuard({ lookup: async () => [{ address: n++ === 0 ? '93.184.216.34' : '10.0.0.1', family: 4 }] });
+  assert.equal(await guard('https://r.example/'), true);
+  assert.equal(await guard('https://r.example/'), true);
+  await new Promise((r) => setTimeout(r, 5100));
+  assert.equal(await guard('https://r.example/'), false);
+  void t;
+});
+
+test('assertHostedReady requires EGRESS_FIREWALL=1 in hosted mode only', () => {
+  assert.doesNotThrow(() => assertHostedReady({}));
+  assert.throws(() => assertHostedReady({ DESIGNLANG_HOSTED_GUARD: '1' }), /EGRESS_FIREWALL=1/);
+  assert.throws(() => assertHostedReady({ DESIGNLANG_HOSTED_GUARD: '1', EGRESS_FIREWALL: '0' }), /EGRESS_FIREWALL=1/);
+  assert.doesNotThrow(() => assertHostedReady({ DESIGNLANG_HOSTED_GUARD: '1', EGRESS_FIREWALL: '1' }));
+});
+
+// ---- egress proxy -----------------------------------------------------
+
+function connectVia(proxy, target) {
+  return new Promise((resolve, reject) => {
+    const s = net.connect(proxy.port, '127.0.0.1', () => s.write(`CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n\r\n`));
+    let buf = '';
+    s.on('data', (d) => { buf += d; if (buf.includes('\r\n\r\n')) { s.destroy(); resolve(buf.split('\r\n')[0]); } });
+    s.on('error', reject);
+    s.on('close', () => resolve(buf.split('\r\n')[0] || 'closed'));
+  });
+}
+
+test('egress proxy refuses CONNECT to private IPs, bad ports and unresolvable/private names', async () => {
+  const blocked = [];
+  const proxy = await startEgressProxy({ checker: createHostChecker({ lookup: fakeLookup(DNS), cacheMs: 0 }), onBlock: (w, r) => blocked.push([w, r]) });
+  try {
+    for (const target of ['169.254.169.254:80', '10.0.0.1:443', '127.0.0.1:80', '[::1]:443', '[::ffff:7f00:1]:443',
+      'meta.example:443', 'mixed.example:443', 'api:80', 'good.example:22', 'good.example:8080', '93.184.216.34:6379', 'nope.example:443']) {
+      assert.match(await connectVia(proxy, target), /403/, target);
+    }
+    assert.equal(blocked.length, 12);
+  } finally { await proxy.close(); }
+});
+
+test('egress proxy connects to the validated IP, not whatever the name resolves to next (rebinding)', async () => {
+  // A real listener plays the "public" target; the name's first answer maps to it
+  // (via an allowed loopback test exception), later answers point at a private IP.
+  const hits = [];
+  const target = http.createServer((req, res) => { hits.push(req.headers.host); res.writeHead(302, { location: 'http://10.0.0.1/' }); res.end(); });
+  await new Promise((r) => target.listen(0, '127.0.0.1', r));
+  const port = target.address().port;
+  let answers = 0;
+  const checker = {
+    async check() { answers++; return answers === 1 ? { ok: true, addresses: ['127.0.0.1'] } : { ok: false, reason: 'rebound' }; },
+  };
+  const proxy = await startEgressProxy({ checker, allowedPorts: [port] });
+  try {
+    const first = await new Promise((resolve, reject) => {
+      http.get({ host: '127.0.0.1', port: proxy.port, path: `http://rebind.example:${port}/x`, headers: { host: `rebind.example:${port}` } },
+        (res) => { res.resume(); res.on('end', () => resolve(res)); }).on('error', reject);
+    });
+    // The 302 is handed to the browser untouched, never followed by the proxy.
+    assert.equal(first.statusCode, 302);
+    assert.equal(first.headers.location, 'http://10.0.0.1/');
+    assert.deepEqual(hits, [`rebind.example:${port}`]);
+    // A second connection re-resolves (no positive cache) and is now refused.
+    await new Promise((resolve) => {
+      http.get({ host: '127.0.0.1', port: proxy.port, path: `http://rebind.example:${port}/x`, headers: { host: `rebind.example:${port}` } })
+        .on('error', resolve).on('response', (r) => { r.resume(); resolve(); });
+    });
+    assert.equal(hits.length, 1);
+  } finally { await proxy.close(); target.closeAllConnections(); await new Promise((r) => target.close(r)); }
+});
+
+test('egress proxy tunnels CONNECT to an allowed public-looking target', async () => {
+  const echo = net.createServer((s) => s.on('data', (d) => s.end(`echo:${d}`)));
+  await new Promise((r) => echo.listen(0, '127.0.0.1', r));
+  const port = echo.address().port;
+  const proxy = await startEgressProxy({
+    checker: { async check() { return { ok: true, addresses: ['127.0.0.1'] }; } },
+    allowedPorts: [port],
+  });
+  try {
+    const out = await new Promise((resolve, reject) => {
+      const s = net.connect(proxy.port, '127.0.0.1', () => s.write(`CONNECT any.example:${port} HTTP/1.1\r\n\r\n`));
+      let buf = '';
+      let sent = false;
+      s.on('data', (d) => {
+        buf += d;
+        if (!sent && buf.includes('200')) { sent = true; s.write('ping'); }
+        if (buf.includes('echo:ping')) { s.destroy(); resolve(buf); }
+      });
+      s.on('error', reject);
+    });
+    assert.match(out, /echo:ping/);
+  } finally { await proxy.close(); echo.close(); }
 });
 
 test('hostedGuardEnabled reads DESIGNLANG_HOSTED_GUARD=1 only', () => {

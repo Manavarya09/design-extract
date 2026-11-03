@@ -186,6 +186,15 @@ export async function extractDesignLanguage(url, options = {}) {
   design.score = safeExtract(scoreDesignSystem, design);
   if (design.score === null) warnings.push('scoring failed');
 
+  // Hosted capture (options.viewportScreenshot): WebP buffer on design.meta.viewportShot.
+  // Non-enumerable on purpose, so JSON.stringify (the URL cache, design.json
+  // exports) never serialises the buffer into a giant array.
+  if (rawData.viewportShot) {
+    Object.defineProperty(design.meta, 'viewportShot', {
+      value: rawData.viewportShot, enumerable: false, writable: true, configurable: true,
+    });
+  }
+
   return design;
 }
 
