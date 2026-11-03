@@ -239,3 +239,25 @@ t('viewportScreenshot is off by default', async () => {
   const design = await extractDesignLanguage(`${fx.originUrl}/ok`, {});
   assert.equal(design.meta.viewportShot, undefined);
 });
+
+// ---- PDF live path ------------------------------------------------------
+
+t('hosted PDF render (trusted HTML) cannot reach the internal server', async () => {
+  const { renderBrandPdf } = await import('../website/lib/pdf.js');
+  await withEnv({ DESIGNLANG_HOSTED_GUARD: '1', EGRESS_FIREWALL: '1' }, async () => {
+    const html = `<!doctype html><html><body><h1>Brand</h1>
+      <img src="${fx.internalUrl}/logo.png"><img src="http://169.254.169.254/x.png">
+      <script>fetch(${JSON.stringify(fx.internalUrl + '/f')}).catch(() => {});</script></body></html>`;
+    const pdf = await renderBrandPdf(html, 'example.com', { trusted: true });
+    assert.equal(pdf.subarray(0, 4).toString('latin1'), '%PDF');
+  });
+  assert.equal(fx.stats.internalConnections, 0);
+  assert.deepEqual(fx.stats.internalRequests, []);
+});
+
+t('hosted PDF render refuses to run without EGRESS_FIREWALL=1', async () => {
+  const { renderBrandPdf } = await import('../website/lib/pdf.js');
+  await withEnv({ DESIGNLANG_HOSTED_GUARD: '1', EGRESS_FIREWALL: undefined }, async () => {
+    await assert.rejects(renderBrandPdf('<p>x</p>', 'example.com', { trusted: true }), /egress firewall/);
+  });
+});
