@@ -161,7 +161,7 @@ function readCard(card) {
     }
   }
   const alt = [...new Set(prices.slice(1).map((p) => p.amount))].filter((a) => a !== price.amount);
-  return { name, key: normName(name), price, alt, billing, badge, cta, features };
+  return { name, key: normName(name), price, alt, billing, badge, cta, features, box: card.box || null };
 }
 
 const UTILITY = /^(flex|grid|block|inline|relative|absolute|hidden|w-|h-|min-|max-|p[xytrbl]?-|m[xytrbl]?-|gap-|items-|justify-|rounded|border|bg-|text-|col-|row-|shadow|overflow|group|container)/;
@@ -203,7 +203,7 @@ export function extractPricing(root) {
   const toggle = /\b(monthly|billed monthly)\b/i.test(pageText) && /\b(yearly|annual|annually)\b/i.test(pageText);
   const priced = unique.filter((p) => p.price.kind === 'flat' || p.price.kind === 'usage').length;
   const confidence = Math.round(Math.min(0.95, 0.55 + 0.1 * priced + (currencies.length <= 1 ? 0.1 : 0)) * 100) / 100;
-  return { plans: unique, currency: currencies[0] || null, toggle, confidence };
+  return { plans: unique, currency: currencies[0] || null, toggle, confidence, box: row.node.box || null };
 }
 
 // ---- diff -----------------------------------------------------------------

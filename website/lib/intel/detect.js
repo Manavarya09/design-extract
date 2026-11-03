@@ -115,7 +115,7 @@ function navChanges(a, b) {
   // logged-in variant. Not a positioning change.
   const churn = (added.length + removed.length) / Math.max(la.size, lb.size);
   if (churn > 0.6) return [];
-  const region = { page: 'home', box: null };
+  const region = { page: 'home', box: b.navBox || null };
   const out = [];
   for (const n of added) {
     out.push(mk({
@@ -220,7 +220,7 @@ function pricingChanges(a, b) {
   const confidence = Math.min(pa.confidence || 0.6, pb.confidence || 0.6);
   return diffPricing(pa, pb).map((c) => mk({
     key: c.key, category: 'pricing', kind: c.kind, severity: c.severity, page: 'pricing', url: b.url,
-    region: { page: 'pricing', box: null, plan: c.facts.tier },
+    region: { page: 'pricing', box: (pb.plans.find((x) => x.name === c.facts.tier) || pa.plans.find((x) => x.name === c.facts.tier))?.box || pb.box || null, plan: c.facts.tier },
     confidence: c.kind === 'features_changed' ? confidence * 0.8 : confidence,
     from: c.from, to: c.to, facts: c.facts,
   }));

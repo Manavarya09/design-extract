@@ -113,6 +113,11 @@ function leafLabels(container, filter) {
   return out;
 }
 
+function navRoot(nodes) {
+  const nav = nodes.find(([n, p]) => isEl(n) && (n.tag === 'nav' || n.attrs?.role === 'navigation') && !inTag(p, ['footer']));
+  return nav ? nav[0] : null;
+}
+
 function navOf(nodes, base) {
   const navs = nodes.filter(([n, p]) => isEl(n) && (n.tag === 'nav' || n.attrs?.role === 'navigation') && !inTag(p, ['footer']) && !p.some((x) => x.tag === 'nav'));
   const header = nodes.find(([n, p]) => isEl(n) && n.tag === 'header' && !inTag(p, ['main', 'article', 'section', 'footer']));
@@ -259,6 +264,7 @@ export function extractPage(root, { url, kind = 'other', viewportH = 900 } = {})
     ctas,
     announcement,
     nav: navOf(nodes, base),
+    navBox: navRoot(nodes)?.box || null,
     badges: badgesOf(nodes),
     sections,
     entries: entriesOf(nodes, base, kind),
