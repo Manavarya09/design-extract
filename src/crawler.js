@@ -4,6 +4,8 @@ import { mkdirSync } from 'fs';
 import { join } from 'path';
 import { extractMediaDarkColors } from './extractors/dark-mode-pair.js';
 import { startScreencast } from './screencast.js';
+import { dismissConsent } from './utils/consent.js';
+import { probeControlStates } from './extractors/state-probe.js';
 
 const MAX_ELEMENTS = 5000;
 
@@ -32,6 +34,8 @@ export async function crawlPage(url, options = {}) {
     userAgent,
     deepInteract = false,
     motionRuntime = false,
+    consent = true,   // dismiss cookie banners so the overlay is not read as the site
+    states = true,    // probe real hover/focus styles on a few controls (~0.5s)
     selector,
     channel,
     wsEndpoint,  // Remote browser (e.g. Browserless). When set, skips local launch.
@@ -113,6 +117,13 @@ export async function crawlPage(url, options = {}) {
     if (wait > 0) await page.waitForTimeout(wait);
     await page.evaluate(() => document.fonts.ready).catch(() => {});
 
+    // Robustness (ideas shared with Dembrandt: consent banners in iframes and
+    // shadow roots; lazy content that only renders after a scroll). Both are
+    // bounded and cost almost nothing on pages that need neither.
+    let consentResult = null;
+    if (consent) consentResult = await dismissConsent(page);
+    await triggerLazyContent(page);
+
     // The page has loaded and settled: the part worth watching is over. Stop the
     // cast before reading CSS coverage — in single-process Chromium (the
     // serverless build) a running screencast deadlocks stopCSSCoverage.
@@ -153,6 +164,9 @@ export async function crawlPage(url, options = {}) {
 
     const lightData = await extractPageData(page, ignore, selector);
     lightData.cssCoverage = cssCoverage;
+    if (consentResult?.dismissed) lightData.consentDismissed = consentResult;
+    // Hover / focus probe after the main read: it adds attributes and freezes transitions.
+    if (states) lightData.stateProbe = await probeControlStates(page).catch(() => null);
     // Web app manifest (one small GET, capped): theme_color / icons feed brand assets.
     if (lightData.manifest) {
       try {
@@ -262,6 +276,26 @@ export async function crawlPage(url, options = {}) {
   } finally {
     await browser.close();
   }
+}
+
+// Scroll through the page once so IntersectionObserver / loading="lazy"
+// content renders before styles are read. Bounded: at most ~6 viewports and
+// ~600ms, then back to the top.
+async function triggerLazyContent(page) {
+  try {
+    const grew = await page.evaluate(async () => {
+      const h0 = document.documentElement.scrollHeight;
+      const vh = window.innerHeight;
+      const limit = Math.min(h0, vh * 6);
+      for (let y = vh; y < limit; y += vh) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 90));
+      }
+      window.scrollTo(0, 0);
+      return document.documentElement.scrollHeight - h0;
+    });
+    if (grew > 0) await page.waitForLoadState('networkidle', { timeout: 1000 }).catch(() => {});
+  } catch { /* best effort */ }
 }
 
 function mergeStyles(primary, additionalPages) {
@@ -744,8 +778,22 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
         if (node.nodeType === 3 && node.textContent && node.textContent.trim()) { hasText = true; break; }
       }
 
+      // Per-side borders and static outlines, only when present: the shorthand
+      // fields above cannot tell a divider (bottom only) from a box.
+      let borderSides = null;
+      if (parseFloat(cs.borderTopWidth) || parseFloat(cs.borderRightWidth) || parseFloat(cs.borderBottomWidth) || parseFloat(cs.borderLeftWidth)) {
+        borderSides = {
+          t: [cs.borderTopWidth, cs.borderTopStyle, cs.borderTopColor],
+          r: [cs.borderRightWidth, cs.borderRightStyle, cs.borderRightColor],
+          b: [cs.borderBottomWidth, cs.borderBottomStyle, cs.borderBottomColor],
+          l: [cs.borderLeftWidth, cs.borderLeftStyle, cs.borderLeftColor],
+        };
+      }
+      const outline = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0)
+        ? [cs.outlineStyle, cs.outlineWidth, cs.outlineColor, cs.outlineOffset] : null;
+
       results.computedStyles.push({
-        tag, classList, role, area, hasText, lineWidth,
+        tag, classList, role, area, hasText, lineWidth, borderSides, outline,
         // Box geometry — measure (chars per line), container ladders and
         // section rhythm all need the rendered width, not just the area.
         width: Math.round(rect.width),
@@ -829,15 +877,21 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
     }
 
     // Media queries
+    // Walk grouping rules too: @media inside @layer, @supports, @container and
+    // CSS nesting is how Tailwind v4 and most modern builds ship breakpoints,
+    // and a top-level-only scan sees none of them.
     try {
-      for (const sheet of document.styleSheets) {
-        try {
-          for (const rule of sheet.cssRules) {
-            if (rule instanceof CSSMediaRule) {
-              results.mediaQueries.push(rule.conditionText || rule.media.mediaText);
-            }
+      const walkMedia = (rules, depth) => {
+        for (const rule of rules) {
+          if (rule instanceof CSSMediaRule) results.mediaQueries.push(rule.conditionText || rule.media.mediaText);
+          if (depth < 6) {
+            try { if (rule.cssRules && rule.cssRules.length) walkMedia(rule.cssRules, depth + 1); } catch { /* skip */ }
+            try { if (rule.styleSheet) walkMedia(rule.styleSheet.cssRules, depth + 1); } catch { /* cross-origin @import */ }
           }
-        } catch { /* cross-origin — already tracked */ }
+        }
+      };
+      for (const sheet of document.styleSheets) {
+        try { walkMedia(sheet.cssRules, 0); } catch { /* cross-origin — already tracked */ }
       }
     } catch { /* no access */ }
 

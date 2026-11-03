@@ -43,6 +43,10 @@ import { extractFormStates } from './extractors/form-states.js';
 import { formatDtcgTokens } from './formatters/dtcg-tokens.js';
 import { mergeDarkColors } from './extractors/dark-mode-pair.js';
 import { extractBrandAssets } from './extractors/brand-assets.js';
+import { extractSemanticVars } from './extractors/semantic-vars.js';
+import { analyzeResponsive } from './extractors/responsive-tokens.js';
+import { extractBorderSystem } from './extractors/border-system.js';
+import { summarizeStates } from './extractors/state-probe.js';
 
 function safeExtract(fn, ...args) {
   try { return fn(...args); } catch { return null; }
@@ -152,6 +156,13 @@ export async function extractDesignLanguage(url, options = {}) {
   } catch { /* non-fatal */ }
 
   design.tokenSources = safeExtract(extractTokenSources, design, styles) || [];
+
+  // Extraction-depth additions (all additive).
+  design.semanticVars = safeExtract(extractSemanticVars, rawData.light.cssVariables || {}, { dark: rawData.dark?.cssVariables }) || { roles: {}, scalars: {}, unmapped: [], coverage: { roles: 0 } };
+  design.responsiveTokens = safeExtract(analyzeResponsive, rawData.light.mediaQueries || []) || { strategy: 'none', breakpoints: [], ladder: [], features: {} };
+  design.controlStates = rawData.light.stateProbe ? (safeExtract(summarizeStates, rawData.light.stateProbe) || null) : null;
+  design.borderSystem = safeExtract(extractBorderSystem, styles, { states: design.controlStates }) || null;
+  if (rawData.light.consentDismissed) design.meta.consentDismissed = rawData.light.consentDismissed;
 
   // v10: page intent, section roles, component library, material language,
   // imagery style. All additive — no existing field is modified.
