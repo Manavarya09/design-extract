@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Plus_Jakarta_Sans, Geist_Mono, Caveat } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { STATIC_SITE } from '../lib/static-site.js';
@@ -6,6 +6,7 @@ import SponsorSlot from './components/SponsorSlot';
 import StructuredData from './components/StructuredData';
 import MobileMenu from './components/MobileMenu';
 import AccountMenu from './components/account/AccountMenu';
+import NavLinks from './components/NavLinks';
 import PaywallDialog from './components/account/PaywallDialog';
 import {
   SITE_URL,
@@ -16,9 +17,17 @@ import {
 } from './seo-config';
 import './globals.css';
 
-const sans = Geist({
+const sans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-sans',
+  display: 'swap',
+});
+
+// Handwritten accent for one or two words per page, never body copy.
+const script = Caveat({
+  subsets: ['latin'],
+  weight: ['600'],
+  variable: '--font-script',
   display: 'swap',
 });
 
@@ -112,19 +121,9 @@ async function Nav() {
           <span className="nav-wordmark">designlang</span>
         </a>
 
-        <nav className="nav-pillnav" aria-label="primary">
-          <a href="/watch"><span>Watch</span></a>
-          <a href="/features"><span>Features</span></a>
-          <a href="/gallery"><span>Gallery</span></a>
-          <a href="/studio"><span>Studio</span></a>
-          <a href="/motion"><span>Motion</span></a>
-          <a href="/spec"><span>Spec</span></a>
-          <a href="/vs/design-extractor"><span>vs</span></a>
-          <a href="/pricing"><span>Pricing</span></a>
-        </nav>
+        <NavLinks />
 
         <div className="nav-right">
-          <AccountMenu />
           <a
             href="https://github.com/Manavarya09/design-extract"
             target="_blank"
@@ -137,10 +136,8 @@ async function Nav() {
             </svg>
             <span className="mono">{formatStars(stars)}</span>
           </a>
-          <a href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer" className="nav-cta">
-            <span>npm i designlang</span>
-            <span className="nav-cta-glyph" aria-hidden>↗</span>
-          </a>
+          <AccountMenu />
+          <a href="/pricing" className="nav-cta">Get Pro</a>
           <MobileMenu stars={formatStars(stars)} />
         </div>
       </header>
@@ -151,7 +148,15 @@ async function Nav() {
 function Footer() {
   return (
     <footer className="ftr">
-      <div className="ftr-bg" aria-hidden />
+      <div className="ftr-cta">
+        <h2>Read your first site <strong>free</strong></h2>
+        <a href="/watch" className="btn-pill">
+          Start reading
+          <span className="btn-pill-arrow" aria-hidden>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
+          </span>
+        </a>
+      </div>
       <div className="wrap ftr-grid">
         <div className="ftr-brand">
           <a href="/" className="ftr-mark" aria-label="designlang">
@@ -160,11 +165,11 @@ function Footer() {
             <span>designlang</span>
           </a>
           <p className="ftr-tag">
-            Reverse-engineer any website into a complete design system. CLI, MCP, studio, brand books — one command.
+            Read any website’s design system and take it into Tailwind, Figma, native apps and your AI editor.
           </p>
           <div className="ftr-actions">
-            <a className="btn btn-primary btn-sm" href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer">npm i designlang</a>
-            <a className="btn btn-ghost btn-sm" href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noreferrer">GitHub</a>
+            <a className="btn btn-sm" href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer">npm i designlang</a>
+            <a className="btn btn-sm" href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noreferrer">GitHub</a>
           </div>
         </div>
 
@@ -201,18 +206,12 @@ function Footer() {
           </div>
         </div>
 
-        <span className="ftr-wordmark" aria-hidden>designlang</span>
-
         <div className="ftr-bottom">
           <div className="ftr-bottom-left">
-            <span className="mono">v12.12.0</span>
-            <span className="ftr-sep">/</span>
-            <span className="mono ftr-status">all systems live</span>
-            <span className="ftr-sep">/</span>
-            <span>built by <a href="https://www.manavaryasingh.com" target="_blank" rel="noreferrer">Manav Arya Singh</a></span>
+            <span>Built by <a href="https://www.manavaryasingh.com" target="_blank" rel="noreferrer">Manav Arya Singh</a></span>
           </div>
           <div className="ftr-bottom-right">
-            <span className="mono">© {new Date().getFullYear()} designlang</span>
+            <span>© {new Date().getFullYear()} designlang. MIT licensed.</span>
           </div>
         </div>
       </div>
@@ -227,7 +226,7 @@ export default function RootLayout({ children }) {
       : null;
 
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${script.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
