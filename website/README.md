@@ -34,3 +34,21 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## AI provider (designlang Cloud)
+
+Every AI feature (the design assistant, the AI brand guidelines, Verified Clone kits) goes through one module, `lib/ai/provider.js`. OpenAI is the default, using the official `openai` package and the Responses API; Anthropic stays as a fallback.
+
+| Variable | Meaning |
+|---|---|
+| `OPENAI_API_KEY` | Server key. Selects OpenAI unless `AI_PROVIDER` says otherwise. |
+| `ANTHROPIC_API_KEY` | Fallback provider key. |
+| `AI_PROVIDER` | `openai` or `anthropic`. Default: openai when `OPENAI_API_KEY` is set. |
+| `OPENAI_MODEL`, `OPENAI_MODEL_FAST` | Main and cheap model ids (default `gpt-6.1-sol` and `gpt-6-luna`). Any id works. |
+| `OPENAI_REASONING` | `off` for a model that rejects reasoning parameters. |
+| `AI_PRICES` | JSON price overrides, USD per million tokens: `{"model":{"input":1,"output":4}}`. |
+| `ASSISTANT_KEY_SECRET` | Enables encrypted bring-your-own keys (OpenAI `sk-...` or Anthropic `sk-ant-...`). |
+
+With no provider key the guidelines writer and kits answer `503` with an explanation and charge no credits. The assistant asks the user to add their own key.
+
+New AI features should import `createAI` and `resolveProvider` from `lib/ai/provider.js` and never call a vendor API directly.

@@ -1,4 +1,4 @@
-// Bring-your-own Anthropic keys, encrypted at rest with AES-256-GCM.
+// Bring-your-own OpenAI or Anthropic keys, encrypted at rest with AES-256-GCM.
 //
 // The encryption key is derived (HKDF-SHA256) from ASSISTANT_KEY_SECRET and a
 // random per-record salt. The user id is bound in as additional authenticated
@@ -8,21 +8,23 @@
 
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto';
 
-export const KEY_RE = /^sk-ant-[A-Za-z0-9_-]{20,220}$/;
+import { keyProvider } from '../ai/provider.js';
+
+export const KEY_RE = /^sk-[A-Za-z0-9_-]{20,250}$/;
 const INFO = 'designlang-assistant-key-v1';
 
 export function validKeyFormat(key) {
-  return typeof key === 'string' && KEY_RE.test(key.trim());
+  return typeof key === 'string' && KEY_RE.test(key.trim()) && keyProvider(key) !== null;
 }
 
 export function secretConfigured(secret) {
   return typeof secret === 'string' && secret.length >= 16;
 }
 
-// "sk-ant-…wxyz": enough to recognise the key, nothing that helps use it.
+// "sk-ant-…wxyz" or "sk-…wxyz": enough to recognise the key, nothing that helps use it.
 export function maskKey(key) {
   const k = String(key || '');
-  return `sk-ant-…${k.slice(-4)}`;
+  return `${keyProvider(k) === 'anthropic' ? 'sk-ant-' : 'sk-'}…${k.slice(-4)}`;
 }
 
 function derive(secret, salt) {
