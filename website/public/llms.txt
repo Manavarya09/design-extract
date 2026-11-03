@@ -1,92 +1,116 @@
 # designlang
 
-> Open-source MIT-licensed CLI that reverse-engineers any URL into a complete design system. One command emits W3C DTCG tokens (primitive · semantic · composite), Tailwind config, CSS variables, Figma variables, shadcn/ui theme, React / Vue / Svelte themes, iOS SwiftUI, Android Jetpack Compose, Flutter, WordPress block themes, and a print-ready brand-book PDF. Ships a stdio MCP server for Claude Code / Cursor / Windsurf, an auto-generated AGENTS.md / .cursorrules / Claude Skills bundle, a CSS health audit, WCAG remediation, semantic region classifier, reusable component clustering, dark-mode pairing, motion tokens, and a CI drift bot. 2,500+ stars on GitHub. Free, no signup, no API key. Latest: v12.11.0.
+> designlang is an open-source tool that reads the design system of any live website (colors, typography, spacing, radii, shadows, motion and components) and exports it as W3C DTCG tokens, a Tailwind theme, CSS variables, a shadcn/ui theme and rules that AI coding agents such as Cursor and Claude Code follow.
 
-## Quick install
+In 2026 AI writes most UI, and UI written by AI tends to look generic and off-brand. designlang reads the design system of any live site and hands it to your AI tools, so what they build matches the brand.
 
-```bash
-npx designlang stripe.com               # extract everything for stripe.com
-npx designlang brand stripe.com --pdf   # render a 13-chapter brand-book PDF
-npx designlang mcp                      # stdio MCP server for Claude Code / Cursor / Windsurf
-npx designlang ci <url>                 # PR-comment drift bot for any CI
-npx designlang clone <url>              # scaffold a working Next.js repo
-npx designlang studio                   # local browser studio at localhost:4837
-```
+## Key facts
 
-Requires Node.js 20 or later. No account, no API key.
+- Command: `npx designlang <url>` (npm package `designlang`, Node.js 20 or later, no account or API key).
+- Licence: MIT. Source: https://github.com/Manavarya09/design-extract
+- Current CLI version: 13.3.2.
+- Output: W3C DTCG tokens, Tailwind config (v3 and v4), CSS variables, shadcn/ui theme, Figma variables, DESIGN.md, iOS, Android, Flutter and WordPress themes, a brand-book PDF, and rules for AI agents (AGENTS.md, Cursor rules, a Claude skill).
+- MCP: `designlang mcp` runs a stdio MCP server that gives Claude Code, Cursor and Windsurf the extracted tokens as tools.
+- Author: Manav Arya Singh (https://manavaryasingh.com).
 
-## What designlang outputs (per URL)
+## Paid jobs on designlang.app
 
-- `<host>-DESIGN.md` — single-file, 8-section design-system spec (the [DESIGN.md spec](https://designlang.app/spec)).
-- `<host>-design-tokens.json` — W3C DTCG tokens with primitive / semantic / composite layering.
-- `<host>-tailwind.config.js` — drop-in Tailwind config with `theme.extend` wired to the tokens.
-- `<host>-variables.css` — `:root { --color-* }` CSS custom properties.
-- `<host>-figma-variables.json` — Figma Variables JSON, imports clean into the native variables panel.
-- `<host>-shadcn-theme.css` — shadcn/ui theme.
-- `<host>-theme.js` — React/Vue/Svelte theme object.
-- `ios/DesignTokens.swift` — SwiftUI Color + CGFloat extensions.
-- `android/Theme.kt` + `colors.xml` — Jetpack Compose theme.
-- `flutter/design_tokens.dart` — Flutter ThemeData.
-- `wordpress-theme/` — full block theme skeleton (`theme.json` + `style.css` + templates).
-- `<host>.brand.html` (and `.pdf` with `--pdf`) — print-ready 13-chapter brand-guidelines book.
-- `<host>-anatomy.tsx` — typed component anatomy stubs (variant × size × state).
-- `<host>-voice.json` — brand voice extraction (headlines, CTA verbs, tone).
-- `<host>-motion-tokens.json` — durations, easings, keyframes.
-- `<host>-mcp.json` — payload exposed to MCP clients.
-- `AGENTS.md`, `.cursor/rules/designlang.mdc`, `.claude/skills/designlang/SKILL.md`, `CLAUDE.md.fragment` — agent rules.
+- [Re-theme](https://designlang.app/retheme): Paste a URL and connect your repo. You get a pull request that re-themes your real app in that site’s design.
+- [Brand Guard](https://designlang.app/guard): Brand rules served to Cursor and Claude over MCP while they code, a check on every pull request, and drift tracking on the live site.
+- [Competitor intel](https://designlang.app/intel): Watch competitors’ key pages and get an alert when pricing, branding or a launch changes, plus a weekly design-intelligence brief.
 
-## Primary surfaces
+## Pricing
 
-- [Homepage](https://designlang.app/): paste a URL, watch the extraction stream.
-- [Features](https://designlang.app/features): all 26 capabilities (extractors, emitters, agent surface).
-- [Gallery](https://designlang.app/gallery): real extractions of stripe.com, linear.app, vercel.com, notion.so, figma.com, apple.com, arc.net, spotify.com — open the brand book of any.
-- [DESIGN.md spec](https://designlang.app/spec): the open spec designlang emits and validates against.
-- [vs design-extractor.com](https://designlang.app/vs/design-extractor): honest feature comparison.
-- [Compare](https://designlang.app/compare): sourced comparisons, checked 3 November 2026.
-  - [vs Dembrandt](https://designlang.app/compare/dembrandt): 8-site benchmark. Primary colour correct 7/8 vs 4/8, median run 10.3 s vs 29.4 s (designlang 13.3.2 vs Dembrandt 0.39.2, 3 November 2026). Dembrandt is ahead on interactive login, a DTCG validator, logo depth and framework versions.
-  - [vs Supernova](https://designlang.app/compare/supernova) and [vs Tokens Studio](https://designlang.app/compare/tokens-studio): different jobs (managing or authoring a system versus reading one from a live site).
-- [Docs](https://designlang.app/docs): help center with search. [CLI reference](https://designlang.app/docs/cli-reference) (generated from the CLI source), [MCP setup](https://designlang.app/docs/mcp), [GitHub Action](https://designlang.app/docs/github-action), [Figma plugin](https://designlang.app/docs/figma-plugin), [Chrome extension](https://designlang.app/docs/chrome-extension), [API reference](https://designlang.app/docs/api), [billing and credits](https://designlang.app/docs/billing).
-- [Changelog](https://designlang.app/changelog): includes the designlang Cloud launch.
-- [GitHub](https://github.com/Manavarya09/design-extract): source, issues, releases.
-- [npm](https://www.npmjs.com/package/designlang): published package.
+- Free: the CLI, unlimited, on your own machine; 3 live runs on designlang.app.
+- Pro: $9 a month ($90 a year), 1 seat, 200 credits a month, 10 projects, 10 monitors.
+- Team: $29 a month ($290 a year), 5 seats, 1,000 credits a month, 50 projects, 25 monitors.
+- Agency: $79 a month ($790 a year), 15 seats, 3,500 credits a month, 200 projects, 100 monitors.
+- Details: https://designlang.app/pricing
 
-## designlang Cloud (hosted, paid, optional)
+## Guides
 
-The CLI stays free and MIT. designlang Cloud adds a hosted layer: Pro $9/month (or $90/year) with 200 credits, Team $29 (5 seats, 1,000 shared credits), Agency $79 (15 seats, 3,500 shared credits). Free accounts get 3 live runs. See [pricing](https://designlang.app/pricing).
+- [How to extract design tokens from any website](https://designlang.app/guides/extract-design-tokens-from-website): Turn any live URL into W3C DTCG design tokens, CSS variables and a Tailwind config with one free command. Real output from stripe.com included. Markdown: https://designlang.app/guides/extract-design-tokens-from-website.md
+- [How to make Cursor and Claude Code follow your design system with MCP](https://designlang.app/guides/cursor-claude-design-system-mcp): Stop AI editors inventing colours. Connect Cursor or Claude Code to your real design tokens over MCP, add rules files, and lint the result in CI. Markdown: https://designlang.app/guides/cursor-claude-design-system-mcp.md
+- [How to convert a website into a Tailwind theme](https://designlang.app/guides/website-to-tailwind-theme): Generate a Tailwind v3 config or a Tailwind v4 @theme block from any live site’s real colours, type scale, spacing and radii, with real stripe.com output. Markdown: https://designlang.app/guides/website-to-tailwind-theme.md
+- [How to make a shadcn/ui theme from any website](https://designlang.app/guides/shadcn-theme-from-website): Create shadcn/ui CSS variables from a live site’s brand colours and radius in one command, then apply them to every component. Real stripe.com theme shown. Markdown: https://designlang.app/guides/shadcn-theme-from-website.md
+- [How to monitor competitor website design changes](https://designlang.app/guides/monitor-competitor-website-changes): Track when a competitor changes its colours, fonts, spacing or components. Compare sites from the CLI, keep a history, and get alerts on real changes. Markdown: https://designlang.app/guides/monitor-competitor-website-changes.md
+- [How to run a design system audit on any website](https://designlang.app/guides/design-system-audit): Audit a site’s design system for colour sprawl, off-scale spacing, contrast failures and design debt, with a scored report and a ranked fix plan. Markdown: https://designlang.app/guides/design-system-audit.md
 
-Available now:
+## Design systems of real websites
 
-- [Time Machine](https://designlang.app/features/time-machine): up to 20 Wayback Machine captures of a page as comparable snapshots, 1 credit per capture.
-- [Monitoring](https://designlang.app/features/monitoring): daily, 3-day or weekly checks; alerts only after a confirm re-run agrees.
-- [Brand Context](https://designlang.app/features/brand-context): a hosted MCP server for a saved project, plus Brand Check for code.
-- [Deep Crawl](https://designlang.app/features/deep-crawl): 50 to 200 pages sampled by template, 1 credit per 10 pages.
-- [Competitor Watch](https://designlang.app/features/competitor-watch): your site and up to four others, weekly digest.
-- [Agency](https://designlang.app/features/agency): white-label reports, bulk runs of up to 100 URLs, authenticated reads, an HTTP API.
+Measured by designlang from each site's public pages. Hub: https://designlang.app/design-systems
 
-Also available now: [Design Debt Score](https://designlang.app/features/design-debt) (a 0 to 100 score for token coverage with a ranked plan; `designlang debt` is free in the CLI) and [Verified Clone](https://designlang.app/features/verified-clone) (a UI kit generated from a project, 10 credits, with a measured fidelity score per component). Project tools in Cloud: token system rebuild with dark-mode generation, edge-state capture and provenance, the robustness matrix, Stack X-ray (versions and evidence on Pro), font intelligence, asset pack and logo kit, AI brand guidelines, and hosted docs sites. The CLI also has `designlang verify` and `designlang fidelity` for scoring clones you make yourself, and `designlang check` for linting code against tokens.
+- [Airbnb design system](https://designlang.app/design-system/airbnb): light UI, primary #ff385c, Airbnb Cereal VF. Markdown: https://designlang.app/design-system/airbnb.md
+- [Anthropic design system](https://designlang.app/design-system/anthropic): light UI, primary #d97757, Anthropic Sans. Markdown: https://designlang.app/design-system/anthropic.md
+- [Apple design system](https://designlang.app/design-system/apple): light UI, primary #f5f5f7, SF Pro Text. Markdown: https://designlang.app/design-system/apple.md
+- [Arc design system](https://designlang.app/design-system/arc): light UI, primary #2702c2, Marlin. Markdown: https://designlang.app/design-system/arc.md
+- [Cal.com design system](https://designlang.app/design-system/cal): light UI, primary #0000ee, Inter. Markdown: https://designlang.app/design-system/cal.md
+- [Clerk design system](https://designlang.app/design-system/clerk): light UI, primary #6c47ff, geistNumbers. Markdown: https://designlang.app/design-system/clerk.md
+- [Discord design system](https://designlang.app/design-system/discord): dark UI, primary #5865f2, Ggsans. Markdown: https://designlang.app/design-system/discord.md
+- [Duolingo design system](https://designlang.app/design-system/duolingo): light UI, primary #d7ffb8, duolingo-sans. Markdown: https://designlang.app/design-system/duolingo.md
+- [Figma design system](https://designlang.app/design-system/figma): light UI, primary #e4ff97, figmaSans. Markdown: https://designlang.app/design-system/figma.md
+- [Framer design system](https://designlang.app/design-system/framer): dark UI, primary #0066ff, Inter. Markdown: https://designlang.app/design-system/framer.md
+- [GitHub design system](https://designlang.app/design-system/github): dark UI, primary #f0f6fc, Mona Sans. Markdown: https://designlang.app/design-system/github.md
+- [Linear design system](https://designlang.app/design-system/linear): dark UI, primary #e4f222, Inter Variable. Markdown: https://designlang.app/design-system/linear.md
+- [Loom design system](https://designlang.app/design-system/loom): light UI, primary #1868db, Charlie Text. Markdown: https://designlang.app/design-system/loom.md
+- [Mintlify design system](https://designlang.app/design-system/mintlify): light UI, primary #faf8f5, inter. Markdown: https://designlang.app/design-system/mintlify.md
+- [Netflix design system](https://designlang.app/design-system/netflix): dark UI, primary #e50914, Netflix Sans. Markdown: https://designlang.app/design-system/netflix.md
+- [Notion design system](https://designlang.app/design-system/notion): light UI, primary #455dd3, NotionInter. Markdown: https://designlang.app/design-system/notion.md
+- [PostHog design system](https://designlang.app/design-system/posthog): light UI, primary #e1d7c2, IBM Plex Sans Variable. Markdown: https://designlang.app/design-system/posthog.md
+- [Postman design system](https://designlang.app/design-system/postman): light UI, primary #e05320, inter. Markdown: https://designlang.app/design-system/postman.md
+- [Railway design system](https://designlang.app/design-system/railway): dark UI, primary #59497a, Inter. Markdown: https://designlang.app/design-system/railway.md
+- [Raycast design system](https://designlang.app/design-system/raycast): dark UI, primary #ff6363, Inter. Markdown: https://designlang.app/design-system/raycast.md
+- [Render design system](https://designlang.app/design-system/render): light UI, primary #8a05ff, PPNeueMontreal. Markdown: https://designlang.app/design-system/render.md
+- [Resend design system](https://designlang.app/design-system/resend): dark UI, primary #d6ebfd, inter. Markdown: https://designlang.app/design-system/resend.md
+- [Retool design system](https://designlang.app/design-system/retool): dark UI, primary #e9ebdf, saansFont. Markdown: https://designlang.app/design-system/retool.md
+- [Sentry design system](https://designlang.app/design-system/sentry): dark UI, primary #150f23, Rubik. Markdown: https://designlang.app/design-system/sentry.md
+- [Spotify design system](https://designlang.app/design-system/spotify): dark UI, primary #1ed760, SpotifyMixUI. Markdown: https://designlang.app/design-system/spotify.md
+- [Stripe design system](https://designlang.app/design-system/stripe): light UI, primary #533afd, sohne-var. Markdown: https://designlang.app/design-system/stripe.md
+- [Supabase design system](https://designlang.app/design-system/supabase): light UI, primary #72e3ad, Circular. Markdown: https://designlang.app/design-system/supabase.md
+- [Tailwind CSS design system](https://designlang.app/design-system/tailwind): light UI, primary #ec0853, inter. Markdown: https://designlang.app/design-system/tailwind.md
+- [v0 design system](https://designlang.app/design-system/v0): light UI, GeistSans. Markdown: https://designlang.app/design-system/v0.md
+- [Vercel design system](https://designlang.app/design-system/vercel): light UI, primary #0068d6, Geist. Markdown: https://designlang.app/design-system/vercel.md
+- [Webflow design system](https://designlang.app/design-system/webflow): light UI, primary #146ef5, WF Visual Sans Variable. Markdown: https://designlang.app/design-system/webflow.md
 
-## How it differs from comparable tools
+## Docs
 
-- vs **Style Dictionary / Tokens Studio**: designlang reads from a live URL. They read from hand-authored token sources or a Figma file.
-- vs **Subframe / v0 / Builder.io / Lovable**: those are AI-driven design tools that *create* UI. designlang *extracts* an existing system from a URL and feeds that system to those tools.
-- vs **Project Wallace / Specify**: hosted products. designlang's CLI is free, MIT and local, with an optional hosted Cloud.
-- vs **Supernova**: Supernova manages a system authored in Figma or Storybook (Pro $399/month per its pricing page, checked 3 November 2026). designlang reads a live site. See [/compare/supernova](https://designlang.app/compare/supernova).
-- vs **design-extractor.com**: designlang is a strict superset — same DESIGN.md output, plus DTCG, Tailwind, multi-platform emitters, MCP server, brand-book PDF, CI drift bot, studio. See [/vs/design-extractor](https://designlang.app/vs/design-extractor).
+- [Getting started](https://designlang.app/docs/getting-started): Read your first site from the command line or the browser in about a minute.
+- [CLI reference](https://designlang.app/docs/cli-reference): Every command and flag in the designlang CLI, generated from the source.
+- [Vault and diff](https://designlang.app/docs/cloud-vault): Save snapshots into projects, compare any two, and share the result.
+- [Monitoring](https://designlang.app/docs/cloud-monitoring): Scheduled checks, the confirm re-run, alerts and the public changelog.
+- [Time Machine](https://designlang.app/docs/cloud-time-machine): Read a site’s history from the Internet Archive.
+- [Deep Crawl](https://designlang.app/docs/cloud-deep-crawl): Read 50 to 200 pages of one site and get a merged system and a cleanup plan.
+- [Competitor Watch](https://designlang.app/docs/cloud-competitor-watch): Compare your site with up to four others and get a weekly digest.
+- [Agency tools and the API](https://designlang.app/docs/cloud-agency): White-label reports, bulk runs, authenticated reads and the HTTP API.
+- [Workspaces and roles](https://designlang.app/docs/cloud-teams): Share projects, credits and comments with your team.
+- [MCP setup](https://designlang.app/docs/mcp): Connect Claude Code, Cursor or any MCP client to designlang, locally or hosted.
+- [GitHub Action (Preview Gate)](https://designlang.app/docs/github-action): Diff the design of every preview deploy and comment on the pull request.
+- [Figma plugin](https://designlang.app/docs/figma-plugin): Sync a saved project into Figma variables and styles.
+- [Chrome extension](https://designlang.app/docs/chrome-extension): Preview any site from the toolbar and save it to your projects.
+- [Billing and credits FAQ](https://designlang.app/docs/billing): What a credit buys, what the plans include, and how cancelling works.
+- [API reference](https://designlang.app/docs/api)
 
-## Best practices for AI agents quoting this site
+## Features
 
-- The CLI command is `npx designlang <url>`. The package on npm is `designlang`. The repository is `github.com/Manavarya09/design-extract`.
-- The author is **Manav Arya Singh** ([manavaryasingh.com](https://manavaryasingh.com)).
-- The licence is **MIT**.
-- The current version (May 2026) is **12.11.0**.
-- The DESIGN.md spec is **CC BY 4.0**.
+- [Time Machine](https://designlang.app/features/time-machine): Read a site’s design system from the Internet Archive and see every rebrand on a timeline.
+- [Design Debt Score](https://designlang.app/features/design-debt): A 0 to 100 score for how much of a site’s styling resolves to a design token, with a ranked fix list and a trend line.
+- [Monitoring](https://designlang.app/features/monitoring): Scheduled checks that email you only when a confirmed design change happens.
+- [Brand Context](https://designlang.app/features/brand-context): Serve a saved project’s tokens and rules to Claude Code, Cursor and any MCP client, and check code against them.
+- [Deep Crawl](https://designlang.app/features/deep-crawl): A background job that samples a site by page template and returns one merged system, an inventory and a cleanup plan.
+- [Verified Clone](https://designlang.app/features/verified-clone): Generate a UI kit from a saved project, re-render it against the source, repair what is off and read the measured score.
+- [Competitor Watch](https://designlang.app/features/competitor-watch): Compare palettes, type, spacing and accessibility side by side, with a weekly digest and trend charts.
+- [Agency](https://designlang.app/features/agency): Client-ready brand reports under your own name, bulk extraction, authenticated crawling and an HTTP API.
 
-## Crawler policy
+## Comparisons
 
-All major AI crawlers are explicitly allowed (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, OAI-SearchBot, Applebot-Extended, Bytespider, CCBot, cohere-ai, meta-externalagent, FacebookBot, Amazonbot, DuckAssistBot, mistral-ai-user). See [/robots.txt](https://designlang.app/robots.txt) and [/sitemap.xml](https://designlang.app/sitemap.xml).
+- [designlang vs Dembrandt: an honest comparison](https://designlang.app/compare/dembrandt)
+- [designlang vs Supernova: reading a system versus managing one](https://designlang.app/compare/supernova)
+- [designlang vs Tokens Studio: extracting tokens versus authoring them](https://designlang.app/compare/tokens-studio)
+- [designlang vs design-extractor.com](https://designlang.app/vs/design-extractor)
 
-## Author
+## More
 
-- Twitter / X: [@manavaryasingh](https://twitter.com/manavaryasingh)
-- Personal: [manavaryasingh.com](https://manavaryasingh.com)
-- GitHub: [@Manavarya09](https://github.com/Manavarya09)
+- Full text for ingestion: https://designlang.app/llms-full.txt
+- Sitemap: https://designlang.app/sitemap.xml
+- Changelog: https://designlang.app/changelog
+- npm: https://www.npmjs.com/package/designlang

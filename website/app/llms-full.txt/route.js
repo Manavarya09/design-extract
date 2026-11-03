@@ -11,9 +11,14 @@
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { GUIDES } from '../../lib/marketing/guides.js';
+import { DOCS } from '../../lib/marketing/docs.js';
+import { guideMarkdown, docMarkdown } from '../../lib/seo/markdown.js';
+import { publishedBrands } from '../../lib/brands/brands.js';
+import { brandMarkdown } from '../../lib/brands/copy.js';
 
 export const runtime = 'nodejs';
-export const revalidate = 3600;
+export const dynamic = 'force-static';
 
 async function tryRead(...candidates) {
   for (const p of candidates) {
@@ -41,10 +46,9 @@ export async function GET() {
   ]);
 
   const body = [
-    '# designlang — full AI ingest bundle',
+    '# designlang: full text for AI ingestion',
     '',
-    `> Single-file concat of llms.txt, CHANGELOG.md and README.md.`,
-    `> Generated at ${new Date().toISOString()}.`,
+    '> llms.txt, every guide, every help article, every measured design system, the README and the changelog, in one file.',
     `> Site: https://designlang.app · Repo: https://github.com/Manavarya09/design-extract`,
     '',
     '---',
@@ -52,6 +56,24 @@ export async function GET() {
     '## llms.txt',
     '',
     llms || '_(missing)_',
+    '',
+    '---',
+    '',
+    '## Guides',
+    '',
+    ...GUIDES.map((g) => guideMarkdown(g).replace(/^# /m, '### ')),
+    '',
+    '---',
+    '',
+    '## Help center',
+    '',
+    ...DOCS.filter((d) => d.blocks.length).map((d) => docMarkdown(d).replace(/^# /m, '### ')),
+    '',
+    '---',
+    '',
+    '## Design systems',
+    '',
+    ...publishedBrands().map((b) => brandMarkdown(b).replace(/^# /m, '### ')),
     '',
     '---',
     '',
