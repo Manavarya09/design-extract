@@ -18,6 +18,11 @@ export const EXACT = 0.015;
 export const CLOSE = 0.03;
 const SHORTLIST = 40;
 
+// Shapes every library draws alike (a chevron is a chevron): an exact match to
+// one of these says little about which library a site uses.
+const GENERIC = /^(chevron|angle|caret|arrow|arrows?-|plus|add|minus|remove|x|x-mark|xmark|close|check|checkmark|done|play|pause|stop|circle|dot|square|ellipsis|more|dots|menu|bars|hamburger|line|horizontal-rule|equals|slash|triangle)(\b|-|_|$)/i;
+export const isGenericShape = (name) => GENERIC.test(String(name || ''));
+
 /** 0..100 from a distance: 100 identical, 0 at 0.06 of the icon size away or more. */
 export function similarityOf(d) {
   return Math.max(0, Math.min(100, Math.round((1 - d / 0.06) * 100)));
@@ -90,9 +95,10 @@ export async function matchIcons(icons, { libraries = LIBRARY_IDS, load = loadLi
     const lib = await load(id);
     if (lib) libs.push(lib);
   }
-  const tally = Object.fromEntries(libs.map((l) => [l.id, { id: l.id, name: l.name, exact: 0, close: 0, votes: 0, variants: {} }]));
+  const tally = Object.fromEntries(libs.map((l) => [l.id, { id: l.id, name: l.name, exact: 0, specific: 0, close: 0, votes: 0, variants: {} }]));
   const perIcon = new Map();
   let eligible = 0;
+  let matched = 0;
 
   for (const icon of icons) {
     if (!icon.sig) { perIcon.set(icon.id, null); continue; }
@@ -104,6 +110,7 @@ export async function matchIcons(icons, { libraries = LIBRARY_IDS, load = loadLi
     }
     hits.sort((a, b) => a.d - b.d);
     if (!hits.length) { perIcon.set(icon.id, null); continue; }
+    matched++;
 
     // Libraries that drew it as well as the best one (within noise) share the vote.
     const top = hits[0].d;
@@ -113,8 +120,10 @@ export async function matchIcons(icons, { libraries = LIBRARY_IDS, load = loadLi
     tied.forEach((h, i) => {
       const t = tally[h.lib.id];
       t.votes += weights[i] / wsum;
-      if (h.d <= EXACT) t.exact += 1 / tied.length;
-      else t.close += 1 / tied.length;
+      if (h.d <= EXACT) {
+        t.exact += 1 / tied.length;
+        if (!isGenericShape(h.name)) t.specific += 1 / tied.length;
+      } else t.close += 1 / tied.length;
       t.variants[h.variant] = (t.variants[h.variant] || 0) + 1;
     });
 
@@ -130,6 +139,7 @@ export async function matchIcons(icons, { libraries = LIBRARY_IDS, load = loadLi
   const ranked = libs.map((l) => ({
     ...tally[l.id],
     exact: Number(tally[l.id].exact.toFixed(2)),
+    specific: Number(tally[l.id].specific.toFixed(2)),
     close: Number(tally[l.id].close.toFixed(2)),
     votes: Number(tally[l.id].votes.toFixed(2)),
     share: eligible ? Number((tally[l.id].votes / eligible).toFixed(3)) : 0,
@@ -138,7 +148,14 @@ export async function matchIcons(icons, { libraries = LIBRARY_IDS, load = loadLi
 
   let verdict = null;
   const lead = ranked[0];
-  if (lead && lead.exact >= Math.min(2, Math.max(1, Math.floor(eligible / 2))) && lead.share >= 0.3) {
+  // A verdict needs three exact matches, at least one of them a shape that is not
+  // drawn the same everywhere (apple.com's chevron, x and play matched Font
+  // Awesome exactly, which says nothing), and a fair share of the icons.
+  // A site that mixes a library with its own drawings (ui.shadcn.com: Lucide in
+  // the interface, custom marks elsewhere) still gets the verdict when the
+  // library carries most of the icons that match anything.
+  const ofMatched = lead && matched ? lead.votes / matched : 0;
+  if (lead && lead.exact >= 2.99 && lead.specific >= 0.99 && (lead.share >= 0.3 || (lead.exact >= 5 && ofMatched >= 0.5))) {
     const variant = Object.entries(lead.variants).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
     verdict = {
       library: lead.id, name: lead.name, variant,
