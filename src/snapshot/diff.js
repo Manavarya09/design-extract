@@ -19,6 +19,7 @@ const clamp01 = n => Math.max(0, Math.min(1, n));
 function change(key, category, kind, severity, from, to, extra) {
   const c = { key, category, kind, severity, from: from ?? null, to: to ?? null };
   if (extra && extra.deltaE != null) c.deltaE = Math.round(extra.deltaE * 10) / 10;
+  if (extra && extra.reassigned) c.reassigned = true;
   return c;
 }
 
@@ -44,6 +45,14 @@ function matchNumbers(a, b, eq) {
 
 // ---------------------------------------------------------------- colours
 
+const RANKED_ROLES = new Set(['secondary', 'accent']);
+
+// Is this colour painted on the page in that snapshot (palette or any role)?
+function onPage(snapshot, hex) {
+  const roles = Object.values(snapshot.roles || {}).filter(v => typeof v === 'string' && v.startsWith('#'));
+  return [...(snapshot.colors || []).map(c => c.hex), ...roles].some(h => deltaE(h, hex) < COLOR.tweak);
+}
+
 function paletteWeight(c) { return (c.share || 0) + 0.005; }
 
 function diffColors(a, b) {
@@ -51,16 +60,24 @@ function diffColors(a, b) {
   const ra = a.roles || {}, rb = b.roles || {};
 
   // Role colours: any shift of dE >= 1 is major; gaining or losing a role is major.
+  // Secondary and accent are ranked picks among the page's colours, so when
+  // page content varies (booking.com's deals block, an A/B hero) the ranking
+  // can hand the role to a colour that was on the page all along. That is a
+  // reassignment, not a new colour: minor, and tagged so the UI can say so.
   const roleItems = [];
   for (const role of ROLE_COLORS) {
     const from = ra[role] || null, to = rb[role] || null;
     if (!from && !to) continue;
     const key = `colors.role.${role}`;
-    if (from && !to) { changes.push(change(key, 'colors', 'removed', 'major', from, null)); roleItems.push(0); continue; }
-    if (!from && to) { changes.push(change(key, 'colors', 'added', 'major', null, to)); roleItems.push(0); continue; }
+    const reassigned = RANKED_ROLES.has(role)
+      && (!to || onPage(a, to)) && (!from || onPage(b, from));
+    const sev = reassigned ? 'minor' : 'major';
+    const tag = reassigned ? { reassigned: true } : null;
+    if (from && !to) { changes.push(change(key, 'colors', 'removed', sev, from, null, tag)); roleItems.push(0); continue; }
+    if (!from && to) { changes.push(change(key, 'colors', 'added', sev, null, to, tag)); roleItems.push(0); continue; }
     const de = deltaE(from, to);
     if (de < COLOR.equal) { roleItems.push(1); continue; }
-    changes.push(change(key, 'colors', 'changed', 'major', from, to, { deltaE: de }));
+    changes.push(change(key, 'colors', 'changed', sev, from, to, { deltaE: de, ...tag }));
     roleItems.push(clamp01(1 - de / COLOR.changed));
   }
 
@@ -453,6 +470,7 @@ function oneLine(c) {
   const { key } = c;
   if (key.startsWith('colors.role.')) {
     const label = ROLE_LABEL[key.slice(12)] || key.slice(12);
+    if (c.reassigned) return `${label} reassigned to a colour already on the page (${c.from || 'none'} → ${c.to || 'none'})`;
     if (c.kind === 'changed') return `${label} changed (${c.from} → ${c.to}${c.deltaE != null ? `, ΔE ${c.deltaE}` : ''})`;
     return `${label} ${c.kind} (${c.from || c.to})`;
   }
