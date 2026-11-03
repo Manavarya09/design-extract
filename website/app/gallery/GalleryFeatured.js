@@ -62,7 +62,7 @@ export default function GalleryFeatured({ items }) {
             <div
               className="gal-swatch"
               style={{
-                background: `linear-gradient(135deg, ${g.primary} 0%, ${g.accent} 65%, ${g.bg === '#ffffff' ? '#1a1a1a' : g.bg} 100%)`,
+                background: g.primary,
               }}
             />
             <div className="gal-logo">

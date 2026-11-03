@@ -8,7 +8,7 @@ export const metadata = {
 export default function AccountPage() {
   return (
     <main className="acct-page">
-      <h1 className="acct-title">Your account</h1>
+      <h1 className="acct-title">Your <strong>account</strong></h1>
       <AccountView />
     </main>
   );

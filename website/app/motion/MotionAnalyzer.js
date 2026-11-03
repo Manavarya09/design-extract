@@ -369,9 +369,9 @@ export default function MotionAnalyzer() {
       )}
 
       <style jsx>{`
-        .mp { max-width: 1080px; margin: 0 auto; padding-bottom: var(--r9); }
-        .mp-hero { padding-top: var(--r5); }
-        .mp-title { font-size: clamp(34px, 6vw, 64px); letter-spacing: -0.03em; line-height: 1.02; margin: var(--r3) 0; }
+        .mp { max-width: 1248px; margin: 0 auto; padding: 0 24px var(--r9); }
+        .mp-hero { padding-top: clamp(48px, 7vw, 88px); }
+        .mp-title { font-size: clamp(40px, 6vw, 72px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 var(--r4); }
         .mp-title :global(em) { font-family: var(--font-display); font-style: italic; color: var(--accent); }
         .mp-sub { max-width: 60ch; color: var(--ink-2); font-size: clamp(15px, 2vw, 18px); line-height: 1.55; margin-bottom: var(--r5); }
         .mp-form { margin-top: var(--r4); }

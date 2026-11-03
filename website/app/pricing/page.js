@@ -35,7 +35,7 @@ const FAQ = [
 export default function PricingPage() {
   return (
     <main className="acct-page">
-      <h1 className="acct-title">Pricing</h1>
+      <h1 className="acct-title">Simple <strong>pricing</strong></h1>
       <p className="acct-lede">
         The CLI is free. On this site, designlang runs a real browser for you, so after your first free run you
         need {PLAN.name}.
@@ -73,7 +73,7 @@ export default function PricingPage() {
       <p className="acct-note">Your first run on the website is free once you sign in.</p>
 
       <section className="price-faq" aria-labelledby="pricing-faq">
-        <h2 id="pricing-faq">Questions</h2>
+        <h2 id="pricing-faq">Before you <strong>pay</strong></h2>
         <dl>
           {FAQ.map(({ q, a }) => (
             <div key={q}>

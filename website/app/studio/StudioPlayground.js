@@ -172,10 +172,10 @@ export default function StudioPlayground() {
       </section>
 
       <style jsx>{`
-        .studio-page { max-width: 1180px; margin: 0 auto; padding: var(--r7) var(--r4) var(--r8); }
-        .studio-hero { padding-top: var(--r5); }
+        .studio-page { max-width: 1248px; margin: 0 auto; padding: clamp(48px, 7vw, 88px) 24px var(--r8); }
+        .studio-hero { padding-top: 0; }
         .studio-eyebrow { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; color: var(--fg-3); margin-bottom: var(--r3); }
-        .studio-title { font-size: clamp(34px, 6vw, 64px); letter-spacing: -0.03em; line-height: 1.03; margin: var(--r3) 0; color: var(--fg); }
+        .studio-title { font-size: clamp(40px, 6vw, 72px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 var(--r4); color: var(--fg); }
         .studio-title :global(em) { font-family: var(--font-display); font-style: italic; color: var(--accent); }
         .studio-sub { max-width: 60ch; color: var(--fg-2); font-size: 17px; line-height: 1.55; margin-bottom: var(--r5); }
         .studio-form { margin-top: var(--r4); }

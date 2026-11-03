@@ -64,7 +64,7 @@ export default function Features() {
             Everything designlang ships.
           </h1>
           <p className="lede" style={{ marginTop: 20 }}>
-            Twenty-six capabilities. One CLI. No paid tier, no API keys, no signup.
+            Twenty-six capabilities in one CLI, free, with no API key or signup.
             Plug into Tailwind, shadcn, Figma, your iOS app, your build pipeline, or your editor — same run.
           </p>
         </div>
@@ -75,7 +75,6 @@ export default function Features() {
           <div className="wrap">
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', marginBottom: 28, gap: 24, flexWrap: 'wrap' }}>
               <div>
-                <p className="eyebrow">{g.title}</p>
                 <h2 className="h2">{g.title}.</h2>
                 <p className="lede" style={{ marginTop: 6 }}>{g.body}</p>
               </div>

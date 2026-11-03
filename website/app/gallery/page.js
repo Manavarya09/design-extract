@@ -90,7 +90,7 @@ export default async function Gallery() {
         <div className="wrap">
           <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
             <h2 className="h2" style={{ fontSize: 28, margin: 0 }}>Featured.</h2>
-            <span className="mono faint" style={{ fontSize: 12 }}>{FEATURED.length} brand books · graded · filter or watch any one</span>
+            <span className="mono faint" style={{ fontSize: 12 }}>{FEATURED.length} graded brand books. Filter them, or watch one being read.</span>
           </header>
           <GalleryFeatured items={FEATURED} />
         </div>
@@ -101,7 +101,7 @@ export default async function Gallery() {
           <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
             <h2 className="h2" style={{ fontSize: 28, margin: 0 }}>Recent runs.</h2>
             <span className="mono faint" style={{ fontSize: 12 }}>
-              {entries.length > 0 ? `${entries.length} extractions · live cache` : 'live cache · waiting for runs'}
+              {entries.length > 0 ? `${entries.length} recent reads` : 'No recent reads yet'}
             </span>
           </header>
           {entries.length === 0 ? (
@@ -122,12 +122,12 @@ export default async function Gallery() {
                     <div style={{ display: 'flex', height: 110 }}>
                       {palette.length > 0
                         ? palette.map((c, i) => <div key={i} style={{ flex: 1, background: c }} />)
-                        : <div style={{ flex: 1, background: `linear-gradient(135deg, ${a}, ${b})` }} />}
+                        : <div style={{ flex: 1, background: a }} />}
                     </div>
                     <div style={{ padding: '14px 16px 16px' }}>
                       <div className="h3" style={{ fontSize: 16, marginBottom: 4 }}>{host(e.url)}</div>
                       <div className="mono faint" style={{ fontSize: 10, letterSpacing: '0.1em', marginBottom: 10 }}>
-                        {[e.intent, e.material, e.library].filter((x) => x && x !== 'unknown').join(' · ') || '—'}
+                        {[e.intent, e.material, e.library].filter((x) => x && x !== 'unknown').join(', ') || '—'}
                       </div>
                       <div className="mono" style={{ fontSize: 11, color: 'var(--fg-2)', display: 'flex', justifyContent: 'space-between', paddingTop: 10, borderTop: '1px solid var(--hairline)' }}>
                         <span>{e.colors} colors</span>
