@@ -62,6 +62,7 @@ function fakeDb({ role = 'owner', snapshots = 1, plan = 'pro' } = {}) {
     t,
     from: builder,
     rpc: async (name, a) => {
+      if (name === 'dssite_max_for') return { data: caps[plan] || 0, error: null };
       if (name === 'create_dssite') {
         const cap = caps[plan];
         if (!cap) return err('pro_only');
@@ -119,6 +120,8 @@ test('publishing builds the first version from the newest snapshot, unlisted', a
 test('a free plan is refused with a clear 402, a project without a snapshot with a 409', async () => {
   await assert.rejects(createSite(fakeDb({ plan: 'free' }), UID, PROJECT), (e) => e.code === 'pro_only' && e.status === 402);
   await assert.rejects(createSite(fakeDb({ snapshots: 0 }), UID, PROJECT), (e) => e.code === 'no_snapshot' && e.status === 409);
+  // A free account hears it's Pro before being asked for a snapshot.
+  await assert.rejects(createSite(fakeDb({ plan: 'free', snapshots: 0 }), UID, PROJECT), (e) => e.code === 'pro_only' && e.status === 402);
 });
 
 test('only admins and owners can publish; strangers see "not found"', async () => {
