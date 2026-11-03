@@ -117,6 +117,9 @@ function buildShadows(design, backdrop) {
     const layers = [];
     for (const l of rawLayers) {
       const col = parseCssColor(l.color) || { hex: '#000000', a: 1 };
+      // Placeholder layers (Tailwind's `0 0 #0000` ring stack) paint nothing.
+      const geometry = [l.offsetX, l.offsetY, l.blur, l.spread].map(v => parsePx(v) || 0);
+      if (col.a === 0 || geometry.every(v => v === 0)) continue;
       layers.push({
         x: roundLength(parsePx(l.offsetX) || 0),
         y: roundLength(parsePx(l.offsetY) || 0),
@@ -127,12 +130,17 @@ function buildShadows(design, backdrop) {
         ...(l.inset ? { inset: true } : {}),
       });
     }
-    if (layers.length) out.push({ layers });
+    if (layers.length) out.push({ layers, n: s.count || 0 });
   }
-  const seen = new Set();
-  return out
-    .filter(s => { const k = JSON.stringify(s); if (seen.has(k)) return false; seen.add(k); return true; })
-    .sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))
+  // Same layers after normalisation: one shadow, usage summed.
+  const byKey = new Map();
+  for (const sh of out) {
+    const k = JSON.stringify(sh.layers);
+    if (byKey.has(k)) byKey.get(k).n += sh.n; else byKey.set(k, sh);
+  }
+  return [...byKey.values()]
+    .map(sh => (sh.n ? sh : { layers: sh.layers }))
+    .sort((a, b) => (JSON.stringify(a.layers) < JSON.stringify(b.layers) ? -1 : 1))
     .slice(0, MAX_SHADOWS);
 }
 

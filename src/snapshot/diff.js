@@ -288,8 +288,20 @@ function diffShape(a, b) {
     changes.push(change(`shadows.${shadowId(restA[p.i])}`, 'shape', 'changed', 'minor', restA[p.i], restB[p.j]));
   }
   let removedShadows = 0, addedShadows = 0;
-  restA.forEach((s, i) => { if (!pa.has(i)) { removedShadows++; changes.push(change(`shadows.${shadowId(s)}`, 'shape', 'removed', 'minor', s, null)); } });
-  restB.forEach((s, j) => { if (!pb.has(j)) { addedShadows++; changes.push(change(`shadows.${shadowId(s)}`, 'shape', 'added', 'minor', null, s)); } });
+  // A shadow painted on a single element comes and goes with page content
+  // (one promo card, one open menu). Its appearing or vanishing is held back;
+  // shadows from snapshots without usage counts are always reported.
+  const incidental = sh => sh.n != null && sh.n < SHADOW.minUses;
+  restA.forEach((s, i) => {
+    if (pa.has(i)) return;
+    if (incidental(s)) { suppressed.push({ key: `shadows.${shadowId(s)}`, reason: 'incidental-shadow' }); return; }
+    removedShadows++; changes.push(change(`shadows.${shadowId(s)}`, 'shape', 'removed', 'minor', s, null));
+  });
+  restB.forEach((s, j) => {
+    if (pb.has(j)) return;
+    if (incidental(s)) { suppressed.push({ key: `shadows.${shadowId(s)}`, reason: 'incidental-shadow' }); return; }
+    addedShadows++; changes.push(change(`shadows.${shadowId(s)}`, 'shape', 'added', 'minor', null, s));
+  });
   const shn = same + changedShadows + removedShadows + addedShadows;
   if (shn) parts.push((changedShadows + removedShadows + addedShadows) / shn);
 

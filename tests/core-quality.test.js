@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { extractShadows } from '../src/extractors/shadows.js';
 import { extractMotion } from '../src/extractors/motion.js';
 import { extractColors } from '../src/extractors/colors.js';
-import { toSnapshot, CALIBRATION } from '../src/snapshot/index.js';
+import { toSnapshot, diffSnapshots, CALIBRATION } from '../src/snapshot/index.js';
 
 const el = (over) => ({
   tag: 'div', color: 'rgb(0, 0, 0)', backgroundColor: 'rgba(0, 0, 0, 0)', borderColor: 'rgb(0, 0, 0)',
@@ -99,5 +99,28 @@ describe('snapshot roles: body font', () => {
   });
   it('snapshots carry the engine calibration', () => {
     assert.equal(toSnapshot({}, {}).calibration, CALIBRATION);
+  });
+});
+
+describe('snapshot shadows: placeholders and single-use shadows', () => {
+  // theverge.com, captured twice minutes apart (as the extractor saw them)
+  const sh = (raw, count, layers) => ({ raw, count, layers });
+  const L = (x, y, blur, spread, color, inset) => ({ offsetX: x, offsetY: y, blur, spread, color, inset });
+  const A = [
+    sh('a', 107, [L(0, -1, 0, 0, 'rgba(0, 0, 0, 0)', true)]),
+    sh('b', 3, [L(0, 0, 0, 0, 'rgba(0, 0, 0, 0)', true)]),
+    sh('c', 50, [L(0, -1, 0, 0, 'rgb(82, 0, 255)', true)]),
+    sh('d', 1, [L(0, 2, 10, -3, 'rgb(153, 153, 153)')]),
+  ];
+  const B = [sh('c', 48, [L(0, -1, 0, 0, 'rgb(82, 0, 255)', true)])];
+  it('drops transparent and zero-geometry layers from the snapshot', () => {
+    const s = toSnapshot({ shadows: { values: A } }, {});
+    assert.equal(s.shadows.length, 2);
+    assert.ok(s.shadows.every(x => x.layers.every(l => l.a !== 0)));
+  });
+  it('a shadow on one element vanishing is held back; usage counts do not matter', () => {
+    const d = diffSnapshots(toSnapshot({ shadows: { values: A } }, {}), toSnapshot({ shadows: { values: B } }, {}));
+    assert.deepEqual(d.changes, []);
+    assert.ok(d.suppressed.some(x => x.reason === 'incidental-shadow'));
   });
 });
