@@ -8,7 +8,7 @@
 
 import { extractDesignLanguage } from '../../../../src/index.js';
 import { validateTargetUrl } from '../../../lib/url-safety.js';
-import { checkLiveReadBudget } from '../../../lib/rate-limit.js';
+import { acquireInteractive, busyResponse } from '../../../lib/rate-limit.js';
 import { claimLiveRun, releaseRun } from '../../../lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../lib/cache.js';
 import { getBrowserOptions, getLocalBrowserOptions, isBrowserlessFailure } from '../../../lib/browser.js';
@@ -57,34 +57,43 @@ export async function POST(request) {
   if (!validation.ok) return err(validation.status, validation.reason);
   const targetUrl = validation.url;
 
-  // Live runs need an account: one free run, then a subscription.
+  // Live runs need an account: 3 free runs, then Pro credits.
   const key = cacheKey(targetUrl);
   const cached = await getCached(key);
   const host = new URL(targetUrl).hostname;
-  // The claim comes first so only signed-in, entitled callers spend the
-  // site-wide budget.
+  // The claim comes first so only signed-in, entitled callers take a
+  // browser slot.
   const claim = await claimLiveRun(request, 'motion', targetUrl);
   if (claim instanceof Response) return claim;
-  if (!cached?.design && !(await checkLiveReadBudget()).allowed) {
-    await releaseRun(claim);
-    return err(429, `The site is busy with live reads right now. Try again later, or run it locally: npx designlang ${host}`, { cli: `npx designlang ${host}` });
-  }
   if (cached?.design) return Response.json(present(cached.design, true));
-
-  const browserOpts = await getBrowserOptions();
-  let design;
-  try {
-    design = await extractDesignLanguage(targetUrl, browserOpts);
-  } catch (e) {
-    if (browserOpts.wsEndpoint && isBrowserlessFailure(e)) {
-      design = await extractDesignLanguage(targetUrl, await getLocalBrowserOptions());
-    } else {
-      await releaseRun(claim);
-      return err(500, e?.message || 'Extraction failed');
-    }
+  const slot = await acquireInteractive(claim.user?.id);
+  if (slot.busy) {
+    await releaseRun(claim);
+    return busyResponse(slot.busy, host);
   }
 
-  // Persist to the shared cache so the home page / permalink / PDF all hit it.
-  await putCached(key, { design });
-  return Response.json(present(design, false));
+  try {
+    return await runLive();
+  } finally {
+    slot.release();
+  }
+
+  async function runLive() {
+    const browserOpts = await getBrowserOptions();
+    let design;
+    try {
+      design = await extractDesignLanguage(targetUrl, browserOpts);
+    } catch (e) {
+      if (browserOpts.wsEndpoint && isBrowserlessFailure(e)) {
+        design = await extractDesignLanguage(targetUrl, await getLocalBrowserOptions());
+      } else {
+        await releaseRun(claim);
+        return err(500, e?.message || 'Extraction failed');
+      }
+    }
+
+    // Persist to the shared cache so the home page / permalink / PDF all hit it.
+    await putCached(key, { design });
+    return Response.json(present(design, false));
+  }
 }

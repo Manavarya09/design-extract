@@ -10,7 +10,7 @@
 
 import { extractDesignLanguage } from '../../../../src/index.js';
 import { validateTargetUrl } from '../../../../website/lib/url-safety.js';
-import { checkLiveReadBudget } from '../../../../website/lib/rate-limit.js';
+import { acquireInteractive, busyResponse } from '../../../../website/lib/rate-limit.js';
 import { claimLiveRun, releaseRun } from '../../../../website/lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../../website/lib/cache.js';
 import { buildFiles, buildSummary } from '../../../../website/lib/build-files.js';
@@ -174,27 +174,23 @@ export async function POST(request) {
     });
   }
 
-  // Live runs need an account: one free run, then a subscription. Replays
+  // Live runs need an account: 3 free runs, then Pro credits. Replays
   // (replayOnly, above) stay open so the homepage hero can loop for everyone.
-  // The claim comes first so only signed-in, entitled callers spend the
-  // site-wide budget.
+  // The claim comes first so only signed-in, entitled callers take a
+  // browser slot.
   const host = new URL(targetUrl).hostname;
   const claim = await claimLiveRun(request, 'extract', targetUrl);
   if (claim instanceof Response) return claim;
+  // A fresh read launches a browser, so it takes one of the few slots; a cache
+  // hit costs a credit but no browser. The slot is held until the stream ends.
+  let release = () => {};
   if (!cached) {
-    // Site-wide cap, so a burst can't overload the one server.
-    const budget = await checkLiveReadBudget();
-    if (!budget.allowed) {
+    const slot = await acquireInteractive(claim.user?.id);
+    if (slot.busy) {
       await releaseRun(claim);
-      return Response.json(
-        {
-          error: 'The site is busy with live reads right now. Try again later, or run it locally: npx designlang ' + host,
-          resetAt: budget.resetAt,
-          cli: 'npx designlang ' + host,
-        },
-        { status: 429, headers: { 'retry-after': String(Math.ceil((budget.resetAt - Date.now()) / 1000)) } }
-      );
+      return busyResponse(slot.busy, host);
     }
+    release = slot.release;
   }
 
   // Set once the result reaches the client; after that a failure (cache or
@@ -280,9 +276,11 @@ export async function POST(request) {
         if (!delivered) await releaseRun(claim);
         controller.enqueue(ndjson({ type: 'error', error: err?.message || 'Extraction failed' }));
       } finally {
+        release();
         controller.close();
       }
     },
+    cancel() { release(); },
   });
 
   return new Response(stream, {

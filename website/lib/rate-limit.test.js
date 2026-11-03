@@ -1,6 +1,6 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkRate, _resetRateLimit } from './rate-limit.js';
+import { checkRate, createSemaphore, _resetRateLimit } from './rate-limit.js';
 
 beforeEach(() => _resetRateLimit());
 
@@ -54,16 +54,32 @@ test('resetAt advances with the first-seen time', () => {
   assert.equal(a, b);
 });
 
-test('live-read budget is site-wide and holds without Blob', async () => {
-  const { checkLiveReadBudget, LIVE_READS_PER_DAY } = await import('./rate-limit.js');
-  const saved = process.env.BLOB_READ_WRITE_TOKEN;
-  delete process.env.BLOB_READ_WRITE_TOKEN; // Blob blocked or absent must not lift the cap
-  try {
-    for (let i = 0; i < LIVE_READS_PER_DAY; i++) {
-      assert.equal((await checkLiveReadBudget()).allowed, true, `read ${i + 1}`);
-    }
-    assert.equal((await checkLiveReadBudget()).allowed, false);
-  } finally {
-    if (saved !== undefined) process.env.BLOB_READ_WRITE_TOKEN = saved;
-  }
+test('semaphore runs up to max, queues the next, refuses past the queue', async () => {
+  const sem = createSemaphore({ max: 2, maxQueue: 1 });
+  const a = await sem.acquire();
+  const b = await sem.acquire();
+  let c;
+  const pending = sem.acquire().then((r) => { c = r; });
+  await Promise.resolve();
+  assert.equal(c, undefined, 'third waits');
+  assert.deepEqual(sem.stats(), { active: 2, queued: 1 });
+  assert.deepEqual(await sem.acquire(), { busy: 'full' });
+  a.release();
+  await pending;
+  assert.equal(typeof c.release, 'function');
+  assert.deepEqual(sem.stats(), { active: 2, queued: 0 });
+  b.release();
+  c.release();
+  assert.deepEqual(sem.stats(), { active: 0, queued: 0 });
+});
+
+test('semaphore allows one run per user and release is idempotent', async () => {
+  const sem = createSemaphore({ max: 3, maxQueue: 0 });
+  const a = await sem.acquire('u1');
+  assert.deepEqual(await sem.acquire('u1'), { busy: 'user' });
+  assert.equal(typeof (await sem.acquire('u2')).release, 'function');
+  a.release();
+  a.release();
+  assert.equal(sem.stats().active, 1);
+  assert.equal(typeof (await sem.acquire('u1')).release, 'function');
 });
