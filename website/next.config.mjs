@@ -23,6 +23,8 @@ const nextConfig = {
         { source: '/badge/:host.svg', destination: '/api/badge/:host' },
         // Docs sites: /ds/<slug>, /ds/<token> and their pages are all served by the one shell.
         { source: '/ds/:ref/:page*', destination: '/ds/view' },
+        // Market Intel briefs: /brief/<id> is served by the one brief page.
+        { source: '/brief/:id((?!view$)[A-Za-z0-9_-]{22})', destination: '/brief/view' },
       ];
     },
   }),
