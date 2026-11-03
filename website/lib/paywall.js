@@ -33,6 +33,7 @@ export const CODE_REASON = {
   project_limit: 'limit',
   log_limit: 'limit',
   site_limit: 'limit',        // hosted docs sites: the plan's cap
+  guard_limit: 'limit',       // Brand Guard: the month's pull request checks are used up
 };
 
 // Reason for an API answer, or null when it is not a paywall. A 402 with a code

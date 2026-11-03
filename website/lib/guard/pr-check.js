@@ -170,12 +170,12 @@ export async function publishCheck(gh, checkRunId, result, { perUpdate = PR_LIMI
 export function skippedResult(reason, siteUrl = '') {
   const text = {
     not_included: 'PR checks are part of Brand Guard on Pro and Team. This check did not run.',
-    cap: 'This workspace has used its PR checks for the month (fair use). Checks resume on the 1st (UTC), or upgrade for more.',
+    cap: 'Allowance used: this workspace has run all of its pull request checks for the month. Checks resume on the 1st (UTC), or upgrade for a bigger allowance. This never fails your pull request.',
     no_brand: 'This workspace has not chosen its brand yet, so there is nothing to check against.',
     disabled: 'Brand Guard is turned off for this repository.',
   }[reason] || 'This check did not run.';
   return {
     conclusion: 'neutral', score: null, summary: { errors: 0, warnings: 0, infos: 0, fixable: 0 }, findings: [], annotations: [], actions: [], files: 0, skipped: [],
-    output: { title: 'Brand Guard did not run', summary: `${text}${siteUrl ? `\n\nSet it up at ${siteUrl}/guard` : ''}` },
+    output: { title: reason === 'cap' ? 'Allowance used' : 'Brand Guard did not run', summary: `${text}${siteUrl ? `\n\nSet it up at ${siteUrl}/guard` : ''}` },
   };
 }

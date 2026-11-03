@@ -163,3 +163,4 @@
 .gd-connected summary h2 { display: inline; margin: 0; font-size: 20px; }
 .gd-connected[open] summary { margin-bottom: 16px; }
 .gd-connected .gd-step { background: var(--raised); }
+.gd-pr { flex: 0 1 90px !important; width: 90px; }

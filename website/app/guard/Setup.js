@@ -222,10 +222,35 @@ function GithubStep({ data, ws, canManage, onSaved }) {
             ))}
           </ul>
         ) : null}
+        {data.repos.some((r) => r.enabled) ? <Recheck data={data} ws={ws} onError={setError} /> : null}
         <p className="gd-muted">{data.usage.line}</p>
         <ErrorNote error={error?.error} code={error?.code} />
       </div>
     </Step>
+  );
+}
+
+function Recheck({ data, ws, onError }) {
+  const enabled = data.repos.filter((r) => r.enabled);
+  const [repo, setRepo] = useState(enabled[0]?.id || '');
+  const [pr, setPr] = useState('');
+  const [msg, setMsg] = useState(null);
+  async function run(e) {
+    e.preventDefault();
+    setMsg(null);
+    const res = await vaultFetch('/api/guard/check', { method: 'POST', body: JSON.stringify({ workspace: ws, repo_id: repo, pr: Number(pr) }) });
+    if (res.ok) setMsg('Queued. The check appears on the pull request in a few seconds.');
+    else onError(res.body);
+  }
+  return (
+    <form className="gd-inline" onSubmit={run} aria-label="Check a pull request now">
+      <select className="vt-input gd-mini" aria-label="Repository" value={repo} onChange={(e) => setRepo(e.target.value)} disabled={data.demo}>
+        {enabled.map((r) => <option key={r.id} value={r.id}>{r.full_name}</option>)}
+      </select>
+      <input className="vt-input gd-mini gd-pr" inputMode="numeric" aria-label="Pull request number" placeholder="PR #" value={pr} onChange={(e) => setPr(e.target.value.replace(/[^0-9]/g, ''))} />
+      <button type="submit" className="vt-btn vt-btn-quiet vt-btn-sm" disabled={!pr || data.demo}>Check now</button>
+      {msg ? <span className="gd-muted" role="status">{msg}</span> : null}
+    </form>
   );
 }
 

@@ -155,7 +155,7 @@ export default function RulesEditor({ rules, ws, canManage, demo, onSaved }) {
       <div className="gd-actions">
         <button type="button" className="vt-btn vt-btn-navy" onClick={save} disabled={busy || locked}>{busy ? 'Saving…' : 'Save rules'}</button>
         <button type="button" className="vt-btn vt-btn-quiet" onClick={suggest} disabled={busy || locked}>Suggest banned values and notes</button>
-        {saved ? <span className="gd-muted" role="status">Saved. Agents and PR checks use it now.</span> : null}
+        {saved ? <span className="gd-muted" role="status">Saved. Agents and PR checks pick it up within a minute.</span> : null}
         {locked && !demo ? <span className="gd-muted">Only admins and owners can edit the rules.</span> : null}
       </div>
       <ErrorNote error={error?.error} code={error?.code} />

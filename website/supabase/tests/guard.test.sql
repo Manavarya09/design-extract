@@ -42,8 +42,9 @@ begin
 
   -- Limits by plan.
   assert (select monthly_checks from public.guard_limits where plan_key = 'pro') = 300, 'pro cap is 300';
-  assert (select monthly_checks from public.guard_limits where plan_key = 'team') = 2000, 'team cap is 2000';
+  assert (select monthly_checks from public.guard_limits where plan_key = 'team') = 1500, 'team allowance is 1500';
   assert (select monthly_checks from public.guard_limits where plan_key = 'free') = 0, 'free has no PR checks';
+  assert (select monthly_checks from public.guard_limits where plan_key = 'agency') = 5000, 'agency allowance is 5000';
 
   -- Free: not included.
   r := public.claim_guard_check(free_ws, 'a/b', 1, sha);
@@ -52,7 +53,8 @@ begin
   -- Pro: billed once per head commit.
   r := public.claim_guard_check(pro_ws, 'a/b', 1, sha);
   assert (r->>'ok')::boolean and (r->>'billed')::boolean and (r->>'used')::int = 1, 'first claim billed: ' || r::text;
-  insert into public.guard_checks (workspace_id, repo, pr_number, head_sha, billed) values (pro_ws, 'a/b', 1, sha, true);
+  insert into public.guard_checks (workspace_id, repo, pr_number, head_sha, billed, errors, warnings) values (pro_ws, 'a/b', 1, sha, true, 2, 3);
+  assert (select flagged from public.guard_checks where workspace_id = pro_ws) = 5, 'flagged is errors + warnings';
   r := public.claim_guard_check(pro_ws, 'a/b', 1, sha);
   assert (r->>'ok')::boolean and not (r->>'billed')::boolean and (r->>'used')::int = 1, 're-run is free: ' || r::text;
 
@@ -67,7 +69,7 @@ begin
   -- Team: higher cap.
   for i in 1..5 loop r := public.claim_guard_check(team_ws, 'a/b', i, repeat('c', 40)); end loop;
   assert (public.guard_usage_for(team_ws)->>'used')::int = 5, 'team usage counted';
-  assert (public.guard_usage_for(team_ws)->>'limit')::int = 2000, 'team limit reported';
+  assert (public.guard_usage_for(team_ws)->>'limit')::int = 1500, 'team limit reported';
 
   -- Webhook replays.
   assert public.record_guard_delivery('11111111-2222-3333-4444-555555555555'), 'first delivery is new';

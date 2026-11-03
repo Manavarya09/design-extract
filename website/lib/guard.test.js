@@ -18,7 +18,8 @@ import {
   createRepoClient, createAppClient, appJwt, checkApiPath, safeRepoPath, protectedPath, GitHubError, PERMISSIONS, appManifest, FIX_ACTION,
 } from './guard/github-app.js';
 import { verifySignature, sign, handleWebhook, signState, verifyState, claimDecision } from './guard/webhook.js';
-import { decideClaim, capFor, GUARD_CAPS } from './guard/caps.js';
+import { decideClaim, capFor, GUARD_CAPS, allowanceLeft } from './guard/caps.js';
+import { JOB_LIMITS } from './plan.js';
 import { siteScore, shouldAlert, scoreSeries, recurringOffBrand } from './guard/drift.js';
 import { suggestRules } from './guard/ai.js';
 import { AIError } from './ai/provider.js';
@@ -679,8 +680,9 @@ describe('GitHub App auth', () => {
 
 // ---- fair use -------------------------------------------------------------------------------------
 
-describe('fair-use caps', () => {
-  test('Pro gets 300 a month, Team more, Free none', () => {
+describe('monthly PR check allowance', () => {
+  test('the allowance follows JOB_LIMITS.prChecks: Pro 300, Team 1500, Agency 5000, Free none', () => {
+    for (const k of Object.keys(JOB_LIMITS)) assert.equal(capFor(k), JOB_LIMITS[k].prChecks, k);
     assert.equal(capFor('pro'), 300);
     assert.ok(capFor('team') > capFor('pro'));
     assert.ok(capFor('agency') > capFor('team'));
@@ -690,10 +692,14 @@ describe('fair-use caps', () => {
     assert.equal(decideClaim({ plan: 'pro', used: 300 }).reason, 'cap');
     assert.equal(decideClaim({ plan: 'pro', used: 300, alreadyBilled: true }).ok, true);
     assert.equal(decideClaim({ plan: 'free' }).reason, 'not_included');
-    assert.equal(GUARD_CAPS.team, 2000);
+    assert.equal(GUARD_CAPS.team, 1500);
+    assert.equal(GUARD_CAPS.agency, 5000);
+    assert.equal(allowanceLeft({ used: 299, limit: 300 }), true);
+    assert.equal(allowanceLeft({ used: 300, limit: 300 }), false);
+    assert.equal(allowanceLeft({ used: 0, limit: 0 }), false);
   });
 
-  test('at the cap a PR gets a neutral explanation, never a failure', async () => {
+  test('when the allowance is used up a PR gets a neutral "allowance used" status, never a failure', async () => {
     const fake = fixtureRepo();
     const store = memoryStore({ used: 300 });
     const res = await handleWebhook({ ...delivery('pull_request', prPayload(fake)), deps: webhookDeps(fake, store) });
@@ -701,7 +707,8 @@ describe('fair-use caps', () => {
     assert.equal(out.skipped, 'cap');
     const last = [...fake.checkRuns.values()][0].updates.at(-1);
     assert.equal(last.conclusion, 'neutral');
-    assert.match(last.output.summary, /fair use/);
+    assert.equal(last.output.title, 'Allowance used');
+    assert.match(last.output.summary, /never fails your pull request/);
     assert.equal(store.checks.length, 0);
     const free = memoryStore({ plan: 'free' });
     const fake2 = fixtureRepo();

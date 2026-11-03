@@ -83,6 +83,7 @@ create table public.guard_checks (
   errors int not null default 0,
   warnings int not null default 0,
   fixable int not null default 0,
+  flagged int generated always as (errors + warnings) stored,   -- read by the dashboard brand card
   files int not null default 0,
   -- Top off-brand values: [{ value, kind, count, paths[] }], bounded.
   findings jsonb not null default '[]'::jsonb check (pg_column_size(findings) <= 16384),
@@ -109,14 +110,16 @@ create index guard_site_scores_ws_time on public.guard_site_scores (workspace_id
 alter table public.guard_site_scores enable row level security;
 create policy "members read site scores" on public.guard_site_scores for select using (public.is_ws_member(workspace_id));
 
--- ---- fair use -------------------------------------------------------------------------
+-- ---- the monthly PR check allowance -------------------------------------------------------
+-- PR checks are not paid in credits. Each plan includes a monthly allowance
+-- (JOB_LIMITS.prChecks in lib/plan.js), per workspace per UTC month.
 
 create table public.guard_limits (
   plan_key text primary key references public.plans (key),
   monthly_checks int not null check (monthly_checks >= 0)
 );
 insert into public.guard_limits (plan_key, monthly_checks)
-select key, case key when 'pro' then 300 when 'pro_legacy' then 300 when 'team' then 2000 when 'agency' then 6000 else 0 end
+select key, case key when 'pro' then 300 when 'pro_legacy' then 300 when 'team' then 1500 when 'agency' then 5000 else 0 end
   from public.plans
 on conflict (plan_key) do nothing;
 alter table public.guard_limits enable row level security;
