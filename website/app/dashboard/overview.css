@@ -24,6 +24,8 @@
 .ov-span-4 { grid-column: span 4; min-width: 0; display: flex; }
 .ov-span-8 { grid-column: span 8; min-width: 0; }
 .ov-span-4 > .ov-panel { flex: 1; }
+.ov-span-6 { grid-column: span 6; min-width: 0; display: flex; }
+.ov-span-6 > .ov-panel { flex: 1; }
 .ov-panel { display: flex; flex-direction: column; min-width: 0; padding: 18px; border-radius: 16px; background: var(--surface); }
 .ov-panel-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
 .ov-panel-head h2 { margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
@@ -160,7 +162,7 @@ a.ov-action:hover { border-color: var(--hairline-2); color: var(--fg); }
   .ov-band-cta { justify-self: start; }
 }
 @media (max-width: 1024px) {
-  .ov-span-4, .ov-span-8 { grid-column: span 12; }
+  .ov-span-4, .ov-span-6, .ov-span-8 { grid-column: span 12; }
   .ov-meters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {

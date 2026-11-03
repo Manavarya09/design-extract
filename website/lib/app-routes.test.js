@@ -119,15 +119,24 @@ function pages(dir, base = '') {
 // App pages reached from inside another page rather than the sidebar.
 const REACHED_FROM_A_PAGE = {
   '/projects/view': '/projects', '/projects/diff': '/projects/view', '/projects/tokens': '/projects/view', '/projects/debt': '/projects/view',
-  '/debt/report': '/debt', '/intel/competitor': '/intel', '/workspace/join': 'an invite link', '/admin/ops': 'operators only',
+  '/projects/history': '/projects/view', '/projects/system': '/projects/view', '/fonts': '/projects/view',
+  '/integrations': '/monitors', '/debt/report': '/projects/debt', '/intel/competitor': '/intel',
+  '/workspace/join': 'an invite link', '/admin/ops': 'operators only',
 };
+
+// Tools that are built but not part of the product's story yet. They keep
+// working by URL; nothing in the sidebar or the project page sends people there.
+const PARKED = [
+  '/agency', '/assistant', '/bulk', '/compete', '/debt', '/extension', '/guard', '/history', '/log/manage',
+  '/projects/deep', '/projects/docs', '/projects/guidelines', '/projects/kit', '/reports', '/search',
+];
 
 test('every app page is in the sidebar or linked from a page that is', () => {
   const hrefs = new Set(NAV_ITEMS.map((i) => i.path));
   const appPages = pages(join(WEB, 'app')).filter(isAppPath);
   assert.ok(appPages.length > 20);
   for (const p of appPages) {
-    assert.ok(hrefs.has(p) || REACHED_FROM_A_PAGE[p], `${p} has no way in from the app`);
+    assert.ok(hrefs.has(p) || REACHED_FROM_A_PAGE[p] || PARKED.includes(p), `${p} has no way in from the app`);
   }
   for (const i of NAV_ITEMS) assert.equal(isAppPath(i.path), true, `${i.id} points outside the app`);
   assert.ok(existsSync(join(WEB, 'app/dashboard/page.js')));

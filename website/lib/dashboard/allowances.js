@@ -28,7 +28,6 @@ export function allowancesView({ plan = 'free', rethemesUsed = 0, prChecks = nul
   const limits = JOB_LIMITS[plan] || JOB_LIMITS.free;
   return [
     meter('rethemes', 'Re-themes', rethemesUsed, limits.rethemes, '/retheme', 'pull requests'),
-    meter('prChecks', 'PR checks', prChecks?.used, prChecks?.limit ?? limits.prChecks, '/guard', 'checks'),
     meter('competitors', 'Competitors', competitors, limits.competitors, '/intel', 'watched'),
     meter('credits', credits?.monthly === false ? 'Free runs' : 'Credits', credits?.used, credits?.limit, '/account/usage', 'credits'),
   ];

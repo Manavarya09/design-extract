@@ -1,9 +1,9 @@
 'use client';
 
 // Home on app.designlang.app: what a paying designer checks every morning.
-// This month's allowances, the latest re-theme pull requests, the Brand Guard
-// score and checks, this week's competitor brief, recent projects with their
-// colours, monitor alerts and the four things people start most. A short
+// Projects first, then changes on them, the latest re-theme pull requests
+// and this week's competitor brief, plus this month's allowances and
+// the four things people start most. A short
 // setup guide shows only until the three jobs are set up. Everything comes
 // from /api/dashboard (useAppSummary); every empty panel offers one action.
 
@@ -245,43 +245,6 @@ function Rethemes({ list, locked }) {
   );
 }
 
-function Guard({ job, checks, locked }) {
-  const ready = job?.state === 'ready';
-  return (
-    <Panel id="ov-gd" title="Brand Guard" action={ready ? { href: '/guard', label: 'Open' } : null}>
-      {!ready ? (
-        <Empty action={locked ? { label: 'See what Brand Guard does', onClick: () => openPaywall('pro_only', 'guard') } : { href: '/guard', label: 'Guard a repo' }}>
-          Connect your editor and a repo. Your brand score and every flagged pull request show up here.
-        </Empty>
-      ) : (
-        <>
-          <div className="ov-big">
-            <span className="ov-big-num">{job.score ?? '–'}</span>
-            <span className="ov-big-sub">
-              {job.source === 'guard' ? 'Brand score, latest check' : 'Design Debt score'}
-              <span>{job.target || ''}{job.checkedAt ? `, ${timeAgo(job.checkedAt)}` : ''}</span>
-            </span>
-          </div>
-          {checks.length > 0 ? (
-            <ul className="ov-rows ov-rows-tight">
-              {checks.map((c, i) => (
-                <li key={`${c.repo}-${c.number}-${i}`}>
-                  <div className="ov-row">
-                    <span className={`ov-dot ov-dot-${c.tone}`} aria-hidden="true" />
-                    <span className="ov-row-main"><b>{c.repo}{c.number ? ` #${c.number}` : ''}</b><span>{c.verdict}{c.flagged ? `, ${c.flagged} off-brand` : ''}{c.createdAt ? `, ${timeAgo(c.createdAt)}` : ''}</span></span>
-                    {c.score != null && <span className="ov-score">{c.score}</span>}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="ov-note">No pull request checks yet. <a href="/guard">Guard a repo</a> to score every PR.</p>
-          )}
-        </>
-      )}
-    </Panel>
-  );
-}
 
 function Brief({ job, locked }) {
   if (!job || job.state === 'empty') {
@@ -434,11 +397,10 @@ export default function OverviewView() {
           <AllowanceBand list={d.allowances || []} plan={state.plan} />
           <QuickActions limits={d.limits} onDone={summary.refetch} />
           <div className="ov-grid">
-            <div className="ov-span-4"><Rethemes list={d.rethemes || []} locked={locked} /></div>
-            <div className="ov-span-4"><Guard job={d.jobs?.guard} checks={d.guard_checks || []} locked={locked} /></div>
-            <div className="ov-span-4"><Brief job={d.jobs?.intel} locked={locked} /></div>
             <Projects data={d} onRead={focusRead} />
             <Alerts monitors={d.monitors} locked={locked} />
+            <div className="ov-span-6"><Rethemes list={d.rethemes || []} locked={locked} /></div>
+            <div className="ov-span-6"><Brief job={d.jobs?.intel} locked={locked} /></div>
           </div>
         </>
       )}

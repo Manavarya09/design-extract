@@ -100,7 +100,7 @@ function UpgradeCard() {
   return (
     <div className="dla-upgrade">
       <p className="dla-upgrade-title">{PLAN.name} is {PLAN.price} a month</p>
-      <p className="dla-upgrade-body">Re-theme pull requests, Brand Guard on every PR, competitor briefs and {PLAN.credits} credits a month.</p>
+      <p className="dla-upgrade-body">Monitoring, re-theme pull requests, competitor briefs and {PLAN.credits} credits a month.</p>
       <a className="dla-upgrade-btn" href={siteHref('/pricing')}>Compare plans</a>
     </div>
   );

@@ -36,7 +36,7 @@ export const JOB_LIMITS = {
 };
 
 // The one place credits are explained.
-export const CREDITS_EXPLAINED = 'Credits pay for one-off reads: a live extraction is 1 credit, a Time Machine capture 1, a Deep Crawl 1 per 10 pages. Re-themes, pull request checks and competitor watching are not paid in credits; each plan includes a monthly allowance of those. Credits reset on the 1st (UTC), and a run that fails gives its credit back.';
+export const CREDITS_EXPLAINED = 'Credits pay for one-off reads: a live extraction is 1 credit, a Time Machine capture 1, a Deep Crawl 1 per 10 pages. Re-themes and competitor watching are not paid in credits; each plan includes a monthly allowance of those. Credits reset on the 1st (UTC), and a run that fails gives its credit back.';
 
 const n = (v) => v.toLocaleString('en-US');
 
@@ -46,7 +46,7 @@ export function jobLines(key) {
   if (!l || !l.rethemes) return [];
   return [
     { job: 'retheme', label: `${n(l.rethemes)} re-theme pull requests a month` },
-    { job: 'guard', label: `${n(l.prChecks)} pull request checks a month, and MCP brand rules in your editor` },
+    { job: 'guard', label: 'Your saved design systems in Cursor and Claude Code over MCP' },
     { job: 'intel', label: `${n(l.competitors)} competitors watched daily, with instant alerts and the Monday brief${key === 'agency' ? ' (white-label)' : ''}` },
   ];
 }
@@ -96,7 +96,7 @@ export const WORKSPACE_PLAN_KEYS = ['team', 'agency'];
 export const ENTERPRISE = {
   name: 'Enterprise',
   email: 'manavarya0178@gmail.com',
-  perks: ['More re-themes, pull request checks and competitors than Agency', 'More seats and credits', 'Invoicing and a signed agreement', 'Help setting it up'],
+  perks: ['More re-themes and competitors than Agency', 'More seats and credits', 'Invoicing and a signed agreement', 'Help setting it up'],
 };
 
 export function enterpriseMailto() {

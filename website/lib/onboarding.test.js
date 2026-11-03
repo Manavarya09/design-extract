@@ -6,7 +6,7 @@ const NOW = new Date('2026-11-12T10:00:00Z');
 
 test('the three choices are the three jobs, each routing into its setup', () => {
   assert.deepEqual(STEP_IDS, ['retheme', 'guard', 'intel']);
-  assert.deepEqual(STEPS.map((s) => s.href), ['/retheme', '/guard', '/intel']);
+  assert.deepEqual(STEPS.map((s) => s.href), ['/retheme', '/connect', '/intel']);
   for (const s of STEPS) assert.ok(s.title && s.blurb && s.cta, s.id);
 });
 
