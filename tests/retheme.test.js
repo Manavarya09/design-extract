@@ -16,6 +16,8 @@ import { rewriteNextFont } from '../src/retheme/rewrite-fonts.js';
 import { rewriteThemeCss } from '../src/retheme/rewrite-css.js';
 import { rewriteComponent } from '../src/retheme/rewrite-components.js';
 import { literals } from '../src/retheme/jsconfig.js';
+import { execFileSync } from 'node:child_process';
+import { cp } from 'node:fs/promises';
 
 const FX = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'retheme');
 const SNAP = JSON.parse(readFileSync(join(FX, 'linear-snapshot.json'), 'utf8'));
@@ -301,5 +303,24 @@ describe('hostile repos', () => {
   test('safeRelPath', () => {
     for (const bad of ['', '/a', '../a', 'a/../b', 'a//b', './a', 'a\u0000b', 'a\nb', 'C:/x', '~/x', 'a\\b']) assert.equal(safeRelPath(bad), null, JSON.stringify(bad));
     assert.equal(safeRelPath('app/globals.css'), 'app/globals.css');
+  });
+});
+
+describe('CLI', () => {
+  test('designlang retheme --from --dir writes the theme files and nothing else', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'retheme-cli-'));
+    try {
+      await cp(join(FX, 'vite-tailwind-v3'), dir, { recursive: true });
+      const bin = join(FX, '..', '..', '..', 'bin', 'design-extract.js');
+      const dry = execFileSync(process.execPath, [bin, 'retheme', 'linear.app', '--from', join(FX, 'linear-snapshot.json'), '--dir', dir, '--dry-run'], { encoding: 'utf8' });
+      assert.match(dry, /Dry run: nothing was written/);
+      assert.equal(await readFile(join(dir, 'tailwind.config.js'), 'utf8'), readFileSync(join(FX, 'vite-tailwind-v3', 'tailwind.config.js'), 'utf8'));
+      const out = execFileSync(process.execPath, [bin, 'retheme', 'linear.app', '--from', join(FX, 'linear-snapshot.json'), '--dir', dir], { encoding: 'utf8' });
+      assert.match(out, /tailwind\.config\.js/);
+      assert.match(await readFile(join(dir, 'tailwind.config.js'), 'utf8'), /500: '#5e6ad2'/);
+      assert.equal(await readFile(join(dir, 'src', 'App.jsx'), 'utf8'), readFileSync(join(FX, 'vite-tailwind-v3', 'src', 'App.jsx'), 'utf8'));
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
