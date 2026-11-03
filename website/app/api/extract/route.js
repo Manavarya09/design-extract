@@ -106,7 +106,11 @@ function extractIp(request) {
 // Emit cached payload as a simulated stream so the hero paints consistently.
 // With `theatre` on and a recorded reel present, replays the real screencast
 // (frames merged with the token paint) so a cache hit still looks live.
-async function streamCached(controller, cached, targetUrl, hash, theatre = false) {
+// Hosts the homepage hero replays for everyone. A replay of anything else
+// stays idle until the visitor submits it as a real (signed-in) read.
+const DEMO_REPLAY_HOSTS = new Set(['stripe.com']);
+
+async function streamCached(controller, cached, targetUrl, hash, theatre = false, { withFiles = true } = {}) {
   controller.enqueue(ndjson({ type: 'cache', cached: true }));
   // Permalink up front — the client can rewrite the URL bar to /x/<hash>
   // before any heavy paint, so refresh-and-share works during the stream.
@@ -127,6 +131,7 @@ async function streamCached(controller, cached, targetUrl, hash, theatre = false
       const { steps } = buildReplayTimeline({ frames: reel.frames, tokens, stages: STAGES, summary, files });
       for (const { delayMs, event } of steps) {
         if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
+        if (!withFiles && event?.type === 'files') continue;
         controller.enqueue(ndjson(event));
       }
       return;
@@ -139,7 +144,7 @@ async function streamCached(controller, cached, targetUrl, hash, theatre = false
   }
   for (const tok of tokens) controller.enqueue(ndjson({ type: 'token', ...tok }));
   controller.enqueue(ndjson({ type: 'summary', summary }));
-  controller.enqueue(ndjson({ type: 'files', files }));
+  if (withFiles) controller.enqueue(ndjson({ type: 'files', files }));
 }
 
 export async function POST(request) {
@@ -164,7 +169,23 @@ export async function POST(request) {
   const key = cacheKey(targetUrl);
   const cached = await getCached(key);
 
-  if (!cached && replayOnly) {
+  // A replay never bills and never launches a browser: page loads call it,
+  // so charging here would spend a credit on every visit. Only the homepage
+  // demo hosts replay, and without the downloadable files.
+  const demoHost = new URL(targetUrl).hostname.replace(/^www\./, '');
+  if (replayOnly && cached && DEMO_REPLAY_HOSTS.has(demoHost)) {
+    const free = new ReadableStream({
+      async start(controller) {
+        try { await streamCached(controller, cached, targetUrl, key, theatre, { withFiles: false }); }
+        catch { controller.enqueue(ndjson({ type: 'idle' })); }
+        controller.close();
+      },
+    });
+    return new Response(free, {
+      headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  }
+  if (replayOnly) {
     const idle = new ReadableStream({
       start(controller) {
         controller.enqueue(ndjson({ type: 'idle' }));

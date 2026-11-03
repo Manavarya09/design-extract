@@ -9,7 +9,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import useAccount from '../components/account/useAccount';
-import useOnboarding, { changeOnboarding } from '../components/onboarding/useOnboarding';
 import useWorkspaces from '../components/workspace/useWorkspaces';
 import useAppSummary, { forgetSummary } from '../components/app/useAppSummary';
 import { usePlanState } from '../components/app/AppShell';
@@ -20,7 +19,6 @@ import { openPaywall } from '../../lib/api.js';
 import { hostOfUrl, timeAgo } from '../../lib/dashboard/summary.js';
 import { welcomeContent, welcomeKey } from '../../lib/dashboard/welcome.js';
 import { paletteOf } from '../../lib/vault/view.js';
-import { siteHref } from '../../lib/app-routes.js';
 import './overview.css';
 
 const projectHref = (id) => `/projects/view?id=${encodeURIComponent(id)}`;
@@ -31,29 +29,7 @@ function normalizeUrl(v) {
   return /^https?:\/\//i.test(t) ? t : `https://${t}`;
 }
 
-function Panel({ id, title, meta, action, className = '', children }) {
-  return (
-    <section className={`ov-panel ${className}`} aria-labelledby={id}>
-      <header className="ov-panel-head">
-        <h2 id={id}>{title}</h2>
-        {meta && <span className="ov-panel-meta">{meta}</span>}
-        {action && <a className="ov-panel-link" href={action.href}>{action.label}</a>}
-      </header>
-      {children}
-    </section>
-  );
-}
 
-function Empty({ children, action }) {
-  return (
-    <div className="ov-empty">
-      <p>{children}</p>
-      {action.onClick
-        ? <button type="button" className="ov-btn" onClick={action.onClick}>{action.label}</button>
-        : <a className="ov-btn" href={action.href}>{action.label}</a>}
-    </div>
-  );
-}
 
 // ---- welcome after checkout ------------------------------------------------
 
@@ -103,63 +79,18 @@ function WelcomePanel() {
 
 // ---- setup guide, only while something is not set up -----------------------
 
-function SetupGuide() {
-  const { view } = useOnboarding();
-  if (!view || view.status === 'dismissed' || view.done >= view.total) return null;
-  return (
-    <section className="ov-setup" aria-labelledby="ov-setup-h">
-      <div className="ov-setup-head">
-        <h2 id="ov-setup-h">Set up the three jobs</h2>
-        <span className="ov-panel-meta">{view.done} of {view.total} done</span>
-        <button type="button" className="ov-text-btn" onClick={() => changeOnboarding({ dismiss: true })}>Hide</button>
-      </div>
-      <ol className="ov-setup-steps">
-        {view.steps.map((s) => (
-          <li key={s.id} className={s.done ? 'is-done' : ''}>
-            <a href={s.href} aria-label={`${s.title}${s.done ? ', done' : ''}`}>
-              <span className="ov-check" aria-hidden="true">{s.done ? '✓' : ''}</span>
-              <span><b>{s.title}</b><span>{s.blurb}</span></span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-// ---- allowances -------------------------------------------------------------
-
-function AllowanceBand({ list, plan }) {
-  return (
-    <section className="ov-band" aria-labelledby="ov-band-h">
-      <h2 id="ov-band-h" className="ov-band-title">This month</h2>
-      <ul className="ov-meters">
-        {list.map((m) => (
-          <li key={m.key}>
-            <a href={m.href} className="ov-meter">
-              <span className="ov-meter-label">{m.label}</span>
-              {m.included ? (
-                <>
-                  <span className="ov-meter-num">{m.left.toLocaleString('en-US')}<small>of {m.limit.toLocaleString('en-US')} left</small></span>
-                  <span className="ov-meter-bar" role="progressbar" aria-label={`${m.label}: ${m.used} of ${m.limit} used`} aria-valuemin={0} aria-valuemax={m.limit} aria-valuenow={m.used}>
-                    <span style={{ width: `${m.pct}%` }} className={m.limit && m.left / m.limit <= 0.1 ? 'is-low' : ''} />
-                  </span>
-                </>
-              ) : (
-                <span className="ov-meter-off">Part of Pro</span>
-              )}
-            </a>
-          </li>
-        ))}
-      </ul>
-      {plan === 'free' && <a className="ov-band-cta" href={siteHref('/pricing')}>Compare plans</a>}
-    </section>
-  );
-}
 
 // ---- quick actions ----------------------------------------------------------
 
-function ReadSite({ limits, onDone }) {
+
+
+// ---- library ------------------------------------------------------------------
+
+
+
+// ---- home: read bar, your sites, what changed ---------------------------------
+
+function ReadBar({ limits, onDone }) {
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
@@ -171,7 +102,6 @@ function ReadSite({ limits, onDone }) {
     window.addEventListener('hashchange', focus);
     return () => window.removeEventListener('hashchange', focus);
   }, []);
-
   const submit = async (e) => {
     e.preventDefault();
     if (!url.trim()) return;
@@ -185,159 +115,142 @@ function ReadSite({ limits, onDone }) {
     if (!run.ok) { setError(run.body); onDone?.(); return; }
     window.location.href = projectHref(made.body.id);
   };
-
   return (
-    <form className="ov-action ov-action-read" id="read" onSubmit={submit} aria-busy={!!busy}>
-      <label htmlFor="ov-read"><Icon name="projects" /><span><b>Read a site</b><span>Saved as a project, 1 credit</span></span></label>
-      <div className="ov-read-row">
-        <input ref={input} id="ov-read" type="text" inputMode="url" autoComplete="off" placeholder="linear.app" value={url} onChange={(e) => setUrl(e.target.value)} disabled={!!busy || full} required />
-        <button type="submit" className="ov-btn" disabled={!!busy || full}>{busy ? 'Reading…' : 'Read'}</button>
+    <form className="hm-read" id="read" onSubmit={submit} aria-busy={!!busy}>
+      <label htmlFor="ov-read" className="hm-read-label">Read a site</label>
+      <div className="hm-read-row">
+        <input ref={input} id="ov-read" type="text" inputMode="url" autoComplete="off" placeholder="Paste a URL, like stripe.com" value={url} onChange={(e) => setUrl(e.target.value)} disabled={!!busy || full} required />
+        <button type="submit" className="hm-read-go" disabled={!!busy || full}>{busy ? 'Reading…' : 'Read it'}</button>
       </div>
-      {busy && <p className="ov-note" role="status">{busy}.</p>}
-      {full && <p className="ov-note">{limits.max_projects === 1 ? 'Your plan’s one project is in use.' : `All ${limits.max_projects} projects on your plan are in use.`} <a href="/projects">Open projects</a></p>}
+      <p className="hm-read-note" role={busy ? 'status' : undefined}>
+        {busy ? `${busy}.` : full
+          ? <>{limits.max_projects === 1 ? 'Your plan’s one project is in use.' : `All ${limits.max_projects} projects on your plan are in use.`} <a href="/projects">Open projects</a></>
+          : 'Its colours, type and spacing are saved as a project. 1 credit.'}
+      </p>
       {error && <ErrorNote error={error.error} code={error.code} />}
     </form>
   );
 }
 
-function QuickActions({ limits, onDone }) {
-  const tiles = [
-    { href: '/retheme', icon: 'retheme', label: 'Re-theme a repo', sub: 'A draft pull request in a site’s design' },
-    { href: '/intel', icon: 'intel', label: 'Add a competitor', sub: 'Alerts, then the Monday brief' },
-    { href: '/connect', icon: 'connect', label: 'Connect an editor', sub: 'Brand rules in Cursor or Claude Code' },
+// Before the first site: the story, in order.
+function FirstSteps() {
+  const steps = [
+    ['Read a site', 'Paste your own site, or one whose design you like. designlang reads it in a real browser.'],
+    ['Watch it', 'Turn on a monitor and you get one clear alert when its colours, type or layout change.'],
+    ['Put it to work', 'Open a pull request that re-themes your repo to it, or hand it to Cursor and Claude Code.'],
   ];
   return (
-    <section className="ov-actions" aria-label="Quick actions">
-      <ReadSite limits={limits} onDone={onDone} />
-      {tiles.map((t) => (
-        <a key={t.href} href={t.href} className="ov-action">
-          <Icon name={t.icon} />
-          <span><b>{t.label}</b><span>{t.sub}</span></span>
-        </a>
+    <ol className="hm-steps" aria-label="How designlang works">
+      {steps.map(([t, b], i) => (
+        <li key={t}><span className="hm-step-n">{i + 1}</span><b>{t}</b><span>{b}</span></li>
       ))}
+    </ol>
+  );
+}
+
+function SiteRow({ p, watched, locked }) {
+  const colors = paletteOf(p.latest?.roles ? { roles: p.latest.roles } : null, 6);
+  const host = hostOfUrl(p.root_url);
+  return (
+    <li className="hm-site">
+      <a href={projectHref(p.id)} className="hm-site-main">
+        <span className="hm-site-swatch" aria-hidden="true">
+          {colors.length ? colors.map((c) => <span key={c.hex} style={{ background: c.hex }} />) : <span className="hm-site-swatch-none" />}
+        </span>
+        <span className="hm-site-text">
+          <b>{p.name || host}</b>
+          <span>{host}{p.latest ? `, read ${timeAgo(p.latest.created_at)}` : ', not read yet'}</span>
+        </span>
+      </a>
+      <span className={`hm-site-watch${watched ? ' is-on' : ''}`}>
+        {watched
+          ? <><i aria-hidden="true" />Watched</>
+          : locked
+            ? <button type="button" className="hm-link" onClick={() => openPaywall('pro_only', 'monitors')}>Watch</button>
+            : <a className="hm-link" href={`${projectHref(p.id)}#monitors`}>Watch</a>}
+      </span>
+      {locked
+        ? <button type="button" className="hm-link hm-site-act" onClick={() => openPaywall('pro_only', 'retheme')}>Re-theme to this</button>
+        : <a className="hm-link hm-site-act" href={`/retheme?project=${encodeURIComponent(p.id)}`}>Re-theme to this</a>}
+    </li>
+  );
+}
+
+function Sites({ data, locked }) {
+  const watched = new Set(data.monitors?.watched || []);
+  return (
+    <section className="hm-sites" aria-labelledby="hm-sites-h">
+      <header className="hm-sec-head">
+        <h2 id="hm-sites-h">Your sites</h2>
+        <span>{data.project_total}{data.limits ? ` of ${data.limits.max_projects}` : ''}</span>
+        {data.project_total > data.projects.length && <a className="hm-link" href="/projects">All projects</a>}
+      </header>
+      <ul className="hm-site-list">
+        {data.projects.map((p) => <SiteRow key={p.id} p={p} watched={watched.has(p.id)} locked={locked} />)}
+      </ul>
     </section>
   );
 }
 
-// ---- the three jobs ---------------------------------------------------------
-
-function Rethemes({ list, locked }) {
+function Changes({ d, locked }) {
+  const alerts = d.monitors?.alerts || [];
+  const prs = d.rethemes || [];
+  const brief = d.jobs?.intel;
   return (
-    <Panel id="ov-rt" title="Re-theme pull requests" action={list.length ? { href: '/retheme', label: 'New re-theme' } : null}>
-      {list.length === 0 ? (
-        <Empty action={locked ? { label: 'See what Re-theme does', onClick: () => openPaywall('pro_only', 'retheme') } : { href: '/retheme', label: 'Re-theme a repo' }}>
-          Paste a site you like and connect a repo. Your pull requests land here with a brand match score.
-        </Empty>
-      ) : (
-        <ul className="ov-rows">
-          {list.map((pr, i) => (
-            <li key={`${pr.url || pr.title}-${i}`}>
-              <a className="ov-row" href={pr.url || '/retheme'} {...(pr.url ? { target: '_blank', rel: 'noreferrer' } : {})}>
-                <span className={`ov-pill ov-pill-${pr.status}`}>{PR_STATE[pr.status] || 'Open'}</span>
-                <span className="ov-row-main"><b>{pr.title}</b><span>{[pr.repo && `${pr.repo}${pr.number ? ` #${pr.number}` : ''}`, pr.createdAt && timeAgo(pr.createdAt)].filter(Boolean).join(', ')}</span></span>
-                {pr.score != null && <span className="ov-score" title="Brand match">{pr.score}</span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-
-
-function Brief({ job, locked }) {
-  if (!job || job.state === 'empty') {
-    return (
-      <Panel id="ov-in" title="This week’s competitor brief">
-        <Empty action={locked ? { label: 'See what Competitor intel does', onClick: () => openPaywall('pro_only', 'intel') } : { href: '/intel', label: 'Add a competitor' }}>
-          Add a few competitors’ key pages. Changes arrive as alerts, and the brief arrives every Monday.
-        </Empty>
-      </Panel>
-    );
-  }
-  if (job.state === 'watching') {
-    return (
-      <Panel id="ov-in" title="This week’s competitor brief" action={{ href: '/intel', label: 'Competitor intel' }}>
-        <div className="ov-big">
-          <span className="ov-big-num">{job.watching}</span>
-          <span className="ov-big-sub">{job.watching === 1 ? 'group watched' : 'groups watched'}<span>{job.lastDigestAt ? `Last digest ${timeAgo(job.lastDigestAt)}` : 'Your first brief arrives next Monday'}</span></span>
-        </div>
-        <p className="ov-note"><a href="/intel">Add another competitor</a></p>
-      </Panel>
-    );
-  }
-  const b = job.brief;
-  return (
-    <Panel id="ov-in" title={b.current ? 'This week’s competitor brief' : 'Latest competitor brief'} action={{ href: '/intel', label: 'All briefs' }}>
-      <div className="ov-big">
-        <span className="ov-big-num">{b.changes}</span>
-        <span className="ov-big-sub">{b.changes === 1 ? 'change' : 'changes'}<span>{b.title}{b.createdAt ? `, ${timeAgo(b.createdAt)}` : ''}</span></span>
-      </div>
-      <a className="ov-btn ov-btn-quiet" href={b.url || '/intel'}>Read the brief</a>
-    </Panel>
-  );
-}
-
-// ---- library ------------------------------------------------------------------
-
-function Projects({ data, onRead }) {
-  return (
-    <Panel id="ov-pr" title="Recent projects" meta={`${data.project_total}${data.limits ? ` of ${data.limits.max_projects}` : ''}`} action={data.projects.length ? { href: '/projects', label: 'All projects' } : null} className="ov-span-8">
-      {data.projects.length === 0 ? (
-        <Empty action={{ label: 'Read your first site', onClick: onRead }}>
-          Read a site and its colours, type and spacing are saved as a project, with every later version kept beside it.
-        </Empty>
-      ) : (
-        <ul className="ov-projects">
-          {data.projects.map((p) => {
-            const colors = paletteOf(p.latest?.roles ? { roles: p.latest.roles } : null, 6);
-            return (
-              <li key={p.id}>
-                <a href={projectHref(p.id)} className="ov-proj">
-                  <span className="ov-swatches" aria-hidden="true">
-                    {colors.length ? colors.map((c) => <span key={c.hex} style={{ background: c.hex }} />) : <span className="ov-swatch-none" />}
-                  </span>
-                  <span className="ov-proj-text">
-                    <b>{p.name}</b>
-                    <span>{hostOfUrl(p.root_url)}, {p.snapshot_count} {p.snapshot_count === 1 ? 'snapshot' : 'snapshots'}{p.latest ? `, ${timeAgo(p.latest.created_at)}` : ''}</span>
-                  </span>
+    <aside className="hm-side" aria-label="What changed">
+      <section>
+        <h2 className="hm-side-h">What changed</h2>
+        {alerts.length ? (
+          <ul className="hm-feed">
+            {alerts.map((a) => (
+              <li key={a.id}>
+                <a href={a.project_id ? projectHref(a.project_id) : '/monitors'}>
+                  <span className={`hm-sev hm-sev-${a.severity === 'major' ? 'major' : 'minor'}`}>{a.severity === 'major' ? 'Major' : 'Minor'}</span>
+                  <b>{a.project_name || hostOfUrl(a.url)}</b>
+                  <span>{a.headline}</span>
+                  <time>{timeAgo(a.created_at)}</time>
                 </a>
               </li>
-            );
-          })}
-        </ul>
-      )}
-    </Panel>
+            ))}
+          </ul>
+        ) : (
+          <p className="hm-quiet">{d.monitors?.total ? `Nothing you watch has changed. ${d.monitors.active} ${d.monitors.active === 1 ? 'site' : 'sites'} watched.` : 'No sites watched yet. Watch one and changes show up here.'}</p>
+        )}
+      </section>
+
+      <section>
+        <h2 className="hm-side-h">Pull requests</h2>
+        {prs.length ? (
+          <ul className="hm-feed">
+            {prs.map((pr, i) => (
+              <li key={`${pr.url || pr.title}-${i}`}>
+                <a href={pr.url || '/retheme'} {...(pr.url ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                  <span className={`hm-sev hm-pr-${pr.status}`}>{PR_STATE[pr.status] || 'Open'}</span>
+                  <b>{pr.title}</b>
+                  <span>{[pr.repo && `${pr.repo}${pr.number ? ` #${pr.number}` : ''}`, pr.score != null && `brand match ${pr.score}`].filter(Boolean).join(', ')}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="hm-quiet">None yet. {locked ? <button type="button" className="hm-link" onClick={() => openPaywall('pro_only', 'retheme')}>Re-theme a repo</button> : <a className="hm-link" href="/retheme">Re-theme a repo</a>} to one of your sites.</p>
+        )}
+      </section>
+
+      <section>
+        <h2 className="hm-side-h">Competitors</h2>
+        {brief?.state === 'brief' ? (
+          <p className="hm-quiet"><a className="hm-link" href={brief.brief.url || '/intel'}>{brief.brief.title}</a>: {brief.brief.changes} {brief.brief.changes === 1 ? 'change' : 'changes'}{brief.brief.createdAt ? `, ${timeAgo(brief.brief.createdAt)}` : ''}.</p>
+        ) : brief?.state === 'watching' ? (
+          <p className="hm-quiet">Watching {brief.watching}. Your first brief arrives on Monday. <a className="hm-link" href="/intel">Competitors</a></p>
+        ) : (
+          <p className="hm-quiet">Not set up. {locked ? <button type="button" className="hm-link" onClick={() => openPaywall('pro_only', 'intel')}>Add competitors</button> : <a className="hm-link" href="/intel">Add competitors</a>} and get a brief every Monday.</p>
+        )}
+      </section>
+    </aside>
   );
 }
 
-function Alerts({ monitors, locked }) {
-  const has = monitors.alerts.length > 0;
-  return (
-    <Panel id="ov-al" title="Monitor alerts" meta={monitors.total ? `${monitors.active} active${monitors.failing ? `, ${monitors.failing} failing` : ''}` : null} action={monitors.total ? { href: '/monitors', label: 'Monitors' } : null} className="ov-span-4">
-      {!monitors.total ? (
-        <Empty action={locked ? { label: 'See what monitors do', onClick: () => openPaywall('pro_only', 'monitors') } : { href: '/monitors', label: 'Watch a site' }}>
-          Get an alert when a site you care about changes its design.
-        </Empty>
-      ) : !has ? (
-        <p className="ov-note">Nothing you watch has changed.</p>
-      ) : (
-        <ul className="ov-rows ov-rows-tight">
-          {monitors.alerts.map((a) => (
-            <li key={a.id}>
-              <a className="ov-row" href={a.project_id ? projectHref(a.project_id) : '/monitors'}>
-                <span className={`ov-dot ov-dot-${a.severity === 'major' ? 'bad' : 'warn'}`} aria-label={a.severity === 'major' ? 'Major' : 'Minor'} />
-                <span className="ov-row-main"><b>{a.project_name || hostOfUrl(a.url)}</b><span>{a.headline}</span></span>
-                <span className="ov-time">{timeAgo(a.created_at)}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
 
 function greeting(user) {
   const name = (user?.user_metadata?.full_name || user?.user_metadata?.name || '').trim().split(/\s+/)[0];
@@ -365,7 +278,7 @@ export default function OverviewView() {
       <header className="ov-head">
         <div>
           <h1>{hello}</h1>
-          <p>{today}{today && state.paid ? `. You’re on ${state.name}.` : today ? '.' : ''}</p>
+          <p>{today}{today && state.paid ? `. ${state.name} plan.` : today ? '.' : ''}</p>
         </div>
       </header>
 
@@ -382,7 +295,7 @@ export default function OverviewView() {
           <p>Run designlang on your machine instead: <code>npx designlang stripe.com</code></p>
         </section>
       )}
-      {summary.status === 'loading' && <SkeletonGrid count={6} lines={3} label="Loading your overview" />}
+      {summary.status === 'loading' && <SkeletonGrid count={3} lines={2} label="Loading your sites" />}
       {summary.status === 'error' && (
         <>
           <ErrorNote error={summary.error} code={summary.code} />
@@ -393,15 +306,15 @@ export default function OverviewView() {
       {summary.status === 'ready' && d && (
         <>
           <WelcomePanel />
-          <SetupGuide />
-          <AllowanceBand list={d.allowances || []} plan={state.plan} />
-          <QuickActions limits={d.limits} onDone={summary.refetch} />
-          <div className="ov-grid">
-            <Projects data={d} onRead={focusRead} />
-            <Alerts monitors={d.monitors} locked={locked} />
-            <div className="ov-span-6"><Rethemes list={d.rethemes || []} locked={locked} /></div>
-            <div className="ov-span-6"><Brief job={d.jobs?.intel} locked={locked} /></div>
-          </div>
+          <ReadBar limits={d.limits} onDone={summary.refetch} />
+          {d.projects.length === 0 ? (
+            <FirstSteps />
+          ) : (
+            <div className="hm-grid">
+              <Sites data={d} locked={locked} />
+              <Changes d={d} locked={locked} />
+            </div>
+          )}
         </>
       )}
     </div>

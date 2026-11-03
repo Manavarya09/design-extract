@@ -1,5 +1,5 @@
-/* The overview. White panels on the grey app background; one navy band for
-   this month's allowances is the only heavy block on the page. */
+/* The overview. Older panel styles stay for the welcome panel; Home itself
+   uses the hm- rules at the end of the file. */
 
 .ov { display: flex; flex-direction: column; gap: 16px; }
 .ov-head h1 { margin: 0; font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
@@ -174,4 +174,97 @@ a.ov-action:hover { border-color: var(--hairline-2); color: var(--fg); }
   .ov-meter-num { font-size: 20px; flex-wrap: wrap; }
   .ov-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .ov-swatches { height: 32px; }
+}
+
+/* ---- Home -------------------------------------------------------------------
+   One input at the top, your sites as the page's subject (their own colours do
+   the decorating), and a quiet column of what changed. No card grid, no stats
+   band: the credits live in the top bar. */
+
+.ov { max-width: 1240px; gap: 28px; }
+.ov-head h1 { font-size: clamp(26px, 2.8vw, 34px); letter-spacing: -0.03em; }
+
+.hm-link { border: 0; background: none; padding: 0; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--purple-ink); cursor: pointer; white-space: nowrap; }
+.hm-link:hover { color: var(--navy); }
+.hm-link:focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 3px; border-radius: 4px; }
+
+/* Read bar */
+.hm-read { display: flex; flex-direction: column; gap: 8px; }
+.hm-read-label { font-size: 13px; font-weight: 600; color: var(--fg-2); }
+.hm-read-row { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--hairline-2); transition: border-color .15s ease, box-shadow .15s ease; }
+.hm-read-row:focus-within { border-color: var(--purple-btn); box-shadow: 0 0 0 4px rgba(124, 92, 255, .14); }
+.hm-read-row input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 16px; color: var(--fg); outline: none; }
+.hm-read-row input::placeholder { color: var(--fg-3); }
+.hm-read-go { height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--navy); color: #fff; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.hm-read-go:hover { background: var(--navy-2); }
+.hm-read-go:disabled { opacity: .6; cursor: progress; }
+.hm-read-go:focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
+.hm-read-note { margin: 0 0 0 18px; font-size: 13px; color: var(--fg-3); }
+.hm-read-note a { color: var(--purple-ink); font-weight: 600; }
+
+/* First steps: a real sequence, so it is numbered */
+.hm-steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.hm-steps li { display: flex; flex-direction: column; gap: 6px; padding-top: 16px; border-top: 1px solid var(--hairline-2); }
+.hm-step-n { font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--purple-ink); font-variant-numeric: tabular-nums; }
+.hm-steps b { font-size: 16px; letter-spacing: -0.01em; }
+.hm-steps span:last-child { font-size: 14px; line-height: 1.55; color: var(--fg-2); max-width: 38ch; }
+
+/* Layout: sites, then the side column */
+.hm-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }
+
+.hm-sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.hm-sec-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.hm-sec-head span { font-size: 13px; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.hm-sec-head .hm-link { margin-left: auto; }
+
+/* Your sites */
+.hm-site-list { list-style: none; margin: 0; padding: 0 6px; border-radius: 18px; background: var(--surface); }
+.hm-site { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 24px; padding: 14px 12px; }
+.hm-site + .hm-site { border-top: 1px solid var(--hairline); }
+.hm-site-main { display: flex; align-items: center; gap: 16px; min-width: 0; color: inherit; text-decoration: none; border-radius: 10px; }
+.hm-site-main:hover b { color: var(--purple-ink); }
+.hm-site-main:focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 4px; }
+.hm-site-swatch { flex: none; display: flex; width: 176px; height: 48px; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(28, 31, 59, .08); }
+.hm-site-swatch span { flex: 1; }
+.hm-site-swatch-none { background: repeating-linear-gradient(135deg, var(--bg-2) 0 6px, transparent 6px 12px); }
+.hm-site-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hm-site-text b { font-size: 15.5px; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s ease; }
+.hm-site-text span { font-size: 13px; color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-site-watch { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--fg-3); min-width: 72px; }
+.hm-site-watch.is-on { color: var(--fg-2); font-weight: 600; }
+.hm-site-watch i { width: 7px; height: 7px; border-radius: 50%; background: #2fb36d; box-shadow: 0 0 0 3px rgba(47, 179, 109, .16); }
+
+/* What changed */
+.hm-side { display: flex; flex-direction: column; gap: 28px; padding-top: 2px; }
+.hm-side-h { margin: 0 0 10px; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+.hm-quiet { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--fg-3); }
+.hm-feed { list-style: none; margin: 0; padding: 0; }
+.hm-feed li + li { border-top: 1px solid var(--hairline); }
+.hm-feed a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; row-gap: 2px; align-items: baseline; padding: 10px 0; color: inherit; text-decoration: none; }
+.hm-feed a:hover b { color: var(--purple-ink); }
+.hm-feed b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-feed span:not(.hm-sev) { grid-column: 2 / 4; font-size: 13px; line-height: 1.45; color: var(--fg-2); }
+.hm-feed time { grid-column: 3; grid-row: 1; font-size: 12px; color: var(--fg-3); white-space: nowrap; }
+.hm-sev { grid-row: 1; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--bg-2); color: var(--fg-2); }
+.hm-sev-major { background: #fde8e8; color: #9b1c1c; }
+.hm-sev-minor { background: #fff4d6; color: #7a5300; }
+.hm-pr-open, .hm-pr-draft { background: var(--purple-tint, #efeaff); color: var(--purple-ink); }
+.hm-pr-merged { background: #e3f6ea; color: #17643a; }
+
+@media (max-width: 1080px) {
+  .hm-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .hm-side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+}
+@media (max-width: 720px) {
+  .hm-steps { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .hm-side { grid-template-columns: minmax(0, 1fr); }
+  .hm-site { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; }
+  .hm-site-main { grid-column: 1 / -1; }
+  .hm-site-swatch { width: 112px; height: 40px; }
+  .hm-site-watch { min-width: 0; }
+  .hm-site-act { justify-self: end; }
+  .hm-read-note { margin-left: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-read-row, .hm-site-text b { transition: none; }
 }

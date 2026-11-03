@@ -32,6 +32,8 @@ export function monitorSummary(monitors = [], alerts = [], limit = 5) {
     failing: count('failing'),
     paused: count('paused'),
     quota: count('quota'),
+    // Projects that have a monitor that is not paused, so Home can say which sites are watched.
+    watched: [...new Set(monitors.filter((m) => m.project_id && m.status !== 'paused').map((m) => m.project_id))],
     alerts: [...alerts]
       .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
       .slice(0, limit)
