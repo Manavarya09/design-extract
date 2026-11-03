@@ -15,7 +15,7 @@ const hex = (v, fallback) => (HEX.test(String(v)) ? String(v).toLowerCase() : fa
 const n = (v, lo, hi, fb = 0) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : fb);
 const family = (name) => (FONT.test(String(name)) ? `'${name}', ui-sans-serif, system-ui, sans-serif` : 'ui-sans-serif, system-ui, sans-serif');
 
-const css = (primary, accent) => `
+export const css = (primary, accent) => `
 :root{--primary:${primary};--on-primary:${inkOn(primary)};--accent:${accent};--on-accent:${inkOn(accent)};--lime:#d4f56b;--bg:#ececee;--card:#fff;--ink:#1c1f3b;--ink2:#4a4e6a;--line:rgba(28,31,59,.12);--soft:color-mix(in srgb,var(--accent) 12%,#fff)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -147,7 +147,12 @@ function example(ex) {
   return '';
 }
 
-function chapter(doc, c) {
+// The figures of one chapter as HTML (the app draws its edit view around these).
+export function renderFigures(doc, c) {
+  return c.status === 'rules' || c.status === 'empty' ? '' : figuresFor(doc, c.id).map((f) => figure(doc, f)).join('');
+}
+
+export function renderChapter(doc, c) {
   const num = chapterNumber(doc, c.id);
   let body = '';
   if (!c.blocks.length) body = `<p class="empty">${esc(c.note || 'Nothing was measured for this chapter.')}</p>`;
@@ -170,7 +175,7 @@ function chapter(doc, c) {
     flush();
     body = parts.join('');
   }
-  const figs = c.status === 'rules' ? '' : figuresFor(doc, c.id).map((f) => figure(doc, f)).join('');
+  const figs = renderFigures(doc, c);
   return `<section class="chapter" id="${esc(c.id)}"><div class="num">${esc(num)}</div><h2>${esc(c.title)}</h2>${body}${figs}</section>`;
 }
 
@@ -195,7 +200,7 @@ export function renderGuidelinesHtml(doc, { brand = null, title = null } = {}) {
 <body><div class="shell">
   <header class="cover">${logo ? `<img src="${logo}" alt="">` : name ? `<span class="org">${esc(name)}</span>` : ''}<span class="tag">Every claim cites a measured value</span><h1>${esc(heading)}</h1><p>${date ? `Measured ${esc(date)}` : ''}</p></header>
   <nav class="toc" aria-label="Contents"><b>Contents</b>${shown.map((c) => `<a href="#${esc(c.id)}"><span>${esc(chapterNumber(doc, c.id))}</span>${esc(c.title)}</a>`).join('')}</nav>
-  <main>${shown.map((c) => chapter(doc, c)).join('')}</main>
+  <main>${shown.map((c) => renderChapter(doc, c)).join('')}</main>
   <p class="foot">${footer}</p>
 </div></body></html>`;
 }
@@ -214,3 +219,38 @@ export const SHARE_HEADERS = {
   'x-frame-options': 'DENY',
   'content-security-policy': "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
 };
+
+// Prefix every selector of a stylesheet with `scope`, so the document styles
+// can sit inside the app without touching the rest of the page. :root and
+// body become the scope itself; html is dropped.
+export function scopeCss(sheet, scope) {
+  const scopeRules = (text) => {
+    const parts = [];
+    let k = 0;
+    while (k < text.length) {
+      const open = text.indexOf('{', k);
+      if (open < 0) break;
+      const sel = text.slice(k, open).trim();
+      let depth = 0;
+      let end = open;
+      for (; end < text.length; end++) {
+        if (text[end] === '{') depth++;
+        else if (text[end] === '}' && --depth === 0) break;
+      }
+      const inner = text.slice(open + 1, end);
+      if (sel.startsWith('@media') || sel.startsWith('@supports')) parts.push(`${sel}{${scopeRules(inner)}}`);
+      else {
+        const sels = sel.split(',').map((x) => x.trim()).filter(Boolean).map((x) => {
+          if (x === ':root' || x === 'body') return scope;
+          if (x === 'html') return null;
+          if (x === '*') return `${scope} *`;
+          return `${scope} ${x}`;
+        }).filter(Boolean);
+        if (sels.length) parts.push(`${sels.join(',')}{${inner}}`);
+      }
+      k = end + 1;
+    }
+    return parts.join('\n');
+  };
+  return scopeRules(sheet);
+}
