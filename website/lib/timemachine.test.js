@@ -14,6 +14,7 @@ import {
 import { detectRebrand, captureQuality, hamming } from './timemachine/rebrand.js';
 import { compactView, paletteStrip, finalizeTimeline, summarize, captureEntry, failedEntry, publicJob } from './timemachine/timeline.js';
 import { parsePlanBody, planHistory, mapStartError } from './timemachine/api.js';
+import { timeRail, yearMarkers, paletteFlow, typeLanes, pickCapture, prettyFont, changeBars, eta } from './timemachine/view.js';
 
 const fixture = (name) => readFileSync(new URL(`./timemachine/fixtures/${name}`, import.meta.url), 'utf8');
 const STRIPE = fixture('cdx-stripe.json');
@@ -429,4 +430,84 @@ test('publicJob exposes the timeline but no ids', () => {
   assert.ok(!text.includes('job-id'));
   assert.ok(!text.includes('"u"'));
   assert.equal(out.timeline[0].ts, '20150101000000');
+});
+
+// ---- the page's data ------------------------------------------------------------
+
+function sample() {
+  const mk = (ts, over) => captureEntry(pick(ts), snap(over), { snapshotId: `s${ts}` });
+  const entries = [
+    mk('20120301000000', {}),
+    mk('20140601000000', {}),
+    mk('20140901000000', {
+      roles: { primary: '#00a699', fontHeading: 'Cereal', fontBody: 'Cereal' },
+      fonts: [{ family: 'Cereal', share: 0.8 }, { family: 'Mono', share: 0.2 }],
+      colors: [{ hex: '#ffffff', share: 0.6 }, { hex: '#00a699', share: 0.2 }, { hex: '#484848', share: 0.1 }],
+    }),
+  ];
+  entries[1].rebrand = { headline: 'New palette' };
+  return entries;
+}
+
+test('timeRail places captures on a true time axis with year ticks', () => {
+  const { points, years } = timeRail(sample());
+  assert.equal(points[0].x, 0);
+  assert.equal(points[2].x, 1);
+  assert.ok(points[1].x > 0.5 && points[1].x < 0.9);
+  assert.equal(points[1].rebrand, true);
+  assert.deepEqual(years.map((y) => y.year), [2012, 2013, 2014]);
+  assert.ok(years.every((y) => y.x >= 0 && y.x <= 1));
+  assert.deepEqual(timeRail([]), { points: [], years: [] });
+  assert.equal(timeRail(sample().slice(0, 1)).points[0].x, 0.5);
+});
+
+test('yearMarkers marks the first capture of each year only', () => {
+  const m = yearMarkers(sample());
+  assert.deepEqual(Object.values(m), ['2012', '2014']);
+  assert.equal(m['20140601000000'], '2014');
+  assert.equal(m['20140901000000'], undefined);
+});
+
+test('paletteFlow makes one column per capture and ribbons for colours that carry on', () => {
+  const flow = paletteFlow(sample(), { width: 600, height: 200 });
+  assert.equal(flow.columns.length, 3);
+  for (const col of flow.columns) {
+    for (const b of col.blocks) assert.ok(b.y >= 0 && b.y + b.h <= 200.001, `block inside the area: ${b.y} ${b.h}`);
+    for (let i = 1; i < col.blocks.length; i++) assert.ok(col.blocks[i].y >= col.blocks[i - 1].y + col.blocks[i - 1].h);
+  }
+  assert.equal(flow.columns[0].x, 0);
+  assert.equal(flow.columns[2].x, 600 - 18);
+  const first = flow.links.filter((l) => l.from === '20120301000000');
+  assert.ok(first.length >= 3);                                                            // same palette twice: all carry over
+  assert.ok(flow.links.some((l) => l.from === '20140601000000' && l.hex === '#ffffff'));   // white carries into the new palette
+  assert.ok(!flow.links.some((l) => l.from === '20140601000000' && l.hex === '#00a699'));  // the new brand colour has nothing to join
+  assert.ok(flow.links.every((l) => /^M[\d.]+,[\d.]+ C/.test(l.d)));
+  assert.deepEqual(paletteFlow([]), { columns: [], links: [] });
+});
+
+test('typeLanes gives each typeface one lane with its role at each capture', () => {
+  const { lanes, captures } = typeLanes(sample());
+  assert.deepEqual(lanes.map((l) => l.label), ['Camphor', 'Cereal', 'Mono']);
+  const cereal = lanes.find((l) => l.family === 'cereal');
+  assert.equal(cereal.first, 2);
+  assert.equal(cereal.cells[0].role, 'heading');
+  assert.equal(lanes.find((l) => l.family === 'mono').cells[0].role, 'support');
+  assert.deepEqual(captures.map((c) => c.x), [0, 0.5, 1]);
+});
+
+test('pickCapture: two clicks pick two points, a third starts over, a click on a pick removes it', () => {
+  let sel = [];
+  sel = pickCapture(sel, '20150000000000');
+  sel = pickCapture(sel, '20120000000000');
+  assert.deepEqual(sel, ['20120000000000', '20150000000000']);       // earlier first
+  assert.deepEqual(pickCapture(sel, '20180000000000'), ['20180000000000']);
+  assert.deepEqual(pickCapture(sel, '20120000000000'), ['20150000000000']);
+});
+
+test('small display helpers', () => {
+  assert.equal(prettyFont('sohne-var'), 'Sohne Var');
+  assert.equal(prettyFont(null), '');
+  assert.equal(changeBars(sample()).length, 3);
+  assert.equal(eta(2), 'under a minute');
+  assert.equal(eta(10), 'about 5 minutes');
 });

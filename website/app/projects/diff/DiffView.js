@@ -230,7 +230,7 @@ export default function DiffView() {
           <div className="vt-head">
             <div style={{ minWidth: 0 }}>
               <h1 className="vt-title">What <strong>changed</strong></h1>
-              <p className="vt-sub">{hostOf(d.b.url)}, {formatWhen(d.a.created_at)} to {formatWhen(d.b.created_at)}</p>
+              <p className="vt-sub">{hostOf(d.b.url)}, {d.a.source === 'archive' ? d.a.label : formatWhen(d.a.created_at)} to {d.b.source === 'archive' ? d.b.label : formatWhen(d.b.created_at)}</p>
             </div>
           </div>
 
