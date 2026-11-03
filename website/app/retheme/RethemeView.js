@@ -286,7 +286,7 @@ export default function RethemeView() {
         <section className="vt-card rt-step rt-preview-card" aria-labelledby="rt-s4">
           <div className="rt-preview-head">
             <h2 id="rt-s4">Preview</h2>
-            {preview && <button type="button" className="vt-btn vt-btn-quiet vt-btn-sm" onClick={() => setDark((d) => !d)} aria-pressed={dark}>{dark ? 'Show default' : 'Show dark'}</button>}
+            {preview && preview.root?.background !== preview.dark?.background && <button type="button" className="vt-btn vt-btn-quiet vt-btn-sm" onClick={() => setDark((d) => !d)} aria-pressed={dark}>{dark ? 'Show light' : 'Show dark'}</button>}
           </div>
           {preview ? (
             <>
