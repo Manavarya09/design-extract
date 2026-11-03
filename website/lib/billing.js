@@ -14,6 +14,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { adminClient } from './account.js';
 import { sendBillingEmail } from './lifecycle-email.js';
+import { guardedFetch } from './ops/breaker.js';
 
 const WEBHOOK_TOLERANCE_S = 5 * 60;
 
@@ -84,7 +85,7 @@ export function billingConfigured(env = process.env) {
 }
 
 async function dodo(path, { method = 'POST', body } = {}) {
-  const res = await fetch(`${dodoBase()}${path}`, {
+  const res = await guardedFetch('dodo')(`${dodoBase()}${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${process.env.DODO_API_KEY}`,

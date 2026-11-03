@@ -7,6 +7,7 @@
 // gate is open; in production a missing config refuses live runs instead.
 
 import { createClient } from '@supabase/supabase-js';
+import { instrumentClient, supabaseClientOptions } from './ops/supabase-hooks.js';
 
 let admin;
 
@@ -16,9 +17,10 @@ export function accountsConfigured() {
 
 export function adminClient() {
   if (!admin) {
-    admin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+    admin = instrumentClient(createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
-    });
+      ...supabaseClientOptions(),
+    }));
   }
   return admin;
 }

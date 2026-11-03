@@ -24,6 +24,8 @@ export const COLORS = {
 const FONT = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
 const DEFAULT_SITE = 'https://designlang.app';
 
+import { guardedFetch } from './ops/breaker.js';
+
 export function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -44,7 +46,7 @@ export function emailConfig(env = process.env) {
  *   { sent: false, logged: true } no key set; the email was logged
  *   { sent: false, error }        Resend refused or the network failed
  */
-export async function sendEmail({ to, subject, html, text, headers }, { env = process.env, fetchImpl = fetch, log = console.log } = {}) {
+export async function sendEmail({ to, subject, html, text, headers }, { env = process.env, fetchImpl = guardedFetch('resend'), log = console.log } = {}) {
   const cfg = emailConfig(env);
   if (!cfg.key) {
     log(`[email] RESEND_API_KEY not set, not sending. To: ${to} | Subject: ${subject}\n${text}`);

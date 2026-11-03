@@ -8,6 +8,7 @@
 
 import { getBrowserOptions, getLocalBrowserOptions, openBrowser } from './browser.js';
 import { hostedGuardEnabled, getHostedGuard } from './net-guard.js';
+import { sharedBrowserPool } from './ops/browser-guard.js';
 
 // Subresource allowlist for the untrusted POST path. The brand book is
 // self-contained inline CSS plus Google Fonts, so we allow only data:
@@ -36,16 +37,22 @@ export async function renderBrandPdf(html, host, { trusted = false, footerHtml }
   const hosted = hostedGuardEnabled() ? await getHostedGuard() : null;
   const launchExtras = hosted ? { proxy: { server: hosted.egressProxy, bypass: '<-loopback>' } } : {};
   const opts = hosted ? await getLocalBrowserOptions() : await getBrowserOptions();
+  // A local Chromium comes from the shared pool: one warm browser, and every
+  // render gets its own page in its own fresh context, closed afterwards.
   let browser;
-  try {
-    browser = await openBrowser(chromium, opts, launchExtras);
-  } catch (e) {
-    if (opts.wsEndpoint) browser = await openBrowser(chromium, await getLocalBrowserOptions());
-    else throw e;
+  let lease = null;
+  if (!opts.wsEndpoint) {
+    lease = await sharedBrowserPool().lease();
+  } else {
+    try {
+      browser = await openBrowser(chromium, opts, launchExtras);
+    } catch (e) {
+      browser = await openBrowser(chromium, await getLocalBrowserOptions());
+    }
   }
 
   try {
-    const page = await browser.newPage();
+    const page = lease ? await lease.newPage() : await browser.newPage();
     // Bound every operation so a slow font CDN or remote browser can never
     // hang the function into a platform 504 — we'd rather render unstyled
     // than time out.
@@ -84,6 +91,7 @@ export async function renderBrandPdf(html, host, { trusted = false, footerHtml }
       footerTemplate: footerHtml || footerTemplate(host),
     });
   } finally {
-    try { await browser.close(); } catch { /* ignore */ }
+    if (lease) await lease.release();
+    else try { await browser.close(); } catch { /* ignore */ }
   }
 }
