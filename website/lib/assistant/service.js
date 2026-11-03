@@ -202,7 +202,13 @@ export async function handleHistory(request, deps) {
   if (!project) return fail(400, 'bad_project', 'A project id is required.');
   try {
     const rows = await deps.store.listMessages(s.user.id, project, 100);
-    return json({ messages: rows.map((m) => ({ id: m.id, role: m.role, content: m.content, mode: m.mode ?? null, createdAt: m.created_at })) });
+    // Preview variables so earlier generated components can be previewed again.
+    let vars = [];
+    try {
+      const loaded = await deps.store.loadFacts(s.user.id, project);
+      if (loaded?.snapshot) vars = previewVars(buildFacts({ snapshot: loaded.snapshot, bundle: loaded.bundle }));
+    } catch { /* previews fall back to unstyled tokens */ }
+    return json({ vars, messages: rows.map((m) => ({ id: m.id, role: m.role, content: m.content, mode: m.mode ?? null, createdAt: m.created_at })) });
   } catch {
     return fail(503, 'unavailable', 'Could not load the conversation. Try again in a minute.');
   }

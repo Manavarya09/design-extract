@@ -7,6 +7,7 @@ import { BUNDLE_FILES } from '../../../lib/vault/bundle-names.js';
 import { fontsOf, formatWhen, hostOf, paletteOf, spacingRows } from '../../../lib/vault/view.js';
 import MonitorsPanel from '../../monitors/MonitorsPanel';
 import ProjectAgentPanel from '../../components/context/ProjectAgentPanel';
+import AssistantPanel from '../../components/assistant/AssistantPanel';
 
 function useQueryParam(name) {
   const [value, setValue] = useState(undefined);
@@ -260,6 +261,7 @@ export default function ProjectView() {
 
                 <MonitorsPanel projectId={id} compact />
                 <ProjectAgentPanel projectId={id} />
+                <AssistantPanel projectId={id} />
               </div>
 
               <div className="vt-stack">
