@@ -336,6 +336,18 @@ describe('real-world patterns', () => {
     } finally { await close(); }
   });
 
+  it('a parked box and a sliding ticker are not overflow; a cut-off pricing table is', async (t) => {
+    if (!browser) return t.skip('no browser');
+    const { page, close } = await open('parked', { width: 320, height: 640 });
+    try {
+      await page.evaluate(applyRtl);
+      const { layout } = await page.evaluate(inspectPage, { checks: ['layout'] });
+      const over = byType(layout.issues, 'overflow-x').concat(byType(layout.issues, 'offscreen-start'));
+      assert.ok(!over.some((i) => /survey|marquee/.test(i.selector)), JSON.stringify(over));
+      assert.ok(over.some((i) => /pricing/.test(i.selector)), JSON.stringify(over));
+    } finally { await close(); }
+  });
+
   it('names the off-screen box that makes a flipped page scroll sideways', async (t) => {
     if (!browser) return t.skip('no browser');
     const { page, close } = await open('realworld');

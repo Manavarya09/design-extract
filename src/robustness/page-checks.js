@@ -155,7 +155,17 @@ export async function inspectPage(opts) {
   if (checks.has('layout')) {
     const issues = [];
     const doc = Math.max(root.scrollWidth, document.body ? document.body.scrollWidth : 0);
-    const horizontal = doc > vw + 1;
+    // Wider than the window is not the same as scrolling sideways: with
+    // overflow-x hidden on html or body the extra width is cut off instead.
+    // Try to scroll and see.
+    const canScroll = (() => {
+      const x0 = window.scrollX, y0 = window.scrollY;
+      window.scrollTo(rtl ? -1e6 : 1e6, y0);
+      const moved = Math.abs(window.scrollX - x0) > 1;
+      window.scrollTo(x0, y0);
+      return moved;
+    })();
+    const horizontal = doc > vw + 1 && canScroll;
     const clipsX = (cs) => cs.overflowX !== 'visible';
     const contained = (el) => {
       for (let p = el.parentElement; p && p !== document.body && p !== root; p = p.parentElement) {
@@ -179,6 +189,14 @@ export async function inspectPage(opts) {
       if (!wide && !start) continue;
       const cs = styleOf(el);
       if (hidden(el, cs) || cs.position === 'fixed' || inertOrHidden(el) || srOnly(el, r) || contained(el)) continue;
+      if (!horizontal) {
+        // The page does not scroll sideways, so this box is either parked off
+        // screen on purpose (bbc.co.uk's survey sits at -100000px) or the track
+        // of a ticker that slides through the window (notion.so's marquee).
+        if (r.right <= 0 || r.left >= vw || r.bottom + sy <= 0) continue;
+        const moving = (() => { try { return el.getAnimations({ subtree: true }).some((a) => a.playState === 'running'); } catch { return false; } })();
+        if (moving || /marquee|ticker/i.test(`${el.className} ${el.parentElement ? el.parentElement.className : ''}`)) continue;
+      }
       const parent = el.parentElement;
       if (parent && parent !== document.body && parent !== root) {
         const pr = rectOf(parent);
@@ -194,7 +212,9 @@ export async function inspectPage(opts) {
         severity: 'error',
         selector: selectorOf(el),
         text,
-        detail: wide ? `extends ${amount}px past the ${rtl ? 'left' : 'right'} edge` : `starts ${amount}px past the ${rtl ? 'right' : 'left'} edge, where a page cannot scroll`,
+        detail: wide
+          ? (horizontal ? `extends ${amount}px past the ${rtl ? 'left' : 'right'} edge` : `extends ${amount}px past the ${rtl ? 'left' : 'right'} edge and the page cannot scroll there, so that part is cut off`)
+          : `starts ${amount}px past the ${rtl ? 'right' : 'left'} edge, where a page cannot scroll`,
         amount,
         box: boxOf(r),
         key,
