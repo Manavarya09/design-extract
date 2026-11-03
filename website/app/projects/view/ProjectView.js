@@ -10,6 +10,7 @@ import ProjectAgentPanel from '../../components/context/ProjectAgentPanel';
 import { CreateShare } from '../../components/share/SharePanel';
 import '../../dashboard/dashboard.css';
 import CommentsDrawer, { openComments } from '../../components/workspace/CommentsDrawer';
+import AssistantPanel from '../../components/assistant/AssistantPanel';
 
 function useQueryParam(name) {
   const [value, setValue] = useState(undefined);
@@ -299,6 +300,7 @@ export default function ProjectView() {
 
                 <MonitorsPanel projectId={id} compact workspaceId={project.workspace_id} />
                 <ProjectAgentPanel projectId={id} />
+                <AssistantPanel projectId={id} />
               </div>
 
               <div className="vt-stack">
