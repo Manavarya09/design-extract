@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Marginalia from './Marginalia';
 import ResultViewer from './ResultViewer';
 import ShareExtractionButton from './ShareExtractionButton';
+import { queueLine } from '../../lib/queue-copy.js';
 
 const STAGE_LABEL = {
   crawl: 'walking DOM',
@@ -140,7 +141,7 @@ export default function HeroExtractor() {
       let body = null;
       try { body = await res.json(); } catch {}
       if (res.status === 429) {
-        setRateLimitMsg(body?.error || 'Rate limit reached. Try again in 24h.');
+        setRateLimitMsg([body?.error || 'Rate limit reached. Try again in 24h.', queueLine(body?.queue)].filter(Boolean).join(' '));
       } else if (res.status === 400) {
         setErrorMsg(body?.error || 'Invalid URL.');
       } else {

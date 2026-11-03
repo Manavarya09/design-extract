@@ -4,6 +4,7 @@
 
 import { extractDesignLanguage } from '../../../../../../../src/index.js';
 import { claimLiveRun, releaseRun } from '../../../../../../lib/account.js';
+import { laneFor, runTimeoutMs } from '../../../../../../lib/rate-limit.js';
 import { getBrowserOptions } from '../../../../../../lib/browser.js';
 import { assertPublicUrl, createRequestGuard } from '../../../../../../lib/vault/guard.js';
 import { fail, hostOf, requireUser, saveDesign } from '../../../../../../lib/vault/core.js';
@@ -46,14 +47,16 @@ export async function POST(request, { params }) {
   const claim = await claimLiveRun(request, 'extract', targetUrl, { units: 1, source: 'web', workspace: project.workspace_id });
   if (claim instanceof Response) return claim;
 
+  const lane = laneFor(claim);
   try {
     const design = await withTimeout(
       extractDesignLanguage(targetUrl, {
         ...(await getBrowserOptions()),
         requestGuard: createRequestGuard(),
         viewportScreenshot: true,
+        navTimeout: lane > 0 ? 60_000 : 30_000,
       }),
-      RUN_TIMEOUT_MS,
+      runTimeoutMs(lane, RUN_TIMEOUT_MS),
     );
 
     const saved = await saveDesign({ db, user, project, url: targetUrl, design, source: 'manual', runId: claim.runId });

@@ -139,6 +139,7 @@ export async function crawlPage(url, options = {}) {
     egressProxy,        // Hosted: URL of a filtering forward proxy Chromium runs behind;
                         // it is what sees redirect hops (context routing does not).
     viewportScreenshot = false, // Hosted: also return a WebP of the first viewport.
+    navTimeout = 30000, // Page navigation timeout (ms). Hosted Pro runs raise it for heavy sites.
     onScreencastFrame,  // Theatre: opt-in live frame sink. When set, a throttled
     screencastOpts,     // CDP screencast streams what the page paints during load.
   } = options;
@@ -245,7 +246,7 @@ export async function crawlPage(url, options = {}) {
       await page.coverage.startCSSCoverage();
     } catch { cssCoverageAvailable = false; }
 
-    await go(page, url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await go(page, url, { waitUntil: 'domcontentloaded', timeout: navTimeout });
     // Wait for network to settle — but don't hang on sites with persistent connections
     await page.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_MS }).catch(() => {});
     if (wait > 0) await page.waitForTimeout(wait);

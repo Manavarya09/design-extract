@@ -41,6 +41,7 @@ export function _resetRateLimit() {
 
 import { createHash } from 'node:crypto';
 import { hasStore, readJson, writeJson } from './store.js';
+export { queueLine } from './queue-copy.js';
 
 function rlPath(key) {
   return `ratelimit/${createHash('sha256').update(String(key)).digest('hex')}.json`;
@@ -104,16 +105,42 @@ export async function checkRateBlob(
   };
 }
 
+
 // Concurrency limit for reads that launch a browser (extract, motion, studio).
 // There is no site-wide daily cap any more: credits bound each user's usage,
 // and this bounds how many browsers run at once on the one machine. Up to
 // MAX_INTERACTIVE run together (default 2), up to MAX_QUEUE wait (default 6),
 // and anything beyond that is refused so the route can answer 429 with
 // Retry-After. One run per user at a time, when the caller passes a key.
-export function createSemaphore({ max = 2, maxQueue = 6 } = {}) {
+//
+// Priority lanes. Lane 0 is free, lane 1 is Pro (higher lanes are for plans
+// above Pro). A waiting run is ranked by `lane * boostMs + time waited`, so a
+// Pro run jumps ahead of free runs that arrived less than boostMs earlier, but
+// a free run that has waited longer than that is served first (aging, so free
+// users are never starved). Equal lanes are first come, first served. The last
+// `reserve` queue places are kept for paid lanes, so a burst of free runs can
+// never fill the whole queue.
+export const LANE_BOOST_MS = 30_000;
+
+// Which lane a claimLiveRun() result runs in: paid credits mean Pro or higher.
+export function laneFor(claim) {
+  return claim?.billed === 'paid' ? 1 : 0;
+}
+
+// Pro gets a longer budget for heavy sites; free keeps the base.
+export const PRO_TIMEOUT_FACTOR = 2;
+export function runTimeoutMs(lane, baseMs = 120_000) {
+  return lane > 0 ? baseMs * PRO_TIMEOUT_FACTOR : baseMs;
+}
+
+export function createSemaphore({
+  max = 2, maxQueue = 6, boostMs = LANE_BOOST_MS, reserve = Math.floor(maxQueue / 3), now = Date.now,
+} = {}) {
   let active = 0;
   const waiting = [];
   const holders = new Set();
+
+  const score = (w, t) => w.lane * boostMs + (t - w.at);
 
   function grant(key) {
     active += 1;
@@ -124,21 +151,42 @@ export function createSemaphore({ max = 2, maxQueue = 6 } = {}) {
       done = true;
       active -= 1;
       if (key) holders.delete(key);
-      const next = waiting.shift();
-      if (next) next.resolve(grant(next.key));
+      if (!waiting.length) return;
+      const t = now();
+      let best = 0;
+      for (let i = 1; i < waiting.length; i++) if (score(waiting[i], t) > score(waiting[best], t)) best = i;
+      const [next] = waiting.splice(best, 1);
+      next.resolve(grant(next.key));
     };
   }
 
+  // 1-based place a newcomer in `lane` would take in the queue right now.
+  function positionFor(lane = 0) {
+    const t = now();
+    const mine = lane * boostMs;
+    return waiting.filter((w) => score(w, t) >= mine).length + 1;
+  }
+
+  const queueInfo = (lane) => ({ position: positionFor(lane), size: waiting.length, max: maxQueue, lane, active });
+
   return {
-    // Resolves to { release } to go ahead, or { busy: 'full' | 'user' } to refuse.
-    acquire(key) {
-      if (key && (holders.has(key) || waiting.some((w) => w.key === key))) return Promise.resolve({ busy: 'user' });
+    // Resolves to { release } to go ahead, or { busy: 'full' | 'user', queue } to
+    // refuse (queue.position is the place the run would have had).
+    // `onQueue({ position, size, lane })` is called when the run has to wait.
+    acquire(key, { lane = 0, onQueue } = {}) {
+      if (key && (holders.has(key) || waiting.some((w) => w.key === key))) return Promise.resolve({ busy: 'user', queue: queueInfo(lane) });
       if (active < max) return Promise.resolve({ release: grant(key) });
-      if (waiting.length >= maxQueue) return Promise.resolve({ busy: 'full' });
+      const limit = lane > 0 ? maxQueue : Math.max(maxQueue - reserve, 0);
+      if (waiting.length >= limit) return Promise.resolve({ busy: 'full', queue: queueInfo(lane) });
+      const position = positionFor(lane);
       return new Promise((resolve) => {
-        waiting.push({ key, resolve: (release) => resolve({ release }) });
+        waiting.push({ key, lane, at: now(), resolve: (release) => resolve({ release, waited: true, position }) });
+        if (typeof onQueue === 'function') {
+          try { onQueue({ position, size: waiting.length, lane }); } catch { /* observer only */ }
+        }
       });
     },
+    position: positionFor,
     stats: () => ({ active, queued: waiting.length }),
   };
 }
@@ -150,15 +198,19 @@ const interactive = createSemaphore({
   maxQueue: Number(process.env.MAX_INTERACTIVE_QUEUE) || 6,
 });
 
-export function acquireInteractive(key) {
-  return interactive.acquire(key);
+// `opts.lane`: 0 free (default), 1 Pro. See laneFor().
+export function acquireInteractive(key, opts) {
+  return interactive.acquire(key, opts);
 }
 
-// The 429 for a refused acquireInteractive() result.
-export function busyResponse(busy, host) {
+// The 429 for a refused acquireInteractive() result. `queue` (from the refused
+// result) tells the page where the run stood, so it can say "5th in line".
+export function busyResponse(busy, host, queue) {
   const cli = `npx designlang ${host}`;
   const error = busy === 'user'
     ? 'You already have a run in progress. Wait for it to finish, then try again.'
     : `The site is busy with live reads right now. Try again in a moment, or run it locally: ${cli}`;
-  return Response.json({ error, cli }, { status: 429, headers: { 'retry-after': String(RETRY_AFTER_S) } });
+  const headers = { 'retry-after': String(RETRY_AFTER_S) };
+  if (queue?.position) headers['x-queue-position'] = String(queue.position);
+  return Response.json({ error, cli, ...(queue && { queue }) }, { status: 429, headers });
 }

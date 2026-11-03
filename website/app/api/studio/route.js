@@ -12,7 +12,7 @@ import { extractDesignLanguage } from '../../../../src/index.js';
 import { formatDtcgTokens } from '../../../../src/formatters/dtcg-tokens.js';
 import { studioHtml } from '../../../../src/studio.js';
 import { assertPublicUrl } from '../../../../website/lib/net-guard.js';
-import { acquireInteractive, busyResponse } from '../../../../website/lib/rate-limit.js';
+import { acquireInteractive, busyResponse, laneFor } from '../../../../website/lib/rate-limit.js';
 import { claimLiveRun, releaseRun } from '../../../../website/lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../../website/lib/cache.js';
 import { getBrowserOptions, getLocalBrowserOptions, isBrowserlessFailure } from '../../../../website/lib/browser.js';
@@ -66,10 +66,10 @@ export async function POST(request) {
   if (claim instanceof Response) return claim;
   let release = () => {};
   if (!cached) {
-    const slot = await acquireInteractive(claim.user?.id);
+    const slot = await acquireInteractive(claim.user?.id, { lane: laneFor(claim) });
     if (slot.busy) {
       await releaseRun(claim);
-      return busyResponse(slot.busy, new URL(targetUrl).hostname);
+      return busyResponse(slot.busy, new URL(targetUrl).hostname, slot.queue);
     }
     release = slot.release;
   }

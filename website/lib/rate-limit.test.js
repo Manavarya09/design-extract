@@ -1,6 +1,8 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkRate, createSemaphore, _resetRateLimit } from './rate-limit.js';
+import {
+  checkRate, createSemaphore, laneFor, runTimeoutMs, busyResponse, queueLine, _resetRateLimit,
+} from './rate-limit.js';
 
 beforeEach(() => _resetRateLimit());
 
@@ -63,7 +65,7 @@ test('semaphore runs up to max, queues the next, refuses past the queue', async 
   await Promise.resolve();
   assert.equal(c, undefined, 'third waits');
   assert.deepEqual(sem.stats(), { active: 2, queued: 1 });
-  assert.deepEqual(await sem.acquire(), { busy: 'full' });
+  assert.equal((await sem.acquire()).busy, 'full');
   a.release();
   await pending;
   assert.equal(typeof c.release, 'function');
@@ -76,7 +78,7 @@ test('semaphore runs up to max, queues the next, refuses past the queue', async 
 test('semaphore allows one run per user and release is idempotent', async () => {
   const sem = createSemaphore({ max: 3, maxQueue: 0 });
   const a = await sem.acquire('u1');
-  assert.deepEqual(await sem.acquire('u1'), { busy: 'user' });
+  assert.equal((await sem.acquire('u1')).busy, 'user');
   assert.equal(typeof (await sem.acquire('u2')).release, 'function');
   a.release();
   a.release();

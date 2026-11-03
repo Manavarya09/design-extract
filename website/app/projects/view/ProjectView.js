@@ -242,6 +242,7 @@ export default function ProjectView() {
             </div>
             <div className="vt-chips">
               <CommentsDrawer snapshot={current} />
+              <a className="vt-btn vt-btn-quiet" href={`/projects/deep?id=${encodeURIComponent(id)}`}>Deep Crawl</a>
               {canEdit && (
                 <button type="button" className="vt-btn" onClick={rerun} disabled={busy}>
                   {busy ? 'Reading the site…' : 'Read again (1 credit)'}
@@ -279,7 +280,7 @@ export default function ProjectView() {
                           <div className="vt-snap-strip" aria-hidden>
                             {paletteOf({ roles: s.roles }, 6).map((c) => <Swatch key={c.hex} hex={c.hex} size="sm" />)}
                           </div>
-                          {(s.label || s.source === 'monitor') && <span className="vt-meta">{s.label || 'From a monitor'}</span>}
+                          {(s.label || s.source === 'monitor' || s.source === 'deep') && <span className="vt-meta">{s.label || (s.source === 'deep' ? 'From a Deep Crawl' : 'From a monitor')}</span>}
                           <div className="vt-snap-actions">
                             {current?.id !== s.id && <button type="button" className="vt-link" onClick={() => setSelected(s.id)}>View</button>}
                             {canEdit && <button type="button" className="vt-link" onClick={() => pin(s)}>{s.pinned ? 'Unpin' : 'Pin'}</button>}

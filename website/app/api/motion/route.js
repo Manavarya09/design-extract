@@ -8,7 +8,7 @@
 
 import { extractDesignLanguage } from '../../../../src/index.js';
 import { assertPublicUrl } from '../../../lib/net-guard.js';
-import { acquireInteractive, busyResponse } from '../../../lib/rate-limit.js';
+import { acquireInteractive, busyResponse, laneFor } from '../../../lib/rate-limit.js';
 import { claimLiveRun, releaseRun } from '../../../lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../lib/cache.js';
 import { getBrowserOptions, getLocalBrowserOptions, isBrowserlessFailure } from '../../../lib/browser.js';
@@ -66,10 +66,10 @@ export async function POST(request) {
   const claim = await claimLiveRun(request, 'motion', targetUrl);
   if (claim instanceof Response) return claim;
   if (cached?.design) return Response.json(present(cached.design, true));
-  const slot = await acquireInteractive(claim.user?.id);
+  const slot = await acquireInteractive(claim.user?.id, { lane: laneFor(claim) });
   if (slot.busy) {
     await releaseRun(claim);
-    return busyResponse(slot.busy, host);
+    return busyResponse(slot.busy, host, slot.queue);
   }
 
   try {
