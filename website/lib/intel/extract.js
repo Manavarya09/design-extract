@@ -7,6 +7,8 @@ import { HEADINGS, isEl, lineOf, pageMeta, walk } from './tree.js';
 import { isNoiseRegion } from './noise.js';
 import { extractPricing } from './pricing.js';
 
+// A short pill such as "New Loops →" or "Beta: Agents" is an announcement, not a call to action.
+export const PILL_RE = /^(new|beta|introducing|announcing|launch(ing)?|now live)\b[\s:–—-]*\S.{0,60}$/i;
 export const LAUNCH_RE = /\b(introducing|announcing|new:|now available|now in (beta|ga)|just (launched|shipped)|launch(ed|ing)?|meet\s+\w+|is here|public beta|early access|series [a-e]\b|raised|acquires|acquired)/i;
 const BADGE_RE = /^(new|beta|preview|alpha|early access|coming soon|soon|updated|new!)$/i;
 const CTA_MAX = 32;
@@ -114,7 +116,7 @@ function leafLabels(container, filter) {
 function navOf(nodes, base) {
   const navs = nodes.filter(([n, p]) => isEl(n) && (n.tag === 'nav' || n.attrs?.role === 'navigation') && !inTag(p, ['footer']) && !p.some((x) => x.tag === 'nav'));
   const header = nodes.find(([n, p]) => isEl(n) && n.tag === 'header' && !inTag(p, ['main', 'article', 'section', 'footer']));
-  const roots = navs.length ? [navs[0][0], ...(navs[1] && (!navs[1][0].box || navs[1][0].box[1] < 150) ? [navs[1][0]] : [])] : header ? [header[0]] : [];
+  const roots = navs.length ? [navs[0][0], ...(navs[1] && navs[1][0].box && navs[1][0].box[1] < 150 ? [navs[1][0]] : [])] : header ? [header[0]] : [];
   const seen = new Set();
   const items = [];
   for (const r of roots) {
@@ -203,19 +205,26 @@ export function extractPage(root, { url, kind = 'other', viewportH = 900 } = {})
       const leafish = !(n.children || []).some((c) => isEl(c) && !['a', 'span', 'strong', 'em', 'b', 'i', 'br', 'code', 'sup', 'mark'].includes(c.tag));
       if (!leafish) continue;
       const t = textLine(n);
-      if (!past && !announcement && t.length >= 6 && t.length <= 90 && LAUNCH_RE.test(t)) announcement = t;
+      if (!past && !announcement && t.length >= 6 && t.length <= 90 && (LAUNCH_RE.test(t) || PILL_RE.test(t))) announcement = t;
       if (past && !subhead && ['p', 'div', 'span', 'h2', 'h3'].includes(n.tag) && t.length >= 25 && t.length <= 320 && t !== headline) subhead = t;
     }
     ctas = leafLabels(hero, (n, parents) => (n.tag === 'a' || n.tag === 'button') && n.attrs?.role !== 'tab' && !inTag(parents, ['nav']) && !parents.some((p) => p.attrs?.role === 'tablist'))
       .map((x) => x.text).filter((t) => t.length >= 2 && t.length <= CTA_MAX && t !== announcement);
+    const pill = ctas.find((t) => PILL_RE.test(t));
+    if (pill && !announcement) announcement = pill;
+    ctas = ctas.filter((t) => !PILL_RE.test(t));
     ctas = [...new Set(ctas)].slice(0, 3);
   }
   // An announcement bar across the top of the page counts too.
+  // With layout: a short strip in the top 140px. Without: anything above the
+  // headline, outside the nav.
   if (!announcement) {
-    for (const [n] of nodes) {
-      if (!isEl(n) || !n.box || n.box[1] > 140 || n.box[3] > 90) continue;
+    for (const [n, parents] of nodes) {
+      if (head && n === head[0]) break;
+      if (!isEl(n) || inTag(parents, ['nav']) || n.tag === 'nav') continue;
+      if (n.box ? n.box[1] > 140 || n.box[3] > 90 : false) continue;
       const t = textLine(n);
-      if (t.length >= 6 && t.length <= 110 && LAUNCH_RE.test(t) && !(n.children || []).some((c) => isEl(c) && textLine(c) === t)) { announcement = t; break; }
+      if (t.length >= 6 && t.length <= 110 && (LAUNCH_RE.test(t) || PILL_RE.test(t)) && !(n.children || []).some((c) => isEl(c) && textLine(c) === t)) { announcement = t; break; }
     }
   }
 
