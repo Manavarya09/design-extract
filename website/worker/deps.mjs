@@ -5,6 +5,7 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { adminClient } from '../lib/account.js';
+import { publishConfirmedChange } from '../lib/changelog/publish.js';
 import { assertPublicCompat } from '../lib/monitors-api.js';
 import { createRequestGuard } from '../lib/net-guard.js';
 import { getLocalBrowserOptions } from '../lib/browser.js';
@@ -56,8 +57,7 @@ export async function createDeps(env = process.env) {
   const userEmail = async (userId) =>
     (await db.from('profiles').select('email').eq('id', userId).maybeSingle()).data?.email || null;
 
-  // Stream A's assertPublicUrl (async, resolves DNS), with a temporary
-  // fallback to the synchronous check inside assertPublicCompat.
+  // The network guard's DNS-resolving entry check.
   const assertPublicUrl = assertPublicCompat;
 
   async function fetchRobots(pageUrl) {
@@ -151,6 +151,10 @@ export async function createDeps(env = process.env) {
     },
     async insertCheck(row) {
       must(await db.from('monitor_checks').insert(row), 'insert check');
+    },
+    // Never throws; does nothing when the project has no published log.
+    publishChange(change) {
+      return publishConfirmedChange(db, change);
     },
     async insertAlert(row) {
       must(await db.from('alerts').insert(row), 'insert alert');

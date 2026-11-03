@@ -106,6 +106,12 @@ export async function runCheck(monitor, deps) {
           user_id: monitor.user_id, monitor_id: monitor.id, from_snapshot: last.id, to_snapshot: snapshotId,
           severity: d.alert.severity, summary: buildSummary(d.alert, monitor.url),
         });
+        // A confirmed change also goes on the project's public changelog, if it has one.
+        if (deps.publishChange) {
+          await deps.publishChange({
+            projectId: monitor.project_id, fromSnapshot: last.id, toSnapshot: snapshotId, diff, occurredAt: now,
+          });
+        }
       }
     }
     await deps.insertCheck({
