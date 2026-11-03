@@ -19,7 +19,7 @@ export default function DocsHome() {
     <DocsShell current="">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [breadcrumbLd([['designlang', '/'], ['Docs', '/docs']])] }} />
       <h1 className="h1" style={{ fontSize: 'clamp(36px, 5vw, 60px)', marginBottom: 14 }}>Help <strong>center</strong></h1>
-      <p className="lede">Guides for the free CLI and for designlang Cloud. Search from the box on the left, or pick a topic.</p>
+      <p className="lede">Guides for the free CLI and for designlang Cloud. Use the search box, or pick a topic.</p>
       {groups.map((g) => (
         <section key={g.group} aria-labelledby={`g-${g.group}`}>
           <h2 className="dk-group" id={`g-${g.group}`}>{g.group}</h2>
