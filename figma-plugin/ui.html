@@ -3,98 +3,224 @@
   <head>
     <meta charset="utf-8" />
     <style>
-      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 16px; font-size: 13px; color: #0A0908; background: #F3F1EA; }
-      h1 { font-size: 16px; margin: 0 0 4px 0; }
-      p  { margin: 0 0 12px 0; color: #555; line-height: 1.45; }
-      label { display: block; margin-bottom: 4px; color: #333; font-weight: 500; }
-      input[type="text"], textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #0A0908; background: #fff; font: inherit; border-radius: 0; }
-      textarea { min-height: 100px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
-      .row { display: flex; gap: 8px; margin-top: 12px; }
-      button { flex: 1; padding: 10px 12px; border: 1px solid #0A0908; background: #0A0908; color: #F3F1EA; font: inherit; font-weight: 600; cursor: pointer; }
-      button.secondary { background: #F3F1EA; color: #0A0908; }
+      :root {
+        --navy: #1b1d3a; --ink: #1c1f3b; --muted: #5b5f7a; --purple: #8a4fe0; --purple-hover: #7a3fd0;
+        --purple-ink: #6d3fc4; --tint: #ece2fc; --lime: #d4f56b; --page: #f4f4f6; --card: #ffffff; --hair: #e3e3e8;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 14px; font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--page); }
+      .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 2px; }
+      .brand span { background: var(--lime); padding: 0 6px; border-radius: 8px; }
+      .lede { margin: 0 0 12px; color: var(--muted); }
+      .card { background: var(--card); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
+      .card h2 { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
+      .step { display: inline-block; min-width: 20px; height: 20px; line-height: 20px; text-align: center; margin-right: 6px; border-radius: 999px; background: var(--tint); color: var(--purple-ink); font-size: 12px; }
+      label { display: block; margin: 8px 0 4px; font-weight: 600; color: var(--muted); font-size: 12px; }
+      input[type="text"], input[type="password"], select, textarea {
+        width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--hair); border-radius: 12px; background: #fff; color: var(--ink); font: inherit;
+      }
+      textarea { height: 90px; padding: 8px 12px; font: 11px/1.5 ui-monospace, Menlo, monospace; resize: vertical; }
+      input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--purple); outline-offset: 1px; }
+      .row { display: flex; gap: 8px; align-items: center; }
+      .row > * { flex: 1; }
+      .row > button { flex: 0 0 auto; }
+      button { height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--purple); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+      button:hover { background: var(--purple-hover); }
+      button.quiet { background: var(--tint); color: var(--purple-ink); }
+      button.quiet:hover { background: #e2d3fa; }
+      button.big { width: 100%; height: 42px; font-size: 14px; margin-top: 4px; }
       button:disabled { opacity: 0.5; cursor: not-allowed; }
-      .status { margin-top: 10px; font-size: 12px; color: #555; min-height: 18px; }
-      .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-      .tab { padding: 6px 10px; border: 1px solid #0A0908; cursor: pointer; background: #F3F1EA; color: #0A0908; font-weight: 500; }
-      .tab.active { background: #0A0908; color: #F3F1EA; }
-      .panel { display: none; }
-      .panel.active { display: block; }
+      .check { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; font-weight: 400; color: var(--ink); font-size: 12px; }
+      .check input { margin-top: 2px; }
+      .hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+      .hint a { color: var(--purple-ink); }
+      .status { min-height: 20px; margin: 4px 2px 8px; font-size: 12px; }
+      .status.ok { background: var(--lime); color: var(--navy); padding: 10px 14px; border-radius: 14px; font-weight: 600; }
+      .status.err { background: #fde7e4; color: #b42318; padding: 10px 14px; border-radius: 14px; }
+      .warn { margin: 6px 0 0; padding-left: 16px; color: var(--muted); font-size: 12px; }
+      .hidden { display: none; }
+      details summary { cursor: pointer; font-weight: 700; font-size: 12px; color: var(--purple-ink); }
     </style>
   </head>
   <body>
-    <h1>designlang</h1>
-    <p>Import design tokens from any website into Figma Variables.</p>
+    <p class="brand">design<span>lang</span> sync</p>
+    <p class="lede">Variables, modes, text and effect styles from a saved project. Run it again to update in place.</p>
 
-    <div class="tabs">
-      <div class="tab active" data-tab="url">From URL</div>
-      <div class="tab" data-tab="paste">Paste JSON</div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <div class="card">
+      <h2><span class="step">1</span>Project</h2>
+      <div id="has-projects" class="hidden">
+        <label for="project">Saved project</label>
+        <div class="row">
+          <select id="project"></select>
+          <button id="remove" class="quiet" type="button">Remove</button>
+        </div>
+      </div>
+      <details id="add-box" open>
+        <summary>Add a project key</summary>
+        <label for="key">Context key (starts with dlk_)</label>
+        <input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="dlk_..." />
+        <div class="row" style="margin-top:8px"><button id="add" type="button">Add project</button></div>
+        <p class="hint">Create a key on your project page at designlang.app/connect. It stays in this Figma install and is only sent to designlang.app.</p>
+      </details>
     </div>
 
-    <div id="panel-url" class="panel active">
-      <label for="url">Website URL</label>
-      <input type="text" id="url" placeholder="https://stripe.com" />
-      <p style="font-size: 11px; color: #777; margin-top: 6px;">Uses the hosted extractor at <code>designlang.manavaryasingh.com</code>. For full control, use the CLI locally and paste the Figma JSON.</p>
+    <div class="card" id="pick-card">
+      <h2><span class="step">2</span>Snapshot</h2>
+      <label for="snapshot">Snapshot to sync</label>
+      <select id="snapshot"></select>
+      <label for="dark">Dark mode from</label>
+      <select id="dark"></select>
+      <p class="hint" id="pick-hint"></p>
     </div>
 
-    <div id="panel-paste" class="panel">
-      <label for="json">Paste <code>*-figma-variables.json</code></label>
-      <textarea id="json" placeholder='{ "collections": [...] }'></textarea>
+    <div class="card">
+      <h2><span class="step">3</span>Sync</h2>
+      <label class="check"><input type="checkbox" id="stale" /> Remove variables designlang made earlier that are no longer in this snapshot</label>
+      <button id="sync" class="big" type="button" disabled>Sync to Figma</button>
+      <p class="hint" id="last"></p>
+      <ul class="warn" id="warnings"></ul>
     </div>
 
-    <div class="row">
-      <button id="run">Import tokens</button>
-      <button id="cancel" class="secondary">Close</button>
-    </div>
-    <div class="status" id="status"></div>
+    <details class="card">
+      <summary>Import a figma-variables.json file instead</summary>
+      <textarea id="json" placeholder='{ "collections": [...] }' aria-label="Figma variables JSON"></textarea>
+      <button id="import" class="quiet" type="button" style="margin-top:8px">Import JSON</button>
+    </details>
 
     <script>
-      const tabs = document.querySelectorAll(".tab");
-      const panels = {
-        url: document.getElementById("panel-url"),
-        paste: document.getElementById("panel-paste"),
+      var API = "https://api.designlang.app";
+      var KEY_RE = /^dlk_[A-Za-z0-9_-]{43}$/;
+      var $ = function (id) { return document.getElementById(id); };
+      var state = { projects: [], lastSync: {}, info: null, busy: false };
+
+      function say(text, kind) { var s = $("status"); s.textContent = text || ""; s.className = "status" + (kind ? " " + kind : ""); }
+      function post(msg) { parent.postMessage({ pluginMessage: msg }, "*"); }
+      function current() { return state.projects[$("project").selectedIndex] || null; }
+      function fill(select, items) {
+        select.textContent = "";
+        items.forEach(function (it) { var o = document.createElement("option"); o.value = it[0]; o.textContent = it[1]; select.appendChild(o); });
+      }
+
+      // The API answers { error: "text" } or JSON-RPC { error: { message } }.
+      function errText(body, res) {
+        var e = body && body.error;
+        if (typeof e === "string") return e;
+        if (e && e.message) return e.message;
+        return res.status === 401 ? "The key was rejected. It may have been revoked." : "designlang answered " + res.status + ".";
+      }
+
+      async function get(key, qs) {
+        var res = await fetch(API + "/api/context/figma" + qs, { headers: { authorization: "Bearer " + key } });
+        var body = null;
+        try { body = await res.json(); } catch (e) { /* not JSON */ }
+        if (!res.ok) throw new Error(errText(body, res));
+        return body;
+      }
+
+      function when(iso) { try { return new Date(iso).toLocaleString(); } catch (e) { return iso; } }
+      function render() {
+        var has = state.projects.length > 0;
+        $("has-projects").classList.toggle("hidden", !has);
+        $("add-box").open = !has;
+        $("sync").disabled = !has || state.busy || !state.info;
+        var p = current();
+        $("last").textContent = p && state.lastSync[p.id] ? "Last synced " + when(state.lastSync[p.id]) + ". Syncing again updates in place." : "";
+      }
+
+      async function pickProject() {
+        var p = current();
+        state.info = null;
+        fill($("snapshot"), [["", "Loading..."]]);
+        fill($("dark"), [["", "None"]]);
+        render();
+        if (!p) return;
+        try {
+          var info = await get(p.key, "?list=1");
+          state.info = info;
+          fill($("snapshot"), [["", info.canPick ? "Latest" : "Pinned snapshot"]].concat(info.canPick ? info.snapshots.map(function (s) { return [s.id, (s.label || "Snapshot") + " - " + when(s.createdAt)]; }) : []));
+          fill($("dark"), [["", "None"]].concat(info.canPick ? info.snapshots.map(function (s) { return [s.id, (s.label || "Snapshot") + " - " + when(s.createdAt)]; }) : []));
+          $("snapshot").disabled = $("dark").disabled = !info.canPick;
+          $("pick-hint").textContent = info.canPick
+            ? "For dark mode, save a dark-mode capture of the same site in your project and pick it here."
+            : "This key is pinned to one snapshot. Create a key that follows the latest snapshot (Pro) to pick snapshots and dark mode.";
+          say("");
+        } catch (e) { say(e.message, "err"); }
+        render();
+      }
+
+      $("add").onclick = async function () {
+        var key = $("key").value.trim();
+        if (!KEY_RE.test(key)) { say("That does not look like a designlang key. It starts with dlk_.", "err"); return; }
+        say("Checking the key...");
+        try {
+          var info = await get(key, "?list=1");
+          var name = info.project && info.project.name ? info.project.name : "Project";
+          state.projects = state.projects.filter(function (p) { return p.key !== key; }).concat([{ key: key, name: name, id: info.project.id }]);
+          post({ type: "storage-set", projects: state.projects });
+          $("key").value = "";
+          fill($("project"), state.projects.map(function (p, i) { return [String(i), p.name]; }));
+          $("project").selectedIndex = state.projects.length - 1;
+          say("Added " + name + ".", "ok");
+          pickProject();
+        } catch (e) { say(e.message, "err"); }
       };
-      tabs.forEach((t) =>
-        t.addEventListener("click", () => {
-          tabs.forEach((x) => x.classList.remove("active"));
-          Object.values(panels).forEach((p) => p.classList.remove("active"));
-          t.classList.add("active");
-          panels[t.dataset.tab].classList.add("active");
-        })
-      );
 
-      const status = document.getElementById("status");
-      document.getElementById("cancel").onclick = () => parent.postMessage({ pluginMessage: { type: "cancel" } }, "*");
-
-      document.getElementById("run").onclick = async () => {
-        const active = document.querySelector(".tab.active").dataset.tab;
-        status.textContent = "Working…";
-        if (active === "paste") {
-          const raw = document.getElementById("json").value.trim();
-          if (!raw) { status.textContent = "Paste the Figma Variables JSON first."; return; }
-          try {
-            const parsed = JSON.parse(raw);
-            parent.postMessage({ pluginMessage: { type: "import", data: parsed } }, "*");
-          } catch (e) { status.textContent = "Invalid JSON: " + e.message; }
-        } else {
-          const url = document.getElementById("url").value.trim();
-          if (!url) { status.textContent = "Enter a URL first."; return; }
-          try {
-            const res = await fetch(`https://designlang.manavaryasingh.com/api/extract?format=figma&url=${encodeURIComponent(url)}`);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            parent.postMessage({ pluginMessage: { type: "import", data } }, "*");
-          } catch (e) {
-            status.textContent = "Failed: " + e.message + ". Try pasting JSON instead.";
-          }
-        }
+      $("remove").onclick = function () {
+        var p = current();
+        if (!p) return;
+        state.projects = state.projects.filter(function (x) { return x !== p; });
+        post({ type: "storage-set", projects: state.projects });
+        fill($("project"), state.projects.map(function (x, i) { return [String(i), x.name]; }));
+        say("Removed " + p.name + " from this Figma install. The key itself is still valid until you revoke it on designlang.app.");
+        pickProject();
       };
 
-      onmessage = (e) => {
-        const msg = e.data.pluginMessage;
+      $("project").onchange = pickProject;
+
+      $("sync").onclick = async function () {
+        var p = current();
+        if (!p) return;
+        state.busy = true; render(); say("Fetching tokens...");
+        $("warnings").textContent = "";
+        try {
+          var qs = [];
+          if ($("snapshot").value) qs.push("snapshot=" + encodeURIComponent($("snapshot").value));
+          if ($("dark").value) qs.push("dark=" + encodeURIComponent($("dark").value));
+          var dto = await get(p.key, qs.length ? "?" + qs.join("&") : "");
+          say("Writing to Figma...");
+          post({ type: "sync", dto: dto, removeStale: $("stale").checked });
+        } catch (e) { state.busy = false; render(); say(e.message, "err"); }
+      };
+
+      $("import").onclick = function () {
+        var raw = $("json").value.trim();
+        if (!raw) { say("Paste the Figma Variables JSON first.", "err"); return; }
+        try { post({ type: "import", data: JSON.parse(raw) }); } catch (e) { say("Invalid JSON: " + e.message, "err"); }
+      };
+
+      onmessage = function (e) {
+        var msg = e.data && e.data.pluginMessage;
         if (!msg) return;
-        if (msg.type === "done") status.textContent = `Imported ${msg.variableCount} variables across ${msg.collectionCount} collections.`;
-        if (msg.type === "error") status.textContent = "Error: " + msg.message;
+        if (msg.type === "storage") {
+          state.projects = msg.projects || []; state.lastSync = msg.lastSync || {};
+          fill($("project"), state.projects.map(function (p, i) { return [String(i), p.name]; }));
+          render(); pickProject();
+        }
+        if (msg.type === "done") {
+          state.busy = false;
+          var p = current();
+          if (p) { state.lastSync[p.id] = new Date().toISOString(); post({ type: "storage-set", projects: state.projects, lastSync: state.lastSync }); }
+          say(msg.summary, "ok");
+          var ul = $("warnings"); ul.textContent = "";
+          (msg.warnings || []).slice(0, 8).forEach(function (w) { var li = document.createElement("li"); li.textContent = w; ul.appendChild(li); });
+          render();
+        }
+        if (msg.type === "error") { state.busy = false; render(); say(msg.message, "err"); }
       };
+
+      post({ type: "storage-get" });
     </script>
   </body>
 </html>

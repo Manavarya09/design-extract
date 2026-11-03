@@ -74,9 +74,9 @@ async function serverFor(deps, auth) {
   return server;
 }
 
-// Shared by the MCP and system endpoints: bearer token -> rate limits -> key
+// Shared by the MCP, system and integration endpoints (build: false skips loading the project's server): bearer token -> rate limits -> key
 // lookup (spending `units` calls) -> the project's server.
-async function authenticate(request, deps, units) {
+export async function authenticate(request, deps, units, { build = true } = {}) {
   const ip = clientIp(request);
   const token = bearerToken(request);
   const unauthorized = () => rpcError(401, -32001, 'Missing or invalid token.', { 'www-authenticate': 'Bearer realm="designlang"' });
@@ -111,6 +111,7 @@ async function authenticate(request, deps, units) {
     deps.limiter.take(`bad:${ip}`, LIMITS.badAuthPerIpPerMinute, 60_000);
     return { response: unauthorized() };
   }
+  if (!build) return { auth };
   const server = await serverFor(deps, auth);
   if (!server) {
     return { response: rpcError(404, -32004, 'The snapshot this token serves is no longer available. Create a new token and pick another snapshot.') };

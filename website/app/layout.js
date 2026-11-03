@@ -185,6 +185,7 @@ function Footer() {
             <a href="/spec">DESIGN.md spec</a>
             <a href="/vs/design-extractor">vs design-extractor</a>
             <a href="/pricing">Pricing</a>
+            <a href="/integrations">Integrations</a>
           </div>
           <div className="ftr-col">
             <span className="ftr-title">Install</span>

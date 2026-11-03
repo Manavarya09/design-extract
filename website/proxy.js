@@ -16,19 +16,24 @@ const CORS = {
   Vary: 'Origin',
 };
 
+// Bearer-token endpoints called from the Figma plugin (an iframe whose origin
+// is "null") and from CI: no cookies, so any origin may read them.
+const OPEN_PATHS = new Set(['/api/context/figma', '/api/context/extract']);
+
 export function proxy(request) {
   const origin = request.headers.get('origin') ?? '';
-  const allowed = ALLOWED_ORIGINS.includes(origin);
+  const open = OPEN_PATHS.has(request.nextUrl.pathname);
+  const allowed = open || ALLOWED_ORIGINS.includes(origin);
 
   if (request.method === 'OPTIONS') {
     return new NextResponse(null, {
       status: 204,
-      headers: { ...(allowed && { 'Access-Control-Allow-Origin': origin }), ...CORS },
+      headers: { ...(allowed && { 'Access-Control-Allow-Origin': open ? '*' : origin }), ...CORS },
     });
   }
 
   const response = NextResponse.next();
-  if (allowed) response.headers.set('Access-Control-Allow-Origin', origin);
+  if (allowed) response.headers.set('Access-Control-Allow-Origin', open ? '*' : origin);
   for (const [k, v] of Object.entries(CORS)) response.headers.set(k, v);
   return response;
 }

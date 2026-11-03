@@ -5,14 +5,12 @@
   "main": "code.js",
   "ui": "ui.html",
   "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
   "capabilities": [],
   "permissions": [],
   "networkAccess": {
-    "allowedDomains": [
-      "https://designlang.manavaryasingh.com",
-      "https://design-extract-beta.vercel.app",
-      "https://registry.npmjs.org"
-    ],
-    "reasoning": "Fetches extracted design tokens from the designlang hosted extractor or a user-provided JSON URL."
+    "allowedDomains": ["https://api.designlang.app"],
+    "devAllowedDomains": ["http://localhost:3000"],
+    "reasoning": "Reads your saved project's design tokens from designlang.app with the context key you paste. Read-only."
   }
 }
