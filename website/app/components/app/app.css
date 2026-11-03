@@ -136,7 +136,7 @@ html.dla-locked, html.dla-locked body { overflow: hidden; }
   border: 1px solid var(--hairline-2); background: var(--surface); color: var(--fg); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
 }
 .dla-allow:hover { border-color: rgba(28, 31, 59, 0.3); }
-.dla-allow svg { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--lime); color: var(--navy); }
+.dla-allow svg { flex: none; width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--lime); color: var(--navy); }
 .dla-allow b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .dla-allow-more { color: var(--ap-muted); padding-left: 8px; border-left: 1px solid var(--hairline-2); }
 .dla-allow.is-low svg { background: var(--purple-tint); color: var(--purple-ink); }
