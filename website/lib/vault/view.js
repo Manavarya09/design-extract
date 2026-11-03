@@ -59,14 +59,18 @@ export const isHex = (v) => typeof v === 'string' && HEX.test(v);
 // A short human label for the key: "colors.role.primary" -> "Primary colour".
 export function labelFor(change) {
   const key = String(change?.key || '');
-  const [group, kind, name] = key.split('.');
+  const parts = key.split('.');
+  const [group, kind, name] = parts;
   const nice = (s) => String(s || '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
   if (group === 'colors' && kind === 'role') return `${cap(nice(name))} colour`;
   if (group === 'colors') return 'Palette colour';
   if (group === 'font') return `${cap(nice(kind))} font`;
   if (group === 'spacing' && kind === 'base') return 'Spacing base unit';
   if (group === 'spacing') return 'Spacing step';
-  if (group === 'type') return 'Type size';
+  if (group === 'type' && kind === 'weight') return `${cap(nice(name))} weight`.trim();
+  if (group === 'type' && kind === 'size') return 'Type size';
+  if (group === 'type') return cap(nice(parts.slice(1).join(' '))) || 'Type';
+  if (group === 'tokens') return `Token ${parts.slice(2).join('.') || parts[1] || ''}`.trim();
   if (group === 'radii') return 'Corner radius';
   if (group === 'shadows') return 'Shadow';
   if (group === 'motion') return 'Motion duration';

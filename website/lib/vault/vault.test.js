@@ -51,6 +51,12 @@ test('categoryOf folds engine names into the six groups', () => {
   assert.equal(labelFor({ key: 'colors.role.fontBody' }), 'Font body colour');
 });
 
+test('labelFor names weights, sizes and tokens', () => {
+  assert.equal(labelFor({ key: 'type.weight.heading' }), 'Heading weight');
+  assert.equal(labelFor({ key: 'type.size.16' }), 'Type size');
+  assert.equal(labelFor({ key: 'tokens.color.brand.800' }), 'Token brand.800');
+});
+
 test('spacingRows lines two scales up on one axis', () => {
   const rows = spacingRows({ spacing: { scale: [4, 8] } }, { spacing: { scale: [8, 12] } });
   assert.deepEqual(rows, [

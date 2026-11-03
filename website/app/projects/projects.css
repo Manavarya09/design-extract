@@ -140,7 +140,7 @@
 
 /* Screenshot */
 .vt-shot { width: 100%; border-radius: 16px; background: var(--raised); aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
-.vt-shot-empty { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 16px; background: var(--raised); color: var(--fg-3); font-size: 14px; text-align: center; padding: 16px; }
+.vt-shot-empty { display: grid; place-items: center; min-height: 120px; aspect-ratio: 16 / 4; border-radius: 16px; background: var(--raised); color: var(--fg-3); font-size: 14px; text-align: center; padding: 16px; }
 
 /* Diff view */
 .vt-diff-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: center; padding: 28px 32px; border-radius: var(--radius-lg); }
