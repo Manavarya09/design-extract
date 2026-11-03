@@ -51,7 +51,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; color: var(--navy); }
 .brand img { border-radius: 7px; display: block; }
-.brand span { color: var(--purple-btn); }
+.brand .word span { color: var(--purple-btn); }
 .acct {
   display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px;
   border-radius: 999px; border: 1px solid var(--hairline-2); background: var(--surface);
