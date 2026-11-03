@@ -34,10 +34,12 @@ test('the pages show the unavailable state instead of breaking', async ({ page }
   const before = await credits('pro');
 
   await page.goto(`/projects/view?id=${project}`);
-  const ask = page.getByRole('textbox', { name: /Message|Ask/i }).last();
-  await ask.fill('What are the primary colours?');
-  await page.getByRole('button', { name: 'Send' }).click();
-  await expect(page.getByText(/no AI provider|own OpenAI or Anthropic/).first()).toBeVisible();
+  // The assistant says how to turn it on and won't send (so it can't charge).
+  await expect(page.getByText(/Add an OpenAI or Anthropic API key/)).toBeVisible();
+  await page.locator('#as-input').fill('What are the primary colours?');
+  await expect(page.locator('form button.as-btn', { hasText: 'Send' })).toBeDisabled();
+  await expect(page.getByText('Nothing is charged until a key is added.')).toBeVisible();
+  await page.locator('#as-input').scrollIntoViewIfNeeded();
   await shot(page, 'ai-01-assistant');
 
   await page.goto(`/projects/guidelines?id=${project}`);

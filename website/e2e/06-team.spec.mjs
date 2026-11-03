@@ -66,13 +66,12 @@ test('the seat limit: 3 members + 2 open invites fill Team, the 6th is refused',
 
   // The page says the same, with the Team and Agency upgrade.
   await signIn(page, 'team');
-  await page.goto(`/workspace?id=${ws}`);
-  const email = page.getByLabel(/email/i).first();
-  await email.fill(USERS.spare4.email);
-  await page.getByRole('button', { name: /Invite|Send/ }).first().click();
-  const d = page.getByRole('dialog');
-  await expect(d).toBeVisible();
-  await expect(d).toContainText('Add more people to your workspace');
+  await page.goto('/workspace');
+  await page.getByRole('combobox', { name: 'Workspace' }).selectOption({ label: 'E2E Team' });
+  await expect(page.getByRole('heading', { name: 'E2E Team' })).toBeVisible();
+  await expect(page.locator('.ws-seatfull')).toContainText('All 5 seats are taken or held by open invites');
+  await expect(page.locator('.ws-invite-form input[type=email]')).toBeDisabled();
+  await expect(page.getByText('0 seats left')).toBeVisible();
   await shot(page, 'team-03-seat-limit');
 });
 
