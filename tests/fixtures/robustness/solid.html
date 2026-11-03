@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solid fixture</title>
+<style>
+  :root { color-scheme: light dark; --bg: #ffffff; --fg: #1b1d3a; --accent: #5b3df5; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14142b; --fg: #f1f0ff; --accent: #b9a8ff; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  header, main { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  nav a, button { min-height: 44px; min-width: 44px; padding: 0.5rem 1rem; border: 2px solid var(--accent); border-radius: 8px; color: var(--fg); background: transparent; font: inherit; text-decoration: none; display: inline-flex; align-items: center; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+  .card { border: 1px solid var(--accent); border-radius: 12px; padding: 1rem; }
+  .card p, h1, h2 { overflow-wrap: anywhere; }
+  .success, .danger { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; font-weight: 700; }
+  .success { border: 2px solid #1b7a3a; color: var(--fg); }
+  .danger { border: 2px dashed #b3261e; color: var(--fg); }
+  p a { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: no-preference) { .pulse { animation: pulse 1.2s infinite alternate; } }
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.6; } }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio Northwind</h1>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><button type="button">Menu</button></nav>
+</header>
+<main>
+  <p>We build calm, <a href="#work">readable software</a> for teams that care about the details.</p>
+  <div class="cards">
+    <article class="card"><h2>Fast reads</h2><p>Short copy that wraps and grows without breaking the box around it.</p><span class="pulse success">Saved: all good</span></article>
+    <article class="card"><h2>Clear states</h2><p>Every state carries a word as well as a colour, so nothing depends on seeing red.</p><span class="danger">Error: try again</span></article>
+    <article class="card"><h2>Honest forms</h2><p>Labels, hints and controls that keep their edges in any theme.</p><button type="button">Send message</button></article>
+  </div>
+</main>
+</body>
+</html>
