@@ -13,7 +13,7 @@ import CommentsDrawer, { openComments } from '../../components/workspace/Comment
 import AssistantPanel from '../../components/assistant/AssistantPanel';
 import DeepOptions from './DeepOptions';
 import DeepPanel from './DeepPanel';
-import { anyDeep, rerunLabel } from '../../../lib/deep.js';
+import { anyCapture, totalLabel } from '../../../lib/pro-capture.js';
 
 function useQueryParam(name) {
   const [value, setValue] = useState(undefined);
@@ -176,7 +176,7 @@ function ComparePicker({ project, timeline, defaultA, defaultB }) {
 // What the deep options delivered, for the note after a re-run.
 function deepNote(result, asked) {
   const parts = [];
-  for (const [key, label] of [['responsive', 'responsive extraction'], ['interactions', 'interaction capture']]) {
+  for (const [key, label] of [['responsive', 'responsive extraction'], ['interactions', 'interaction capture'], ['edge', 'edge-state capture'], ['provenance', 'provenance']]) {
     if (!asked[key]) continue;
     parts.push(result[key] ? `${label} saved` : `${label} found nothing, so its credits were returned`);
   }
@@ -193,11 +193,11 @@ export default function ProjectView() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
   const [note, setNote] = useState(null);
-  const [deep, setDeep] = useState({ responsive: false, interactions: false });
+  const [deep, setDeep] = useState({ responsive: false, interactions: false, edge: false, provenance: false });
 
   const rerun = async () => {
     setBusy(true); setActionError(null); setNote(null);
-    const res = await vaultFetch(`/api/vault/projects/${id}/rerun`, { method: 'POST', body: JSON.stringify(anyDeep(deep) ? { deep } : {}) });
+    const res = await vaultFetch(`/api/vault/projects/${id}/rerun`, { method: 'POST', body: JSON.stringify(anyCapture(deep) ? { deep } : {}) });
     setBusy(false);
     if (!res.ok) { setActionError(res.body); return; }
     setNote(`${res.body.duplicate ? 'Nothing changed since the last snapshot, so nothing new was saved.' : 'Saved a new snapshot.'}${res.body.deep ? deepNote(res.body.deep, deep) : ''}`);
@@ -260,12 +260,12 @@ export default function ProjectView() {
               <a className="vt-btn vt-btn-quiet" href={`/projects/debt?id=${encodeURIComponent(id)}`}>Design Debt</a>
               {canEdit && (
                 <button type="button" className="vt-btn" onClick={rerun} disabled={busy}>
-                  {busy ? 'Reading the site…' : rerunLabel(deep)}
+                  {busy ? 'Reading the site…' : totalLabel(deep)}
                 </button>
               )}
             </div>
           </div>
-          {busy && <p className="vt-note" role="status">Reading {hostOf(project.root_url)}. {anyDeep(deep) ? 'Deep options take a minute or two.' : 'This takes about 20 seconds.'}</p>}
+          {busy && <p className="vt-note" role="status">Reading {hostOf(project.root_url)}. {anyCapture(deep) ? 'Deep options take a minute or two.' : 'This takes about 20 seconds.'}</p>}
           {note && <p className="vt-banner" role="status" style={{ padding: '12px 18px', borderRadius: 16, background: 'var(--lime)', color: 'var(--navy)', fontWeight: 500 }}>{note}</p>}
           {actionError && <ErrorNote error={actionError.error} code={actionError.code} />}
           {canEdit && <DeepOptions deep={deep} onChange={setDeep} limits={data.limits} disabled={busy} />}
