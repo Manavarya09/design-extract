@@ -104,10 +104,10 @@ table.cmp.mk-cmp td { vertical-align: top; }
 .dk-home-grid > :last-child:nth-child(3n+1):not(:only-child) { grid-column: span 3; }
 @media (max-width: 980px) {
   .dk-home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dk-home-grid > :last-child:not(:only-child) { grid-column: auto; }
+  .dk-home-grid > :last-child:nth-child(n):not(:only-child) { grid-column: auto; }
   .dk-home-grid > :last-child:nth-child(odd):not(:only-child) { grid-column: span 2; }
 }
-@media (max-width: 600px) { .dk-home-grid > :last-child:not(:only-child) { grid-column: auto; } }
+@media (max-width: 600px) { .dk-home-grid > :last-child:nth-child(n):not(:only-child) { grid-column: auto; } }
 @media (max-width: 600px) { .dk-home-grid { grid-template-columns: 1fr; } }
 .dk-group { margin: 40px 0 14px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
 
