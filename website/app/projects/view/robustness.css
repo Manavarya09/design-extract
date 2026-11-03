@@ -95,6 +95,19 @@
 .rb-issues ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
 .rb-issues li { display: grid; gap: 2px; font-size: 13px; color: var(--fg-2); min-width: 0; }
 .rb-issues code { font-family: var(--ff-mono); font-size: 12px; color: var(--fg); overflow-wrap: anywhere; }
+.rb-issue-text { color: var(--navy); font-size: 14px; line-height: 1.45; }
+.rb-issues li { padding: 10px 0; border-top: 1px solid var(--hairline-2); }
+.rb-issues li:first-child { border-top: 0; }
+.rb-more { margin: 0 0 10px; }
+.rb-crop { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 10px; background: #fff; margin-top: 6px; border: 1px solid var(--hairline-2); }
+.rb-crop img { position: absolute; max-width: none; height: auto; }
+.rb-crop-mark { position: absolute; border: 2px solid #e5484d; border-radius: 4px; box-shadow: 0 0 0 9999px rgba(27,29,58,.12); pointer-events: none; }
+.rb-headline { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--navy); max-width: 75ch; }
+.rb-cell-line { font-size: 12.5px; line-height: 1.4; color: var(--fg-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.rb-wcag-more { margin-top: 10px; font-size: 13.5px; }
+.rb-wcag-more summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.rb-wcag-more ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; color: var(--fg-2); overflow-wrap: anywhere; }
+.rb-faint { margin: 10px 0 0; }
 .rb-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .rb-dot-error { background: var(--navy); }
 .rb-dot-warn { background: var(--purple-btn); }
