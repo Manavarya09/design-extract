@@ -11,6 +11,7 @@ const LINKS = [
   ['/studio', 'Studio'],
   ['/motion', 'Motion'],
   ['/pricing', 'Pricing'],
+  ['/docs', 'Docs'],
 ];
 
 export default function NavLinks() {

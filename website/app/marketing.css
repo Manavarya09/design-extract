@@ -133,3 +133,14 @@ table.cmp.mk-cmp td { vertical-align: top; }
 .mk-edge { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--raised); color: var(--fg-2); white-space: nowrap; }
 .mk-edge.is-us { background: var(--lime); color: var(--navy); }
 .mk-edge.is-them { background: var(--purple-tint); color: var(--purple-ink); }
+
+/* Cloud launch entry on /changelog. */
+.cl-cloud { max-width: 72ch; margin: 0 0 56px; padding: clamp(24px, 4vw, 40px); border-radius: var(--radius-lg); background: var(--lime); color: var(--navy); scroll-margin-top: 96px; }
+.cl-cloud-date { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.cl-cloud-title { margin: 0 0 14px; font-size: clamp(28px, 4vw, 40px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.1; }
+.cl-cloud-title strong { font-weight: 800; }
+.cl-cloud-lede, .cl-cloud-planned { margin: 0 0 18px; font-size: 16px; line-height: 1.6; }
+.cl-cloud h3 { margin: 26px 0 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+.cl-cloud-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15.5px; line-height: 1.55; }
+.cl-cloud a { text-decoration: underline; text-underline-offset: 3px; color: var(--navy); }
+.cl-cloud :focus-visible { outline-color: var(--navy); }

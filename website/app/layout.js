@@ -188,11 +188,27 @@ function Footer() {
             <a href="/gallery">Gallery</a>
             <a href="/spec">DESIGN.md spec</a>
             <a href="/vs/design-extractor">vs design-extractor</a>
+            <a href="/compare/dembrandt">vs Dembrandt</a>
             <a href="/pricing">Pricing</a>
             <a href="/integrations">Integrations</a>
           </div>
           <div className="ftr-col">
-            <span className="ftr-title">Install</span>
+            <span className="ftr-title">Cloud</span>
+            <a href="/features/time-machine">Time Machine</a>
+            <a href="/features/monitoring">Monitoring</a>
+            <a href="/features/brand-context">Brand Context</a>
+            <a href="/features/deep-crawl">Deep Crawl</a>
+            <a href="/features/competitor-watch">Competitor Watch</a>
+            <a href="/features/agency">Agency</a>
+          </div>
+          <div className="ftr-col">
+            <span className="ftr-title">Docs</span>
+            <a href="/docs">Help center</a>
+            <a href="/docs/cli-reference">CLI reference</a>
+            <a href="/docs/api">API reference</a>
+            <a href="/docs/mcp">MCP setup</a>
+            <a href="/changelog">Changelog</a>
+            <span className="ftr-title" style={{ marginTop: 14 }}>Install</span>
             <a href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer">npm</a>
             <a href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noreferrer">GitHub source</a>
             <a href="https://github.com/Manavarya09/design-extract/releases" target="_blank" rel="noreferrer">Releases</a>
@@ -203,7 +219,9 @@ function Footer() {
             <a href="/features#mcp">Claude Code (MCP)</a>
             <a href="/features#mcp">Cursor (MCP)</a>
             <a href="/features#mcp">Windsurf (MCP)</a>
-            <a href="/features#emitters">Figma plugin</a>
+            <a href="/docs/figma-plugin">Figma plugin</a>
+            <a href="/docs/github-action">GitHub Action</a>
+            <a href="/docs/chrome-extension">Chrome extension</a>
           </div>
           <div className="ftr-col">
             <span className="ftr-title">Crawlers</span>
