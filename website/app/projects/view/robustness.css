@@ -3,10 +3,13 @@
    no heavy outlines. */
 
 /* ---- Tabs on the project page ---- */
-.rb-tabs { display: flex; gap: 6px; padding: 5px; margin: 0 0 22px; border-radius: 999px; background: var(--raised); width: fit-content; max-width: 100%; }
-.rb-tab { min-height: 40px; padding: 0 20px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--fg-2); background: transparent; display: inline-flex; align-items: center; gap: 8px; transition: background .15s ease, color .15s ease; }
+.rb-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; margin: 0 0 22px; border-radius: 24px; background: var(--raised); width: fit-content; max-width: 100%; }
+.rb-tab { min-height: 40px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--fg-2); background: transparent; display: inline-flex; align-items: center; gap: 8px; transition: background .15s ease, color .15s ease; text-decoration: none; }
 .rb-tab:hover { color: var(--fg); }
 .rb-tab[aria-selected='true'] { background: var(--navy); color: #fff; }
+.rb-tab-link { color: var(--purple-btn); }
+.rb-tab-link:hover { color: var(--navy); background: var(--purple-soft); }
+@media (max-width: 540px) { .rb-tab { min-height: 36px; padding: 0 12px; font-size: 14px; } }
 .rb-tab:focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
 
 .rb { display: grid; gap: 18px; min-width: 0; }
