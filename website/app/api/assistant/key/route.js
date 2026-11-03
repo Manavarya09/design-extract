@@ -1,4 +1,4 @@
-// /api/assistant/key — the user's own Anthropic key. GET says whether one is
+// /api/assistant/key — the user's own OpenAI or Anthropic key. GET says whether one is
 // saved (masked, never the key), POST saves it encrypted, DELETE removes it.
 // (CORS allows POST and DELETE but not PUT, so saving is a POST.)
 

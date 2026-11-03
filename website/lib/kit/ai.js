@@ -3,8 +3,8 @@
 // (streaming, usage accounting) with no tools: the facts are in the request,
 // and they are the validated ones from spec.js.
 
-import { openUpstream, runConversation } from '../assistant/provider.js';
-import { KIT_MODEL, KIT_SYSTEM_PROMPT, allowedDoc, estimateCostUsd } from './config.js';
+import { AIError } from '../ai/provider.js';
+import { KIT_MODEL, KIT_SYSTEM_PROMPT, allowedDoc } from './config.js';
 import { PROPS } from './decl.js';
 import { KINDS, sanitizeDef } from './defs.js';
 import { specForModel } from './spec.js';
@@ -15,8 +15,6 @@ export class KitModelError extends Error {
     this.kind = kind;
   }
 }
-
-const NO_TOOLS = { run: async () => ({ content: JSON.stringify({ error: 'No tools in this request.' }), isError: true }) };
 
 // First balanced {...} in the text, parsed. Tolerates a code fence or a stray sentence.
 export function extractJson(text) {
@@ -58,24 +56,24 @@ export function parseComponents(text, { only = null, allowedVars = null } = {}) 
   return Object.keys(defs).length ? { defs, dropped } : null;
 }
 
-async function ask({ deps, apiKey, payload, signal }) {
-  const body = {
-    model: KIT_MODEL.id,
-    max_tokens: KIT_MODEL.maxTokens,
-    system: KIT_SYSTEM_PROMPT,
-    messages: [{ role: 'user', content: JSON.stringify(payload) }],
-    ...KIT_MODEL.request,
-  };
-  const first = await openUpstream({ fetchImpl: deps.fetch, apiKey, body, signal });
-  if (!first.ok) throw new KitModelError(first.kind, `The model request failed (${first.kind}).`);
-  const out = await runConversation({ fetchImpl: deps.fetch, apiKey, body, first, toolbox: NO_TOOLS, signal, emit: () => {} });
+async function ask({ ai, payload, signal }) {
+  let out;
+  try {
+    out = await ai.chat({
+      tier: KIT_MODEL.tier, maxTokens: KIT_MODEL.maxTokens, effort: KIT_MODEL.effort,
+      system: KIT_SYSTEM_PROMPT, messages: [{ role: 'user', content: JSON.stringify(payload) }], signal,
+    });
+  } catch (err) {
+    if (err instanceof AIError) throw new KitModelError(err.kind, `The model request failed (${err.kind}).`);
+    throw err;
+  }
   if (out.stopReason === 'refusal') throw new KitModelError('refusal', 'The model declined this request.');
   if (out.stopReason === 'max_tokens') throw new KitModelError('truncated', 'The model ran out of room before finishing.');
-  return { text: out.text, usage: out.usage, costUsd: estimateCostUsd('generate', out.usage) };
+  return { text: out.text, usage: out.usage, costUsd: out.costUsd, model: out.model };
 }
 
 /** Round 0: one definition per component, from the spec and the baseline. */
-export async function generateDefs({ deps, apiKey, spec, baseline, signal }) {
+export async function generateDefs({ ai, spec, baseline, signal }) {
   const payload = {
     task: 'generate',
     spec: specForModel(spec),
@@ -83,14 +81,14 @@ export async function generateDefs({ deps, apiKey, spec, baseline, signal }) {
     baseline,
     note: 'baseline is built from the measurements. Return improved definitions for all seven components.',
   };
-  const r = await ask({ deps, apiKey, payload, signal });
+  const r = await ask({ ai, payload, signal });
   const parsed = parseComponents(r.text, { allowedVars: new Set(spec.allowedVars) });
   if (!parsed) throw new KitModelError('bad_output', 'The model reply could not be read as component definitions.');
   return { ...parsed, usage: r.usage, costUsd: r.costUsd };
 }
 
 /** A repair round for the components that missed: `items` = { kind: { current, reports } }. */
-export async function repairDefs({ deps, apiKey, spec, items, round, signal }) {
+export async function repairDefs({ ai, spec, items, round, signal }) {
   const payload = {
     task: 'repair',
     round,
@@ -100,7 +98,7 @@ export async function repairDefs({ deps, apiKey, spec, items, round, signal }) {
     components: items,
     note: 'Each report compares a render of the current definition with the real element. Change the definitions to close the gaps; return only the components listed.',
   };
-  const r = await ask({ deps, apiKey, payload, signal });
+  const r = await ask({ ai, payload, signal });
   const parsed = parseComponents(r.text, { only: Object.keys(items), allowedVars: new Set(spec.allowedVars) });
   if (!parsed) throw new KitModelError('bad_output', 'The model reply could not be read as component definitions.');
   return { ...parsed, usage: r.usage, costUsd: r.costUsd };
