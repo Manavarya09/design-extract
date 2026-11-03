@@ -44,7 +44,7 @@ export async function GET(request) {
     db.from('alerts').select('id, monitor_id, from_snapshot, to_snapshot, severity, summary, created_at')
       .in('workspace_id', ws).order('created_at', { ascending: false }).limit(5),
     readLimits(db, user),
-    newest(db.from('retheme_jobs').select('*').eq('user_id', user.id)),
+    newest(db.from('retheme_jobs').select('title, source_host, repo, pr_number, pr_url, status, brand_score, created_at').eq('user_id', user.id).not('pr_url', 'is', null)),
     newest(db.from('guard_checks').select('*').eq('user_id', user.id)),
     newest(db.from('debt_report_list').select('host, score, created_at').eq('user_id', user.id)),
     newest(db.from('intel_briefs').select('*').eq('user_id', user.id)),

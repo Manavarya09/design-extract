@@ -71,7 +71,7 @@ export function createGitHub({ token, fetchImpl = globalThis.fetch, timeoutMs = 
     return data;
   }
 
-  return {
+  const api = {
     /** Repo facts, or throws. */
     async repo({ owner, name }) {
       const r = await call('GET', `/repos/${owner}/${name}`);
@@ -100,17 +100,70 @@ export function createGitHub({ token, fetchImpl = globalThis.fetch, timeoutMs = 
       await call('POST', `/repos/${owner}/${name}/git/refs`, { ref: `refs/heads/${branch}`, sha: commitSha });
     },
     /** Commit full-file changes [{ path, content, mode }] on top of the branch head. */
-    async commitFiles({ owner, name }, branch, { baseCommit, baseTree, files, message }) {
+    async commitFiles(repo, branch, opts) {
+      return (await api.commitTree(repo, branch, opts)).sha;
+    },
+    /**
+     * The same, returning { sha, tree } so the next commit can build on it.
+     * A file with encoding 'base64' is sent as bytes (screenshots).
+     */
+    async commitTree({ owner, name }, branch, { baseCommit, baseTree, files, message }) {
       if (!safeBranch(branch)) throw new GitHubError(400, 'bad_branch', 'Branch must start with designlang/.');
       const tree = [];
       for (const f of files) {
-        const blob = await call('POST', `/repos/${owner}/${name}/git/blobs`, { content: f.content, encoding: 'utf-8' });
-        tree.push({ path: f.path, mode: f.mode || '100644', type: 'blob', sha: blob.sha });
+        const blob = await call('POST', `/repos/${owner}/${name}/git/blobs`, { content: f.content, encoding: f.encoding === 'base64' ? 'base64' : 'utf-8' });
+        tree.push({ path: f.path, mode: f.mode === '100755' ? '100755' : '100644', type: 'blob', sha: blob.sha });
       }
       const t = await call('POST', `/repos/${owner}/${name}/git/trees`, { base_tree: baseTree, tree });
       const c = await call('POST', `/repos/${owner}/${name}/git/commits`, { message, tree: t.sha, parents: [baseCommit] });
       await call('PATCH', `/repos/${owner}/${name}/git/refs/heads/${refPath(branch)}`, { sha: c.sha, force: false });
-      return c.sha;
+      return { sha: c.sha, tree: t.sha };
+    },
+    /**
+     * The .tar.gz of one commit, size-capped. GitHub answers with a redirect to
+     * codeload.github.com (a short-lived signed URL); only that host is followed,
+     * and the token is not sent there.
+     */
+    async tarball({ owner, name }, sha, { maxBytes = 40 * 1024 * 1024 } = {}) {
+      if (!/^[0-9a-f]{40}$/.test(String(sha))) throw new GitHubError(400, 'bad_ref', 'A commit sha is required.');
+      let res;
+      try {
+        res = await fetchImpl(`${API}/repos/${owner}/${name}/tarball/${sha}`, {
+          method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(timeoutMs),
+          headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'designlang-retheme' },
+        });
+      } catch (e) {
+        throw new GitHubError(502, 'github_unreachable', redact(`Could not reach GitHub: ${e?.message || 'network error'}`, token));
+      }
+      let body = res;
+      if (res.status >= 300 && res.status < 400) {
+        let loc;
+        try { loc = new URL(res.headers.get('location')); } catch { throw new GitHubError(502, 'github_error', 'GitHub sent an unexpected archive address.'); }
+        if (loc.protocol !== 'https:' || loc.hostname !== 'codeload.github.com') throw new GitHubError(502, 'github_error', 'GitHub sent an unexpected archive address.');
+        try { body = await fetchImpl(loc.href, { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(timeoutMs * 3), headers: { 'user-agent': 'designlang-retheme' } }); } catch (e) {
+          throw new GitHubError(502, 'github_unreachable', redact(`Could not download the repository: ${e?.message || 'network error'}`, token));
+        }
+      }
+      if (body.status === 404) throw new GitHubError(404, 'not_found', 'GitHub could not find that commit.');
+      if (!body.ok) throw new GitHubError(502, 'github_error', `GitHub returned ${body.status} for the archive.`);
+      const declared = Number(body.headers?.get?.('content-length') || 0);
+      if (declared > maxBytes) throw new GitHubError(413, 'repo_too_large', 'The repository is larger than the re-theme limit.');
+      const chunks = [];
+      let size = 0;
+      const reader = body.body?.getReader?.();
+      if (!reader) {
+        const buf = Buffer.from(await body.arrayBuffer());
+        if (buf.length > maxBytes) throw new GitHubError(413, 'repo_too_large', 'The repository is larger than the re-theme limit.');
+        return buf;
+      }
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        size += value.length;
+        if (size > maxBytes) { await reader.cancel().catch(() => {}); throw new GitHubError(413, 'repo_too_large', 'The repository is larger than the re-theme limit.'); }
+        chunks.push(Buffer.from(value));
+      }
+      return Buffer.concat(chunks);
     },
     /** Always a draft. */
     async openDraftPr({ owner, name }, { head, base, title, body }) {
@@ -119,4 +172,5 @@ export function createGitHub({ token, fetchImpl = globalThis.fetch, timeoutMs = 
       return { number: pr.number, url: pr.html_url, draft: !!pr.draft };
     },
   };
+  return api;
 }
