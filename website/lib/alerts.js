@@ -42,9 +42,10 @@ export function buildSummary({ changes, score, severity }, url) {
 
 // Where "See the full diff" goes. The compare view is the Vault's (stream D):
 // /vault/compare?a=<from>&b=<to> on the site.
-export function diffUrl(siteUrl, fromSnapshot, toSnapshot) {
+export function diffUrl(siteUrl, projectId, fromSnapshot, toSnapshot) {
   const base = String(siteUrl || 'https://designlang.app').replace(/\/$/, '');
-  return `${base}/vault/compare?a=${encodeURIComponent(fromSnapshot)}&b=${encodeURIComponent(toSnapshot)}`;
+  const q = (v) => encodeURIComponent(v ?? '');
+  return `${base}/projects/diff?id=${q(projectId)}&a=${q(fromSnapshot)}&b=${q(toSnapshot)}`;
 }
 
 // ---- unsubscribe --------------------------------------------------------
@@ -95,7 +96,7 @@ export function planDigest({ alerts, monitors, emails, siteUrl, apiBase, secret 
     entry.items.push({
       monitor: { id: m.id, url: m.url },
       alert: { id: a.id, severity: a.severity, summary: a.summary },
-      diffUrl: diffUrl(siteUrl, a.from_snapshot, a.to_snapshot),
+      diffUrl: diffUrl(siteUrl, m.project_id, a.from_snapshot, a.to_snapshot),
       unsubscribeUrl: unsubscribeUrl(apiBase, m.id, secret),
     });
   }

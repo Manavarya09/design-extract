@@ -9,7 +9,7 @@
 //   { type:'error', error }                      — terminal failure
 
 import { extractDesignLanguage } from '../../../../src/index.js';
-import { validateTargetUrl } from '../../../../website/lib/url-safety.js';
+import { assertPublicUrl } from '../../../../website/lib/net-guard.js';
 import { guardController } from '../../../../website/lib/stream-guard.js';
 import { acquireInteractive, busyResponse } from '../../../../website/lib/rate-limit.js';
 import { claimLiveRun, releaseRun } from '../../../../website/lib/account.js';
@@ -147,7 +147,7 @@ export async function POST(request) {
     return Response.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
 
-  const validation = validateTargetUrl(body?.url);
+  const validation = await assertPublicUrl(body?.url);
   if (!validation.ok) {
     return Response.json({ error: validation.reason }, { status: validation.status });
   }

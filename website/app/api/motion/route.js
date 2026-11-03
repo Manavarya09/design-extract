@@ -7,7 +7,7 @@
 // ready-to-copy exports.
 
 import { extractDesignLanguage } from '../../../../src/index.js';
-import { validateTargetUrl } from '../../../lib/url-safety.js';
+import { assertPublicUrl } from '../../../lib/net-guard.js';
 import { acquireInteractive, busyResponse } from '../../../lib/rate-limit.js';
 import { claimLiveRun, releaseRun } from '../../../lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../lib/cache.js';
@@ -53,7 +53,7 @@ export async function POST(request) {
   let body;
   try { body = await request.json(); } catch { return err(400, 'Invalid JSON body'); }
 
-  const validation = validateTargetUrl(body?.url);
+  const validation = await assertPublicUrl(body?.url);
   if (!validation.ok) return err(validation.status, validation.reason);
   const targetUrl = validation.url;
 

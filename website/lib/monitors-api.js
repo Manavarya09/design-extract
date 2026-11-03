@@ -1,15 +1,12 @@
 // Input checks and error mapping for the monitors API routes. Pure, so
 // monitors-api.test.js covers them without a server.
 
-import * as safety from './url-safety.js';
+import { assertPublicUrl } from './net-guard.js';
 import { ALLOWED_INTERVALS } from './monitor-logic.js';
 
-// assertPublicUrl is stream A's (async, resolves DNS). Until it lands, fall
-// back to the synchronous check. STUB: drop the fallback when stream A merges.
+// DNS-resolving entry check from the network guard.
 export async function assertPublicCompat(raw) {
-  const fn = Reflect.get(safety, 'assertPublicUrl'); // Reflect keeps the bundler from warning while the export is missing
-  if (typeof fn === 'function') return fn(raw);
-  return safety.validateTargetUrl(raw);
+  return assertPublicUrl(raw);
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

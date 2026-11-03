@@ -24,7 +24,7 @@ test('a single change reads as a sentence', () => {
 });
 
 test('the diff link points at the compare view on the site', () => {
-  assert.equal(diffUrl('https://designlang.app/', 'a1', 'b 2'), 'https://designlang.app/vault/compare?a=a1&b=b%202');
+  assert.equal(diffUrl('https://designlang.app/', 'p1', 'a1', 'b 2'), 'https://designlang.app/projects/diff?id=p1&a=a1&b=b%202');
 });
 
 test('unsubscribe tokens verify only for the right monitor and secret', () => {
@@ -47,7 +47,7 @@ const alertRow = (id, user, monitor, extra = {}) => ({
 test('the digest sends one email per user and skips opted-out monitors', () => {
   const monitors = new Map([
     ['m1', { id: 'm1', url: 'https://a.com', notify_email: true }],
-    ['m2', { id: 'm2', url: 'https://b.com', notify_email: true }],
+    ['m2', { id: 'm2', project_id: 'p2', url: 'https://b.com', notify_email: true }],
     ['m3', { id: 'm3', url: 'https://c.com', notify_email: false }],
     ['m4', { id: 'm4', url: 'https://d.com', notify_email: true }],
   ]);
@@ -60,7 +60,7 @@ test('the digest sends one email per user and skips opted-out monitors', () => {
   const u1 = sends.find((s) => s.userId === 'u1');
   assert.deepEqual([...u1.alertIds].sort(), [1, 2]);
   assert.equal(u1.items[0].alert.id, 2, 'newest first');
-  assert.equal(u1.items[0].diffUrl, 'https://designlang.app/vault/compare?a=s2&b=t2');
+  assert.equal(u1.items[0].diffUrl, 'https://designlang.app/projects/diff?id=p2&a=s2&b=t2');
   assert.deepEqual([...skip].sort(), [3, 5]);
 });
 

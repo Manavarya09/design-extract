@@ -11,7 +11,7 @@
 import { extractDesignLanguage } from '../../../../src/index.js';
 import { formatDtcgTokens } from '../../../../src/formatters/dtcg-tokens.js';
 import { studioHtml } from '../../../../src/studio.js';
-import { validateTargetUrl } from '../../../../website/lib/url-safety.js';
+import { assertPublicUrl } from '../../../../website/lib/net-guard.js';
 import { acquireInteractive, busyResponse } from '../../../../website/lib/rate-limit.js';
 import { claimLiveRun, releaseRun } from '../../../../website/lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../../website/lib/cache.js';
@@ -52,7 +52,7 @@ export async function POST(request) {
   try { body = await request.json(); }
   catch { return Response.json({ error: 'Invalid JSON body' }, { status: 400 }); }
 
-  const validation = validateTargetUrl(body?.url);
+  const validation = await assertPublicUrl(body?.url);
   if (!validation.ok) return Response.json({ error: validation.reason }, { status: validation.status });
   const targetUrl = validation.url;
   const ip = extractIp(request);
