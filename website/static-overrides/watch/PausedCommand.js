@@ -16,7 +16,7 @@ export default function PausedCommand() {
   const cmd = `npx designlang ${host}`;
   return (
     <p style={{ marginTop: 28, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-      <code className="mono" style={{ padding: '12px 16px', border: '1px solid var(--hairline-2)', borderRadius: 10, fontSize: 16 }}>
+      <code className="mono" style={{ padding: '14px 22px', background: 'var(--navy)', color: '#e6e7f2', borderRadius: 999, fontSize: 16, maxWidth: '100%', overflowX: 'auto' }}>
         {cmd}
       </code>
       <button
@@ -26,7 +26,7 @@ export default function PausedCommand() {
           navigator.clipboard?.writeText(cmd).then(() => setCopied(true), () => {});
         }}
       >
-        {copied ? 'copied' : 'copy'}
+        {copied ? 'Copied' : 'Copy'}
       </button>
     </p>
   );

@@ -80,20 +80,20 @@ export default function ShareExtractionButton({ url, hash, summary, files }) {
   return (
     <div className="share-row">
       {canPdf && (
-        <button type="button" onClick={downloadPdf} disabled={pdfBusy} className="btn btn-primary btn-sm">
+        <button type="button" onClick={downloadPdf} disabled={pdfBusy} className="btn btn-sm share-primary">
           {pdfBusy ? 'Rendering PDF…' : pdfError ? pdfError : 'Download brand PDF'}
         </button>
       )}
       {agentBody && (
-        <button type="button" className="btn btn-ghost btn-sm" onClick={copyAgent}>
-          {done === 'agent' ? `Copied ${(agentBody.length / 1024).toFixed(1)}KB!` : 'Copy agent prompt'}
+        <button type="button" className="btn btn-sm" onClick={copyAgent}>
+          {done === 'agent' ? `Copied ${(agentBody.length / 1024).toFixed(1)} KB` : 'Copy agent prompt'}
         </button>
       )}
-      <button type="button" className="btn btn-ghost btn-sm" onClick={tweet}>
-        {done === 'tweet' ? 'opened…' : 'Share on X'}
+      <button type="button" className="btn btn-sm" onClick={tweet}>
+        {done === 'tweet' ? 'Opened' : 'Share on X'}
       </button>
-      <button type="button" className="btn btn-ghost btn-sm" onClick={copyLink}>
-        {done === 'copy' ? 'copied!' : 'Copy link'}
+      <button type="button" className="btn btn-sm" onClick={copyLink}>
+        {done === 'copy' ? 'Link copied' : 'Copy link'}
       </button>
     </div>
   );

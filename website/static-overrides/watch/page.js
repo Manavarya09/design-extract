@@ -32,8 +32,8 @@ export default function WatchPage() {
       <main>
         <section className="section" style={{ paddingTop: 72, paddingBottom: 24 }}>
           <div className="wrap">
-            <h1 className="h1" style={{ fontSize: 'clamp(38px, 6vw, 68px)', maxWidth: '16ch' }}>
-              Watch the browser read a site.
+            <h1 className="h1" style={{ fontSize: 'clamp(38px, 6vw, 68px)', maxWidth: '18ch' }}>
+              Watch the browser <strong>read</strong> a <span className="script">site</span>
             </h1>
             <p className="lede" style={{ marginTop: 18, maxWidth: '52ch' }}>
               Real headless Chromium opens the page and reads its design system in real time.
@@ -54,7 +54,7 @@ export default function WatchPage() {
       <section className="section" style={{ paddingTop: 72, paddingBottom: 72 }}>
         <div className="wrap">
           <h1 className="h1" style={{ fontSize: 'clamp(38px, 6vw, 68px)', maxWidth: '16ch' }}>
-            Live reads are paused.
+            Live reads are <strong>paused</strong>.
           </h1>
           <p className="lede" style={{ marginTop: 18, maxWidth: '52ch' }}>
             This site can't run a browser right now. The same extraction runs on your
@@ -62,7 +62,7 @@ export default function WatchPage() {
           </p>
           <PausedCommand />
           <p style={{ marginTop: 28 }}>
-            <a className="btn btn-ghost" href="/gallery">Browse the gallery</a>
+            <a className="btn" href="/gallery">Browse the gallery</a>
           </p>
         </div>
       </section>
