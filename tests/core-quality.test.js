@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { extractShadows } from '../src/extractors/shadows.js';
 import { extractMotion } from '../src/extractors/motion.js';
 import { extractColors } from '../src/extractors/colors.js';
+import { toSnapshot, CALIBRATION } from '../src/snapshot/index.js';
 
 const el = (over) => ({
   tag: 'div', color: 'rgb(0, 0, 0)', backgroundColor: 'rgba(0, 0, 0, 0)', borderColor: 'rgb(0, 0, 0)',
@@ -67,5 +68,36 @@ describe('colours: Tailwind v4 lab() palette', () => {
     const hexes = c.all.map(x => x.hex);
     assert.ok(hexes.includes('#030712'), hexes.join(' '));
     assert.ok(hexes.includes('#00598a'), hexes.join(' '));
+  });
+});
+
+describe('colours: translucent fills cover their area by alpha', () => {
+  // tailwindcss.com: bg-gray-950/5 tints most of a white page. Counting the
+  // tint as opaque made the page's background read as black.
+  it('a 5% black tint over a large area does not outweigh the white page', () => {
+    const styles = [
+      el({ tag: 'body', backgroundColor: 'rgb(255, 255, 255)', area: 1000000 }),
+      el({ backgroundColor: 'oklab(0 0 0 / 0.05)', area: 1200000 }),
+    ];
+    const c = extractColors(styles, {});
+    assert.equal(c.dominance[0].hex, '#ffffff');
+  });
+});
+
+describe('snapshot roles: body font', () => {
+  // arc.net, captured typography.families
+  const ARC = [
+    { name: 'ABC Oracle', count: 107, usage: 'all' },
+    { name: 'Exposure VAR', count: 4, usage: 'headings' },
+    { name: 'Georgia', count: 1, usage: 'all' },
+    { name: 'Avenir Next', count: 1, usage: 'body' },
+    { name: 'ABC Favorit Mono', count: 7, usage: 'mono' },
+  ];
+  it('is the most-used family that sets body copy, not a one-off body-only face', () => {
+    const s = toSnapshot({ typography: { families: ARC } }, { url: 'https://arc.net' });
+    assert.equal(s.roles.fontBody, 'abc oracle');
+  });
+  it('snapshots carry the engine calibration', () => {
+    assert.equal(toSnapshot({}, {}).calibration, CALIBRATION);
   });
 });
