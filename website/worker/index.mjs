@@ -15,6 +15,10 @@ import { runCheck } from './check.mjs';
 import { tick } from './loop.mjs';
 import { runDaily, resumeQuotaMonitors } from './daily.mjs';
 import { createDeps } from './deps.mjs';
+import { createDeepDeps } from './deep-deps.mjs';
+import { deepTick } from './deep-loop.mjs';
+import { runDeepJob } from './deep.mjs';
+import { DEEP_CAPS } from '../lib/deep/limits.js';
 
 const WATCHDOG_MS = 4 * 60 * 1000; // a check never takes this long; if it does, Chromium is wedged
 
@@ -40,6 +44,8 @@ const digestHour = Number.isFinite(Number(process.env.DIGEST_HOUR_UTC)) ? Number
 
 const deps = await createDeps();
 const state = { running: new Set() };
+const deepDeps = createDeepDeps(deps);
+const deepState = { running: null };
 let stopping = false;
 let lastHousekeeping = 0;
 let wake = () => {};
@@ -58,10 +64,27 @@ async function watched(monitor) {
   }
 }
 
+async function watchedDeep(job) {
+  const timer = setTimeout(() => {
+    log('deep job exceeded the watchdog, exiting so the container restarts', job.id);
+    process.exit(1); // the lease hands the job back once
+  }, DEEP_CAPS.maxMs + 10 * 60 * 1000);
+  try {
+    deepDeps.resetRequests();
+    const outcome = await runDeepJob(job, deepDeps);
+    log('deep job', job.id, '->', outcome);
+    return outcome;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function housekeeping() {
   if (Date.now() - lastHousekeeping < 5 * 60 * 1000) return;
   lastHousekeeping = Date.now();
   try {
+    const stale = await deepDeps.sweepStale();
+    if (stale) log('failed stale deep jobs', stale);
     const resumed = await resumeQuotaMonitors(deps);
     if (resumed) log('resumed quota monitors', resumed);
     const daily = await runDaily(deps, { hourUtc: digestHour });
@@ -75,18 +98,19 @@ async function main() {
   log(`started: concurrency ${concurrency}, tick ${tickMs} ms, email ${process.env.RESEND_API_KEY ? 'on' : 'logged only'}`);
   do {
     await tick({ state, concurrency, claimDue: (n) => deps.claimDue(n), run: watched, log });
+    await deepTick({ state: deepState, claim: () => deepDeps.claim(), run: watchedDeep, log });
     if (!once) await housekeeping();
     if (once) {
-      await Promise.all(state.running);
-      if (!state.running.size) break;
+      await Promise.all([...state.running, deepState.running].filter(Boolean));
+      if (!state.running.size && !deepState.running) break;
     } else {
       await new Promise((r) => { wake = r; setTimeout(r, tickMs); });
     }
   } while (!stopping);
 
-  if (state.running.size) {
+  if (state.running.size || deepState.running) {
     log('waiting for', state.running.size, 'running check(s)');
-    await Promise.race([Promise.all(state.running), new Promise((r) => setTimeout(r, 60_000))]);
+    await Promise.race([Promise.all([...state.running, deepState.running].filter(Boolean)), new Promise((r) => setTimeout(r, 60_000))]);
   }
   log('stopped');
   process.exit(0);
