@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseHtml } from './intel/tree.js';
-import { extractPage } from './intel/extract.js';
+import { extractPage, undouble } from './intel/extract.js';
 import { detectChanges, watchValues } from './intel/detect.js';
 import { isAbFlap, normalizeText, textDistance, volatileKeys } from './intel/noise.js';
 import { CONFIRM_RUNS, needsDesign, pagesToRecheck, reconcile } from './intel/confirm.js';
@@ -39,6 +39,14 @@ test('the home fixture reads as a page model', () => {
   assert.deepEqual(p.nav.map((n) => n.label), ['Product', 'Customers', 'Pricing', 'Changelog', 'Blog', 'Docs', 'Careers', 'Log in', 'Sign up']);
   assert.ok(!JSON.stringify(p).includes('cookies'), 'the cookie banner is never read');
   assert.ok(!JSON.stringify(p).includes('planning time in half'), 'the testimonial is never read');
+});
+
+test('a headline painted twice for an animation reads once', () => {
+  assert.equal(undouble('The product system for teams The product system for teams'), 'The product system for teams');
+  assert.equal(undouble('Go go'), 'Go');
+  assert.equal(undouble('Build build faster'), 'Build build faster');
+  const b = HOME.replace('<h1>Plan and build products with your whole team</h1>', '<h1><span>Plan and build products with your whole team</span><span class="shine">Plan and build products with your whole team</span></h1>');
+  assert.equal(capture({ home: b }).pages.home.headline, 'Plan and build products with your whole team');
 });
 
 test('noise pair: the same page twice is no change', () => {

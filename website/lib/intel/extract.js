@@ -34,7 +34,18 @@ function readable(root) {
 }
 
 const skipNoise = (n) => isNoiseRegion(n);
-const textLine = (n) => clean(lineOf(n, { skip: skipNoise }), 400);
+// Animated headlines are often painted twice (a visible layer and a copy for
+// the effect): "Ship faster Ship faster" reads as "Ship faster".
+export function undouble(t) {
+  const s = String(t || '').trim();
+  const w = s.split(' ');
+  if (w.length >= 2 && w.length % 2 === 0) {
+    const half = w.length / 2;
+    if (w.slice(0, half).join(' ').toLowerCase() === w.slice(half).join(' ').toLowerCase()) return w.slice(0, half).join(' ');
+  }
+  return s;
+}
+const textLine = (n) => undouble(clean(lineOf(n, { skip: skipNoise }), 400));
 const inTag = (parents, tags) => parents.some((p) => tags.includes(p.tag));
 
 function absolute(href, base) {
