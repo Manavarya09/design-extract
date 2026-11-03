@@ -102,7 +102,7 @@ function claimError(c) {
 // The model the writer would use now (it is part of a document's identity).
 const activeModel = (deps) => modelFor(deps.env, resolveProvider(deps.env)?.name || 'openai', MODEL.tier);
 
-const NO_PROVIDER = 'The guidelines writer is unavailable: no AI provider is configured on this server. You were not charged.';
+const NO_PROVIDER = "AI isn't set up yet, so the guidelines writer can't run. You were not charged.";
 
 function providerError(kind) {
   if (kind === 'rate') return fail(429, 'provider_busy', 'The AI provider is busy. You were not charged. Try again in a minute.', { 'retry-after': '30' });

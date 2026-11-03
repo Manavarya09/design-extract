@@ -28,7 +28,7 @@ export async function POST(request) {
   if (ctx.plan === 'free') return fail(402, 'pro_only', 'AI rule suggestions are part of Pro.');
   const env = aiEnv();
   const sel = resolveProvider(env);
-  if (!sel) return fail(503, 'ai_unavailable', 'AI is not set up on this server.');
+  if (!sel) return fail(503, 'ai_unavailable', "AI isn't set up yet.");
   const rate = checkRate(`guard-suggest:${ctx.workspaceId}`, { limit: 10, windowMs: 3600_000 });
   if (!rate.allowed) return fail(429, 'rate_limited', 'Up to 10 suggestions an hour. Try again later.');
 

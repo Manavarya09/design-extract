@@ -177,7 +177,7 @@ export async function handleRun(request, deps) {
   if (!rate.allowed) return fail(429, 'rate_limited', 'You have started a lot of kits this hour. Try again later.', { 'retry-after': String(rate.retryAfter) });
 
   const sel = resolveProvider(deps.env);
-  if (!sel) return fail(503, 'kit_unavailable', 'Kits are unavailable: no AI provider is configured on this server. You were not charged.');
+  if (!sel) return fail(503, 'kit_unavailable', "AI isn't set up yet, so kits can't be built. You were not charged.");
   const ai = createAI({ ...sel, env: deps.env, fetch: deps.fetch, openaiClient: deps.openaiClient });
 
   let loaded;
