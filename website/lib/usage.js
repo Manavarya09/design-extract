@@ -5,8 +5,11 @@
 
 export const USAGE_DAYS = 30;
 
-export const TOOL_NAMES = { extract: 'Reading sites', motion: 'Motion reads', studio: 'Studio' };
-export const SOURCE_NAMES = { web: 'Website', monitor: 'Monitors', api: 'API' };
+export const TOOL_NAMES = {
+  extract: 'Reading sites', motion: 'Motion reads', studio: 'Studio', assistant: 'Design Assistant', timemachine: 'Time Machine',
+  guidelines: 'Brand guidelines', kit: 'UI kit', debt: 'Design Debt scans', 'debt-pr': 'Design Debt pull requests',
+};
+export const SOURCE_NAMES = { web: 'Website', monitor: 'Monitors', api: 'API', bulk: 'Bulk runs' };
 
 const dayKey = (d) => d.toISOString().slice(0, 10);
 
