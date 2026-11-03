@@ -31,6 +31,12 @@ export function createGuardStore(db = adminClient()) {
       const r = must(await db.from('snapshots').select('id, project_id, workspace_id, data, created_at').eq('id', snapshotId).maybeSingle(), 'snapshots');
       return r || null;
     },
+    async latestSnapshot(projectId) {
+      const r = must(await db.from('snapshots').select('id, project_id, workspace_id, data, created_at').eq('project_id', projectId)
+        .order('created_at', { ascending: false }).limit(1), 'snapshots');
+      return r?.[0] || null;
+    },
+    bundle: (snapshotId) => contextStore.loadBundle(snapshotId),
     async systemRow(systemId) {
       return must(await db.from('systems').select('id, project_id, workspace_id, params, snapshot_data, snapshot_id, name').eq('id', systemId).maybeSingle(), 'systems') || null;
     },

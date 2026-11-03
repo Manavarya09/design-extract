@@ -16,6 +16,8 @@ import { botUserAgent, ROBOTS_MAX_BYTES } from '../lib/monitor-logic.js';
 import { sweep } from './daily.mjs';
 import { decryptSecret, integrationsConfigured } from '../lib/integrations/crypto.js';
 import { sendSlack } from '../lib/integrations/slack.js';
+import { recordSiteDrift } from '../lib/guard/site.js';
+import { BRAND_COLUMNS } from '../lib/guard/store.js';
 import { createCompeteDeps } from './compete-deps.mjs';
 import { deliverAccountEmail } from '../lib/lifecycle-email.js';
 import { enrichStack } from '../lib/stack-xray/probe.js';
@@ -192,6 +194,21 @@ export async function createDeps(env = process.env) {
       const res = await sendEmail({ to, ...msg });
       if (res.sent || res.logged) await countEmail();
       else log('email not sent', kind, res.error);
+    },
+
+    // Brand Guard drift for a stored monitor snapshot (lib/guard/site.js). Never throws.
+    guardDrift({ monitor, snapshotId, snapshot }) {
+      return recordSiteDrift({
+        monitor, snapshotId, snapshot,
+        deps: {
+          siteUrl, log, now: () => Date.now(), userEmail,
+          sendEmail: async (msg) => { const r = await sendEmail(msg); if (r.sent || r.logged) await countEmail(); return r; },
+          notifySlack: (userId, kind, message) => deps.notifySlack(userId, kind, message),
+          guardBrandForProject: async (projectId) => must(await db.from('guard_brands').select(BRAND_COLUMNS).eq('project_id', projectId).limit(1), 'guard_brands')?.[0] || null,
+          recordSiteScore: async (row) => must(await db.from('guard_site_scores').insert(row), 'guard_site_scores'),
+          updateGuardBrand: async (ws, patch) => must(await db.from('guard_brands').update(patch).eq('workspace_id', ws), 'guard_brands'),
+        },
+      });
     },
 
     // Slack (lib/integrations). Never throws. kind: 'alert' | 'weekly'.
