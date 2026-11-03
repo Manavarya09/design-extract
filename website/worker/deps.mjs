@@ -103,6 +103,7 @@ export async function createDeps(env = process.env) {
 
   const deps = {
     log,
+    dataDir,
     now: () => Date.now(),
     siteUrl,
     apiBase: (env.API_PUBLIC_URL || 'https://api.designlang.app').replace(/\/$/, ''),

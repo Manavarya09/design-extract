@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runCheck } from './check.mjs';
 import { tick } from './loop.mjs';
-import { sendDigest, sweep, checkDbSize, resumeQuotaMonitors, runDaily, DB_WARN_BYTES } from './daily.mjs';
+import { sendDigest, sweep, checkDbSize, resumeQuotaMonitors, runDaily, checkBackups, DB_WARN_BYTES } from './daily.mjs';
 import { snapshotHash } from '../lib/monitor-logic.js';
 
 const NOW = Date.parse('2026-12-01T10:00:00Z');
@@ -315,6 +315,34 @@ test('the owner is warned once a week when the database passes 350 MB', async ()
   assert.match(sent[0].subject, /MB of 500 MB/);
   const small = { ...s, ownerEmail: 'me@x.co', dbSizeBytes: async () => 1000, sendEmail: async () => { throw new Error('no'); } };
   assert.equal((await checkDbSize(small)).warned, false);
+});
+
+// ---- backup freshness ----
+
+test('a stale backup warns the owner once; a fresh one or no backup service does not', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'designlang-bk-'));
+  try {
+    const s = stateWorld();
+    const sent = [];
+    const deps = { ...s, dataDir: dir, ownerEmail: 'me@x.co', sendEmail: async (m) => { sent.push(m); return { sent: true }; } };
+    const now = new Date('2026-12-05T12:00:00Z');
+    assert.deepEqual(await checkBackups(deps, { now }), { checked: false }, 'no backup service');
+
+    await mkdir(join(dir, 'backups'), { recursive: true });
+    await writeFile(join(dir, 'backups', '.enabled'), '');
+    assert.equal((await checkBackups(deps, { now })).warned, true, 'enabled but never succeeded');
+
+    await writeFile(join(dir, 'backups', '.last-success'), '2026-12-05T03:00:05Z\n');
+    assert.deepEqual(await checkBackups(deps, { now }), { checked: true, stale: false });
+
+    await writeFile(join(dir, 'backups', '.last-success'), '2026-12-02T03:00:05Z\n');
+    assert.equal((await checkBackups(deps, { now })).warned, false, 'already warned this week');
+    assert.equal((await checkBackups(deps, { now: new Date('2026-12-13T12:00:00Z') })).warned, true);
+    assert.equal(sent.length, 2);
+    assert.match(sent[0].subject, /backup/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 // ---- sweeper ----

@@ -7,7 +7,7 @@ import { ALLOWED_INTERVALS } from './monitor-logic.js';
 // assertPublicUrl is stream A's (async, resolves DNS). Until it lands, fall
 // back to the synchronous check. STUB: drop the fallback when stream A merges.
 export async function assertPublicCompat(raw) {
-  const fn = safety['assertPublicUrl'];
+  const fn = Reflect.get(safety, 'assertPublicUrl'); // Reflect keeps the bundler from warning while the export is missing
   if (typeof fn === 'function') return fn(raw);
   return safety.validateTargetUrl(raw);
 }

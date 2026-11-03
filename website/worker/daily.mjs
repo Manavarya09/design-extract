@@ -2,7 +2,7 @@
 // the main loop (no cron), gated by dates kept in the worker_state table.
 // Everything is injected through `deps`; deps.mjs has the real ones.
 
-import { readdir, rm, stat } from 'node:fs/promises';
+import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { planDigest, unsubscribeHeaders, sendBudget, dailyJobDue } from '../lib/alerts.js';
 import { renderDigestEmail, renderOwnerNotice } from '../lib/email.js';
@@ -116,6 +116,36 @@ export async function checkDbSize(deps, { now = new Date() } = {}) {
   return { bytes, warned: true };
 }
 
+// ---- backup freshness ---------------------------------------------------
+
+export const BACKUP_MAX_AGE_MS = 36 * HOUR;
+
+// server/backup.sh leaves .enabled when the backup service is running and
+// .last-success after each good dump. If the last good dump is over 36 hours
+// old, tell the owner (at most once a week, so a long outage is one email).
+export async function checkBackups(deps, { now = new Date() } = {}) {
+  if (!deps.dataDir) return { checked: false };
+  const dir = join(deps.dataDir, 'backups');
+  if (!(await stat(join(dir, '.enabled')).catch(() => null))) return { checked: false };
+  const raw = await readFile(join(dir, '.last-success'), 'utf8').catch(() => '');
+  const last = Date.parse(raw.trim());
+  const age = Number.isFinite(last) ? now.getTime() - last : Infinity;
+  if (age <= BACKUP_MAX_AGE_MS) return { checked: true, stale: false };
+  if (!deps.ownerEmail) { deps.log('backups are stale; set ALERTS_OWNER_EMAIL to be warned'); return { checked: true, stale: true, warned: false }; }
+  const warned = await deps.getState('backup_warned');
+  if (warned?.at && now.getTime() - new Date(warned.at).getTime() < 7 * 24 * HOUR) return { checked: true, stale: true, warned: false };
+  const msg = renderOwnerNotice({
+    subject: 'designlang database backup is overdue',
+    lines: [
+      Number.isFinite(last) ? `The last good backup was on ${new Date(last).toISOString()}.` : 'There has been no good backup yet.',
+      'Check the backup service: docker compose logs backup',
+    ],
+  });
+  await deps.sendEmail({ to: deps.ownerEmail, ...msg });
+  await deps.setState('backup_warned', { at: now.toISOString() });
+  return { checked: true, stale: true, warned: true };
+}
+
 // ---- monthly quota resume ----------------------------------------------
 
 // On the first tick of a new UTC month, switch 'quota' monitors back on
@@ -146,6 +176,7 @@ export async function runDaily(deps, { now = new Date(), hourUtc = 8 } = {}) {
   await step('sweep', () => deps.sweep());
   await step('prune', () => deps.pruneChecks());
   await step('size', () => checkDbSize(deps, { now }));
+  await step('backups', () => checkBackups(deps, { now }));
   await deps.setState('daily', { date: now.toISOString().slice(0, 10) });
   return result;
 }
