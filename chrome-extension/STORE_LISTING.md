@@ -13,17 +13,18 @@
 
 ### Short (132 chars)
 
-> Extract design tokens, colors, typography, and shadcn/Tailwind themes from any website with one click.
+> See any site's palette, fonts and tokens from the toolbar, then save it to your designlang projects in one click.
 
 ### Detailed
 
-> designlang reads a website the way a developer reads a stylesheet. Pin this popup to any tab, hit the button, and the active URL is handed off to the hosted designlang extractor — which returns colors, typography, spacing, shadows, radii, interaction states, accessibility score, and ready-to-use Tailwind / shadcn / Figma Variables / W3C Design Tokens outputs.
+> Click the designlang icon on any website and get an instant local preview: its palette, fonts, spacing base, radii and text contrast, read from the page. Tap a swatch to copy it, or copy everything as CSS variables.
 >
-> There is also a "Copy CLI" button that drops `npx designlang <url>` into your clipboard for local use.
+> Press "Save to my projects" and designlang reads the page properly on its servers, spends one credit and adds it to your projects, where every future version is kept and compared.
 >
-> • Works on every tab (activeTab permission only)
-> • No analytics, no tracking, no background scripts
-> • Open source — https://github.com/Manavarya09/design-extract
+> - Preview runs in your browser and sends nothing
+> - Permissions: activeTab, scripting, storage, and api.designlang.app only
+> - No analytics, no tracking, no background scripts
+> - Open source: https://github.com/Manavarya09/design-extract
 
 ### Category
 
@@ -35,8 +36,8 @@ English
 
 ## Privacy section
 
-- **Purpose:** Hands off the current tab URL to the designlang hosted extractor so the user can get design tokens.
-- **Data collection:** None.
+- **Purpose:** Previews the active tab locally and, on request, sends its URL to designlang to be saved to the user's projects.
+- **Data collection:** The tab URL, only when the user presses Save. A user-pasted key is stored locally.
 - **Privacy policy URL:** `https://raw.githubusercontent.com/Manavarya09/design-extract/main/chrome-extension/PRIVACY.md` (or a hosted page once added to the website).
 
 ## Publish
@@ -48,5 +49,5 @@ English
 
 ## Cross-store
 
-- **Firefox (AMO):** Upload the same zip at `addons.mozilla.org/developers/addon/submit/upload-listing`. MV3 with `activeTab` only is accepted.
+- **Firefox (AMO):** Upload the same zip at `addons.mozilla.org/developers/addon/submit/upload-listing`. MV3 is accepted; expect a question about the `scripting` permission on review.
 - **Edge:** Upload at `partner.microsoft.com/dashboard/microsoftedge/overview`. Same zip.

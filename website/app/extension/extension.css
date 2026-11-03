@@ -1,0 +1,47 @@
+/* /extension: install steps, screenshots and the key box. Same bento look as
+   the Vault pages (projects.css supplies the vt-* pieces). */
+
+.ext-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 18px; align-items: stretch; margin-bottom: 18px; }
+.ext-hero-copy { border-radius: var(--radius-lg); padding: clamp(26px, 4vw, 44px); background: var(--purple-soft); color: var(--navy); }
+.ext-hero-copy h2 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 42px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; }
+.ext-hero-copy p { margin: 0 0 22px; font-size: 17px; opacity: 0.86; max-width: 46ch; }
+.ext-hero-shot { border-radius: var(--radius-lg); background: var(--navy); display: grid; place-items: center; padding: 24px 16px; min-width: 0; }
+.ext-hero-shot img { display: block; width: min(100%, 392px); height: auto; border-radius: 18px; }
+
+.ext-steps { list-style: none; counter-reset: step; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px; }
+.ext-steps li { counter-increment: step; position: relative; background: var(--surface); border-radius: var(--radius); padding: 24px; min-width: 0; }
+.ext-steps li:nth-child(2) { background: var(--lime); }
+.ext-steps li::before {
+  content: counter(step); display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 14px;
+  border-radius: 50%; background: var(--navy); color: #fff; font-weight: 800; font-size: 15px;
+}
+.ext-steps h3 { margin: 0 0 6px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+.ext-steps p { margin: 0; font-size: 15px; color: var(--fg-2); }
+.ext-steps li:nth-child(2) p { color: var(--navy); opacity: 0.85; }
+.ext-steps code, .ext-note code { padding: 1px 6px; border-radius: 6px; background: var(--raised); font-family: var(--ff-mono); font-size: 0.88em; }
+.ext-steps li:nth-child(2) code { background: rgba(255, 255, 255, 0.6); }
+
+.ext-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; margin: 0 0 18px; padding: 0; list-style: none; }
+.ext-shots li { background: var(--surface); border-radius: var(--radius); padding: 20px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.ext-shots li:nth-child(2) { background: var(--purple-tint); }
+.ext-shots img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.ext-shots figcaption, .ext-shots p { margin: 0; font-size: 14px; color: var(--fg-2); }
+.ext-shots h3 { margin: 0 0 4px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+
+.ext-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px; margin-bottom: 18px; }
+.ext-grid .vt-card h2 { margin-bottom: 8px; }
+.ext-grid .vt-card p, .ext-grid .vt-card li { font-size: 15px; color: var(--fg-2); }
+.ext-grid ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.ext-note { font-size: 14px; color: var(--fg-3); }
+
+#key { scroll-margin-top: calc(var(--nav-h) + 16px); }
+.ext-keybox { display: grid; gap: 14px; }
+.ext-fresh { padding: 16px; border-radius: 18px; background: var(--lime-soft); color: var(--navy); }
+.ext-fresh p { margin: 0 0 10px; font-size: 14px; }
+.ext-keyrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ext-keys { list-style: none; margin: 0; padding: 0; border-radius: 16px; background: var(--raised); overflow: hidden; }
+.ext-keys li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; font-size: 14px; }
+.ext-keys li + li { border-top: 1px solid var(--hairline); }
+.ext-keys code { font-family: var(--ff-mono); font-size: 13px; color: var(--fg-2); }
+
+@media (max-width: 860px) { .ext-hero { grid-template-columns: minmax(0, 1fr); } }

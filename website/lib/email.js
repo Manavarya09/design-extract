@@ -88,7 +88,7 @@ ${body}
 </table></td></tr></table></body></html>`;
 }
 
-function chip(text, bg, fg) {
+export function chip(text, bg, fg) {
   return `<span style="display:inline-block;background:${bg};color:${fg};font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;">${escapeHtml(text)}</span>`;
 }
 
@@ -272,4 +272,4 @@ export function renderOwnerNotice({ subject, lines }) {
 }
 
 // Building blocks for other emails (the weekly report).
-export { chip, severityChip, footerHtml, changeRow };
+export { severityChip, footerHtml, changeRow };

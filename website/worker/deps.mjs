@@ -14,6 +14,7 @@ import { botUserAgent, ROBOTS_MAX_BYTES } from '../lib/monitor-logic.js';
 import { sweep } from './daily.mjs';
 import { decryptSecret, integrationsConfigured } from '../lib/integrations/crypto.js';
 import { sendSlack } from '../lib/integrations/slack.js';
+import { createCompeteDeps } from './compete-deps.mjs';
 
 const EXTRACT_TIMEOUT_MS = 90_000;
 const ROBOTS_TIMEOUT_MS = 8_000;
@@ -272,6 +273,7 @@ export async function createDeps(env = process.env) {
       },
     }),
   };
+  Object.assign(deps, createCompeteDeps(db));
   return deps;
 }
 

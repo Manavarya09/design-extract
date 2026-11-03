@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "designlang",
-  "version": "1.0.0",
-  "description": "Extract any website's complete design system — DTCG tokens, Tailwind, Figma variables, MCP server context, iOS/Android/Flutter/WordPress emitters.",
+  "version": "2.0.0",
+  "description": "See any site's palette, fonts and tokens in one click, then save it to your designlang projects.",
   "author": "Manav Arya Singh",
-  "homepage_url": "https://designlang.manavaryasingh.com",
+  "homepage_url": "https://designlang.app/extension",
+  "minimum_chrome_version": "110",
   "action": {
-    "default_title": "Extract design system with designlang",
+    "default_title": "designlang: preview and save this site",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",
@@ -21,6 +22,6 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "permissions": ["activeTab"],
-  "host_permissions": ["https://designlang.manavaryasingh.com/*"]
+  "permissions": ["activeTab", "storage", "scripting"],
+  "host_permissions": ["https://api.designlang.app/*"]
 }
