@@ -617,12 +617,17 @@ async function probeNotFound(context, target, ctx) {
   }
 }
 
-async function captureNotFound(context, url, ctx) {
+// One context per probe: installSafetyNets closes any other page that opens
+// in its context, so a second probe page in the same context was shut as soon
+// as it opened.
+async function captureNotFound(newContext, url, ctx) {
   const probes = [];
   const until = Date.now() + (ctx.limits.notFoundMs || 30_000);
   for (const target of notFoundProbes(url)) {
     if (probes.length && Date.now() > until) break;
-    const { done } = await probeNotFound(context, target, ctx);
+    const context = await newContext();
+    let done;
+    try { ({ done } = await probeNotFound(context, target, ctx)); } finally { await context.close().catch(() => {}); }
     if (done.captured) return { ...done, ...(probes.length && { probes }) };
     probes.push({ url: done.url, ...(done.finalUrl && { finalUrl: done.finalUrl }), ...(done.status && { status: done.status }), reason: done.reason });
   }
@@ -902,10 +907,7 @@ export async function captureEdgeStates(url, options = {}) {
       return c;
     };
 
-    out.notFound = (await part('notFound', async () => {
-      const c = await fresh();
-      try { return await captureNotFound(c, url, ctx); } finally { await c.close().catch(() => {}); }
-    })) ?? null;
+    out.notFound = (await part('notFound', () => captureNotFound(fresh, url, ctx))) ?? null;
     out.loading = (await part('loading', async () => {
       const c = await fresh();
       try { return await captureLoading(c, url, ctx); } finally { await c.close().catch(() => {}); }

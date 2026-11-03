@@ -282,3 +282,25 @@ test('with no form on the page, validation is read on the contact page', { timeo
     assert.ok(!seen.some((h) => /login|signup/.test(h)), seen.join(', '));
   } finally { srv.close(); }
 });
+
+// linear.app: an unknown top-level path is taken for a workspace and shows a
+// sign-in form; the docs answer a real 404. The second probe used to share a
+// context with the first, whose safety net closed it on sight.
+test('when the root answers an unknown path with sign-in, a section\'s 404 page is found', { timeout: 120_000 }, async (t) => {
+  if (!canRun) return t.skip('no Chromium');
+  const srv = http.createServer((req, res) => {
+    if (req.url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><title>Acme</title><h1>Acme</h1>'); return; }
+    if (/^\/designlang-404-/.test(req.url)) { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><title>Acme</title><h1>Log in to Acme</h1><button>Continue with email</button>'); return; }
+    res.writeHead(404, { 'content-type': 'text/html' }); res.end('<!doctype html><title>Docs</title><main><h1>Not found</h1><p>This page does not exist.</p></main>');
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  try {
+    const r = await captureEdgeStates(`http://127.0.0.1:${srv.address().port}/`, { limits: { validationMs: 2000 } });
+    assert.ok(!r.errors.some((e) => e.part === 'notFound'), JSON.stringify(r.errors));
+    assert.equal(r.notFound.captured, true, JSON.stringify(r.notFound));
+    assert.match(r.notFound.url, /\/docs\/designlang-404-/);
+    assert.equal(r.notFound.heading, 'Not found');
+    assert.equal(r.notFound.probes.length, 1);
+    assert.match(r.notFound.probes[0].reason, /sign-in/);
+  } finally { srv.close(); }
+});
