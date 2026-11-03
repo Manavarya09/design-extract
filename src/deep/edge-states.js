@@ -28,6 +28,7 @@ import { loadAndSettle, openSession } from './session.js';
 
 export const EDGE_LIMITS = Object.freeze({
   totalMs: 70_000,
+  notFoundMs: 30_000,
   validationMs: 24_000,
   maxForms: 3,
   maxFields: 8,
@@ -286,13 +287,61 @@ function submitGuard() {
   } catch { /* frozen prototype: the network layer still holds */ }
 }
 
-const NOT_FOUND_HINT = /(404|not found|doesn.t exist|does not exist|can.t (find|be found)|couldn.t (find|be found)|no longer (exist|available)|page (is )?(missing|gone)|nothing (here|to see)|lost)/i;
+const NOT_FOUND_HINT = /(404|not found|doesn.t exist|does not exist|can.t (find|be found)|couldn.t (find|be found)|cannot be found|no longer (exist|available)|page (is )?(missing|gone)|nothing (here|to see)|(you.re|are you|got) lost)/i;
+
+// Probes for a 404 page, in order. Many sites answer an unknown top-level path
+// with something else (vercel.com and linear.app treat it as a team or
+// workspace and show a sign-in page, notion.so sends it to the app), while
+// their content sections have a real 404 page; so a few common sections are
+// tried after the root.
+export const NOT_FOUND_SECTIONS = Object.freeze(['', 'docs', 'help', 'blog']);
+
+/** The probe URLs for a site, root first. */
+export function notFoundProbes(url, token = Math.random().toString(36).slice(2, 10), sections = NOT_FOUND_SECTIONS) {
+  const origin = new URL(url).origin;
+  return sections.map((s) => `${origin}/${s ? `${s}/` : ''}designlang-404-${token}`);
+}
+
+/**
+ * Is what a probe landed on a not-found page? `p` is { status, finalUrl,
+ * target, title, heading, text }. Returns { kind } ('http-404', 'error-page',
+ * 'soft-404') or { reason } when it is not.
+ */
+export function judgeNotFound(p) {
+  const status = Number(p.status) || 0;
+  let final;
+  let target;
+  try { final = new URL(p.finalUrl || p.target); target = new URL(p.target); } catch { return { reason: 'unreadable address' }; }
+  const moved = final.href.split('#')[0] !== target.href.split('#')[0];
+  const signal = `${p.title || ''} ${p.heading || ''} ${String(p.text || '').slice(0, 300)}`;
+  const hinted = NOT_FOUND_HINT.test(signal);
+  if (moved) {
+    // A redirect is fine when it lands on the site's own not-found page
+    // (airbnb.com sends every unknown path to /404).
+    if (AUTH_OR_PAY_PATH.test(final.pathname)) return { reason: 'unknown paths redirect to a sign-in page' };
+    if (final.pathname === '/' || final.pathname === '') return { reason: 'unknown paths redirect to the home page' };
+    if (status === 404 || status === 410) return { kind: 'http-404' };
+    if (hinted) return { kind: 'soft-404' };
+    return { reason: 'unknown paths redirect to another page' };
+  }
+  if (status === 404 || status === 410) return { kind: 'http-404' };
+  if (status >= 500) return { kind: 'error-page' };
+  if (hinted) return { kind: 'soft-404' };
+  if (/\b(log ?in|sign ?in)\b/i.test(`${p.title || ''} ${p.heading || ''}`)) return { reason: 'unknown paths show a sign-in page' };
+  return { reason: 'unknown paths serve a normal page with no "not found" message' };
+}
 
 function readNotFound() {
   const E = window.__dlEdge;
   const text = E.clean((document.body || {}).innerText).slice(0, 4000);
   const main = document.querySelector('main') || document.body;
-  const heading = Array.from(document.querySelectorAll('h1, h2, [class*="title" i]')).find((h) => E.vis(h) && E.clean(h.textContent));
+  // The page's own heading, not a cookie banner's or a logo's: an h1 first,
+  // and one that says "not found" over one that does not.
+  const banner = (el) => !!el.closest('[class*="cookie" i], [id*="cookie" i], [class*="consent" i], [id*="consent" i], [aria-label*="cookie" i], [role="dialog"], body > header, header[role="banner"], nav');
+  const HINT = /(404|not found|doesn.t exist|does not exist|can.t (find|be found)|couldn.t (find|be found)|cannot be found|no longer|missing|gone|lost|oops)/i;
+  const heads = Array.from(document.querySelectorAll('h1, h2, h3, [class*="title" i]'))
+    .filter((h) => E.vis(h) && E.clean(h.textContent) && !banner(h) && !h.querySelector('img, svg:only-child') && E.clean(h.textContent).length < 160);
+  const heading = heads.find((h) => HINT.test(E.clean(h.textContent))) || heads.find((h) => h.tagName === 'H1') || heads[0];
   const action = Array.from(main.querySelectorAll('a[href], button')).find((a) => E.vis(a) && E.clean(a.textContent).length > 1 && E.clean(a.textContent).length < 40);
   const art = Array.from(main.querySelectorAll('svg, img, picture, canvas')).filter((x) => E.vis(x)).sort((a, b) => (b.getBoundingClientRect().width * b.getBoundingClientRect().height) - (a.getBoundingClientRect().width * a.getBoundingClientRect().height))[0];
   const paragraph = Array.from(main.querySelectorAll('p')).find((p) => E.vis(p) && E.clean(p.textContent).length > 8);
@@ -537,10 +586,8 @@ async function shoot(page, outDir, shots, limits, name, clip) {
 
 const slug = (s) => String(s || 'x').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'x';
 
-async function captureNotFound(context, url, ctx) {
-  const { counters, outDir, shots, limits } = ctx;
-  const origin = new URL(url).origin;
-  const target = `${origin}/designlang-404-${Math.random().toString(36).slice(2, 10)}`;
+async function probeNotFound(context, target, ctx) {
+  const { counters } = ctx;
   const page = await context.newPage();
   try {
     await installSafetyNets(page, target, counters);
@@ -549,23 +596,35 @@ async function captureNotFound(context, url, ctx) {
       const resp = await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 15_000 });
       status = resp ? resp.status() : 0;
     } catch (err) {
-      return { captured: false, url: target, reason: 'unknown paths redirect away or cannot be read', detail: String(err?.message || err).split('\n')[0].slice(0, 100) };
+      return { done: { url: target, reason: 'the address could not be read', detail: String(err?.message || err).split('\n')[0].slice(0, 100) } };
     }
     await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
     await page.evaluate(() => document.fonts.ready).catch(() => {});
-    const here = new URL(page.url());
-    if (here.pathname !== new URL(target).pathname) return { captured: false, url: target, finalUrl: page.url(), status, reason: 'unknown paths redirect to another page' };
+    await dismissConsent(page).catch(() => null);
     const read = await page.evaluate(readNotFound);
-    const hinted = NOT_FOUND_HINT.test(`${read.title} ${read.heading} ${read.hintText}`);
-    const kind = status === 404 || status === 410 ? 'http-404' : (status >= 500 ? 'error-page' : (hinted ? 'soft-404' : 'none'));
-    if (kind === 'none') return { captured: false, url: target, status, reason: 'unknown paths serve a normal page with no "not found" message' };
+    const verdict = judgeNotFound({ status, finalUrl: page.url(), target, title: read.title, heading: read.heading, text: read.hintText });
+    const finalUrl = page.url();
+    if (!verdict.kind) return { done: { url: target, finalUrl, status, reason: verdict.reason } };
     const { hintText, ...rest } = read;
     void hintText;
-    const shot = await shoot(page, outDir, shots, limits, 'not-found', null);
-    return { captured: true, url: target, status, kind, ...rest, ...(shot && { shot }) };
+    const shot = await shoot(page, ctx.outDir, ctx.shots, ctx.limits, 'not-found', null);
+    return { done: { captured: true, url: target, ...(finalUrl !== target && { finalUrl }), status, kind: verdict.kind, ...rest, ...(shot && { shot }) } };
   } finally {
     await page.close().catch(() => {});
   }
+}
+
+async function captureNotFound(context, url, ctx) {
+  const probes = [];
+  const until = Date.now() + (ctx.limits.notFoundMs || 30_000);
+  for (const target of notFoundProbes(url)) {
+    if (probes.length && Date.now() > until) break;
+    const { done } = await probeNotFound(context, target, ctx);
+    if (done.captured) return { ...done, ...(probes.length && { probes }) };
+    probes.push({ url: done.url, ...(done.finalUrl && { finalUrl: done.finalUrl }), ...(done.status && { status: done.status }), reason: done.reason });
+  }
+  const last = probes[probes.length - 1] || {};
+  return { captured: false, url: last.url, reason: probes[0]?.reason || last.reason, probes };
 }
 
 async function captureValidation(page, ctx, deadline) {

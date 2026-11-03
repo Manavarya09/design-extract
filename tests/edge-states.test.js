@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { launchChromium } from '../src/browser.js';
 import {
   isSafeEdgeField, invalidValueFor, planFields, diffTokens, summarizeEdgeTokens, edgeCounts, edgeFiles, captureEdgeStates,
+  judgeNotFound, notFoundProbes,
 } from '../src/deep/edge-states.js';
 import { buildDeepManifest } from '../src/deep/index.js';
 
@@ -120,6 +121,30 @@ test('counts and files describe the gallery', () => {
   assert.deepEqual(edgeCounts(null), { notFound: 0, validation: 0, loading: 0, empty: 0, toasts: 0, disabled: 0, readonly: 0 });
 });
 
+test('a probe that lands on a not-found page is judged by status, redirect and wording', () => {
+  const at = (target, extra) => judgeNotFound({ target, finalUrl: target, status: 200, title: 'Home', heading: 'Welcome', text: '', ...extra });
+  const t = 'https://x.test/designlang-404-abc';
+  assert.deepEqual(at(t, { status: 404 }), { kind: 'http-404' });
+  assert.deepEqual(at(t, { status: 503 }), { kind: 'error-page' });
+  assert.deepEqual(at(t, { heading: "Sorry, that page cannot be found." }), { kind: 'soft-404' });
+  // airbnb.com: every unknown path goes to /404, which answers 404.
+  assert.deepEqual(at(t, { finalUrl: 'https://x.test/404', status: 404 }), { kind: 'http-404' });
+  // vercel.com: a sign-in page; notion.so: the home page.
+  assert.match(at(t, { finalUrl: 'https://x.test/login?next=%2Fdesignlang-404-abc' }).reason, /sign-in/);
+  assert.match(at(t, { finalUrl: 'https://x.test/' }).reason, /home page/);
+  // linear.app: the unknown path is taken for a workspace and shows a sign-in form.
+  assert.match(at(t, { title: 'Linear', heading: 'Log in to Linear' }).reason, /sign-in/);
+  assert.match(at(t, {}).reason, /normal page/);
+  // A stray word is not a not-found page.
+  assert.ok(at(t, { text: "Don't get left behind" }).reason);
+});
+
+test('404 probes try the root, then a few content sections', () => {
+  assert.deepEqual(notFoundProbes('https://x.test/a/b?c', 'tok'), [
+    'https://x.test/designlang-404-tok', 'https://x.test/docs/designlang-404-tok', 'https://x.test/help/designlang-404-tok', 'https://x.test/blog/designlang-404-tok',
+  ]);
+});
+
 test('the manifest carries edgeStates and provenance beside the other captures', () => {
   const m = buildDeepManifest({ edge: { version: 1, url: 'https://x.test/', notFound: null }, provenance: { version: 1, tokens: [] }, errors: [] });
   assert.equal(m.edgeStates.url, 'https://x.test/');
@@ -136,7 +161,7 @@ let out;
 let canRun = false;
 
 const html = readFileSync(new URL('./fixtures/edge/site.html', import.meta.url));
-const notFoundPage = '<!doctype html><html><head><title>Not found</title><style>body{font:16px Inter,sans-serif;background:#f3f1ff;color:#1c1f3b;padding:48px}h1{font-size:56px;color:#6c47ff}a{display:inline-block;padding:10px 20px;border-radius:999px;background:#c8f169;color:#1c1f3b}</style></head><body><main><svg viewBox="0 0 24 24" width="48" height="48"><path d="M2 2h20v20z"/></svg><h1>Page not found</h1><p>We could not find what you were looking for.</p><a href="/">Back to home</a></main></body></html>';
+const notFoundPage = '<!doctype html><html><head><title>Not found</title><style>body{font:16px Inter,sans-serif;background:#f3f1ff;color:#1c1f3b;padding:48px}h1{font-size:56px;color:#6c47ff}a{display:inline-block;padding:10px 20px;border-radius:999px;background:#c8f169;color:#1c1f3b}</style></head><body><div class="govuk-cookie-banner" role="region" aria-label="Cookies on Example"><h2>Cookies on Example</h2><p>We use some essential cookies.</p></div><main><svg viewBox="0 0 24 24" width="48" height="48"><path d="M2 2h20v20z"/></svg><h1>Page not found</h1><p>We could not find what you were looking for.</p><a href="/">Back to home</a></main></body></html>';
 
 before(async () => {
   try {
