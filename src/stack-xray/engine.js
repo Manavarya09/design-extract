@@ -12,7 +12,7 @@
 // ("3.4+", inferred from features only newer releases have), 'major' ("3.x"),
 // or 'build' (an opaque build id, not a release number).
 
-import { readFileSync } from 'node:fs';
+import signatureData from './signatures.json' with { type: 'json' };
 import { analyzeTailwind, TAILWIND_CSS_PROBES } from './tailwind.js';
 
 export const SCHEMA = 1;
@@ -21,10 +21,9 @@ const MAX_EVIDENCE = 8;
 const DETAIL_MAX = 110;
 const IMPLIED_FACTOR = 0.6;
 
-let loaded;
+// Imported rather than read from disk so bundlers (the website build) include it.
 export function getSignatures() {
-  if (!loaded) loaded = JSON.parse(readFileSync(new URL('./signatures.json', import.meta.url), 'utf8'));
-  return loaded;
+  return signatureData;
 }
 
 const ANALYZERS = { tailwind: analyzeTailwind };
