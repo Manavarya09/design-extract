@@ -58,6 +58,7 @@ export default function MobileMenu({ stars }) {
               <a href="/drift"     onClick={() => setOpen(false)}>Drift leaderboard</a>
               <a href="/build"     onClick={() => setOpen(false)}>Build</a>
               <a href="/pricing"   onClick={() => setOpen(false)}>Pricing</a>
+              <a href="/dashboard" onClick={() => setOpen(false)}>Dashboard</a>
               <a href="/account"   onClick={() => setOpen(false)}>Account</a>
             </nav>
             <div className="nav-sheet-meta">

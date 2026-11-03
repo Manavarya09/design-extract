@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { apiFetch } from '../../../lib/api.js';
 import { ErrorNote, Gate, ScoreRing, SeverityChip, Swatch, vaultFetch } from '../vault-ui';
 import useAccount from '../../components/account/useAccount';
+import { CreateShare } from '../../components/share/SharePanel';
+import '../../dashboard/dashboard.css';
 import {
   countBySeverity, describeKind, fontsOf, formatWhen, groupChanges, hostOf, isHex, labelFor, paletteOf, show,
   spacingRows, verdict,
@@ -247,6 +249,11 @@ export default function DiffView() {
                   {counts.patch > 0 && <span className="vt-chip vt-chip-kind">{counts.patch} patch</span>}
                 </div>
               </div>
+            </section>
+
+            <section className="vt-card vt-tone-grey" aria-labelledby="vt-share-cmp">
+              <div className="vt-card-head"><h2 id="vt-share-cmp">Share this comparison</h2><p>Read-only, revocable</p></div>
+              <CreateShare kind="compare" a={d.a.id} b={d.b.id} tone="quiet" />
             </section>
 
             <section className="vt-card" aria-labelledby="vt-pal2">

@@ -7,6 +7,8 @@ import { BUNDLE_FILES } from '../../../lib/vault/bundle-names.js';
 import { fontsOf, formatWhen, hostOf, paletteOf, spacingRows } from '../../../lib/vault/view.js';
 import MonitorsPanel from '../../monitors/MonitorsPanel';
 import ProjectAgentPanel from '../../components/context/ProjectAgentPanel';
+import { CreateShare } from '../../components/share/SharePanel';
+import '../../dashboard/dashboard.css';
 
 function useQueryParam(name) {
   const [value, setValue] = useState(undefined);
@@ -276,6 +278,11 @@ export default function ProjectView() {
                     <section className="vt-card vt-tone-lime" aria-labelledby="vt-exp">
                       <div className="vt-card-head"><h2 id="vt-exp" style={{ color: 'var(--navy)' }}>Export this snapshot</h2></div>
                       <Downloads snapshot={current} />
+                      <p style={{ margin: '12px 0 0' }}><a className="vt-btn vt-btn-quiet vt-btn-sm" href={`/projects/tokens?id=${encodeURIComponent(current.id)}`}>Explore tokens</a></p>
+                    </section>
+                    <section className="vt-card vt-tone-grey" aria-labelledby="vt-share-proj">
+                      <div className="vt-card-head"><h2 id="vt-share-proj">Share this project</h2><p>Read-only, revocable</p></div>
+                      <CreateShare kind="project" project={project.id} tone="quiet" />
                     </section>
                   </>
                 )}
