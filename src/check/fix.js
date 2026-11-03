@@ -21,11 +21,15 @@ export function selectFixes(violations, { upTo = 'near' } = {}) {
 
 export function applyFixes(text, violations, opts) {
   const picked = selectFixes(violations, opts);
-  let out = text;
-  for (const v of [...picked].reverse()) {
-    out = out.slice(0, v.fix.start) + v.fix.text + out.slice(v.fix.end);
+  // picked is sorted and non-overlapping: one forward pass, linear in size.
+  const parts = [];
+  let at = 0;
+  for (const v of picked) {
+    parts.push(text.slice(at, v.fix.start), v.fix.text);
+    at = v.fix.end;
   }
-  return { text: out, applied: picked.length };
+  parts.push(text.slice(at));
+  return { text: parts.join(''), applied: picked.length };
 }
 
 // Line-based unified diff. Fixes never add or remove lines, but this handles

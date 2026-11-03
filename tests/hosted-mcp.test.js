@@ -82,6 +82,14 @@ describe('hosted MCP server', () => {
     assert.equal(big.isError, true);
   });
 
+  it('check_code output carries no terminal escapes, but keeps CRLF in fixed code', async () => {
+    const code = `.a{font-family:"X\u001b[2J\u009b‮";color:#6a5cf5}\r\n`;
+    const text = textOf(await callTool(server, 'check_code', { code, path: 'a\u001b[31m.css', fix: true }));
+    assert.doesNotMatch(text, /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f‪-‮]/);
+    const out = JSON.parse(text);
+    assert.match(out.fixedCode, /var\(--color-primary\);?\}?\r\n$/);
+  });
+
   it('reads resources and rejects unknown ones', async () => {
     const list = (await rpc(server, 'resources/list')).result.resources.map((r) => r.uri);
     assert.ok(list.includes('designlang://brand-rules') && list.includes('designlang://tokens/primitive'));

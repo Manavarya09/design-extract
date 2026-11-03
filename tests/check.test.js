@@ -6,8 +6,9 @@ import { join } from 'node:path';
 import {
   checkSource, fixSource, applyFixes, unifiedDiff, deltaE, parseColor,
   sanitizeSnapshot, systemFromBrand, systemFromDtcg, loadSystem, parseCssVars, exportSystem, sanitizeSystem,
-  formatGithub, mergeResults,
+  formatGithub, formatText, formatMarkdown, mergeResults, stripControl,
 } from '../src/check/index.js';
+import { scan, LIMITS } from '../src/check/scan.js';
 import { runCheck, expandPaths } from '../src/check/cli.js';
 
 const snapshot = {
@@ -209,6 +210,97 @@ describe('designlang check CLI module', () => {
       await runCheck(['src'], { tokens: 'tokens.css', fix: true });
       assert.equal(readFileSync(join(dir, 'src', 'a.css'), 'utf8'), '.a{color:var(--color-primary)}\n');
       await assert.rejects(runCheck(['src'], {}), /--tokens/);
+    } finally {
+      process.chdir(cwd);
+    }
+  });
+});
+
+describe('bounded cost on pathological input', () => {
+  const N = 200 * 1024;
+  const rep = (s) => s.repeat(Math.ceil(N / s.length)).slice(0, N);
+  const cases = {
+    'unterminated comments': rep('/* '),
+    'unterminated html comments': rep('<!-- '),
+    'unterminated var(': rep('var('),
+    'nested url((': rep('url(('),
+    'thousands of style attributes': rep('<p style="color:#123456"> '),
+    'unclosed style=': rep('style="'),
+    'one huge style attribute': `style="${'a'.repeat(N - 7)}`,
+    'declarations with no end': rep('color:'),
+    'padding with no end': rep('padding: 5px '),
+    'unbalanced quotes': rep("font-family:'a"),
+    'rgba( opener': rep('rgba('),
+    'tailwind opener': rep('bg-['),
+    'long variant chains': rep('hover:hover:hover:hover:hover:hover:hover:hover:hover:bg-[#123456] '),
+    'tens of thousands of literals': rep('.a{color:#123456;padding:13px}\n'),
+    'braces': rep('{'),
+    'colons': rep('a:'),
+    'long whitespace': `a${' '.repeat(N - 2)}:`,
+    'deep parens': '('.repeat(N / 2) + ')'.repeat(N / 2),
+  };
+  for (const [name, src] of Object.entries(cases)) {
+    it(`${name}: a 200KB input finishes under 500ms`, () => {
+      assert.equal(src.length, N);
+      for (const lang of ['css', 'js', 'markup']) {
+        const t = performance.now();
+        scan(src, { lang });
+        assert.ok(performance.now() - t < 500, `scan ${lang}`);
+      }
+      const t = performance.now();
+      checkSource(src, { path: 'x.tsx' }, system);
+      assert.ok(performance.now() - t < 500, 'checkSource');
+    });
+  }
+
+  it('caps literals and style attributes per input', () => {
+    const many = scan(rep('.a{color:#123456;padding:13px}\n'), { lang: 'css' });
+    assert.equal(many.literals.length, LIMITS.literals);
+    assert.equal(many.capped, true);
+    const attrs = scan(Array.from({ length: 2000 }, () => '<p style="color:#123456">').join(''), { lang: 'markup' });
+    assert.equal(attrs.literals.length, LIMITS.styleAttrs);
+    assert.equal(attrs.capped, true);
+    assert.equal(checkSource(rep('.a{color:#123456}\n'), { path: 'a.css' }, system).truncated, true);
+  });
+
+  it('still pairs a colour and background inside one style attribute', () => {
+    const r = checkSource('<p style="color:#aaaaaa;background:#ffffff">x</p><p style="color:#1a1f36;background:#ffffff">y</p>', { path: 'a.html' }, system);
+    assert.equal(r.violations.filter((v) => v.rule === 'contrast/aa').length, 1);
+  });
+});
+
+describe('terminal escape injection', () => {
+  const ESC = '\u001b';
+  const evil = `.a{font-family:"Evil${ESC}[2J${ESC}]0;pwned\u0007 \u009b31m ‮"}`;
+  const bad = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f‪-‮]/;
+
+  it('strips control characters from messages, JSON and every renderer', () => {
+    const r = checkSource(evil, { path: `ev${ESC}[31mil.css` }, system);
+    assert.ok(r.violations.length > 0);
+    assert.doesNotMatch(r.path, bad);
+    for (const v of r.violations) assert.doesNotMatch(JSON.stringify([v.message, v.found, v.prop, v.suggestion]).replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))), bad);
+    const report = mergeResults([r]);
+    for (const out of [formatText(report), formatMarkdown(report), formatGithub(report)]) {
+      assert.doesNotMatch(out, bad);
+    }
+    // colour output adds its own sequences, but none from the input
+    const painted = formatText(report, { color: true }).replace(/\u001b\[\d+m/g, '');
+    assert.doesNotMatch(painted, bad);
+    assert.equal(stripControl('a\tb\nc\r\u001b[0m'), 'a\tb\nc[0m');
+    assert.equal(stripControl('x\r\ny', { keepCR: true }), 'x\r\ny');
+  });
+
+  it('the CLI json and diff output are clean too', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'dl-esc-'));
+    writeFileSync(join(dir, 'tokens.css'), cssVars);
+    writeFileSync(join(dir, 'a.css'), `${evil}\n.b{color:#6a5cf5}\n`);
+    const cwd = process.cwd();
+    process.chdir(dir);
+    try {
+      const json = await runCheck(['a.css'], { tokens: 'tokens.css', format: 'json' });
+      assert.doesNotMatch(json.output, bad);
+      const diff = await runCheck(['a.css'], { tokens: 'tokens.css', diff: true });
+      assert.doesNotMatch(diff.output, bad);
     } finally {
       process.chdir(cwd);
     }

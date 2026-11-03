@@ -1,6 +1,8 @@
 // Render Brand Check results for a terminal, a PR comment, or GitHub
 // annotations.
 
+import { stripControl as S } from './text.js';
+
 const LABEL = { error: 'error', warn: 'warn ', info: 'info ' };
 
 export function formatText(report, { color = false } = {}) {
@@ -9,9 +11,9 @@ export function formatText(report, { color = false } = {}) {
   const lines = [];
   for (const r of report.results) {
     if (!r.violations.length) continue;
-    lines.push(paint(1, r.path || '<snippet>'));
+    lines.push(paint(1, S(r.path) || '<snippet>'));
     for (const v of r.violations) {
-      lines.push(`  ${String(v.line).padStart(4)}:${String(v.column).padEnd(3)} ${paint(tint[v.severity], LABEL[v.severity])}  ${v.message}  ${paint(2, v.rule)}`);
+      lines.push(`  ${String(v.line).padStart(4)}:${String(v.column).padEnd(3)} ${paint(tint[v.severity], LABEL[v.severity])}  ${S(v.message)}  ${paint(2, S(v.rule))}`);
     }
     lines.push('');
   }
@@ -21,7 +23,7 @@ export function formatText(report, { color = false } = {}) {
 }
 
 // Escape the characters that would break a markdown table cell.
-const cell = (s) => String(s).replace(/\|/g, '\\|').replace(/`/g, "'").replace(/\n/g, ' ');
+const cell = (s) => S(s).replace(/\|/g, '\\|').replace(/`/g, "'").replace(/\n/g, ' ');
 
 export function formatMarkdown(report, { title = 'designlang brand check', limit = 50 } = {}) {
   const s = report.summary;
@@ -44,7 +46,7 @@ export function formatMarkdown(report, { title = 'designlang brand check', limit
 }
 
 // GitHub Actions workflow commands. Values are escaped per the runner's rules.
-const esc = (s) => String(s).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+const esc = (s) => S(s).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 const escProp = (s) => esc(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
 
 export function formatGithub(report) {

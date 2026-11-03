@@ -5,7 +5,7 @@
 
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
-import { checkSource, mergeResults, applyFixes, unifiedDiff, loadSystem, sanitizeSystem, systemIsEmpty, formatText, formatMarkdown, formatGithub } from './index.js';
+import { stripControl, cleanDeep, checkSource, mergeResults, applyFixes, unifiedDiff, loadSystem, sanitizeSystem, systemIsEmpty, formatText, formatMarkdown, formatGithub } from './index.js';
 
 const SCAN_EXT = new Set(['css', 'scss', 'sass', 'less', 'pcss', 'html', 'htm', 'vue', 'svelte', 'astro', 'mdx', 'js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs']);
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', 'out', 'coverage', '.turbo', '.cache', '.vercel', '.svelte-kit']);
@@ -134,8 +134,8 @@ export async function runCheck(inputs, opts = {}) {
   const report = mergeResults(results);
   const format = opts.format || (opts.annotations === 'github' ? 'github' : 'text');
   let output;
-  if (opts.diff) output = diffs.join('\n') || 'Nothing to fix automatically.\n';
-  else if (format === 'json') output = JSON.stringify({ summary: report.summary, files: results.map(({ path, lang, violations, summary }) => ({ path, lang, summary, violations: violations.map(({ fix, ...v }) => ({ ...v, fixable: !!fix })) })) }, null, 2);
+  if (opts.diff) output = stripControl(diffs.join('\n')) || 'Nothing to fix automatically.\n';
+  else if (format === 'json') output = JSON.stringify(cleanDeep({ summary: report.summary, files: results.map(({ path, lang, violations, summary }) => ({ path, lang, summary, violations: violations.map(({ fix, ...v }) => ({ ...v, fixable: !!fix })) })) }), null, 2);
   else if (format === 'markdown') output = formatMarkdown(report);
   else if (format === 'github') output = formatGithub(report);
   else output = formatText(report, { color: !!opts.color });

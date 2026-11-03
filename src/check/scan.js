@@ -7,10 +7,18 @@
 // It only reports what it can read with confidence. var(), calc(), url(),
 // transparent, currentColor, inherit and custom-property definitions are
 // skipped, and `designlang-ignore-*` comments are honoured.
+//
+// Cost is linear in the input and bounded by LIMITS: every pass is a single
+// sweep or an indexOf walk, every regex quantifier is bounded, a declaration
+// value is read for at most LIMITS.values characters, and the number of
+// literals and style attributes per input is capped.
 
 import { parseColor, isNamedColor } from './color.js';
 
 export const CATEGORIES = ['color', 'font-size', 'spacing', 'radius', 'font-family', 'duration'];
+
+// Hard limits, so a hostile or generated file cannot make a scan expensive.
+export const LIMITS = { values: 2000, literals: 5000, styleAttrs: 500, attrChars: 4000 };
 
 const COLOR_PROP = /^(color|background(-color|-image)?|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-color)?|outline(-color)?|fill|stroke|caret-color|accent-color|text-decoration(-color)?|box-shadow|text-shadow|column-rule(-color)?|stop-color|flood-color|scrollbar-color|-webkit-text-fill-color|-webkit-tap-highlight-color)$/;
 const SPACING_PROP = /^((padding|margin)(-(top|right|bottom|left|block|inline)(-(start|end))?)?|(row-|column-|grid-)?gap|grid-(row|column)-gap)$/;
@@ -26,13 +34,45 @@ const MASK_FNS = ['url', 'var', 'calc', 'clamp', 'min', 'max', 'env', 'attr', 't
 
 const blank = (s) => s.replace(/[^\n]/g, ' ');
 
+// Blank several [start, end) ranges in one pass, keeping newlines and offsets.
+function blankRanges(text, ranges) {
+  if (!ranges.length) return text;
+  ranges.sort((x, y) => x[0] - y[0]);
+  const parts = [];
+  let at = 0;
+  for (const [from, to] of ranges) {
+    if (to <= at) continue;
+    const start = Math.max(from, at);
+    parts.push(text.slice(at, start), blank(text.slice(start, to)));
+    at = to;
+  }
+  parts.push(text.slice(at));
+  return parts.join('');
+}
+
+// `open ... close` spans found with indexOf, so an unterminated opener costs
+// one pass to the end of the text, not one per opener.
+function delimited(text, open, close) {
+  const ranges = [];
+  let i = text.indexOf(open);
+  while (i !== -1) {
+    const end = text.indexOf(close, i + open.length);
+    if (end === -1) { ranges.push([i, text.length]); break; }
+    ranges.push([i, end + close.length]);
+    i = text.indexOf(open, end + close.length);
+  }
+  return ranges;
+}
+
 // Replace comments and the insides of functions we must not read with spaces,
 // keeping every offset and newline where it was.
 function maskText(text) {
-  let out = text.replace(/\/\*[\s\S]*?\*\//g, blank);
+  let out = blankRanges(text, delimited(text, '/*', '*/'));
   out = out.replace(/(^|[\s;{},])\/\/[^\n]*/g, (m, lead) => lead + blank(m.slice(lead.length)));
-  out = out.replace(/<!--[\s\S]*?-->/g, blank);
-  out = out.replace(/data:[a-z/+.-]+;[^"')\s]*/gi, blank);
+  out = blankRanges(out, delimited(out, '<!--', '-->'));
+  out = out.replace(/data:[a-z/+.-]{1,60};[^"')\s]*/gi, blank);
+
+  const ranges = [];
   const fnRe = new RegExp(`(?<![\\w-])(${MASK_FNS.join('|')})\\(`, 'gi');
   let m;
   while ((m = fnRe.exec(out))) {
@@ -42,10 +82,10 @@ function maskText(text) {
       if (out[i] === '(') depth++;
       else if (out[i] === ')') depth--;
     }
-    out = out.slice(0, m.index) + blank(out.slice(m.index, i)) + out.slice(i);
+    ranges.push([m.index, i]);
     fnRe.lastIndex = i;
   }
-  return out;
+  return blankRanges(out, ranges);
 }
 
 export function lineIndex(text) {
@@ -69,7 +109,7 @@ export function lineCol(starts, offset) {
 function ignoreMap(text, starts) {
   const lines = new Map();
   let file = null;
-  const re = /designlang-ignore-(next-line|line|file)((?:[ \t,]+(?:color|font-size|spacing|radius|font-family|duration|contrast))*)/g;
+  const re = /designlang-ignore-(next-line|line|file)((?:[ \t,]{1,8}(?:color|font-size|spacing|radius|font-family|duration|contrast)){0,7})/g;
   let m;
   while ((m = re.exec(text))) {
     const cats = m[2].trim() ? new Set(m[2].split(/[ \t,]+/).filter(Boolean)) : 'all';
@@ -85,64 +125,60 @@ export function isIgnored(ign, line, category) {
   return hit(ign.file) || hit(ign.lines.get(line));
 }
 
-// Innermost `{ ... }` blocks, to pair a foreground and a background colour.
-function blocks(masked) {
-  const out = [];
+// Innermost `{ ... }` block id for every offset, in one stack sweep. -1 outside.
+function blockTable(masked) {
+  const table = new Int32Array(masked.length).fill(-1);
   const stack = [];
+  let next = 0;
   for (let i = 0; i < masked.length; i++) {
-    if (masked[i] === '{') stack.push(i);
-    else if (masked[i] === '}' && stack.length) out.push({ start: stack.pop(), end: i });
+    const ch = masked.charCodeAt(i);
+    if (ch === 123) stack.push(next++); // {
+    else if (ch === 125 && stack.length) { stack.pop(); continue; } // }
+    if (stack.length) table[i] = stack[stack.length - 1];
   }
-  return out;
-}
-
-function blockIdAt(list, offset) {
-  let best = -1;
-  let bestSize = Infinity;
-  list.forEach((b, i) => {
-    if (offset > b.start && offset < b.end && b.end - b.start < bestSize) { best = i; bestSize = b.end - b.start; }
-  });
-  return best;
+  return table;
 }
 
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
-// Read one declaration value starting at `from`. Returns { start, end, quoted }.
-function readValue(masked, from) {
+// Read one declaration value starting at `from`, never past `limit` or
+// LIMITS.values characters. Returns { start, end, quoted }.
+function readValue(masked, from, limit) {
+  const stop = Math.min(limit, from + LIMITS.values);
   let i = from;
-  while (i < masked.length && /[ \t]/.test(masked[i])) i++;
+  while (i < stop && (masked[i] === ' ' || masked[i] === '\t')) i++;
   const first = masked[i];
   if (first === '"' || first === "'" || first === '`') {
     let j = i + 1;
-    while (j < masked.length && masked[j] !== first && masked[j] !== '\n') j++;
+    while (j < stop && masked[j] !== first && masked[j] !== '\n') j++;
     // `'Inter', sans-serif` is a CSS list, not a JS string: a comma that is
     // not followed by another `key:` means the value goes on.
-    const listContinues = /^\s*,(?!\s*[A-Za-z_$][\w$-]*\s*:)\s*[^\s,;}]/.test(masked.slice(j + 1, j + 80));
+    const listContinues = /^\s{0,8},(?!\s{0,8}[A-Za-z_$][\w$-]{0,40}\s{0,8}:)\s{0,8}[^\s,;}]/.test(masked.slice(j + 1, j + 80));
     if (!listContinues) return { start: i + 1, end: j, quoted: true };
   }
   const start = i;
   let depth = 0;
-  for (; i < masked.length; i++) {
+  let lastSolid = ''; // last non-space character, for multi-line lists
+  for (; i < stop; i++) {
     const ch = masked[i];
     if (ch === '"' || ch === "'") {
       // A quoted family name inside the value: jump to its closing quote on
       // this line. With no closing quote it is the end of an attribute.
-      const close = masked.indexOf(ch, i + 1);
-      const eol = masked.indexOf('\n', i);
-      if (close === -1 || (eol !== -1 && close > eol)) break;
+      let close = -1;
+      for (let k = i + 1; k < stop && masked[k] !== '\n'; k++) if (masked[k] === ch) { close = k; break; }
+      if (close === -1) break;
       i = close;
+      lastSolid = ch;
       continue;
     }
     if (ch === '(') depth++;
     else if (ch === ')') depth = Math.max(0, depth - 1);
     else if (depth === 0) {
       if (ch === ';' || ch === '}' || ch === '{') break;
-      if (ch === '\n') {
-        const prev = masked.slice(start, i).trimEnd().slice(-1);
-        if (prev !== ',') break;
-      }
-      if (ch === ',' && /^,\s*[A-Za-z_$][\w$-]*\s*:/.test(masked.slice(i, i + 80))) break;
+      if (ch === '\n' && lastSolid !== ',') break;
+      if (ch === ',' && /^,\s{0,8}[A-Za-z_$][\w$-]{0,40}\s{0,8}:/.test(masked.slice(i, i + 80))) break;
     }
+    if (ch !== ' ' && ch !== '\t' && ch !== '\n' && ch !== '\r') lastSolid = ch;
   }
   let end = i;
   while (end > start && /\s/.test(masked[end - 1])) end--;
@@ -150,8 +186,8 @@ function readValue(masked, from) {
 }
 
 const HEX_RE = /(?<![\w&#])#[0-9a-fA-F]{3,8}(?![\w])/g;
-const FN_COLOR_RE = /(?<![\w-])(?:rgba?|hsla?)\([^)]*\)/gi;
-const WORD_RE = /(?<![\w#.-])[a-zA-Z]+(?![\w(-])/g;
+const FN_COLOR_RE = /(?<![\w-])(?:rgba?|hsla?)\([^)]{0,64}\)/gi;
+const WORD_RE = /(?<![\w#.-])[a-zA-Z]{1,24}(?![\w(-])/g;
 
 function colorLiterals(value, offset, { named }) {
   const found = [];
@@ -165,8 +201,8 @@ function colorLiterals(value, offset, { named }) {
   return found.sort((a, b) => a.start - b.start);
 }
 
-const LEN_RE = /(?<![\w.#-])(-?\d*\.?\d+)(px|rem)(?![\w%])/g;
-const TIME_RE = /(?<![\w.#-])(\d*\.?\d+)(ms|s)(?![\w%])/g;
+const LEN_RE = /(?<![\w.#-])(-?\d{0,6}\.?\d{1,6})(px|rem)(?![\w%])/g;
+const TIME_RE = /(?<![\w.#-])(\d{0,6}\.?\d{1,6})(ms|s)(?![\w%])/g;
 
 function lengthLiterals(value, offset) {
   const out = [];
@@ -191,10 +227,12 @@ function splitTopLevel(value) {
   return parts;
 }
 
-function scanDeclarations(text, masked, { js }, out, blockList) {
-  const declRe = /(?<![\w$-])(-?[A-Za-z][A-Za-z-]*)\s*:(?!:)\s*/g;
+// Scan declarations in masked[from, to). `blockOf(offset)` gives the block id.
+function scanDeclarations(masked, { js, from, to, blockOf }, out) {
+  const declRe = /(?<![\w$-])(-?[A-Za-z][A-Za-z-]{0,60})\s{0,40}:(?!:)\s{0,40}/g;
+  declRe.lastIndex = from;
   let m;
-  while ((m = declRe.exec(masked))) {
+  while ((m = declRe.exec(masked)) && m.index < to && out.length < LIMITS.literals) {
     const prop = kebab(m[1]);
     const isColor = COLOR_PROP.test(prop);
     const isSpacing = SPACING_PROP.test(prop);
@@ -204,15 +242,14 @@ function scanDeclarations(text, masked, { js }, out, blockList) {
     const isDuration = DURATION_PROP.test(prop);
     if (!(isColor || isSpacing || isRadius || isSize || isFamily || isDuration)) continue;
 
-    const from = m.index + m[0].length;
-    const val = readValue(masked, from);
+    const val = readValue(masked, m.index + m[0].length, to);
+    declRe.lastIndex = Math.max(declRe.lastIndex, val.end);
     if (val.end <= val.start) continue;
     const value = masked.slice(val.start, val.end);
-    const block = blockIdAt(blockList, val.start);
-    const base = { prop, via: 'css', block };
+    const base = { prop, via: 'css', block: blockOf(val.start) };
 
     if (isColor) {
-      const named = !/^(background-image)$/.test(prop);
+      const named = prop !== 'background-image';
       for (const c of colorLiterals(value, val.start, { named })) {
         out.push({ ...base, kind: 'color', category: 'color', ...c });
       }
@@ -220,17 +257,16 @@ function scanDeclarations(text, masked, { js }, out, blockList) {
       const category = isSize ? 'font-size' : isRadius ? 'radius' : 'spacing';
       const lits = lengthLiterals(value, val.start);
       for (const l of lits) out.push({ ...base, kind: 'length', category, ...l });
-      if (js && !lits.length && /^-?\d+(\.\d+)?$/.test(value.trim()) && parseFloat(value) !== 0 && !val.quoted) {
+      if (js && !lits.length && /^-?\d{1,6}(\.\d{1,6})?$/.test(value.trim()) && parseFloat(value) !== 0 && !val.quoted) {
         const px = parseFloat(value);
         out.push({ ...base, kind: 'length', category, raw: value.trim(), start: val.start, end: val.end, px, unit: 'px', negative: px < 0, unitless: true });
       }
     } else if (isFamily) {
       const [a, b] = splitTopLevel(value)[0];
-      const rawFirst = value.slice(a, b);
-      const trimmed = rawFirst.trim();
+      const trimmed = value.slice(a, b).trim();
       if (!trimmed) continue; // was var(...) and got masked
       const family = trimmed.replace(/^["'`]|["'`]$/g, '').trim();
-      if (!family || GENERIC_FAMILY.has(family.toLowerCase()) || /[(){}$]/.test(family)) continue;
+      if (!family || family.length > 80 || GENERIC_FAMILY.has(family.toLowerCase()) || /[(){}$]/.test(family)) continue;
       // Replace the whole list: the first family decides what renders.
       out.push({ ...base, kind: 'font-family', category: 'font-family', raw: value, family, start: val.start, end: val.end, quoted: val.quoted });
     } else if (isDuration) {
@@ -245,23 +281,23 @@ function scanDeclarations(text, masked, { js }, out, blockList) {
         }
       }
     }
-    declRe.lastIndex = Math.max(declRe.lastIndex, val.start);
   }
 }
 
 const TW_COLOR_UTIL = '(?:bg|text|border(?:-[trblxyse])?|ring|ring-offset|outline|fill|stroke|from|via|to|decoration|accent|caret|shadow|divide|placeholder)';
 const TW_RE = new RegExp(
-  `(?<![\\w\\[-])((?:[a-z0-9_-]+:)*)(!?)(-?)(${TW_COLOR_UTIL}|p[trblxyse]?|m[trblxyse]?|gap(?:-[xy])?|space-[xy]|rounded(?:-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|ee|es))?|duration)-\\[([^\\]\\s]+)\\]`,
+  `(?<![\\w\\[-])((?:[a-z0-9_-]{1,32}:){0,8})(!?)(-?)(${TW_COLOR_UTIL}|p[trblxyse]?|m[trblxyse]?|gap(?:-[xy])?|space-[xy]|rounded(?:-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|ee|es))?|duration)-\\[([^\\]\\s]{1,64})\\]`,
   'g',
 );
 
-function scanTailwind(masked, out, blockList) {
+function scanTailwind(masked, blockOf, out) {
   for (const m of masked.matchAll(TW_RE)) {
+    if (out.length >= LIMITS.literals) return;
     const [whole, variants, important, neg, util, arb] = m;
     const classStart = m.index;
     const valueStart = m.index + whole.length - 1 - arb.length;
     const tw = { classStart, classEnd: m.index + whole.length, variants, important, util };
-    const base = { via: 'tailwind', prop: util, tw, block: blockIdAt(blockList, classStart) };
+    const base = { via: 'tailwind', prop: util, tw, block: blockOf(classStart) };
     const value = arb.replace(/_/g, ' ');
 
     if (/^(p|m|gap|space)/.test(util)) {
@@ -271,7 +307,7 @@ function scanTailwind(masked, out, blockList) {
       const l = lengthLiterals(value, valueStart).filter((x) => x.raw === value);
       if (l.length === 1) out.push({ ...base, kind: 'length', category: 'radius', ...l[0] });
     } else if (util === 'duration') {
-      const t = /^(\d*\.?\d+)(ms|s)$/.exec(value);
+      const t = /^(\d{0,6}\.?\d{1,6})(ms|s)$/.exec(value);
       if (t && parseFloat(t[1]) > 0) {
         out.push({ ...base, kind: 'duration', category: 'duration', raw: value, start: valueStart, end: valueStart + arb.length, ms: t[2] === 's' ? parseFloat(t[1]) * 1000 : parseFloat(t[1]) });
       }
@@ -298,26 +334,53 @@ export function detectLang(path = '') {
   return 'js';
 }
 
+// style="..." attribute value ranges: [start, end) of the text between the
+// quotes. Found with a bounded opener regex and a bounded indexOf. Only the
+// first LIMITS.styleAttrs are scanned, but all are blanked from the main pass
+// so their quotes cannot confuse it.
+function styleAttrRanges(masked) {
+  const ranges = [];
+  const open = /(?<![\w-])style\s{0,8}=\s{0,8}(["'])/g;
+  let m;
+  while ((m = open.exec(masked)) && ranges.length < LIMITS.styleAttrs * 40) {
+    const start = m.index + m[0].length;
+    const close = masked.indexOf(m[1], start);
+    if (close === -1 || close - start > LIMITS.attrChars) continue;
+    ranges.push([start, close]);
+    open.lastIndex = close + 1;
+  }
+  return ranges;
+}
+
 export function scan(text, { lang = 'js' } = {}) {
   const src = String(text);
   const masked = maskText(src);
   const starts = lineIndex(src);
   const ign = ignoreMap(src, starts);
-  const blockList = blocks(masked);
+  const table = blockTable(masked);
+  const blockOf = (offset) => table[offset] ?? -1;
   const literals = [];
 
-  // style="..." attributes: scan the attribute text as plain CSS, then blank it.
+  // style="..." attributes are scanned in place as plain CSS, with a block id
+  // of their own so a colour and a background in one attribute pair up. The
+  // main pass then skips them.
   let rest = masked;
+  let styleAttrsSkipped = false;
   if (lang !== 'css') {
-    for (const m of masked.matchAll(/(?<![\w-])style\s*=\s*(["'])(.*?)\1/gs)) {
-      const attrStart = m.index + m[0].indexOf(m[2], m[0].indexOf(m[1]) + 1);
-      const inner = ' '.repeat(attrStart) + m[2];
-      scanDeclarations(src, inner, { js: false }, literals, [{ start: attrStart - 1, end: attrStart + m[2].length }]);
-      rest = rest.slice(0, attrStart) + blank(m[2]) + rest.slice(attrStart + m[2].length);
-    }
+    const attrs = styleAttrRanges(masked);
+    styleAttrsSkipped = attrs.length > LIMITS.styleAttrs;
+    attrs.forEach(([from, to], i) => {
+      if (i >= LIMITS.styleAttrs || literals.length >= LIMITS.literals) return;
+      // Scan the attribute's own text (so a search cannot run on past it),
+      // then move the offsets back into the file.
+      const found = [];
+      scanDeclarations(masked.slice(from, to), { js: false, from: 0, to: to - from, blockOf: () => 1_000_000 + i }, found);
+      for (const l of found) { l.start += from; l.end += from; literals.push(l); }
+    });
+    rest = blankRanges(masked, attrs.map((r) => [...r]));
   }
-  scanDeclarations(src, rest, { js: lang === 'js' || lang === 'markup' }, literals, blockList);
-  scanTailwind(rest, literals, blockList);
+  scanDeclarations(rest, { js: lang === 'js' || lang === 'markup', from: 0, to: rest.length, blockOf }, literals);
+  scanTailwind(rest, blockOf, literals);
 
   const seen = new Set();
   const unique = literals.filter((l) => {
@@ -325,7 +388,7 @@ export function scan(text, { lang = 'js' } = {}) {
     if (seen.has(k)) return false;
     seen.add(k);
     return true;
-  }).sort((a, b) => a.start - b.start);
+  }).sort((a, b) => a.start - b.start).slice(0, LIMITS.literals);
   for (const l of unique) Object.assign(l, lineCol(starts, l.start));
-  return { literals: unique, ignore: ign, lineStarts: starts };
+  return { literals: unique, ignore: ign, lineStarts: starts, capped: literals.length >= LIMITS.literals || styleAttrsSkipped };
 }

@@ -15,7 +15,7 @@ import { buildTools } from './tools.js';
 import { buildResources } from './resources.js';
 import { remediateFailingPairs } from '../extractors/a11y-remediation.js';
 import { sanitizeSnapshot, systemFromBrand, exportSystem, safeHex } from '../check/system.js';
-import { checkSource, fixSource, detectLang } from '../check/index.js';
+import { checkSource, fixSource, detectLang, cleanDeep, stripControl } from '../check/index.js';
 import { nearestColor } from '../check/match.js';
 
 export const SERVER_NAME = 'designlang-brand-context';
@@ -242,7 +242,7 @@ export function buildHostedServer({ snapshot, bundle = null, info = {}, version 
     };
   };
 
-  const text = (s) => ({ content: [{ type: 'text', text: String(s).slice(0, MAX_TEXT) }] });
+  const text = (s) => ({ content: [{ type: 'text', text: stripControl(String(s).slice(0, MAX_TEXT), { keepCR: true }) }] });
   const json = (o) => text(JSON.stringify(o));
 
   const handlers = {
@@ -281,8 +281,9 @@ export function buildHostedServer({ snapshot, bundle = null, info = {}, version 
         })),
         moreViolations: Math.max(0, r.violations.length - MAX_VIOLATIONS),
       };
-      if (args.fix === true) { out.fixedCode = r.fixed; out.fixesApplied = r.applied; }
-      return json(out);
+      const clean = cleanDeep(out);
+      if (args.fix === true) { clean.fixedCode = stripControl(r.fixed, { keepCR: true }); clean.fixesApplied = r.applied; }
+      return json(clean);
     },
   };
 
