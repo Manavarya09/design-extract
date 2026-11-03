@@ -9,6 +9,7 @@ const SQL_REFUSALS = {
   deep_not_allowed: [402, 'pro_only', 'Deep Crawl is part of Pro. See plans to turn it on.'],
   deep_busy: [409, 'deep_busy', 'You already have a Deep Crawl queued or running. Wait for it to finish, or cancel it.'],
   project_not_found: [404, 'not_found', 'Project not found.'],
+  forbidden: [403, 'forbidden', 'Your role in this workspace does not allow starting a Deep Crawl.'],
   project_readonly: [403, 'project_readonly', 'This project is read-only on your current plan. Upgrade to add to it.'],
 };
 

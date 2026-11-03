@@ -33,7 +33,7 @@ create or replace function public.agency_plan_flags(p_key text)
 returns table (white_label boolean, api_access boolean, bulk_access boolean,
                auth_crawl boolean, api_rate_per_min int, bulk_max_urls int)
 language sql immutable as $$
-  select * from (values
+  select t.white_label, t.api_access, t.bulk_access, t.auth_crawl, t.api_rate_per_min, t.bulk_max_urls from (values
     ('free',   false, false, false, false,   0,   0),
     ('pro',    false, true,  false, false,  10,   0),
     ('team',   false, true,  false, false,  30,   0),

@@ -239,6 +239,14 @@ update public.monitors m set workspace_id = p.workspace_id from public.projects 
 update public.alerts a set workspace_id = m.workspace_id from public.monitors m where m.id = a.monitor_id;
 update public.public_logs l set workspace_id = p.workspace_id from public.projects p where p.id = l.project_id;
 update public.shares s set workspace_id = sn.workspace_id from public.snapshots sn where sn.id = s.a;
+-- Project links (20261111000100_dashboard.sql, when it is present) have no snapshot.
+do $$ begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'shares' and column_name = 'project_id') then
+    execute 'update public.shares s set workspace_id = p.workspace_id from public.projects p
+              where p.id = s.project_id and s.workspace_id is null';
+  end if;
+end $$;
 
 alter table public.projects    alter column workspace_id set not null;
 alter table public.snapshots   alter column workspace_id set not null;

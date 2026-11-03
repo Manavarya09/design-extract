@@ -15,14 +15,21 @@ export async function GET(request) {
   if (auth instanceof Response) return auth;
   const { user, db } = auth;
 
+  // Everything in the workspaces the user belongs to now (personal and teams).
+  // Rows they made in a workspace they have since left are not shown.
+  const { data: personal } = await db.rpc('ensure_personal_workspace', { p_user: user.id });
+  const { data: members, error: mErr } = await db.from('workspace_members').select('workspace_id').eq('user_id', user.id);
+  if (mErr) return dbFailure(mErr, 'dashboard workspaces');
+  const ws = [...new Set([personal, ...(members || []).map((m) => m.workspace_id)].filter(Boolean))];
+
   const [credit, projects, snaps, runs, monitors, alerts, limits] = await Promise.all([
     db.from('credit_status').select('*').eq('user_id', user.id).maybeSingle(),
-    db.from('projects').select('id, name, root_url, created_at').eq('user_id', user.id).order('created_at', { ascending: true }),
-    db.from('snapshots').select(SNAPSHOT_LIST_COLUMNS).eq('user_id', user.id).order('created_at', { ascending: false }).limit(300),
+    db.from('projects').select('id, name, root_url, created_at, workspace_id').in('workspace_id', ws).order('created_at', { ascending: true }),
+    db.from('snapshots').select(SNAPSHOT_LIST_COLUMNS).in('workspace_id', ws).order('created_at', { ascending: false }).limit(300),
     db.rpc('run_history', { p_user: user.id, p_limit: 8, p_before: null }),
-    db.from('monitors').select('id, project_id, url, status').eq('user_id', user.id),
+    db.from('monitors').select('id, project_id, url, status').in('workspace_id', ws),
     db.from('alerts').select('id, monitor_id, from_snapshot, to_snapshot, severity, summary, created_at')
-      .eq('user_id', user.id).order('created_at', { ascending: false }).limit(5),
+      .in('workspace_id', ws).order('created_at', { ascending: false }).limit(5),
     readLimits(db, user),
   ]);
   if (projects.error) return dbFailure(projects.error, 'dashboard projects');

@@ -16,9 +16,13 @@ services:
     # Chromium needs more shared memory than Docker's 64 MB default.
     shm_size: 1gb
 
-  # The monitor worker: claims due monitors from Postgres, extracts, diffs,
-  # confirms changes and sends alert emails. Its own container, so a wedged
-  # Chromium here can't take the API down (and the other way round).
+  # The worker: claims due monitors from Postgres, extracts, diffs, confirms
+  # changes and sends alert emails (and Slack). The same loop also runs the
+  # Agency bulk queue, Deep Crawl jobs (priority lanes), Design Time Machine
+  # histories, and the daily jobs (digest, Competitor Watch digests, the
+  # Monday weekly report, sweeps). Its own container, so a wedged Chromium
+  # here can't take the API down (and the other way round). It reads the same
+  # .env, so AGENCY_SECRET and INTEGRATIONS_SECRET must be set here too.
   worker:
     image: designlang-api:local
     command: ["node", "worker/index.mjs"]
@@ -33,7 +37,8 @@ services:
     restart: unless-stopped
     shm_size: 1gb
     mem_limit: 4g
-    # Let a running check finish on `docker compose stop`.
+    # Let a running check finish on `docker compose stop`. A Deep Crawl or a
+    # history that is cut off is picked up again from its lease.
     stop_grace_period: 70s
 
   # Nightly pg_dump of the Supabase database to /data/backups (see backup.sh).
