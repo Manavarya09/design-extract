@@ -30,6 +30,11 @@ describe('responsive tokens', () => {
     assert.deepEqual(r.breakpoints.map((b) => b.px), [576, 768, 992]);
   });
 
+  it('folds the max-width: N-1 twin into the min-width breakpoint', () => {
+    const r = analyzeResponsive(['(min-width: 640px)', '(max-width: 639px)', '(min-width: 640px)']);
+    assert.deepEqual(r.breakpoints, [{ px: 640, count: 3, kind: 'min' }]);
+  });
+
   it('is empty-safe', () => {
     const r = analyzeResponsive([]);
     assert.equal(r.strategy, 'none');

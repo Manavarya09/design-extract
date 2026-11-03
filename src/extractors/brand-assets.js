@@ -10,7 +10,7 @@
 // Pure: takes what the crawler collected (links, metas, parsed manifest) and
 // returns a normalised record. No browser, no network.
 
-import { parseColor, rgbToHex } from '../utils.js';
+import { parseColor, rgbToHex, rgbToHsl } from '../utils.js';
 
 const NEUTRAL_HINTS = new Set(['#ffffff', '#000000']);
 
@@ -18,6 +18,14 @@ function toHex(value) {
   const parsed = parseColor(String(value || ''));
   if (!parsed || parsed.a === 0) return null;
   return rgbToHex(parsed);
+}
+
+// theme-color is very often a browser-chrome surface (white, near-black,
+// grey). Only a colour with real chroma says anything about the brand.
+function isNeutral(hex) {
+  if (NEUTRAL_HINTS.has(hex)) return true;
+  const { s, l } = rgbToHsl(parseColor(hex));
+  return s < 15 || l < 8 || l > 94;
 }
 
 function sizeOf(sizes) {
@@ -71,7 +79,7 @@ export function extractBrandAssets(raw = {}, { baseUrl } = {}) {
   const hints = [];
   const add = (source, value, weight) => {
     const hex = toHex(value);
-    if (hex) hints.push({ source, hex, weight, neutral: NEUTRAL_HINTS.has(hex) });
+    if (hex) hints.push({ source, hex, weight, neutral: isNeutral(hex) });
   };
   const maskColor = links.find((l) => kindOf(l.rel) === 'mask' && l.color)?.color;
   add('mask-icon', maskColor, 1);
@@ -80,6 +88,8 @@ export function extractBrandAssets(raw = {}, { baseUrl } = {}) {
   add('meta.theme-color', metas['theme-color'], 0.8);
   for (const extra of raw.themeColorMedia || []) add(`meta.theme-color(${extra.media})`, extra.content, 0.5);
   add('manifest.background_color', manifest?.background_color, 0.2);
+  // Logo SVG fills, strongest first: the one place a brand states its colour deliberately.
+  for (const l of (raw.logoColors || []).slice(0, 4)) add('logo-svg', l.color, 0.85);
 
   // theme-color is often a browser-chrome surface colour; white or black
   // carries no brand information, so neutrals are kept but flagged.

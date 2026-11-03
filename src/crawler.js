@@ -1159,6 +1159,36 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
     results.favicons = Array.from(document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"], link[rel~="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"], link[rel="mask-icon"]'))
       .slice(0, 16)
       .map(l => ({ rel: l.getAttribute('rel'), href: l.href, sizes: l.getAttribute('sizes') || '', type: l.getAttribute('type') || '', color: l.getAttribute('color') || '' }));
+    // Logo colours: the fills of the header logo SVG (gradient fills resolved to
+    // their stops). A logo is the one place a brand states its colour on purpose.
+    results.logoColors = (() => {
+      try {
+        const roots = document.querySelectorAll('header a[href="/"] svg, header [class*="logo" i] svg, nav a[href="/"] svg, nav [class*="logo" i] svg, a[href="/"] > svg, [aria-label*="logo" i] svg, svg[class*="logo" i], svg[aria-label*="logo" i]');
+        for (const svg of roots) {
+          const r = svg.getBoundingClientRect();
+          if (r.width < 14 || r.width > 320 || r.height < 10 || r.height > 140 || r.top > 300) continue;
+          const found = new Map();
+          const add = (c, w) => { if (c) found.set(c, (found.get(c) || 0) + w); };
+          const resolve = (v) => {
+            const m = /^url\(["']?#([^"')]+)["']?\)$/.exec(v || '');
+            if (!m) return v;
+            const g = svg.querySelector('#' + CSS.escape(m[1])) || document.getElementById(m[1]);
+            const stop = g && g.querySelector('stop');
+            return stop ? getComputedStyle(stop).stopColor : null;
+          };
+          for (const n of svg.querySelectorAll('path, circle, rect, polygon, ellipse, g')) {
+            const cs = getComputedStyle(n);
+            const fill = resolve(cs.fill);
+            if (fill && fill !== 'none') add(fill, 1);
+            const stroke = resolve(cs.stroke);
+            if (stroke && stroke !== 'none' && parseFloat(cs.strokeWidth) > 0) add(stroke, 0.5);
+          }
+          if (found.size) return Array.from(found, ([color, weight]) => ({ color, weight })).sort((a, b) => b.weight - a.weight).slice(0, 6);
+        }
+      } catch { /* optional */ }
+      return [];
+    })();
+
     // Brand-asset metas: colours the site publishes about itself.
     results.metas = {};
     for (const m of document.querySelectorAll('meta[name], meta[property]')) {

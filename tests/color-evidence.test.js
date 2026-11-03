@@ -30,4 +30,17 @@ describe('colour evidence and brand hints', () => {
     assert.equal(hinted.primary.hex, '#ff7800');
     assert.deepEqual(hinted.primary.evidence.declaredBy, ['manifest.theme_color']);
   });
+
+  it('does not let a near-black declared --primary beat a vivid colour backed by the logo', () => {
+    const els = [
+      ...Array.from({ length: 2 }, () => el({ tag: 'a', classList: 'btn', backgroundColor: 'rgb(1, 54, 19)' })),
+      el({ backgroundColor: 'rgb(255, 255, 255)', area: 2000000 }),
+      ...Array.from({ length: 19 }, () => el({ color: 'rgb(62, 207, 142)' })),
+    ];
+    const c = extractColors(els, {
+      cssVariables: { '--primary': '#013613' },
+      brandHints: [{ source: 'logo-svg', hex: '#3ecf8e', weight: 0.85 }],
+    });
+    assert.equal(c.primary.hex, '#3ecf8e');
+  });
 });

@@ -73,6 +73,15 @@ export function analyzeResponsive(mediaQueries = []) {
     }
   }
 
+  // (max-width: 639px) is the other half of (min-width: 640px): one breakpoint.
+  for (const b of [...byPx.values()]) {
+    const twin = byPx.get(b.px + 1);
+    if (b.max > 0 && b.min === 0 && twin) {
+      twin.max += b.max; twin.count += b.count;
+      byPx.delete(b.px);
+    }
+  }
+
   const sorted = [...byPx.values()].sort((a, b) => a.px - b.px);
   const total = minCount + maxCount;
   const strategy = total === 0 ? 'none'

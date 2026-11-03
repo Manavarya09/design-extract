@@ -43,7 +43,12 @@ function declaredBrandColors(cssVariables, brandHints = []) {
     const m = BRAND_VAR_RE.exec(name);
     if (!m) continue;
     const parsed = parseColor(resolveVar(raw, cssVariables));
-    if (parsed && parsed.a > 0) found.push({ parsed, weight: BRAND_VAR_WEIGHT[m[1].toLowerCase()], source: name });
+    // A near-black --primary is usually a foreground or a dark-theme button
+    // fill, not the brand hue (supabase.com: --primary #013613); trust it less.
+    if (parsed && parsed.a > 0) {
+      const dark = rgbToHsl(parsed).l < 15;
+      found.push({ parsed, weight: BRAND_VAR_WEIGHT[m[1].toLowerCase()] * (dark ? 0.4 : 1), source: name });
+    }
   }
   // Colours the site publishes about itself (theme-color, manifest, mask-icon;
   // see brand-assets.js). Weaker than an explicit --brand variable: a

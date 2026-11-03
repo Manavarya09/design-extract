@@ -36,4 +36,12 @@ describe('extractBrandAssets', () => {
     assert.equal(r.found, false);
     assert.deepEqual(r.colorHints, []);
   });
+
+  it('treats chrome-surface colours as neutral and keeps chromatic logo fills as hints', () => {
+    const r = extractBrandAssets({
+      metas: { 'theme-color': '#1c1c1c' },
+      logoColors: [{ color: 'rgb(0, 0, 0)', weight: 3 }, { color: 'rgb(62, 207, 142)', weight: 2 }],
+    });
+    assert.deepEqual(r.colorHints.map((h) => [h.source, h.hex]), [['logo-svg', '#3ecf8e']]);
+  });
 });
