@@ -158,3 +158,16 @@ test('typography: each family records the generic its stacks fall back to', () =
   assert.equal(by['sohne-var'], 'sans-serif');
   assert.equal(by['Berkeley Mono'], 'monospace');
 });
+
+test('variable fonts: widths are read at the instance text renders in, through HVAR (figma.com opsz 38 default)', async () => {
+  const { parseFont, normaliseCoords } = await import('../src/font-intel/sfnt.js');
+  // Chromium draws this fixture's weighted Latin average at 444.4, 465.5 and 516.6 units
+  // for wght 100, 400 and 900 (canvas measureText, 1000px).
+  const at = (wght) => parseFont(geist, { instance: { wght } }).metrics;
+  assert.equal(at(100).widthAvg, 444);
+  assert.equal(at(400).widthAvg, 466);
+  assert.equal(at(900).widthAvg, 517);
+  assert.equal(at(900).widthAvgDefault, 466, 'the default instance is kept for reference');
+  assert.deepEqual(normaliseCoords([{ tag: 'wght', min: 100, default: 400, max: 900 }], { wght: 650 }), [0.5]);
+  assert.deepEqual(normaliseCoords([{ tag: 'opsz', min: 12, default: 38, max: 38 }], { opsz: 25 }), [-0.5]);
+});

@@ -34,7 +34,7 @@ const WOFF2_TAGS = [
 ];
 
 // Tables read below. Anything else is skipped when unpacking.
-const WANTED = new Set(['name', 'head', 'hhea', 'hmtx', 'cmap', 'OS/2', 'post', 'fvar', 'maxp']);
+const WANTED = new Set(['name', 'head', 'hhea', 'hmtx', 'cmap', 'OS/2', 'post', 'fvar', 'maxp', 'HVAR', 'avar']);
 
 const NAME_IDS = {
   0: 'copyright', 1: 'family', 2: 'subfamily', 3: 'uniqueId', 4: 'fullName', 5: 'version', 6: 'postscript',
@@ -54,6 +54,10 @@ const LATIN_WEIGHTS = {
   k: 0.0063, l: 0.0328, m: 0.0200, n: 0.0561, o: 0.0614, p: 0.0159, q: 0.0007, r: 0.0510, s: 0.0525, t: 0.0743,
   u: 0.0227, v: 0.0080, w: 0.0192, x: 0.0011, y: 0.0158, z: 0.0005, ' ': 0.1818,
 };
+
+// Letters a Latin text face always has, to tell a page-cut Latin subset from a
+// file for another script.
+const LATIN_CHECK = ['a', 'e', 'o', 'n', 's', 't'];
 
 function need(cond, message) {
   if (!cond) throw new FontParseError(message);
@@ -321,12 +325,139 @@ function advanceOf(hmtx, transformed, numHMetrics, gid) {
   return at + 2 <= hmtx.length ? dv.getUint16(at) : null;
 }
 
+// ---- variable fonts: advance widths at a chosen weight ---------------------------
+//
+// A variable font's hmtx holds the advances of its default instance, which is
+// often not the regular weight (Söhne's default is wght 280, Inter's 400, some
+// fonts default to their boldest). HVAR stores how each advance moves along the
+// axes; reading it gives the widths at wght 400, which is what a comparison with
+// a regular weight needs.
+
+const f2dot14 = (dv, o) => dv.getInt16(o) / 16384;
+
+function readAvar(table, axisCount) {
+  if (!table || table.length < 8) return null;
+  const dv = view(table);
+  if (dv.getUint16(6) !== axisCount) return null;
+  const maps = [];
+  let o = 8;
+  for (let a = 0; a < axisCount; a++) {
+    if (o + 2 > table.length) return null;
+    const n = dv.getUint16(o); o += 2;
+    const pairs = [];
+    for (let i = 0; i < n && o + 4 <= table.length; i++, o += 4) pairs.push([f2dot14(dv, o), f2dot14(dv, o + 2)]);
+    maps.push(pairs);
+  }
+  return maps;
+}
+
+function applyAvar(v, pairs) {
+  if (!pairs || pairs.length < 3) return v;
+  for (let i = 1; i < pairs.length; i++) {
+    const [f0, t0] = pairs[i - 1];
+    const [f1, t1] = pairs[i];
+    if (v <= f1) return f1 === f0 ? t1 : t0 + ((v - f0) * (t1 - t0)) / (f1 - f0);
+  }
+  return v;
+}
+
+/** Normalised coordinates (-1..1, after avar) for user values { tag: value }. */
+export function normaliseCoords(axes, values, avarTable) {
+  const avar = readAvar(avarTable, axes.length);
+  return axes.map((a, i) => {
+    const v = values[a.tag] ?? a.default;
+    let n = 0;
+    if (v < a.default && a.default > a.min) n = Math.max(-1, (v - a.default) / (a.default - a.min));
+    else if (v > a.default && a.max > a.default) n = Math.min(1, (v - a.default) / (a.max - a.default));
+    return avar ? applyAvar(n, avar[i]) : n;
+  });
+}
+
+// A reader for HVAR's advance deltas. Returns (gid) -> delta, or null.
+function hvarReader(table, coords) {
+  if (!table || table.length < 20) return null;
+  const dv = view(table);
+  const storeAt = dv.getUint32(4);
+  const mapAt = dv.getUint32(8);
+  if (!storeAt || storeAt + 8 > table.length) return null;
+  const regionsAt = storeAt + dv.getUint32(storeAt + 2);
+  const dataCount = dv.getUint16(storeAt + 6);
+  if (regionsAt + 4 > table.length) return null;
+  const axisCount = dv.getUint16(regionsAt);
+  const regionCount = dv.getUint16(regionsAt + 2);
+  if (axisCount !== coords.length || regionsAt + 4 + regionCount * axisCount * 6 > table.length) return null;
+  const scalars = [];
+  for (let r = 0; r < regionCount; r++) {
+    let s = 1;
+    for (let a = 0; a < axisCount; a++) {
+      const o = regionsAt + 4 + (r * axisCount + a) * 6;
+      const start = f2dot14(dv, o); const peak = f2dot14(dv, o + 2); const end = f2dot14(dv, o + 4);
+      const c = coords[a];
+      if (peak === 0 || start > peak || peak > end || (start < 0 && end > 0)) continue;
+      if (c < start || c > end) { s = 0; break; }
+      if (c === peak) continue;
+      s *= c < peak ? (c - start) / (peak - start) : (end - c) / (end - peak);
+    }
+    scalars.push(s);
+  }
+  const dataAt = [];
+  for (let i = 0; i < dataCount; i++) {
+    const o = storeAt + 8 + i * 4;
+    if (o + 4 > table.length) return null;
+    dataAt.push(storeAt + dv.getUint32(o));
+  }
+  let map = null;
+  if (mapAt) {
+    if (mapAt + 4 > table.length) return null;
+    const format = dv.getUint8(mapAt);
+    const entryFormat = dv.getUint8(mapAt + 1);
+    const count = format === 1 ? dv.getUint32(mapAt + 2) : dv.getUint16(mapAt + 2);
+    const at = mapAt + (format === 1 ? 6 : 4);
+    const size = ((entryFormat & 0x30) >> 4) + 1;
+    const innerBits = (entryFormat & 0x0f) + 1;
+    map = { count, at, size, innerBits };
+  }
+  return (gid) => {
+    let outer = 0;
+    let inner = gid;
+    if (map) {
+      const i = Math.min(gid, map.count - 1);
+      const o = map.at + i * map.size;
+      if (i < 0 || o + map.size > table.length) return 0;
+      let e = 0;
+      for (let b = 0; b < map.size; b++) e = (e << 8) | dv.getUint8(o + b);
+      outer = e >>> map.innerBits;
+      inner = e & ((1 << map.innerBits) - 1);
+    }
+    const d = dataAt[outer];
+    if (d === undefined || d + 6 > table.length) return 0;
+    const itemCount = dv.getUint16(d);
+    const wordField = dv.getUint16(d + 2);
+    const regionIdxCount = dv.getUint16(d + 4);
+    if (inner >= itemCount) return 0;
+    const longWords = !!(wordField & 0x8000);
+    const words = wordField & 0x7fff;
+    const rowSize = longWords ? words * 4 + (regionIdxCount - words) * 2 : words * 2 + (regionIdxCount - words);
+    const rowAt = d + 6 + regionIdxCount * 2 + inner * rowSize;
+    if (rowAt + rowSize > table.length) return 0;
+    let delta = 0;
+    let o = rowAt;
+    for (let k = 0; k < regionIdxCount; k++) {
+      let v;
+      if (k < words) { v = longWords ? dv.getInt32(o) : dv.getInt16(o); o += longWords ? 4 : 2; } else { v = longWords ? dv.getInt16(o) : dv.getInt8(o); o += longWords ? 2 : 1; }
+      const region = dv.getUint16(d + 6 + k * 2);
+      delta += v * (scalars[region] ?? 0);
+    }
+    return delta;
+  };
+}
+
 // ---- main ---------------------------------------------------------------------
 
 /**
  * Read a font file from memory. `buffer` is a Buffer or Uint8Array.
  */
-export function parseFont(buffer) {
+export function parseFont(buffer, { instance: wanted } = {}) {
   need(buffer && buffer.length >= 12, 'File is too small to be a font');
   const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer.buffer, buffer.byteOffset, buffer.byteLength);
   const sig = buf.toString('latin1', 0, 4);
@@ -412,22 +543,49 @@ export function parseFont(buffer) {
   let latin = null;
   const cmap = get('cmap');
   const hmtx = get('hmtx');
+  // Widths are measured as body text renders: at the regular weight and, with
+  // font-optical-sizing on (the CSS default), at a text size. For a variable font
+  // whose default instance is lighter, bolder or a display size (figma.com's
+  // Figma VF defaults to opsz 38, 5% narrower than its 16px text), HVAR moves
+  // each advance to that instance.
+  const clamp = (a, v) => Math.min(a.max, Math.max(a.min, v));
+  const instance = {};
+  for (const a of axes) {
+    if (a.tag === 'wght') instance.wght = clamp(a, 400);
+    if (a.tag === 'opsz') instance.opsz = clamp(a, 16);
+    if (wanted && wanted[a.tag] !== undefined) instance[a.tag] = clamp(a, wanted[a.tag]);
+  }
+  let delta = null;
+  if (axes.some((a) => instance[a.tag] !== undefined && Math.abs(instance[a.tag] - a.default) >= 0.5)) {
+    delta = hvarReader(get('HVAR'), normaliseCoords(axes, instance, get('avar')));
+  }
   if (cmap && hmtx && numHMetrics) {
     const chars = Object.keys(LATIN_WEIGHTS);
     const gids = cmapLookup(cmap, chars.map((c) => c.charCodeAt(0)));
     let sum = 0;
+    let sumDefault = 0;
     let weight = 0;
     for (const c of chars) {
       const gid = gids.get(c.charCodeAt(0));
       if (gid == null) continue;
       const adv = advanceOf(hmtx, hmtxTransformed, numHMetrics, gid);
       if (adv == null) continue;
-      sum += adv * LATIN_WEIGHTS[c];
+      sumDefault += adv * LATIN_WEIGHTS[c];
+      sum += (adv + (delta ? delta(gid) : 0)) * LATIN_WEIGHTS[c];
       weight += LATIN_WEIGHTS[c];
     }
     // Needs most of the alphabet to be a fair average; a subset without it falls back to OS/2.
-    if (weight > 0.8) widthAvg = Math.round(sum / weight);
-    latin = weight > 0.8;
+    if (weight > 0.8) {
+      widthAvg = Math.round(sum / weight);
+      if (delta) { metrics.widthAvgDefault = Math.round(sumDefault / weight); metrics.widthAt = instance; }
+    } else if (weight > 0.35) {
+      // A subset cut to the glyphs one page uses (Adobe Fonts serves these): the
+      // letters it has still describe the design better than OS/2's average of
+      // every glyph, which condensed and display faces get badly wrong.
+      widthAvg = Math.round(sum / weight);
+      metrics.widthBasis = 'partial';
+    }
+    latin = weight > 0.8 || (weight > 0.35 && LATIN_CHECK.every((c) => gids.has(c.charCodeAt(0))));
   }
   if (widthAvg == null && metrics.avgCharWidth > 0) widthAvg = metrics.avgCharWidth;
   metrics.widthAvg = widthAvg;
