@@ -6,7 +6,7 @@ export const KIND_W = {
   launch_announcement: 0.85, brand_color: 0.8, type_change: 0.75, headline_changed: 0.7, nav_added: 0.65,
   tier_renamed: 0.6, value_prop_changed: 0.6, hero_theme: 0.6, cta_changed: 0.55, page_added: 0.55, site_theme: 0.55,
   changelog_post: 0.5, new_badge: 0.5, stack_added: 0.45, stack_removed: 0.45, stack_changed: 0.4, layout_change: 0.45,
-  features_changed: 0.35, blog_post: 0.3, nav_removed: 0.3, page_removed: 0.25, shape_change: 0.25,
+  features_changed: 0.5, blog_post: 0.3, nav_removed: 0.3, page_removed: 0.25, shape_change: 0.25,
 };
 export const LEAD_MIN = 3;
 export const LEAD_MAX = 5;

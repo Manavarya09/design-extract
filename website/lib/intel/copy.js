@@ -24,7 +24,9 @@ export function whatLine(c, name) {
     case 'tier_added': return f.price === 'Custom' ? `${name} added a ${f.tier} plan with custom pricing.` : `${name} added a ${f.tier} plan at ${f.price}.`;
     case 'tier_removed': return `${name} removed its ${f.tier} plan.`;
     case 'tier_renamed': return `${name} renamed its ${f.from} plan to ${f.to}.`;
-    case 'features_changed': return `${name} changed what ${f.tier} includes: ${f.added} added, ${f.removed} removed.`;
+    case 'features_changed': return f.limited
+      ? `${name} dropped "unlimited" from ${f.limited} ${f.tier} feature${f.limited === 1 ? '' : 's'}: ${f.limited_items.map(q).join(' and ')}.`
+      : `${name} changed what ${f.tier} includes: ${f.added} added, ${f.removed} removed.`;
     case 'new_hero': return `${name} shipped a new homepage hero: ${q(f.headline_after)}.`;
     case 'headline_changed': return `${name} rewrote its ${pageName(f.page)} headline to ${q(f.after)}.`;
     case 'value_prop_changed': return `${name} rewrote the value proposition on its ${pageName(f.page)}.`;

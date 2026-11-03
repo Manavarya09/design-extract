@@ -264,9 +264,15 @@ export function diffPricing(a, b) {
     const plus = pb.features.filter((f) => !fa.has(normName(f)));
     const minus = pa.features.filter((f) => !fb.has(normName(f)));
     if (plus.length + minus.length >= 2) {
+      // "Unlimited charts" became "Charts": a limit was introduced, which buyers notice.
+      const strip = (f) => normName(f).replace(/^unlimited /, '');
+      const limited = plus.filter((f) => minus.some((m) => /^unlimited /.test(normName(m)) && strip(m) === normName(f)));
       out.push({
-        key: `pricing.features.${key}`, kind: 'features_changed', severity: 'low', from: minus.slice(0, 5), to: plus.slice(0, 5),
-        facts: { tier: pb.name, added: plus.length, removed: minus.length, added_items: plus.slice(0, 3), removed_items: minus.slice(0, 3) },
+        key: `pricing.features.${key}`, kind: 'features_changed', severity: limited.length ? 'medium' : 'low', from: minus.slice(0, 5), to: plus.slice(0, 5),
+        facts: {
+          tier: pb.name, added: plus.length, removed: minus.length, added_items: plus.slice(0, 3), removed_items: minus.slice(0, 3),
+          ...(limited.length && { limited: limited.length, limited_items: limited.slice(0, 3) }),
+        },
       });
     }
   }

@@ -103,6 +103,18 @@ test('diff: a renamed tier at the same price is one rename, not add plus remove'
   assert.deepEqual(changes.map((c) => [c.kind, c.from, c.to]), [['tier_renamed', 'Plus', 'Plus Team']]);
 });
 
+test('diff: "Unlimited charts" becoming "Charts" is a new limit, not just a feature edit', () => {
+  const a = extractPricing(fixture('pricing-notion-style'));
+  const b = structuredClone(a);
+  a.plans[1].features = [...a.plans[1].features, 'Unlimited charts'];
+  b.plans[1].features = ['Unlimited blocks for teams', 'File uploads', '30 day page history', 'Charts'];
+  a.plans[1].features[1] = 'Unlimited file uploads';
+  const [c] = diffPricing(a, b);
+  assert.equal(c.kind, 'features_changed');
+  assert.equal(c.severity, 'medium');
+  assert.deepEqual(c.facts.limited_items, ['File uploads', 'Charts']);
+});
+
 test('diff: free to paid and per-seat to flat are price model changes', () => {
   const a = extractPricing(fixture('pricing-linear-style'));
   const b = structuredClone(a);
