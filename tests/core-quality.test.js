@@ -1,0 +1,71 @@
+// Regression tests for extraction junk found on real sites (2026-11-03 core
+// quality pass). Each input is a computed-style string captured from the site
+// named in the test.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { extractShadows } from '../src/extractors/shadows.js';
+import { extractMotion } from '../src/extractors/motion.js';
+import { extractColors } from '../src/extractors/colors.js';
+
+const el = (over) => ({
+  tag: 'div', color: 'rgb(0, 0, 0)', backgroundColor: 'rgba(0, 0, 0, 0)', borderColor: 'rgb(0, 0, 0)',
+  boxShadow: 'none', textShadow: 'none', transition: 'all 0s ease 0s', animation: 'none', ...over,
+});
+
+describe('shadows: Tailwind placeholder ring layers', () => {
+  // vercel.com, captured
+  const VERCEL_FOCUS = 'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 2px, rgb(0, 114, 245) 0px 0px 0px 4px';
+  const VERCEL_NONE = 'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px';
+  // tailwindcss.com, captured (oklab colour, inset ring)
+  const TW_RING = 'rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.129999 -0.00404751 -0.027702 / 0.08) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px';
+
+  it('drops transparent zero layers and keeps the real ones', () => {
+    const s = extractShadows([el({ boxShadow: VERCEL_FOCUS }), el({ boxShadow: TW_RING })]);
+    const raws = s.values.map(v => v.raw).sort();
+    assert.deepEqual(raws, [
+      'oklab(0.129999 -0.00404751 -0.027702 / 0.08) 0px 0px 0px 1px inset',
+      'rgb(255, 255, 255) 0px 0px 0px 2px, rgb(0, 114, 245) 0px 0px 0px 4px',
+    ]);
+    for (const v of s.values) assert.ok(v.layers.every(l => l.spread > 0));
+  });
+
+  it('a value made only of placeholder layers is not a shadow', () => {
+    const s = extractShadows([el({ boxShadow: VERCEL_NONE })]);
+    assert.equal(s.values.length, 0);
+  });
+
+  it('counts usage after cleaning, so variants of one shadow merge', () => {
+    const a = 'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px';
+    const b = 'rgba(0, 0, 0, 0.1) 0px 1px 3px 0px';
+    const s = extractShadows([el({ boxShadow: a }), el({ boxShadow: b })]);
+    assert.equal(s.values.length, 1);
+    assert.equal(s.values[0].count, 2);
+  });
+});
+
+describe('motion: fractional-second durations', () => {
+  // airbnb.com, captured: a spring rendered as linear() with a 0.451754s duration
+  const AIRBNB = 'transform 0.451754s linear(0 0%, 0.185572 10%, 0.465306 20%, 1 100%) 0s, opacity 0.175s cubic-bezier(0, 0, 1, 1) 0s';
+  it('reads 0.451754s as 451.754 ms, not 451754 s', () => {
+    const m = extractMotion([el({ transition: AIRBNB })], []);
+    const ms = m.durations.map(d => d.ms);
+    assert.ok(ms.every(n => n < 1000), `durations: ${ms}`);
+    assert.ok(ms.some(n => Math.abs(n - 451.754) < 0.01));
+    assert.ok(ms.includes(175));
+  });
+});
+
+describe('colours: Tailwind v4 lab() palette', () => {
+  // tailwindcss.com, captured: Chrome serialises the oklch palette as lab().
+  const GRAY_950 = 'lab(1.90334 0.278696 -5.48866)';
+  const SKY_800 = 'lab(35.164 -9.57692 -34.4068)';
+  it('keeps lab() colours instead of losing the whole palette', () => {
+    const styles = [];
+    for (let i = 0; i < 30; i++) styles.push(el({ color: GRAY_950, backgroundColor: 'rgb(255, 255, 255)', area: 1000 }));
+    for (let i = 0; i < 6; i++) styles.push(el({ tag: 'a', color: SKY_800 }));
+    const c = extractColors(styles, {});
+    const hexes = c.all.map(x => x.hex);
+    assert.ok(hexes.includes('#030712'), hexes.join(' '));
+    assert.ok(hexes.includes('#00598a'), hexes.join(' '));
+  });
+});
