@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 export default function MobileMenu({ stars }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const closeRef = useRef(null);
+  const burgerRef = useRef(null);
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -14,9 +16,12 @@ export default function MobileMenu({ stars }) {
     const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    const burger = burgerRef.current;
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
+      burger?.focus();
     };
   }, [open]);
 
@@ -24,6 +29,7 @@ export default function MobileMenu({ stars }) {
     <>
       <button
         type="button"
+        ref={burgerRef}
         className="nav-burger"
         aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
@@ -36,7 +42,7 @@ export default function MobileMenu({ stars }) {
       {open && mounted && createPortal(
         (
           <div className="nav-sheet" role="dialog" aria-modal="true" aria-label="Site menu">
-            <button type="button" className="nav-sheet-close" onClick={() => setOpen(false)} aria-label="Close menu">
+            <button type="button" ref={closeRef} className="nav-sheet-close" onClick={() => setOpen(false)} aria-label="Close menu">
               <span className="nav-burger-bar is-x1" />
               <span className="nav-burger-bar is-x2" />
             </button>
@@ -55,13 +61,19 @@ export default function MobileMenu({ stars }) {
               <a href="/account"   onClick={() => setOpen(false)}>Account</a>
             </nav>
             <div className="nav-sheet-meta">
+              <a href="/watch" className="btn-pill nav-sheet-cta" onClick={() => setOpen(false)}>
+                Read your first site free
+                <span className="btn-pill-arrow" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
+                </span>
+              </a>
               <a href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noreferrer" className="nav-sheet-row">
                 <span>GitHub</span>
-                <span className="mono">★ {stars ?? '—'}</span>
+                <span>{stars ?? '—'} stars</span>
               </a>
               <a href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer" className="nav-sheet-row">
                 <span>npm</span>
-                <span className="mono">npm i designlang ↗</span>
+                <span className="mono">npm i designlang</span>
               </a>
             </div>
           </div>
