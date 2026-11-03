@@ -92,7 +92,9 @@ export async function buildLogoKit(input) {
     [nativeW, nativeH] = [rasterInfo?.width || primary.pixels?.w || 200, rasterInfo?.height || primary.pixels?.h || 60];
   }
   const pageW = primary.rect?.w > 0 ? primary.rect.w : nativeW;
-  const pageH = primary.rect?.h > 0 ? primary.rect.h : (pageW * nativeH) / nativeW;
+  // The width on the page is reliable; the height follows the drawing, since the
+  // element's own box often carries padding the tight viewBox no longer has.
+  const pageH = masterSvg || !(primary.rect?.h > 0) ? (pageW * nativeH) / nativeW : primary.rect.h;
 
   const clear = computeClearSpace({ width: pageW, height: pageH });
   const judged = primary.observed ? judgeObserved(clear, primary.observed) : null;

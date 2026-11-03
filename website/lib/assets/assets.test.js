@@ -77,9 +77,9 @@ test('logo kit from an SVG: tight master, mono, reversed, on-brand, PNGs, sheet'
   const plate = kit.files.find((f) => f.path.endsWith('on-brand.svg')).data;
   assert.match(plate, /fill="#6c47ff"/);
   assert.equal(kit.kit.source, 'svg');
-  // Page size 150 x 45 is a 3.3:1 wordmark: x is half the height.
+  // 150 px wide, drawn 2.5:1: a wordmark, so x is half the height (30).
   assert.equal(kit.kit.clearSpace.kind, 'wordmark');
-  assert.equal(kit.kit.clearSpace.unit, 22.5);
+  assert.equal(kit.kit.clearSpace.unit, 30);
   assert.equal(kit.kit.clearSpace.honoured, true);
   assert.equal(kit.kit.minimumSize.basis, 'measured');
   const png = kit.files.find((f) => f.path.endsWith('logo-512.png')).data;
@@ -87,7 +87,7 @@ test('logo kit from an SVG: tight master, mono, reversed, on-brand, PNGs, sheet'
   // The sheet is inert and complete.
   assert.doesNotMatch(kit.sheetHtml, /<script|onerror=/i);
   assert.match(kit.sheetHtml, /Content-Security-Policy/);
-  assert.match(kit.sheetHtml, /Keep 22.5px \(x\) free on every side/);
+  assert.match(kit.sheetHtml, /Keep 30px \(x\) free on every side/);
   assert.match(kit.sheetHtml, /acme\.test/);
   assert.match(kit.sheetHtml, /dark mode/);
 });
