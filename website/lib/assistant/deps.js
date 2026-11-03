@@ -5,6 +5,7 @@ import { adminClient, accountsConfigured, getUser, interpretClaim, releaseRun } 
 import { limiter } from '../context/limiter.js';
 import { supabaseStore as contextStore } from '../context/deps.js';
 import { workspaceRole } from '../workspace/access.js';
+import { aiEnv } from '../ai/provider.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -122,10 +123,10 @@ export function defaultDeps() {
     claim,
     release: releaseRun,
     fetch: globalThis.fetch,
-    env: { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || '', ASSISTANT_KEY_SECRET: process.env.ASSISTANT_KEY_SECRET || '' },
+    env: aiEnv(),
   };
 }
 
 export function unavailable() {
-  return Response.json({ error: 'The assistant is unavailable right now.', code: 'accounts_unavailable' }, { status: 503 });
+  return Response.json({ error: 'The assistant is unavailable right now. Try again soon.', code: 'accounts_unavailable' }, { status: 503 });
 }

@@ -109,11 +109,14 @@ test('paths pick the feature, and a plain re-read is not a capture upsell', () =
   assert.equal(featureForPath('/api/workspaces/abc/invites'), 'workspace');
   assert.equal(featureForPath('/api/context/figma'), 'context');
   assert.equal(featureForPath('/api/extract'), 'run');
+  assert.equal(featureForPath('/api/retheme/start'), 'retheme');
+  assert.equal(featureForPath('/api/guard/repos'), 'guard');
+  assert.equal(featureForPath('/api/intel/briefs'), 'intel');
   assert.equal(featureForPath(''), 'run');
   assert.deepEqual(paywallFor({ status: 402, code: 'pro_only', path: '/api/vault/projects/1/rerun' }), { reason: 'pro_only', feature: 'capture' });
   assert.deepEqual(paywallFor({ status: 402, code: 'quota', path: '/api/vault/projects/1/rerun' }), { reason: 'quota', feature: 'projects' });
   assert.equal(paywallFor({ status: 500, code: 'x', path: '/' }), null);
-  for (const f of ['monitors', 'compete', 'timemachine', 'deep', 'context', 'workspace', 'capture', 'projects', 'changelog', 'agency', 'integrations', 'run']) {
+  for (const f of ['retheme', 'guard', 'intel', 'monitors', 'compete', 'timemachine', 'deep', 'context', 'workspace', 'capture', 'projects', 'changelog', 'agency', 'integrations', 'run']) {
     assert.ok(FEATURES[f], `copy for ${f}`);
     assert.ok(FEATURES[f].gets.length >= 3, `what you get for ${f}`);
   }
@@ -130,6 +133,9 @@ test('copy is feature specific and consistent', () => {
 
   assert.match(paywallCopy({ reason: 'subscribe', feature: 'run' }).title, /3 free runs/);
   assert.equal(paywallCopy({ reason: 'pro_only', feature: 'deep' }).title, 'Deep Crawl is part of Pro');
+  assert.equal(paywallCopy({ reason: 'subscribe', feature: 'retheme' }).title, 'Re-theming your app is part of Pro');
+  assert.equal(paywallCopy({ reason: 'subscribe', feature: 'guard' }).title, 'Brand Guard is part of Pro');
+  assert.match(paywallCopy({ reason: 'subscribe', feature: 'intel' }).gets[0], /5 competitors/);
   assert.match(paywallCopy({ reason: 'quota', resetOn: '1 Dec' }).body, /1 Dec/);
   assert.deepEqual(paywallCopy({ reason: 'quota' }).actions.map((a) => a.id), ['usage', 'close']);
 

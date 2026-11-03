@@ -5,9 +5,10 @@ import { buildFacts, createToolbox, previewVars, safeTokenPath, TOOL_DEFS } from
 import { handleChat, handleKeySave, handleKeyStatus, handleKeyDelete, handleHistory } from './assistant/service.js';
 import { createLimiter } from './context/limiter.js';
 import { createSseParser, sseEvent } from './assistant/sse.js';
-import { pickMode, compactHistory, estimateCostUsd, SYSTEM_PROMPT, GENERATE_ADDENDUM, MODELS } from './assistant/config.js';
+import { pickMode, compactHistory, SYSTEM_PROMPT, GENERATE_ADDENDUM, MODELS } from './assistant/config.js';
 import { buildPreviewDoc, prepareComponent, cleanVars, PREVIEW_SANDBOX } from './assistant/preview.js';
 import { parseBlocks } from './assistant/render.js';
+import { createAI, modelFor } from './ai/provider.js';
 
 const USER = { id: '00000000-0000-0000-0000-000000000001' };
 const OTHER_USER = '00000000-0000-0000-0000-000000000002';
@@ -85,8 +86,12 @@ describe('key encryption', () => {
   });
   test('format check and masking', () => {
     assert.ok(validKeyFormat(KEY));
-    for (const bad of ['', 'sk-ant-', 'sk-openai-abcdefghijklmnopqrstuvwxyz', 'sk-ant-has space abcdefghijklmnopqrst', 42]) assert.ok(!validKeyFormat(bad));
+    for (const bad of ['', 'sk-ant-', 'sk-short', 'sk-ant-has space abcdefghijklmnopqrst', 'pk-abcdefghijklmnopqrstuvwxyz', 42]) assert.ok(!validKeyFormat(bad));
     assert.equal(maskKey(KEY), 'sk-ant-…6789');
+    const OPENAI = 'sk-proj-abcdefghijklmnopqrstuvwxyz0123456789';
+    assert.ok(validKeyFormat(OPENAI));
+    assert.equal(maskKey(OPENAI), 'sk-…6789');
+    assert.equal(decryptKey(encryptKey(OPENAI, SECRET, USER.id), SECRET, USER.id), OPENAI);
   });
 });
 
@@ -411,7 +416,7 @@ describe('metering', () => {
     assert.equal(res.status, 402);
     const body = await res.json();
     assert.equal(body.code, 'quota');
-    assert.match(body.error, /your own Anthropic key/);
+    assert.match(body.error, /your own OpenAI or Anthropic key/);
     assert.equal(up.bodies.length, 0);
   });
 
@@ -458,12 +463,14 @@ describe('metering', () => {
     assert.ok(events.some((e) => e.type === 'notice'));
   });
 
-  test('estimated cost per message', () => {
-    const usage = { input_tokens: 10000, output_tokens: 600 };
-    assert.equal(estimateCostUsd('ask', usage), 0.0013);
-    assert.equal(estimateCostUsd('generate', { input_tokens: 12000, output_tokens: 2500 }), 0.049);
-    assert.equal(MODELS.ask.id, 'claude-haiku-5-5');
-    assert.equal(MODELS.generate.id, 'claude-sonnet-5-5');
+  test('estimated cost per message and the tiers the modes use', () => {
+    const ai = createAI({ name: 'anthropic', apiKey: 'k', fetch: async () => {} });
+    assert.equal(ai.costUsd(ai.modelFor('fast'), { input_tokens: 10000, output_tokens: 600 }), 0.0013);
+    assert.equal(ai.costUsd(ai.modelFor('main'), { input_tokens: 12000, output_tokens: 2500 }), 0.049);
+    assert.equal(MODELS.ask.tier, 'fast');
+    assert.equal(MODELS.generate.tier, 'main');
+    assert.equal(modelFor({}, 'anthropic', 'fast'), 'claude-haiku-5-5');
+    assert.equal(modelFor({}, 'anthropic', 'main'), 'claude-sonnet-5-5');
   });
 });
 

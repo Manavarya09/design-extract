@@ -20,6 +20,9 @@ export default function sitemap() {
   const now = new Date();
   const routes = [
     { path: '',                       priority: 1.0,  freq: 'daily'   },
+    { path: '/retheme',               priority: 0.95, freq: 'weekly'  },
+    { path: '/guard',                 priority: 0.95, freq: 'weekly'  },
+    { path: '/intel',                 priority: 0.95, freq: 'weekly'  },
     { path: '/features',              priority: 0.9,  freq: 'weekly'  },
     { path: '/gallery',               priority: 0.9,  freq: 'hourly'  },
     { path: '/studio',                priority: 0.9,  freq: 'weekly'  },
