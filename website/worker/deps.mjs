@@ -114,6 +114,7 @@ export async function createDeps(env = process.env) {
     dataDir,
     now: () => Date.now(),
     siteUrl,
+    userAgent: ua,
     apiBase: (env.API_PUBLIC_URL || 'https://api.designlang.app').replace(/\/$/, ''),
     hmacSecret: env.WORKER_HMAC_SECRET || '',
     ownerEmail: env.ALERTS_OWNER_EMAIL || '',
