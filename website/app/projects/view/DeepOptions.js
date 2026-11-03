@@ -22,7 +22,7 @@ export default function DeepOptions({ deep, onChange, limits, disabled }) {
               onChange={(e) => onChange({ ...deep, [o.key]: e.target.checked })}
             />
             <span className="dp-option-body">
-              <b>{o.label} <em>+{o.cost} credits</em></b>
+              <b>{o.label} <em>+{o.cost} {o.cost === 1 ? 'credit' : 'credits'}</em></b>
               <span>{o.blurb}</span>
             </span>
           </label>
