@@ -4,6 +4,7 @@ import { detectStack, signalsFromHtml, stackSnapshotFields, getSignatures } from
 import { guardedGet, enrichStack } from './probe.js';
 import { buildStackView } from './view.js';
 import { LOGOS } from './logos.js';
+import { shortVersion } from './format.js';
 
 const publicLookup = async () => [{ address: '93.184.216.34', family: 4 }];
 const { assertPublicUrl } = await import('../net-guard.js');
@@ -169,4 +170,14 @@ test('stripStackForFree keeps names and groups but drops versions, kinds and evi
   assert.equal(stripStackForFree(null), null);
   const none = { id: 's2', data: { colors: [] } };
   assert.equal(stripStackForFree(none), none);
+});
+
+// vercel.com reports React 19.3.0-canary-e84e1492-20261031: too long for a tile.
+test('shortVersion keeps the release and the channel, and leaves plain versions alone', () => {
+  assert.equal(shortVersion('19.3.0-canary-e84e1492-20261031'), '19.3.0 canary');
+  assert.equal(shortVersion('16.5.0-canary.38'), '16.5.0 canary');
+  assert.equal(shortVersion('15.0.0-rc.1'), '15.0.0 rc');
+  assert.equal(shortVersion('4.1.18'), '4.1.18');
+  assert.equal(shortVersion('4.0+'), '4.0+');
+  assert.equal(shortVersion(null), '');
 });

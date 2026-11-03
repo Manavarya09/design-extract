@@ -31,6 +31,7 @@ export async function scanUrl(url, { fetchText = createGuardedFetchText(), guard
 /** The small part of a report the lists and trend chart read. */
 export function summaryOf(report) {
   return {
+    headline: report.headline || null,
     parts: report.parts,
     projected: report.projected,
     categories: Object.fromEntries(Object.entries(report.categories).map(([k, c]) => [k, { coverage: c.coverage, hardcoded: c.hardcoded, tokenised: c.tokenised }])),
