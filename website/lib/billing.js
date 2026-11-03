@@ -2,7 +2,8 @@
 // business is needed and Dodo handles GST and foreign sales tax).
 //
 // Env: DODO_API_KEY, DODO_WEBHOOK_SECRET (whsec_...), DODO_MODE ('live' or
-// 'test', default test), SITE_URL, and one product id per plan and interval:
+// 'test', default test), SITE_URL, APP_URL (the product, default
+// https://app.designlang.app: checkout and the portal return there), and one product id per plan and interval:
 //   DODO_PRODUCT_ID_MONTHLY / DODO_PRODUCT_ID_YEARLY                (Pro)
 //   DODO_PRODUCT_ID_TEAM_MONTHLY / DODO_PRODUCT_ID_TEAM_YEARLY      (Team)
 //   DODO_PRODUCT_ID_AGENCY_MONTHLY / DODO_PRODUCT_ID_AGENCY_YEARLY  (Agency)
@@ -22,8 +23,21 @@ function dodoBase() {
   return process.env.DODO_MODE === 'live' ? 'https://live.dodopayments.com' : 'https://test.dodopayments.com';
 }
 
-function siteUrl() {
-  return (process.env.SITE_URL || 'https://designlang.app').replace(/\/$/, '');
+function siteUrl(env = process.env) {
+  return (env.SITE_URL || 'https://designlang.app').replace(/\/$/, '');
+}
+
+export function appUrl(env = process.env) {
+  return (env.APP_URL || 'https://app.designlang.app').replace(/\/$/, '');
+}
+
+// Where Dodo sends people after they pay: the app's overview, which shows a
+// one-time welcome for the plan (app/dashboard/WelcomePanel.js). A workspace
+// plan also names the workspace, so the app opens in it.
+export function checkoutSuccessUrl(plan = 'pro', { workspaceId = null } = {}, env = process.env) {
+  const q = new URLSearchParams({ welcome: plan });
+  if (workspaceId) q.set('workspace', workspaceId);
+  return `${appUrl(env)}/?${q}`;
 }
 
 // Checkout ids sent as metadata, and what each one means.
@@ -109,7 +123,7 @@ export function checkoutBody(user, profile, interval = 'month', env = process.en
   if (plan === 'pro' && workspace) throw new Error('Pro is a personal plan');
   const productId = productIdFor(interval, env, plan);
   if (!productId) throw new Error(`no Dodo product configured for ${plan} ${interval}ly billing`);
-  const site = (env.SITE_URL || 'https://designlang.app').replace(/\/$/, '');
+  const site = siteUrl(env);
   const planId = planIdFor(plan, interval);
   const owner = workspace || profile;
   return {
@@ -122,7 +136,7 @@ export function checkoutBody(user, profile, interval = 'month', env = process.en
       interval,
       ...(workspace && { workspace_id: workspace.id }),
     },
-    return_url: workspace ? `${site}/workspace?checkout=done` : `${site}/account?checkout=done`,
+    return_url: checkoutSuccessUrl(plan, { workspaceId: workspace?.id || null }, env),
     cancel_url: `${site}/pricing`,
   };
 }
@@ -136,7 +150,7 @@ export async function createCheckout(user, profile, interval = 'month', opts = {
 // The Dodo customer portal, where people change their card or cancel.
 export async function createPortalLink(customerId, returnPath = '/account') {
   const json = await dodo(
-    `/customers/${encodeURIComponent(customerId)}/customer-portal/session?return_url=${encodeURIComponent(`${siteUrl()}${returnPath}`)}`
+    `/customers/${encodeURIComponent(customerId)}/customer-portal/session?return_url=${encodeURIComponent(`${appUrl()}${returnPath}`)}`
   );
   return json.link;
 }
