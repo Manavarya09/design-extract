@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { launchChromium } from '../src/browser.js';
 import {
   specificityOf, compareSpecificity, stripImportant, declaredIn, candidatesAt, pickWinner, explainProperty,
-  resolveVarChain, locateRange, tokensFromDesign, mergeExplanations, applySourceMaps, captureProvenance,
+  resolveVarChain, locateRange, tokensFromDesign, mergeExplanations, applySourceMaps, captureProvenance, findDeclaration,
 } from '../src/deep/provenance.js';
 import {
   decodeVlq, parseSourceMap, originalPositionFor, resolveMapUrl, readDataUrlMap,
@@ -216,6 +216,15 @@ test('CSS-wide keywords on custom properties defer to the parent or the fallback
   // `color: inherit` on .page hands it on to body.
   const color = explainProperty('color', { matchedCSSRules: [], inherited: matched.inherited });
   assert.equal(color.winner.selector, 'body');
+});
+
+// A gov.uk-style minified sheet, for rules Chromium kept no range for.
+test('findDeclaration finds a rule in minified text by selector, property and value', () => {
+  const css = '.govuk-link{color:#000}.govuk-link:link{color:var(--govuk-link-colour, #1a65a6)}\n.x .govuk-body{color:red}.govuk-body{margin:0;color:var(--govuk-text-colour,#0b0c0c)}';
+  assert.deepEqual(findDeclaration(css, { selector: '.govuk-link:link', prop: 'color', declared: 'var(--govuk-link-colour, #1a65a6)' }), { startLine: 0, startColumn: 40 });
+  // Not the longer selector that ends the same, and spaces in the value do not matter.
+  assert.deepEqual(findDeclaration(css, { selector: '.govuk-body', prop: 'color', declared: 'var(--govuk-text-colour, #0b0c0c)' }), { startLine: 1, startColumn: 46 });
+  assert.equal(findDeclaration(css, { selector: '.nope', prop: 'color', declared: 'x' }), null);
 });
 
 test('mergeExplanations takes the winner most nodes agree on and lists the others', () => {

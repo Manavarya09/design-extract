@@ -129,6 +129,50 @@ export function declaredIn(style, prop) {
   // A longhand the browser expanded from a shorthand we do not know about.
   const implicit = props.find((p) => p.name === prop && !p.disabled && p.value);
   if (implicit && implicit.range) return { ...stripImportant(implicit.value), range: implicit.range, fromShorthand: null };
+  // No source text at all for this rule (Chromium dropped it, see
+  // captureProvenance): the values are still listed, without ranges. The
+  // caller finds the rule in the sheet's text instead.
+  if (!props.some((p) => p.range)) {
+    const bare = props.find((p) => p.name === prop && !p.disabled && p.value);
+    if (bare) return { ...stripImportant(bare.value), range: null, fromShorthand: null };
+  }
+  return null;
+}
+
+/**
+ * Find a rule's declaration in a stylesheet's text, for rules Chromium kept
+ * no source range for. `want` is { selector, prop, declared }. Returns the
+ * zero-based { startLine, startColumn } of the declaration, or null. It looks
+ * for the selector text followed by a block that sets the property to the
+ * value (spaces ignored), the way a minified sheet writes it.
+ */
+export function findDeclaration(text, want) {
+  if (!text || !want?.selector || !want.prop) return null;
+  const squash = (v) => String(v || '').replace(/\s+/g, '').toLowerCase();
+  const value = squash(want.declared);
+  const props = [want.prop, ...shorthandsOf(want.prop)];
+  let from = 0;
+  for (let guard = 0; guard < 200; guard++) {
+    const at = text.indexOf(want.selector, from);
+    if (at < 0) return null;
+    from = at + want.selector.length;
+    if (at > 0 && !/[\s{};,/>]/.test(text[at - 1])) continue; // the end of a longer selector
+    const open = text.indexOf('{', from);
+    if (open < 0 || text.slice(from, open).trim()) continue; // a longer selector that only starts the same
+    const close = text.indexOf('}', open);
+    const block = text.slice(open + 1, close < 0 ? undefined : close);
+    for (const name of props) {
+      const re = new RegExp(`(^|[;{\\s])${name.replace(/[-]/g, '\\-')}\\s*:([^;}]*)`, 'gi');
+      let m;
+      while ((m = re.exec(block))) {
+        if (value && !squash(m[2]).replace(/!important$/, '').includes(value.replace(/!important$/, ''))) continue;
+        const idx = open + 1 + m.index + m[1].length;
+        const before = text.slice(0, idx);
+        const line = (before.match(/\n/g) || []).length;
+        return { startLine: line, startColumn: idx - (before.lastIndexOf('\n') + 1) };
+      }
+    }
+  }
   return null;
 }
 
@@ -168,6 +212,7 @@ export function candidatesAt(prop, level) {
       media: rule.media?.[0]?.text || null,
       layer: layer.name, layerRank: layer.rank,
       styleSheetId: rule.style?.styleSheetId || null, range: d.range, order: order++,
+      ruleText: rule.selectorList?.text || '',
     });
   }
   const inline = level?.inlineStyle ? declaredIn(level.inlineStyle, prop) : null;
@@ -263,15 +308,15 @@ export function explainProperty(prop, matched, { locate = () => null, maxOverrid
   };
   const found = resolveAt(prop);
   if (!found) return null;
-  const where = (c) => ({
+  const where = (c, propName = prop) => ({
     selector: c.selector, specificity: c.specificity, important: c.important, declared: c.declared,
     media: c.media, layer: c.layer, kind: c.kind,
-    file: c.styleSheetId ? locate(c.styleSheetId, c.range) : null,
+    file: c.styleSheetId ? locate(c.styleSheetId, c.range, { selector: c.ruleText || c.selector, prop: c.fromShorthand || propName, declared: c.declared }) : null,
   });
   const lookup = (name) => {
     const hit = resolveAt(name);
     if (!hit) return null;
-    return { value: hit.winner.declared, source: where(hit.winner) };
+    return { value: hit.winner.declared, source: where(hit.winner, name) };
   };
   const chain = /var\(/.test(found.winner.declared) ? resolveVarChain(found.winner.declared, lookup) : null;
   return {
@@ -630,23 +675,58 @@ export async function captureProvenance(url, options = {}) {
   let nodesRead = 0;
   let mapsFetched = 0;
   let finalUrl = null;
+  let cssMode = null;
   try {
-    const context = await session.newContext({ viewport: { width: 1440, height: 900 }, ...(options.userAgent && { userAgent: options.userAgent }) });
-    const page = await context.newPage();
-    const nets = await installSafetyNets(page, url, counters, { initialRedirects: 2 });
-    if (typeof options.beforeLoad === 'function') await options.beforeLoad(page);
-
-    // The CSS agent must be on before the page loads. Request interception
-    // (the safety nets and the hosted guard both route every request) keeps
-    // Chromium from holding on to stylesheet text, so an agent switched on
-    // afterwards gets rules with no source ranges and nothing can be located.
-    const cdp = await context.newCDPSession(page);
-    cdp.on('CSS.styleSheetAdded', (e) => headers.set(e.header.styleSheetId, e.header));
-    await cdp.send('DOM.enable');
-    await cdp.send('CSS.enable');
-    await loadAndSettle(page, url);
-    await page.waitForTimeout(300);
-    nets.loaded();
+    // The CSS agent is normally switched on after the load: switched on
+    // before, every CSS.getMatchedStylesForNode on github.com took 1 to 10
+    // seconds instead of 0.25. But with every request intercepted (the safety
+    // nets and the hosted guard route them all), Chromium can keep no text
+    // for a sheet, and then an agent switched on late sees neither the sheet
+    // nor source ranges for its rules (gov.uk). When that happens the page is
+    // loaded once more with the agent on from the start.
+    const open = async (early) => {
+      const context = await session.newContext({ viewport: { width: 1440, height: 900 }, ...(options.userAgent && { userAgent: options.userAgent }) });
+      const page = await context.newPage();
+      const nets = await installSafetyNets(page, url, counters, { initialRedirects: 2 });
+      if (typeof options.beforeLoad === 'function') await options.beforeLoad(page);
+      const cdp = await context.newCDPSession(page);
+      cdp.on('CSS.styleSheetAdded', (e) => headers.set(e.header.styleSheetId, e.header));
+      if (early) { await cdp.send('DOM.enable'); await cdp.send('CSS.enable'); }
+      await loadAndSettle(page, url);
+      await page.waitForTimeout(300);
+      nets.loaded();
+      if (!early) { await cdp.send('DOM.enable'); await cdp.send('CSS.enable'); }
+      return { context, page, cdp };
+    };
+    // Do the author rules on a few common elements come with source ranges?
+    const textKept = async (cdp) => {
+      try {
+        const { root: r } = await cdp.send('DOM.getDocument', { depth: 0 });
+        let author = 0;
+        for (const sel of ['body', 'h1', 'a', 'p', 'button']) {
+          const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: r.nodeId, selector: sel }).catch(() => ({}));
+          if (!nodeId) continue;
+          const m = await cdp.send('CSS.getMatchedStylesForNode', { nodeId });
+          for (const x of m.matchedCSSRules || []) {
+            if (x.rule.origin === 'user-agent' || !x.rule.style?.cssProperties?.length) continue;
+            author++;
+            if (!x.rule.style.cssProperties.some((q) => q.range)) return false;
+          }
+          if (author >= 3) break;
+        }
+        return true;
+      } catch { return true; }
+    };
+    let opened = await open(false);
+    let mode = 'late';
+    if (!/^chrome-error:/.test(opened.page.url()) && !(await textKept(opened.cdp)) && Date.now() - started < limits.totalMs / 2) {
+      await opened.context.close().catch(() => {});
+      headers.clear();
+      opened = await open(true);
+      mode = 'early';
+    }
+    const { context, page, cdp } = opened;
+    cssMode = mode;
     if (page.url() !== url) finalUrl = page.url();
     if (/^chrome-error:/.test(page.url())) throw new Error('the page could not be shown: it navigated away while loading (a form post or a blocked redirect)');
 
@@ -665,8 +745,16 @@ export async function captureProvenance(url, options = {}) {
       matchedByNode.set(i, m);
       return m;
     };
-    const locate = (sheetId, range) => {
+    const pending = [];
+    const locate = (sheetId, range, want) => {
       const header = headers.get(sheetId);
+      if (!range && header && want) {
+        // Filled in once the sheet's text has been read.
+        const entry = { url: header.sourceURL || finalUrl || url, inline: !header.sourceURL, line: null, column: null, sheetId, located: 'text search' };
+        pending.push({ entry, header, want });
+        locations.push(entry);
+        return entry;
+      }
       const loc = locateRange(header, range, finalUrl || url);
       if (!loc) return null;
       const entry = { ...loc, sheetId };
@@ -688,6 +776,28 @@ export async function captureProvenance(url, options = {}) {
       if (!explanations.length) continue;
       const display = token.kind === 'color' ? (rgbToHexText(token.value) || token.value) : token.value;
       result.push(mergeExplanations({ ...token, prop, display }, explanations));
+    }
+
+    // Rules that came without a range: read the sheet's text and find them.
+    if (pending.length) {
+      const texts = new Map();
+      const textOf = async (h) => {
+        if (texts.has(h.styleSheetId)) return texts.get(h.styleSheetId);
+        let text = await cdp.send('CSS.getStyleSheetText', { styleSheetId: h.styleSheetId }).then((r) => r.text).catch(() => '');
+        if (!text && h.sourceURL && /^https?:/.test(h.sourceURL) && Date.now() < deadline + 8000) {
+          // Same page, same guard: a GET for the file the page already loaded.
+          text = await withDeadline(page.evaluate(async (u) => { try { const r = await fetch(u, { credentials: 'omit' }); return r.ok ? (await r.text()).slice(0, 4_000_000) : ''; } catch { return ''; } }, h.sourceURL), 6000, '');
+        }
+        texts.set(h.styleSheetId, text || '');
+        return text || '';
+      };
+      for (const p of pending) {
+        const text = await textOf(p.header);
+        const pos = findDeclaration(text, p.want);
+        if (!pos) { p.entry.located = 'not found in the sheet'; continue; }
+        const loc = locateRange(p.header, { startLine: pos.startLine, startColumn: pos.startColumn }, finalUrl || url);
+        Object.assign(p.entry, loc);
+      }
     }
 
     // Source maps, only for sheets that actually hold a winning rule.
@@ -732,7 +842,7 @@ export async function captureProvenance(url, options = {}) {
     capturedAt: new Date().toISOString(),
     tokens: result,
     sheets: [...sheetNotes.values()],
-    usage: { ...counters, nodes: nodesRead, mapsFetched, ms: Date.now() - started },
+    usage: { ...counters, nodes: nodesRead, mapsFetched, cssAgent: cssMode, ms: Date.now() - started },
     errors,
   };
 }
