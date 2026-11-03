@@ -15,13 +15,41 @@ export const PLAN = {
   monitors: 10,
   docsSites: 3,
   perks: [
-    '200 credits a month: one credit per extraction, motion or studio run',
+    '200 credits a month for reads, Time Machine captures and Deep Crawls',
     '10 projects and 10 monitors',
     '3 hosted design-system docs sites, with versions, a password and a static ZIP export',
     'Your run history, saved to your account',
     'Cancel any time from your account page',
   ],
 };
+
+// What each plan gets of the three jobs (lib/marketing/jobs.js). These are
+// monthly allowances counted on their own, not paid for with credits.
+//   rethemes     re-theme pull requests opened
+//   prChecks     pull requests checked by Brand Guard
+//   competitors  competitor sites watched, with alerts and the weekly brief
+export const JOB_LIMITS = {
+  free: { rethemes: 0, prChecks: 0, competitors: 0 },
+  pro: { rethemes: 3, prChecks: 100, competitors: 5 },
+  team: { rethemes: 10, prChecks: 500, competitors: 20 },
+  agency: { rethemes: 30, prChecks: 2000, competitors: 100 },
+};
+
+// The one place credits are explained.
+export const CREDITS_EXPLAINED = 'Credits pay for one-off reads: a live extraction is 1 credit, a Time Machine capture 1, a Deep Crawl 1 per 10 pages. Re-themes, pull request checks and competitor watching are not paid in credits; each plan includes a monthly allowance of those. Credits reset on the 1st (UTC), and a run that fails gives its credit back.';
+
+const n = (v) => v.toLocaleString('en-US');
+
+// The plan card's lead: one line per job, then what matters beyond the jobs.
+export function jobLines(key) {
+  const l = JOB_LIMITS[key];
+  if (!l || !l.rethemes) return [];
+  return [
+    { job: 'retheme', label: `${n(l.rethemes)} re-theme pull requests a month` },
+    { job: 'guard', label: `${n(l.prChecks)} pull request checks a month, and MCP brand rules in your editor` },
+    { job: 'intel', label: `${n(l.competitors)} competitors watched, with alerts and the weekly brief` },
+  ];
+}
 
 // Every plan on the pricing page. Free and Pro are personal; Team and Agency
 // are bought for a workspace and its seats share the credits. The limits
@@ -31,8 +59,8 @@ export const PLANS = {
   free: {
     key: 'free', name: 'Free', price: '$0', yearlyPrice: '$0', seats: 1, credits: FREE_RUNS, projects: 1, monitors: 0, docsSites: 0,
     perks: [
+      'The CLI on your own machine: extraction, every output format, the local MCP server and the drift check',
       `${FREE_RUNS} live runs on designlang.app`,
-      'The CLI, with every feature, on your own machine',
       '1 project in the Vault',
     ],
   },
@@ -43,21 +71,21 @@ export const PLANS = {
   team: {
     key: 'team', name: 'Team', price: '$29', yearlyPrice: '$290', seats: 5, credits: 1000, projects: 50, monitors: 25, docsSites: 15,
     perks: [
+      'One shared brand and shared repos, so every seat checks against the same rules',
       '5 seats, with owner, admin, editor and viewer roles',
       '1,000 credits a month, shared by the whole team',
-      '50 projects and 25 monitors, checked daily',
-      '15 hosted docs sites',
+      '50 projects, 25 monitors and 15 hosted docs sites',
       'Comments on snapshots, tokens and components, with @mentions',
     ],
   },
   agency: {
     key: 'agency', name: 'Agency', price: '$79', yearlyPrice: '$790', seats: 15, credits: 3500, projects: 200, monitors: 100, docsSites: 50,
     perks: [
-      '15 seats and the same roles as Team',
-      '3,500 credits a month, shared',
-      '200 projects and 100 monitors, checked daily',
-      '50 hosted docs sites',
-      'Everything in Team',
+      'White-label briefs and reports under your studio’s name',
+      'Authenticated reads of client staging sites',
+      '15 seats and 3,500 shared credits a month',
+      '200 projects, 100 monitors and 50 hosted docs sites',
+      'Bulk runs and the HTTP API',
     ],
   },
 };
@@ -68,7 +96,7 @@ export const WORKSPACE_PLAN_KEYS = ['team', 'agency'];
 export const ENTERPRISE = {
   name: 'Enterprise',
   email: 'manavarya0178@gmail.com',
-  perks: ['More seats, credits and monitors than Agency', 'Invoicing and a signed agreement', 'Help setting it up'],
+  perks: ['More re-themes, pull request checks and competitors than Agency', 'More seats and credits', 'Invoicing and a signed agreement', 'Help setting it up'],
 };
 
 export function enterpriseMailto() {

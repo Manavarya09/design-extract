@@ -4,7 +4,7 @@ Pro is on. Thank you.
 
 Your subscription is $9 a month. It renews on 12 Dec 2026. Here is what you get:
 
-- 200 credits a month: one credit per extraction, motion or studio run
+- 200 credits a month for reads, Time Machine captures and Deep Crawls
 - 10 projects and 10 monitors
 - 3 hosted design-system docs sites, with versions, a password and a static ZIP export
 - Your run history, saved to your account
