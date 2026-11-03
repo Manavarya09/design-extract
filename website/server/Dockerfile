@@ -25,4 +25,10 @@ RUN cd website && npm run build
 
 WORKDIR /app/website
 EXPOSE 3000
-CMD ["npx", "next", "start", "-p", "3000"]
+# Liveness for the api; compose overrides it for the worker. 90 s of start
+# period covers the Next boot and the warm-up.
+HEALTHCHECK --interval=15s --timeout=6s --start-period=90s --retries=3 \
+  CMD ["node", "server/healthcheck.mjs", "api"]
+# The ops request layer around Next (request ids, JSON logs, ETags, graceful
+# shutdown); see server/api-server.mjs.
+CMD ["node", "server/api-server.mjs"]

@@ -1,8 +1,14 @@
 # HTTPS for the API server; Caddy gets and renews the certificate itself.
 api.designlang.app {
-	encode gzip
-	reverse_proxy api:3000 {
-		# Extraction streams NDJSON; send each line as it comes.
-		flush_interval -1
+	# Compress text and JSON only. The NDJSON extraction stream and binary
+	# downloads (zip, webp, pdf) are left alone so lines arrive as they are written.
+	encode zstd gzip {
+		minimum_length 512
+		match {
+			header_regexp Content-Type ^(text/|application/(json|javascript|xml)|image/svg\+xml)
+		}
 	}
+
+	# Which colour is live: caddy/upstream.caddy, rewritten by deploy.sh.
+	import /etc/caddy/conf.d/upstream.caddy
 }
