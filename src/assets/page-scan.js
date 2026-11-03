@@ -139,6 +139,25 @@ export function scanDom(opts) {
     return bits.join(' ').replace(/\s+/g, ' ').trim().slice(0, 240);
   };
 
+  // What the control an icon sits in is called, for naming the icon: its
+  // aria-label or title, or its text when that is short ("Search", "Close menu"),
+  // and where a link goes (a footer icon linking to x.com is the X icon).
+  const labelOf = (svg) => {
+    const own = svg.getAttribute('aria-label') || svg.querySelector('title')?.textContent || '';
+    if (own.trim()) return own.trim().slice(0, 60);
+    const ctl = svg.closest('a, button, [role="button"], label, summary');
+    if (!ctl) return '';
+    const named = ctl.getAttribute('aria-label') || ctl.getAttribute('title') || '';
+    if (named.trim()) return named.trim().slice(0, 60);
+    const text = (ctl.textContent || '').replace(/\s+/g, ' ').trim();
+    return text && text.length <= 32 ? text : '';
+  };
+  const hrefOf = (svg) => {
+    const a = svg.closest('a[href]');
+    if (!a) return '';
+    try { const u = new URL(a.href, document.baseURI); return u.origin === location.origin ? '' : `${u.hostname}${u.pathname}`.slice(0, 120); } catch { return ''; }
+  };
+
   const zoneOf = (el) => {
     if (el.closest('footer')) return 'footer';
     if (el.closest('header')) return 'header';
@@ -180,12 +199,14 @@ export function scanDom(opts) {
     if (el.parentElement?.closest('svg')) continue;
     const tag = el.tagName.toLowerCase();
     const r = el.getBoundingClientRect();
-    if (r.width < 18 || r.height < 10 || r.width > 520 || r.height > 220) continue;
     const a = el.closest('a');
-    const hint = `${tokens(el)} ${el.getAttribute('aria-label') || ''} ${el.getAttribute('alt') || ''} ${el.getAttribute('src') || ''} ${el.getAttribute('title') || ''}`.toLowerCase();
+    const home = isHomeLink(a);
+    // A mark in the home link can be narrow (apple.com's apple is 14px wide).
+    if ((r.width < 18 && !(home && r.width >= 10)) || r.height < 10 || r.width > 520 || r.height > 220) continue;
+    const hint = `${tokens(el)} ${el.getAttribute('aria-label') || ''} ${el.getAttribute('alt') || ''} ${el.getAttribute('src') || ''} ${el.getAttribute('title') || ''} ${a?.getAttribute('aria-label') || ''} ${a?.getAttribute('title') || ''}`.toLowerCase();
     const zone = zoneOf(el);
     let score = 0;
-    if (isHomeLink(a)) score += 3;
+    if (home) score += 3;
     if (zone === 'header' || zone === 'nav') score += 2; else if (zone === 'footer') score += 1;
     if (/logo|wordmark|logotype/.test(hint)) score += 3;
     if (/brand/.test(hint)) score += 1;
@@ -279,14 +300,15 @@ export function scanDom(opts) {
     bodyBg: toHex(getComputedStyle(document.body).backgroundColor), htmlBg: toHex(getComputedStyle(document.documentElement).backgroundColor),
     textColor: toHex(getComputedStyle(document.body).color),
   };
-  for (const m of q('meta[name], meta[property]').slice(0, 80)) {
+  // Filter before capping: big pages carry dozens of preload and stylesheet
+  // links (github.com has over a hundred) ahead of their icons.
+  for (const m of q('meta[name], meta[property]').filter((el) => /^(og:|twitter:|theme-color|msapplication|application-name|apple-mobile-web-app)/i.test(el.getAttribute('name') || el.getAttribute('property') || '')).slice(0, 80)) {
     const k = (m.getAttribute('name') || m.getAttribute('property') || '').toLowerCase();
     if (k && m.content && !(k in out.metas)) out.metas[k] = m.content.slice(0, 500);
     if (k === 'theme-color') out.themeColors.push({ content: m.content, media: m.getAttribute('media') || '' });
   }
-  for (const l of q('link[rel]').slice(0, 80)) {
+  for (const l of q('link[rel]').filter((el) => /icon|manifest/i.test(el.getAttribute('rel') || '')).slice(0, 40)) {
     const rel = (l.getAttribute('rel') || '').toLowerCase();
-    if (!/icon|manifest|mask-icon/.test(rel)) continue;
     out.links.push({
       rel, href: abs(l.getAttribute('href')), sizes: l.getAttribute('sizes') || '', type: l.getAttribute('type') || '',
       color: l.getAttribute('color') || null, media: l.getAttribute('media') || '',
@@ -324,7 +346,7 @@ export function scanDom(opts) {
     if (use && !svg.querySelector(':scope > path, :scope > g, :scope > circle, :scope > rect')) {
       const href = use.getAttribute('href') || use.getAttribute('xlink:href') || '';
       const host = getComputedStyle(svg);
-      const base = { rect: { w: r1(r.width), h: r1(r.height) }, classes: tokens(svg).slice(0, 120), aria: svg.getAttribute('aria-label') || svg.querySelector('title')?.textContent || '' };
+      const base = { rect: { w: r1(r.width), h: r1(r.height) }, classes: tokens(svg).slice(0, 160), aria: svg.getAttribute('aria-label') || svg.querySelector('title')?.textContent || '', label: labelOf(svg), href: hrefOf(svg) };
       if (href.startsWith('#')) {
         const sym = document.getElementById(href.slice(1));
         if (sym) {
@@ -359,7 +381,7 @@ export function scanDom(opts) {
     if (markup.length > maxSvgBytes) { out.counts.tooBig++; continue; }
     out.icons.push({
       source: 'inline', svg: markup, name: '', aria: svg.getAttribute('aria-label') || svg.querySelector('title')?.textContent || '',
-      classes: tokens(svg).slice(0, 160), rect: { w: r1(r.width), h: r1(r.height) },
+      classes: tokens(svg).slice(0, 160), rect: { w: r1(r.width), h: r1(r.height) }, label: labelOf(svg), href: hrefOf(svg),
       ctx: svg.closest('button') ? 'button' : svg.closest('a') ? 'link' : svg.closest('nav') ? 'nav' : svg.closest('li') ? 'list' : 'other',
     });
   }
@@ -396,6 +418,27 @@ export function scanDom(opts) {
       }
     }
   }
+
+  // ---------- the colours the page paints its controls in ----------
+  // Saturated backgrounds of buttons and links, and link text colours, weighted
+  // by area: the brand colour when the site declares none (stripe.com has no
+  // theme-color and a currentColor logo, but every primary button is #533afd).
+  const accents = new Map();
+  let accentScanned = 0;
+  for (const el of q('a, button, [role="button"], input[type="submit"]')) {
+    if (accentScanned++ > 600) break;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) continue;
+    const cs = getComputedStyle(el);
+    const add = (value, weight) => {
+      const hex = toHex(value);
+      if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return;
+      accents.set(hex, (accents.get(hex) || 0) + weight);
+    };
+    add(cs.backgroundColor, r.width * r.height);
+    if (el.tagName === 'A') add(cs.color, Math.min(r.width * r.height, 2000) * 0.3);
+  }
+  out.accents = [...accents.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([hex, weight]) => ({ hex, weight: Math.round(weight) }));
 
   // ---------- images and how they are treated ----------
   const imgSeen = new Set();
