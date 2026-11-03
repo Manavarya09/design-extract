@@ -1,0 +1,61 @@
+{
+  "free": {
+    "email": "free@e2e.test",
+    "plan": "free",
+    "password": "e2e-eevpi_wdCMBBxzsx"
+  },
+  "pro": {
+    "email": "pro@e2e.test",
+    "plan": "pro",
+    "password": "e2e-pFqT7DSRkXEQIpqd"
+  },
+  "team": {
+    "email": "team-owner@e2e.test",
+    "plan": "team",
+    "role": "owner",
+    "password": "e2e--1bjjv9wD9O_NtDI"
+  },
+  "teamMember": {
+    "email": "team-editor@e2e.test",
+    "plan": "team",
+    "role": "editor",
+    "password": "e2e-WaUq4kIAT0_3ixAR"
+  },
+  "teamViewer": {
+    "email": "team-viewer@e2e.test",
+    "plan": "team",
+    "role": "viewer",
+    "password": "e2e-CAY1Aky2luzSPn37"
+  },
+  "agency": {
+    "email": "agency@e2e.test",
+    "plan": "agency",
+    "role": "owner",
+    "password": "e2e-3cUn7vO2MJ_LY0lx"
+  },
+  "billing": {
+    "email": "billing@e2e.test",
+    "plan": "free",
+    "password": "e2e-pumLKgUR-SOmHhTz"
+  },
+  "spare1": {
+    "email": "spare1@e2e.test",
+    "plan": "free",
+    "password": "e2e-uVuC8OI2EdicFVV4"
+  },
+  "spare2": {
+    "email": "spare2@e2e.test",
+    "plan": "free",
+    "password": "e2e-Hvn8O-C_miqI19KP"
+  },
+  "spare3": {
+    "email": "spare3@e2e.test",
+    "plan": "free",
+    "password": "e2e-LXBPXbqvkrKxZMJ2"
+  },
+  "spare4": {
+    "email": "spare4@e2e.test",
+    "plan": "free",
+    "password": "e2e-47eL2BvoZwIifN_O"
+  }
+}

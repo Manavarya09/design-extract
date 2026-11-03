@@ -1,6 +1,9 @@
 /* The docs site builder. Builds on the Vault page styles (projects.css). */
 
-.dd-stack { display: grid; gap: 18px; max-width: 760px; }
+/* A bento on wide screens: the live card and Delete span the row, the settings sit two by two. */
+.dd-stack { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.dd-stack > :first-child, .dd-stack > :last-child { grid-column: 1 / -1; }
+@media (max-width: 900px) { .dd-stack { grid-template-columns: minmax(0, 1fr); } }
 .dd-lbl { display: block; font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
 .dd-copy { margin: 14px 0; }
 .dd-copy-row { display: flex; gap: 10px; align-items: flex-start; }

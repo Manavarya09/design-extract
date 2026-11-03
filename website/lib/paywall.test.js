@@ -113,6 +113,12 @@ test('paths pick the feature, and a plain re-read is not a capture upsell', () =
   assert.equal(featureForPath('/api/guard/repos'), 'guard');
   assert.equal(featureForPath('/api/intel/briefs'), 'intel');
   assert.equal(featureForPath(''), 'run');
+  assert.equal(featureForPath('/api/debt/scan'), 'debt');
+  assert.equal(featureForPath('/api/ds/manage'), 'docs');
+  assert.equal(featureForPath('/api/vault/systems'), 'system');
+  assert.equal(featureForPath('/api/vault/projects/1/robustness'), 'robustness');
+  assert.equal(featureForPath('/api/vault/projects/1/assets'), 'assets');
+  assert.match(paywallCopy({ reason: 'limit', feature: 'docs' }).body, /docs sites/);
   assert.deepEqual(paywallFor({ status: 402, code: 'pro_only', path: '/api/vault/projects/1/rerun' }), { reason: 'pro_only', feature: 'capture' });
   assert.deepEqual(paywallFor({ status: 402, code: 'quota', path: '/api/vault/projects/1/rerun' }), { reason: 'quota', feature: 'projects' });
   assert.equal(paywallFor({ status: 500, code: 'x', path: '/' }), null);

@@ -55,7 +55,8 @@ export function TypeLanes({ entries }) {
   const { lanes, captures } = typeLanes(entries);
   if (!lanes.length || !captures.length) return null;
   const LABEL = 168, W = 960, LANE = 44, TOP = 38, BOTTOM = 36;
-  const plot = W - LABEL - 28;
+  // Room on the right for half a "Rebrand" badge (62 wide) on the last capture.
+  const plot = W - LABEL - 14 - 34;
   const x = (frac) => LABEL + 14 + frac * plot;
   const H = TOP + lanes.length * LANE + BOTTOM;
   const n = captures.length;

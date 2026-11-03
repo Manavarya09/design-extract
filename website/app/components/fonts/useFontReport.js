@@ -21,7 +21,7 @@ export default function useFontReport() {
   }, []);
 
   const open = useCallback(async (id) => {
-    setState({ status: 'running', report: null, error: null, code: null, saved: id });
+    setState({ status: 'opening', report: null, error: null, code: null, saved: id });
     const res = await vaultFetch(`/api/fonts?report=${encodeURIComponent(id)}`);
     if (!res.ok) {
       setState({ status: 'error', report: null, error: res.body?.error || 'Could not open that report.', code: res.body?.code || null, saved: null });

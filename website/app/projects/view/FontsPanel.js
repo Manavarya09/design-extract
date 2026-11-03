@@ -38,7 +38,7 @@ export default function FontsPanel({ projectId, canEdit }) {
       </section>
       {status === 'error' && <ErrorNote error={error} code={code} />}
       {status === 'ready' && report && <FontReport report={report} />}
-      <SavedReports projectId={projectId} current={saved} refreshKey={tick} onOpen={open} />
+      <SavedReports projectId={projectId} current={saved} refreshKey={tick} onOpen={open} autoOpen={status === 'idle'} />
     </div>
   );
 }

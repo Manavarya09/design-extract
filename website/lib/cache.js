@@ -8,6 +8,8 @@ import { createHash } from 'node:crypto';
 import { hasStore, readJson, writeJson, listKeys, touchKey } from './store.js';
 
 const TTL_MS = 24 * 60 * 60 * 1000;
+// A viewport screenshot larger than this is not cached (it is a WebP, usually ~100 KB).
+const MAX_SHOT_BYTES = 1_500_000;
 let warnedMissingToken = false;
 
 export function cacheKey(url) {
@@ -40,7 +42,13 @@ export async function getCached(key) {
     if (Date.now() - generatedAt > TTL_MS) return null;
     if (!payload?.design) return null;
     touchKey(blobPath(key));
-    return { design: payload.design };
+    const design = payload.design;
+    // The viewport screenshot is kept beside the design (base64) and put back
+    // where the engine leaves it: a non-enumerable design.meta.viewportShot.
+    if (typeof payload.shot === 'string' && design.meta && !design.meta.viewportShot) {
+      Object.defineProperty(design.meta, 'viewportShot', { value: Buffer.from(payload.shot, 'base64'), enumerable: false, writable: true, configurable: true });
+    }
+    return { design };
   } catch (err) {
     console.error('[cache] read failed', err?.message);
     return null;
@@ -54,6 +62,7 @@ export async function putCached(key, { design }) {
       generatedAt: Date.now(),
       expiresAt: Date.now() + TTL_MS,
       design,
+      ...(Buffer.isBuffer(design?.meta?.viewportShot) && design.meta.viewportShot.length < MAX_SHOT_BYTES && { shot: design.meta.viewportShot.toString('base64') }),
     };
     await writeJson(blobPath(key), payload);
   } catch (err) {

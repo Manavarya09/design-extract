@@ -60,6 +60,8 @@ test('run ids sort by time and only plain files can be read back', () => {
   assert.equal(isRunId('../x'), false);
   assert.equal(isSafeRobustnessFile('shots/rtl.jpg'), true);
   assert.equal(isSafeRobustnessFile('cvd/protanopia.png'), true);
+  // Every condition the engine runs must be storable (ids are camelCase).
+  for (const id of ['forcedColors', 'reducedMotion', 'contrastMore', 'longText']) assert.equal(isSafeRobustnessFile(`shots/${id}.jpg`), true, id);
   for (const bad of ['../x.jpg', 'shots/../../x.jpg', '/etc/passwd', 'shots/a/b.jpg', 'shots/x.gif', 'result.json.gz', 'shots/.jpg', '', null]) {
     assert.equal(isSafeRobustnessFile(bad), false, String(bad));
   }

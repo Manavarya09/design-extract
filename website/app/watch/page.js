@@ -1,5 +1,6 @@
 import { SITE_URL } from '../seo-config';
 import Theatre from '../components/theatre/Theatre';
+import { FREE_RUNS } from '../../lib/plan.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +30,7 @@ export default async function WatchPage({ searchParams }) {
           </h1>
           <p className="lede" style={{ marginTop: 18, maxWidth: '52ch' }}>
             Real headless Chromium opens the page and reads its design system in real time.
-            Your first run is free when you sign in. Then share the result.
+            Sign in and your first {FREE_RUNS} runs are free. Then save it as a project or share it.
           </p>
         </div>
       </section>

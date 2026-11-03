@@ -211,6 +211,10 @@ export async function createSite(db, userId, projectId) {
   } catch { /* handled below */ }
   if (!host || !siteUrl) throw new DsError('bad_url', 'The project has no valid site URL.');
   if (botOptOut(host)) throw new DsError('opted_out', 'That site has opted out of being observed and published.', 403);
+  // The plan first: a free account should hear that docs sites are Pro, not be
+  // sent to spend a run on a snapshot it then can't publish.
+  const { data: maxSites, error: maxError } = await db.rpc('dssite_max_for', { p_ws: project.workspace_id });
+  if (!maxError && maxSites === 0) throw new DsError('pro_only', 'Hosted docs sites are a Pro feature. Upgrade to publish one.', 402);
   const { count } = await db.from('snapshots').select('id', { count: 'exact', head: true }).eq('project_id', projectId);
   if (count === 0) throw new DsError('no_snapshot', 'Save a snapshot of this site to the project first. The docs are built from it.', 409);
 

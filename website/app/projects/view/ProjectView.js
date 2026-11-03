@@ -190,7 +190,9 @@ function deepNote(result, asked) {
     if (!asked[key]) continue;
     parts.push(result[key] ? `${label} saved` : `${label} found nothing, so its credits were returned`);
   }
-  return parts.length ? ` ${parts.join('; ')}.` : '';
+  if (!parts.length) return '';
+  const text = parts.join('; ');
+  return ` ${text[0].toUpperCase()}${text.slice(1)}.`;
 }
 
 // One tab bar for the whole project page. Each id also works as ?tab=<id>.

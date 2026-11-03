@@ -284,7 +284,7 @@ export default function AssistantPanel({ projectId }) {
             ? <button type="button" className="as-btn" onClick={() => abortRef.current?.abort()}>Stop</button>
             : <button type="submit" className="as-btn" disabled={!input.trim() || noKey}>Send</button>}
         </div>
-        <p className="as-fine">{status?.savedKey ? 'Using your own key: no credits are spent.' : 'Quick answers cost 1 credit, generated components 3. With your own key they cost none.'}</p>
+        <p className="as-fine">{status?.savedKey ? 'Using your own key: no credits are spent.' : noKey ? 'Nothing is charged until a key is added.' : 'Quick answers cost 1 credit, generated components 3. With your own key they cost none.'}</p>
       </form>
     </section>
   );

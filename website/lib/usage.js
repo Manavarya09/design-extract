@@ -5,8 +5,11 @@
 
 export const USAGE_DAYS = 30;
 
-export const TOOL_NAMES = { extract: 'Reading sites', motion: 'Motion reads', studio: 'Studio' };
-export const SOURCE_NAMES = { web: 'Website', monitor: 'Monitors', api: 'API' };
+export const TOOL_NAMES = {
+  extract: 'Reading sites', motion: 'Motion reads', studio: 'Studio', assistant: 'Design Assistant', timemachine: 'Time Machine',
+  guidelines: 'Brand guidelines', kit: 'UI kit', debt: 'Design Debt scans', 'debt-pr': 'Design Debt pull requests',
+};
+export const SOURCE_NAMES = { web: 'Website', monitor: 'Monitors', api: 'API', bulk: 'Bulk runs' };
 
 const dayKey = (d) => d.toISOString().slice(0, 10);
 
@@ -73,7 +76,8 @@ export function barGeometry(series, { width = 600, height = 160, gap = 3 } = {})
     const h = d.units ? Math.max(3, (d.units / max) * height) : 0;
     return { x: +(i * (w + gap)).toFixed(2), y: +(height - h).toFixed(2), w: +w.toFixed(2), h: +h.toFixed(2), date: d.date, units: d.units };
   });
-  return { bars, max, ticks: [0, Math.ceil(max / 2), max] };
+  // Small maxima would repeat a tick (0, 1, 1), so keep each one once.
+  return { bars, max, ticks: [...new Set([0, Math.ceil(max / 2), max])] };
 }
 
 // The ring's stroke dash for r = radius: [filled, gap].

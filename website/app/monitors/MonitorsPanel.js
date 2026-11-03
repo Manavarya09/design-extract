@@ -38,6 +38,22 @@ const OUTCOME = {
   failed: 'Check failed',
 };
 
+// The worker's note lists every change key ("confirmed: colors.palette:#7d7d7d,
+// spacing.value:20, ..."). Say how many changed and in which areas instead.
+const AREA = {
+  colors: 'colours', typography: 'type', fonts: 'type', sizes: 'type', spacing: 'spacing', radii: 'radii',
+  shadows: 'shadows', motion: 'motion', components: 'components', tokens: 'tokens', stack: 'stack',
+};
+export function noteText(note) {
+  const m = /^(confirmed|waiting to confirm|seen \d+ times, checking once more|flapping, not alerted): ([^;]+)/.exec(String(note || ''));
+  if (!m) return note || '';
+  const keys = m[2].split(/, (?=[a-z]+[.:])/i).filter(Boolean);
+  const areas = [...new Set(keys.map((k) => AREA[k.split(/[.:]/)[0]] || 'other'))];
+  const list = areas.length > 1 ? `${areas.slice(0, -1).join(', ')} and ${areas[areas.length - 1]}` : areas[0];
+  const what = `${keys.length} ${keys.length === 1 ? 'change' : 'changes'} in ${list}`;
+  return m[1] === 'flapping, not alerted' ? `${what} keep flipping, so no alert` : what;
+}
+
 const host = (url) => String(url).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
 
 function when(iso) {
@@ -231,7 +247,7 @@ export default function MonitorsPanel({ projectId = null, compact = false, works
                       {' · '}last checked {when(m.last_checked_at)}
                       {m.status === 'active' || m.status === 'failing' ? ` · next ${when(m.next_run_at)}` : ''}
                     </p>
-                    {last && <p className="mon-last">{OUTCOME[last.outcome] || last.outcome}{last.note ? `: ${last.note}` : ''}</p>}
+                    {last && <p className="mon-last">{OUTCOME[last.outcome] || last.outcome}{last.note ? `: ${noteText(last.note)}` : ''}</p>}
                     {m.status === 'failing' && m.last_error && <p className="mon-last mon-last-bad">{m.last_error}</p>}
                     {m.status === 'quota' && <p className="mon-last">Credits are used up. Checks restart when they reset on the 1st (UTC).</p>}
                   </div>
@@ -260,7 +276,7 @@ export default function MonitorsPanel({ projectId = null, compact = false, works
                         {checks[m.id].map((c) => (
                           <li key={c.id}>
                             <span className={`mon-dot mon-dot-${c.outcome}`} aria-hidden="true" />
-                            <span className="mon-check-what">{OUTCOME[c.outcome] || c.outcome}{c.note ? ` — ${c.note}` : ''}</span>
+                            <span className="mon-check-what">{OUTCOME[c.outcome] || c.outcome}{c.note ? ` — ${noteText(c.note)}` : ''}</span>
                             <span className="mon-check-when">{when(c.checked_at)}</span>
                           </li>
                         ))}
