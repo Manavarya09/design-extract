@@ -318,7 +318,7 @@ export function brandSummary(b) {
   const parts = [];
   const font = b.fonts[0]?.family;
   parts.push(`${b.name}'s website (${b.host}) uses a ${b.theme} interface`);
-  if (b.colors.primary) parts[0] += ` with ${b.colors.primary} as its primary colour`;
+  if (b.colors.primary) parts[0] += ` with ${b.colors.primary} as its primary color`;
   if (font) parts.push(`${font} as the main typeface${b.fonts[1] ? `, with ${b.fonts[1].family} alongside it` : ''}`);
   const s = parts.join(' and ') + '.';
   const extra = [];
