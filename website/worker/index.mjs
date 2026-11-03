@@ -15,6 +15,8 @@ import { runCheck } from './check.mjs';
 import { tick } from './loop.mjs';
 import { runDaily, resumeQuotaMonitors } from './daily.mjs';
 import { createDeps } from './deps.mjs';
+import { createTimemachineDeps } from './timemachine-deps.mjs';
+import { tickTimemachine } from './timemachine-loop.mjs';
 
 const WATCHDOG_MS = 4 * 60 * 1000; // a check never takes this long; if it does, Chromium is wedged
 
@@ -39,6 +41,7 @@ const tickMs = Math.max(5000, Number(process.env.WORKER_TICK_MS) || 30_000);
 const digestHour = Number.isFinite(Number(process.env.DIGEST_HOUR_UTC)) ? Number(process.env.DIGEST_HOUR_UTC) : 8;
 
 const deps = await createDeps();
+const tmDeps = await createTimemachineDeps();
 const state = { running: new Set() };
 let stopping = false;
 let lastHousekeeping = 0;
@@ -75,6 +78,7 @@ async function main() {
   log(`started: concurrency ${concurrency}, tick ${tickMs} ms, email ${process.env.RESEND_API_KEY ? 'on' : 'logged only'}`);
   do {
     await tick({ state, concurrency, claimDue: (n) => deps.claimDue(n), run: watched, log });
+    await tickTimemachine({ state, concurrency, deps: tmDeps, log });
     if (!once) await housekeeping();
     if (once) {
       await Promise.all(state.running);
