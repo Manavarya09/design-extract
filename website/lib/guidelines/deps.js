@@ -6,6 +6,7 @@ import { adminClient, accountsConfigured, getUser, releaseRun } from '../account
 import { limiter } from '../context/limiter.js';
 import { assistantStore, claimFor } from '../assistant/deps.js';
 import { workspaceRole } from '../workspace/access.js';
+import { aiEnv } from '../ai/provider.js';
 import { renderBrandPdf } from '../pdf.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -119,7 +120,7 @@ export function defaultDeps() {
     fetch: globalThis.fetch,
     pdf: renderBrandPdf,
     now: () => new Date(),
-    env: { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || '' },
+    env: aiEnv(),
   };
 }
 

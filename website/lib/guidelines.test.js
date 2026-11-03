@@ -5,7 +5,10 @@ import { buildLedger, chapterFacts, colorRatios } from './guidelines/ledger.js';
 import { buildAllowed, validateBlock, validateChapter, literalKeys, flagText, plainText } from './guidelines/validate.js';
 import { assembleDocument, auditDocument, applyEdit, buildDos, chapterEligible, replaceChapter, removeBlock } from './guidelines/chapters.js';
 import { writeChapters, createToolbox } from './guidelines/generate.js';
-import { SYSTEM_PROMPT, MODEL, CREDITS, estimateCostUsd } from './guidelines/config.js';
+import { SYSTEM_PROMPT, MODEL, CREDITS } from './guidelines/config.js';
+import { createAI } from './ai/provider.js';
+
+const aiFor = (fetchImpl, key = 'k') => createAI({ name: 'anthropic', apiKey: key, fetch: fetchImpl });
 import { toMarkdown } from './guidelines/markdown.js';
 import { renderGuidelinesHtml } from './guidelines/html.js';
 import { figuresFor } from './guidelines/figures.js';
@@ -291,18 +294,18 @@ describe('writing chapters through the model', () => {
 
   test('writes every eligible chapter in three conversations and totals usage', async () => {
     const requests = [];
-    const r = await writeChapters({ fetchImpl: model(goodWriter, requests), apiKey: 'k', ledger: L });
+    const r = await writeChapters({ ai: aiFor(model(goodWriter, requests), 'k'), ledger: L });
     assert.deepEqual(Object.keys(r.written).sort(), ['a11y', 'color', 'components', 'logo', 'motion', 'overview', 'space', 'type', 'voice']);
     assert.deepEqual(r.failed, []);
     const firstTurns = requests.filter((q) => q.messages.length === 1);
     assert.equal(firstTurns.length, 3);
     assert.ok(r.usage.input_tokens > 0 && r.usage.output_tokens > 0);
-    assert.ok(estimateCostUsd(r.usage) > 0);
+    assert.ok(r.usage.costUsd > 0);
   });
 
   test('uses Sonnet 5.5 with the fixed system prompt, only the two tools and no forced tool choice', async () => {
     const requests = [];
-    await writeChapters({ fetchImpl: model(goodWriter, requests), apiKey: 'k', ledger: L });
+    await writeChapters({ ai: aiFor(model(goodWriter, requests), 'k'), ledger: L });
     for (const q of requests) {
       assert.equal(q.model, 'claude-sonnet-5-5');
       assert.equal(q.system[0].text, SYSTEM_PROMPT);
@@ -320,14 +323,14 @@ describe('writing chapters through the model', () => {
       tries += 1;
       return tries === 1 ? [{ kind: 'p', text: 'The brand glows in #ff00aa and 91%.' }] : goodWriter(chapter, facts);
     });
-    const r = await writeChapters({ fetchImpl, apiKey: 'k', ledger: L, only: ['color'] });
+    const r = await writeChapters({ ai: aiFor(fetchImpl, 'k'), ledger: L, only: ['color'] });
     assert.ok(r.written.color.length >= 3);
     assert.ok(tries >= 2);
   });
 
   test('a chapter that never produces anything citable is reported as failed', async () => {
     const fetchImpl = model((chapter, facts) => (chapter === 'voice' ? [{ kind: 'p', text: 'Friendly and warm, always.' }] : goodWriter(chapter, facts)));
-    const r = await writeChapters({ fetchImpl, apiKey: 'k', ledger: L });
+    const r = await writeChapters({ ai: aiFor(fetchImpl, 'k'), ledger: L });
     assert.deepEqual(r.failed, ['voice']);
     assert.ok(r.written.overview);
   });
@@ -335,7 +338,7 @@ describe('writing chapters through the model', () => {
   test('skips chapters that have no facts instead of paying for them', async () => {
     const bare = buildLedger(buildFacts({ snapshot }), null);
     const requests = [];
-    const r = await writeChapters({ fetchImpl: model(goodWriter, requests), apiKey: 'k', ledger: bare });
+    const r = await writeChapters({ ai: aiFor(model(goodWriter, requests), 'k'), ledger: bare });
     assert.ok(!('logo' in r.written) && !('voice' in r.written));
     const asked = requests.filter((q) => q.messages.length === 1).map((q) => q.messages[0].content).join(' ');
     assert.ok(!/logo \(/.test(asked) && !/voice \(/.test(asked));
@@ -343,11 +346,11 @@ describe('writing chapters through the model', () => {
 
   test('a provider that is down fails every chapter without throwing; a rejected key stops at once', async () => {
     const down = async () => new Response('{}', { status: 529 });
-    const r = await writeChapters({ fetchImpl: down, apiKey: 'k', ledger: L });
+    const r = await writeChapters({ ai: aiFor(down, 'k'), ledger: L });
     assert.equal(r.failed.length, 9);
     let calls = 0;
     const auth = async () => { calls += 1; return new Response('{}', { status: 401 }); };
-    const a = await writeChapters({ fetchImpl: auth, apiKey: 'bad', ledger: L, concurrency: 1 });
+    const a = await writeChapters({ ai: aiFor(auth, 'bad'), ledger: L, concurrency: 1 });
     assert.equal(a.fatal.upstream, 'auth');
     assert.equal(calls, 1);
   });
@@ -417,7 +420,7 @@ describe('hostile snapshot', () => {
     const requests = [];
     const seen = [];
     const fetchImpl = model((chapter, facts) => { seen.push(JSON.stringify(facts)); return goodWriter(chapter, facts); }, requests);
-    const r = await writeChapters({ fetchImpl, apiKey: 'k', ledger: L });
+    const r = await writeChapters({ ai: aiFor(fetchImpl, 'k'), ledger: L });
     assert.ok(r.written.color);
     const wire = JSON.stringify(requests) + seen.join('');
     for (const bad of INJECT) assert.ok(!wire.includes(bad), bad);
@@ -488,10 +491,11 @@ describe('exports', () => {
 describe('credits and cost', () => {
   test('a document is about five credits and a section one', () => {
     assert.deepEqual(CREDITS, { document: 5, section: 1 });
-    assert.equal(MODEL.id, 'claude-sonnet-5-5');
+    assert.equal(MODEL.tier, 'main');
   });
   test('cost uses the Sonnet 5.5 prices', () => {
-    assert.equal(estimateCostUsd({ input_tokens: 1_000_000, output_tokens: 1_000_000 }), 12);
-    assert.equal(estimateCostUsd({}), 0);
+    const ai = aiFor(async () => {});
+    assert.equal(ai.costUsd(ai.modelFor(MODEL.tier), { input_tokens: 1_000_000, output_tokens: 1_000_000 }), 12);
+    assert.equal(ai.costUsd(ai.modelFor(MODEL.tier), {}), 0);
   });
 });

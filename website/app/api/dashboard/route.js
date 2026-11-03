@@ -1,11 +1,24 @@
 // GET /api/dashboard  everything the signed-in home shows, in one call:
 // credits, projects (with their newest snapshot), recent runs, monitors and
-// the latest alerts. Read-only; no credit is spent.
+// the latest alerts, and the status of the three jobs (lib/dashboard/jobs.js).
+// Read-only; no credit is spent.
 
 import {
   SNAPSHOT_LIST_COLUMNS, dbFailure, readLimits, requireUser,
 } from '../../../lib/vault/core.js';
 import { creditsView, monitorSummary } from '../../../lib/dashboard/summary.js';
+import { jobsSummary } from '../../../lib/dashboard/jobs.js';
+
+// The newest row of a job table, or null when the table or row is missing.
+// The re-theme, Guard and intel tables belong to those jobs and may not exist.
+async function newest(q) {
+  try {
+    const { data, error } = await q.order('created_at', { ascending: false }).limit(1);
+    return error ? null : data?.[0] || null;
+  } catch {
+    return null;
+  }
+}
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,7 +35,7 @@ export async function GET(request) {
   if (mErr) return dbFailure(mErr, 'dashboard workspaces');
   const ws = [...new Set([personal, ...(members || []).map((m) => m.workspace_id)].filter(Boolean))];
 
-  const [credit, projects, snaps, runs, monitors, alerts, limits] = await Promise.all([
+  const [credit, projects, snaps, runs, monitors, alerts, limits, retheme, guardCheck, debt, brief, groups] = await Promise.all([
     db.from('credit_status').select('*').eq('user_id', user.id).maybeSingle(),
     db.from('projects').select('id, name, root_url, created_at, workspace_id').in('workspace_id', ws).order('created_at', { ascending: true }),
     db.from('snapshots').select(SNAPSHOT_LIST_COLUMNS).in('workspace_id', ws).order('created_at', { ascending: false }).limit(300),
@@ -31,6 +44,11 @@ export async function GET(request) {
     db.from('alerts').select('id, monitor_id, from_snapshot, to_snapshot, severity, summary, created_at')
       .in('workspace_id', ws).order('created_at', { ascending: false }).limit(5),
     readLimits(db, user),
+    newest(db.from('retheme_jobs').select('*').eq('user_id', user.id)),
+    newest(db.from('guard_checks').select('*').eq('user_id', user.id)),
+    newest(db.from('debt_report_list').select('host, score, created_at').eq('user_id', user.id)),
+    newest(db.from('intel_briefs').select('*').eq('user_id', user.id)),
+    db.from('compete_groups').select('id, last_digest_at').eq('user_id', user.id),
   ]);
   if (projects.error) return dbFailure(projects.error, 'dashboard projects');
   if (snaps.error) return dbFailure(snaps.error, 'dashboard snapshots');
@@ -58,5 +76,6 @@ export async function GET(request) {
     project_total: projects.data.length,
     runs: runs.error ? [] : runs.data || [],
     monitors: monitorSummary(monitors.data || [], alertRows),
+    jobs: jobsSummary({ retheme, guardCheck, debt, brief, groups: groups.error ? [] : groups.data || [] }),
   }, { headers: { 'cache-control': 'no-store' } });
 }
