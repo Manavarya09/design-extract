@@ -63,10 +63,15 @@ export const storageKey = () => `sb-${new URL(SUPABASE_URL).hostname.split('.')[
 
 // Signs `who` in on the page: the session goes where supabase-js keeps it, so
 // every page then loads as that user, exactly as after the OAuth redirect.
-export async function signIn(page, who) {
+// The first-run welcome dialog is skipped (as after "Not now") unless
+// { welcome: true }, so it doesn't land on top of a flow under test.
+export async function signIn(page, who, { welcome = false } = {}) {
   const session = await passwordSession(who);
   await page.goto(`${BASE}/robots.txt`);
-  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [storageKey(), JSON.stringify(session)]);
+  await page.evaluate(([k, v, id, skip]) => {
+    localStorage.setItem(k, v);
+    if (skip) localStorage.setItem(`dl-onboarding:${id}`, 'done');
+  }, [storageKey(), JSON.stringify(session), session.user.id, !welcome]);
   return session;
 }
 
