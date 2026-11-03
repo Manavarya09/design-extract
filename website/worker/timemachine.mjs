@@ -11,6 +11,8 @@ import { captureEntry, failedEntry, finalizeTimeline, summarize } from '../lib/t
 
 const GAP_MS = 1500;               // pause between captures, on top of the request limiter
 const STOP_AFTER_THROTTLED = 3;    // this many 429s in a row: the archive wants us gone for now
+const RETRY_GAP_MS = 8000;
+const TRANSIENT = /ERR_CONNECTION_(REFUSED|RESET|CLOSED)|ERR_EMPTY_RESPONSE|ERR_TIMED_OUT|ECONNRESET|socket hang up/i;
 
 const monthLabel = (date) => {
   const d = new Date(`${date}T00:00:00Z`);
@@ -76,11 +78,17 @@ async function readCapture(job, pick, deps, snapshots) {
     return failedEntry(pick, `archive unreachable (${String(err.message).slice(0, 80)})`);
   }
 
+  // The archive drops connections when it is busy (apple.com 2025:
+  // ERR_CONNECTION_REFUSED on one capture of eight). One retry after a pause.
   let res;
-  try {
-    res = await deps.extract(url);
-  } catch (err) {
-    return failedEntry(pick, String(err.message).slice(0, 160));
+  for (let attempt = 0; ; attempt++) {
+    try {
+      res = await deps.extract(url);
+      break;
+    } catch (err) {
+      if (attempt === 0 && TRANSIENT.test(String(err.message))) { await deps.sleep(RETRY_GAP_MS); continue; }
+      return failedEntry(pick, String(err.message).slice(0, 160));
+    }
   }
 
   try {
