@@ -2050,6 +2050,35 @@ program
     }
   });
 
+// ── Brand Check: lint source against a design system ───────
+program
+  .command('check [paths...]')
+  .description('Lint code for hardcoded or off-palette colours, spacing, radii and fonts; suggests the nearest token')
+  .option('--tokens <file>', 'design system: designlang tokens .json, a snapshot, or a CSS variables file')
+  .option('--context <url>', 'fetch the system from a Brand Context Server project (key in DESIGNLANG_KEY)')
+  .option('--key <key>', 'context key (prefer the DESIGNLANG_KEY env var)')
+  .option('--tolerance <dE>', 'colour distance that still counts as a near miss', parseFloat)
+  .option('--allow <hex...>', 'hex colours that are always allowed')
+  .option('--no-contrast', 'skip the AA contrast check')
+  .option('--fix', 'write the safe fixes (exact and near matches) to the files')
+  .option('--fix-all', 'also write low-confidence fixes')
+  .option('--diff', 'print the fixes as a unified diff instead of writing')
+  .option('--format <format>', 'text | json | markdown | github')
+  .option('--annotations <kind>', 'github: emit workflow annotations')
+  .option('--fail-on <level>', 'error | warn | none', 'error')
+  .action(async (paths, opts) => {
+    try {
+      const { runCheck } = await import('../src/check/cli.js');
+      const { exitCode, output } = await runCheck(paths, { ...opts, color: process.stdout.isTTY });
+      const { writeThenExit } = await import('../src/exit-codes.js');
+      writeThenExit(process.stdout, output + '\n', exitCode);
+    } catch (err) {
+      const { exitCodeForError } = await import('../src/exit-codes.js');
+      process.stderr.write(chalk.red(`\n  Error: ${err.message}\n\n`));
+      process.exit(exitCodeForError(err));
+    }
+  });
+
 // ── Drift (v9) ─────────────────────────────────────────────
 program
   .command('drift <url>')
