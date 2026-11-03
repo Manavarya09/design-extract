@@ -132,10 +132,30 @@ const onGrid = (v, base, scale) => v % base === 0 || scale.some((t) => Math.abs(
  * Returns { pages: [{ url, colors, spacing, type, score }], worst, totals } where
  * each dimension is { off, total, share, examples }.
  */
+// A value the site uses on many pages is part of its system even if it is
+// off the grid or missing from the merged token list: vercel.com paints its
+// status pink #bd2864 on 6 of 20 pages, linear.app spaces with 14px on 7.
+// Calling those "inconsistent" buried the real one-offs. Hairlines (2px and
+// under) are borders and focus rings, not spacing choices.
+export const DE_FACTO_MIN_PAGES = 3;
+export const DE_FACTO_SHARE = 0.1;
+export const HAIRLINE_PX = 2;
+
+function pagePresence(profiles, field, norm = (v) => v) {
+  const m = new Map();
+  for (const p of profiles) for (const v of Object.keys(p[field] || {})) m.set(norm(v), (m.get(norm(v)) || 0) + 1);
+  return m;
+}
+
 export function findInconsistencies(profiles, tokens) {
   const colorTokens = tokens.colors;
   const sizeTokens = tokens.sizes;
   const { base, scale } = tokens.spacing;
+  const deFacto = Math.max(DE_FACTO_MIN_PAGES, Math.ceil(DE_FACTO_SHARE * profiles.length));
+  const colorPages = pagePresence(profiles, 'colors', (v) => v.toLowerCase());
+  const spacingPages = pagePresence(profiles, 'spacing', Number);
+  const sizePages = pagePresence(profiles, 'sizes', Number);
+  const systemic = (m, v) => (m.get(v) || 0) >= deFacto;
   const agg = { colors: new Map(), spacing: new Map(), type: new Map() };
   const note = (kind, value, n, nearest, url) => {
     const cur = agg[kind].get(value) || { value, nearest, uses: 0, pages: new Set() };
@@ -148,19 +168,19 @@ export function findInconsistencies(profiles, tokens) {
       cTotal += n;
       if (!colorTokens.length) continue;
       const near = nearestColor(hex, colorTokens);
-      if (near && near.d > COLOR_OFF_DE) { cOffUses += n; cOff.push({ value: hex, count: n, nearest: near.hex, distance: r2(near.d) }); note('colors', hex, n, near.hex, p.url); }
+      if (near && near.d > COLOR_OFF_DE && !systemic(colorPages, hex.toLowerCase())) { cOffUses += n; cOff.push({ value: hex, count: n, nearest: near.hex, distance: r2(near.d) }); note('colors', hex, n, near.hex, p.url); }
     }
     const sOff = []; let sTotal = 0; let sOffUses = 0;
     for (const [v, n] of Object.entries(p.spacing || {})) {
       sTotal += n;
-      if (!onGrid(Number(v), base, scale)) { sOffUses += n; sOff.push({ value: Number(v), count: n, nearest: nearestGrid(Number(v), base) }); note('spacing', Number(v), n, nearestGrid(Number(v), base), p.url); }
+      if (Number(v) > HAIRLINE_PX && !onGrid(Number(v), base, scale) && !systemic(spacingPages, Number(v))) { sOffUses += n; sOff.push({ value: Number(v), count: n, nearest: nearestGrid(Number(v), base) }); note('spacing', Number(v), n, nearestGrid(Number(v), base), p.url); }
     }
     const tOff = []; let tTotal = 0; let tOffUses = 0;
     for (const [v, n] of Object.entries(p.sizes || {})) {
       tTotal += n;
       if (!sizeTokens.length) continue;
       const near = sizeTokens.reduce((b, t) => (Math.abs(t.value - v) < Math.abs(b.value - v) ? t : b));
-      if (Math.abs(near.value - Number(v)) > SIZE_TOLERANCE) { tOffUses += n; tOff.push({ value: Number(v), count: n, nearest: near.value }); note('type', Number(v), n, near.value, p.url); }
+      if (Math.abs(near.value - Number(v)) > SIZE_TOLERANCE && !systemic(sizePages, Number(v))) { tOffUses += n; tOff.push({ value: Number(v), count: n, nearest: near.value }); note('type', Number(v), n, near.value, p.url); }
     }
     const dim = (off, offUses, total) => ({
       off: off.length, uses: offUses, total, share: r2(total ? offUses / total : 0),
