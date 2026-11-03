@@ -3,7 +3,6 @@
 // validated here before they are accepted). Reuses the assistant's streaming
 // provider and tool loop.
 
-import { openUpstream, runConversation } from '../assistant/provider.js';
 import { CHAPTER_BRIEFS, CHAPTER_TITLES, JOBS, MODEL, SYSTEM_PROMPT } from './config.js';
 import { chapterEligible } from './chapters.js';
 import { chapterFacts } from './ledger.js';
@@ -63,21 +62,17 @@ function addUsage(total, u) {
 }
 
 // One conversation for a group of chapters. Throws on a provider failure.
-async function writeJob({ fetchImpl, apiKey, ledger, chapterIds, accepted, usage, signal }) {
+async function writeJob({ ai, ledger, chapterIds, accepted, usage, signal }) {
   const toolbox = createToolbox(ledger, chapterIds, accepted);
   const names = chapterIds.map((c) => `${c} (${CHAPTER_TITLES[c]})`).join(', ');
-  const body = {
-    model: MODEL.id,
-    max_tokens: MODEL.maxTokens,
-    system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
-    tools: toolbox.definitions,
+  const res = await ai.chat({
+    tier: MODEL.tier, maxTokens: MODEL.maxTokens, effort: MODEL.effort, cacheSystem: true,
+    system: SYSTEM_PROMPT, tools: toolbox.definitions, toolbox,
     messages: [{ role: 'user', content: `Write these chapters: ${names}.` }],
-    ...MODEL.request,
-  };
-  const first = await openUpstream({ fetchImpl, apiKey, body, signal });
-  if (!first.ok) { const e = new Error('upstream_failed'); e.upstream = first.kind; throw e; }
-  const res = await runConversation({ fetchImpl, apiKey, body, first, toolbox, signal, emit: () => {} });
+    signal,
+  });
   addUsage(usage, res.usage);
+  usage.costUsd = Math.round(((usage.costUsd || 0) + res.costUsd) * 1e6) / 1e6;
   return res;
 }
 
@@ -85,11 +80,11 @@ async function writeJob({ fetchImpl, apiKey, ledger, chapterIds, accepted, usage
 // Returns { written, failed, usage }. A chapter that never got an accepted
 // submission is listed in failed. A job is retried once, for its missing
 // chapters only.
-export async function writeChapters({ fetchImpl, apiKey, ledger, only = null, signal, concurrency = 3 }) {
+export async function writeChapters({ ai, ledger, only = null, signal, concurrency = 3 }) {
   const wanted = (only || JOBS.flat()).filter((c) => chapterEligible(ledger, c));
   const jobs = only ? [wanted] : JOBS.map((j) => j.filter((c) => wanted.includes(c))).filter((j) => j.length);
   const accepted = {};
-  const usage = { input_tokens: 0, output_tokens: 0 };
+  const usage = { input_tokens: 0, output_tokens: 0, costUsd: 0 };
   let fatal = null;
 
   const runJob = async (ids) => {
@@ -97,9 +92,9 @@ export async function writeChapters({ fetchImpl, apiKey, ledger, only = null, si
       const missing = ids.filter((c) => !accepted[c]);
       if (!missing.length) return;
       try {
-        await writeJob({ fetchImpl, apiKey, ledger, chapterIds: missing, accepted, usage, signal });
+        await writeJob({ ai, ledger, chapterIds: missing, accepted, usage, signal });
       } catch (err) {
-        if (err?.upstream === 'auth' || err?.upstream === 'aborted') { fatal = err; return; }
+        if (err?.upstream === 'auth' || err?.upstream === 'quota' || err?.upstream === 'aborted') { fatal = err; return; }
         // other provider failures: loop once more
       }
     }
