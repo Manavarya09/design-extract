@@ -2,7 +2,7 @@
    light grey page, navy ink, purple and lime, soft 22px cards, pill buttons.
    No hard shadows and no heavy outlines. */
 
-.vt-page { max-width: 1120px; margin: 0 auto; padding: 56px 20px 40px; }
+.vt-page { max-width: var(--maxw); margin: 0 auto; padding: 48px var(--gutter) 40px; }
 .vt-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 32px; }
 .vt-title { margin: 0; font-size: clamp(36px, 5.6vw, 64px); font-weight: 400; letter-spacing: -0.04em; line-height: 1.04; color: var(--fg); overflow-wrap: anywhere; }
 .vt-title strong { font-weight: 800; }

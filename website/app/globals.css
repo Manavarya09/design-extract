@@ -47,7 +47,8 @@
   --radius-sm: 12px;
   --radius-lg: 28px;
 
-  --maxw: 1248px; /* 1200px of content inside 24px gutters */
+  --maxw: 1480px; /* page width, gutters included */
+  --gutter: 20px; /* side padding on every page */
   --nav-h: 64px;
 
   --ff-sans: var(--font-sans), -apple-system, 'Segoe UI', system-ui, sans-serif;
@@ -88,7 +89,7 @@ body { min-height: 100vh; }
 
 /* mobile: tighter wrap padding so things don't kiss the edge */
 @media (max-width: 540px) {
-  .wrap, .wrap-narrow { padding: 0 18px; }
+  :root { --gutter: 14px; }
   .section { padding: clamp(56px, 12vw, 96px) 0; }
 }
 
@@ -117,8 +118,8 @@ img, svg { display: block; max-width: 100%; }
 
 /* ── Layout primitives ───────────────────────────────────────── */
 
-.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; position: relative; }
-.wrap-narrow { max-width: 880px; margin: 0 auto; padding: 0 24px; position: relative; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); position: relative; }
+.wrap-narrow { max-width: 880px; margin: 0 auto; padding: 0 var(--gutter); position: relative; }
 
 /* Section rhythm: 120px between sections, 48px from heading to content. */
 .section { padding: clamp(72px, 10vw, 120px) 0 0; position: relative; }
@@ -128,7 +129,7 @@ img, svg { display: block; max-width: 100%; }
 .nav-wrap {
   position: sticky; top: 0; z-index: 50;
   display: flex; justify-content: center;
-  padding: 14px 20px 0;
+  padding: 14px var(--gutter) 0;
   pointer-events: none;
 }
 .nav {
@@ -823,8 +824,8 @@ code, pre, kbd { font-family: var(--ff-mono); font-size: 13px; }
 .rdt-wrap {
   display: flex; justify-content: center; gap: 18px;
   max-height: 720px; overflow: hidden;
-  margin: 0 auto; padding: 0 24px;
-  max-width: 1240px;
+  margin: 0 auto; padding: 0 var(--gutter);
+  max-width: var(--maxw);
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
 }
@@ -1908,7 +1909,7 @@ table.cmp tbody tr:hover th, table.cmp tbody tr:hover td { background: rgba(28,3
 .paywall-cli code { font-family: var(--ff-mono); font-size: 13px; color: var(--fg); }
 .paywall-error { color: #b42318 !important; font-size: 14px !important; margin: 8px 0 0 !important; }
 
-.acct-page { max-width: 1040px; margin: 0 auto; padding: 64px 20px 32px; }
+.acct-page { max-width: var(--maxw); margin: 0 auto; padding: 56px var(--gutter) 32px; }
 .acct-title { margin: 0 0 14px; font-size: clamp(40px, 6vw, 68px); font-weight: 400; letter-spacing: -0.04em; line-height: 1.02; color: var(--fg); }
 .acct-title strong { font-weight: 800; }
 .acct-lede { margin: 0 0 40px; max-width: 56ch; font-size: 18px; line-height: 1.6; color: var(--fg-2); }

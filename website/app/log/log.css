@@ -1,7 +1,7 @@
 /* Public design changelog. Light page, purple header card, lime accents,
    white bento cards. Prefix cl- keeps it apart from the rest of the site. */
 
-.cl-page { max-width: 1040px; margin: 0 auto; padding: 48px 20px 24px; }
+.cl-page { max-width: var(--maxw); margin: 0 auto; padding: 48px var(--gutter) 24px; }
 .cl-hero {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: end;
   padding: clamp(24px, 4vw, 40px); border-radius: var(--radius-lg);
