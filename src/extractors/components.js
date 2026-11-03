@@ -1,3 +1,14 @@
+// Does a class token name the component itself, rather than a part of it?
+// `nav`, `site-nav`, `main_navbar` do; `globalnav-item`, `nav-link` and
+// `menuitem` are pieces of one (apple.com counted 803 "navigations" and 666
+// "dropdowns" by substring).
+function hasComponentClass(classList, names) {
+  const re = new RegExp(`^(?:.*[-_])?(?:${names})$`, 'i');
+  return String(classList || '').split(/\s+/).some(t => re.test(t));
+}
+
+const isFilled = el => el.backgroundColor && el.backgroundColor !== 'rgba(0, 0, 0, 0)' && el.backgroundColor !== 'transparent';
+
 export function extractComponents(computedStyles) {
   const components = {};
 
@@ -26,7 +37,12 @@ export function extractComponents(computedStyles) {
       });
     components.buttons = {
       count: buttons.length,
-      baseStyle: mostCommonStyle(buttons, ['backgroundColor', 'color', 'fontSize', 'fontWeight', 'paddingTop', 'paddingRight', 'borderRadius']),
+      baseStyle: {
+        ...mostCommonStyle(buttons, ['backgroundColor', 'color', 'fontSize', 'fontWeight', 'paddingTop', 'paddingRight', 'borderRadius']),
+        // The shape of a button is the shape of its filled ones: icon and
+        // text-only buttons are square by default and outnumber CTAs.
+        ...mostCommonStyle(buttons.filter(isFilled), ['borderRadius']),
+      },
       variants,
     };
   }
@@ -66,7 +82,7 @@ export function extractComponents(computedStyles) {
   // Navigation
   const navs = computedStyles.filter(el =>
     el.tag === 'nav' || el.role === 'navigation' ||
-    /nav|navbar|header/i.test(el.classList)
+    hasComponentClass(el.classList, 'nav|navbar|navigation|header')
   );
   if (navs.length > 0) {
     components.navigation = {
@@ -102,7 +118,7 @@ export function extractComponents(computedStyles) {
   // Dropdowns / Menus
   const dropdowns = computedStyles.filter(el =>
     el.role === 'menu' || el.role === 'listbox' ||
-    /dropdown|menu|popover|combobox/i.test(el.classList)
+    hasComponentClass(el.classList, 'dropdown|menu|popover|combobox')
   );
   if (dropdowns.length > 0) {
     components.dropdowns = {

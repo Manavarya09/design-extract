@@ -73,3 +73,6 @@
 @media (max-width: 560px) {
   .ft-spec-glyphs { font-size: 44px; }
 }
+
+.ft-spec-missing { display: grid; gap: 8px; align-content: center; min-height: 160px; padding: 14px; border-radius: 12px; background: var(--raised); color: var(--fg-2); font-size: 14px; line-height: 1.45; }
+.ft-spec-missing p { margin: 0; }

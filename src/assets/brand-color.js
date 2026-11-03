@@ -34,7 +34,7 @@ const isNeutral = (hex) => {
  * last resort.
  * Returns { hex, source }.
  */
-export function pickBrandColor({ hints = [], logoColors = [], primary = null } = {}) {
+export function pickBrandColor({ hints = [], logoColors = [], primary = null, accents = [] } = {}) {
   for (const h of hints) {
     const hex = hexOf(h.hex || h.color || h);
     if (hex && !isNeutral(hex)) return { hex, source: h.source || 'site metadata' };
@@ -45,5 +45,11 @@ export function pickBrandColor({ hints = [], logoColors = [], primary = null } =
   }
   const p = hexOf(primary);
   if (p && !isNeutral(p)) return { hex: p, source: 'the project palette' };
-  return { hex: '#1c1f3b', source: 'default (no brand colour was found)' };
+  // The colour the page fills its buttons and links with, by area.
+  for (const a of accents) {
+    const hex = hexOf(a.hex || a);
+    if (hex && !isNeutral(hex)) return { hex, source: "the page's buttons and links" };
+  }
+  // A black-and-white brand (vercel.com) is shown on black, not on an invented colour.
+  return { hex: '#000000', source: 'none found: the brand is black and white, so the plate is black', neutral: true };
 }

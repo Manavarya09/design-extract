@@ -1,0 +1,23 @@
+:root {
+  --bg: #fffdf8;
+  --text: #2b2a27;
+  --text-muted: #77736a;
+  --brand: #2f6f4f;
+  --brand-hover: #255a40;
+  --surface: #ffffff;
+  --border: #e7e2d6;
+  --radius: 4px;
+  --font-body: Georgia, "Times New Roman", serif;
+  --shadow-card: 0 2px 6px rgba(43, 42, 39, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1a18;
+    --text: #f2efe8;
+    --text-muted: #a8a397;
+    --brand: #6fbf94;
+    --surface: #262421;
+    --border: #3a3732;
+  }
+}

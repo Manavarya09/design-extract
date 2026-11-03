@@ -99,7 +99,8 @@ export function extractMotion(computedStyles, keyframes = []) {
       transitions.add(transition);
       isAnimating = true;
       // Tightened: bounded \d{1,8} and bounded fractional part — no nested quantifiers.
-      for (const m of transition.matchAll(/(?<![(\d])(\d{1,8}(?:\.\d{1,4})?m?s)(?![)\w])/g)) durations.push(MS(m[1]));
+      // A '.' in the lookbehind stops '0.451754s' matching from its fractional digits as 451754s.
+      for (const m of transition.matchAll(/(?<![(\d.])(\d{1,8}(?:\.\d{1,8})?m?s)(?![)\w])/g)) durations.push(MS(m[1]));
       // Tightened: limit cubic-bezier/steps inner content to 64 chars.
       for (const m of transition.matchAll(/(ease|ease-in|ease-out|ease-in-out|linear|cubic-bezier\([^)]{1,64}\)|steps\([^)]{1,64}\))/g)) easingRaw.add(m[1]);
       for (const part of transition.split(',')) {

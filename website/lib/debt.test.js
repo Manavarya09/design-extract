@@ -268,6 +268,9 @@ test('hostKey groups by host or repo, and saveReport stores a bounded summary', 
   assert.equal('stats' in args.p_report, false);
   assert.equal('stats' in storedReport(report), false);
   assert.ok(summaryOf(report).parts);
+  // The run lists show the headline, so it travels in the summary.
+  assert.equal(summaryOf(report).headline, report.headline);
+  assert.equal(typeof report.headline, 'string');
   await assert.rejects(saveReport({ rpc: async () => ({ error: { message: 'x' } }) }, { user: { id: 'u' }, kind: 'url', target: 'https://a.test', report }), /save_debt_report/);
 });
 

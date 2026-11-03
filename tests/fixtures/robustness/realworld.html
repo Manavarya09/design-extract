@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Real-world patterns</title>
+<!--
+  Small excerpts of patterns from real sites that the detectors got wrong:
+  stripe.com (a heading and its lead-in sharing a line), gov.uk (yellow focus
+  bar drawn with box-shadow behind a transparent outline, text pushed off a
+  button with text-indent, visually-hidden spans), linear.app (stacked cards,
+  faded mock-up text, a grid of pulsing dots), amazon.com (focus ring on the
+  search field's wrapper, a native select under its own label), and an
+  off-screen "hidden" box that a right-to-left page can scroll to.
+-->
+<style>
+  body { margin: 0; font: 16px/24px Arial, sans-serif; color: #0b0c0c; background: #fff; }
+  .wrap { width: 600px; padding: 20px; }
+  /* stripe.com section title: two inline runs on one line */
+  .title { width: 420px; font-size: 22px; line-height: 30px; }
+  .title .lead { color: #0b0c0c; }
+  .title .rest { color: #50617a; }
+  /* gov.uk focus: transparent outline plus a yellow fill and an offset black bar */
+  a.gov { color: #1d70b8; }
+  a.gov:focus { outline: 3px solid transparent; background-color: #fd0; box-shadow: 0 -2px #fd0, 0 4px #0b0c0c; text-decoration: none; color: #0b0c0c; }
+  /* gov.uk search button: label pushed out of the box */
+  .search-submit { width: 40px; height: 40px; border: 0; background: #d2e2f1; color: #1d70b8; overflow: hidden; text-indent: -5000px; }
+  .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; color: #bbb; }
+  /* linear.app: one card stacked over another */
+  .deck { position: relative; height: 70px; }
+  .card { position: absolute; left: 0; top: 0; width: 300px; padding: 8px; background: #fff; border: 1px solid #ccc; }
+  .card.front { top: 10px; left: 8px; }
+  /* linear.app: product mock-up text faded nearly to the background */
+  .mock { background: #0b0c0d; padding: 8px; }
+  .mock span { color: #141516; }
+  /* a pill drawn by ::before */
+  .pill { position: relative; display: inline-block; padding: 2px 10px; color: #fff; }
+  .pill::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 9px; background: #533afd; }
+  /* nav items that look like links, and a filled button with no border */
+  .navbtn { border: 0; background: none; padding: 4px 8px; font: inherit; color: #0b0c0c; }
+  .fill { border: 0; background: #0f7a52; color: #fff; padding: 8px 14px; }
+  /* amazon.com: the focus ring lives on the wrapper */
+  .field { display: inline-block; border-radius: 4px; padding: 2px; }
+  .field:focus-within { box-shadow: 0 0 0 3px #c8f3fa, 0 1px 2px rgba(15,17,17,.15) inset; }
+  .field input { border: 0; outline: none; padding: 6px; background: #f0f0f0; }
+  /* amazon.com: a native select made transparent under its label */
+  .dd { position: relative; display: inline-block; width: 120px; height: 34px; }
+  .dd span { position: absolute; inset: 0; pointer-events: none; background: #e6e6e6; padding: 5px; }
+  .dd select { position: absolute; inset: 0; opacity: 0.01; }
+  .dd select:focus { outline: 2px solid #007185; }
+  /* reduced motion: pulsing dots and sliding bars */
+  .dots i, .bars i { display: inline-block; width: 10px; height: 10px; margin: 2px; background: #333; }
+  .dots i { animation: dot-0-pulse 1s infinite; }
+  .dots i:nth-child(2) { animation-name: dot-1-pulse; } .dots i:nth-child(3) { animation-name: dot-2-pulse; }
+  @keyframes dot-0-pulse { 50% { opacity: .2 } } @keyframes dot-1-pulse { 50% { opacity: .3 } } @keyframes dot-2-pulse { 50% { opacity: .4 } }
+  .bars i { animation: slide 2s linear infinite; }
+  @keyframes slide { to { transform: translateX(20px); } }
+  /* an entrance fade that has not finished when the page is read */
+  .reveal { animation: reveal 20s linear both; }
+  @keyframes reveal { from { opacity: 0.05 } to { opacity: 1 } }
+  /* an "off-screen" helper a flipped page can scroll to */
+  .offscreen { position: absolute; right: -10000px; top: 0; width: 200px; }
+  /* vercel.com: a skip link with its ring always on, off-screen until focused,
+     and a nav button whose ring is drawn on the span inside it */
+  .skip { position: fixed; left: 12px; top: 12px; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0072f5; background: #fff; }
+  .skip:focus { width: auto; height: auto; clip: auto; padding: 6px; }
+  .navgroup { border: 0; background: none; padding: 0; outline: none; font: inherit; }
+  .navgroup span { display: inline-block; padding: 6px 10px; }
+  .navgroup:focus-visible span { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0072f5; }
+  /* a header pinned to the window */
+  .pinned { position: fixed; left: 0; right: 0; bottom: 0; height: 60px; background: #222; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <button class="navgroup" type="button"><span>Products</span></button>
+  <h2 class="title"><span class="lead">Flexible solutions for every business model.</span> <span class="rest">Grow your business with tools that adapt as you scale.</span></h2>
+  <p><a class="gov" href="#benefits">Benefits</a> <a class="gov" href="#tax">Tax</a></p>
+  <p><button class="search-submit" type="submit">Search GOV.UK</button> <span class="visually-hidden">Hidden helper text</span></p>
+  <div class="deck"><div class="card back">Reduce ETA fluctuations in the tracker</div><div class="card front">Feels like we could render this sooner</div></div>
+  <div class="mock"><span>Pulse</span> <span>Inbox</span></div>
+  <p><span class="pill">New</span></p>
+  <p><button class="navbtn" type="button">Products</button><button class="navbtn" type="button">Resources</button> <button class="fill" type="button">Start now</button></p>
+  <p><span class="field"><input aria-label="Search Amazon" placeholder="Search"></span> <span class="dd"><span>All</span><select aria-label="Department"><option>All</option><option>Books</option></select></span></p>
+  <p class="reveal" style="color:#0b0c0c">Text that is still fading in when the page is read.</p>
+  <p class="dots"><i></i><i></i><i></i></p>
+  <p class="bars"><i></i><i></i><i></i><i></i></p>
+  <div class="offscreen">Skip links helper</div>
+</div>
+<div class="pinned"></div>
+<p style="margin-top: 400px"><a class="under" href="#end">A link under the pinned bar</a></p>
+</body>
+</html>

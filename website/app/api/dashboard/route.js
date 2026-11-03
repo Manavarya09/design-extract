@@ -35,7 +35,7 @@ export async function GET(request) {
   if (mErr) return dbFailure(mErr, 'dashboard workspaces');
   const ws = [...new Set([personal, ...(members || []).map((m) => m.workspace_id)].filter(Boolean))];
 
-  const [credit, projects, snaps, runs, monitors, alerts, limits, retheme, guardCheck, debt, brief, groups] = await Promise.all([
+  const [credit, projects, snaps, runs, monitors, alerts, limits, retheme, guardCheck, debt, brief, groups, watchlists] = await Promise.all([
     db.from('credit_status').select('*').eq('user_id', user.id).maybeSingle(),
     db.from('projects').select('id, name, root_url, created_at, workspace_id').in('workspace_id', ws).order('created_at', { ascending: true }),
     db.from('snapshots').select(SNAPSHOT_LIST_COLUMNS).in('workspace_id', ws).order('created_at', { ascending: false }).limit(300),
@@ -44,11 +44,13 @@ export async function GET(request) {
     db.from('alerts').select('id, monitor_id, from_snapshot, to_snapshot, severity, summary, created_at')
       .in('workspace_id', ws).order('created_at', { ascending: false }).limit(5),
     readLimits(db, user),
-    newest(db.from('retheme_jobs').select('*').eq('user_id', user.id)),
-    newest(db.from('guard_checks').select('*').eq('user_id', user.id)),
+    newest(db.from('retheme_jobs').select('title, source_host, repo, pr_number, pr_url, status, brand_score, created_at').eq('user_id', user.id).not('pr_url', 'is', null)),
+    newest(db.from('guard_checks').select('repo, score, flagged, created_at').in('workspace_id', ws).eq('kind', 'check')),
     newest(db.from('debt_report_list').select('host, score, created_at').eq('user_id', user.id)),
-    newest(db.from('intel_briefs').select('*').eq('user_id', user.id)),
+    // Briefs of the workspaces the user is in now, whoever the watchlist belongs to.
+    newest(db.from('intel_briefs').select('id, title, url, change_count, created_at').in('workspace_id', ws)),
     db.from('compete_groups').select('id, last_digest_at').eq('user_id', user.id),
+    db.from('intel_watchlists').select('id').in('workspace_id', ws),
   ]);
   if (projects.error) return dbFailure(projects.error, 'dashboard projects');
   if (snaps.error) return dbFailure(snaps.error, 'dashboard snapshots');
@@ -76,6 +78,9 @@ export async function GET(request) {
     project_total: projects.data.length,
     runs: runs.error ? [] : runs.data || [],
     monitors: monitorSummary(monitors.data || [], alertRows),
-    jobs: jobsSummary({ retheme, guardCheck, debt, brief, groups: groups.error ? [] : groups.data || [] }),
+    jobs: jobsSummary({
+      retheme, guardCheck, debt, brief,
+      groups: [...(groups.error ? [] : groups.data || []), ...(watchlists.error ? [] : (watchlists.data || []).map((w) => ({ id: w.id, last_digest_at: null })))],
+    }),
   }, { headers: { 'cache-control': 'no-store' } });
 }

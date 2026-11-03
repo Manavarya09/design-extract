@@ -74,12 +74,28 @@ export function inferType({ sizes }) {
     ratio = r; ratioName = n;
     ratioWhy = `The median step between your ${above.length} larger sizes is ${med.toFixed(3)}, nearest to ${n}.`;
   }
+  // The top step should stay near the largest size the site sets. A steep
+  // ratio measured from a few headings (craigslist: 16 to 24) would otherwise
+  // put 5xl at 180px. Take the largest named ratio that keeps 5xl within
+  // reach of the site's own maximum (at least 72px).
+  const top = Math.max(72, (sorted[sorted.length - 1] || 0) * 1.15);
+  const topExp = TYPE_STEPS[TYPE_STEPS.length - 1][1];
+  if (base * ratio ** topExp > top) {
+    const fit = [...TYPE_RATIOS].reverse().find(([r]) => base * r ** topExp <= top) || TYPE_RATIOS[0];
+    if (fit[0] < ratio) {
+      ratioWhy += ` That would put 5xl at ${Math.round(base * ratio ** topExp)}px, far above the largest size on the site, so the scale steps down to ${fit[1]} (${fit[0]}).`;
+      [ratio, ratioName] = fit;
+    }
+  }
   decisions.push({ tier: 'primitive', token: 'fontSize', decision: `${ratioName} scale (x${ratio})`, why: ratioWhy });
 
+  // Below the body size a steep ratio collapses into the 11px floor (xs and sm
+  // both 11px); small text steps gently instead.
+  const below = Math.min(ratio, 1.15);
   const values = {};
   let snapped = 0;
   for (const [name, exp] of TYPE_STEPS) {
-    const raw = base * ratio ** exp;
+    const raw = base * (exp < 0 ? below : ratio) ** exp;
     let px = Math.max(11, exp > 0 ? Math.round(raw) : half(raw));
     const hit = sorted.find((s) => Math.abs(s - px) <= 0.75);
     if (hit && hit !== px) { px = hit; snapped++; }
@@ -115,7 +131,8 @@ export const RADIUS_NAMES = ['sm', 'md', 'lg', 'xl'];
 const DEFAULT_RADII = [4, 8, 12, 16];
 
 export function inferRadii({ radii }) {
-  const real = [...new Set(radii)].filter((r) => r > 0 && r < 100).sort((a, b) => a - b);
+  // Radii under 2px are hairline rounding (1px on a focus ring), not a step.
+  const real = [...new Set(radii)].filter((r) => r >= 2 && r < 100).sort((a, b) => a - b);
   let picked;
   let why;
   if (real.length >= 4) {

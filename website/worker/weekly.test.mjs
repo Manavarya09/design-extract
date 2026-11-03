@@ -93,7 +93,7 @@ test('a confirmed change is sent to Slack as a Block Kit message, and a missing 
   const confirming = {
     id: 'mon-1', user_id: 'u1', project_id: 'p1', url: 'https://example.com/', interval_hours: 24, status: 'active',
     min_severity: 'minor', notify_email: true, last_snapshot_id: 'snap-0', consecutive_failures: 0, failing_since: null,
-    pending: { at: new Date(NOW - 11 * 60_000).toISOString(), changes: ['colors.role.primary'] },
+    pending: { at: new Date(NOW - 11 * 60_000).toISOString(), changes: ['colors.role.primary'], sightings: 2 },
   };
   await runCheck(confirming, { ...base, notifySlack: async (u, kind, msg) => { sent.push([u, kind, msg]); return { ok: true }; } });
   assert.equal(sent.length, 1);

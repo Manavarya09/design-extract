@@ -7,6 +7,9 @@ import LogView from '../LogView';
 export const metadata = {
   title: 'Design changelog — designlang',
   description: 'A public history of confirmed design changes on a live website: colors, type and spacing, before and after.',
+  // This one file is served for every /log/<ref>, so a canonical here would
+  // point every log at /log/view. The browser sets the real one.
+  alternates: { canonical: null },
 };
 
 export default function LogViewPage() {

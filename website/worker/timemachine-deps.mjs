@@ -37,9 +37,21 @@ async function readCapped(res, max) {
 
 // The request guard the engine gets: the network guard first, then archive.org
 // pacing (a token bucket shared by every request of the job) and no media.
-export function politeGuard(base, limiter) {
-  return async (url) => {
+//
+// Images past the first few are dropped. An archived stripe.com makes ~150
+// requests; paced at 4 a second, the images queued ahead of the stylesheets
+// and DOMContentLoaded missed the 30 s navigation timeout on 3 of 8 captures.
+// Tokens come from CSS and the DOM; only the images in the first screen (the
+// logo fingerprint, the thumbnail) matter, and those load first.
+export const ARCHIVE_MAX_IMAGES = 24;
+
+export function politeGuard(base, limiter, { maxImages = ARCHIVE_MAX_IMAGES } = {}) {
+  let images = 0;
+  return async (url, { resourceType } = {}) => {
     if (HEAVY.test(String(url))) return false;
+    if (resourceType === 'image' || resourceType === 'media') {
+      if (resourceType === 'media' || ++images > maxImages) return false;
+    }
     if (!(await base(url))) return false;
     try {
       if (/(^|\.)archive\.org$/i.test(new URL(url).hostname)) await limiter.take();
@@ -94,6 +106,8 @@ export async function createTimemachineDeps(env = process.env) {
         ...(hosted && { egressProxy: hosted.egressProxy }),
         ignore: WAYBACK_IGNORE,
         viewportScreenshot: true,
+        // The archive is slow and paced; the 90 s job timeout still bounds the run.
+        navTimeout: 60_000,
       });
       run.catch(() => {});
       let timer;

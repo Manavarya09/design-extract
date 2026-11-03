@@ -80,7 +80,7 @@ export default function ProjectDebt() {
                 <ul className="db-runs">
                   {reports.slice(0, 15).map((r) => (
                     <li key={r.id}>
-                      <span><GradeChip grade={r.grade} /> <strong>{r.score ?? '–'}</strong> <span className="vt-meta">{formatWhen(r.created_at)}</span></span>
+                      <span><GradeChip grade={r.grade} /> <strong>{r.score ?? '–'}</strong> <span className="vt-meta">{formatWhen(r.created_at)}</span>{r.summary?.headline ? <span className="vt-meta db-run-line">{r.summary.headline}</span> : null}</span>
                       <button type="button" className="vt-link" onClick={() => open(r.id)}>Show</button>
                     </li>
                   ))}

@@ -14,7 +14,11 @@ test('brand colour: declared hints first, neutrals skipped, then the logo, then 
   assert.deepEqual(pickBrandColor({ hints: [{ hex: '#ffffff', source: 'theme' }, { hex: '#6c47ff', source: 'manifest.theme_color' }], logoColors: [{ hex: '#ff0000' }] }), { hex: '#6c47ff', source: 'manifest.theme_color' });
   assert.deepEqual(pickBrandColor({ hints: [], logoColors: [{ hex: '#111111' }, { hex: '#ff0000' }] }), { hex: '#ff0000', source: 'the logo itself' });
   assert.equal(pickBrandColor({ primary: '#00aa55' }).source, 'the project palette');
-  assert.match(pickBrandColor({}).source, /default/);
+  // stripe.com declares no theme colour and its logo is currentColor; its buttons are #533afd.
+  assert.deepEqual(pickBrandColor({ accents: [{ hex: '#ffffff', weight: 90000 }, { hex: '#533afd', weight: 40000 }] }), { hex: '#533afd', source: "the page's buttons and links" });
+  // vercel.com: black and white everywhere, so the plate is black rather than an invented colour.
+  assert.equal(pickBrandColor({ accents: [{ hex: '#000000', weight: 9 }] }).hex, '#000000');
+  assert.equal(pickBrandColor({}).neutral, true);
 });
 
 test('the usage sheet escapes text, embeds only given markup and carries a locked-down CSP', () => {

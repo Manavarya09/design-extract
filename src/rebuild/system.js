@@ -17,8 +17,7 @@
 
 import { contrast, hexToOklch, hueDistance, oklchToHex, round } from './color.js';
 import { STEPS, buildRamp, rampToObject } from './ramp.js';
-import { seedFromSnapshot } from './seed.js';
-import { STATUS_HUES } from './seed.js';
+import { seedFromSnapshot, STATUS_HUES, DEFAULT_BRAND } from './seed.js';
 import {
   inferRadii, inferSpacing, inferType, lineHeightFor, nearestRadiusName,
 } from './scales.js';
@@ -92,7 +91,11 @@ export function buildSystem(snapshot, rawParams = {}) {
   let brandHex = seed.brand.hex;
   let brandWhy = seed.brandWhy;
   if (params.brand) { brandHex = params.brand; brandWhy = 'the brand colour you set'; }
-  const brandRamp = buildRamp({ hex: brandHex, h: params.hue, ...rampOpts });
+  const monochrome = seed.monochrome && !params.brand;
+  const brandRamp = monochrome
+    // A grey ramp around the site's ink: no chroma to scale or rotate.
+    ? buildRamp({ hex: brandHex, curve: params.curve })
+    : buildRamp({ hex: brandHex, h: params.hue, ...rampOpts });
   ramps.brand = brandRamp;
   const brandAnchorStep = STEPS[brandRamp.anchor];
   decide({
@@ -109,6 +112,9 @@ export function buildSystem(snapshot, rawParams = {}) {
   let accentSrc;
   if (seed.accent && !params.brand) {
     accentSrc = { hex: seed.accent.hex, why: `${seed.accentWhy} (${seed.accent.hex})` };
+  } else if (monochrome) {
+    const h = params.hue ?? hexToOklch(DEFAULT_BRAND).h;
+    accentSrc = { hex: oklchToHex({ L: 0.55, C: 0.2, h }), why: `generated at hue ${round(h, 0)}, because the site is monochrome and has no accent of its own` };
   } else {
     const h = (brandHue + 150) % 360;
     accentSrc = { hex: oklchToHex({ L: 0.62, C: 0.15, h }), why: `generated, because no distinct accent was extracted; its hue is the brand hue plus 150 degrees (${round(h, 0)}), a split-complement that stays apart from the brand` };
@@ -130,14 +136,23 @@ export function buildSystem(snapshot, rawParams = {}) {
     });
   }
 
-  // Neutrals: the brand hue at very low chroma, so greys sit with the brand.
-  const neutralC = Math.min(0.04, 0.012 * params.neutralTint);
-  const neutral = buildRamp({ h: brandHue, c: neutralC, lMax: 0.985, lMin: 0.15, curve: params.curve });
+  // Neutrals: the site's own greys when it has them (their hue and tint), else
+  // the brand hue at very low chroma, so greys sit with the brand.
+  const siteGrey = params.hue == null ? seed.neutral : null;
+  const neutralH = siteGrey?.hue ?? brandHue;
+  const neutralC = siteGrey
+    ? Math.min(0.04, siteGrey.chroma * params.neutralTint)
+    : Math.min(0.04, (monochrome ? 0 : 0.012) * params.neutralTint);
+  const neutral = buildRamp({ h: neutralH, c: neutralC, lMax: 0.985, lMin: 0.15, curve: params.curve });
   ramps.neutral = neutral;
   decide({
     tier: 'primitive', token: 'color.neutral',
-    decision: `tinted grey at hue ${brandHue}, chroma ${round(neutralC, 3)}`,
-    why: 'A neutral ramp with a trace of the brand hue makes text, borders and backgrounds feel related to the brand without competing with it. Set the tint to 0 for pure grey.',
+    decision: neutralC < 0.002 ? 'pure grey' : `tinted grey at hue ${round(neutralH, 1)}, chroma ${round(neutralC, 3)}`,
+    why: siteGrey
+      ? (siteGrey.hue == null
+        ? `The site's greys (${siteGrey.samples.slice(0, 4).join(', ')}) carry no tint, so the neutral ramp is pure grey.`
+        : `The neutral ramp follows the site's own greys (${siteGrey.samples.slice(0, 4).join(', ')}): hue ${round(neutralH, 0)}, chroma ${round(siteGrey.chroma, 3)}, so text and borders keep the tint the site already has.`)
+      : 'No greys were extracted, so the neutral ramp carries a trace of the brand hue, which makes text and borders feel related to the brand without competing with it. Set the tint to 0 for pure grey.',
   });
 
   const color = {
@@ -226,16 +241,33 @@ export function buildSystem(snapshot, rawParams = {}) {
     for (const [role, group] of [['primary', 'brand'], ['accent', 'accent'], ['success', 'success'], ['warning', 'warning'], ['danger', 'danger']]) {
       const R = H[group];
       const anchor = ramps[group].anchor;
-      const start = light ? anchor : Math.max(anchor - 1, 0);
-      // Closest step to the start that clears both bars, ties going to the
-      // darker step in light mode and the lighter step in dark mode.
+      const vsPageAt = (i) => Math.min(contrast(R[i], resolved[mode].bg), contrast(R[i], resolved[mode].surface));
+      // Dark mode keeps the brand's own step when it already stands out on the
+      // dark page; otherwise it starts one step lighter. A monochrome brand
+      // flips: black on light, near-white on dark.
+      const mono = role === 'primary' && monochrome;
+      const start = light ? anchor : mono ? idx(100) : vsPageAt(anchor) >= UI_CONTRAST ? anchor : Math.max(anchor - 1, 0);
+      // Label: white on a mid or dark fill, near-black only on a light one
+      // (mint, yellow). A white label is how most brands draw their buttons,
+      // so a nearby step that takes white wins over the exact step with black.
+      const preferWhite = hexToOklch(R[start]).L < 0.72;
       const order = STEPS.map((_, i) => i).sort((a, b) => Math.abs(a - start) - Math.abs(b - start) || (light ? b - a : a - b));
+      const label = (i) => {
+        const onW = contrast(R[i], white), onB = contrast(R[i], black);
+        return onW >= onB ? { token: 'color.base.white', ratio: onW } : { token: ref('neutral', idx(950)), ratio: onB };
+      };
       let chosen = null;
       let bestFail = null;
-      for (const i of order) {
-        const onW = contrast(R[i], white), onB = contrast(R[i], black);
-        const on = onW >= onB ? { token: 'color.base.white', ratio: onW } : { token: ref('neutral', idx(950)), ratio: onB };
-        const vsPage = Math.min(contrast(R[i], resolved[mode].bg), contrast(R[i], resolved[mode].surface));
+      if (preferWhite) {
+        for (const i of order) {
+          if (Math.abs(i - start) > 2) break;
+          const ratio = contrast(R[i], white), vsPage = vsPageAt(i);
+          if (ratio >= need && vsPage >= UI_CONTRAST) { chosen = { i, on: { token: 'color.base.white', ratio }, vsPage }; break; }
+        }
+      }
+      for (const i of chosen ? [] : order) {
+        const on = label(i);
+        const vsPage = vsPageAt(i);
         if (on.ratio >= need && vsPage >= UI_CONTRAST) { chosen = { i, on, vsPage }; break; }
         const score = Math.min(on.ratio / need, vsPage / UI_CONTRAST);
         if (!bestFail || score > bestFail.score) bestFail = { i, on, vsPage, score };
@@ -247,8 +279,9 @@ export function buildSystem(snapshot, rawParams = {}) {
       set(mode, `on-${role}`, c.on.token,
         `Label colour on ${role}: ${c.on.token === 'color.base.white' ? 'white' : 'near-black'}, whichever has more contrast with the fill (${fmt(c.on.ratio)}:1).`);
       // Hover moves the way that raises contrast with the label.
-      const hdir = c.on.token === 'color.base.white' ? 1 : -1;
-      const hi = Math.min(STEPS.length - 1, Math.max(0, c.i + hdir));
+      let hdir = c.on.token === 'color.base.white' ? 1 : -1;
+      if (c.i + hdir < 0 || c.i + hdir >= STEPS.length) hdir = -hdir;   // black and white fills have nowhere further to go
+      const hi = c.i + hdir;
       set(mode, `${role}-hover`, ref(group, hi),
         `Hover moves one step ${hdir > 0 ? 'darker' : 'lighter'} (${STEPS[hi]}), the direction that raises label contrast, so hover can never fall below the resting state.`);
       // Coloured text on a surface

@@ -1,0 +1,100 @@
+{
+ "v": 1,
+ "url": "https://www.craigslist.org",
+ "finalUrl": "https://www.craigslist.org",
+ "roles": {
+  "primary": "#009900",
+  "secondary": null,
+  "accent": null,
+  "text": "#0000ee",
+  "background": "#ffffff",
+  "surface": "#eeeeee",
+  "fontHeading": "open sans",
+  "fontBody": "open sans"
+ },
+ "colors": [
+  {
+   "hex": "#ffffff",
+   "share": 0.676
+  },
+  {
+   "hex": "#eeeeee",
+   "share": 0.319
+  },
+  {
+   "hex": "#dddddd",
+   "share": 0.004
+  },
+  {
+   "hex": "#0000ee",
+   "share": 0
+  },
+  {
+   "hex": "#cccccc",
+   "share": 0
+  },
+  {
+   "hex": "#222222",
+   "share": 0
+  },
+  {
+   "hex": "#000000",
+   "share": 0
+  },
+  {
+   "hex": "#009900",
+   "share": 0
+  },
+  {
+   "hex": "#800080",
+   "share": 0
+  },
+  {
+   "hex": "#888888",
+   "share": 0
+  },
+  {
+   "hex": "#bbbbbb",
+   "share": 0
+  }
+ ],
+ "sizes": [
+  10,
+  12,
+  13,
+  14,
+  15.5,
+  16,
+  19,
+  20,
+  22,
+  28,
+  32
+ ],
+ "spacing": {
+  "base": 2,
+  "scale": [
+   1,
+   16,
+   22,
+   64
+  ]
+ },
+ "radii": [
+  4,
+  10,
+  14,
+  28
+ ],
+ "componentStyles": {
+  "buttons": {
+   "radius": 0
+  },
+  "cards": {
+   "radius": 28
+  },
+  "inputs": {
+   "radius": 4
+  }
+ }
+}

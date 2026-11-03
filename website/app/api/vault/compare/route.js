@@ -3,7 +3,7 @@
 // screenshots are compared too, when both still exist. Computed on request and
 // not stored.
 
-import { changeKeys, diffSnapshots } from '../../../../../src/snapshot/index.js';
+import { annotateDiff, changeKeys, diffSnapshots } from '../../../../../src/snapshot/index.js';
 import { diffScreenshots } from '../../../../lib/vault/visual.js';
 import { readShot } from '../../../../lib/vault/files.js';
 import { fail, ownedSnapshot, requireUser, snapshotForPlan } from '../../../../lib/vault/core.js';
@@ -27,7 +27,7 @@ export async function GET(request) {
   const [a, b] = await Promise.all([rawA, rawB].map((s) => snapshotForPlan(auth.db, auth.user, s)));
 
   const diff = diffSnapshots(a.data, b.data);
-  const out = { a: meta(a), b: meta(b), a_data: a.data, b_data: b.data, diff, keys: changeKeys(diff), visual: null };
+  const out = { a: meta(a), b: meta(b), a_data: a.data, b_data: b.data, diff: annotateDiff(diff), keys: changeKeys(diff), visual: null };
 
   if (searchParams.get('visual') === '1' && a.has_screenshot && b.has_screenshot) {
     try {

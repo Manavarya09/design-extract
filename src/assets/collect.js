@@ -139,6 +139,12 @@ export function createFetcher(page, context, budget, limits = ASSET_LIMITS) {
       budget.fetches++;
       if (kind === 'svg') budget.svgFetches++;
       let res = await fetchInPage(page, url, { maxBytes, timeoutMs: limits.fetchMs });
+      // Under request interception Chromium aborts a second request for a URL it
+      // fetched itself for the tab (stripe.com/favicon.ico, github.com/favicon.ico),
+      // so a failed fetch is tried once more under a distinct URL.
+      if (!res.ok && res.cors && !url.includes('dl-asset=')) {
+        res = await fetchInPage(page, `${url}${url.includes('?') ? '&' : '?'}dl-asset=1`, { maxBytes, timeoutMs: limits.fetchMs });
+      }
       if (!res.ok && res.cors && budget.navs < limits.navFallbacks && budget.bytes < limits.totalBytes) {
         budget.navs++;
         res = await fetchViaNavigation(context, url, { maxBytes, timeoutMs: limits.fetchMs });
@@ -242,7 +248,7 @@ export async function collectAssets(url, options = {}) {
         if (!sheets.has(file)) sheets.set(file, fetchSvgText(fetchAsset, file, limits));
         const text = await sheets.get(file);
         const svg = text && extractSymbol(text, id, { fill: u.fill, stroke: u.stroke, strokeWidth: u.strokeWidth, viewBox: u.viewBox });
-        if (svg) icons.push({ source: 'sprite', svg, name: id, aria: u.aria, classes: u.classes, rect: u.rect, ctx: 'sprite' });
+        if (svg) icons.push({ source: 'sprite', svg, name: id, aria: u.aria, label: u.label, href: u.href, classes: u.classes, rect: u.rect, ctx: 'sprite' });
       }
       for (const ref of light.svgImgs) {
         if (icons.length >= limits.rawIcons) break;
@@ -306,7 +312,7 @@ export async function collectAssets(url, options = {}) {
         c.observed = Array.isArray(c.neighbours) ? observedClearSpace(c.rect, c.neighbours) : null;
         delete c.neighbours;
       }
-      const logos = classifyLogos(candidates);
+      const logos = classifyLogos(candidates, { site: light.page?.host || new URL(url).hostname });
 
       // ----- favicons, app icons, manifest, social images -----
       const faviconLinks = light.links.filter((l) => /icon|mask-icon/.test(l.rel) && !/manifest/.test(l.rel)).map((l) => ({ rel: l.rel, href: l.href, sizes: l.sizes, type: l.type, color: l.color }));
@@ -360,6 +366,7 @@ export async function collectAssets(url, options = {}) {
         brand,
         files,
         images: light.images,
+        accents: light.accents || [],
         counts: { ...light.counts, rawIcons: icons.length, logoCandidates: candidates.length },
       };
     } finally {

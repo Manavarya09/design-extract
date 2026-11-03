@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Late re-render</title>
+<!-- Like airbnb.com hydrating late: the first change made to the page is
+     thrown away when the app re-renders its markup. -->
+<style>body { margin: 0; padding: 24px; font: 16px/24px Arial, sans-serif; color: #111; background: #fff; } p { max-width: 600px; }</style>
+</head>
+<body>
+<h1>A page that re-renders once</h1>
+<p>Some ordinary text that should double in size under the 200% text condition.</p>
+<p>A second paragraph of ordinary text.</p>
+<script>
+  const once = new MutationObserver(() => {
+    once.disconnect();
+    document.body.innerHTML = document.body.innerHTML.replace(/ style="[^"]*"/g, '');
+  });
+  once.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['style'] });
+</script>
+</body>
+</html>

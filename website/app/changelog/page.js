@@ -93,7 +93,8 @@ function inline(text) {
 
 function Block({ b }) {
   switch (b.kind) {
-    case 'h1': return <h1 className="cl-h1">{inline(b.text)}</h1>;
+    // The page has its own h1; the markdown's title sits under it.
+    case 'h1': return <h2 className="cl-h1">{inline(b.text)}</h2>;
     case 'h2': return <h2 className="cl-h2">{inline(b.text)}</h2>;
     case 'h3': return <h3 className="cl-h3">{inline(b.text)}</h3>;
     case 'p':  return <p  className="cl-p" >{inline(b.text)}</p>;

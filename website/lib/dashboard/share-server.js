@@ -2,7 +2,7 @@
 // SQL functions, and loading what a public viewer is allowed to see.
 
 import { randomBytes } from 'node:crypto';
-import { diffSnapshots } from '../../../src/snapshot/index.js';
+import { annotateDiff, diffSnapshots } from '../../../src/snapshot/index.js';
 import { dbFailure, fail } from '../vault/core.js';
 import { isShareToken, publicPayload, shareState } from './share.js';
 
@@ -52,7 +52,7 @@ export async function loadPublicShare(db, token, now = new Date()) {
   if (share.kind === 'compare') {
     const [a, b] = await Promise.all([snapshotRow(db, share.a), snapshotRow(db, share.b)]);
     if (!a || !b) return { status: 404, code: 'not_found' };
-    return { payload: publicPayload(share, { a, b, diff: diffSnapshots(a.data, b.data) }) };
+    return { payload: publicPayload(share, { a, b, diff: annotateDiff(diffSnapshots(a.data, b.data)) }) };
   }
   // A project: its newest snapshot, plus when each was read and the colours.
   const { data: rows } = await db.from('snapshots')

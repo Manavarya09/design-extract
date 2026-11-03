@@ -7,7 +7,8 @@ import useAccount from '../../components/account/useAccount';
 import { CreateShare } from '../../components/share/SharePanel';
 import '../../dashboard/dashboard.css';
 import {
-  countBySeverity, describeKind, fontsOf, formatWhen, groupChanges, hostOf, isHex, labelFor, paletteOf, show,
+  collapsePalette, countBySeverity, describeKind, fontsOf, formatWhen, groupChanges, groupSuppressed, hostOf, isHex, labelFor,
+  paletteOf, shadowCss, show,
   spacingRows, verdict,
 } from '../../../lib/vault/view.js';
 
@@ -30,24 +31,48 @@ function Arrow() {
   );
 }
 
-function Value({ v, kind, side }) {
+function Value({ v, kind, side, changeKey }) {
   if (isHex(v)) {
     return <span className="vt-pair"><Swatch hex={v} size="md" /><code>{v}</code></span>;
   }
+  if (v && typeof v === 'object' && Array.isArray(v.layers)) {
+    // A shadow: draw it on a card so the change can be seen, not decoded.
+    return (
+      <span className="vt-pair" title={shadowCss(v)}>
+        <span aria-hidden style={{ display: 'inline-block', width: 44, height: 28, borderRadius: 6, background: '#fff', boxShadow: shadowCss(v), margin: '6px 8px 6px 2px', verticalAlign: 'middle' }} />
+        <code style={{ fontSize: 12 }}>{shadowCss(v)}</code>
+      </span>
+    );
+  }
   const gone = kind === 'removed' && side === 'from';
   const added = kind === 'added' && side === 'to';
-  return <span className={`vt-value ${gone ? 'vt-value-gone' : ''} ${added ? 'vt-value-new' : ''}`}>{show(v)}</span>;
+  return <span className={`vt-value ${gone ? 'vt-value-gone' : ''} ${added ? 'vt-value-new' : ''}`}>{show(v, changeKey)}</span>;
 }
 
 function ChangeRow({ change }) {
-  const isFont = /^font\./.test(change.key);
+  if (change.palette) {
+    return (
+      <li className="vt-change" style={{ listStyle: 'none' }}>
+        <div className="vt-change-name">
+          <span>{change.label}</span>
+          <span className="vt-chip vt-chip-kind">{describeKind(change.kind)}</span>
+          <SeverityChip severity={change.severity} />
+        </div>
+        <div className="vt-change-flow" style={{ gap: 8 }}>
+          {change.hexes.map((hex) => <span key={hex} className="vt-pair" title={hex}><Swatch hex={hex} size="md" /><code>{hex}</code></span>)}
+        </div>
+      </li>
+    );
+  }
+  const isFont = /^font\.(heading|body|family:)/.test(change.key);
   return (
     <li className="vt-change" style={{ listStyle: 'none' }}>
       <div className="vt-change-name">
         <span>{labelFor(change)}</span>
-        <span className="vt-chip vt-chip-kind">{describeKind(change.kind)}</span>
+        <span className="vt-chip vt-chip-kind">{change.reassigned ? 'Reassigned' : describeKind(change.kind)}</span>
         <SeverityChip severity={change.severity} />
       </div>
+      {change.reassigned && <span className="vt-delta">Nothing new was painted: the colour was already on the page, only the role moved.</span>}
       {change.deltaE != null && <span className="vt-delta">shift of {change.deltaE} dE</span>}
       <div className="vt-change-flow">
         {isFont ? (
@@ -58,9 +83,9 @@ function ChangeRow({ change }) {
           </>
         ) : (
           <>
-            <Value v={change.from} kind={change.kind} side="from" />
+            <Value v={change.from} kind={change.kind} side="from" changeKey={change.key} />
             <Arrow />
-            <Value v={change.to} kind={change.kind} side="to" />
+            <Value v={change.to} kind={change.kind} side="to" changeKey={change.key} />
           </>
         )}
       </div>
@@ -214,20 +239,28 @@ export default function DiffView() {
     );
   }
 
-  const d = state.data;
-  const diff = d?.diff;
-  const groups = diff ? groupChanges(diff.changes) : [];
-  const counts = diff ? countBySeverity(diff.changes) : null;
-  const tone = diff?.severity === 'major' ? 'vt-tone-purple' : diff?.severity === 'none' ? 'vt-tone-lime' : 'vt-tone-purple';
-
   return (
     <>
       <a href={back} className="vt-crumb">&larr; Back to the project</a>
       <Gate gate={gate} what="this comparison" />
       {!gate && state.status === 'error' && <ErrorNote error={state.error} code={state.code} />}
       {!gate && (state.status === 'loading' || state.status === 'idle') && <div className="vt-skeleton" aria-hidden />}
+      {state.data && <DiffBody d={state.data} back={back} />}
+    </>
+  );
+}
 
-      {d && (
+// The comparison itself, from a /api/vault/compare response. Changes come
+// first, grouped by kind with before/after swatches; the full palette, type
+// and spacing context follows for anyone who wants it.
+export function DiffBody({ d, back = '/projects', share = true, visual = true }) {
+  const diff = d.diff;
+  const groups = groupChanges(collapsePalette(diff.changes));
+  const counts = countBySeverity(diff.changes);
+  const held = groupSuppressed(diff.suppressed || []);
+  const tone = diff.severity === 'none' ? 'vt-tone-lime' : 'vt-tone-purple';
+
+  return (
         <>
           <div className="vt-head">
             <div style={{ minWidth: 0 }}>
@@ -251,26 +284,6 @@ export default function DiffView() {
               </div>
             </section>
 
-            <section className="vt-card vt-tone-grey" aria-labelledby="vt-share-cmp">
-              <div className="vt-card-head"><h2 id="vt-share-cmp">Share this comparison</h2><p>Read-only, revocable</p></div>
-              <CreateShare kind="compare" a={d.a.id} b={d.b.id} tone="quiet" />
-            </section>
-
-            <section className="vt-card" aria-labelledby="vt-pal2">
-              <div className="vt-card-head"><h2 id="vt-pal2">Colour, before and after</h2></div>
-              <PaletteBeforeAfter a={d.a_data} b={d.b_data} />
-            </section>
-
-            <section className="vt-card" aria-labelledby="vt-type2">
-              <div className="vt-card-head"><h2 id="vt-type2">Type, side by side</h2></div>
-              <TypeSideBySide a={d.a_data} b={d.b_data} />
-            </section>
-
-            <section className="vt-card" aria-labelledby="vt-sp2">
-              <div className="vt-card-head"><h2 id="vt-sp2">Spacing</h2><p>{d.b_data.spacing?.base && d.a_data.spacing?.base !== d.b_data.spacing.base ? `Base ${d.a_data.spacing?.base ?? '?'}px to ${d.b_data.spacing.base}px` : ''}</p></div>
-              <SpacingBars a={d.a_data} b={d.b_data} />
-            </section>
-
             {groups.length === 0 ? (
               <div className="vt-empty vt-tone-lime">
                 <h2>Nothing moved</h2>
@@ -289,19 +302,43 @@ export default function DiffView() {
               </section>
             ))}
 
+            {visual && <VisualCard a={d.a} b={d.b} />}
+
+            <section className="vt-card" aria-labelledby="vt-pal2">
+              <div className="vt-card-head"><h2 id="vt-pal2">Colour, before and after</h2></div>
+              <PaletteBeforeAfter a={d.a_data} b={d.b_data} />
+            </section>
+
+            <section className="vt-card" aria-labelledby="vt-type2">
+              <div className="vt-card-head"><h2 id="vt-type2">Type, side by side</h2></div>
+              <TypeSideBySide a={d.a_data} b={d.b_data} />
+            </section>
+
+            <section className="vt-card" aria-labelledby="vt-sp2">
+              <div className="vt-card-head"><h2 id="vt-sp2">Spacing</h2><p>{d.b_data.spacing?.base && d.a_data.spacing?.base !== d.b_data.spacing.base ? `Base ${d.a_data.spacing?.base ?? '?'}px to ${d.b_data.spacing.base}px` : ''}</p></div>
+              <SpacingBars a={d.a_data} b={d.b_data} />
+            </section>
+
             {diff.suppressed?.length > 0 && (
               <section className="vt-card vt-tone-grey" aria-labelledby="vt-sup">
                 <div className="vt-card-head"><h2 id="vt-sup">Held back as noise</h2><p>{diff.suppressed.length} not counted</p></div>
                 <ul className="vt-suppressed">
-                  {diff.suppressed.map((s) => <li key={s.key}><code>{s.key}</code>: {s.reason}</li>)}
+                  {held.map((g) => (
+                    <li key={`${g.label}-${g.why}`} title={g.keys.join(', ')}>
+                      {g.count > 1 ? `${g.count} × ${g.label}` : g.label}: {g.why}
+                    </li>
+                  ))}
                 </ul>
               </section>
             )}
 
-            <VisualCard a={d.a} b={d.b} />
+            {share && (
+              <section className="vt-card vt-tone-grey" aria-labelledby="vt-share-cmp">
+                <div className="vt-card-head"><h2 id="vt-share-cmp">Share this comparison</h2><p>Read-only, revocable</p></div>
+                <CreateShare kind="compare" a={d.a.id} b={d.b.id} tone="quiet" />
+              </section>
+            )}
           </div>
         </>
-      )}
-    </>
   );
 }

@@ -12,7 +12,7 @@ const SHIPPED = [
   ['Integrations', 'Slack alerts, the GitHub Preview Gate and the Figma plugin.', '/integrations'],
   ['Agency tools and the API', 'White-label reports, bulk runs, authenticated reads and /api/v1.', '/features/agency'],
   ['Chrome extension', 'Preview from the toolbar and save to a project.', '/docs/chrome-extension'],
-  ['Competitor Watch', 'Your site beside up to four others, with a weekly digest.', '/features/competitor-watch'],
+  ['Competitor Watch', 'Watch 5, 20 or 100 competitors daily, with instant alerts and a Monday brief.', '/features/competitor-watch'],
   ['Deep Crawl', 'Read 50 to 200 pages, sampled by template.', '/features/deep-crawl'],
   ['Responsive and interaction capture', 'Per-width tokens, and hover, focus and scroll motion recorded safely.', '/docs/cli-reference'],
   ['Time Machine', 'A site’s history from the Internet Archive.', '/features/time-machine'],

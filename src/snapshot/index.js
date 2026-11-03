@@ -17,10 +17,14 @@ import {
   roundLength, round3, MIN_COLOR_SHARE, MIN_COLOR_COUNT,
 } from './normalize.js';
 
-export { diffSnapshots, changeKeys, summarizeDiff } from './diff.js';
+export { diffSnapshots, changeKeys, summarizeDiff, describeChange, changeLabel, headlineOf, annotateDiff } from './diff.js';
 export { deltaE, hexToOklab, matchColors } from './color.js';
 
 export const SCHEMA_VERSION = 1;
+// Bump when the engine starts measuring the same page differently (a parser
+// fix, a new role rule). Monitors re-baseline silently across a bump instead
+// of alerting on the engine's own change. 1 = snapshots without the field.
+export const CALIBRATION = 2;
 const DEFAULT_VIEWPORT = { w: 1440, h: 900 };
 const MAX_COLORS = 40;
 const MAX_SHADOWS = 12;
@@ -71,7 +75,12 @@ function pickRoles(design, backdrop) {
   const fam = (design.typography?.families || []).map(f => ({
     name: normalizeFont(f), usage: f?.usage || '', count: f?.count || 0,
   })).filter(f => f.name);
-  const body = fam.find(f => f.usage === 'body') || fam.find(f => f.usage === 'all')
+  // Families arrive most-used first. The body face is the most-used family
+  // that sets body copy, whether or not it also sets headings: on arc.net one
+  // stray <p> in Avenir Next (count 1, 'body') must not outrank ABC Oracle,
+  // which sets 107 text elements ('all').
+  const byCount = [...fam].sort((x, y) => y.count - x.count);
+  const body = byCount.find(f => f.usage === 'body' || f.usage === 'all')
     || fam.find(f => f.usage !== 'mono' && f.usage !== 'display') || fam[0];
   const heading = fam.find(f => f.usage === 'heading' || f.usage === 'display') || body;
   return {
@@ -84,6 +93,21 @@ function pickRoles(design, backdrop) {
     fontHeading: heading?.name || null,
     fontBody: body?.name || null,
   };
+}
+
+// The size a page sets each text role in: h1-h3 from the largest scale entry
+// used on that tag, body from the extractor's body style. Read by tag, not by
+// the role scale's labels, which shift when content adds or drops a size.
+function buildTypeRoles(design) {
+  const t = design.typography || {};
+  const out = {};
+  for (const tag of ['h1', 'h2', 'h3']) {
+    const sizes = (t.scale || []).filter(e => (e.tags || []).includes(tag)).map(e => parsePx(e.size)).filter(n => n != null);
+    if (sizes.length) out[tag] = roundLength(Math.max(...sizes));
+  }
+  const body = parsePx(t.body?.size);
+  if (body != null) out.body = roundLength(body);
+  return out;
 }
 
 function buildFonts(design) {
@@ -108,6 +132,9 @@ function buildShadows(design, backdrop) {
     const layers = [];
     for (const l of rawLayers) {
       const col = parseCssColor(l.color) || { hex: '#000000', a: 1 };
+      // Placeholder layers (Tailwind's `0 0 #0000` ring stack) paint nothing.
+      const geometry = [l.offsetX, l.offsetY, l.blur, l.spread].map(v => parsePx(v) || 0);
+      if (col.a === 0 || geometry.every(v => v === 0)) continue;
       layers.push({
         x: roundLength(parsePx(l.offsetX) || 0),
         y: roundLength(parsePx(l.offsetY) || 0),
@@ -118,12 +145,17 @@ function buildShadows(design, backdrop) {
         ...(l.inset ? { inset: true } : {}),
       });
     }
-    if (layers.length) out.push({ layers });
+    if (layers.length) out.push({ layers, n: s.count || 0 });
   }
-  const seen = new Set();
-  return out
-    .filter(s => { const k = JSON.stringify(s); if (seen.has(k)) return false; seen.add(k); return true; })
-    .sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))
+  // Same layers after normalisation: one shadow, usage summed.
+  const byKey = new Map();
+  for (const sh of out) {
+    const k = JSON.stringify(sh.layers);
+    if (byKey.has(k)) byKey.get(k).n += sh.n; else byKey.set(k, sh);
+  }
+  return [...byKey.values()]
+    .map(sh => (sh.n ? sh : { layers: sh.layers }))
+    .sort((a, b) => (JSON.stringify(a.layers) < JSON.stringify(b.layers) ? -1 : 1))
     .slice(0, MAX_SHADOWS);
 }
 
@@ -159,6 +191,7 @@ export function toSnapshot(design, { url, viewport, capturedAt } = {}) {
 
   return {
     v: SCHEMA_VERSION,
+    calibration: CALIBRATION,
     url: url || meta.url || null,
     finalUrl: meta.finalUrl || meta.url || url || null,
     capturedAt: capturedAt || meta.timestamp || null,
@@ -168,6 +201,7 @@ export function toSnapshot(design, { url, viewport, capturedAt } = {}) {
     colors: buildColors(design, backdrop),
     fonts: buildFonts(design),
     sizes: normalizeLengths((design.typography?.scale || []).map(s => s.size)),
+    typeRoles: buildTypeRoles(design),
     spacing: { base: spacingBase, scale: normalizeLengths(design.spacing?.scale) },
     radii: normalizeLengths((design.borders?.radii || []).map(r => r.value ?? r), { allowZero: false }),
     shadows: buildShadows(design, backdrop),

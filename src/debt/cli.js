@@ -18,7 +18,7 @@ export async function runDebt(targets, opts = {}) {
   if (!targets?.length) throw new Error('Pass a URL, a stylesheet, a folder or a glob: designlang debt https://example.com');
   const list = targets.map(normaliseTarget);
   const first = list[0];
-  const result = await debtFor(list.length === 1 ? first : list, { deltaE: opts.deltaE });
+  const result = await debtFor(list.length === 1 ? first : list, { deltaE: opts.deltaE, browser: opts.browser === false ? false : opts.browser === true ? true : 'auto' });
   const { report } = result;
 
   const format = opts.format || (opts.json ? 'json' : 'text');
@@ -26,6 +26,7 @@ export async function runDebt(targets, opts = {}) {
   if (format === 'json') output = formatJson(report);
   else if (format === 'markdown') output = formatMarkdown(report, { target: result.target });
   else output = formatText(report, { target: result.target, color: !!opts.color });
+  if (format === 'text' && result.browser) output += '\n\nRead with a browser: plain HTTP found little or no CSS on this page.';
   if (format === 'text' && result.skipped.length) output += `\n\n${result.skipped.length} stylesheet(s) could not be read.`;
 
   const under = Number.isFinite(opts.failUnder) && report.score != null && report.score < opts.failUnder;

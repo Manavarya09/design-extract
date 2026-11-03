@@ -18,7 +18,7 @@ import pixelmatch from 'pixelmatch';
 import { dismissConsent } from '../utils/consent.js';
 import { loadAndSettle, openSession, withDeadline } from '../deep/session.js';
 import {
-  applyPseudoLoc, applyRtl, applyTextZoom, freezeMotion, inspectPage, sampleFocus,
+  applyPseudoLoc, applyRtl, applyTextZoom, conditionProbe, freezeMotion, inspectPage, sampleFocus, settleAnimations,
 } from './page-checks.js';
 import { pseudoLocalize } from './pseudo-loc.js';
 import {
@@ -79,7 +79,12 @@ function trimIssue(i) {
   return o;
 }
 
-async function shoot(page, L, { png = false } = {}) {
+async function shoot(page, L, { png = false, motion = false } = {}) {
+  // An entrance effect that started after the page was measured (a hero that
+  // fades in once its script hydrates) would be caught at opacity 0 and leave
+  // the picture blank where the issues are; finish it first. Not under the
+  // reduced-motion condition, whose picture should show what keeps moving.
+  if (!motion) await page.evaluate(settleAnimations).catch(() => 0);
   const dims = await page.evaluate(() => ({
     w: Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0, innerWidth),
     h: Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0, innerHeight),
@@ -91,6 +96,17 @@ async function shoot(page, L, { png = false } = {}) {
     type: png ? 'png' : 'jpeg', ...(png ? {} : { quality: L.shotQuality }),
     clip: { x: 0, y: 0, width, height }, fullPage: true, timeout: 8000,
   });
+}
+
+// The top-left `size` of a PNG, re-encoded (the baseline shot is full page).
+function cropPng(buf, size) {
+  try {
+    const src = PNG.sync.read(buf);
+    const w = Math.min(size.width, src.width), h = Math.min(size.height, src.height);
+    const out = new PNG({ width: w, height: h });
+    for (let y = 0; y < h; y++) src.data.copy(out.data, y * w * 4, y * src.width * 4, y * src.width * 4 + w * 4);
+    return PNG.sync.write(out);
+  } catch { return null; }
 }
 
 function pixelChange(a, b) {
@@ -121,15 +137,51 @@ async function walkFocus(page, L) {
   return stops;
 }
 
+// Where an issue is, whatever its colours or wording: the same element
+// failing the same way in the baseline is not new under a condition, even when
+// the condition changed its colours (dark mode) or its text (long text).
+export function issueSpot(i) {
+  return `${i.type}@${i.selector || ''}${i.other ? `|${i.other}` : ''}`;
+}
+
 // What the page reports for one condition, as issues.
-function issuesFor(spec, inspected, baseline) {
+export function issuesFor(spec, inspected, baseline) {
   const issues = [];
   const baseKeys = spec.diff && baseline ? baseline.keys : new Set();
   if (inspected.layout) for (const i of inspected.layout.issues) issues.push(i);
   if (inspected.controls) for (const i of inspected.controls.issues) issues.push(i);
   if (inspected.motion) for (const i of inspected.motion.issues) issues.push(i);
   if (inspected.contrast) for (const i of evaluateContrast(inspected.contrast).failures) issues.push(i);
-  return issues.filter((i) => !baseKeys.has(i.key)).map(trimIssue);
+  return issues.filter((i) => !baseKeys.has(i.key) && !baseKeys.has(issueSpot(i))).map(trimIssue);
+}
+
+const TRANSIENT_NET = /ERR_(TUNNEL_CONNECTION_FAILED|CONNECTION_(RESET|CLOSED|REFUSED|FAILED)|EMPTY_RESPONSE|NETWORK_CHANGED|HTTP2_PROTOCOL_ERROR|TIMED_OUT|PROXY_CONNECTION_FAILED)/;
+
+/** Load the page, trying once more when the connection itself failed. */
+export async function loadWithRetry(page, url, opts, { retries = 1, wait = 600, until = Infinity } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await loadAndSettle(page, url, opts); } catch (err) {
+      if (attempt >= retries || !TRANSIENT_NET.test(String(err?.message || '')) || Date.now() + wait + (opts.gotoTimeoutMs || 0) > until) throw err;
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+}
+
+/**
+ * Did the condition take effect? `before` and `after` are conditionProbe()
+ * readings (before = the page as loaded in this context, after = once the
+ * condition was applied). Returns null when it did, else the reason.
+ */
+export function notApplied(id, before, after) {
+  if (!after) return null;
+  if (id === 'rtl' && after.direction !== 'rtl') return 'the page did not switch to right-to-left';
+  if (id === 'zoom200' && before && before.medianFont > 0 && after.medianFont < before.medianFont * 1.6) return `text only grew from ${before.medianFont}px to ${after.medianFont}px`;
+  if (id === 'forcedColors' && !after.forcedColors) return 'forced colours did not switch on';
+  if (id === 'reducedMotion' && !after.reducedMotion) return 'the reduced-motion preference did not switch on';
+  if (id === 'dark' && !after.dark) return 'the dark preference did not switch on';
+  if (id === 'contrastMore' && !after.contrastMore) return 'the more-contrast preference did not switch on';
+  if (id === 'longText' && before && before.text && after.text === before.text) return 'no text could be lengthened';
+  return null;
 }
 
 /**
@@ -164,7 +216,7 @@ export async function runRobustness(url, options = {}) {
     const run = (async () => {
       holder.ctx = await session.newContext(spec.ctx);
       const page = await holder.ctx.newPage();
-      await loadAndSettle(page, url, { gotoTimeoutMs: L.navMs, idleMs: L.idleMs });
+      await loadWithRetry(page, url, { gotoTimeoutMs: L.navMs, idleMs: L.idleMs }, { until: Date.now() + budgetMs });
       await dismissConsent(page).catch(() => {});
       return work(page, spec);
     })();
@@ -186,6 +238,8 @@ export async function runRobustness(url, options = {}) {
     // ---- baseline: layout reference, WCAG 2.2, colour vision ----
     progress({ step: 'baseline' });
     const base = await inContext('baseline', Math.min(L.baselineMs, deadline - Date.now()), async (page, spec) => {
+      await page.evaluate(settleAnimations).catch(() => 0);
+      await settle(page, 120);
       const inspected = await page.evaluate(inspectPage, { checks: spec.checks });
       const png = await shoot(page, L, { png: true });
       const jpg = await shoot(page, L);
@@ -198,7 +252,8 @@ export async function runRobustness(url, options = {}) {
       return result;
     }
     const baseIssues = base.inspected.layout.issues;
-    const baseline = { keys: new Set([...baseIssues.map((i) => i.key), ...evaluateContrast(base.inspected.contrast).failures.map((i) => i.key)]) };
+    const baseFound = [...baseIssues, ...evaluateContrast(base.inspected.contrast).failures];
+    const baseline = { keys: new Set([...baseFound.map((i) => i.key), ...baseFound.map(issueSpot)]), png: base.png };
     result.title = base.title;
     result.baseline = { shot: save('shots/baseline.jpg', base.jpg) && 'shots/baseline.jpg', issues: baseIssues.map(trimIssue), viewport: DESKTOP };
 
@@ -239,10 +294,22 @@ export async function runRobustness(url, options = {}) {
       progress({ step: id });
       const t0 = Date.now();
       const got = await inContext(id, Math.min(L.conditionMs, left), async (page, spec) => {
+        const before = await page.evaluate(conditionProbe).catch(() => null);
         if (spec.mutate === 'rtl') await page.evaluate(applyRtl);
         if (spec.mutate === 'zoom') await page.evaluate(applyTextZoom, 2);
         if (spec.mutate === 'pseudo') await page.evaluate(`(${applyPseudoLoc})(${pseudoLocalize}, 0.4)`);
         if (spec.mutate) await settle(page, 250);
+        if (!spec.pixelMotion) { await page.evaluate(settleAnimations).catch(() => 0); await settle(page, 80); }
+        let after = await page.evaluate(conditionProbe).catch(() => null);
+        // A page that re-renders after the load (airbnb.com hydrates late)
+        // throws away the inline sizes and RTL attribute; apply them once more.
+        if (spec.mutate && spec.mutate !== 'pseudo' && notApplied(id, before, after)) {
+          await page.waitForTimeout(600);
+          if (spec.mutate === 'rtl') await page.evaluate(applyRtl);
+          if (spec.mutate === 'zoom') await page.evaluate(applyTextZoom, 2);
+          await settle(page, 250);
+          after = await page.evaluate(conditionProbe).catch(() => null);
+        }
         const inspected = await page.evaluate(inspectPage, { checks: spec.checks });
         let moving = 0;
         if (spec.pixelMotion) {
@@ -251,13 +318,26 @@ export async function runRobustness(url, options = {}) {
           const b = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, ...DESKTOP }, timeout: 6000 }).catch(() => null);
           if (a && b) moving = pixelChange(a, b);
         }
-        const jpg = await shoot(page, L);
-        return { inspected, jpg, moving };
+        const jpg = await shoot(page, L, { motion: !!spec.pixelMotion });
+        // Did the page itself respond (a dark theme, a high-contrast palette)?
+        let changed = null;
+        if (spec.ctx.colorScheme || spec.ctx.contrast) {
+          const now = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, ...DESKTOP }, timeout: 6000 }).catch(() => null);
+          if (now && baseline.png) changed = pixelChange(cropPng(baseline.png, DESKTOP), now);
+        }
+        return { inspected, jpg, moving, missing: notApplied(id, before, after), changed };
       });
       if (got.failed) {
         result.conditions.push({
           id, label: info.label, status: 'error', score: null, counts: { errors: 0, warns: 0 }, issues: [],
           note: `could not be measured: ${String(got.failed.message || got.failed).slice(0, 120)}`, ms: Date.now() - t0,
+        });
+        continue;
+      }
+      if (got.missing) {
+        result.conditions.push({
+          id, label: info.label, status: 'error', score: null, counts: { errors: 0, warns: 0 }, issues: [],
+          note: `did not take effect: ${got.missing}`, ms: Date.now() - t0,
         });
         continue;
       }
@@ -275,6 +355,8 @@ export async function runRobustness(url, options = {}) {
         id, label: info.label, wcag: info.wcag, status: conditionStatus(issues), score: conditionScore(issues), counts, issues,
         shot: save(`shots/${id}.jpg`, got.jpg) && `shots/${id}.jpg`, ms: Date.now() - t0,
         ...(horizontal != null && { info: { scrollsSideways: horizontal, documentWidth: got.inspected.layout.documentWidth, viewport: got.inspected.layout.viewport } }),
+        ...(got.changed != null && { info: { responded: got.changed > 0.02, changedShare: Math.round(got.changed * 1000) / 1000 } }),
+        ...(got.inspected.motion && { info: { animations: got.inspected.motion.animations, running: got.inspected.motion.running } }),
       });
     }
     // Keep matrix order for the page, whatever order they ran in.

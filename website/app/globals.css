@@ -48,7 +48,7 @@
   --radius-lg: 28px;
 
   --maxw: 1480px; /* page width, gutters included */
-  --gutter: 20px; /* side padding on every page */
+  --gutter: clamp(16px, 2.8vw, 40px); /* side padding on every page */
   --nav-h: 64px;
 
   --ff-sans: var(--font-sans), -apple-system, 'Segoe UI', system-ui, sans-serif;

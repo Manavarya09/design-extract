@@ -4,6 +4,7 @@ import { mkdirSync } from 'fs';
 import { join } from 'path';
 import { extractMediaDarkColors } from './extractors/dark-mode-pair.js';
 import { startScreencast } from './screencast.js';
+import { waitForFonts } from './utils/fonts-ready.js';
 import { dismissConsent } from './utils/consent.js';
 import { probeControlStates } from './extractors/state-probe.js';
 import { attachStackCapture, collectStackSignals } from './stack-xray/collect.js';
@@ -60,7 +61,8 @@ async function gotoWithRetry(page, url, opts, retries = 3, guarded = false) {
 
 // Request guard (hosted server only). Every request the browser context makes,
 // including each redirect hop, sub-resources, fetch/XHR and iframes, is passed
-// to `requestGuard(url) => Promise<boolean>`; false aborts it. Top-level
+// to `requestGuard(url, { resourceType }) => Promise<boolean>`; false aborts
+// it (resourceType is Playwright's: document, stylesheet, image, ...). Top-level
 // navigations are additionally limited to http(s). WebSockets, which context
 // routing does not see, are routed through the same check where the Playwright
 // version supports it.
@@ -72,7 +74,7 @@ export async function installRequestGuard(context, requestGuard) {
       const url = req.url();
       const topLevel = req.isNavigationRequest() && !req.frame().parentFrame();
       if (topLevel && !/^https?:/i.test(url)) allow = false;
-      else allow = (await requestGuard(url)) === true;
+      else allow = (await requestGuard(url, { resourceType: req.resourceType() })) === true;
     } catch { allow = false; }
     try {
       if (allow) await route.continue();
@@ -231,7 +233,11 @@ export async function crawlPage(url, options = {}) {
     // these when a stylesheet's @font-face rules cannot be read from the page.
     const loadedFontFiles = new Set();
     page.on('response', (res) => {
-      try { if (loadedFontFiles.size < 60 && res.request().resourceType() === 'font') loadedFontFiles.add(res.url()); } catch { /* page closed */ }
+      try {
+        const type = res.request().resourceType();
+        if (loadedFontFiles.size < 60 && type === 'font') loadedFontFiles.add(res.url());
+        else if (type === 'stylesheet') rememberStylesheet(page, res);
+      } catch { /* page closed */ }
     });
 
     // Theatre (opt-in): tap what Chromium paints and stream it to the caller as
@@ -259,7 +265,7 @@ export async function crawlPage(url, options = {}) {
     // Wait for network to settle — but don't hang on sites with persistent connections
     await page.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_MS }).catch(() => {});
     if (wait > 0) await page.waitForTimeout(wait);
-    await page.evaluate(() => document.fonts.ready).catch(() => {});
+    await waitForFonts(page);
 
     // Robustness (ideas shared with Dembrandt: consent banners in iframes and
     // shadow roots; lazy content that only renders after a scroll). Both are
@@ -368,7 +374,7 @@ export async function crawlPage(url, options = {}) {
         try {
           await go(page, link, { waitUntil: 'domcontentloaded', timeout: 20000 });
           await page.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_MS }).catch(() => {});
-          await page.evaluate(() => document.fonts.ready).catch(() => {});
+          await waitForFonts(page);
           const pageData = await extractPageData(page);
           additionalPages.push({ url: link, data: pageData });
           try {
@@ -396,7 +402,7 @@ export async function crawlPage(url, options = {}) {
       const darkPage = await darkContext.newPage();
       await go(darkPage, url, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await darkPage.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_MS }).catch(() => {});
-      await darkPage.evaluate(() => document.fonts.ready).catch(() => {});
+      await waitForFonts(darkPage);
       darkData = await extractPageData(darkPage);
       darkData.mediaColors = mediaColors;
       await darkContext.close();
@@ -1298,18 +1304,31 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
     // Font data
     results.fontData = { fontFaces: [], googleFontsLinks: [], documentFonts: [] };
     try {
+      // src url()s are relative to the stylesheet; @font-face may sit inside @media, @supports or @layer.
+      const absSrc = (src, base) => String(src || '').replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (all, q, raw) => {
+        const u = raw.trim();
+        if (/^(data:|[a-z][a-z0-9+.-]*:\/\/)/i.test(u)) return all;
+        try { return `url("${new URL(u, base).href}")`; } catch { return all; }
+      });
+      const walkFaces = (rules, base, depth) => {
+        for (const rule of rules) {
+          if (rule instanceof CSSFontFaceRule) {
+            results.fontData.fontFaces.push({
+              family: rule.style.getPropertyValue('font-family').replace(/['"]/g, '').trim(),
+              style: rule.style.getPropertyValue('font-style') || 'normal',
+              weight: rule.style.getPropertyValue('font-weight') || '400',
+              src: absSrc(rule.style.getPropertyValue('src') || '', base),
+            });
+          } else if (rule.styleSheet && depth < 4) {
+            try { walkFaces(rule.styleSheet.cssRules, rule.styleSheet.href || base, depth + 1); } catch { /* cross-origin import */ }
+          } else if (rule.cssRules && depth < 4) {
+            try { walkFaces(rule.cssRules, base, depth + 1); } catch { /* unreadable group */ }
+          }
+        }
+      };
       for (const sheet of document.styleSheets) {
         try {
-          for (const rule of sheet.cssRules) {
-            if (rule instanceof CSSFontFaceRule) {
-              results.fontData.fontFaces.push({
-                family: rule.style.getPropertyValue('font-family').replace(/['"]/g, ''),
-                style: rule.style.getPropertyValue('font-style') || 'normal',
-                weight: rule.style.getPropertyValue('font-weight') || '400',
-                src: rule.style.getPropertyValue('src') || '',
-              });
-            }
-          }
+          walkFaces(sheet.cssRules, sheet.href || document.baseURI, 0);
         } catch { /* cross-origin — already tracked */ }
       }
     } catch {}
@@ -1402,11 +1421,17 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
       if (seen.has(href)) continue;
       seen.add(href);
       try {
-        const cssText = await page.evaluate(async (url) => {
-          const res = await fetch(url, { mode: 'cors' });
-          return res.text();
+        let cssText = await page.evaluate(async (url) => {
+          try {
+            const res = await fetch(url, { mode: 'cors' });
+            return res.ok ? res.text() : null;
+          } catch { return null; }
         }, href);
-        parseCrossOriginCSS(cssText, data);
+        // A stylesheet served without CORS headers cannot be fetched again from the
+        // page, but the browser already loaded it (through the request guard): read
+        // that response's body instead.
+        if (cssText == null) cssText = await stylesheetText(page, href);
+        if (cssText != null) parseCrossOriginCSS(cssText, data, href);
       } catch { /* fetch failed too */ }
     }
   }
@@ -1415,7 +1440,35 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
   return data;
 }
 
-function parseCrossOriginCSS(cssText, data) {
+// Stylesheet responses the page received, by URL, so a cross-origin sheet whose
+// rules the page cannot read is still parsed. Bodies are read only when needed.
+const STYLESHEET_CAP = 60;
+const stylesheetResponses = new WeakMap();
+function rememberStylesheet(page, res) {
+  let map = stylesheetResponses.get(page);
+  if (!map) { map = new Map(); stylesheetResponses.set(page, map); }
+  if (map.size < STYLESHEET_CAP && !map.has(res.url())) map.set(res.url(), res);
+}
+async function stylesheetText(page, href) {
+  const res = stylesheetResponses.get(page)?.get(href);
+  if (!res || !res.ok()) return null;
+  try {
+    const body = await res.body();
+    return body.length <= 4 * 1024 * 1024 ? body.toString('utf8') : null;
+  } catch { return null; }
+}
+
+// url(...) values in a CSS `src` are relative to the stylesheet, not the page.
+export function absolutizeCssUrls(value, base) {
+  if (!value || !base) return value;
+  return String(value).replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (all, q, raw) => {
+    const u = raw.trim();
+    if (/^(data:|[a-z][a-z0-9+.-]*:\/\/)/i.test(u)) return all;
+    try { return `url("${new URL(u, base).href}")`; } catch { return all; }
+  });
+}
+
+function parseCrossOriginCSS(cssText, data, href) {
   // Media queries
   for (const m of cssText.matchAll(/@media\s*([^{]+)\{/g)) {
     data.mediaQueries.push(m[1].trim());
@@ -1472,7 +1525,7 @@ function parseCrossOriginCSS(cssText, data) {
     const family = block.match(/font-family\s*:\s*['"]?([^'";]+)/)?.[1]?.trim();
     const style = block.match(/font-style\s*:\s*([^;]+)/)?.[1]?.trim() || 'normal';
     const weight = block.match(/font-weight\s*:\s*([^;]+)/)?.[1]?.trim() || '400';
-    const src = block.match(/src\s*:\s*([^;]+)/)?.[1]?.trim() || '';
+    const src = absolutizeCssUrls(block.match(/src\s*:\s*([^;]+)/)?.[1]?.trim() || '', href);
     if (family) data.fontData.fontFaces.push({ family, style, weight, src });
   }
 }

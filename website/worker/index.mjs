@@ -23,6 +23,8 @@ import { runDeepJob } from './deep.mjs';
 import { DEEP_CAPS } from '../lib/deep/limits.js';
 import { createTimemachineDeps } from './timemachine-deps.mjs';
 import { tickTimemachine } from './timemachine-loop.mjs';
+import { createIntelDeps } from './intel-deps.mjs';
+import { tickIntel } from './intel-loop.mjs';
 import { createLogger, captureConsole } from '../lib/ops/log.js';
 import { shared } from '../lib/ops/context.js';
 import { getInflight } from '../lib/ops/inflight.js';
@@ -62,6 +64,9 @@ const digestHour = Number.isFinite(Number(process.env.DIGEST_HOUR_UTC)) ? Number
 const deps = await createDeps();
 const bulkDeps = createBulkDeps();
 const tmDeps = await createTimemachineDeps();
+// Market Intel: its checks share the browser slots below; its Monday brief runs from runDaily.
+const intelDeps = await createIntelDeps(deps, adminClient());
+deps.intel = intelDeps;
 const state = { running: new Set() };
 const deepDeps = createDeepDeps(deps);
 const deepState = { running: null };
@@ -176,6 +181,7 @@ async function main() {
       await bulkTick({ state, concurrency, deps: bulkDeps, log, wrap: (job, fn) => trackJob('bulk', job, fn) });
       await deepTick({ state: deepState, claim: () => deepDeps.claim(), run: watchedDeep, log });
       await tickTimemachine({ state, concurrency, deps: tmDeps, log, wrap: (job, fn) => trackJob('timemachine', job, fn) });
+      await tickIntel({ state, concurrency, deps: intelDeps, log, wrap: (job, fn) => trackJob('intel', job, fn), exit: () => exitWedged() });
     }
     if (!once) { await housekeeping(); await heartbeat(); }
     if (once) {
@@ -194,6 +200,7 @@ async function main() {
     refund,
   });
   log('drained', JSON.stringify(drained));
+  await intelDeps.closeBrowser().catch(() => {});
   if (!once) await heartbeat();
   log('stopped');
   process.exit(0);

@@ -14,6 +14,8 @@ import { formatWhen } from '../../lib/vault/view.js';
 import './debt.css';
 
 const hexOf = (v) => String(v || '').split('/')[0];
+const n = (v) => (typeof v === 'number' ? v.toLocaleString('en-US') : v);
+const sentence = (t) => { const s = String(t || '').trim(); return s ? `${s[0].toUpperCase()}${s.slice(1)}${/[.!?]$/.test(s) ? '' : '.'}` : ''; };
 
 export function ScoreDial({ score, grade, size = 'lg', label }) {
   const d = dial(score);
@@ -39,17 +41,19 @@ export function GradeChip({ grade }) {
 
 const PART_TONE = { coverage: 'vt-tone-lime', duplication: '', specificity: 'vt-tone-grey', variables: 'vt-tone-purple' };
 
-export function Breakdown({ parts }) {
+export function Breakdown({ parts, variablesScored = true }) {
   return (
-    <div className="db-bento" role="list" aria-label="Score breakdown">
+    <div className="dd-parts" role="list" aria-label="Score breakdown">
       {Object.entries(PART_LABELS).map(([k, label]) => {
         const v = parts?.[k];
         return (
           <div key={k} role="listitem" className={`db-tile vt-card ${PART_TONE[k]}`}>
             <span className="db-tile-label">{label}</span>
             <strong className="db-tile-num">{v == null ? 'n/a' : v}</strong>
-            <div className="db-meter" aria-hidden><i style={{ width: `${v == null ? 0 : v}%` }} /></div>
-            <p>{v == null && k === 'variables' ? 'This CSS defines no variables.' : PART_HELP[k]}</p>
+            <div className="dd-gauge" aria-hidden><i style={{ width: `${v == null ? 0 : v}%` }} /></div>
+            <p>{v == null && k === 'variables'
+              ? (variablesScored ? 'This CSS defines no variables.' : 'Not scored for a single page: a page uses only part of a design system.')
+              : PART_HELP[k]}</p>
           </div>
         );
       })}
@@ -72,10 +76,10 @@ export function Coverage({ categories }) {
                 <span>{label}</span>
                 <span>{c.coverage == null ? 'none used' : `${c.coverage}%`}</span>
               </div>
-              <div className="db-meter db-meter-lg" role="progressbar" aria-label={`${label} token coverage`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(c.coverage ?? 0)}>
+              <div className="dd-gauge dd-gauge-lg" role="progressbar" aria-label={`${label} token coverage`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(c.coverage ?? 0)}>
                 <i style={{ width: `${barPct(c.coverage)}%` }} />
               </div>
-              <p className="vt-meta">{c.tokenised} of {total} tokenised &middot; {c.distinct} distinct hardcoded values, {c.afterMerge} after merging</p>
+              <p className="vt-meta">{n(c.tokenised)} of {n(total)} tokenised &middot; {n(c.distinct)} distinct hardcoded values, {n(c.afterMerge)} after merging</p>
             </li>
           );
         })}
@@ -105,7 +109,7 @@ export function PlanItem({ item }) {
           <h3>Before</h3>
           <ul>
             {item.from.slice(0, 12).map((f, i) => (
-              <li key={`${f.value}-${i}`}><Value v={f.value} />{f.uses ? <span className="vt-meta">{f.uses} use{f.uses === 1 ? '' : 's'}</span> : null}</li>
+              <li key={`${f.value}-${i}`}><Value v={f.value} />{f.uses ? <span className="vt-meta">{n(f.uses)} use{f.uses === 1 ? '' : 's'}</span> : null}</li>
             ))}
             {item.from.length > 12 && <li className="vt-meta">and {item.from.length - 12} more</li>}
           </ul>
@@ -118,7 +122,7 @@ export function PlanItem({ item }) {
               {item.to.slice(0, 8).map((t, i) => (
                 <li key={`${t.value}-${i}`}>
                   <Value v={t.value} />
-                  <span className="vt-meta">{t.token ? <code>{t.token}</code> : 'a new token'}{t.isNew ? ' (new)' : ' (exists)'} &middot; {t.uses} uses</span>
+                  <span className="vt-meta">{t.token ? <code>{t.token}</code> : 'a new token'}{t.isNew ? ' (new)' : ' (exists)'} &middot; {n(t.uses)} uses{t.replaces > 1 ? `, ${t.replaces} values` : ''}</span>
                 </li>
               ))}
             </ul>
@@ -159,7 +163,11 @@ export function Hotspots({ report }) {
     <section className="vt-card" aria-labelledby="db-hot-h">
       <div className="vt-card-head">
         <h2 id="db-hot-h">Hotspots</h2>
-        <p>{report.specificity.important} !important &middot; {report.specificity.high} heavy selectors &middot; {report.variables.unusedCount} of {report.variables.defined} variables unused</p>
+        <p>
+          {n(report.specificity.important)} !important{report.specificity.utilityImportant ? ` (+${n(report.specificity.utilityImportant)} in utility classes, not counted)` : ''}
+          {' '}&middot; {n(report.specificity.high)} heavy selectors
+          {report.variables.defined > 0 ? <> &middot; {n(report.variables.unusedCount)} of {n(report.variables.defined)} variables {report.variables.scored === false ? 'not referenced by this page' : 'unused'}</> : <> &middot; no CSS variables</>}
+        </p>
       </div>
       <div className="db-hot">
         <div>
@@ -171,11 +179,12 @@ export function Hotspots({ report }) {
           {spec.length ? <ul>{spec.slice(0, 6).map((h) => <li key={h.selector}><code>{h.selector}</code><span className="vt-meta">{h.specificity}</span></li>)}</ul> : <p className="vt-meta">No heavy selectors.</p>}
         </div>
         <div>
-          <h3>Unused variables</h3>
+          <h3>{report.variables.scored === false ? 'Not used on this page' : 'Unused variables'}</h3>
           {unused.length ? <ul>{unused.slice(0, 6).map((u) => <li key={u.name}><code>{u.name}</code></li>)}</ul> : <p className="vt-meta">None.</p>}
-          {report.variables.unusedCount > 6 && <p className="vt-meta">and {report.variables.unusedCount - 6} more</p>}
+          {report.variables.unusedCount > 6 && <p className="vt-meta">and {n(report.variables.unusedCount - 6)} more</p>}
         </div>
       </div>
+      {report.vendor?.rules > 0 && <p className="vt-meta db-vendor">{n(report.vendor.rules)} rules from cookie banners, chat widgets and the WordPress admin bar were left out of the score.</p>}
     </section>
   );
 }
@@ -222,12 +231,18 @@ export function ReportBody({ report, target, when }) {
           <h2 id="db-score-h">Design debt</h2>
           <p className="db-target">{target}{when ? <> &middot; {formatWhen(when)}</> : null}</p>
           <p className="db-grade-line"><GradeChip grade={report.grade} /> <span>{gradeLine(report.grade)}</span></p>
+          {report.headline && <p className="db-headline">{sentence(report.headline)}</p>}
+          {(report.insights || []).length > 2 && (
+            <ul className="db-insights">
+              {report.insights.slice(2, 5).map((i) => <li key={i.id}>{sentence(i.text)}</li>)}
+            </ul>
+          )}
           {report.projected?.score != null && report.projected.score > report.score && (
-            <p className="db-proj">The automatic part of the plan would take it to <strong>{report.projected.score}</strong> ({report.projected.grade}).</p>
+            <p className="dd-projected">The automatic part of the plan would take it to <strong>{report.projected.score}</strong> ({report.projected.grade}).</p>
           )}
         </div>
       </section>
-      <Breakdown parts={report.parts} />
+      <Breakdown parts={report.parts} variablesScored={report.variables?.scored !== false} />
       <Coverage categories={report.categories} />
       <Plan plan={report.plan} projected={report.projected} score={report.score} />
       <Hotspots report={report} />

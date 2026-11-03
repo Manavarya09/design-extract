@@ -216,6 +216,7 @@ function tabFromParam(value) {
 const q = encodeURIComponent;
 function projectLinks(id) {
   return [
+    { label: 'Re-theme my app', href: `/retheme?project=${q(id)}` },
     { label: 'Guidelines', href: `/projects/guidelines?id=${q(id)}` },
     { label: 'UI kit', href: `/projects/kit?id=${q(id)}` },
     { label: 'Docs site', href: `/projects/docs?id=${q(id)}` },

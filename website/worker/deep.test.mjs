@@ -151,13 +151,23 @@ test('the byte cap stops the crawl', async () => {
   assert.ok(w.probes.length < 15, `probed ${w.probes.length}`);
 });
 
-test('heavy HTML probes leave room to read pages (probing gets half the data budget)', async () => {
-  const pages = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`/s${i}/x`, `kind${i % 12}`]));
-  const w = world({ pages, opts: { probeBytes: 500_000 } });
-  const caps = { ...DEEP_CAPS, maxBytes: 10_000_000 };
-  assert.equal(await runDeepJob(job(), w.deps, caps), 'done');
-  assert.ok(w.extracted.length > 0, 'read at least one page');
-  assert.ok(w.probes.length <= 14, `probed ${w.probes.length}`);
+// vercel.com, 20 pages: ~1 MB of HTML per page and a large sitemap. Probing
+// used to run until the byte cap and the job then read nothing at all.
+test('heavy pages: probing stops at its own budget and the pages still get read', async () => {
+  const pages = Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`/p${i}/x`, `kind${i % 25}`]));
+  const w = world({ pages, opts: { probeBytes: 1_000_000 } });
+  const caps = { ...DEEP_CAPS, maxBytes: 96 * 1024 * 1024 };
+  assert.equal(await runDeepJob(job({ max_pages: 20 }), w.deps, caps), 'done');
+  assert.ok(w.probes.length <= 80, `probed ${w.probes.length}`);
+  assert.ok(w.extracted.length >= 15, `read ${w.extracted.length}`);
+  assert.equal(w.completed.report.crawl.stopped, null);
+});
+
+test('probe count scales with the pages asked for', async () => {
+  const pages = Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`/p${i}/x`, `kind${i % 25}`]));
+  const w = world({ pages });
+  await runDeepJob(job({ max_pages: 50 }), w.deps);
+  assert.ok(w.probes.length <= 200 && w.probes.length > 80, `probed ${w.probes.length}`);
 });
 
 test('the request cap stops the crawl', async () => {

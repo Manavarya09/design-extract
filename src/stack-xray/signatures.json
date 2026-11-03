@@ -1,7 +1,7 @@
 {
  "$comment": "Stack X-ray signatures. Bump \"version\" whenever a signature changes. Every id needs a case in tests/fixtures/stack-xray/cases.json.",
  "schema": 1,
- "version": "1.0.0",
+ "version": "1.1.0",
  "groups": [
   {
    "id": "framework",
@@ -122,6 +122,51 @@
      "version": true,
      "label": "x-powered-by header"
     }
+   ],
+   "impliesFactor": 0.95
+  },
+  {
+   "id": "vinext",
+   "name": "vinext",
+   "group": "framework",
+   "logo": "vite",
+   "site": "https://github.com/cloudflare/vinext",
+   "implies": [
+    "react",
+    "vite"
+   ],
+   "impliesFactor": 0.95,
+   "supersedes": [
+    {
+     "id": "next",
+     "inheritVersion": true,
+     "note": "window.next.version is vinext's own release, not a Next.js version"
+    }
+   ],
+   "rules": [
+    {
+     "type": "js",
+     "re": "\\[vinext\\] [A-Z][a-z]",
+     "weight": 0.9,
+     "label": "vinext runtime messages in the client bundle"
+    },
+    {
+     "type": "js",
+     "re": "__VINEXT_[A-Z_]{4,}",
+     "weight": 0.9,
+     "label": "__VINEXT_* runtime flags"
+    },
+    {
+     "type": "global",
+     "name": "__VINEXT_HYDRATED_AT",
+     "weight": 0.9
+    },
+    {
+     "type": "html",
+     "re": "data-precedence=\\\"vite-rsc/",
+     "weight": 0.5,
+     "label": "Vite RSC stylesheet precedence"
+    }
    ]
   },
   {
@@ -205,7 +250,8 @@
      "weight": 0.7,
      "label": "x-powered-by header"
     }
-   ]
+   ],
+   "impliesFactor": 0.95
   },
   {
    "id": "sveltekit",
@@ -255,7 +301,8 @@
      "weight": 0.5,
      "label": "version.json"
     }
-   ]
+   ],
+   "impliesFactor": 0.95
   },
   {
    "id": "remix",
@@ -299,7 +346,8 @@
      "weight": 0.4,
      "label": "Vite-built Remix entry"
     }
-   ]
+   ],
+   "impliesFactor": 0.95
   },
   {
    "id": "astro",
@@ -387,7 +435,8 @@
      "name": "___gatsby",
      "weight": 0.8
     }
-   ]
+   ],
+   "impliesFactor": 0.95
   },
   {
    "id": "webflow",
@@ -518,9 +567,9 @@
    "rules": [
     {
      "type": "asset",
-     "re": "cdn\\.shopify\\.com\\/(?:s|shopifycloud)\\/",
+     "re": "cdn\\.shopify\\.com\\/s\\/(?:files|shopify)\\/",
      "weight": 0.8,
-     "label": "cdn.shopify.com assets"
+     "label": "cdn.shopify.com store files"
     },
     {
      "type": "global",
@@ -567,6 +616,12 @@
      "re": ".",
      "weight": 0.9,
      "label": "x-shopid header"
+    },
+    {
+     "type": "asset",
+     "re": "cdn\\.shopify\\.com\\/shopifycloud\\/",
+     "weight": 0.4,
+     "label": "cdn.shopify.com/shopifycloud assets"
     }
    ]
   },
@@ -612,6 +667,34 @@
      "re": "<link[^>]+rel=[\"']https:\\/\\/api\\.w\\.org\\/",
      "weight": 0.7,
      "label": "REST API discovery link"
+    }
+   ]
+  },
+  {
+   "id": "rails",
+   "name": "Ruby on Rails",
+   "group": "framework",
+   "logo": "rubyonrails",
+   "site": "https://rubyonrails.org",
+   "rules": [
+    {
+     "type": "meta",
+     "name": "csrf-param",
+     "re": "^authenticity_token$",
+     "weight": 0.75,
+     "label": "csrf-param meta (Rails form authenticity token)"
+    },
+    {
+     "type": "html",
+     "re": "name=\\\"authenticity_token\\\"",
+     "weight": 0.6,
+     "label": "authenticity_token form field"
+    },
+    {
+     "type": "asset",
+     "re": "/rails/active_storage/",
+     "weight": 0.9,
+     "label": "Active Storage URL"
     }
    ]
   },
@@ -707,7 +790,8 @@
      "weight": 0.9,
      "label": "#__docusaurus mount node"
     }
-   ]
+   ],
+   "impliesFactor": 0.95
   },
   {
    "id": "vitepress",
@@ -735,7 +819,8 @@
      "weight": 0.7,
      "label": "VP* theme classes"
     }
-   ]
+   ],
+   "impliesFactor": 0.95
   },
   {
    "id": "hugo",
@@ -817,15 +902,15 @@
     },
     {
      "type": "js",
-     "re": "@license React v(\\d+\\.\\d+\\.\\d+)",
+     "re": "@license React v(\\d+\\.\\d+\\.\\d+)[\\s*]*react(?:-dom)?(?:-client|-server)?\\.(?:production|profiling|development)",
      "weight": 0.9,
      "version": true,
-     "label": "React licence banner"
+     "label": "React licence banner (react / react-dom)"
     },
     {
      "type": "js",
-     "re": "version:\\s*\"(\\d+\\.\\d+\\.\\d+(?:-[\\w.]+)?)\"\\s*,\\s*rendererPackageName:\\s*\"react-dom\"",
-     "weight": 0.9,
+     "re": "version:\\s*\\\"(\\d+\\.\\d+\\.\\d+(?:-[\\w.-]+)?)\\\"\\s*,\\s*rendererPackageName:\\s*\\\"react-dom\\\"",
+     "weight": 0.95,
      "version": true,
      "label": "react-dom renderer registration"
     },
@@ -1104,6 +1189,47 @@
      "weight": 0.9,
      "version": true,
      "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "turbo",
+   "name": "Hotwire Turbo",
+   "group": "library",
+   "logo": "hotwire",
+   "site": "https://turbo.hotwired.dev",
+   "rules": [
+    {
+     "type": "meta",
+     "name": "turbo-cache-control",
+     "re": ".",
+     "weight": 0.8,
+     "label": "turbo-cache-control meta"
+    },
+    {
+     "type": "meta",
+     "name": "turbo-visit-control",
+     "re": ".",
+     "weight": 0.8,
+     "label": "turbo-visit-control meta"
+    },
+    {
+     "type": "html",
+     "re": "<turbo-(?:frame|stream)\\b",
+     "weight": 0.9,
+     "label": "<turbo-frame> element"
+    },
+    {
+     "type": "global",
+     "name": "Turbo",
+     "weight": 0.6
+    },
+    {
+     "type": "header",
+     "name": "vary",
+     "re": "Turbo-(?:Visit|Frame)",
+     "weight": 0.5,
+     "label": "Vary: Turbo-Visit"
     }
    ]
   },
@@ -1402,6 +1528,20 @@
      "min": 2,
      "weight": 0.8,
      "label": "*-module__hash__local class names"
+    },
+    {
+     "type": "class",
+     "re": "^(?=[A-Za-z0-9_-]{0,5}[A-Z0-9])[A-Za-z0-9_-]{6}_[a-z][A-Za-z]{2,}$",
+     "min": 15,
+     "weight": 0.75,
+     "label": "hash_local class names (Lightning CSS / Turbopack)"
+    },
+    {
+     "type": "class",
+     "re": "^[A-Za-z][A-Za-z0-9_]*-module__[A-Za-z][A-Za-z0-9_-]*___[A-Za-z0-9_-]{5}$",
+     "min": 3,
+     "weight": 0.8,
+     "label": "File-module__local___hash class names (css-loader)"
     }
    ]
   },
@@ -1892,6 +2032,56 @@
      "version": "10.x",
      "versionKind": "major",
      "label": "bx--* classes (v10)"
+    }
+   ]
+  },
+  {
+   "id": "primer",
+   "name": "Primer",
+   "group": "component",
+   "logo": "github",
+   "site": "https://primer.style",
+   "rules": [
+    {
+     "type": "style",
+     "re": "/primer(?:-react(?:-brand)?-css|-primitives)?[.-][0-9a-f]{8,}",
+     "weight": 0.9,
+     "label": "Primer stylesheet"
+    },
+    {
+     "type": "css",
+     "re": "@layer\\s+primer-(?:react|css-base|brand)\\b",
+     "weight": 0.9,
+     "label": "@layer primer-* cascade layers"
+    },
+    {
+     "type": "class",
+     "re": "^prc-[A-Z][A-Za-z]+-[A-Za-z]+-[A-Za-z0-9]{4,6}$",
+     "min": 2,
+     "weight": 0.85,
+     "label": "Primer React class names (prc-*)"
+    },
+    {
+     "type": "class",
+     "re": "^Primer_Brand__",
+     "min": 2,
+     "weight": 0.9,
+     "label": "Primer Brand components",
+     "extra": "packages",
+     "extraValue": "primer-brand"
+    },
+    {
+     "type": "class",
+     "re": "^(?:color-(?:fg|bg|border)-[a-z-]+|Button--(?:primary|secondary|invisible|danger)|Box-row|Label--[a-z]+|flex-items-center)$",
+     "min": 4,
+     "weight": 0.6,
+     "label": "Primer CSS utilities and components"
+    },
+    {
+     "type": "css",
+     "re": "--(?:fgColor|bgColor|borderColor)-(?:default|muted|accent)\\s*:",
+     "weight": 0.8,
+     "label": "Primer primitives custom properties"
     }
    ]
   },
@@ -3170,7 +3360,8 @@
      "weight": 0.8,
      "label": "*.github.io host"
     }
-   ]
+   ],
+   "excludeUrl": "(?:^|\\.)github\\.com$"
   },
   {
    "id": "firebase-hosting",

@@ -57,3 +57,5 @@
 .as-files li { display: grid; gap: 4px; padding: 12px; border-radius: 16px; background: #fff; min-width: 0; font-size: 14px; }
 .as-file-art { display: grid; place-items: center; height: 80px; border-radius: 12px; background: var(--raised); overflow: hidden; }
 .as-file-art img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.as-icon-color { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.as-icon-color i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--hairline-2); }

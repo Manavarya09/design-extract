@@ -157,6 +157,7 @@ function evalRule(rule, sig) {
         detail: `${matched.length} class${matched.length === 1 ? '' : 'es'}: ${clip(matched.slice(0, 3).join(', '))}`,
         weight: rule.weight,
         ...(rule.version ? { version: { value: rule.version, kind: rule.versionKind || 'major' } } : {}),
+        ...(rule.extra && rule.extraValue ? { extra: { name: rule.extra, value: String(rule.extraValue).slice(0, 80) } } : {}),
       };
     }
     default: return null;
@@ -197,6 +198,9 @@ export function combine(weights) {
 }
 
 function detectOne(def, sig, ctx) {
+  // A signature can rule out hosts it would misread: github.com sends the same
+  // `server: GitHub.com` header as a GitHub Pages site.
+  if (def.excludeUrl && new RegExp(def.excludeUrl, 'i').test(hostOf(sig.url))) return null;
   const hits = [];
   for (const rule of def.rules) {
     const hit = evalRule(rule, sig);
@@ -245,7 +249,28 @@ export function detectStack(rawSignals, { signatures = getSignatures() } = {}) {
     if (d) found.set(def.id, d);
   }
 
+  // Supersedes: a technology that reuses another's markers takes its place.
+  // vinext (Next.js on Vite) sets window.next and builds into /_next/, so a
+  // vinext page also matches Next.js; window.next.version is vinext's own.
+  for (const def of signatures.signatures) {
+    const d = found.get(def.id);
+    if (!d) continue;
+    for (const sup of def.supersedes || []) {
+      const other = found.get(sup.id);
+      if (!other) continue;
+      found.delete(sup.id);
+      if (sup.inheritVersion && !d.version && other.version) {
+        d.version = other.version;
+        d.versionKind = other.versionKind;
+        d.evidence = [...d.evidence, { type: 'superseded', detail: clip(`${other.name} markers present; ${sup.note || `their version belongs to ${def.name}`}`), weight: 0.1 }].slice(0, MAX_EVIDENCE);
+      }
+      if (other.extras) d.extras = { ...other.extras, ...(d.extras || {}) };
+    }
+  }
+
   // Implied technologies: Next.js runs on React, shadcn/ui on Radix and Tailwind.
+  // `impliesFactor` says how hard the dependency is: Next.js cannot run without
+  // React (0.95); shadcn/ui is usually, not always, on Radix (the default 0.6).
   const byId = new Map(signatures.signatures.map((s) => [s.id, s]));
   for (const def of signatures.signatures) {
     const parent = found.get(def.id);
@@ -254,7 +279,7 @@ export function detectStack(rawSignals, { signatures = getSignatures() } = {}) {
       if (found.has(id)) continue;
       const target = byId.get(id);
       if (!target) continue;
-      const confidence = Math.round(parent.confidence * IMPLIED_FACTOR * 100) / 100;
+      const confidence = Math.round(parent.confidence * (def.impliesFactor ?? IMPLIED_FACTOR) * 100) / 100;
       if (confidence < MIN_CONFIDENCE) continue;
       found.set(id, {
         id, name: target.name, group: target.group, logo: target.logo || null,

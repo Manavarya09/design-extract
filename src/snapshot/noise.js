@@ -15,7 +15,7 @@ export const COLOR = {
 export const FONT = { minShare: 0.02 };           // font set add/remove needs a >= 2% share
 export const LENGTH = { absPx: 1, rel: 0.03 };    // equal if |a-b| <= max(1px, 3%)
 export const SPACING = { minUnmatched: 2 };       // one stray spacing value is held back
-export const SHADOW = { axisPx: 1, colorDe: 3, alpha: 0.05, pairMax: 12 };
+export const SHADOW = { axisPx: 1, colorDe: 3, alpha: 0.05, pairMax: 12, minUses: 2 };
 export const MOTION = { absMs: 20, rel: 0.10 };
 // A component type seen only once or twice is incidental (a stray input, a
 // cookie banner), so it appearing or vanishing is not a design change.

@@ -8,8 +8,7 @@ export const revalidate = 600;
 
 export const metadata = {
   title: 'Gallery — design systems extracted by designlang',
-  description:
-    'Dozens of real, browseable design-system extractions — Stripe, Linear, Vercel, Figma, Apple, Supabase, Raycast, Framer, Netflix, Discord, PostHog, Sentry, Retool and more — each graded on a real designlang run. Open the brand book (DTCG tokens, Tailwind, Figma variables) or watch any one get read live.',
+  description: "Real design systems read from 37 product sites: brand books, tokens, motion and AI prompt packs. Open any brand and download every file.",
   alternates: { canonical: 'https://designlang.app/gallery' },
   openGraph: { title: 'designlang gallery', description: 'Dozens of well-known design systems, graded on real runs — open the brand book or watch it read live.' },
 };

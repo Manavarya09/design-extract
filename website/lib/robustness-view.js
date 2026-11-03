@@ -3,6 +3,9 @@
 // module (condition names), never the browser parts.
 
 import { CONDITIONS, conditionInfo } from '../../src/robustness/score.js';
+import { conditionHeadline, issueSentence, wcagSentences } from '../../src/robustness/summary.js';
+
+export { issueSentence, wcagSentences };
 
 export const STATUS_LABEL = Object.freeze({
   pass: 'Pass', warn: 'Warnings', fail: 'Fail', skipped: 'Skipped', error: 'Not measured',
@@ -20,6 +23,7 @@ export const ISSUE_LABEL = Object.freeze({
   'media-autoplay': 'Media keeps playing',
   'smooth-scroll': 'Smooth scrolling',
   'pixels-changing': 'Screen still changing',
+  'pulse-running': 'Keeps pulsing',
   contrast: 'Low contrast',
   'target-size': 'Target too small',
   'focus-none': 'No focus indicator',
@@ -79,6 +83,7 @@ export function gridItems(result, available = {}) {
       status: c?.status || 'skipped', score: c?.score ?? null, counts: c?.counts || { errors: 0, warns: 0 },
       shot: have(c?.shot) ? c.shot : null, issues: c?.issues || [], note: c?.note || (c ? null : 'Not part of this run.'),
       info: c?.info || null,
+      headline: c ? conditionHeadline(c) : null,
     });
   }
   return items;
@@ -119,3 +124,29 @@ export function fileUrl(projectId, runId, file) {
 }
 
 export function conditionName(id) { return conditionInfo(id)?.short || id; }
+
+/**
+ * Where to look on a screenshot for one issue: the issue's box with some room
+ * around it, kept inside the picture. `shot` is { width, height } of the
+ * stored picture (pages are captured at 1:1, at most 2400px tall). Returns
+ * null when the issue has no box or it falls outside the picture.
+ */
+export function issueCrop(box, shot, { pad = 24, minW = 220, minH = 90, maxH = 360 } = {}) {
+  if (!box || !shot || !(shot.width > 0) || !(shot.height > 0)) return null;
+  if (box.y >= shot.height || box.x >= shot.width || box.x + box.w <= 0 || box.y + box.h <= 0) return null;
+  let w = Math.max(minW, Math.min(shot.width, box.w + pad * 2));
+  let h = Math.max(minH, Math.min(maxH, box.h + pad * 2));
+  w = Math.min(w, shot.width);
+  h = Math.min(h, shot.height);
+  const cx = box.x + box.w / 2, cy = box.y + Math.min(box.h, maxH - pad * 2) / 2;
+  const x = Math.round(Math.max(0, Math.min(shot.width - w, cx - w / 2)));
+  const y = Math.round(Math.max(0, Math.min(shot.height - h, cy - h / 2)));
+  return {
+    x, y, w: Math.round(w), h: Math.round(h),
+    // The box inside the crop, for an outline.
+    mark: { x: Math.round(box.x - x), y: Math.round(box.y - y), w: Math.round(Math.min(box.w, w)), h: Math.round(Math.min(box.h, h)) },
+  };
+}
+
+/** How many issues to show before "Show all", per group. */
+export const ISSUES_SHOWN = 4;

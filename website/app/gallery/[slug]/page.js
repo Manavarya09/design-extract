@@ -5,6 +5,8 @@ import GalleryTabs from './GalleryTabs';
 import CopyAgentPrompt from './CopyAgentPrompt';
 import MotionLab from './MotionLab';
 import BrandLogo from '../../components/BrandLogo';
+import { loadBrands } from '../../../lib/brands/brands.js';
+import { pageMeta } from '../../../lib/seo/meta.js';
 
 export const revalidate = 86400;
 export const dynamic = 'force-static';
@@ -113,14 +115,19 @@ export async function generateMetadata({ params }) {
   const meta = FEATURED[slug];
   if (!meta) return { title: 'Brand not found — designlang' };
   const host = meta.host;
+  const b = loadBrands().find((x) => x.slug === slug);
+  // The /design-system/<brand> page targets "<brand> design system"; this one
+  // is the full artefact kit, so it is titled for that and links across.
   return {
-    title: `${host} design system — every token, every emitter, every prompt — designlang`,
-    description: `Real extraction of ${host}: 17+ files including DTCG tokens, Tailwind, Figma variables, shadcn theme, brand-book PDF, MCP server payload, AGENTS.md, component anatomy, icon system, voice, motion, prompt pack for v0/Lovable/Cursor/Claude. Open-source alternative to design-extractor.com (4 outputs).`,
-    alternates: { canonical: `https://designlang.app/gallery/${slug}` },
-    openGraph: {
-      title: `${host} design system — designlang`,
-      description: `Tokens, emitters, anatomy, icons, voice, motion, MCP, prompts, brand-book PDF — all 17+ artefacts on one page.`,
-    },
+    ...pageMeta({
+      title: `${host} brand kit: brand book, motion and AI prompts — designlang`.length <= 70
+        ? `${host} brand kit: brand book, motion and AI prompts — designlang`
+        : `${host} brand kit and AI prompts — designlang`,
+      description: `Every file designlang wrote for ${host}: brand-book PDF, motion lab, component anatomy, icons, voice, MCP payload and prompts for v0, Cursor and Claude.`,
+      path: `/gallery/${slug}`,
+    }),
+    // A capture of a bot-check page is not the brand's design: keep it out of search.
+    ...(b?.blocked ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -270,6 +277,7 @@ export default async function GalleryBrandPage({ params }) {
 
   const host = meta.host;
   const url = `https://${host}`;
+  const dsPage = loadBrands().find((x) => x.slug === slug && x.valid)?.page;
   const primary = palette[0]?.hex || '#7f1d1d';
   const accent  = palette[1]?.hex || '#dc2626';
 
@@ -329,6 +337,7 @@ export default async function GalleryBrandPage({ params }) {
                     </span>
                   </a>
                   <a href={`/gallery/${slug}/brand.html`} target="_blank" rel="noreferrer" className="btn">Open in browser</a>
+                  {dsPage ? <a href={`/design-system/${dsPage}`} className="btn btn-ghost">Colors, fonts and tokens</a> : null}
                   <a href="#agent" className="btn btn-ghost">Agent prompt</a>
                   <a href="#downloads" className="btn btn-ghost">All {fileCount} files</a>
                 </div>

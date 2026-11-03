@@ -43,6 +43,65 @@ function oklchToRgb(L, C, H) {
   return oklabToRgb(L, a, b);
 }
 
+const clamp255 = v => Math.round(Math.max(0, Math.min(1, v)) * 255);
+const srgbGamma = v => (Math.abs(v) <= 0.0031308 ? 12.92 * v : Math.sign(v) * (1.055 * Math.pow(Math.abs(v), 1 / 2.4) - 0.055));
+const srgbLinear = v => (Math.abs(v) <= 0.04045 ? v / 12.92 : Math.sign(v) * Math.pow((Math.abs(v) + 0.055) / 1.055, 2.4));
+
+// CIE Lab (D50, as CSS lab() is defined) -> sRGB. Chrome serialises every
+// colour authored as oklch()/lab() with a non-sRGB-exact value (Tailwind v4's
+// whole palette) as lab(...) in getComputedStyle, so this path matters.
+function labToRgb(L, a, b) {
+  const k = 24389 / 27, e = 216 / 24389;
+  const fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
+  const x = (fx ** 3 > e ? fx ** 3 : (116 * fx - 16) / k) * 0.3457 / 0.3585;
+  const y = L > k * e ? fy ** 3 : L / k;
+  const z = (fz ** 3 > e ? fz ** 3 : (116 * fz - 16) / k) * (1 - 0.3457 - 0.3585) / 0.3585;
+  // Bradford D50 -> D65, then XYZ -> linear sRGB.
+  const X = 0.9554734527042182 * x - 0.023098536874261423 * y + 0.0632593086610217 * z;
+  const Y = -0.028369706963208136 * x + 1.0099954580058226 * y + 0.021041398966943008 * z;
+  const Z = 0.012314001688319899 * x - 0.020507696433477912 * y + 1.3303659366080753 * z;
+  const r = 3.2409699419045226 * X - 1.537383177570094 * Y - 0.4986107602930034 * Z;
+  const g = -0.9692436362808796 * X + 1.8759675015077202 * Y + 0.04155505740717559 * Z;
+  const bl = 0.05563007969699366 * X - 0.20397695888897652 * Y + 1.0569715142428786 * Z;
+  return { r: clamp255(srgbGamma(r)), g: clamp255(srgbGamma(g)), b: clamp255(srgbGamma(bl)) };
+}
+
+function lchToRgb(L, C, H) {
+  const h = H * Math.PI / 180;
+  return labToRgb(L, C * Math.cos(h), C * Math.sin(h));
+}
+
+// color(<space> c1 c2 c3 [/ a]) for the spaces Chrome emits. Out-of-gamut
+// values are clipped to sRGB.
+function colorFnToRgb(space, c1, c2, c3) {
+  if (space === 'srgb') return { r: clamp255(c1), g: clamp255(c2), b: clamp255(c3) };
+  if (space === 'srgb-linear') return { r: clamp255(srgbGamma(c1)), g: clamp255(srgbGamma(c2)), b: clamp255(srgbGamma(c3)) };
+  if (space === 'display-p3') {
+    const [R, G, B] = [c1, c2, c3].map(srgbLinear);
+    // linear P3 -> XYZ D65 -> linear sRGB, combined.
+    const r = 1.2249401762805598 * R - 0.22494017628055996 * G;
+    const g = -0.04205695470968816 * R + 1.0420569547096882 * G;
+    const b = -0.019637554590334432 * R - 0.07863604555063184 * G + 1.0982736001409663 * B;
+    return { r: clamp255(srgbGamma(r)), g: clamp255(srgbGamma(g)), b: clamp255(srgbGamma(b)) };
+  }
+  return null;
+}
+
+// '50%' | '0.5' | 'none' -> number. `pct` is what 100% means for the channel.
+function channel(v, pct = 1) {
+  if (v === 'none') return 0;
+  return v.endsWith('%') ? (parseFloat(v) / 100) * pct : parseFloat(v);
+}
+
+function alphaOf(v) {
+  if (v === undefined || v === 'none') return 1;
+  return v.endsWith('%') ? parseFloat(v) / 100 : +v;
+}
+
+const NUM = '(-?[\\d.]+(?:e[+-]?\\d+)?%?|none)';
+const LAB_RE = new RegExp(`^(lab|lch)\\(\\s*${NUM}\\s+${NUM}\\s+${NUM}\\s*(?:\\/\\s*${NUM})?\\s*\\)$`);
+const COLOR_FN_RE = new RegExp(`^color\\(\\s*([a-z0-9-]+)\\s+${NUM}\\s+${NUM}\\s+${NUM}\\s*(?:\\/\\s*${NUM})?\\s*\\)$`);
+
 export function parseColor(str) {
   if (!str || str === 'none' || str === 'currentcolor' || str === 'inherit' || str === 'initial') return null;
   str = str.trim().toLowerCase();
@@ -112,6 +171,23 @@ export function parseColor(str) {
       a = oklabMatch[4].endsWith('%') ? parseFloat(oklabMatch[4]) / 100 : +oklabMatch[4];
     }
     return { ...rgb, a };
+  }
+
+  // lab(L a b [/ alpha]) and lch(L C H [/ alpha]), CIE D50.
+  const labMatch = str.match(LAB_RE);
+  if (labMatch) {
+    const L = channel(labMatch[2], 100);
+    const rgb = labMatch[1] === 'lab'
+      ? labToRgb(L, channel(labMatch[3], 125), channel(labMatch[4], 125))
+      : lchToRgb(L, channel(labMatch[3], 150), channel(labMatch[4]));
+    return { ...rgb, a: alphaOf(labMatch[5]) };
+  }
+
+  // color(srgb | srgb-linear | display-p3 r g b [/ alpha])
+  const fnMatch = str.match(COLOR_FN_RE);
+  if (fnMatch) {
+    const rgb = colorFnToRgb(fnMatch[1], channel(fnMatch[2]), channel(fnMatch[3]), channel(fnMatch[4]));
+    if (rgb) return { ...rgb, a: alphaOf(fnMatch[5]) };
   }
 
   // color-mix(in srgb, color1 pct, color2)

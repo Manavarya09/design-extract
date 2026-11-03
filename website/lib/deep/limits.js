@@ -18,6 +18,8 @@ export const DEEP_CAPS = {
   probeBytes: 1_500_000,     // one HTML probe
   probeMs: 10_000,
   maxProbes: 400,            // pages probed for a template hash
+  probesPerPage: 4,          // probe at most this many candidates per page to read (at least 40)
+  probeBytesShare: 0.5,      // probing may use at most this share of maxBytes; the rest is for reading pages
   maxShots: 40,              // screenshots kept
   maxReportBytes: 1_500_000,
   perTemplate: 3,            // pages sampled per shared template
