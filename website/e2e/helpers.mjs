@@ -23,7 +23,7 @@ export function loadEnv() {
 }
 
 export const ENV = loadEnv();
-export const BASE = ENV.E2E_BASE_URL || 'http://127.0.0.1:3000';
+export const BASE = ENV.E2E_BASE_URL || 'http://127.0.0.1:3002';
 export const SUPABASE_URL = ENV.NEXT_PUBLIC_SUPABASE_URL || ENV.SUPABASE_URL;
 export const ANON = ENV.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const SERVICE = ENV.SUPABASE_SERVICE_ROLE_KEY;

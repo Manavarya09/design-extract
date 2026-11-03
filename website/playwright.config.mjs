@@ -14,7 +14,7 @@ export default defineConfig({
   reporter: [['list']],
   globalSetup: './e2e/global-setup.mjs',
   use: {
-    baseURL: process.env.E2E_BASE_URL || 'http://127.0.0.1:3000',
+    baseURL: process.env.E2E_BASE_URL || 'http://127.0.0.1:3002',
     viewport: { width: 1440, height: 1000 },
     acceptDownloads: true,
     trace: 'retain-on-failure',
