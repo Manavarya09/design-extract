@@ -1852,6 +1852,7 @@ table.cmp tbody tr:hover th, table.cmp tbody tr:hover td { background: rgba(28,3
   background: var(--lime); color: var(--navy); font-size: 12px; font-weight: 700;
 }
 @media (max-width: 640px) { .nav-account { height: 40px; padding: 0 12px; font-size: 13px; } }
+@media (max-width: 760px) { .nav-dashboard { display: none; } } /* the mobile menu has the link */
 
 .paywall {
   width: min(440px, calc(100vw - 32px));

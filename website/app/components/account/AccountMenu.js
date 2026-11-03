@@ -19,9 +19,12 @@ export default function AccountMenu() {
   }
   const initial = (user.email || '?').slice(0, 1).toUpperCase();
   return (
+    <>
+    <a href="/dashboard" className="nav-account nav-dashboard">Dashboard</a>
     <a href="/account" className="nav-account" aria-label="Your account">
       <span className="nav-account-avatar" aria-hidden>{initial}</span>
       <span>{paid ? 'Pro' : 'Account'}</span>
     </a>
+    </>
   );
 }
