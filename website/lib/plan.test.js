@@ -1,0 +1,29 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { PLAN, FREE_RUNS, creditsLeft, nextResetAt, creditLine } from './plan.js';
+
+test('plan copy matches the decisions', () => {
+  assert.equal(PLAN.price, '$9');
+  assert.equal(PLAN.yearlyPrice, '$90');
+  assert.equal(PLAN.credits, 200);
+  assert.equal(PLAN.projects, 10);
+  assert.equal(PLAN.monitors, 10);
+  assert.equal(FREE_RUNS, 3);
+});
+
+test('credits left never goes below zero', () => {
+  assert.equal(creditsLeft({ credits_used: 58, credits_limit: 200 }), 142);
+  assert.equal(creditsLeft({ credits_used: 205, credits_limit: 200 }), 0);
+  assert.equal(creditsLeft(null), null);
+});
+
+test('credits reset on the first of next month, UTC', () => {
+  assert.equal(nextResetAt(new Date('2026-11-30T23:59:00Z')).toISOString(), '2026-12-01T00:00:00.000Z');
+  assert.equal(nextResetAt(new Date('2026-12-31T12:00:00Z')).toISOString(), '2027-01-01T00:00:00.000Z');
+});
+
+test('credit lines for Pro and Free', () => {
+  const pro = creditLine({ monthly: true, credits_used: 58, credits_limit: 200, resets_at: '2026-12-01T00:00:00Z' }, 'en-GB');
+  assert.equal(pro, '142 of 200 credits left, resets 1 Dec');
+  assert.equal(creditLine({ monthly: false, credits_used: 1, credits_limit: 3 }), '2 of 3 free runs left');
+});

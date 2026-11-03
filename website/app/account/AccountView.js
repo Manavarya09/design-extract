@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import useAccount from '../components/account/useAccount';
 import { supabase, signOut } from '../../lib/supabase-browser.js';
 import { openBillingPortal, openPaywall, startCheckout } from '../../lib/api.js';
-import { PLAN } from '../../lib/plan.js';
+import { PLAN, INTERVALS, FREE_RUNS, creditLine } from '../../lib/plan.js';
+import IntervalToggle from '../components/account/IntervalToggle';
 
 // Where to run a site again: /watch takes ?u=, the others ?url=.
 const RERUN = { extract: (h) => `/watch?u=${h}`, motion: (h) => `/motion?url=${h}`, studio: (h) => `/studio?url=${h}` };
@@ -14,20 +15,22 @@ function formatDate(iso) {
 }
 
 function planLine(profile, paid) {
+  const price = profile?.billing_interval === 'year' ? `${PLAN.yearlyPrice} a year` : `${PLAN.price} a ${PLAN.period}`;
   if (paid && profile.subscription_status === 'cancelled') {
     return `${PLAN.name}, cancelled. Access ends ${formatDate(profile.current_period_end)}.`;
   }
   if (paid) {
     return profile.current_period_end
-      ? `${PLAN.name}, ${PLAN.price} a ${PLAN.period}. Renews ${formatDate(profile.current_period_end)}.`
-      : `${PLAN.name}, ${PLAN.price} a ${PLAN.period}.`;
+      ? `${PLAN.name}, ${price}. Renews ${formatDate(profile.current_period_end)}.`
+      : `${PLAN.name}, ${price}.`;
   }
   if (profile?.subscription_status === 'on_hold') return 'Your payment failed. Update your card to keep Pro.';
-  return profile?.free_runs_used ? 'Free. You have used your free run.' : 'Free. Your first live run is free.';
+  return `Free. ${FREE_RUNS} free runs on the website, then ${PLAN.name}.`;
 }
 
 export default function AccountView() {
-  const { enabled, loading, user, profile, paid, refresh } = useAccount();
+  const { enabled, loading, user, profile, credits, paid, refresh } = useAccount();
+  const [interval, setInterval] = useState('month');
   const [runs, setRuns] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -96,11 +99,22 @@ export default function AccountView() {
             </button>
           ) : null}
           {!paid && (
-            <button type="button" className="paywall-btn" disabled={busy} onClick={() => act(startCheckout)}>
-              Subscribe for {PLAN.price}/{PLAN.period}
-            </button>
+            <>
+              <IntervalToggle value={interval} onChange={setInterval} />
+              <button type="button" className="paywall-btn" disabled={busy} onClick={() => act(() => startCheckout(interval))}>
+                Subscribe for {INTERVALS[interval].price}/{INTERVALS[interval].period}
+              </button>
+            </>
           )}
         </div>
+        {credits && (
+          <div className="acct-row">
+            <div>
+              <p className="acct-label">{credits.monthly ? 'Credits' : 'Free runs'}</p>
+              <p>{creditLine(credits)}</p>
+            </div>
+          </div>
+        )}
         {error && <p className="paywall-error" role="alert">{error}</p>}
       </section>
 

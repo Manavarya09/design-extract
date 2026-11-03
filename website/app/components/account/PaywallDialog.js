@@ -1,25 +1,29 @@
 'use client';
 
-// One dialog for both walls: sign in (before the free run) and subscribe
-// (after it). Opened from anywhere with openPaywall('sign_in' | 'subscribe').
+// One dialog for the walls: sign in, subscribe (the free runs are used up) and
+// out of credits (Pro, this month). Opened from anywhere with
+// openPaywall('sign_in' | 'subscribe' | 'quota').
 
 import { useEffect, useRef, useState } from 'react';
 import { PAYWALL_EVENT, startCheckout } from '../../../lib/api.js';
 import { signIn } from '../../../lib/supabase-browser.js';
-import { PLAN } from '../../../lib/plan.js';
+import { PLAN, INTERVALS, FREE_RUNS, nextResetAt } from '../../../lib/plan.js';
 import useAccount from './useAccount';
+import IntervalToggle from './IntervalToggle';
 
 export default function PaywallDialog() {
   const ref = useRef(null);
   const [mode, setMode] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [interval, setInterval] = useState('month');
   const [error, setError] = useState(null);
   const { enabled, user } = useAccount();
 
   useEffect(() => {
     const onOpen = (e) => {
       setError(null);
-      setMode(e.detail?.code === 'subscribe' ? 'subscribe' : 'sign_in');
+      const code = e.detail?.code;
+      setMode(code === 'subscribe' || code === 'quota' ? code : 'sign_in');
       ref.current?.showModal();
     };
     window.addEventListener(PAYWALL_EVENT, onOpen);
@@ -28,11 +32,12 @@ export default function PaywallDialog() {
 
   if (!enabled) return null;
   // A signed-in user who hits the sign-in wall has an expired session; show sign-in anyway.
-  const wall = mode === 'subscribe' && user ? 'subscribe' : 'sign_in';
+  const wall = (mode === 'subscribe' || mode === 'quota') && user ? mode : 'sign_in';
+  const chosen = INTERVALS[interval];
 
   const subscribe = async () => {
     setBusy(true);
-    setError(await startCheckout());
+    setError(await startCheckout(interval));
     setBusy(false);
   };
 
@@ -42,22 +47,31 @@ export default function PaywallDialog() {
       {wall === 'sign_in' ? (
         <>
           <h2 id="paywall-title">Sign in to run it here</h2>
-          <p>Your first live run on the website is free. After that it's {PLAN.price} a {PLAN.period}.</p>
+          <p>You get {FREE_RUNS} free runs on the website. After that, {PLAN.name} is {PLAN.price} a {PLAN.period} or {PLAN.yearlyPrice} a year, with {PLAN.credits} credits a month.</p>
           <div className="paywall-actions">
             <button type="button" className="paywall-btn" onClick={() => signIn('github')}>Continue with GitHub</button>
             <button type="button" className="paywall-btn paywall-btn-quiet" onClick={() => signIn('google')}>Continue with Google</button>
           </div>
         </>
+      ) : wall === 'quota' ? (
+        <>
+          <h2 id="paywall-title">You've used this month's credits</h2>
+          <p>
+            Your {PLAN.credits} credits reset on {nextResetAt().toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' })}.
+            Until then you can run it free with the CLI.
+          </p>
+        </>
       ) : (
         <>
-          <h2 id="paywall-title">You've used your free run</h2>
-          <p>{PLAN.name} is {PLAN.price} a {PLAN.period}.</p>
+          <h2 id="paywall-title">You've used your {FREE_RUNS} free runs</h2>
+          <p>{PLAN.name} is {PLAN.price} a {PLAN.period} or {PLAN.yearlyPrice} a year.</p>
           <ul className="paywall-perks">
             {PLAN.perks.map((p) => <li key={p}>{p}</li>)}
           </ul>
+          <IntervalToggle value={interval} onChange={setInterval} />
           <div className="paywall-actions">
             <button type="button" className="paywall-btn" onClick={subscribe} disabled={busy}>
-              {busy ? 'Opening checkout…' : `Subscribe for ${PLAN.price}/${PLAN.period}`}
+              {busy ? 'Opening checkout…' : `Subscribe for ${chosen.price}/${chosen.period}`}
             </button>
           </div>
           {error && <p className="paywall-error" role="alert">{error}</p>}

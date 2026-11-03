@@ -1,5 +1,5 @@
 import { SITE_URL } from '../seo-config';
-import { PLAN } from '../../lib/plan.js';
+import { PLAN, FREE_RUNS } from '../../lib/plan.js';
 
 export const metadata = {
   title: 'Terms of service — designlang',
@@ -16,15 +16,15 @@ export default function TermsPage() {
       <p className="acct-lede">Last updated {UPDATED}. By using designlang.app you agree to these terms. The designlang CLI is separate open-source software under the MIT licence.</p>
 
       <h2>The service</h2>
-      <p>designlang.app opens a public web page in a real browser and reports its design system: colours, type, spacing, motion and components. Signed-in users get one free live run. After that, live runs on the website need the {PLAN.name} plan.</p>
+      <p>designlang.app opens a public web page in a real browser and reports its design system: colours, type, spacing, motion and components. Signed-in users get {FREE_RUNS} free live runs. After that, live runs on the website need the {PLAN.name} plan.</p>
 
       <h2>The {PLAN.name} plan</h2>
       <ul>
-        <li>{PLAN.name} costs {PLAN.price} a {PLAN.period}, billed monthly in advance until you cancel. Prices may include tax added at checkout.</li>
+        <li>{PLAN.name} costs {PLAN.price} a {PLAN.period} or {PLAN.yearlyPrice} a year, billed in advance for the period you pick until you cancel. Prices may include tax added at checkout.</li>
         <li>Payments are processed by Dodo Payments, our merchant of record, which also issues your invoices.</li>
         <li>You can cancel any time from your account page. You keep {PLAN.name} until the end of the period you paid for, and you won't be charged again.</li>
         <li>If something went wrong with a charge, email us within 14 days and we'll make it right, including a refund where it's fair.</li>
-        <li>Unlimited means normal personal and team use. To keep the service working for everyone, we may slow or pause runs that look automated or abusive.</li>
+        <li>{PLAN.name} includes {PLAN.credits} credits a month. One credit is one extraction, motion or studio run. Credits reset on the 1st of each month (UTC) and don't roll over. A run that fails to deliver a result gives its credit back. To keep the service working for everyone, we may slow or pause runs that look automated or abusive.</li>
       </ul>
 
       <h2>Your responsibilities</h2>

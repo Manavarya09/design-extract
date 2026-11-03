@@ -17,13 +17,13 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <ul>
         <li><strong>Your account.</strong> When you sign in with GitHub or Google we receive your email address and the account ID from that provider. We don't get your password.</li>
-        <li><strong>Your runs.</strong> For each live run on the website we store the site URL you ran, which tool you used (extract, motion or studio) and when. This is your run history on the account page and how we count your free run.</li>
+        <li><strong>Your runs.</strong> For each live run on the website we store the site URL you ran, which tool you used (extract, motion or studio) and when. This is your run history on the account page and how we count your free runs and your monthly credits.</li>
         <li><strong>Your plan.</strong> If you subscribe, we store your subscription status, renewal date and the customer ID from our payment provider. We never see or store your card details.</li>
         <li><strong>Extraction results.</strong> The design data read from a public site (colours, type, spacing) is cached for 24 hours so repeat reads are fast. It describes the public site, not you.</li>
       </ul>
 
       <h2>Why we use it</h2>
-      <p>To sign you in, give you your free run, check whether you have an active plan, show your history, and keep the service from being overloaded. We don't sell your data, show ads based on it, or use it to train models.</p>
+      <p>To sign you in, give you your free runs and credits, check whether you have an active plan, show your history, and keep the service from being overloaded. We don't sell your data, show ads based on it, or use it to train models.</p>
 
       <h2>Who processes it</h2>
       <ul>
