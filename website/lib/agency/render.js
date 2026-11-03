@@ -36,6 +36,10 @@ const css = (primary, accent) => `
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 40px}
+.pdfbar{max-width:1040px;margin:0 auto;padding:20px 20px 0;text-align:right}
+.pdfbar a{display:inline-block;padding:9px 16px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:14px;text-decoration:none}
+.pdfbar a:hover{background:var(--soft)}
+@media print{.pdfbar{display:none}}
 h1,h2,h3,p{margin:0}
 .top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
 .top img{height:40px;max-width:160px;object-fit:contain}

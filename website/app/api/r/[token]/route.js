@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 function page(report, token) {
   const body = renderReportHtml(report.data, report.brand, { title: report.title, clientName: report.client_name, expiresAt: report.expires_at });
-  const bar = `<p style="text-align:center;font:14px sans-serif;margin:12px"><a href="/api/r/${esc(token)}/pdf">Download as PDF</a></p>`;
+  const bar = `<p class="pdfbar"><a href="/api/r/${esc(token)}/pdf">Download as PDF</a></p>`;
   return body.replace('<body>', `<body>${bar}`);
 }
 
