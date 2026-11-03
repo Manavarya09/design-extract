@@ -1,10 +1,16 @@
 import CopyCmd from '../components/CopyCmd';
 import { TokensIllustration } from '../components/Illustrations';
+import FeatureArt from '../components/marketing/FeatureArt';
+import JsonLd from '../components/marketing/JsonLd';
+import { featureList } from '../../lib/marketing/features.js';
+import { breadcrumbLd } from '../../lib/marketing/schema.js';
+import { SITE_URL } from '../seo-config';
+import '../marketing.css';
 
 export const metadata = {
   title: 'Features — designlang',
   description:
-    'Every capability behind designlang: extractors, emitters, MCP server, CSS health, WCAG remediation, brand books, drift CI.',
+    'Everything designlang does: the free CLI (extractors, emitters, MCP server, CSS health, WCAG remediation, brand books, drift CI) and designlang Cloud (Time Machine, monitoring, Brand Context, Deep Crawl, Competitor Watch, Agency).',
   alternates: { canonical: 'https://designlang.app/features' },
   openGraph: { title: 'Features — designlang', description: 'Everything designlang ships, on one page.' },
 };
@@ -62,18 +68,25 @@ const TONES = {
   'Agent surface': ['tone-navy', 'tone-navy', 'tone-navy'],
 };
 
+const FLAGSHIP_TONES = { purple: 'tone-purple', lime: 'tone-lime', grey: 'tone-grey', white: 'tone-white', navy: 'tone-navy' };
+
 export default function Features() {
+  const flagship = featureList();
   return (
     <main>
+      <JsonLd data={{ '@context': 'https://schema.org', '@graph': [breadcrumbLd([['designlang', '/'], ['Features', '/features']]), {
+        '@type': 'ItemList', name: 'designlang Cloud features',
+        itemListElement: flagship.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: f.name, url: `${SITE_URL}/features/${f.slug}` })),
+      }] }} />
       <section className="pg-hero">
         <div className="wrap pg-hero-grid">
           <div>
             <h1 className="h1">
-              Everything designlang <strong>ships</strong>, <span className="script">free</span>.
+              Everything designlang <strong>does</strong>, from the <span className="script">CLI</span> up.
             </h1>
             <p className="lede">
-              Twenty-six capabilities in one CLI, with no API key or signup.
-              Plug into Tailwind, shadcn, Figma, your iOS app, your build pipeline or your editor, from the same run.
+              A free, MIT-licensed CLI with twenty-six capabilities, and designlang Cloud on top for history,
+              monitoring and teams. Plug into Tailwind, shadcn, Figma, your iOS app, your build pipeline or your editor.
             </p>
             <div className="pg-hero-cta">
               <a href="/watch" className="btn-pill">
@@ -86,6 +99,28 @@ export default function Features() {
             </div>
           </div>
           <div className="pg-art" data-reveal><TokensIllustration /></div>
+        </div>
+      </section>
+
+      <section className="section" id="cloud">
+        <div className="wrap">
+          <header className="pg-section-head">
+            <div>
+              <h2 className="h2">designlang <strong>Cloud</strong></h2>
+              <p className="lede">Eight flagship features. Six are live today and two are planned, and the cards say which.</p>
+            </div>
+            <a href="/pricing" className="btn btn-sm">See pricing</a>
+          </header>
+          <div className="mk-flag">
+            {flagship.map((f, i) => (
+              <a key={f.slug} href={`/features/${f.slug}`} className={`tile is-link ${FLAGSHIP_TONES[f.tone]}`} data-reveal style={{ '--i': i % 4 }}>
+                <FeatureArt slug={f.slug} className="mk-flag-art" />
+                <span className="tile-chip">{f.status === 'planned' ? 'Planned' : f.plan}</span>
+                <h3>{f.name}</h3>
+                <p>{f.summary}</p>
+              </a>
+            ))}
+          </div>
         </div>
       </section>
 
