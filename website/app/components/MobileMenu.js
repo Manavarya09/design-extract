@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import WorkspaceSwitcher from './workspace/WorkspaceSwitcher';
+import StarCount from './StarCount';
 
 export default function MobileMenu({ stars }) {
   const [open, setOpen] = useState(false);
@@ -73,7 +74,7 @@ export default function MobileMenu({ stars }) {
               </a>
               <a href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noreferrer" className="nav-sheet-row">
                 <span>GitHub</span>
-                <span>{stars ?? '—'} stars</span>
+                <span><StarCount initial={stars} suffix=" stars" /></span>
               </a>
               <a href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer" className="nav-sheet-row">
                 <span>npm</span>
