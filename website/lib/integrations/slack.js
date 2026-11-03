@@ -117,7 +117,7 @@ export function buildAlertMessage({ summary, severity, url, diffUrl }) {
     blocks.push({ type: 'section', text: { type: 'mrkdwn', text: cut(lines.join('\n') + (more ? `\n_and ${more} more in the full diff_` : ''), 2900) } });
   }
   const diff = link(diffUrl, 'See the full diff');
-  blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `${diff ? `${diff}  ·  ` : ''}${esc(host)}  ·  held up on a second check` }] });
+  blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `${diff ? `${diff}  ·  ` : ''}${esc(host)}  ·  held up on three checks` }] });
   return { text: esc(`Design change on ${host}: ${s.headline || 'see the diff'}`), blocks };
 }
 

@@ -4,6 +4,7 @@
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { humanizeKey, hostOf } from './email.js';
+import { describeChange, changeLabel, headlineOf } from '../../src/snapshot/index.js';
 
 export const SUMMARY_MAX_CHANGES = 6;
 // Resend's free tier stops at 100 a day. Stay under it so transactional
@@ -11,6 +12,9 @@ export const SUMMARY_MAX_CHANGES = 6;
 export const DAILY_EMAIL_LIMIT = 90;
 
 const SEVERITY_ORDER = { major: 0, minor: 1, patch: 2 };
+// Keys whose numeric values are lengths or durations, so the email can say 48px.
+const LENGTH_KEY = /^(type\.size\.|sizes\.value:|spacing\.|radii\.value:|components\.[a-z]+\.radius$)/i;
+const DURATION_KEY = /^motion\.duration:/;
 
 // The jsonb stored on an alert and used by the email and the UI: the biggest
 // changes first, capped, plus a headline.
@@ -20,7 +24,11 @@ export function buildSummary({ changes, score, severity }, url) {
   );
   const top = sorted.slice(0, SUMMARY_MAX_CHANGES).map((c) => ({
     key: c.key,
-    label: humanizeKey(c.key),
+    label: changeLabel(c) || humanizeKey(c.key),
+    sentence: describeChange(c),
+    ...(c.reassigned && { reassigned: true }),
+    ...(LENGTH_KEY.test(c.key) && { unit: 'px' }),
+    ...(DURATION_KEY.test(c.key) && { unit: 'ms' }),
     category: c.category,
     kind: c.kind,
     severity: c.severity,
@@ -29,9 +37,8 @@ export function buildSummary({ changes, score, severity }, url) {
     ...(c.deltaE !== undefined && { deltaE: c.deltaE }),
   }));
   const n = changes.length;
-  const first = top[0] ? top[0].label.toLowerCase() : 'design';
   return {
-    headline: n === 1 ? `${top[0].label} ${top[0].kind}` : `${n} changes, led by ${first}`,
+    headline: n ? headlineOf(changes) : 'Design changed',
     host: hostOf(url),
     score: Math.round(score * 10) / 10,
     severity,

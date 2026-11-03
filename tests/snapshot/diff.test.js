@@ -85,12 +85,43 @@ describe('colour drift', () => {
   });
 
   test('gaining or losing a role colour is major', () => {
-    const lost = diffSnapshots(base(), with_(s => { s.roles.secondary = null; }));
+    // The role's colour leaves the page with it.
+    const lost = diffSnapshots(base(), with_(s => {
+      const hex = s.roles.secondary; s.roles.secondary = null;
+      s.colors = s.colors.filter(c => c.hex !== hex);
+      for (const r of Object.keys(s.roles)) if (s.roles[r] === hex) s.roles[r] = null;
+    }));
     assert.equal(find(lost, 'colors.role.secondary').kind, 'removed');
     assert.equal(find(lost, 'colors.role.secondary').severity, 'major');
-    const gained = diffSnapshots(base(), with_(s => { s.roles.accent = '#00d66f'; }));
+    // A colour new to the page takes the role.
+    const gained = diffSnapshots(base(), with_(s => { s.roles.accent = '#00b3a4'; s.colors.push({ hex: '#00b3a4', share: 0.01, count: 20 }); }));
     assert.equal(find(gained, 'colors.role.accent').kind, 'added');
     assert.equal(find(gained, 'colors.role.accent').severity, 'major');
+  });
+
+  // booking.com, captured twice minutes apart: a shorter page variant made the
+  // ranking hand secondary to the yellow and accent to the old secondary blue.
+  // Both colours were painted in both captures.
+  test('secondary/accent handed between colours already on the page is a minor reassignment', () => {
+    const a = with_(s => {
+      s.roles.secondary = '#003b95'; s.roles.accent = null;
+      s.colors.push({ hex: '#003b95', share: 0.038, count: 40 }, { hex: '#ffb700', share: 0.005, count: 110 });
+    });
+    const b = with_(s => {
+      s.roles.secondary = '#ffb700'; s.roles.accent = '#003b95';
+      s.colors.push({ hex: '#003b95', share: 0.053, count: 13 }, { hex: '#ffb700', share: 0.006, count: 2 });
+    });
+    const d = diffSnapshots(a, b);
+    for (const k of ['colors.role.secondary', 'colors.role.accent']) {
+      assert.equal(find(d, k).severity, 'minor', k);
+      assert.equal(find(d, k).reassigned, true, k);
+    }
+    assert.ok(!d.changes.some(c => c.severity === 'major'));
+  });
+
+  test('primary is never treated as a reassignment', () => {
+    const d = diffSnapshots(base(), with_(s => { s.roles.primary = s.colors.find(c => c.hex !== s.roles.primary && c.share > 0.01).hex; }));
+    assert.equal(find(d, 'colors.role.primary').severity, 'major');
   });
 
   test('surface moves are minor or patch, never major', () => {

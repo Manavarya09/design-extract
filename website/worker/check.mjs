@@ -3,7 +3,7 @@
 // flow against fakes. The real deps live in deps.mjs.
 
 import {
-  isConfirmRun, decideCheck, failureTransition, nextRunAfterSuccess, snapshotHash, robotsAllows,
+  isConfirmRun, decideCheck, failureTransition, nextRunAfterSuccess, snapshotHash, robotsAllows, needsRebaseline,
 } from '../lib/monitor-logic.js';
 import { buildSummary, diffUrl } from '../lib/alerts.js';
 import { buildAlertMessage } from '../lib/integrations/slack.js';
@@ -100,7 +100,7 @@ export async function runCheck(monitor, deps) {
       ? { score: 0, severity: 'none', changes: [], suppressed: [] }
       : deps.diffSnapshots(last.data, snapshot);
     const recent = await deps.recentChecks(monitor.id);
-    const d = decideCheck({ monitor, diff, recentChecks: recent, now });
+    const d = decideCheck({ monitor, diff, recentChecks: recent, now, rebaseline: needsRebaseline(last.data, snapshot) });
 
     let snapshotId = null;
     if (d.store) {

@@ -11,6 +11,11 @@ export const CONFIRM_DELAY_MS = 10 * MINUTE;
 // A pending candidate older than this is stale (the worker was down); the
 // next check starts over instead of confirming against it.
 export const PENDING_MAX_AGE_MS = 60 * MINUTE;
+// A change must be seen this many times in a row (the scheduled check plus
+// free confirm re-runs 10 minutes apart) before it alerts. Each capture is a
+// fresh browser, so a 50/50 A/B test survives two sightings a quarter of the
+// time but three only an eighth, and flip-backs then hit volatile memory.
+export const REQUIRED_SIGHTINGS = 3;
 export const JITTER_MAX_MS = 30 * MINUTE;
 export const LEASE_MS = 30 * MINUTE;
 export const FAILING_AFTER = 3;
@@ -146,6 +151,8 @@ export function topSeverity(changes) {
  *   monitor      the row (uses .pending and .min_severity)
  *   diff         diffSnapshots(last, candidate): { score, changes[] }
  *   recentChecks monitor_checks rows, newest first, each with change_keys[]
+ *   rebaseline   true when the stored snapshot was measured by an older
+ *                engine calibration (see needsRebaseline)
  *
  * Returns
  *   outcome   'unchanged' | 'pending' | 'suppressed' | 'changed'
@@ -156,8 +163,19 @@ export function topSeverity(changes) {
  *   note      human reason, shown in the checks list
  *   nextRunAt either the confirm delay or null (use the normal schedule)
  */
-export function decideCheck({ monitor, diff, recentChecks = [], now = Date.now() }) {
+export function decideCheck({ monitor, diff, recentChecks = [], now = Date.now(), rebaseline = false }) {
   const allKeys = [...new Set(diff.changes.map((c) => c.key))].sort();
+
+  // The engine now measures differently from the stored snapshot (a parser
+  // fix, a better role pick). Any difference may be ours, not the site's, so
+  // the candidate becomes the new baseline without an alert, and its keys stay
+  // out of volatile memory.
+  if (rebaseline && allKeys.length) {
+    return {
+      allKeys: [], alert: null, store: true, nextRunAt: null, outcome: 'suppressed', pending: null,
+      note: `new baseline after an engine update (${allKeys.length} measured differences not alerted)`,
+    };
+  }
   const volatile = new Set(volatileKeys(recentChecks));
   const flapping = allKeys.filter((k) => volatile.has(k));
   const alertable = allKeys.filter((k) => !volatile.has(k));
@@ -183,7 +201,7 @@ export function decideCheck({ monitor, diff, recentChecks = [], now = Date.now()
     return {
       ...base,
       outcome: 'pending',
-      pending: { at: new Date(now).toISOString(), changes: alertable },
+      pending: { at: new Date(now).toISOString(), changes: alertable, sightings: 1 },
       note: [`waiting to confirm: ${alertable.join(', ')}`, flapNote].filter(Boolean).join('; '),
       nextRunAt: nextRunForConfirm(now),
     };
@@ -192,6 +210,18 @@ export function decideCheck({ monitor, diff, recentChecks = [], now = Date.now()
   const confirmed = alertable.filter((k) => pendingKeys.includes(k));
   if (!confirmed.length) {
     return { ...base, outcome: 'suppressed', pending: null, note: ['the change did not repeat', flapNote].filter(Boolean).join('; ') };
+  }
+
+  const sightings = (Number(monitor.pending.sightings) || 1) + 1;
+  if (sightings < REQUIRED_SIGHTINGS) {
+    // Seen again; look once more before alerting. Only the repeated keys carry on.
+    return {
+      ...base,
+      outcome: 'pending',
+      pending: { at: new Date(now).toISOString(), changes: confirmed, sightings },
+      note: [`seen ${sightings} times, checking once more: ${confirmed.join(', ')}`, flapNote].filter(Boolean).join('; '),
+      nextRunAt: nextRunForConfirm(now),
+    };
   }
 
   const restricted = restrictDiff(diff, confirmed);
@@ -207,6 +237,13 @@ export function decideCheck({ monitor, diff, recentChecks = [], now = Date.now()
     note: [alert ? `confirmed: ${confirmed.join(', ')}` : `confirmed, below the alert threshold: ${confirmed.join(', ')}`, flapNote]
       .filter(Boolean).join('; '),
   };
+}
+
+// A snapshot records the engine calibration that measured it. When the
+// stored one predates the current calibration, differences can come from the
+// engine itself. Snapshots from before the field existed count as 1.
+export function needsRebaseline(stored, candidate) {
+  return (stored?.calibration ?? 1) !== (candidate?.calibration ?? 1);
 }
 
 // ---- robots.txt ---------------------------------------------------------

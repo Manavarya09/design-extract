@@ -15,12 +15,27 @@ test('the summary leads with the most severe changes and caps the list', () => {
   assert.equal(s.count, 11);
   assert.equal(s.score, 12.3);
   assert.equal(s.host, 'stripe.com');
-  assert.match(s.headline, /11 changes/);
+  assert.match(s.headline, /, and 10 more changes$/);
 });
 
 test('a single change reads as a sentence', () => {
-  const s = buildSummary({ changes: [ch('colors.role.primary', 'major')], score: 9, severity: 'major' }, 'https://a.com');
-  assert.equal(s.headline, 'Colors role primary changed');
+  const s = buildSummary({ changes: [ch('colors.role.primary', 'major', { from: '#533afd', to: '#0a7c5c', deltaE: 32 })], score: 9, severity: 'major' }, 'https://a.com');
+  assert.equal(s.headline, 'Primary colour changed (#533afd → #0a7c5c, ΔE 32)');
+  assert.equal(s.changes[0].label, 'Primary colour');
+});
+
+// The controlled rebrand of a local stripe.com copy (brand violet -> green,
+// h1 48px -> 72px) as the diff engine reported it.
+test('a rebrand headline names the change, never an engine key', () => {
+  const changes = [
+    { key: 'colors.role.primary', category: 'colors', kind: 'changed', severity: 'major', from: '#533afd', to: '#0a7c5c', deltaE: 32 },
+    { key: 'type.size.h1', category: 'type', kind: 'changed', severity: 'minor', from: 48, to: 72 },
+  ];
+  const s = buildSummary({ changes, score: 4.1, severity: 'major' }, 'https://stripe.com');
+  assert.equal(s.headline, 'Primary colour changed (#533afd → #0a7c5c, ΔE 32), and 1 more change');
+  assert.deepEqual(s.changes.map((c) => c.label), ['Primary colour', 'H1 size']);
+  assert.equal(s.changes[1].sentence, 'H1 size 48px → 72px');
+  for (const c of s.changes) assert.doesNotMatch(c.label, /\./);
 });
 
 test('the diff link points at the compare view on the site', () => {

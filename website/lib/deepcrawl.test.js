@@ -244,6 +244,25 @@ test('off-token colours, spacing and type sizes are found per page', () => {
   assert.ok(inc.offenders.colors.some((o) => o.value === '#e11d48' && o.pages === 1));
 });
 
+// vercel.com and linear.app, 20 pages each: the status pink #bd2864 on 6 pages,
+// 14px spacing on 7 and 1px hairlines everywhere were reported as the top
+// "inconsistencies". Values a site uses on many pages are its system; only
+// one-offs count.
+test('site-wide values and hairlines are not inconsistencies; one-offs still are', () => {
+  const profiles = Array.from({ length: 20 }, (_, i) => profileFor(`https://vercel.com/p${i}`, {
+    colors: { '#4f46e5': 40, '#ffffff': 200, '#111111': 120, ...(i < 6 ? { '#bd2864': 14 } : {}), ...(i === 9 ? { '#00ff05': 16 } : {}) },
+    spacing: { 8: 50, 16: 40, 24: 20, 1: 30, ...(i < 7 ? { 14: 80 } : {}), ...(i === 9 ? { 13: 20 } : {}) },
+  }));
+  const inc = findInconsistencies(profiles, mergeTokens(profiles));
+  const colorOff = inc.offenders.colors.map((o) => o.value);
+  const spacingOff = inc.offenders.spacing.map((o) => o.value);
+  assert.ok(!colorOff.includes('#bd2864'), colorOff.join(' '));
+  assert.ok(colorOff.includes('#00ff05'));
+  assert.ok(!spacingOff.includes(14) && !spacingOff.includes(1), spacingOff.join(' '));
+  assert.ok(spacingOff.includes(13));
+  assert.equal(inc.worst[0].url, 'https://vercel.com/p9');
+});
+
 // ---- report, snapshot, plan -----------------------------------------------
 
 function sampleReport() {

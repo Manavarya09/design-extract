@@ -72,6 +72,21 @@ test('user-controlled text is escaped in the HTML', () => {
   assert.ok(html.includes('&lt;img src=x onerror=1&gt;'));
 });
 
+test('lengths carry their unit and a reassigned role says so', () => {
+  const summary = {
+    headline: 'Primary colour changed', score: 3.8, count: 2,
+    changes: [
+      { key: 'type.size.h1', label: 'H1 size', kind: 'changed', severity: 'minor', from: 48, to: 72, unit: 'px' },
+      { key: 'colors.role.accent', label: 'Accent colour', kind: 'added', severity: 'minor', from: null, to: '#003b95', reassigned: true },
+    ],
+  };
+  const { html, text } = renderDigestEmail({ items: [item({ alert: { id: 2, severity: 'minor', summary } })] });
+  assert.match(text, /H1 size changed: 48px -> 72px/);
+  assert.match(text, /Accent colour reassigned: none -> #003b95/);
+  assert.match(html, />48px</);
+  assert.match(html, /reassigned/);
+});
+
 test('transactional emails carry a heading, a link and a plain text part', () => {
   const m = { url: 'https://example.com' };
   for (const r of [

@@ -7,6 +7,7 @@
 
 import { chromium } from 'playwright';
 import { launchChromium } from '../browser.js';
+import { waitForFonts } from '../utils/fonts-ready.js';
 import { installRequestGuard, resolveGuard } from '../crawler.js';
 
 export class DeepCaptureError extends Error {
@@ -87,5 +88,5 @@ export async function openSession(options = {}) {
 export async function loadAndSettle(page, url, { gotoTimeoutMs = 25000, idleMs = 4000, fonts = true } = {}) {
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: gotoTimeoutMs });
   await page.waitForLoadState('networkidle', { timeout: idleMs }).catch(() => {});
-  if (fonts) await page.evaluate(() => document.fonts.ready).catch(() => {});
+  if (fonts) await waitForFonts(page);
 }

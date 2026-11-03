@@ -89,7 +89,9 @@ export function extractColors(computedStyles, { cssVariables, brandHints } = {})
     entry.contexts.add(context);
     // Painted area, not element count: one hero background outweighs two
     // hundred 16px icons, which is how a person reads a page.
-    if (context === 'background') entry.area += area;
+    // A translucent fill covers its area only by its alpha: tailwindcss.com
+    // lays bg-gray-950/5 over most of the page, which read as a black page.
+    if (context === 'background') entry.area += area * (parsed.a ?? 1);
     if (interactive && context === 'background') entry.interactiveBg++;
     if (interactive && context === 'text') entry.interactiveText++;
   }

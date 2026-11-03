@@ -70,6 +70,23 @@ test('captures the archive cannot give are refunded one credit each', async () =
   assert.equal(calls.completed.timeline[1].status, 'failed');
 });
 
+test('a dropped connection is retried once; other errors are not', async () => {
+  const seen = {};
+  const { deps, calls } = fakes({
+    extract: async (url) => {
+      seen[url] = (seen[url] || 0) + 1;
+      if (url.includes('2016') && seen[url] === 1) throw new Error('page.goto: net::ERR_CONNECTION_REFUSED at ' + url);
+      if (url.includes('2015')) throw new Error('boom');
+      return { design: { font: 'Camphor' }, shot: Buffer.from('x') };
+    },
+  });
+  assert.equal(await runTimemachineJob(job(), deps), 'done');
+  const urls = Object.keys(seen);
+  assert.equal(seen[urls.find((u) => u.includes('2016'))], 2);
+  assert.equal(seen[urls.find((u) => u.includes('2015'))], 1);
+  assert.equal(calls.completed.done_count, 3);
+});
+
 test('fewer than two good captures fails the job and returns every credit', async () => {
   const { deps, calls } = fakes({ extract: async () => { throw new Error('boom'); } });
   assert.equal(await runTimemachineJob(job(), deps), 'failed');
@@ -138,4 +155,15 @@ test('the request guard blocks media and paces archive.org requests only', async
   assert.equal(await guard('https://web.archive.org/web/2019im_/https://s.com/hero.mp4'), false);
   assert.equal(taken, 1);
   assert.equal(await politeGuard(async () => false, limiter)('https://web.archive.org/x'), false);
+});
+
+test('images past the first few are dropped; stylesheets and scripts never are', async () => {
+  const limiter = { take: async () => {} };
+  const guard = politeGuard(async () => true, limiter, { maxImages: 3 });
+  const img = (i) => guard(`https://web.archive.org/web/2020im_/https://stripe.com/img/${i}.png`, { resourceType: 'image' });
+  assert.deepEqual(await Promise.all([1, 2, 3, 4, 5].map(img)), [true, true, true, false, false]);
+  for (const resourceType of ['stylesheet', 'script', 'font', 'document']) {
+    assert.equal(await guard('https://web.archive.org/web/2020if_/https://stripe.com/x', { resourceType }), true, resourceType);
+  }
+  assert.equal(await guard('https://web.archive.org/web/2020im_/https://stripe.com/v', { resourceType: 'media' }), false);
 });

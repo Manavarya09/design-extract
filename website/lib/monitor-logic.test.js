@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   jitterMs, nextRunAfterSuccess, nextRunForConfirm, retryDelayHours, failureTransition,
   claimBudget, clampConcurrency, leaseExpiresAt, isDue, isConfirmRun, volatileKeys,
-  shouldAlert, restrictDiff, decideCheck, robotsAllows, snapshotHash, botUserAgent,
+  shouldAlert, restrictDiff, decideCheck, robotsAllows, snapshotHash, botUserAgent, needsRebaseline,
   HOUR, MINUTE, JITTER_MAX_MS, LEASE_MS, CONFIRM_DELAY_MS,
   globMatches, ROBOTS_MAX_BYTES, ROBOTS_MAX_RULES, ROBOTS_MAX_PATTERN,
 } from './monitor-logic.js';
@@ -123,17 +123,51 @@ test('no changes and nothing pending is unchanged and stores nothing', () => {
   assert.equal(d.alert, null);
 });
 
+test('across an engine calibration bump, differences re-baseline silently', () => {
+  const d = decideCheck({ monitor: mon(), diff: diffOf(['colors.role.primary', 'font.body'], 30, 'major'), now: NOW, rebaseline: true });
+  assert.equal(d.outcome, 'suppressed');
+  assert.equal(d.store, true);
+  assert.equal(d.alert, null);
+  assert.equal(d.pending, null);
+  assert.deepEqual(d.allKeys, []);   // engine differences stay out of volatile memory
+  assert.match(d.note, /engine update/);
+  // Nothing measured differently: an ordinary unchanged check.
+  assert.equal(decideCheck({ monitor: mon(), diff: diffOf([]), now: NOW, rebaseline: true }).outcome, 'unchanged');
+});
+
+test('needsRebaseline compares calibrations, treating a missing one as 1', () => {
+  assert.equal(needsRebaseline({ v: 1 }, { v: 1 }), false);
+  assert.equal(needsRebaseline({ v: 1 }, { v: 1, calibration: 2 }), true);
+  assert.equal(needsRebaseline({ calibration: 2 }, { calibration: 2 }), false);
+  assert.equal(needsRebaseline(null, { calibration: 1 }), false);
+});
+
 test('first sighting of a change goes pending, with no alert and no snapshot', () => {
   const d = decideCheck({ monitor: mon(), diff: diffOf(['colors.role.primary', 'font.body']), now: NOW });
   assert.equal(d.outcome, 'pending');
   assert.equal(d.store, false);
   assert.equal(d.alert, null);
   assert.deepEqual(d.pending.changes, ['colors.role.primary', 'font.body']);
+  assert.equal(d.pending.sightings, 1);
   assert.equal(d.nextRunAt.getTime() - NOW, 10 * MINUTE);
 });
 
-test('the confirm run keeps only the intersection and alerts on it', () => {
-  const pending = { at: new Date(NOW - 10 * MINUTE).toISOString(), changes: ['colors.role.primary', 'font.body'] };
+test('the second sighting narrows to the intersection and looks once more', () => {
+  const pending = { at: new Date(NOW - 10 * MINUTE).toISOString(), changes: ['colors.role.primary', 'font.body'], sightings: 1 };
+  const d = decideCheck({ monitor: mon({ pending }), diff: diffOf(['colors.role.primary', 'spacing.base'], 8, 'major'), now: NOW });
+  assert.equal(d.outcome, 'pending');
+  assert.equal(d.store, false);
+  assert.equal(d.alert, null);
+  assert.deepEqual(d.pending, { at: new Date(NOW).toISOString(), changes: ['colors.role.primary'], sightings: 2 });
+  assert.equal(d.nextRunAt.getTime() - NOW, 10 * MINUTE);
+  // A pending row written before sightings existed counts as one sighting.
+  const old = decideCheck({ monitor: mon({ pending: { at: pending.at, changes: ['font.body'] } }), diff: diffOf(['font.body']), now: NOW });
+  assert.equal(old.outcome, 'pending');
+  assert.equal(old.pending.sightings, 2);
+});
+
+test('the third sighting keeps only the intersection and alerts on it', () => {
+  const pending = { at: new Date(NOW - 10 * MINUTE).toISOString(), changes: ['colors.role.primary', 'font.body'], sightings: 2 };
   const diff = diffOf(['colors.role.primary', 'spacing.base'], 8, 'major');
   const d = decideCheck({ monitor: mon({ pending }), diff, now: NOW });
   assert.equal(d.outcome, 'changed');
@@ -167,7 +201,7 @@ test('a stale pending candidate is not confirmed against; it starts over', () =>
 });
 
 test('a confirmed change below the alert threshold moves the baseline without an alert', () => {
-  const pending = { at: new Date(NOW - 10 * MINUTE).toISOString(), changes: ['radius.0'] };
+  const pending = { at: new Date(NOW - 10 * MINUTE).toISOString(), changes: ['radius.0'], sightings: 2 };
   const d = decideCheck({ monitor: mon({ pending }), diff: diffOf(['radius.0'], 2), now: NOW });
   assert.equal(d.outcome, 'changed');
   assert.equal(d.store, true);

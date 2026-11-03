@@ -2,6 +2,7 @@
 // Everything here is pure and deterministic.
 
 import { parseHex, toHex, compositeOver } from './color.js';
+import { parseColor } from '../utils.js';
 
 export const MAX_TOKEN_LENGTH_PX = 128;      // above this a length is a layout width, not a token
 export const MIN_ALPHA = 0.05;               // fainter colours are invisible
@@ -90,7 +91,10 @@ export function parseCssColor(str) {
     return { hex: toHex({ r: +rgba[1], g: +rgba[2], b: +rgba[3] }), a: Math.round(a * 100) / 100 };
   }
   const p = parseHex(s);
-  return p ? { hex: toHex(p), a: Math.round(p.a * 100) / 100 } : null;
+  if (p) return { hex: toHex(p), a: Math.round(p.a * 100) / 100 };
+  // oklab()/lab()/color() and the rest: Chrome emits these for modern palettes.
+  const q = parseColor(s);
+  return q ? { hex: toHex(q), a: Math.round((q.a ?? 1) * 100) / 100 } : null;
 }
 
 export const round1 = n => Math.round(n * 10) / 10;
