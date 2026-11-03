@@ -1190,7 +1190,9 @@ code, pre, kbd { font-family: var(--ff-mono); font-size: 13px; }
 .gb-hero-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 3vw, 36px); align-items: start; }
 @media (max-width: 640px) { .gb-hero-row { grid-template-columns: 1fr; } }
 .gb-hero-logo { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 28px; }
-.gb-hero-logo img { width: 64px; height: 64px; border-radius: 16px; background: #fff; padding: 8px; object-fit: contain; }
+.gb-hero-mark { display: flex; align-items: center; justify-content: center; }
+.gb-hero-mark svg { display: block; width: 60px; height: 60px; }
+.gb-hero-mark.gal-logo-type span { font: 800 20px/1 var(--ff-sans); letter-spacing: -0.04em; }
 .gb-hero-h1 { font-size: clamp(36px, 5.2vw, 64px); margin: 0; font-weight: 800; letter-spacing: -0.04em; overflow-wrap: anywhere; }
 .gb-link { color: var(--purple-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .gb-hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 22px; }

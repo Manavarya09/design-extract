@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import GalleryTabs from './GalleryTabs';
 import CopyAgentPrompt from './CopyAgentPrompt';
 import MotionLab from './MotionLab';
+import BrandLogo from '../../components/BrandLogo';
 
 export const revalidate = 86400;
 export const dynamic = 'force-static';
@@ -310,8 +311,7 @@ export default async function GalleryBrandPage({ params }) {
           <div className="gb-hero-card">
             <div className="gb-hero-row">
               <div className="gb-hero-logo" style={{ background: primary }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`https://icon.horse/icon/${host}`} alt="" width={72} height={72} />
+                <BrandLogo host={host} background={primary} className="gb-hero-mark" />
               </div>
               <div className="gb-hero-text">
                 <p className="eyebrow" style={{ marginBottom: 6 }}>Extracted &middot; {fileCount} artefacts</p>

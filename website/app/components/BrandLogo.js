@@ -29,19 +29,20 @@ export function logoInk(background) {
 
 // Large, centred vector mark for a gallery card. Brands simple-icons does not
 // carry get their name set in type instead, so nothing falls back to a raster.
-export default function BrandLogo({ host, background }) {
+// `className` swaps the card layout for another one, e.g. the brand-book hero.
+export default function BrandLogo({ host, background, className = 'gal-logo' }) {
   const logo = BRAND_LOGOS[host];
   const ink = logoInk(background);
   if (!logo) {
     const name = host.replace(/\.[a-z]+$/, '');
     return (
-      <div className="gal-logo gal-logo-type" style={{ color: ink }} aria-hidden>
+      <div className={`${className} gal-logo-type`} style={{ color: ink }} aria-hidden>
         <span>{name}</span>
       </div>
     );
   }
   return (
-    <div className="gal-logo" aria-hidden>
+    <div className={className} aria-hidden>
       <svg viewBox="0 0 24 24" fill={ink} focusable="false">
         <path d={logo.path} />
       </svg>
