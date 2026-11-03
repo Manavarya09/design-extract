@@ -1,17 +1,21 @@
 import { SITE_URL } from '../seo-config';
-import { PLAN, PLANS, FREE_RUNS } from '../../lib/plan.js';
+import { PLAN, PLANS, FREE_RUNS, JOB_LIMITS, CREDITS_EXPLAINED } from '../../lib/plan.js';
 import PricingPlans from './PricingPlans';
 
 export const metadata = {
   title: 'Pricing — designlang',
-  description: `The designlang CLI is free. On designlang.app you get ${FREE_RUNS} free live runs, then Pro is ${PLAN.price} a month, Team ${PLANS.team.price} for ${PLANS.team.seats} seats and Agency ${PLANS.agency.price} for ${PLANS.agency.seats}. Enterprise on request.`,
+  description: `Re-theme your app to any site's design, keep your AI on-brand, and watch competitors. Pro is ${PLAN.price} a month with ${JOB_LIMITS.pro.rethemes} re-themes, ${JOB_LIMITS.pro.prChecks} pull request checks and ${JOB_LIMITS.pro.competitors} competitors. Team ${PLANS.team.price}, Agency ${PLANS.agency.price}. The CLI is free.`,
   alternates: { canonical: `${SITE_URL}/pricing` },
 };
 
 const FAQ = [
   {
-    q: 'What counts as a run?',
-    a: 'Each extraction, motion read or studio session you start on designlang.app costs one credit. Downloading or sharing a result you already have doesn’t. Pro has 200 credits a month, which reset on the 1st (UTC) and don’t roll over. A run that fails to deliver a result gives its credit back.',
+    q: 'What happens when I reach a monthly limit?',
+    a: `Nothing breaks. Open pull requests stay open, your editor keeps its brand rules, and competitors are still watched. New re-themes or pull request checks wait until the 1st (UTC), or until you move up a plan. Pro has ${JOB_LIMITS.pro.rethemes} re-themes and ${JOB_LIMITS.pro.prChecks} checks a month, Team ${JOB_LIMITS.team.rethemes} and ${JOB_LIMITS.team.prChecks.toLocaleString('en-US')}, Agency ${JOB_LIMITS.agency.rethemes} and ${JOB_LIMITS.agency.prChecks.toLocaleString('en-US')}.`,
+  },
+  {
+    q: 'Does a re-theme merge anything for me?',
+    a: 'No. A re-theme opens a pull request on a repository you connect, and a Brand Guard fix is a commit you choose to add. You review and merge both yourself.',
   },
   {
     q: 'How do seats and shared credits work?',
@@ -43,14 +47,18 @@ const FAQ = [
 export default function PricingPage() {
   return (
     <main className="acct-page">
-      <h1 className="acct-title">Simple <strong>pricing</strong></h1>
+      <h1 className="acct-title">Pay for the jobs, not the features</h1>
       <p className="acct-lede">
-        The CLI is free. On this site, designlang runs a real browser for you, so after your {FREE_RUNS} free runs you
-        need a plan. Work alone on Pro, or share a workspace on Team or Agency.
+        Every paid plan does the same three things: re-themes your app to a site’s design, keeps your AI on-brand, and
+        watches your competitors. The plans differ in how much of each you get and how many people share it. The CLI
+        stays free.
       </p>
 
       <PricingPlans />
-      <p className="acct-note">You get {FREE_RUNS} free runs on the website once you sign in.</p>
+      <section className="price-credits" aria-labelledby="price-credits-h">
+        <h2 id="price-credits-h">How credits work</h2>
+        <p>{CREDITS_EXPLAINED} Signing in gives you {FREE_RUNS} free runs.</p>
+      </section>
 
       <section className="price-faq" aria-labelledby="pricing-faq">
         <h2 id="pricing-faq">Before you <strong>pay</strong></h2>

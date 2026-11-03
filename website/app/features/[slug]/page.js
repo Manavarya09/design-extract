@@ -7,6 +7,7 @@ import JsonLd from '../../components/marketing/JsonLd';
 import Faq from '../../components/marketing/Faq';
 import Crumbs from '../../components/marketing/Crumbs';
 import PillLink from '../../components/marketing/PillLink';
+import { jobForFeature } from '../../../lib/marketing/jobs.js';
 import '../../marketing.css';
 
 export const dynamicParams = false;
@@ -37,7 +38,10 @@ export default async function FeaturePage({ params }) {
   const f = getFeature(slug);
   if (!f) notFound();
   const planned = f.status === 'planned';
-  const others = featureList().filter((x) => x.slug !== f.slug).slice(0, 3);
+  const job = jobForFeature(f.slug);
+  // Siblings under the same job first, then the rest.
+  const all = featureList().filter((x) => x.slug !== f.slug);
+  const others = [...all.filter((x) => job?.features.includes(x.slug)), ...all.filter((x) => !job?.features.includes(x.slug))].slice(0, 3);
   const [pre, strong, post] = f.h1;
 
   return (
@@ -46,7 +50,7 @@ export default async function FeaturePage({ params }) {
       <section className="pg-hero">
         <div className="wrap pg-hero-grid">
           <div>
-            <Crumbs items={[['Features', '/features'], [f.name]]} />
+            <Crumbs items={job ? [['Features', '/features'], [job.title, `/features#job-${job.key}`], [f.name]] : [['Features', '/features'], [f.name]]} />
             <div className="mk-status-row">
               <span className={`mk-status${planned ? ' is-planned' : ''}`}>{planned ? 'Planned, not available yet' : 'Available now'}</span>
               <span className="count-pill">{f.plan}</span>
@@ -55,7 +59,7 @@ export default async function FeaturePage({ params }) {
             <p className="lede">{f.lede}</p>
             <div className="pg-hero-cta">
               <PillLink href={f.cta.href}>{f.cta.label}</PillLink>
-              <a href="/pricing" className="btn">See pricing</a>
+              {job ? <a href={job.href} className="btn">Part of {job.name}</a> : <a href="/pricing" className="btn">See pricing</a>}
             </div>
           </div>
           <FeatureArt slug={f.slug} className={`pg-art mk-art ${TONE_CLASS[f.tone] || ''}`.trim()} />
@@ -125,7 +129,7 @@ export default async function FeaturePage({ params }) {
       <section className="section">
         <div className="wrap">
           <header className="pg-section-head">
-            <div><h2 className="h2">More from <strong>designlang</strong></h2></div>
+            <div><h2 className="h2">{job ? <>More for {job.title.charAt(0).toLowerCase() + job.title.slice(1)}</> : <>More from <strong>designlang</strong></>}</h2></div>
             <a href="/features" className="btn btn-sm">All features</a>
           </header>
           <div className="grid-3">
