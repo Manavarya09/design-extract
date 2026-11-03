@@ -1,0 +1,55 @@
+// GET /api/dashboard  everything the signed-in home shows, in one call:
+// credits, projects (with their newest snapshot), recent runs, monitors and
+// the latest alerts. Read-only; no credit is spent.
+
+import {
+  SNAPSHOT_LIST_COLUMNS, dbFailure, readLimits, requireUser,
+} from '../../../lib/vault/core.js';
+import { creditsView, monitorSummary } from '../../../lib/dashboard/summary.js';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET(request) {
+  const auth = await requireUser(request);
+  if (auth instanceof Response) return auth;
+  const { user, db } = auth;
+
+  const [credit, projects, snaps, runs, monitors, alerts, limits] = await Promise.all([
+    db.from('credit_status').select('*').eq('user_id', user.id).maybeSingle(),
+    db.from('projects').select('id, name, root_url, created_at').eq('user_id', user.id).order('created_at', { ascending: true }),
+    db.from('snapshots').select(SNAPSHOT_LIST_COLUMNS).eq('user_id', user.id).order('created_at', { ascending: false }).limit(300),
+    db.rpc('run_history', { p_user: user.id, p_limit: 8, p_before: null }),
+    db.from('monitors').select('id, project_id, url, status').eq('user_id', user.id),
+    db.from('alerts').select('id, monitor_id, from_snapshot, to_snapshot, severity, summary, created_at')
+      .eq('user_id', user.id).order('created_at', { ascending: false }).limit(5),
+    readLimits(db, user),
+  ]);
+  if (projects.error) return dbFailure(projects.error, 'dashboard projects');
+  if (snaps.error) return dbFailure(snaps.error, 'dashboard snapshots');
+
+  const count = new Map();
+  const latest = new Map();
+  for (const s of snaps.data) {
+    count.set(s.project_id, (count.get(s.project_id) || 0) + 1);
+    if (!latest.has(s.project_id)) latest.set(s.project_id, s);
+  }
+  const byId = new Map(projects.data.map((p) => [p.id, p]));
+  const monitorById = new Map((monitors.data || []).map((m) => [m.id, m]));
+  const alertRows = (alerts.data || []).map((a) => {
+    const m = monitorById.get(a.monitor_id);
+    return { ...a, url: m?.url || null, project_id: m?.project_id || null, project_name: byId.get(m?.project_id)?.name || null };
+  });
+
+  return Response.json({
+    credits: creditsView(credit.data),
+    limits,
+    projects: projects.data
+      .map((p) => ({ ...p, snapshot_count: count.get(p.id) || 0, latest: latest.get(p.id) || null }))
+      .sort((a, b) => new Date(b.latest?.created_at || b.created_at) - new Date(a.latest?.created_at || a.created_at))
+      .slice(0, 6),
+    project_total: projects.data.length,
+    runs: runs.error ? [] : runs.data || [],
+    monitors: monitorSummary(monitors.data || [], alertRows),
+  }, { headers: { 'cache-control': 'no-store' } });
+}
