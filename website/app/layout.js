@@ -119,10 +119,10 @@ async function Nav() {
   return (
     <div className="nav-wrap">
       <header className="nav" role="banner">
-        <a href="/" className="nav-brand" aria-label="designlang home">
+        <a href="/" className="nav-brand dl-lockup" aria-label="designlang home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand-mark.svg" alt="" className="nav-mark-img" width={26} height={26} />
-          <span className="nav-wordmark">designlang</span>
+          <img src="/brand-mark.svg" alt="" width={20} height={20} />
+          <span>designlang</span>
         </a>
 
         <NavLinks />
@@ -163,9 +163,9 @@ function Footer() {
       </div>
       <div className="wrap ftr-grid">
         <div className="ftr-brand">
-          <a href="/" className="ftr-mark" aria-label="designlang">
+          <a href="/" className="ftr-mark dl-lockup" aria-label="designlang">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand-mark.svg" alt="" width={32} height={32} />
+            <img src="/mark-dark.svg" alt="" width={23} height={23} />
             <span>designlang</span>
           </a>
           <p className="ftr-tag">

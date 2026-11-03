@@ -144,15 +144,23 @@ img, svg { display: block; max-width: 100%; }
   border: 1px solid var(--hairline);
   border-radius: 999px;
 }
+/* The designlang lockup: the dl ligature set on the same baseline and x-height
+   as the name in Plus Jakarta Sans Light. Every size below is in em, so the
+   lockup scales with font-size alone. The mark's 64-unit box is 0.877em, its
+   baseline sits 10 units (0.137em) above the box bottom, and the name starts
+   0.307em after the box. */
+.dl-lockup {
+  display: inline-flex; align-items: baseline; gap: 0.307em;
+  font-weight: 300; letter-spacing: 0.012em; line-height: 1;
+}
+.dl-lockup img { flex: none; width: 0.877em; height: 0.877em; position: relative; top: 0.137em; }
+
 .nav-brand {
-  display: inline-flex; align-items: center; gap: 10px;
   color: var(--fg);
-  font-size: 18px; font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 23px;
   flex: 0 0 auto;
 }
 .nav-brand:hover { color: var(--fg); }
-.nav-mark-img { width: 28px; height: 28px; }
 
 .nav-pillnav {
   display: flex; align-items: center; gap: 2px;
@@ -545,7 +553,7 @@ code, pre, kbd { font-family: var(--ff-mono); font-size: 13px; }
 .showcase-frame { position: relative; max-width: 1080px; margin: 0 auto; }
 .app-window { background: var(--surface); color: var(--fg); border-radius: 24px; overflow: hidden; box-shadow: 0 40px 80px -40px rgba(0,0,0,0.6); }
 .app-bar { display: flex; align-items: center; gap: 16px; padding: 12px 18px; border-bottom: 1px solid var(--hairline); }
-.app-bar-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }
+.app-bar-brand { font-size: 16px; }
 .app-bar-tabs { display: inline-flex; gap: 2px; margin: 0 auto; padding: 3px; border-radius: 999px; background: var(--raised); }
 .app-bar-tabs span { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--fg-2); }
 .app-bar-tabs .is-on { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(28,31,59,0.08); }
@@ -1443,11 +1451,7 @@ footer.ftr {
   .ftr-grid { grid-template-columns: 1fr; gap: 36px; }
 }
 .ftr-brand { display: flex; flex-direction: column; gap: 16px; max-width: 340px; }
-.ftr-mark {
-  display: inline-flex; align-items: center; gap: 12px;
-  font-size: 20px; font-weight: 800; color: #fff;
-  letter-spacing: -0.03em;
-}
+.ftr-mark { font-size: 26px; color: #fff; }
 .ftr-mark:hover { color: #fff; }
 .ftr-tag { color: #c9cbe0; font-size: 15px; line-height: 1.6; max-width: 36ch; margin: 0; }
 .ftr-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }

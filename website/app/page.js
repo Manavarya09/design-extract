@@ -136,10 +136,10 @@ function Showcase() {
           <span className="showcase-chip showcase-chip-3">AA 7.4</span>
           <div className="app-window">
             <div className="app-bar">
-              <span className="app-bar-brand">
+              <span className="app-bar-brand dl-lockup">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand-mark.svg" alt="" width={20} height={20} />
-                designlang
+                <img src="/brand-mark.svg" alt="" width={14} height={14} />
+                <span>designlang</span>
               </span>
               <span className="app-bar-tabs" aria-hidden>
                 <span className="is-on">Read</span><span>Motion</span><span>Studio</span>
