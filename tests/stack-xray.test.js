@@ -281,12 +281,27 @@ test('tailwind: Bootstrap-style or semantic class soup is not Tailwind', () => {
 // ------------------------------------------------- script and stylesheet scans
 
 test('scanScript keeps only the snippets signatures look for, and detection reads them back', () => {
-  const body = `${'x'.repeat(5000)}window.next={version:"15.0.3",appDir:!0};${'y'.repeat(5000)}/** @license React v19.0.0 */`;
+  const body = `${'x'.repeat(5000)}window.next={version:"15.0.3",appDir:!0};${'y'.repeat(5000)}/** @license React v17.0.2\n * react-dom.production.min.js\n *\n * Copyright (c) Facebook */`;
   const snippets = scanScript(body);
   assert.ok(snippets.join('').length < 300);
   const r = detectStack({ js: snippets.join('\n'), scripts: ['/_next/static/chunks/main-app-aabbccdd.js'] });
   assert.equal(find(r, 'next').version, '15.0.3');
-  assert.equal(find(r, 'react').version, '19.0.0');
+  assert.equal(find(r, 'react').version, '17.0.2');
+});
+
+// airbnb.com: react-is ships its own "@license React v16.13.1" banner next to
+// react-dom 18.3.1. Only the react / react-dom banner or registration is React's version.
+test('react: a react-is banner is not the React version; a canary react-dom registration is', () => {
+  const reactIs = '/** @license React v16.13.1\n * react-is.production.min.js\n *\n * Copyright (c) Facebook */';
+  const dom18 = 'Ia({findFiberByHostInstance:Vb,bundleType:0,version:"18.3.1",rendererPackageName:"react-dom"})';
+  const r1 = detectStack({ js: [...scanScript(reactIs), ...scanScript(dom18)].join('\n') });
+  assert.equal(find(r1, 'react').version, '18.3.1');
+  assert.equal(find(r1, 'react').extras, undefined, 'no conflicting version reported');
+  // vercel.com: React canaries have hyphens in the prerelease part.
+  const canary = 'eC=df.inject({bundleType:0,version:"19.3.0-canary-e84e1492-20261031",rendererPackageName:"react-dom",currentDispatcherRef:K})';
+  const r2 = detectStack({ js: scanScript(canary).join('\n') });
+  assert.equal(find(r2, 'react').version, '19.3.0-canary-e84e1492-20261031');
+  assert.equal(find(r2, 'react').versionKind, 'exact');
 });
 
 test('scanStylesheet picks up banners and Tailwind probes', () => {

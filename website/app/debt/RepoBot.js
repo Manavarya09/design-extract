@@ -119,7 +119,7 @@ export default function RepoBot({ onSaved }) {
               return (
                 <li key={c.id} className="db-repo">
                   <div className="db-repo-top"><strong>{c.repo}</strong><span className="vt-meta">token ending {c.token_hint}{c.last_used_at ? ` · used ${formatWhen(c.last_used_at)}` : ''}</span></div>
-                  <div className="db-actions">
+                  <div className="dd-actions">
                     <button type="button" className="vt-btn vt-btn-quiet vt-btn-sm" onClick={() => run(c.id, true)} disabled={!!busy}>{busy === `${c.id}:dry` ? 'Reading the repo…' : 'Preview changes (free)'}</button>
                     <button type="button" className="vt-btn vt-btn-sm" onClick={() => run(c.id, false)} disabled={!!busy}>{busy === `${c.id}:pr` ? 'Opening the PR…' : 'Open draft PR (3 credits)'}</button>
                     <button type="button" className="vt-link" onClick={() => disconnect(c.id)}>Disconnect</button>

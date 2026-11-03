@@ -24,13 +24,14 @@ export const proOnly = () => fail(402, 'pro_only', 'Design Debt history, report 
 /** Read a URL (guarded) and score it. Throws plain Errors with user-safe messages. */
 export async function scanUrl(url, { fetchText = createGuardedFetchText(), guard = createUrlGuard() } = {}) {
   const { url: finalUrl, sheets, skipped } = await collectUrl(url, { fetchText, guard });
-  const report = analyzeSheets(sheets);
+  const report = analyzeSheets(sheets, { scope: 'page' });
   return { target: finalUrl, report, skipped };
 }
 
 /** The small part of a report the lists and trend chart read. */
 export function summaryOf(report) {
   return {
+    headline: report.headline || null,
     parts: report.parts,
     projected: report.projected,
     categories: Object.fromEntries(Object.entries(report.categories).map(([k, c]) => [k, { coverage: c.coverage, hardcoded: c.hardcoded, tokenised: c.tokenised }])),

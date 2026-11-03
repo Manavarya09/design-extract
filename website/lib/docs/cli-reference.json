@@ -1810,6 +1810,26 @@
           "variadic": false,
           "negated": false,
           "description": "exit 1 when the score is below this (0-100)"
+        },
+        {
+          "flags": "--browser",
+          "short": null,
+          "long": "--browser",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "load the page in Chromium to read CSS added by scripts (default: only when plain HTTP finds little or no CSS)"
+        },
+        {
+          "flags": "--no-browser",
+          "short": null,
+          "long": "--no-browser",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": true,
+          "description": "read over plain HTTP only, never start a browser"
         }
       ],
       "usage": "designlang debt <targets...> [options]"

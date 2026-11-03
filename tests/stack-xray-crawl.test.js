@@ -48,3 +48,33 @@ test('extractDesignLanguage returns a Stack X-ray built from headers, script bod
   assert.ok(by.next.evidence.some((e) => e.type === 'js'), 'version evidence came from the script body');
   assert.ok(basicList(design.stackXray).every((d) => !('version' in d)));
 });
+
+// vercel.com and craigslist.org answer the first request with a redirect. The
+// redirect's headers are not the page's; shopify.com puts its router context
+// at the very end of a page longer than the HTML budget.
+test('stack headers come from the final document, and the end of a long page is kept', async (t) => {
+  const filler = `<div class="filler">${'lorem ipsum '.repeat(25000)}</div>`;
+  const page = `<!doctype html><html><head><title>Long</title></head><body>${filler}<script>window.__reactRouterContext = {"basename":"/"};</script></body></html>`;
+  const server = http.createServer((req, res) => {
+    if (req.url === '/') {
+      res.writeHead(301, { location: '/home', server: 'redirector' });
+      return res.end();
+    }
+    res.setHeader('content-type', 'text/html');
+    res.setHeader('server', 'Vercel');
+    res.setHeader('x-vercel-id', 'iad1::abc-123');
+    return res.end(page);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  let design;
+  try {
+    design = await extractDesignLanguage(`http://127.0.0.1:${server.address().port}/`, { wait: 200 });
+  } catch (err) {
+    t.skip(`Chromium is not available here: ${String(err?.message).split('\n')[0]}`);
+    return;
+  }
+  const ids = design.stackXray.detections.map((d) => d.id);
+  assert.ok(ids.includes('vercel'), `host from the final response, got ${ids.join(', ')}`);
+  assert.ok(ids.includes('remix'), 'router context at the end of a long page');
+});
