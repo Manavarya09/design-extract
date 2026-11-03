@@ -2,7 +2,7 @@
 // Pure, so the rules are tested without a database (onboarding.test.js).
 //
 // Stored shape (all keys optional):
-//   { steps: { read: iso, project: iso, connect: iso }, dismissed_at, completed_at, welcome_emailed_at }
+//   { steps: { read: iso, project: iso, connect: iso }, welcome_seen_at, dismissed_at, completed_at, welcome_emailed_at }
 //
 // Steps also count as done when the account already shows the work (a run, a
 // project, a monitor or an agent key), so nobody is asked to redo something.
@@ -41,7 +41,7 @@ export function normalizeOnboarding(raw) {
   const steps = {};
   for (const id of STEP_IDS) if (isIso(src.steps?.[id])) steps[id] = src.steps[id];
   const out = { steps };
-  for (const k of ['dismissed_at', 'completed_at', 'welcome_emailed_at']) if (isIso(src[k])) out[k] = src[k];
+  for (const k of ['welcome_seen_at', 'dismissed_at', 'completed_at', 'welcome_emailed_at']) if (isIso(src[k])) out[k] = src[k];
   return out;
 }
 
@@ -74,8 +74,8 @@ export function onboardingView(raw, facts = {}) {
     pct: Math.round((done / steps.length) * 100),
     next: next && next.id,
     status,
-    // The welcome dialog is only for people who have not started and not dismissed.
-    showWelcome: status === 'active' && done === 0,
+    // The welcome dialog is for people who have not started and have not closed it once.
+    showWelcome: status === 'active' && done === 0 && !state.welcome_seen_at,
     // A finished checklist is shown once, as a thank-you, until it is dismissed.
     showChecklist: status === 'active' || (status === 'complete' && !state.completed_at),
     welcomeEmailed: !!state.welcome_emailed_at,
@@ -84,7 +84,8 @@ export function onboardingView(raw, facts = {}) {
 
 // Apply one change and return the new state. Unknown changes are ignored.
 //   { step: 'read' }   mark a step done (kept if already set)
-//   { dismiss: true }  hide the welcome and the card
+//   { seen: true }     the welcome dialog was closed (never shown again)
+//   { dismiss: true }  hide the card for good (until restart)
 //   { restart: true }  bring them back
 //   { finish: true }   the user has seen the finished card
 //   { welcomeEmailed: true }
@@ -92,9 +93,19 @@ export function applyOnboarding(raw, change = {}, now = new Date()) {
   const state = normalizeOnboarding(raw);
   const at = now.toISOString();
   if (STEP_IDS.includes(change.step) && !state.steps[change.step]) state.steps[change.step] = at;
+  if (change.seen && !state.welcome_seen_at) state.welcome_seen_at = at;
   if (change.dismiss) state.dismissed_at = at;
-  if (change.restart) { delete state.dismissed_at; delete state.completed_at; }
+  if (change.restart) { delete state.dismissed_at; delete state.completed_at; delete state.welcome_seen_at; }
   if (change.finish && !state.completed_at) state.completed_at = at;
   if (change.welcomeEmailed && !state.welcome_emailed_at) state.welcome_emailed_at = at;
+  return state;
+}
+
+// Save what the account already shows as completed steps, so progress survives
+// deleting a project later. Returns the (possibly unchanged) state.
+export function syncFromFacts(raw, facts, now = new Date()) {
+  const seen = stepsDoneFromFacts(facts);
+  let state = normalizeOnboarding(raw);
+  for (const id of STEP_IDS) if (seen[id]) state = applyOnboarding(state, { step: id }, now);
   return state;
 }

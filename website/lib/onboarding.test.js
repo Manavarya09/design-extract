@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STEP_IDS, normalizeOnboarding, stepsDoneFromFacts, onboardingView, applyOnboarding } from './onboarding.js';
+import { STEP_IDS, normalizeOnboarding, stepsDoneFromFacts, onboardingView, applyOnboarding, syncFromFacts } from './onboarding.js';
 
 const NOW = new Date('2026-11-12T10:00:00Z');
 
@@ -58,4 +58,23 @@ test('applyOnboarding is idempotent, ignores unknown steps and never loses progr
   const c = applyOnboarding(b, { step: 'project' }, NOW);
   assert.deepEqual(Object.keys(c.steps), ['read', 'project']);
   assert.ok(applyOnboarding({}, { welcomeEmailed: true }, NOW).welcome_emailed_at);
+});
+
+test('closing the welcome once hides it but keeps the checklist; restart brings the welcome back', () => {
+  const seen = applyOnboarding({}, { seen: true }, NOW);
+  const v = onboardingView(seen, {});
+  assert.equal(v.showWelcome, false);
+  assert.equal(v.showChecklist, true);
+  assert.equal(onboardingView(applyOnboarding(seen, { restart: true }, NOW), {}).showWelcome, true);
+});
+
+test('syncFromFacts saves finished work as steps and keeps earlier times', () => {
+  const first = syncFromFacts({}, { runs: 2 }, NOW);
+  assert.deepEqual(Object.keys(first.steps), ['read']);
+  const later = syncFromFacts(first, { runs: 2, projects: 1, monitors: 1 }, new Date('2026-12-01T00:00:00Z'));
+  assert.deepEqual(Object.keys(later.steps), ['read', 'project', 'connect']);
+  assert.equal(later.steps.read, NOW.toISOString());
+  // Deleting the project afterwards does not undo the step.
+  assert.equal(onboardingView(later, { runs: 0, projects: 0 }).done, 3);
+  assert.deepEqual(syncFromFacts(first, {}, NOW), first);
 });
