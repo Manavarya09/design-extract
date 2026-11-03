@@ -4,7 +4,7 @@
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { humanizeKey, hostOf } from './email.js';
-import { describeChange, changeLabel } from '../../src/snapshot/index.js';
+import { describeChange, changeLabel, headlineOf } from '../../src/snapshot/index.js';
 
 export const SUMMARY_MAX_CHANGES = 6;
 // Resend's free tier stops at 100 a day. Stay under it so transactional
@@ -37,12 +37,8 @@ export function buildSummary({ changes, score, severity }, url) {
     ...(c.deltaE !== undefined && { deltaE: c.deltaE }),
   }));
   const n = changes.length;
-  // The headline is the biggest change in words a person would use:
-  // "Primary colour changed (#533afd → #0a7c5c, ΔE 32), and 1 more change".
-  const lead = top[0] ? top[0].sentence.charAt(0).toUpperCase() + top[0].sentence.slice(1) : 'Design changed';
-  const rest = n - 1;
   return {
-    headline: rest > 0 ? `${lead}, and ${rest} more change${rest === 1 ? '' : 's'}` : lead,
+    headline: n ? headlineOf(changes) : 'Design changed',
     host: hostOf(url),
     score: Math.round(score * 10) / 10,
     severity,

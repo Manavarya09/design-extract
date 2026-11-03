@@ -517,7 +517,11 @@ function oneLine(c) {
   const { key } = c;
   if (key.startsWith('colors.role.')) {
     const label = ROLE_LABEL[key.slice(12)] || key.slice(12);
-    if (c.reassigned) return `${label} reassigned to a colour already on the page (${c.from || 'none'} → ${c.to || 'none'})`;
+    if (c.reassigned) {
+      if (c.kind === 'added') return `${label} assigned to ${c.to}, a colour already on the page`;
+      if (c.kind === 'removed') return `${label} no longer assigned (${c.from} is still on the page)`;
+      return `${label} moved from ${c.from} to ${c.to}, both already on the page`;
+    }
     if (c.kind === 'changed') return `${label} changed (${c.from} → ${c.to}${c.deltaE != null ? `, ΔE ${c.deltaE}` : ''})`;
     return `${label} ${c.kind} (${c.from || c.to})`;
   }
@@ -572,7 +576,10 @@ export function changeLabel(c) {
   if (key === 'spacing.base') return 'Spacing base unit';
   const comp = key.match(/^components\.([a-zA-Z]+)\.radius$/);
   if (comp) return `${cap(comp[1].replace(/s$/, ''))} radius`;
-  if (key.startsWith('components.')) return cap(key.slice(11).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase());
+  if (key.startsWith('components.')) {
+    const name = key.slice(11).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/s$/, '');
+    return c.kind === 'changed' ? `${cap(name)} count` : cap(name);
+  }
   if (key.startsWith('stack.')) return nameOf(key.slice(6), getSignatures());
   if (key.startsWith('tokens.')) return `Token ${key.slice(7)}`;
   if (key.startsWith('shadows.')) return 'Shadow';
@@ -580,6 +587,57 @@ export function changeLabel(c) {
   if (g === 'radii.value') return 'Corner radius';
   if (g && NOUN[g]) return cap(NOUN[g]);
   return cap(key.replace(/[._:-]+/g, ' ').trim()) || 'Change';
+}
+
+const SEV_RANK = { major: 3, minor: 2, patch: 1 };
+
+// The biggest change in words a person would use, for an alert subject or a
+// compare page: "Primary colour changed (#533afd → #0a7c5c, ΔE 32), and 1 more change".
+export function headlineOf(changes = []) {
+  if (!changes.length) return 'Nothing meaningful changed';
+  // Within a severity, a role (primary colour, body font, H1 size) leads over a palette entry.
+  const LEAD = ['colors.role.primary', 'font.heading', 'font.body', 'colors.role.background', 'colors.role.text', 'type.size.h1', 'type.size.body', 'spacing.base'];
+  const roleFirst = (c) => {
+    if (c.reassigned) return LEAD.length + 2;
+    const i = LEAD.indexOf(c.key);
+    if (i >= 0) return i;
+    return /^(colors\.role\.|type\.size\.)/.test(c.key) ? LEAD.length : LEAD.length + 1;
+  };
+  const top = [...changes].sort((x, y) => (SEV_RANK[y.severity] || 0) - (SEV_RANK[x.severity] || 0)
+    || roleFirst(x) - roleFirst(y)
+    || CAT_ORDER.indexOf(x.category) - CAT_ORDER.indexOf(y.category)
+    || String(x.key).localeCompare(String(y.key)))[0];
+  const lead = cap(describeChange(top));
+  const rest = changes.length - 1;
+  return rest > 0 ? `${lead}, and ${rest} more change${rest === 1 ? '' : 's'}` : lead;
+}
+
+const WHY = {
+  'tweak-below-share-threshold': 'a barely visible colour shifted slightly',
+  'below-share-threshold': 'too little of the page to matter',
+  'covered-by-role-font': 'already reported as a heading or body font',
+  'covered-by-role-size': 'already reported as a heading or body size',
+  'covered-by-values': 'the same change, restated as a token',
+  'single-spacing-value': 'one spacing value moved on its own (responsive layouts do this)',
+  'incidental-component': 'a component seen once or twice on the page',
+  'incidental-shadow': 'a shadow on a single element',
+  volatile: 'this flips back and forth between checks',
+};
+
+// What the compare page, share page and API show: every change with a plain
+// label and sentence, every held-back item with a plain reason, and a headline.
+export function annotateDiff(diff) {
+  if (!diff) return diff;
+  return {
+    ...diff,
+    headline: headlineOf(diff.changes || []),
+    changes: (diff.changes || []).map(c => ({ ...c, label: changeLabel(c), sentence: describeChange(c) })),
+    suppressed: (diff.suppressed || []).map(x => ({
+      ...x,
+      label: changeLabel(x),
+      why: WHY[x.reason] || (String(x.reason).startsWith('renamed-to:') ? 'a token was renamed, its value did not change' : String(x.reason).replace(/-/g, ' ')),
+    })),
+  };
 }
 
 // Human-readable lines for UIs, emails and the CLI. Several plain add/remove

@@ -17,7 +17,7 @@ import {
   roundLength, round3, MIN_COLOR_SHARE, MIN_COLOR_COUNT,
 } from './normalize.js';
 
-export { diffSnapshots, changeKeys, summarizeDiff, describeChange, changeLabel } from './diff.js';
+export { diffSnapshots, changeKeys, summarizeDiff, describeChange, changeLabel, headlineOf, annotateDiff } from './diff.js';
 export { deltaE, hexToOklab, matchColors } from './color.js';
 
 export const SCHEMA_VERSION = 1;

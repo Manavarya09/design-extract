@@ -9,6 +9,7 @@ export const CATEGORIES = [
   { id: 'shape', label: 'Radii and shadows' },
   { id: 'motion', label: 'Motion' },
   { id: 'components', label: 'Components' },
+  { id: 'stack', label: 'Stack' },
   { id: 'other', label: 'Other' },
 ];
 
@@ -24,6 +25,7 @@ export function categoryOf(change) {
   if (/radi|shadow|shape|border/.test(c)) return 'shape';
   if (/motion|duration|easing/.test(c)) return 'motion';
   if (/component/.test(c)) return 'components';
+  if (/stack/.test(c)) return 'stack';
   return 'other';
 }
 
@@ -42,9 +44,58 @@ export function groupChanges(changes = []) {
   }
   const out = [...groups.values()].filter((g) => g.changes.length);
   for (const g of out) {
-    g.changes.sort((a, b) => severityRank(b.severity) - severityRank(a.severity) || String(a.key).localeCompare(String(b.key)));
+    g.changes.sort((a, b) => severityRank(b.severity) - severityRank(a.severity)
+      || rolePriority(a) - rolePriority(b) || String(a.key).localeCompare(String(b.key)));
   }
   return out;
+}
+
+// Three or more palette colours added (or removed) read as one row with a
+// strip of swatches, not a dozen rows: { key, kind, hexes, palette: true }.
+export function collapsePalette(changes = [], min = 3) {
+  const out = [];
+  const bucket = { added: [], removed: [] };
+  for (const c of changes) {
+    if (String(c.key).startsWith('colors.palette:') && (c.kind === 'added' || c.kind === 'removed')) bucket[c.kind].push(c);
+    else out.push(c);
+  }
+  for (const kind of ['added', 'removed']) {
+    const list = bucket[kind];
+    if (list.length >= min) {
+      out.push({
+        key: `colors.palette.${kind}`, category: 'colors', kind, palette: true,
+        severity: list.reduce((w, c) => (severityRank(c.severity) > severityRank(w) ? c.severity : w), 'none'),
+        label: `${list.length} palette colours`,
+        hexes: list.map((c) => c.to || c.from),
+      });
+    } else out.push(...list);
+  }
+  return out;
+}
+
+// Held-back items grouped by what and why: [{ label, why, count, keys }].
+export function groupSuppressed(list = []) {
+  const map = new Map();
+  for (const s of list) {
+    const label = s.label || s.key;
+    const why = s.why || s.reason;
+    const k = `${label}|${why}`;
+    if (!map.has(k)) map.set(k, { label, why, count: 0, keys: [] });
+    const g = map.get(k);
+    g.count += 1;
+    g.keys.push(s.key);
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+}
+
+// Roles (primary colour, body font, H1 size) read before palette entries;
+// a reassigned role reads last, since nothing new was painted.
+const LEAD = ['colors.role.primary', 'font.heading', 'font.body', 'colors.role.background', 'colors.role.text', 'type.size.h1', 'type.size.body', 'spacing.base'];
+function rolePriority(c) {
+  if (c.reassigned) return LEAD.length + 2;
+  const i = LEAD.indexOf(String(c.key));
+  if (i >= 0) return i;
+  return /^(colors\.role\.|type\.size\.)/.test(String(c.key)) ? LEAD.length : LEAD.length + 1;
 }
 
 export function countBySeverity(changes = []) {
@@ -58,6 +109,7 @@ export const isHex = (v) => typeof v === 'string' && HEX.test(v);
 
 // A short human label for the key: "colors.role.primary" -> "Primary colour".
 export function labelFor(change) {
+  if (change?.label) return change.label;   // the server names it (annotateDiff)
   const key = String(change?.key || '');
   const parts = key.split('.');
   const [group, kind, name] = parts;
@@ -85,12 +137,34 @@ export function describeKind(kind) {
 }
 
 // A value as text for a table cell or title.
-export function show(v) {
+export function show(v, key = '') {
   if (v == null) return 'none';
-  if (typeof v === 'number') return String(v);
+  if (typeof v === 'number') return `${v}${unitFor(key)}`;
   if (typeof v === 'string') return v;
+  if (typeof v === 'object' && Array.isArray(v.layers)) return shadowCss(v);
   if (typeof v === 'object') return v.hex || v.family || v.raw || v.name || JSON.stringify(v);
   return String(v);
+}
+
+// Numbers under these keys are lengths or durations.
+export function unitFor(key) {
+  const k = String(key || '');
+  if (/^(type\.size\.|sizes\.value:|spacing\.|radii\.value:|components\.[a-z]+\.radius$)/i.test(k)) return 'px';
+  if (/^motion\.duration:/.test(k)) return 'ms';
+  return '';
+}
+
+// A snapshot shadow ({ layers: [{ x, y, blur, spread, color, a, inset }] }) as
+// a CSS box-shadow value, for display and for drawing a preview.
+export function shadowCss(shadow) {
+  const hexA = (hex, a) => {
+    if (a == null || a >= 1) return hex;
+    const n = parseInt(String(hex).slice(1), 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+  };
+  return (shadow?.layers || []).map((l) => [
+    l.inset ? 'inset' : '', `${l.x || 0}px`, `${l.y || 0}px`, `${l.blur || 0}px`, `${l.spread || 0}px`, hexA(l.color || '#000000', l.a),
+  ].filter(Boolean).join(' ')).join(', ') || 'none';
 }
 
 // The font families a snapshot uses, heading and body first.
@@ -151,6 +225,7 @@ export function formatWhen(iso) {
 // The headline for a diff in plain words.
 export function verdict(diff) {
   if (!diff?.changes?.length) return 'Nothing meaningful changed between these two.';
+  if (diff.headline) return `${diff.headline}.`;
   const n = countBySeverity(diff.changes);
   const parts = [];
   if (n.major) parts.push(`${n.major} major`);

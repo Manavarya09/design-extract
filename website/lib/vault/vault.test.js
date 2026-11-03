@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentHash, stableStringify } from './core.js';
-import { toSnapshot, diffSnapshots, changeKeys } from '../../../src/snapshot/index.js';
-import { groupChanges, categoryOf, labelFor, spacingRows, paletteOf, verdict, inkOn } from './view.js';
+import { toSnapshot, diffSnapshots, changeKeys, annotateDiff } from '../../../src/snapshot/index.js';
+import { groupChanges, categoryOf, labelFor, spacingRows, paletteOf, verdict, inkOn, collapsePalette, groupSuppressed, show, shadowCss } from './view.js';
 import { toBuffer } from './files.js';
 
 const design = (primary, extra = {}) => ({
@@ -106,4 +106,32 @@ test('snapshotForPlan: stack versions and evidence only reach paid plans', async
   const pro = await snapshotForPlan(dbFor('pro'), user, snap);
   assert.equal(pro, snap);
   assert.equal(await snapshotForPlan(dbFor('pro'), user, null), null);
+});
+
+// tailwindcss.com captured before and after the lab() parser fix: fourteen
+// palette colours appeared at once. The compare page must read as a handful
+// of rows a design lead would forward, not thirty engine keys.
+test('compare view: annotated, roles first, palette collapsed, noise grouped', () => {
+  const a = { roles: { primary: '#000d1a', background: '#000000', text: '#000000' }, colors: [{ hex: '#000000', share: 0.5, count: 800 }, { hex: '#ffffff', share: 0.47, count: 179 }] };
+  const hexes = ['#00a6f4', '#1e2939', '#364153', '#4a5565', '#6a7282'];
+  const b = { roles: { primary: '#00bcff', background: '#f8fafc', text: '#030712' }, colors: [{ hex: '#f8fafc', share: 0.75, count: 414 }, ...hexes.map((hex) => ({ hex, share: 0.006, count: 30 })), { hex: '#cad5e2', share: 0.0001, count: 2 }] };
+  const d = annotateDiff(diffSnapshots(a, b));
+  assert.match(d.headline, /^Primary colour changed \(#000d1a → #00bcff/);
+  assert.ok(d.changes.every((c) => c.label && !/\./.test(c.label) && c.sentence));
+  const groups = groupChanges(collapsePalette(d.changes));
+  const colour = groups.find((g) => g.id === 'colors').changes;
+  assert.deepEqual(colour.slice(0, 3).map((c) => c.key), ['colors.role.primary', 'colors.role.background', 'colors.role.text']);
+  const strip = colour.find((c) => c.palette);
+  assert.equal(strip.label, '5 palette colours');
+  assert.deepEqual([...strip.hexes].sort(), hexes);
+  const held = groupSuppressed(d.suppressed);
+  assert.ok(held.every((g) => g.why && !/-/.test(g.why.split(' ')[0])));
+});
+
+test('values show with units, and shadows as CSS', () => {
+  assert.equal(show(72, 'type.size.h1'), '72px');
+  assert.equal(show(200, 'motion.duration:200'), '200ms');
+  assert.equal(show(3, 'components.buttons'), '3');
+  assert.equal(shadowCss({ layers: [{ x: 0, y: 4, blur: 10, spread: 0, color: '#000000', a: 0.4 }, { x: 0, y: -1, blur: 0, spread: 0, color: '#5200ff', inset: true }] }),
+    '0px 4px 10px 0px rgba(0, 0, 0, 0.4), inset 0px -1px 0px 0px #5200ff');
 });
