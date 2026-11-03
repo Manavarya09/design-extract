@@ -14,6 +14,7 @@ import { parseSrc, describeFontUrl } from '../src/font-intel/source.js';
 import { fetchFontBytes, basicHostChecker } from '../src/font-intel/fetch.js';
 import { isPublicIp } from '../src/utils/ip-classify.js';
 import { identifyFonts } from '../src/font-intel/identify.js';
+import { formatFontLines, describeFailure } from '../src/font-intel/format.js';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'fonts');
 const load = (name) => readFileSync(join(dir, name));
@@ -476,4 +477,19 @@ test('a font from a Google Fonts link with no readable @font-face is still attri
   const r = await identifyFonts({ fonts: [{ family: 'Inter', source: 'google-fonts', weights: ['400'], styles: ['normal'], urls: [] }] }, { fetchBytes: async () => assert.fail('nothing to fetch') });
   assert.equal(r.fonts[0].provider.id, 'google-fonts');
   assert.equal(r.fonts[0].kind, 'open');
+});
+
+test('CLI text: provider, file name, version, foundry, and why a file could not be read', async () => {
+  const files = { 'https://example.com/a.ttf': load('InterTight-Regular.subset.ttf') };
+  const r = await identifyFonts({
+    fonts: [
+      { family: 'Brand', source: 'self-hosted', urls: ['url(https://example.com/a.ttf)'] },
+      { family: 'Gone', source: 'self-hosted', urls: ['url(https://example.com/gone.woff2)'] },
+      { family: 'Plain', source: 'system', urls: [] },
+    ],
+  }, { fetchBytes: async (u) => (files[u] ? { ok: true, bytes: files[u] } : { ok: false, reason: 'http_404' }) });
+  assert.deepEqual(formatFontLines(r.fonts[0]), ['Brand  (self-hosted)', '  file name: Inter Tight Regular / v3.004 / foundry: rsms / designer: Rasmus Andersson', '  files: 1 (ttf)']);
+  assert.equal(formatFontLines(r.fonts[1])[1], '  server answered 404');
+  assert.equal(formatFontLines(r.fonts[2])[1], '  no font file URL found');
+  assert.equal(describeFailure('too_large'), 'file over the size cap');
 });
