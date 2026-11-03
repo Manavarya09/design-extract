@@ -211,6 +211,20 @@ export async function extractDesignLanguage(url, options = {}) {
     });
   }
 
+  // Opt-in deep captures (responsive widths, interaction capture). Imported only
+  // when asked for, so the default path is unchanged. See src/deep/index.js.
+  if (options.deepResponsive || options.deepInteractions) {
+    const { runDeepCapture } = await import('./deep/index.js');
+    design.deep = await runDeepCapture(rawData.url, {
+      responsive: !!options.deepResponsive,
+      interactions: !!options.deepInteractions,
+      outDir: options.deepOutDir || options.outDir || undefined,
+      executablePath: options.executablePath, browserArgs: options.browserArgs, channel: options.channel,
+      wsEndpoint: options.wsEndpoint, requestGuard: options.requestGuard, egressProxy: options.egressProxy,
+      headers: options.headers, cookies: options.cookies, insecure: options.insecure, userAgent: options.userAgent,
+    });
+  }
+
   return design;
 }
 
