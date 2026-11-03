@@ -132,3 +132,8 @@ test('every app page is in the sidebar or linked from a page that is', () => {
   for (const i of NAV_ITEMS) assert.equal(isAppPath(i.path), true, `${i.id} points outside the app`);
   assert.ok(existsSync(join(WEB, 'app/dashboard/page.js')));
 });
+
+test('the marketing sitemap lists no page that redirects to the app', async () => {
+  const { indexableRoutes } = await import('./seo/routes.js');
+  for (const r of indexableRoutes()) assert.equal(isAppPath(r.path), false, r.path);
+});

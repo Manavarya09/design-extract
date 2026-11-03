@@ -23,6 +23,9 @@ export const PRIVATE_PREFIXES = [
 ];
 
 // Static marketing pages: [path, source file under website/, priority].
+// Pages of the product (lib/app-routes.js: /retheme, /guard, /intel, /debt,
+// /extension ...) are served on app.designlang.app and 301 there from this
+// host, so this host's sitemap does not list them.
 const STATIC = [
   ['/', 'app/page.js', 1.0],
   ['/features', 'app/features/page.js', 0.9],
@@ -38,21 +41,15 @@ const STATIC = [
   ['/spec', 'app/spec/page.js', 0.7],
   ['/compare', 'app/compare/page.js', 0.7],
   ['/vs/design-extractor', 'app/vs/design-extractor/page.js', 0.7],
-  ['/debt', 'app/debt/page.js', 0.6],
   ['/drift', 'app/drift/page.js', 0.6],
   ['/build', 'app/build/page.js', 0.5],
   ['/log', 'app/log/page.js', 0.5],
-  ['/extension', 'app/extension/page.js', 0.5],
   ['/bot', 'app/bot/page.js', 0.4],
   ['/changelog', 'app/changelog/page.js', 0.6],
   ['/blog/mcp-launch', 'app/blog/mcp-launch/page.js', 0.5],
   ['/status', 'app/status/page.js', 0.3],
   ['/privacy', 'app/privacy/page.js', 0.2],
   ['/terms', 'app/terms/page.js', 0.2],
-  // Paid-job pages built elsewhere; listed once their route exists.
-  ['/retheme', 'app/retheme/page.js', 0.9],
-  ['/guard', 'app/guard/page.js', 0.9],
-  ['/intel', 'app/intel/page.js', 0.9],
 ];
 
 const gitDates = new Map();
