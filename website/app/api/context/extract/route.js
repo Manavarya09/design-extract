@@ -22,9 +22,16 @@ export async function POST(request) {
   return handleExtract(request, {
     ...base,
     assertPublicUrl,
-    async claim(userId, url) {
-      const { data, error } = await adminClient().rpc('claim_credits', {
+    // Billed to the workspace that owns the key's project; claim_credits
+    // checks the key author's role there.
+    async claim(userId, url, projectId) {
+      const db = adminClient();
+      const { data: project, error: pErr } = await db.from('projects').select('workspace_id').eq('id', projectId).maybeSingle();
+      if (pErr) throw new Error(pErr.message);
+      if (!project?.workspace_id || !userId) return { billed: 'forbidden' };
+      const { data, error } = await db.rpc('claim_credits', {
         p_user: userId, p_tool: 'extract', p_url: String(url).slice(0, 2048), p_units: 1, p_source: 'api',
+        p_workspace: project.workspace_id,
       });
       if (error) throw new Error(error.message);
       return data;

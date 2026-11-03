@@ -272,4 +272,4 @@ export function renderOwnerNotice({ subject, lines }) {
 }
 
 // Building blocks for other emails (the weekly report).
-export { shell, button, chip, severityChip, footerHtml, changeRow };
+export { chip, severityChip, footerHtml, changeRow };

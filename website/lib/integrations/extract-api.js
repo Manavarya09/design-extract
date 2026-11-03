@@ -6,7 +6,8 @@
 // a baseline with the same code. Everything is injected through `deps`:
 //   store, limiter     the context deps (for authenticate)
 //   assertPublicUrl    DNS-resolving public-address check
-//   claim(userId,url)  -> claim_credits() result
+//   claim(userId,url,projectId) -> claim_credits() result, billed to the
+//                      workspace that owns the key's project
 //   release(runId)     hand a credit back after a failed run
 //   acquire(userId)    -> { busy?, release() } a browser slot
 //   extract(url)       -> design (from the engine, behind the request guard)
@@ -35,9 +36,10 @@ export async function handleExtract(request, deps) {
   const safe = await deps.assertPublicUrl(body?.url);
   if (!safe.ok) return fail(safe.status || 400, 'bad_url', safe.reason || 'That address cannot be read.');
 
-  const claim = await deps.claim(auth.user_id, safe.url).catch(() => null);
+  const claim = await deps.claim(auth.user_id, safe.url, auth.project_id).catch(() => null);
   if (!claim) return fail(503, 'unavailable', 'Could not check your plan. Try again in a minute.');
   if (claim.billed === 'quota') return fail(402, 'quota', 'You have used this month\'s credits. They reset on the 1st (UTC).');
+  if (claim.billed === 'forbidden') return fail(403, 'forbidden', 'The person who made this key can no longer spend this workspace\'s credits. Ask an admin for a new key.');
   if (claim.billed === 'denied') return fail(402, 'subscribe', 'Hosted extraction in the Preview Gate is part of Pro. Use extract: local to run the free engine in your runner.');
   if ((claim.billed !== 'paid' && claim.billed !== 'free') || claim.run_id == null) return fail(503, 'unavailable', 'Could not check your plan. Try again in a minute.');
 

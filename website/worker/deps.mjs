@@ -187,7 +187,7 @@ export async function createDeps(env = process.env) {
     // Slack (lib/integrations). Never throws. kind: 'alert' | 'weekly'.
     async notifySlack(userId, kind, message) {
       try {
-        if (!integrationsConfigured(env)) return { ok: false, skipped: true };
+        if (!userId || !integrationsConfigured(env)) return { ok: false, skipped: true };
         const row = (await db.from('integrations').select('*').eq('user_id', userId).eq('kind', 'slack').maybeSingle()).data;
         if (!row || row.status === 'revoked') return { ok: false, skipped: true };
         if (kind === 'alert' ? !row.alerts : !row.weekly_report) return { ok: false, skipped: true };
@@ -211,7 +211,7 @@ export async function createDeps(env = process.env) {
     async weeklyUsers() {
       const monitors = must(await db.from('monitors').select('user_id, notify_email'), 'monitors') || [];
       const byUser = new Map();
-      for (const m of monitors) byUser.set(m.user_id, byUser.get(m.user_id) || m.notify_email !== false);
+      for (const m of monitors) if (m.user_id) byUser.set(m.user_id, byUser.get(m.user_id) || m.notify_email !== false);
       if (!byUser.size) return [];
       const ids = [...byUser.keys()];
       const emails = new Map((must(await db.from('profiles').select('id, email').in('id', ids), 'profiles') || []).map((r) => [r.id, r.email]));
