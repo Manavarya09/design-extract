@@ -61,7 +61,8 @@ async function gotoWithRetry(page, url, opts, retries = 3, guarded = false) {
 
 // Request guard (hosted server only). Every request the browser context makes,
 // including each redirect hop, sub-resources, fetch/XHR and iframes, is passed
-// to `requestGuard(url) => Promise<boolean>`; false aborts it. Top-level
+// to `requestGuard(url, { resourceType }) => Promise<boolean>`; false aborts
+// it (resourceType is Playwright's: document, stylesheet, image, ...). Top-level
 // navigations are additionally limited to http(s). WebSockets, which context
 // routing does not see, are routed through the same check where the Playwright
 // version supports it.
@@ -73,7 +74,7 @@ export async function installRequestGuard(context, requestGuard) {
       const url = req.url();
       const topLevel = req.isNavigationRequest() && !req.frame().parentFrame();
       if (topLevel && !/^https?:/i.test(url)) allow = false;
-      else allow = (await requestGuard(url)) === true;
+      else allow = (await requestGuard(url, { resourceType: req.resourceType() })) === true;
     } catch { allow = false; }
     try {
       if (allow) await route.continue();

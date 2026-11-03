@@ -139,3 +139,14 @@ test('the request guard blocks media and paces archive.org requests only', async
   assert.equal(taken, 1);
   assert.equal(await politeGuard(async () => false, limiter)('https://web.archive.org/x'), false);
 });
+
+test('images past the first few are dropped; stylesheets and scripts never are', async () => {
+  const limiter = { take: async () => {} };
+  const guard = politeGuard(async () => true, limiter, { maxImages: 3 });
+  const img = (i) => guard(`https://web.archive.org/web/2020im_/https://stripe.com/img/${i}.png`, { resourceType: 'image' });
+  assert.deepEqual(await Promise.all([1, 2, 3, 4, 5].map(img)), [true, true, true, false, false]);
+  for (const resourceType of ['stylesheet', 'script', 'font', 'document']) {
+    assert.equal(await guard('https://web.archive.org/web/2020if_/https://stripe.com/x', { resourceType }), true, resourceType);
+  }
+  assert.equal(await guard('https://web.archive.org/web/2020im_/https://stripe.com/v', { resourceType: 'media' }), false);
+});
