@@ -332,7 +332,7 @@ export default function ProjectView() {
           <div role="tabpanel" id="panel-main" aria-labelledby="tab-overview">
           {canEdit && <DeepOptions deep={deep} onChange={setDeep} limits={data.limits} disabled={busy} />}
 
-          {tab === 'fonts' ? <FontsPanel projectId={id} canEdit={canEdit} /> : timeline.length === 0 ? (
+          {timeline.length === 0 ? (
             <div className="vt-empty vt-tone-lime">
               <h2>Take the first snapshot</h2>
               <p>Read {hostOf(project.root_url)} now and this project starts its history. Each later read can be compared with this one.</p>
