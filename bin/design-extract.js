@@ -1183,6 +1183,129 @@ program
     }
   });
 
+// ── Slop Score — how generic (AI-made) a page looks ─────────
+program
+  .command('slop <url>')
+  .description('Score how generic a page looks: the known AI-design tells, each with what was measured and where')
+  .option('--brand <file>', 'also score how close the page is to a brand (DESIGN.md, DTCG tokens JSON, or { colors, fonts, radii } JSON)')
+  .option('--json', 'emit machine-readable JSON')
+  .action(async (url, opts) => {
+    const { EXIT, writeThenExit, exitCodeForError } = await import('../src/exit-codes.js');
+    const { scoreGeneric, scoreOnBrand, unreadable } = await import('../src/slop/index.js');
+    if (!/^https?:\/\//.test(url)) url = `https://${url}`;
+    validateUrl(url);
+    let brand = null;
+    if (opts.brand) {
+      const { parseBrand } = await import('../src/slop/brand.js');
+      try {
+        brand = parseBrand(readFileSync(resolve(opts.brand), 'utf-8'), opts.brand);
+      } catch (err) {
+        process.stderr.write(chalk.red(`\n  Couldn't read the brand file: ${err.message}\n\n`));
+        process.exit(EXIT.EXTRACTION_FAILED);
+      }
+    }
+    const spinner = opts.json ? null : ora('Reading the page in a real browser...').start();
+    let design;
+    try {
+      design = await extractDesignLanguage(url);
+    } catch (err) {
+      spinner?.fail("Couldn't read the page");
+      if (opts.json) return writeThenExit(process.stdout, JSON.stringify({ url, error: err.message }) + '\n', exitCodeForError(err));
+      process.stderr.write(chalk.red(`\n  ${err.message}\n\n`));
+      process.exit(exitCodeForError(err));
+    }
+    spinner?.stop();
+    const blocked = unreadable(design);
+    if (blocked) {
+      const words = { 'error-page': 'an error or bot-check page', 'consent-wall': 'a cookie consent wall', 'login-wall': 'a sign-in page', blank: 'a blank page' };
+      if (opts.json) return writeThenExit(process.stdout, JSON.stringify({ url, unreadable: blocked }) + '\n', EXIT.EXTRACTION_FAILED);
+      console.log(`\n  ${chalk.yellow("Couldn't score this page:")} it showed ${words[blocked.reason]}, so there is nothing real to measure.\n`);
+      process.exit(EXIT.EXTRACTION_FAILED);
+    }
+    const generic = scoreGeneric(design);
+    const onBrand = brand ? scoreOnBrand(design, brand) : null;
+    if (opts.json) {
+      return writeThenExit(process.stdout, JSON.stringify({ url, readAt: design.meta?.timestamp, generic, ...(onBrand ? { onBrand } : {}), unreadable: null }, null, 2) + '\n', EXIT.OK);
+    }
+    // Page text is untrusted: drop control characters so it can't drive the terminal.
+    const clean = (v) => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ');
+    const tone = generic.band === 'generic' ? chalk.red : generic.band === 'mixed' ? chalk.yellow : chalk.green;
+    const words = { generic: 'Looks generic', mixed: 'Some generic tells', distinct: 'Looks distinct' };
+    console.log('');
+    console.log(chalk.bold('  Slop Score') + chalk.gray(`  ${url}`));
+    console.log('');
+    const bar = '█'.repeat(Math.round(generic.score / 5)) + '░'.repeat(20 - Math.round(generic.score / 5));
+    console.log(`  ${tone(bar)} ${tone.bold(`${generic.score}/100`)}  ${words[generic.band]}`);
+    console.log(chalk.gray('  0 is distinct, 100 is every known AI-design tell at once.'));
+    console.log('');
+    if (!generic.flags.length) console.log(chalk.green('  No generic tells found.'));
+    for (const f of generic.flags) {
+      console.log(`  ${tone('●')} ${chalk.bold(f.label)}`);
+      for (const e of f.evidence.slice(0, 3)) console.log(chalk.gray(`      ${clean(e.where)}: `) + clean(e.value));
+    }
+    if (onBrand) {
+      console.log('');
+      const bt = onBrand.score >= 85 ? chalk.green : onBrand.score >= 65 ? chalk.yellow : chalk.red;
+      console.log(`  ${chalk.bold('On brand')} ${bt.bold(`${onBrand.score}/100`)}`);
+      for (const d of onBrand.diffs.slice(0, 8)) console.log(chalk.gray(`      ${d.token}: `) + `expected ${clean(d.expected)}, found ${d.actual == null ? 'nothing' : clean(d.actual)}`);
+    }
+    console.log('');
+    console.log(chalk.gray(`  Share it: https://designlang.app/slop?url=${encodeURIComponent(url)}`));
+    console.log('');
+  });
+
+// ── Verify a built UI against the brand ─────────────────────
+program
+  .command('verify-ui <url>')
+  .description('Check a UI against your brand at 390, 768 and 1280px (and dark mode): pass/fail, on-brand score, generic-AI-look score, and every drift with expected and actual values. localhost works.')
+  .requiredOption('--brand <file|id>', 'DESIGN.md or tokens file, or your brand id from designlang.app/brand (with DESIGNLANG_BRAND_TOKEN)')
+  .option('--viewports <list>', 'comma-separated widths', '390,768,1280')
+  .option('--json', 'emit machine-readable JSON')
+  .action(async (url, opts) => {
+    const { EXIT, writeThenExit, exitCodeForError } = await import('../src/exit-codes.js');
+    const { normalizeUrl } = await import('../src/mcp/extract-tools.js');
+    const { measureUi, verifyReport, verifyWithBrandFile } = await import('../src/verify/ui.js');
+    const { loadBrand } = await import('../src/verify/brand-source.js');
+    const clean = (v) => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ');
+    let brand;
+    try { brand = await loadBrand(opts.brand); } catch (err) {
+      process.stderr.write(chalk.red(`\n  ${err.message}\n\n`));
+      process.exit(EXIT.EXTRACTION_FAILED);
+    }
+    const viewports = String(opts.viewports).split(',').map(Number).filter((n) => n >= 280 && n <= 2560);
+    const target = normalizeUrl(url);
+    const spinner = opts.json ? null : ora(`Rendering ${target} at ${viewports.join(', ')}px...`).start();
+    let report;
+    try {
+      const { shots } = await measureUi(target, { viewports });
+      const token = process.env.DESIGNLANG_BRAND_TOKEN;
+      report = token && /^[0-9a-f-]{36}$/i.test(opts.brand)
+        ? await verifyWithBrandFile({ shots, brandId: opts.brand, token, brand, api: process.env.DESIGNLANG_API || undefined })
+        : verifyReport({ shots, brand });
+    } catch (err) {
+      spinner?.fail("Couldn't render the page");
+      process.stderr.write(chalk.red(`\n  ${err.message}\n\n`));
+      process.exit(exitCodeForError(err));
+    }
+    spinner?.stop();
+    if (opts.json) return writeThenExit(process.stdout, JSON.stringify(report, null, 2) + '\n', report.pass ? EXIT.OK : EXIT.DRIFT);
+    console.log('');
+    console.log(`  ${report.pass ? chalk.green.bold('PASS') : chalk.red.bold('FAIL')}  ${chalk.bold('On brand')} ${report.onBrand}/100   ${chalk.bold('Generic look')} ${report.generic}/100`);
+    console.log(chalk.gray(`  ${target}`));
+    console.log('');
+    if (!report.issues.length) console.log(chalk.green('  No drift from the brand.'));
+    for (const i of report.issues) {
+      const tone = i.severity === 'error' ? chalk.red : chalk.yellow;
+      console.log(`  ${tone('●')} ${chalk.bold(clean(i.where))} ${chalk.gray(`${i.viewports.join('/')}px ${i.scheme}`)}  expected ${chalk.bold(clean(i.expected))}, found ${chalk.bold(clean(i.actual ?? 'nothing'))}`);
+      if (i.fix) console.log(chalk.gray(`      fix: ${clean(i.fix)}`));
+    }
+    for (const t of report.tells || []) console.log(`  ${chalk.magenta('●')} ${chalk.bold(clean(t.label))} ${chalk.gray('(generic AI tell)')}`);
+    if (report.notice) console.log(chalk.yellow(`\n  ${clean(report.notice)}`));
+    if (!report.hosted && !report.pass) console.log(chalk.gray('\n  Fix suggestions for each issue come with designlang Pro: https://designlang.app/pricing'));
+    console.log('');
+    process.exit(report.pass ? EXIT.OK : EXIT.DRIFT);
+  });
+
 // ── Stats command — fast stdout summary, no files written ──
 program
   .command('stats <urls...>')
