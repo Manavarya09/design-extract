@@ -341,21 +341,32 @@ img, svg { display: block; max-width: 100%; }
 
 /* Navy pill with a round lime arrow, for the main call to action in a section. */
 .btn-pill {
-  display: inline-flex; align-items: center; gap: 14px;
-  height: 56px; padding: 0 8px 0 26px;
-  border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 22px;
+  height: 56px; padding: 0 0 0 26px;
+  overflow: hidden;
   background: var(--navy); color: #fff;
   font-size: 16px; font-weight: 600;
   transition: background .15s ease;
 }
+.btn-pill:not(:has(.btn-pill-arrow)) { padding-right: 26px; }
 .btn-pill:hover { background: var(--navy-2); color: #fff; }
+
+/* The paint chip: the button ends in three swatches, the way a colour card
+   does. On hover the lime is pulled across the chip. No arrow. */
+@property --chip { syntax: '<percentage>'; inherits: false; initial-value: 66%; }
 .btn-pill-arrow {
-  display: grid; place-items: center;
-  width: 40px; height: 40px; border-radius: 50%;
-  background: var(--lime); color: var(--navy);
-  transition: transform .2s ease;
+  --chip: 66%;
+  align-self: stretch; flex: none; display: block;
+  width: 42px;
+  background: linear-gradient(90deg,
+    var(--purple-btn) 0 calc(var(--chip) / 2),
+    #b9a4f0 calc(var(--chip) / 2) var(--chip),
+    var(--lime) var(--chip) 100%);
+  transition: --chip .4s cubic-bezier(.2, .7, .2, 1), width .4s cubic-bezier(.2, .7, .2, 1);
 }
-.btn-pill:hover .btn-pill-arrow { transform: rotate(-45deg); }
+.btn-pill-arrow svg { display: none; }
+.btn-pill:hover .btn-pill-arrow, .btn-pill:focus-visible .btn-pill-arrow { --chip: 0%; width: 58px; }
+@media (prefers-reduced-motion: reduce) { .btn-pill-arrow { transition: none; } }
 
 :where(a, button, input, summary, [tabindex]):focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 3px; }
 

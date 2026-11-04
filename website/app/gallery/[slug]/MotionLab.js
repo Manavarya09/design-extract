@@ -37,7 +37,7 @@ export default function MotionLab({ durations = [], easings = [], primary = '#ef
           {playing ? 'Pause' : 'Play'} motion
         </button>
         <a className="btn btn-ghost btn-sm" href={`/gallery/${slug}/${slug}-motion.html`} target="_blank" rel="noreferrer">
-          Open full Motion Lab ↗
+          Open the full Motion Lab
         </a>
       </div>
 

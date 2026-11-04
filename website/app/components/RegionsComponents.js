@@ -210,7 +210,7 @@ function RegionOverlay() {
             className="mono"
             style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 'var(--r3)' }}
           >
-            hover a region to match its role in the legend →
+            Hover a region to match it to its role in the legend.
           </div>
         </div>
 

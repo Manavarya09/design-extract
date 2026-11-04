@@ -690,7 +690,7 @@ export default async function GalleryBrandPage({ params }) {
                       <li key={f}>
                         <a href={`/gallery/${slug}/${f}`} target="_blank" rel="noreferrer">
                           <span className="mono">{f}</span>
-                          <span className="mono faint">↗</span>
+                          <span className="faint">opens in a new tab</span>
                         </a>
                       </li>
                     ))}

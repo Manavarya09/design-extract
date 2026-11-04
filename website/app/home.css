@@ -402,14 +402,18 @@
 .ft-placard { position: absolute; left: 16px; bottom: 16px; max-width: min(360px, calc(100% - 32px)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding: 18px 18px 18px 20px; border-radius: 18px; background: var(--surface); box-shadow: 0 10px 30px rgba(27, 29, 58, 0.18); }
 .ft-title { grid-column: 1; font-size: 21px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; color: var(--navy); }
 .ft-body { grid-column: 1; font-size: 14.5px; line-height: 1.5; color: var(--fg-2); }
-.ft-go { grid-column: 2; grid-row: 1 / span 2; align-self: end; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 999px; background: var(--navy); color: var(--lime); transition: transform .2s ease; }
-.ft-piece:hover .ft-go { transform: rotate(45deg); }
+/* The placard ends in the same paint chip as the buttons; hover pulls the lime across. */
+.ft-placard { padding-right: 46px; }
+.ft-chip { position: absolute; top: 0; right: 0; bottom: 0; width: 18px; --chip: 66%;
+  background: linear-gradient(180deg, var(--purple-btn) 0 calc(var(--chip) / 2), #b9a4f0 calc(var(--chip) / 2) var(--chip), var(--lime) var(--chip) 100%);
+  transition: --chip .4s cubic-bezier(.2, .7, .2, 1), width .4s cubic-bezier(.2, .7, .2, 1); }
+.ft-piece:hover .ft-chip, .ft-piece:focus-visible .ft-chip { --chip: 0%; width: 26px; }
 .ft-piece:focus-visible { outline: 3px solid var(--purple-btn); outline-offset: 3px; }
 @media (max-width: 900px) {
   .ft-wall > li:nth-child(n) { grid-column: span 12; }
   .ft-piece { min-height: 380px; }
 }
-@media (prefers-reduced-motion: reduce) { .ft-paint img, .ft-go { transition: none; } .ft-piece:hover .ft-paint img, .ft-piece:hover .ft-go { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ft-paint img, .ft-chip { transition: none; } .ft-piece:hover .ft-paint img { transform: none; } }
 
 /* Slop Score: the ten tells under the field */
 .sl-tells { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; border-top: 1px solid var(--line, rgba(27, 29, 58, 0.12)); }

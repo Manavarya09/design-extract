@@ -196,7 +196,7 @@ function FreeTools() {
                 <span className="ft-placard">
                   <span className="ft-title">{t.title}</span>
                   <span className="ft-body">{t.body}</span>
-                  <span className="ft-go" aria-hidden><Arrow /></span>
+                  <span className="ft-chip" aria-hidden />
                 </span>
               </a>
             </li>
