@@ -24,6 +24,17 @@ export const ART = {
   404: { w: 1600, h: 1067, alt: 'Oil painting of a puzzled dog looking up at an empty picture frame' },
   loading: { w: 1600, h: 1600, alt: 'Oil painting of a brush painting a ring of colour dots' },
   privacy: { w: 1600, h: 1067, alt: 'Oil painting of a lavender padlock and a brass key on an indigo blanket' },
+  slop: { w: 1600, h: 901, alt: 'Oil painting of a woman with a jeweller\'s loupe inspecting a pile of identical purple cards, one hand-painted card set apart' },
+  leaderboard: { w: 1600, h: 901, alt: 'Oil painting of small robots painting web pages at easels while a woman hangs a scorecard on each' },
+  index: { w: 1600, h: 901, alt: 'Oil painting of a map room whose walls are filled with measured colour swatches and type cards' },
+  bench: { w: 1600, h: 901, alt: 'Oil painting of a tailor measuring a painted web page pinned to a dress form' },
+  verify: { w: 1600, h: 1067, alt: 'Oil painting of a robot painter finishing a web page while a woman checks it with brass calipers' },
+  brand: { w: 1600, h: 1067, alt: 'Oil painting of a brass seal pressing violet wax onto an open swatch book' },
+  agency: { w: 1600, h: 1067, alt: 'Oil painting of a studio wall of client swatch books and a team reviewing reports' },
+  originality: { w: 1600, h: 1067, alt: 'Oil painting of one lime and violet tree in a row of clipped grey trees' },
+  'studio-preview': { w: 1600, h: 1067, alt: 'Oil painting of hands painting the last violet button onto a web page on an easel' },
+  labs: { w: 1600, h: 901, alt: 'Oil painting of an observatory full of brass instruments pointed at a screen of web pages' },
+  pricing: { w: 1600, h: 1067, alt: 'Oil painting of three glowing lanterns of different sizes on a shelf' },
   footer: { w: 1600, h: 686, alt: '' },
 };
 
