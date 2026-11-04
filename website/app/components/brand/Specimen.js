@@ -31,7 +31,7 @@ function paletteOf(b) {
   return out.slice(0, 14).map((c) => ({ ...c, weight: 1 + Math.log10(1 + c.count) }));
 }
 
-export function SpecimenHero({ b, eyebrow, actions }) {
+export function SpecimenHero({ b, eyebrow, actions, inline = false }) {
   const bg = b.colors.bg || (b.theme === 'dark' ? '#0d0e10' : '#ffffff');
   const ink = inkOn(bg);
   const palette = paletteOf(b);
@@ -44,7 +44,7 @@ export function SpecimenHero({ b, eyebrow, actions }) {
     [b.components.reduce((s, c) => s + (c.count || 0), 0), 'components'],
   ].filter(([v]) => v > 0);
   return (
-    <section className="spx-hero" style={{ '--spx-bg': bg, '--spx-ink': ink, '--spx-accent': b.colors.primary || ink }}>
+    <section className={`spx-hero${inline ? ' is-inline' : ''}`} style={{ '--spx-bg': bg, '--spx-ink': ink, '--spx-accent': b.colors.primary || ink }}>
       <div className="wrap spx-hero-inner">
         <div className="spx-hero-copy">
           {eyebrow}

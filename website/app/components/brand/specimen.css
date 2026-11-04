@@ -21,6 +21,13 @@
 .spx-back::before { content: '\2190\00a0'; }
 .spx-back:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
 
+.spx-hero.is-inline { margin-top: 0; padding-top: clamp(32px, 5vw, 56px); }
+
+.spx-kicker { font-size: 14px; font-weight: 600; color: var(--spx-ink); opacity: .75; }
+.spx-extract { margin-top: 8px; }
+.spx-extract .spx-sec .wrap, .spx-extract .spx-hero .wrap { width: 100%; max-width: none; padding-left: 0; padding-right: 0; }
+.spx-extract .spx-hero .wrap { padding-left: clamp(16px, 3vw, 32px); padding-right: clamp(16px, 3vw, 32px); }
+
 /* The palette: every colour at its share of the page, unfolding on load. */
 .spx-palette { list-style: none; margin: 0; padding: 0; display: flex; height: clamp(120px, 16vw, 200px); }
 .spx-palette li { position: relative; min-width: 10px; transform-origin: bottom; animation: spx-unfold .8s calc(.35s + var(--i) * 55ms) cubic-bezier(.2, .8, .2, 1) both; transition: flex-grow .5s cubic-bezier(.2, .8, .2, 1); }

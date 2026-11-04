@@ -6,6 +6,7 @@ import BrowserStage from './BrowserStage.js';
 import SystemRail from './SystemRail.js';
 import StageTicker from './StageTicker.js';
 import ResultViewer from '../ResultViewer.js';
+import ExtractSpecimen from '../brand/ExtractSpecimen';
 import { livePausedMessage } from '../../../lib/static-site.js';
 import { LIVE_API, apiFetch, paywallFrom } from '../../../lib/api.js';
 import { STRIPE_SAMPLE } from './sample.js';
@@ -276,6 +277,12 @@ export default function Theatre({
             <div className="thtr-actions">
             </div>
           </div>
+          <ExtractSpecimen
+            files={state.files}
+            host={hostOf(activeUrl)}
+            actions={<button type="button" className="btn" onClick={handleDownload} disabled={downloadBusy}>{downloadBusy ? 'Packing the files…' : 'Download every file'}</button>}
+          />
+          <h3 className="thtr-output-title thtr-files-title">The files</h3>
           <ResultViewer files={state.files} onDownloadZip={handleDownload} downloadBusy={downloadBusy} />
         </div>
       )}
