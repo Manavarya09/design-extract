@@ -28,6 +28,7 @@ const STATIC = [
   ['/bench', 'app/bench/page.js', 0.85],
   ['/pricing', 'app/pricing/page.js', 0.85],
   ['/labs', 'app/labs/page.js', 0.6],
+  ['/contact', 'app/contact/page.js', 0.5],
   ['/design-index/compare', 'app/design-index/compare/page.js', 0.5],
   ['/acceptable-use', 'app/acceptable-use/page.js', 0.3],
   ['/takedown', 'app/takedown/page.js', 0.3],

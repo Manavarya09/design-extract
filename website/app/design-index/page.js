@@ -32,7 +32,7 @@ export default function IndexPage() {
       </section>
       <section className="section" style={{ paddingBottom: 8 }}>
         <div className="wrap">
-          <p className="ix-optout">Read with robots.txt, ai.txt and TDMRep honoured. Want your site out? Write to <span>takedown@designlang.app</span> and it leaves on the next build. <a href="/takedown">How removal works</a>.</p>
+          <p className="ix-optout">Read with robots.txt, ai.txt and TDMRep honoured. Want your site out? Write to <span>manavarya0178@gmail.com</span> and it leaves on the next build. <a href="/takedown">How removal works</a>.</p>
         </div>
       </section>
     </main>

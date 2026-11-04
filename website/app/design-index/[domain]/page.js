@@ -74,7 +74,7 @@ export default async function IndexEntry({ params }) {
             <p>Text and background pairs below WCAG AA: <b>{e.a11y.failingPairs}</b></p>
           </div>
           <div className="ix-card is-wide">
-            <p className="ix-optout">Is this your site? To remove it, write to <span>takedown@designlang.app</span>; it leaves the index, the sitemap and the compare tool on the next build. Measure your own site any time: <code>npx designlang {domain}</code></p>
+            <p className="ix-optout">Is this your site? To remove it, write to <span>manavarya0178@gmail.com</span>; it leaves the index, the sitemap and the compare tool on the next build. Measure your own site any time: <code>npx designlang {domain}</code></p>
           </div>
         </div>
       </section>

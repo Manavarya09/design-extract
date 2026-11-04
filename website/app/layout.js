@@ -220,7 +220,12 @@ function Footer() {
             <a href="https://github.com/Manavarya09/design-extract/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Changelog</a>
           </div>
           <div className="ftr-col">
-            <span className="ftr-title">Integrations</span>
+            <span className="ftr-title">Contact</span>
+            <a href="/contact">Contact me</a>
+            <a href="mailto:manavarya0178@gmail.com">manavarya0178@gmail.com</a>
+            <a href="https://x.com/manavaryasingh" target="_blank" rel="noreferrer">X (@manavaryasingh)</a>
+            <a href="https://github.com/Manavarya09/design-extract/issues" target="_blank" rel="noreferrer">Report a bug</a>
+            <span className="ftr-title" style={{ marginTop: 14 }}>Integrations</span>
             <a href="/features#mcp">Claude Code (MCP)</a>
             <a href="/features#mcp">Cursor (MCP)</a>
             <a href="/features#mcp">Windsurf (MCP)</a>
@@ -238,6 +243,7 @@ function Footer() {
             <a href="/terms">Terms</a>
             <a href="/acceptable-use">Acceptable use</a>
             <a href="/takedown">Takedown</a>
+            <a href="/contact">Contact</a>
             <span>© {new Date().getFullYear()} designlang. MIT licensed.</span>
           </div>
         </div>

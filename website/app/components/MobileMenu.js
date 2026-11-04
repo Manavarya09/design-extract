@@ -55,6 +55,7 @@ export default function MobileMenu({ stars }) {
               <a href="/pricing" onClick={() => setOpen(false)}>Pricing</a>
               <a href="/features" onClick={() => setOpen(false)}>Features</a>
               <a href="/docs" onClick={() => setOpen(false)}>Docs</a>
+              <a href="/contact" onClick={() => setOpen(false)}>Contact</a>
               <a href="/changelog" onClick={() => setOpen(false)}>Changelog</a>
             </nav>
             <div className="nav-sheet-meta">

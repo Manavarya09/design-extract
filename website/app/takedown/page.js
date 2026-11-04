@@ -7,7 +7,7 @@ export const metadata = {
   alternates: { canonical: `${SITE_URL}/takedown` },
 };
 
-const EMAIL = 'takedown@designlang.app';
+const EMAIL = 'manavarya0178@gmail.com';
 
 export default function TakedownPage() {
   return (

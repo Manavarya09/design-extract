@@ -34,7 +34,7 @@ export default function AcceptableUsePage() {
       <p>Creating a brand file or re-theming to a brand means confirming: <strong>I own or am licensed to use this brand.</strong> designlang never copies logos or font files into your project.</p>
 
       <h2>If someone breaks this policy</h2>
-      <p>We may remove content and close accounts. To report misuse, write to <span className="legal-mail">abuse@designlang.app</span>.</p>
+      <p>We may remove content and close accounts. To report misuse, write to <span className="legal-mail">manavarya0178@gmail.com</span>.</p>
     </main>
   );
 }

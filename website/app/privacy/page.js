@@ -23,7 +23,7 @@ export default function PrivacyPage() {
       <p>designlang.app is a static site. There are no accounts, no sign-in and no forms that send us personal data. We do not set tracking cookies. Our host, Cloudflare, keeps standard request logs (such as IP address and the page requested) to run and protect the service.</p>
 
       <h2>Contact</h2>
-      <p>Questions about privacy: <a href="mailto:privacy@designlang.app">privacy@designlang.app</a>.</p>
+      <p>Questions about privacy: <a href="mailto:manavarya0178@gmail.com">manavarya0178@gmail.com</a>.</p>
     </main>
   );
 }

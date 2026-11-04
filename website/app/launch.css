@@ -140,3 +140,4 @@
 }
 .legal-mail { user-select: all; font-family: var(--ff-mono); color: var(--navy); }
 .legal ul { padding-left: 20px; line-height: 1.7; }
+.contact-link { justify-self: start; margin-top: 4px; font-weight: 700; color: var(--purple-ink); }

@@ -38,7 +38,7 @@ export default function TermsPage() {
       <p>Site owners can have their site removed from the Design Index and from Slop Score share pages. See <a href="/takedown">how removal works</a>.</p>
 
       <h2>Contact</h2>
-      <p><a href="mailto:hello@designlang.app">hello@designlang.app</a></p>
+      <p><a href="mailto:manavarya0178@gmail.com">manavarya0178@gmail.com</a></p>
     </main>
   );
 }
