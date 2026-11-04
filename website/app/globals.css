@@ -2287,16 +2287,7 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
 *:not([data-keep-radius], [data-keep-radius] *)::before,
 *:not([data-keep-radius], [data-keep-radius] *)::after { border-radius: 0 !important; }
 
-/* Footer: score box and designlang's own palette */
-.ftr-score { display: grid; gap: 8px; margin-top: 6px; }
-.ftr-score label { font-size: 14px; font-weight: 600; color: #fff; }
-.ftr-score > div { display: flex; border: 1px solid rgba(255,255,255,0.28); }
-.ftr-score > div:focus-within { border-color: var(--lime); }
-.ftr-score input { flex: 1; min-width: 0; padding: 12px 14px; border: 0; background: transparent; font: 500 15px var(--ff-sans); color: #fff; }
-.ftr-score input::placeholder { color: #8f91ad; }
-.ftr-score input:focus { outline: none; }
-.ftr-score button { flex: none; padding: 0 16px; border: 0; background: var(--lime); color: var(--navy); font: 700 14px var(--ff-sans); cursor: pointer; }
-.ftr-score button:hover { background: #e2fb8f; }
+/* Footer: designlang's own palette */
 .ftr-self { position: relative; z-index: 1; margin-top: clamp(48px, 7vw, 80px); }
 .ftr-self-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; font-size: 13px; color: #9a9cb8; }
 .ftr-self-head span:first-child { color: #fff; font-weight: 600; }

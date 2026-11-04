@@ -188,13 +188,6 @@ function Footer() {
           <p className="ftr-tag">
             Measures any site in a real browser, scores how generic it looks, and checks AI-built UI against your brand.
           </p>
-          <form className="ftr-score" action="/slop" method="get">
-            <label htmlFor="ftr-score-url">How generic does your site look?</label>
-            <div>
-              <input id="ftr-score-url" name="url" type="text" inputMode="url" autoComplete="off" placeholder="yoursite.com" required />
-              <button type="submit">Score it</button>
-            </div>
-          </form>
           <div className="ftr-actions">
             <a className="btn btn-sm" href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer">npm i designlang</a>
             <a className="btn btn-sm" href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noreferrer">GitHub</a>
