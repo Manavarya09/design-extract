@@ -7,7 +7,7 @@
 // config): on designlang.app just for the app routes, on app.designlang.app
 // for everything except /_next/. Every other request is a plain static asset
 // request, which Cloudflare does not bill.
-import { routeRequest } from '../lib/app-routes.js';
+import { routeRequest, absolutizeNext } from '../lib/app-routes.js';
 
 export function respond(request) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
@@ -25,6 +25,17 @@ export function respond(request) {
 
 export default {
   async fetch(request, env) {
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const route = routeRequest(request.url);
+      // Share pages live on the API server; pass them through under this host.
+      if (route.action === 'proxy') {
+        const res = await fetch(route.location, { method: request.method, headers: { accept: request.headers.get('accept') || 'text/html' } });
+        if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
+        const headers = new Headers(res.headers);
+        headers.delete('content-length');
+        return new Response(absolutizeNext(await res.text()), { status: res.status, headers });
+      }
+    }
     return respond(request) || env.ASSETS.fetch(request);
   },
 };

@@ -16,11 +16,24 @@ export const APP_ORIGIN = `https://${APP_HOST}`;
 // /dashboard (html_handling auto-trailing-slash).
 export const APP_HOME = '/dashboard';
 
+// Slop Score share pages are rendered by the API server; designlang.app/s/<id>
+// is the link people share.
+export const API_ORIGIN = 'https://api.designlang.app';
+export const PROXIED_PREFIX = '/s/';
+
+// A page proxied from the API server names its own build's assets as
+// /_next/...; under designlang.app those must come from the API host.
+export function absolutizeNext(html, origin = API_ORIGIN) {
+  return String(html)
+    .replace(/(\s(?:src|href)=["'])\/_next\//g, `$1${origin}/_next/`)
+    .replace(/url\((["']?)\/_next\//g, `url($1${origin}/_next/`);
+}
+
 // Every route that belongs to the product. A path matches a prefix when it
 // is the prefix itself or sits below it (/projects/view matches /projects).
 // /log is public (published changelogs); only /log/manage is the app.
 export const APP_PREFIXES = Object.freeze([
-  '/dashboard',
+  '/dashboard', '/brand', '/verify', '/studio-preview',
   '/retheme', '/guard', '/intel',
   '/projects', '/search', '/history',
   '/debt', '/fonts', '/monitors', '/compete', '/assistant', '/log/manage',
@@ -52,6 +65,7 @@ export function isSharedPath(pathname) {
  * What to do with a request URL:
  *   { action: 'pass' }                          serve the static file
  *   { action: 'redirect', location, status }    send the browser elsewhere
+ *   { action: 'proxy', location }               fetch it from the API server
  * Hosts other than the two (localhost, *.workers.dev previews) always pass,
  * so a preview serves every page.
  */
@@ -63,6 +77,7 @@ export function routeRequest(rawUrl) {
   const tail = `${path}${url.search}`;
 
   if (host === SITE_HOST) {
+    if (path.startsWith(PROXIED_PREFIX)) return { action: 'proxy', location: `${API_ORIGIN}${tail}` };
     if (isAppPath(path)) return { action: 'redirect', status: 301, location: `${APP_ORIGIN}${tail}` };
     return { action: 'pass' };
   }

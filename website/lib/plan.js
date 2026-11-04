@@ -84,9 +84,9 @@ export const PLANS = {
     perks: [
       'One shared, confirmed brand that every seat and every editor checks against',
       'PR checks on all your repos',
-      '5 seats, then $10 a month for each extra seat',
+      '5 seats included; more at $10 a month each (write to us to add them)',
       '1,500 credits a month, shared by the team',
-      'Slack and Figma variables from the brand file',
+      'DESIGN.md and DTCG tokens from the shared brand for every repo and editor',
     ],
   },
   agency: {
