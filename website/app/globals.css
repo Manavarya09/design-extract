@@ -2238,3 +2238,5 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
   .studio-page .pg-art-paint.is-hero,
   .acct-page .pg-art-paint.is-hero { height: auto; aspect-ratio: 1 / 1; }
 }
+.legal-mail { user-select: all; font-family: var(--ff-mono); color: var(--navy); }
+.legal > ul { padding-left: 20px; line-height: 1.7; }

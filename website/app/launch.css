@@ -138,3 +138,5 @@
   .slop-form input { padding: 12px 14px; }
   .stat-tiles { grid-template-columns: 1fr; }
 }
+.legal-mail { user-select: all; font-family: var(--ff-mono); color: var(--navy); }
+.legal ul { padding-left: 20px; line-height: 1.7; }

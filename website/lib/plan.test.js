@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { PLAN, FREE_RUNS, creditsLeft, nextResetAt, creditLine } from './plan.js';
 
 test('plan copy matches the decisions', () => {
-  assert.equal(PLAN.price, '$9');
-  assert.equal(PLAN.yearlyPrice, '$90');
-  assert.equal(PLAN.credits, 200);
+  assert.equal(PLAN.price, '$19');
+  assert.equal(PLAN.yearlyPrice, '$180');
+  assert.equal(PLAN.credits, 300);
   assert.equal(PLAN.projects, 10);
   assert.equal(PLAN.monitors, 10);
   assert.equal(FREE_RUNS, 3);
@@ -30,15 +30,27 @@ test('credit lines for Pro and Free', () => {
 
 import { PLANS, WORKSPACE_PLAN_KEYS, planPrice, enterpriseMailto } from './plan.js';
 
-test('Team and Agency copy matches the decisions', () => {
-  assert.deepEqual([PLANS.team.price, PLANS.team.yearlyPrice, PLANS.team.seats, PLANS.team.projects, PLANS.team.credits, PLANS.team.monitors],
-    ['$29', '$290', 5, 50, 1000, 25]);
-  assert.deepEqual([PLANS.agency.price, PLANS.agency.yearlyPrice, PLANS.agency.seats, PLANS.agency.projects, PLANS.agency.credits, PLANS.agency.monitors],
-    ['$79', '$790', 15, 200, 3500, 100]);
+import { FOUNDING, FREE_VERIFY_RUNS_COPY, foundingOpen } from './plan.js';
+
+test('launch prices: Free, Pro $19, Team $59 for 5 seats, Agency from $149', () => {
+  assert.deepEqual([PLANS.free.price, PLANS.free.verifyRuns, PLANS.free.brandFiles], ['$0', 5, 1]);
+  assert.deepEqual([PLANS.pro.price, PLANS.pro.yearlyPrice, PLANS.pro.credits, PLANS.pro.repos], ['$19', '$180', 300, 3]);
+  assert.deepEqual([PLANS.team.price, PLANS.team.seats, PLANS.team.extraSeat, PLANS.team.credits], ['$59', 5, '$10', 1500]);
+  assert.deepEqual([PLANS.agency.price, PLANS.agency.from], ['$149', true]);
   assert.deepEqual(WORKSPACE_PLAN_KEYS, ['team', 'agency']);
-  assert.equal(planPrice('team', 'year'), '$290/year');
-  assert.equal(planPrice('agency'), '$79/month');
+  assert.equal(planPrice('pro', 'year'), '$180/year');
+  assert.equal(planPrice('team'), '$59/month');
+  assert.equal(planPrice('agency'), 'from $149/month');
   assert.equal(planPrice('nope'), null);
+  assert.match(FREE_VERIFY_RUNS_COPY, /5 hosted checks/);
+});
+
+test('the founding offer: Pro at $99 a year for the first 100 buyers', () => {
+  assert.deepEqual(FOUNDING, { price: '$99', interval: 'year', limit: 100 });
+  assert.equal(foundingOpen(0), true);
+  assert.equal(foundingOpen(99), true);
+  assert.equal(foundingOpen(100), false);
+  assert.equal(foundingOpen(null), false, 'an unknown count closes the offer');
 });
 
 test('enterprise is a mailto', () => {

@@ -3,6 +3,7 @@
 // its source, or the date its data was captured) instead of the build time.
 // App, account, admin and share routes are not listed: they are noindex.
 
+import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,6 +22,15 @@ export const PRIVATE_PREFIXES = ['/api/'];
 // Static marketing pages: [path, source file under website/, priority].
 const STATIC = [
   ['/', 'app/page.js', 1.0],
+  ['/slop', 'app/slop/page.js', 0.95],
+  ['/leaderboard', 'app/leaderboard/page.js', 0.9],
+  ['/design-index', 'app/design-index/page.js', 0.9],
+  ['/bench', 'app/bench/page.js', 0.85],
+  ['/pricing', 'app/pricing/page.js', 0.85],
+  ['/labs', 'app/labs/page.js', 0.6],
+  ['/design-index/compare', 'app/design-index/compare/page.js', 0.5],
+  ['/acceptable-use', 'app/acceptable-use/page.js', 0.3],
+  ['/takedown', 'app/takedown/page.js', 0.3],
   ['/features', 'app/features/page.js', 0.9],
   ['/design-systems', 'app/design-systems/page.js', 0.9],
   ['/guides', 'app/guides/page.js', 0.8],
@@ -65,6 +75,11 @@ export function indexableRoutes() {
   const cmpDate = lastCommit('lib/marketing/compare.js');
   for (const slug of COMPARE_ORDER) routes.push({ path: `/compare/${slug}`, priority: 0.6, lastModified: cmpDate });
   for (const g of GUIDES) routes.push({ path: `/guides/${g.slug}`, priority: 0.8, lastModified: new Date(`${g.updated}T00:00:00Z`).toISOString() });
+  // Design Index entries: only sites still in the index (opt-outs leave on the next build).
+  try {
+    const list = JSON.parse(readFileSync(join(WEB, 'data', 'launch', 'index-list.json'), 'utf8'));
+    for (const e of list) if (/^[a-z0-9.-]+$/.test(e.domain)) routes.push({ path: `/design-index/${e.domain}`, priority: 0.4 });
+  } catch { /* not synced yet */ }
   const brands = publishedBrands(join(WEB, 'public', 'gallery'));
   for (const b of brands) routes.push({ path: `/design-system/${b.page}`, priority: 0.8, lastModified: b.generatedAt || undefined });
   // Gallery pages, except captures of a bot-check page (those are noindex).

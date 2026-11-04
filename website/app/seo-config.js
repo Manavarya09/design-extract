@@ -3,10 +3,10 @@ export const SITE_NAME = 'designlang';
 export const TWITTER = '@manavaryasingh';
 
 // Kept to search lengths: title <= 60 characters, description <= 160.
-export const SITE_TITLE = 'designlang: read any website’s design system';
+export const SITE_TITLE = 'designlang: Design Verification for AI-made UI';
 
 export const SITE_DESCRIPTION =
-  "Open-source CLI: reads any live site's colours, type and spacing and exports DTCG tokens, Tailwind, shadcn and rules for Cursor and Claude. npx designlang <url>.";
+  "Every AI can design; designlang knows if it's any good. Measure any site in a real browser, score how generic it looks, and check AI-built UI against your brand. Open-source CLI: npx designlang <url>.";
 
 // One clear, quotable definition, reused by llms.txt and JSON-LD.
 export const DEFINITION =
