@@ -2167,3 +2167,17 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
 .hero-copy .h1 { font-size: clamp(46px, 6.4vw, 96px); }
 .hero-side .lede { margin-top: 0; }
 @media (max-width: 960px) { .hero-art { aspect-ratio: 4 / 3; } .hero-copy { grid-template-columns: 1fr; } }
+
+/* Full-bleed home hero: the painting spans the viewport and starts at the very top,
+   under the floating nav. */
+.hero { padding-top: 0; }
+.hero-art {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: calc(-1 * (var(--nav-h) + 14px));
+  height: clamp(440px, 74vh, 780px);
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.hero-art img { object-position: 50% 38%; }
+@media (max-width: 960px) { .hero-art { height: auto; aspect-ratio: 1 / 1; } }
