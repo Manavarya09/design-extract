@@ -65,7 +65,24 @@ export function SpecimenNav({ items }) {
     <nav className="spx-nav" aria-label="On this page">
       <div className="wrap spx-nav-inner">
         {items.filter(([id]) => !present || present.has(id)).map(([id, label]) => (
-          <a key={id} href={`#${id}`} className={on === id ? 'is-on' : undefined} aria-current={on === id ? 'location' : undefined}>{label}</a>
+          <a
+            key={id}
+            href={`#${id}`}
+            className={on === id ? 'is-on' : undefined}
+            aria-current={on === id ? 'location' : undefined}
+            onClick={(e) => {
+              // Scroll without adding a history entry, so Back leaves the page.
+              const el = document.getElementById(id);
+              if (!el) return;
+              e.preventDefault();
+              const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+              history.replaceState(history.state, '', `#${id}`);
+              setOn(id);
+            }}
+          >
+            {label}
+          </a>
         ))}
       </div>
     </nav>
