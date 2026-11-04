@@ -5,7 +5,9 @@ import GalleryTabs from './GalleryTabs';
 import CopyAgentPrompt from './CopyAgentPrompt';
 import MotionLab from './MotionLab';
 import BrandLogo from '../../components/BrandLogo';
-import { loadBrands } from '../../../lib/brands/brands.js';
+import { loadBrands, getBrand } from '../../../lib/brands/brands.js';
+import { SpecimenHero, SpecimenColour, SpecimenSpace, SpecimenType, SpecimenMotion } from '../../components/brand/Specimen';
+import { SpecimenNav } from '../../components/brand/SpecimenClient';
 import { pageMeta } from '../../../lib/seo/meta.js';
 
 export const revalidate = 86400;
@@ -278,6 +280,7 @@ export default async function GalleryBrandPage({ params }) {
   const host = meta.host;
   const url = `https://${host}`;
   const dsPage = loadBrands().find((x) => x.slug === slug && x.valid)?.page;
+  const brand = dsPage ? getBrand(dsPage) : null;
   const primary = palette[0]?.hex || '#7f1d1d';
   const accent  = palette[1]?.hex || '#dc2626';
 
@@ -311,8 +314,28 @@ export default async function GalleryBrandPage({ params }) {
     : [];
 
   return (
-    <main>
-      {/* Hero */}
+    <main className={brand ? 'spx-skin' : undefined}>
+      {brand ? (
+        <>
+          <SpecimenHero
+            b={brand}
+            eyebrow={<a href="/gallery" className="spx-back">Gallery</a>}
+            actions={<>
+              <a href={`/gallery/${slug}/${slug}.brand.pdf`} className="btn" download={`${host}-brand.pdf`}>Download the brand book</a>
+              <a href={`/gallery/${slug}/brand.html`} target="_blank" rel="noreferrer" className="btn">Open the brand book</a>
+              <a href={`/design-system/${dsPage}`} className="btn">Colours, type and tokens</a>
+              <a href="#downloads" className="btn">All {fileCount} files</a>
+            </>}
+          />
+          <SpecimenNav items={[
+            ['spx-colour', 'Colour'], ['spx-space', 'Space'], ['tokens', 'Tokens'], ['spx-type', 'Type'], ['voice', 'Voice'], ['spx-motion', 'Motion'],
+            ['anatomy', 'Anatomy'], ['icons', 'Icons'], ['agent', 'Agent'], ['prompts', 'Prompts'], ['downloads', 'Files'],
+          ]} />
+          <SpecimenColour b={brand} />
+          <SpecimenSpace b={brand} />
+        </>
+      ) : (
+      <>
       <section className="gb-hero">
         <div className="wrap gb-hero-inner">
           <a href="/gallery" className="gb-back">&larr; Gallery</a>
@@ -358,23 +381,13 @@ export default async function GalleryBrandPage({ params }) {
         </div>
       </section>
 
-      {/* "vs them" strip */}
-      <section className="gb-vs-strip">
-        <div className="wrap"><div className="gb-vs-row">
-          <div>
-            <span className="gb-vs-label">vs design-extractor.com</span>
-            <p style={{ margin: '6px 0 0', color: 'var(--fg-2)', fontSize: 15 }}>
-              They surface <strong style={{ color: 'var(--fg)' }}>4 sections</strong> per brand (DESIGN.md · Tailwind · CSS · Tokens). designlang ships <strong style={{ color: 'var(--fg)' }}>{fileCount} artefacts</strong> for {host} and renders <strong style={{ color: 'var(--fg)' }}>12+ sections</strong> below.
-            </p>
-          </div>
-          <a href="/vs/design-extractor" className="btn btn-sm">See full comparison</a>
-        </div>
-        </div>
-      </section>
+      </>
+      )}
 
       {/* Tokens & code (expanded tabs) */}
       <section className="section gb-body" id="tokens">
-        <div className="wrap gb-grid">
+        <div className={`wrap gb-grid${brand ? ' is-full' : ''}`}>
+          {brand ? null : (
           <aside className="gb-side">
             <header className="gb-side-head">
               <h2 className="h3" style={{ margin: 0 }}>Palette</h2>
@@ -430,6 +443,7 @@ export default async function GalleryBrandPage({ params }) {
               </div>
             </>)}
           </aside>
+          )}
 
           <div className="gb-main">
             <GalleryTabs
@@ -474,8 +488,8 @@ export default async function GalleryBrandPage({ params }) {
         </div>
       </section>
 
-      {/* Typography */}
-      {font && (
+      {/* Typography: the measured scale when we have the brand, else a sample */}
+      {brand ? <SpecimenType b={brand} /> : font && (
         <section className="section" style={{ paddingTop: 32 }} id="typography">
           <div className="wrap">
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 22, flexWrap: 'wrap', gap: 10 }}>
@@ -541,8 +555,10 @@ export default async function GalleryBrandPage({ params }) {
         </section>
       )}
 
-      {/* Motion Lab — motionlang */}
-      {(motionDurations.length > 0 || motionEasings.length > 0) && (
+      {brand ? <SpecimenMotion b={brand} labHref={`/gallery/${slug}/${slug}-motion.html`} /> : null}
+
+      {/* Motion Lab — motionlang (the specimen's curves replace it on brand pages) */}
+      {!brand && (motionDurations.length > 0 || motionEasings.length > 0) && (
         <section className="section" style={{ paddingTop: 32 }} id="motion">
           <div className="wrap">
             <header style={{ marginBottom: 22 }}>

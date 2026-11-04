@@ -1276,6 +1276,7 @@ code, pre, kbd { font-family: var(--ff-mono); font-size: 13px; }
   align-items: start;
 }
 @media (max-width: 980px) { .gb-grid { grid-template-columns: 1fr; } }
+.gb-grid.is-full { grid-template-columns: minmax(0, 1fr); }
 
 .gb-side-head {
   display: flex; justify-content: space-between; align-items: baseline;
