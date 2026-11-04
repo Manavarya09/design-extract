@@ -28,7 +28,7 @@ const DRAW = {
     <svg viewBox="0 0 100 60" className="sp-svg"><rect x="30" y="10" width="40" height="10" rx="5" fill="#eceaf3" /><text x="50" y="17.5" textAnchor="middle" fontSize="6" fill="#55577a">New</text><rect x="16" y="27" width="68" height="8" rx="2" fill="#1b1d3a" /><rect x="26" y="40" width="48" height="8" rx="2" fill="#1b1d3a" /></svg>
   ),
   'accent-word-headline': () => (
-    <svg viewBox="0 0 100 60" className="sp-svg"><text x="50" y="36" textAnchor="middle" fontSize="13" fontWeight="700" fill="#1b1d3a">Design <tspan fill="#e11d48" fontStyle="italic">faster</tspan> now</text></svg>
+    <svg viewBox="0 0 100 60" className="sp-svg"><text x="50" y="35" textAnchor="middle" fontSize="10" fontWeight="700" fill="#1b1d3a">Design <tspan fill="#e11d48" fontStyle="italic">faster</tspan> now</text></svg>
   ),
   'tinted-icon-tiles': () => (
     <svg viewBox="0 0 100 60" className="sp-svg">{[18, 42, 66].map((x) => <g key={x}><rect x={x} y="18" width="18" height="18" rx="5" fill="#8b5cf6" opacity=".15" /><circle cx={x + 9} cy="27" r="4" fill="none" stroke="#8b5cf6" strokeWidth="1.6" /></g>)}</svg>
@@ -44,7 +44,7 @@ const DRAW = {
   ),
   'templated-display-face': () => <span className="sp-face sp-face-tight">Aa<small>Geist, tight</small></span>,
   'stat-strip': () => (
-    <svg viewBox="0 0 100 60" className="sp-svg">{['10K+', '99.9%', '4.9★'].map((t, i) => <text key={t} x={20 + i * 30} y="34" textAnchor="middle" fontSize="10" fontWeight="800" fill="#1b1d3a">{t}</text>)}</svg>
+    <svg viewBox="0 0 100 60" className="sp-svg">{['10K+', '99.9%', '4.9★'].map((t, i) => <text key={t} x={18 + i * 32} y="34" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#1b1d3a">{t}</text>)}</svg>
   ),
   'most-popular-tier': () => (
     <svg viewBox="0 0 100 60" className="sp-svg"><rect x="10" y="16" width="24" height="32" rx="3" fill="#eceaf3" /><rect x="38" y="10" width="24" height="40" rx="3" fill="#1b1d3a" /><rect x="66" y="16" width="24" height="32" rx="3" fill="#eceaf3" /><rect x="42" y="14" width="16" height="4" rx="2" fill="#d4f56b" /></svg>
