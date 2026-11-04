@@ -1,6 +1,6 @@
 {
   "source": "bin/design-extract.js",
-  "version": "13.3.2",
+  "version": "13.4.0",
   "root": {
     "name": "designlang",
     "description": "Extract the complete design language from any website",
@@ -328,6 +328,16 @@
         "variadic": false,
         "negated": true,
         "description": "skip writing the agent-native DESIGN.md (single-file, 8-section, YAML front matter)"
+      },
+      {
+        "flags": "--no-credit",
+        "short": null,
+        "long": "--no-credit",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": true,
+        "description": "leave the one-line \"Measured with designlang\" credit out of DESIGN.md and the Tailwind files"
       },
       {
         "flags": "--responsive-shots",
@@ -674,6 +684,86 @@
       ],
       "options": [],
       "usage": "designlang score <url>"
+    },
+    {
+      "name": "slop",
+      "description": "Score how generic a page looks: the known AI-design tells, each with what was measured and where",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--brand <file>",
+          "short": null,
+          "long": "--brand",
+          "arg": "file",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "also score how close the page is to a brand (DESIGN.md, DTCG tokens JSON, or { colors, fonts, radii } JSON)"
+        },
+        {
+          "flags": "--json",
+          "short": null,
+          "long": "--json",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "emit machine-readable JSON"
+        }
+      ],
+      "usage": "designlang slop <url> [options]"
+    },
+    {
+      "name": "verify-ui",
+      "description": "Check a UI against your brand at 390, 768 and 1280px (and dark mode): pass/fail, on-brand score, generic-AI-look score, and every drift with expected and actual values. localhost works.",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--brand <file|id>",
+          "short": null,
+          "long": "--brand",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "DESIGN.md or tokens file, or your brand id from designlang.app/brand (with DESIGNLANG_BRAND_TOKEN)",
+          "mandatory": true
+        },
+        {
+          "flags": "--viewports <list>",
+          "short": null,
+          "long": "--viewports",
+          "arg": "list",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "comma-separated widths",
+          "default": "390,768,1280"
+        },
+        {
+          "flags": "--json",
+          "short": null,
+          "long": "--json",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "emit machine-readable JSON"
+        }
+      ],
+      "usage": "designlang verify-ui <url> [options]"
     },
     {
       "name": "stats",
