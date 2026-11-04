@@ -12,16 +12,19 @@ import '../launch.css';
 
 export const metadata = {
   title: 'Slop Score: how generic does your site look? — designlang',
-  description: 'Paste any URL. A real browser reads the page and checks it for the ten tells of AI-made design, from indigo gradients to hero-then-three-cards. Every flag shows what was measured and where. Free.',
+  description: 'Paste any URL. A real browser reads the page and checks it for the measured tells of AI-made design, from indigo gradients to hero-then-three-cards. The score is free; the full report with fixes comes with Pro.',
   alternates: { canonical: 'https://designlang.app/slop' },
-  openGraph: { title: 'Slop Score — designlang', description: 'How generic does your site look? Ten measured tells of AI-made design, with evidence.' },
+  openGraph: { title: 'Slop Score — designlang', description: 'How generic does your site look? Measured in a real browser, not guessed.' },
 };
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 
 export default function SlopPage() {
   const calibration = launchData('slop-calibration');
-  const total = DETECTORS.reduce((n, d) => n + d.weight, 0);
+  // The classic tells are published with the open-source CLI; the rest are
+  // measured on the server and named only in the full report.
+  const classic = DETECTORS.filter((d) => !d.pageLevel);
+  const more = DETECTORS.length - classic.length;
   return (
     <main>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [breadcrumbLd([['designlang', '/'], ['Slop Score', '/slop']])] }} />
@@ -29,33 +32,44 @@ export default function SlopPage() {
         <div className="wrap pg-hero-grid">
           <div>
             <h1 className="h1">How <strong>generic</strong> does your site look?</h1>
-            <p className="lede">Paste any URL. A real browser reads the page and checks it for the ten tells of AI-made design. Every flag says what was measured and where, so you can see exactly why.</p>
-            <div className="pg-hero-cta slop-hero-tool"><SlopTool /></div>
+            <p className="lede">Paste any URL. A real browser reads the page and checks it for the measured tells of AI-made design. The score is free; the full report names every tell, where it is, and how to fix it.</p>
           </div>
           <Art name="slop" priority />
         </div>
+      </section>
+
+      <section className="section slop-section" aria-label="Score a page">
+        <div className="wrap slop-hero-tool"><SlopTool /></div>
       </section>
 
       <section className="section" aria-labelledby="tells-h">
         <div className="wrap">
           <header className="pg-section-head">
             <div>
-              <h2 id="tells-h" className="h2">The ten tells</h2>
-              <p className="lede">Deterministic checks over what the browser rendered. No model decides your score; the same page always gets the same number.</p>
+              <h2 id="tells-h" className="h2">What it looks for</h2>
+              <p className="lede">{DETECTORS.length} deterministic checks over what the browser rendered. No model decides your score; the same page always gets the same number. Here are the classic ten.</p>
             </div>
           </header>
           <ol className="plates">
-            {DETECTORS.map((d) => (
+            {classic.map((d) => (
               <li key={d.id} className="plate">
                 <TellSpecimen id={d.id} />
                 <div className="plate-text">
                   <h3>{d.label}</h3>
                   <p>{d.why}</p>
-                  <span className="plate-meta"><code>{d.id}</code> · weight {d.weight} of {total}</span>
+                  <span className="plate-meta"><code>{d.id}</code></span>
                 </div>
               </li>
             ))}
           </ol>
+          <div className="plates-more">
+            <div className="plates-more-art" aria-hidden>{Array.from({ length: 6 }, (_, i) => <i key={i} />)}</div>
+            <div>
+              <h3>{more} more tells, in the full report</h3>
+              <p>Measured in the browser on every read: type, layout, motion, iconography and theme tells we keep to ourselves, so the score stays hard to game. Pro reports name each one on your page and give the fix.</p>
+              <a className="btn-pill" href="/pricing">See Pro</a>
+            </div>
+          </div>
         </div>
       </section>
 

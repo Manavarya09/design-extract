@@ -155,16 +155,16 @@ function SlopSection() {
           <div className="cli-copy">
             <h2 id="sl-title" className="dp-h2">Every AI can design. designlang knows if it&rsquo;s any good.</h2>
             <p>
-              The Slop Score reads any page and checks it for the ten tells of AI-made design. Each flag shows what was
-              measured and where, and the same page always gets the same number.
+              The Slop Score reads any page in a real browser and checks it for {DETECTORS.length} measured tells of AI-made
+              design. The same page always gets the same number. A few of the classic ones:
             </p>
             <form className="hero-slop" action="/slop" method="get">
               <label htmlFor="home-slop-url" className="sr-only">Page to score</label>
               <input id="home-slop-url" name="url" type="text" inputMode="url" autoComplete="off" placeholder="Paste any URL, like linear.app" required />
               <button type="submit">Get its Slop Score</button>
             </form>
-            <ol className="sl-tells" aria-label="The ten tells">
-              {DETECTORS.map((d) => <li key={d.id}>{d.label}</li>)}
+            <ol className="sl-tells" aria-label="Classic tells">
+              {DETECTORS.filter((d) => !d.pageLevel).map((d) => <li key={d.id}>{d.label}</li>)}
             </ol>
           </div>
         </div>
@@ -174,7 +174,7 @@ function SlopSection() {
 }
 
 const FREE_TOOLS = [
-  { href: '/slop', art: 'slop', title: 'Slop Score', body: 'How generic does a page look? Ten measured tells of AI-made design, each with its evidence.' },
+  { href: '/slop', art: 'slop', title: 'Slop Score', body: 'How generic does a page look? A score out of 100, measured in a real browser.' },
   { href: '/leaderboard', art: 'leaderboard', title: 'AI Design Leaderboard', body: 'Which model designs on brand? Every model builds the same screens, and we measure them all.' },
   { href: '/design-index', art: 'index', title: 'The Design Index', body: 'The measured design systems of over a thousand sites. Compare any two.' },
   { href: '/bench', art: 'bench', title: 'DesignBench', body: 'How accurate is extraction? Hand-checked truth, every result published, misses first.' },

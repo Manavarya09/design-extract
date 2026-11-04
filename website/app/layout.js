@@ -203,8 +203,11 @@ function Footer() {
             <a href="/bench">DesignBench</a>
             <a href="/labs">Labs</a>
             <span className="ftr-title" style={{ marginTop: 14 }}>More</span>
+            <a href="/features">Features</a>
             <a href="/gallery">Gallery</a>
             <a href="/studio">Studio</a>
+            <a href="/motion">Motion</a>
+            <a href="/design-systems">Design systems</a>
             <a href="/spec">DESIGN.md spec</a>
           </div>
           <div className="ftr-col">

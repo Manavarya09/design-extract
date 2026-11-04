@@ -4,7 +4,7 @@
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ── Slop Score tool ─────────────────────────────────────────── */
-.slop-hero-tool { display: block; width: 100%; max-width: 640px; }
+.slop-hero-tool { display: block; width: 100%; }
 .slop-tool { display: grid; gap: 10px; }
 .slop-form { display: flex; gap: 8px; padding: 8px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-lift); }
 .slop-form input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0 18px; font: 500 17px var(--ff-sans); color: var(--fg); }
@@ -17,10 +17,7 @@
 .slop-error { padding: 16px 20px; border-radius: var(--radius); background: var(--purple-tint); color: var(--purple-ink); }
 .slop-error p { margin: 0; line-height: 1.5; }
 .slop-error code { font-family: var(--ff-mono); font-size: 13px; }
-.slop-out { margin-top: 18px; display: grid; gap: 16px; }
-.slop-share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
-.slop-share-open { font-weight: 600; color: var(--purple-ink); }
-.slop-cli { padding: 10px 14px; border-radius: 12px; background: var(--navy); color: #fff; font: 13px var(--ff-mono); }
+.slop-out { margin-top: 28px; display: grid; gap: 28px; }
 
 /* Specimen plates: each tell drawn, then named */
 .plates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 56px); border-top: 1px solid var(--hairline-2); }
@@ -222,3 +219,38 @@
 .legal-mail { user-select: all; font-family: var(--ff-mono); color: var(--navy); }
 .legal ul { padding-left: 20px; line-height: 1.7; }
 .contact-link { justify-self: start; margin-top: 4px; font-weight: 700; color: var(--purple-ink); }
+
+/* The tells that are named only in the full report */
+.plates-more { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: center; margin-top: 28px; padding: clamp(20px, 3vw, 32px); border-radius: var(--radius-lg); background: var(--surface); }
+.plates-more-art { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.plates-more-art i { aspect-ratio: 4 / 3; border-radius: 10px; background: repeating-linear-gradient(135deg, var(--raised) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px var(--hairline-2); }
+.plates-more h3 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; color: var(--navy); }
+.plates-more p { margin: 0 0 16px; max-width: 60ch; color: var(--fg-2); line-height: 1.55; }
+@media (max-width: 700px) { .plates-more { grid-template-columns: 1fr; } }
+
+/* Slop Score tool: the form, then the live read, then the report. */
+.slop-section { padding-top: 0; }
+.slop-form { max-width: 760px; }
+.slop-note { max-width: 760px; }
+.slop-live { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(260px, 5fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.slop-log { display: grid; gap: 18px; }
+.slop-log-title { margin: 0; font-size: 22px; letter-spacing: -0.02em; color: var(--navy); overflow-wrap: anywhere; }
+.slop-log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.slop-log li { display: flex; align-items: center; gap: 12px; padding: 9px 0; font-size: 16px; color: var(--fg-3); transition: color .3s ease; }
+.slop-log li.is-now { color: var(--navy); font-weight: 600; }
+.slop-log li.is-done { color: var(--fg-2); }
+.slop-log-dot { flex: none; position: relative; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--hairline-2); }
+.slop-log li.is-now .slop-log-dot { box-shadow: inset 0 0 0 2px var(--purple-btn); }
+.slop-log li.is-now .slop-log-dot::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--purple-btn); animation: slop-blink 1s ease-in-out infinite alternate; }
+.slop-log li.is-done .slop-log-dot { background: var(--lime); box-shadow: none; }
+.slop-log li.is-done .slop-log-dot::after { content: ''; position: absolute; left: 6px; top: 3px; width: 4px; height: 8px; border: solid var(--navy); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.slop-log-time { margin: 0; font: 13px var(--ff-mono); color: var(--fg-3); }
+@keyframes slop-blink { from { opacity: .35; } to { opacity: 1; } }
+.slop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; padding-top: 22px; border-top: 1px solid var(--hairline-2); }
+.slop-actions .btn-pill { padding-right: 22px; }
+.slop-actions-or { margin-left: auto; font-size: 14px; color: var(--fg-3); }
+@media (max-width: 900px) {
+  .slop-live { grid-template-columns: 1fr; }
+  .slop-actions-or { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .slop-log li.is-now .slop-log-dot::after { animation: none; } }

@@ -48,12 +48,16 @@ export default function MobileMenu({ stars }) {
               <span className="nav-burger-bar is-x2" />
             </button>
             <nav className="nav-sheet-links" aria-label="primary">
+              <a href="/features" onClick={() => setOpen(false)}>Features</a>
+              <a href="/gallery" onClick={() => setOpen(false)}>Gallery</a>
               <a href="/slop" onClick={() => setOpen(false)}>Slop Score</a>
               <a href="/leaderboard" onClick={() => setOpen(false)}>Leaderboard</a>
               <a href="/design-index" onClick={() => setOpen(false)}>Design Index</a>
               <a href="/bench" onClick={() => setOpen(false)}>DesignBench</a>
               <a href="/pricing" onClick={() => setOpen(false)}>Pricing</a>
-              <a href="/features" onClick={() => setOpen(false)}>Features</a>
+              <a href="/studio" onClick={() => setOpen(false)}>Studio</a>
+              <a href="/motion" onClick={() => setOpen(false)}>Motion</a>
+              <a href="/labs" onClick={() => setOpen(false)}>Labs</a>
               <a href="/docs" onClick={() => setOpen(false)}>Docs</a>
               <a href="/contact" onClick={() => setOpen(false)}>Contact</a>
               <a href="/changelog" onClick={() => setOpen(false)}>Changelog</a>
