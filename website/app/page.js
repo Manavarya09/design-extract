@@ -21,6 +21,19 @@ function Hero() {
     <section className="hero">
       <div className="wrap">
         <div className="hero-grid">
+          <div className="hero-art">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/art/hero-designer.webp"
+              srcSet="/art/hero-designer-820.webp 820w, /art/hero-designer.webp 1536w"
+              sizes="(max-width: 1480px) 100vw, 1480px"
+              width={1536}
+              height={1024}
+              alt="Oil painting of a designer in headphones at a desk, a monitor of colour swatches and type in front of her"
+              fetchPriority="high"
+            />
+          </div>
+
           <div className="hero-copy">
             <h1 className="h1">
               Read any <span className="nowrap">site&rsquo;s<span className="hero-squiggle-anchor" aria-hidden>
@@ -32,6 +45,7 @@ function Hero() {
               <br />
               <strong>design system</strong>
             </h1>
+            <div className="hero-side">
             <p className="lede">
               Paste a URL and a real browser reads its colours, type and spacing, then hands them
               back as tokens for Tailwind, Figma and your AI editor.
@@ -41,20 +55,9 @@ function Hero() {
               <CopyCmd cmd="npx designlang stripe.com" />
             </div>
             <p className="hero-note">Your first read here is free. Sign in for 3 more. The CLI is free and open source.</p>
+            </div>
           </div>
 
-          <div className="hero-art">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/art/hero-designer.webp"
-              srcSet="/art/hero-designer-820.webp 820w, /art/hero-designer.webp 1536w"
-              sizes="(max-width: 900px) 100vw, 46vw"
-              width={1536}
-              height={1024}
-              alt="Oil painting of a designer in headphones at a desk, a monitor of colour swatches and type in front of her"
-              fetchPriority="high"
-            />
-          </div>
         </div>
 
         <div className="logo-strip">
@@ -111,11 +114,11 @@ function ProofSection() {
         <header className="pf-head">
           <h2 id="pf-title" className="dp-h2">A better read, measured</h2>
           <p>
-            Every job is only as good as the read underneath it. We score it against hand-checked ground truth for
+            A token file is only as good as the read underneath it. We score it against hand-checked ground truth for
             each site, and run a rival extractor on the same sites with default settings.
           </p>
         </header>
-        <Art name="proof" className="is-banner pf-art" sizes="(max-width: 900px) 100vw, 1200px" />
+        <Art name="proof" className="pf-art" sizes="(max-width: 1480px) 100vw, 1480px" />
         <div className="pf-grid">
           <div className="pf-tile pf-tile-main">
             <span className="pf-num">7 of 8</span>
@@ -152,21 +155,21 @@ function CliSection() {
     <section className="section" aria-labelledby="cli-title">
       <div className="wrap">
         <div className="cli">
-          <div>
+          <Art name="cli" className="cli-art" sizes="(max-width: 1040px) 100vw, 56vw" />
+          <div className="cli-copy">
             <h2 id="cli-title" className="dp-h2">The CLI stays free</h2>
             <p>
-              The reader behind all three jobs is an open-source command-line tool. It runs on your machine with no
-              account and no key, and it will stay MIT licensed.
+              designlang is an open-source command-line tool. It runs on your machine with no account and no key,
+              and it will stay MIT licensed.
             </p>
             <CopyCmd cmd="npx designlang stripe.com" />
-            <Art name="cli" className="cli-art" sizes="(max-width: 1040px) 100vw, 40vw" />
-          </div>
           <ul className="cli-list">
             <li><b>Every output format</b><span>DTCG tokens, Tailwind, CSS variables, Figma variables, shadcn, SwiftUI, Compose, Flutter and WordPress.</span></li>
             <li><b>A local MCP server</b><span><code>npx designlang mcp</code> gives Claude Code, Cursor and Windsurf the tokens from your last read.</span></li>
             <li><b>A drift check for CI</b><span><code>npx designlang ci</code> fails a build when the live design system changes.</span></li>
             <li><b>Brand Check</b><span><code>npx designlang check</code> lints your code against the tokens.</span></li>
           </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -198,7 +201,8 @@ function FaqSection() {
 function SeoCopySection() {
   return (
     <section id="about" className="section seo-copy-section">
-      <div className="wrap-narrow seo-copy">
+      <div className="wrap story">
+      <div className="seo-copy">
         <h2 className="dp-h2">About designlang</h2>
         <div className="seo-prose">
           <p>
@@ -209,7 +213,8 @@ function SeoCopySection() {
             and runs a stdio <strong>MCP server</strong> for Claude Code, Cursor and Windsurf.
           </p>
         </div>
-        <Art name="ai" className="is-banner" sizes="(max-width: 900px) 100vw, 760px" />
+      </div>
+        <Art name="ai" className="story-art" sizes="(max-width: 900px) 100vw, 56vw" />
       </div>
     </section>
   );

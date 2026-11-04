@@ -3,7 +3,7 @@
 
 export const ART = {
   showcase: { w: 1600, h: 900, alt: 'Oil painting of tiny people carrying the colours, type and spacing off a giant web page lying in a field' },
-  proof: { w: 1600, h: 1067, alt: 'Oil painting of a hand holding a loupe over a violet paint swatch' },
+  proof: { w: 1600, h: 763, alt: 'Oil painting of eight framed website samples on a workbench, seven ticked off, a designer checking the last one' },
   cli: { w: 1600, h: 1067, alt: 'Oil painting of a developer on a rooftop at night with a laptop on his knees' },
   ai: { w: 1600, h: 1067, alt: 'Oil painting of a small robot at an easel copying a colour palette and type specimen' },
   faq: { w: 1600, h: 1600, alt: 'Oil painting of a person reading against a giant lavender question mark' },

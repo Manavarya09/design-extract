@@ -2157,3 +2157,13 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
 .pg-hero-grid > .pg-art-paint { order: -1; aspect-ratio: 21 / 9; }
 .pg-art-paint.is-hero { aspect-ratio: 21 / 9; margin: 0 0 clamp(28px, 4vw, 44px); }
 @media (max-width: 900px) { .pg-hero-grid > .pg-art-paint, .pg-art-paint.is-hero { aspect-ratio: 4 / 3; } }
+
+/* Home hero: the painting runs full width on top; the headline sits under it on the
+   left, the intro and the two ways in on the right. */
+.hero-grid { grid-template-columns: 1fr !important; gap: clamp(28px, 4vw, 48px); }
+.hero-art { aspect-ratio: 21 / 8; }
+.hero-art img { object-position: 50% 40%; }
+.hero-copy { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 24px clamp(32px, 5vw, 72px); align-items: end; }
+.hero-copy .h1 { font-size: clamp(46px, 6.4vw, 96px); }
+.hero-side .lede { margin-top: 0; }
+@media (max-width: 960px) { .hero-art { aspect-ratio: 4 / 3; } .hero-copy { grid-template-columns: 1fr; } }

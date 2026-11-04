@@ -358,9 +358,24 @@
 
 @media (max-width: 480px) { .mk-call { grid-template-columns: 1fr; } .mk-call-tool { overflow-wrap: normal; } }
 
-/* Paintings in the home sections */
-.pf-art { margin: 0 0 20px; }
-.cli-art { margin-top: 28px; }
-.faq-split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 64px); align-items: start; }
+/* Paintings in the home sections: the image leads, the words sit beside or on it. */
+.pf-art.pg-art-paint { aspect-ratio: 21 / 9; margin: 0; }
+.pf-art + .pf-grid { position: relative; z-index: 1; margin: -96px clamp(12px, 2.4vw, 28px) 0; }
+.pf-art + .pf-grid .pf-tile { min-height: 0; gap: 18px; box-shadow: 0 24px 48px -28px rgba(27, 29, 58, 0.45); }
+@media (max-width: 860px) { .pf-art.pg-art-paint { aspect-ratio: 4 / 3; } .pf-art + .pf-grid { margin: -40px 12px 0; } }
+
+.cli { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: stretch; padding: 0; background: none; }
+.cli-art.pg-art-paint { aspect-ratio: auto; min-height: 560px; height: 100%; }
+.cli-copy { display: flex; flex-direction: column; justify-content: center; padding: clamp(8px, 2vw, 24px) 0; }
+.cli-copy .cli-list { grid-template-columns: 1fr; gap: 0; margin-top: 28px; border-top: 1px solid var(--line, rgba(27, 29, 58, 0.12)); }
+.cli-copy .cli-list li { gap: 4px; padding: 16px 0; border-radius: 0; background: none; border-bottom: 1px solid var(--line, rgba(27, 29, 58, 0.12)); }
+@media (max-width: 1040px) { .cli-art.pg-art-paint { min-height: 0; aspect-ratio: 4 / 3; } }
+
+.faq-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: start; }
 .faq-art { position: sticky; top: 96px; }
-@media (max-width: 900px) { .faq-split { grid-template-columns: 1fr; } .faq-art { position: static; max-width: 420px; } }
+@media (max-width: 900px) { .faq-split { grid-template-columns: 1fr; } .faq-art { position: static; } }
+
+.story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+.story .seo-copy { padding: 0; }
+.story-art.pg-art-paint { aspect-ratio: 3 / 2; }
+@media (max-width: 900px) { .story { grid-template-columns: 1fr; } }
