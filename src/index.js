@@ -79,6 +79,7 @@ export async function extractDesignLanguage(url, options = {}) {
     layout: safeExtract(extractLayout, styles, { fluidValues: rawData.light.fluidValues || [], viewportWidth: rawData.light.viewport?.width }) || { gridCount: 0, flexCount: 0 },
     gradients: safeExtract(extractGradients, styles) || { count: 0 },
     surface: safeExtract(extractSurface, styles) || { accents: [], accentCount: 0, centredTextShare: null },
+    slopSignals: rawData.light.slopSignals || null,
     zIndex: safeExtract(extractZIndex, styles) || { allValues: [], issues: [] },
     icons: rawData.light.icons ? (safeExtract(extractIcons, rawData.light.icons) || { icons: [], count: 0 }) : { icons: [], count: 0 },
     fonts: rawData.light.fontData ? (safeExtract(extractFonts, rawData.light.fontData) || { fonts: [], systemFonts: [] }) : { fonts: [], systemFonts: [] },

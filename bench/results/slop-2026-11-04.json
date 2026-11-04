@@ -15,18 +15,20 @@
     },
     {
       "url": "https://stripe.com",
-      "score": 26,
+      "score": 16,
       "band": "distinct",
       "flags": [
-        "indigo-gradient"
+        "indigo-gradient",
+        "stat-strip"
       ]
     },
     {
       "url": "https://linear.app",
-      "score": 18,
+      "score": 21,
       "band": "distinct",
       "flags": [
-        "default-face-only"
+        "default-face-only",
+        "blurred-orbs"
       ]
     },
     {
@@ -49,17 +51,19 @@
     },
     {
       "url": "https://www.nytimes.com",
-      "skipped": "blank"
+      "skipped": "error-page"
     },
     {
       "url": "https://www.theguardian.com/uk",
-      "score": 0,
+      "score": 5,
       "band": "distinct",
-      "flags": []
+      "flags": [
+        "glass-cards"
+      ]
     },
     {
       "url": "https://www.bbc.co.uk",
-      "score": 26,
+      "score": 11,
       "band": "distinct",
       "flags": [
         "indigo-gradient"
@@ -67,7 +71,7 @@
     },
     {
       "url": "https://www.gov.uk",
-      "score": 18,
+      "score": 11,
       "band": "distinct",
       "flags": [
         "hero-three-cards"
@@ -75,15 +79,16 @@
     },
     {
       "url": "https://mailchimp.com",
-      "score": 18,
+      "score": 16,
       "band": "distinct",
       "flags": [
-        "glow-shadows"
+        "glow-shadows",
+        "accent-word-headline"
       ]
     },
     {
       "url": "https://www.dropbox.com",
-      "score": 9,
+      "score": 5,
       "band": "distinct",
       "flags": [
         "uniform-radius"
@@ -91,25 +96,28 @@
     },
     {
       "url": "https://slack.com",
-      "score": 26,
+      "score": 5,
       "band": "distinct",
       "flags": [
-        "indigo-gradient"
+        "stat-strip"
       ]
     },
     {
       "url": "https://www.shopify.com",
-      "score": 26,
+      "score": 16,
       "band": "distinct",
       "flags": [
-        "indigo-gradient"
+        "indigo-gradient",
+        "numbered-steps"
       ]
     },
     {
       "url": "https://www.pentagram.com",
-      "score": 0,
+      "score": 11,
       "band": "distinct",
-      "flags": []
+      "flags": [
+        "accent-word-headline"
+      ]
     },
     {
       "url": "https://www.collinsnyc.com",
@@ -129,7 +137,7 @@
     },
     {
       "url": "https://basecamp.com",
-      "score": 26,
+      "score": 11,
       "band": "distinct",
       "flags": [
         "indigo-gradient"
@@ -137,10 +145,12 @@
     },
     {
       "url": "https://www.nike.com",
-      "score": 9,
+      "score": 21,
       "band": "distinct",
       "flags": [
-        "centered-everything"
+        "centered-everything",
+        "hero-eyebrow-pill",
+        "numbered-steps"
       ]
     },
     {
@@ -165,7 +175,7 @@
     },
     {
       "url": "https://monzo.com",
-      "score": 18,
+      "score": 11,
       "band": "distinct",
       "flags": [
         "hero-three-cards"
@@ -173,13 +183,16 @@
     },
     {
       "url": "https://wise.com",
-      "score": 0,
+      "score": 16,
       "band": "distinct",
-      "flags": []
+      "flags": [
+        "hero-eyebrow-pill",
+        "numbered-steps"
+      ]
     },
     {
       "url": "https://www.duolingo.com",
-      "score": 9,
+      "score": 5,
       "band": "distinct",
       "flags": [
         "uniform-radius"
@@ -199,9 +212,11 @@
     },
     {
       "url": "https://www.wikipedia.org",
-      "score": 0,
+      "score": 11,
       "band": "distinct",
-      "flags": []
+      "flags": [
+        "accent-word-headline"
+      ]
     },
     {
       "url": "https://medium.com",
@@ -209,7 +224,7 @@
     },
     {
       "url": "https://www.etsy.com",
-      "skipped": "blank"
+      "skipped": "error-page"
     },
     {
       "url": "https://www.kickstarter.com",
@@ -217,22 +232,25 @@
     },
     {
       "url": "https://vimeo.com",
-      "score": 44,
-      "band": "mixed",
+      "score": 21,
+      "band": "distinct",
       "flags": [
         "indigo-gradient",
-        "glow-shadows"
+        "glow-shadows",
+        "glass-cards"
       ]
     },
     {
       "url": "https://www.squarespace.com",
-      "score": 0,
+      "score": 5,
       "band": "distinct",
-      "flags": []
+      "flags": [
+        "arrow-ctas"
+      ]
     },
     {
       "url": "https://panic.com",
-      "score": 9,
+      "score": 5,
       "band": "distinct",
       "flags": [
         "centered-everything"
@@ -240,7 +258,7 @@
     },
     {
       "url": "https://teenage.engineering",
-      "score": 9,
+      "score": 5,
       "band": "distinct",
       "flags": [
         "centered-everything"
@@ -254,9 +272,11 @@
     },
     {
       "url": "https://www.itsnicethat.com",
-      "score": 0,
+      "score": 11,
       "band": "distinct",
-      "flags": []
+      "flags": [
+        "accent-word-headline"
+      ]
     },
     {
       "url": "https://www.dezeen.com",
@@ -272,7 +292,7 @@
     },
     {
       "url": "https://area17.com",
-      "score": 26,
+      "score": 16,
       "band": "distinct",
       "flags": [
         "emoji-icons",
@@ -281,7 +301,7 @@
     },
     {
       "url": "https://www.instrument.com",
-      "score": 9,
+      "score": 5,
       "band": "distinct",
       "flags": [
         "uniform-radius"
@@ -289,19 +309,22 @@
     },
     {
       "url": "https://pitch.com",
-      "score": 26,
+      "score": 16,
       "band": "distinct",
       "flags": [
-        "indigo-gradient"
+        "blurred-orbs",
+        "numbered-steps"
       ]
     },
     {
       "url": "https://www.raycast.com",
-      "score": 44,
-      "band": "mixed",
+      "score": 21,
+      "band": "distinct",
       "flags": [
-        "indigo-gradient",
-        "glow-shadows"
+        "glow-shadows",
+        "glass-cards",
+        "numbered-steps",
+        "fake-window-chrome"
       ]
     },
     {
@@ -326,67 +349,97 @@
   "ai": [
     {
       "url": "https://ismyappslop.com/",
-      "score": 26,
+      "score": 21,
       "band": "distinct",
       "flags": [
-        "indigo-gradient"
+        "tracked-caps-labels",
+        "numbered-steps"
       ]
     },
     {
       "url": "https://lift-off.sh/",
-      "score": 0,
+      "score": 27,
       "band": "distinct",
-      "flags": []
+      "flags": [
+        "accent-word-headline",
+        "tracked-caps-labels"
+      ]
     },
     {
       "url": "https://glowcase.app/",
-      "score": 0,
-      "band": "distinct",
-      "flags": []
+      "score": 53,
+      "band": "mixed",
+      "flags": [
+        "hero-eyebrow-pill",
+        "tracked-caps-labels",
+        "blurred-orbs",
+        "ai-glyphs"
+      ]
     },
     {
       "url": "https://mycreato.com/",
-      "score": 18,
-      "band": "distinct",
+      "score": 69,
+      "band": "generic",
       "flags": [
-        "default-face-only"
+        "default-face-only",
+        "hero-eyebrow-pill",
+        "accent-word-headline",
+        "tinted-icon-tiles",
+        "numbered-steps",
+        "ai-glyphs"
       ]
     },
     {
       "url": "https://referable.dev/",
-      "score": 0,
-      "band": "distinct",
-      "flags": []
+      "score": 53,
+      "band": "mixed",
+      "flags": [
+        "gradient-text",
+        "hero-eyebrow-pill",
+        "blurred-orbs",
+        "ai-glyphs"
+      ]
     },
     {
       "url": "https://kalyvox.ai/",
-      "score": 35,
+      "score": 37,
       "band": "mixed",
       "flags": [
         "hero-three-cards",
-        "emoji-icons"
+        "emoji-icons",
+        "tracked-caps-labels"
       ]
     },
     {
       "url": "https://unitatlas.com/",
-      "score": 18,
-      "band": "distinct",
+      "score": 64,
+      "band": "mixed",
       "flags": [
-        "default-face-only"
+        "default-face-only",
+        "tinted-icon-tiles",
+        "blurred-orbs",
+        "glass-cards",
+        "numbered-steps",
+        "ai-glyphs"
       ]
     },
     {
       "url": "https://mfax.to/",
-      "score": 18,
-      "band": "distinct",
+      "score": 69,
+      "band": "generic",
       "flags": [
-        "glow-shadows"
+        "glow-shadows",
+        "accent-word-headline",
+        "tinted-icon-tiles",
+        "tracked-caps-labels",
+        "ai-glyphs",
+        "fake-window-chrome"
       ]
     },
     {
       "url": "https://tryrelia.com/",
-      "score": 35,
-      "band": "mixed",
+      "score": 21,
+      "band": "distinct",
       "flags": [
         "default-face-only",
         "left-border-accent"
@@ -394,79 +447,110 @@
     },
     {
       "url": "https://coupleshub.io/",
-      "score": 18,
-      "band": "distinct",
+      "score": 69,
+      "band": "generic",
       "flags": [
-        "default-face-only"
+        "default-face-only",
+        "gradient-text",
+        "accent-word-headline",
+        "blurred-orbs",
+        "glass-cards",
+        "stat-strip",
+        "stock-theme-tokens"
       ]
     },
     {
       "url": "https://grepjob.com/",
-      "score": 44,
-      "band": "mixed",
+      "score": 74,
+      "band": "generic",
       "flags": [
         "default-face-only",
         "uniform-radius",
-        "default-palette"
+        "default-palette",
+        "gradient-text",
+        "accent-word-headline",
+        "ai-glyphs"
       ]
     },
     {
       "url": "https://www.fluxr.ai/",
-      "score": 18,
-      "band": "distinct",
+      "score": 90,
+      "band": "generic",
       "flags": [
-        "default-face-only"
+        "default-face-only",
+        "gradient-text",
+        "accent-word-headline",
+        "tinted-icon-tiles",
+        "blurred-orbs",
+        "glass-cards",
+        "numbered-steps",
+        "ai-glyphs"
       ]
     },
     {
       "url": "https://siamferry.com/",
-      "score": 0,
+      "score": 16,
       "band": "distinct",
-      "flags": []
+      "flags": [
+        "tracked-caps-labels"
+      ]
     },
     {
       "url": "https://dachly.com/",
-      "score": 0,
+      "score": 5,
       "band": "distinct",
-      "flags": []
+      "flags": [
+        "glass-cards"
+      ]
     },
     {
       "url": "https://www.prilo.ai/",
-      "score": 61,
-      "band": "mixed",
+      "score": 80,
+      "band": "generic",
       "flags": [
         "indigo-gradient",
         "default-face-only",
-        "default-palette"
+        "default-palette",
+        "gradient-text",
+        "blurred-orbs",
+        "ai-glyphs"
       ]
     },
     {
       "url": "https://getnodecast.com/",
-      "score": 26,
+      "score": 0,
       "band": "distinct",
-      "flags": [
-        "indigo-gradient"
-      ]
+      "flags": []
     },
     {
       "url": "https://www.theloafapp.com/",
-      "score": 18,
+      "score": 32,
       "band": "distinct",
       "flags": [
-        "emoji-icons"
+        "emoji-icons",
+        "tracked-caps-labels",
+        "arrow-ctas"
       ]
     },
     {
       "url": "https://www.clipcutter.net/",
-      "score": 0,
+      "score": 16,
       "band": "distinct",
-      "flags": []
+      "flags": [
+        "numbered-steps",
+        "stock-theme-tokens"
+      ]
     },
     {
       "url": "https://www.creadefy.com/",
-      "score": 0,
-      "band": "distinct",
-      "flags": []
+      "score": 43,
+      "band": "mixed",
+      "flags": [
+        "gradient-text",
+        "hero-eyebrow-pill",
+        "accent-word-headline",
+        "glass-cards"
+      ]
     },
     {
       "url": "https://www.apichecker.io/",
@@ -476,7 +560,7 @@
     },
     {
       "url": "https://conferencegowhere.vercel.app/",
-      "score": 9,
+      "score": 5,
       "band": "distinct",
       "flags": [
         "uniform-radius"
@@ -484,13 +568,15 @@
     },
     {
       "url": "https://textformatter.ai/",
-      "score": 0,
+      "score": 16,
       "band": "distinct",
-      "flags": []
+      "flags": [
+        "tinted-icon-tiles"
+      ]
     },
     {
       "url": "https://dadaa.app/",
-      "score": 18,
+      "score": 11,
       "band": "distinct",
       "flags": [
         "hero-three-cards"
@@ -498,11 +584,13 @@
     },
     {
       "url": "https://clearfm.io/",
-      "score": 44,
+      "score": 43,
       "band": "mixed",
       "flags": [
-        "indigo-gradient",
-        "glow-shadows"
+        "glow-shadows",
+        "hero-eyebrow-pill",
+        "accent-word-headline",
+        "ai-glyphs"
       ]
     },
     {
@@ -513,7 +601,7 @@
     },
     {
       "url": "https://podnudge.com/",
-      "score": 53,
+      "score": 37,
       "band": "mixed",
       "flags": [
         "default-face-only",
@@ -524,43 +612,59 @@
     },
     {
       "url": "https://www.castbandit.com/",
-      "score": 96,
+      "score": 100,
       "band": "generic",
       "flags": [
         "indigo-gradient",
         "default-face-only",
         "hero-three-cards",
         "glow-shadows",
-        "default-palette"
+        "default-palette",
+        "gradient-text",
+        "hero-eyebrow-pill",
+        "accent-word-headline",
+        "blurred-orbs"
       ]
     },
     {
       "url": "https://egovex.app/",
-      "score": 44,
-      "band": "mixed",
+      "score": 90,
+      "band": "generic",
       "flags": [
         "indigo-gradient",
-        "default-palette"
+        "default-palette",
+        "hero-eyebrow-pill",
+        "tinted-icon-tiles",
+        "blurred-orbs",
+        "stat-strip",
+        "numbered-steps",
+        "ai-glyphs"
       ]
     },
     {
       "url": "https://notfoundjobs.com/",
-      "score": 18,
+      "score": 32,
       "band": "distinct",
       "flags": [
-        "default-palette"
+        "default-palette",
+        "hero-eyebrow-pill",
+        "stat-strip"
       ]
     },
     {
       "url": "https://greenhaven.framer.media/",
-      "score": 0,
+      "score": 21,
       "band": "distinct",
-      "flags": []
+      "flags": [
+        "accent-word-headline",
+        "glass-cards",
+        "stat-strip"
+      ]
     }
   ],
   "falseAlarmRate": 0,
-  "catchRate": 0.03333333333333333,
-  "flaggedRate": 0.26666666666666666,
+  "catchRate": 0.26666666666666666,
+  "flaggedRate": 0.5,
   "n": {
     "human": 40,
     "ai": 30
