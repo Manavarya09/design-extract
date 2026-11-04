@@ -7,7 +7,7 @@
 .spx-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: end; padding-bottom: clamp(28px, 4vw, 48px); }
 .spx-hero-copy { display: grid; gap: 14px; justify-items: start; }
 .spx-hero .mk-crumbs, .spx-hero .mk-crumbs a { color: var(--spx-ink); opacity: .75; }
-.spx-title { margin: 0; font-size: clamp(64px, 12vw, 184px); line-height: .86; letter-spacing: -0.06em; font-weight: 700; color: var(--spx-ink); overflow-wrap: anywhere; animation: spx-rise .9s cubic-bezier(.2, .8, .2, 1) both; }
+.spx-title { margin: 0 0 clamp(6px, 1.4vw, 22px); font-size: clamp(64px, 12vw, 184px); line-height: .96; letter-spacing: -0.06em; font-weight: 700; color: var(--spx-ink); overflow-wrap: anywhere; animation: spx-rise .9s cubic-bezier(.2, .8, .2, 1) both; }
 .spx-host { margin: 0; font: 15px var(--ff-mono); opacity: .72; animation: spx-rise .9s .08s cubic-bezier(.2, .8, .2, 1) both; }
 .spx-host span { font-family: var(--ff-sans); }
 .spx-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; animation: spx-rise .9s .16s cubic-bezier(.2, .8, .2, 1) both; }
@@ -17,7 +17,7 @@
 .spx-grade b { font-size: clamp(80px, 10vw, 150px); line-height: .8; font-weight: 700; letter-spacing: -0.06em; color: var(--spx-accent); }
 .spx-grade span { font: 13px var(--ff-mono); opacity: .72; }
 
-.spx-back { font-size: 14px; font-weight: 600; color: var(--spx-ink); opacity: .75; text-decoration: none; }
+.spx-back { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px 0 0; font-size: 15px; font-weight: 600; color: var(--spx-ink); opacity: .8; text-decoration: none; }
 .spx-back::before { content: '\2190\00a0'; }
 .spx-back:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
 
