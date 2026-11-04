@@ -15,7 +15,7 @@ export default function SignInDialog() {
   }, []);
   return (
     <dialog ref={ref} className="paywall" aria-labelledby="signin-title" aria-describedby="signin-body">
-      <button type="button" className="paywall-close" aria-label="Close" onClick={() => ref.current?.close()}>×</button>
+      <button type="button" className="paywall-close on-art" aria-label="Close" onClick={() => ref.current?.close()}><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
       <Art name="signin" className="signin-art" sizes="400px" alt="" />
       <h2 id="signin-title">Sign in for 3 more free reads</h2>
       <p id="signin-body">Your first browser read is free for everyone. Sign in and you get three more. Nothing to pay.</p>

@@ -59,7 +59,7 @@ export default function PaywallDialog() {
 
   return (
     <dialog ref={ref} className="paywall" onClose={() => setWall(null)} aria-labelledby="paywall-title" aria-describedby="paywall-body">
-      <button type="button" className="paywall-close" aria-label="Close" onClick={close}>×</button>
+      <button type="button" className="paywall-close" aria-label="Close" onClick={close}><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
       <h2 id="paywall-title">{copy.title}</h2>
       <p id="paywall-body">{copy.body}</p>
       {copy.gets.length > 0 && (

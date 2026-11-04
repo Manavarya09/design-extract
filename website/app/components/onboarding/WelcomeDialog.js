@@ -84,7 +84,7 @@ export default function WelcomeDialog() {
 
   return (
     <dialog ref={ref} className="paywall onb-welcome" onClose={onClose} aria-labelledby="onb-title" aria-describedby="onb-lede">
-      <button type="button" className="paywall-close" aria-label="Close" onClick={close}>×</button>
+      <button type="button" className="paywall-close" aria-label="Close" onClick={close}><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
       <h2 id="onb-title">What do you want to do?</h2>
       <p id="onb-lede">Pick one and we will set it up first. The other two stay on your dashboard.</p>
       <JobChoices steps={view.steps} onPick={pick} busy={busy} />
