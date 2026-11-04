@@ -359,7 +359,7 @@
 @media (max-width: 480px) { .mk-call { grid-template-columns: 1fr; } .mk-call-tool { overflow-wrap: normal; } }
 
 /* Paintings in the home sections: the image leads, the words sit beside or on it. */
-.pf-art.pg-art-paint { aspect-ratio: 21 / 9; margin: 0; }
+.pf-art.pg-art-paint { aspect-ratio: 21 / 8; width: 100vw; margin: 0 0 0 calc(50% - 50vw); border-radius: 0; }
 .pf-art + .pf-grid { position: relative; z-index: 1; margin: -96px clamp(12px, 2.4vw, 28px) 0; }
 .pf-art + .pf-grid .pf-tile { min-height: 0; gap: 18px; box-shadow: 0 24px 48px -28px rgba(27, 29, 58, 0.45); }
 @media (max-width: 860px) { .pf-art.pg-art-paint { aspect-ratio: 4 / 3; } .pf-art + .pf-grid { margin: -40px 12px 0; } }
