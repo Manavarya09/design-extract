@@ -50,17 +50,29 @@ function radiusCounts(design) {
   return (design.borders?.radii || []).filter((r) => r.value > 0 && r.value < 100);
 }
 
+
+// Page-level facts read in the browser (src/slop/signals.js). Older reads
+// have none, and then these detectors stay quiet rather than guess.
+const sig = (design) => design.slopSignals || {};
+
+// Faces generators reach for when told to avoid Inter.
+export const TEMPLATED_FACES = ['geist', 'space grotesk', 'instrument serif', 'syne', 'sora', 'cal sans', 'clash display', 'satoshi'];
+
+const ORIGIN_PILL = /^(new|introducing|now|beta|announcing|✨|✦|🎉|🚀)/i;
+
 export const DETECTORS = [
   {
     id: 'indigo-gradient',
     label: 'Indigo or violet gradient',
-    weight: 3,
+    weight: 2,
     why: 'Default indigo-to-purple gradients are the most common look of generated pages.',
     test(design) {
       const evidence = [];
       (design.gradients?.gradients || []).forEach((g, i) => {
+        // One indigo stop is a brand colour fading out (stripe.com, slack.com);
+        // the tell is indigo running into violet.
         const hits = (g.stops || []).map((s) => toHex(s.color)).filter((h) => h && isIndigo(h));
-        if (hits.length) evidence.push({ where: `gradient ${i + 1}`, value: g.raw || hits.join(', ') });
+        if (hits.length >= 2) evidence.push({ where: `gradient ${i + 1}`, value: g.raw || hits.join(', ') });
       });
       return { hit: evidence.length > 0, evidence };
     },
@@ -102,7 +114,7 @@ export const DETECTORS = [
   {
     id: 'glow-shadows',
     label: 'Coloured glow shadows',
-    weight: 2,
+    weight: 1,
     why: 'Zero-offset, wide-blur coloured shadows ("glows") are a generator favourite.',
     test(design) {
       const evidence = (design.shadows?.values || [])
@@ -184,7 +196,7 @@ export const DETECTORS = [
   {
     id: 'default-palette',
     label: 'Framework default colours',
-    weight: 2,
+    weight: 3,
     why: 'The brand colours are stock framework swatches (Tailwind indigo-500 and friends), not chosen ones.',
     test(design) {
       const evidence = [];
@@ -207,6 +219,206 @@ export const DETECTORS = [
       const share = design.surface?.centredTextShare;
       const hit = typeof share === 'number' && share >= 0.7;
       return { hit, evidence: hit ? [{ where: 'text blocks', value: `${Math.round(share * 100)}% of text area centred` }] : [] };
+    },
+  },
+  {
+    id: 'gradient-text',
+    pageLevel: true,
+    label: 'Gradient-filled headline',
+    weight: 3,
+    why: 'Headline text painted with a gradient is the most cited colour tell of generated pages, and it is harder to read than solid type.',
+    test(design) {
+      const evidence = (sig(design).gradientText || []).slice(0, 3).map((g) => ({ where: 'heading', value: g.text || g.value }));
+      return { hit: evidence.length > 0, evidence };
+    },
+  },
+  {
+    id: 'hero-eyebrow-pill',
+    pageLevel: true,
+    label: 'Pill badge above the headline',
+    weight: 2,
+    why: 'A small rounded "New" or "Introducing" badge over the hero headline is the stock opening of generated landing pages.',
+    test(design) {
+      const p = sig(design).eyebrowPill;
+      // A badge that links to a changelog is usually a real release note.
+      const releaseNote = p?.href && /changelog|blog|release|news/i.test(p.href);
+      const hit = !!p && !releaseNote && (ORIGIN_PILL.test(p.text) || p.text.split(' ').length <= 6);
+      return { hit, evidence: hit ? [{ where: 'above the main headline', value: p.text }] : [] };
+    },
+  },
+  {
+    id: 'accent-word-headline',
+    pageLevel: true,
+    label: 'One headline word picked out',
+    weight: 2,
+    why: 'One or two words of the headline set in an accent colour, another typeface or italics is a formula, not a decision.',
+    test(design) {
+      const list = sig(design).accentWord || [];
+      const evidence = list.slice(0, 3).map((a) => ({ where: `"${a.heading}"`, value: `"${a.word}" in a different ${a.how}` }));
+      return { hit: list.length >= 1, evidence };
+    },
+  },
+  {
+    id: 'tinted-icon-tiles',
+    pageLevel: true,
+    label: 'Icons in tinted squares',
+    weight: 3,
+    why: 'A line icon inside a pale, tinted rounded square tops nearly every generated feature card.',
+    test(design) {
+      const tiles = sig(design).iconTiles || [];
+      const hit = tiles.length >= 3;
+      return { hit, evidence: hit ? [{ where: `${tiles.length} icon tiles`, value: `${tiles[0].size}px, ${tiles[0].color}` }] : [] };
+    },
+  },
+  {
+    id: 'tracked-caps-labels',
+    pageLevel: true,
+    label: 'Tracked capitals over every heading',
+    weight: 3,
+    why: 'A tiny letter-spaced uppercase label above each section heading is a reflex of generated pages.',
+    test(design) {
+      const labels = sig(design).capsLabels || [];
+      const hit = labels.length >= 3;
+      return { hit, evidence: hit ? labels.slice(0, 4).map((t) => ({ where: 'label over a heading', value: t })) : [] };
+    },
+  },
+  {
+    id: 'blurred-orbs',
+    pageLevel: true,
+    label: 'Blurred orbs behind the content',
+    weight: 2,
+    why: 'Large, empty, heavily blurred blobs behind the hero are the default way generators "add depth".',
+    test(design) {
+      const orbs = sig(design).orbs || [];
+      return { hit: orbs.length > 0, evidence: orbs.slice(0, 3).map((o) => ({ where: `decoration ${o.size}px`, value: o.value })) };
+    },
+  },
+  {
+    id: 'glass-cards',
+    pageLevel: true,
+    label: 'Frosted glass on ordinary cards',
+    weight: 1,
+    why: 'Backdrop blur on static cards lowers contrast and layers nothing; menus and dialogs are left out.',
+    test(design) {
+      const glass = sig(design).glass || [];
+      const hit = glass.length >= 3;
+      return { hit, evidence: hit ? [{ where: `${glass.length} blocks`, value: glass[0].value }] : [] };
+    },
+  },
+  {
+    id: 'templated-display-face',
+    pageLevel: true,
+    label: 'The usual "tasteful" display face',
+    weight: 1,
+    why: 'Geist, Space Grotesk, Instrument Serif and friends, tightly tracked, are what a generator picks when told not to use Inter.',
+    test(design) {
+      const h = sig(design).headline;
+      if (!h) return { hit: false, evidence: [] };
+      const face = plainFamily(String(h.family).split(',')[0]).toLowerCase();
+      const host = String(design.meta?.url || '');
+      const own = face === 'geist' && /(^|\.)vercel\.com/.test(host.replace(/^https?:\/\//, '').split('/')[0]);
+      const tight = h.fontSize > 0 && h.letterSpacing <= -0.02 * h.fontSize;
+      const hit = TEMPLATED_FACES.includes(face) && tight && !own;
+      return { hit, evidence: hit ? [{ where: 'main headline', value: `${plainFamily(String(h.family).split(',')[0])}, ${(h.letterSpacing / h.fontSize).toFixed(3)}em tracking` }] : [] };
+    },
+  },
+  {
+    id: 'stat-strip',
+    pageLevel: true,
+    label: 'A row of round-number stats',
+    weight: 1,
+    why: '"10K+ users · 99.9% uptime · 4.9★" with nothing behind the numbers is filler.',
+    test(design) {
+      const strips = sig(design).statStrips || [];
+      return { hit: strips.length > 0, evidence: strips.slice(0, 2).map((s) => ({ where: 'stat row', value: s.join(' · ') })) };
+    },
+  },
+  {
+    id: 'most-popular-tier',
+    pageLevel: true,
+    label: 'Three plans, the middle one "most popular"',
+    weight: 1,
+    why: 'Three equal pricing cards with the middle one singled out is the template layout, whatever the plans are.',
+    test(design) {
+      const t = sig(design).popularTier;
+      return { hit: !!t, evidence: t ? [{ where: 'pricing', value: t.labels.join(' | ') }] : [] };
+    },
+  },
+  {
+    id: 'fade-up-everything',
+    pageLevel: true,
+    label: 'Every section fades up on scroll',
+    weight: 2,
+    why: 'Sections hidden until they slide up into view are decoration, and if the script fails the content stays invisible.',
+    test(design) {
+      const f = sig(design).fadeUp;
+      if (!f) return { hit: false, evidence: [] };
+      const hit = (f.below >= 3 && f.hidden / f.below >= 0.6) || f.aos >= 4;
+      return { hit, evidence: hit ? [{ where: 'sections below the fold', value: f.aos >= 4 ? `${f.aos} elements with data-aos` : `${f.hidden} of ${f.below} hidden until scrolled to` }] : [] };
+    },
+  },
+  {
+    id: 'numbered-steps',
+    pageLevel: true,
+    label: 'Decorative 01 / 02 / 03 markers',
+    weight: 1,
+    why: 'Big step numbers on content that is not a sequence stand in for real structure.',
+    test(design) {
+      // Scattered digits (ratings, dates, counts) are not steps: look for 1, 2, 3 in order.
+      const m = sig(design).stepMarkers || [];
+      const n = m.map((t) => parseInt(t, 10));
+      const hit = n.some((v, i) => v === 1 && n.indexOf(2, i) > i && n.indexOf(3, n.indexOf(2, i)) > n.indexOf(2, i));
+      return { hit, evidence: hit ? [{ where: `${m.length} markers`, value: m.slice(0, 4).join(' ') }] : [] };
+    },
+  },
+  {
+    id: 'arrow-ctas',
+    pageLevel: true,
+    label: 'An arrow on every button',
+    weight: 1,
+    why: 'When most buttons end in an arrow, the arrow stops meaning anything.',
+    test(design) {
+      const c = sig(design).ctas;
+      const hit = !!c && c.arrows >= 3 && c.arrows / Math.max(1, c.total) >= 0.5;
+      return { hit, evidence: hit ? [{ where: `${c.arrows} of ${c.total} buttons`, value: c.samples.join(' | ') }] : [] };
+    },
+  },
+  {
+    id: 'ai-glyphs',
+    pageLevel: true,
+    label: 'Sparkle, zap and rocket icons',
+    weight: 3,
+    why: 'Sparkles, lightning bolts and rockets are the icon version of "AI-powered".',
+    test(design) {
+      const g = sig(design).aiGlyphs || [];
+      const hit = g.length >= 2;
+      return { hit, evidence: hit ? [{ where: `${g.length} icons`, value: [...new Set(g)].join(', ') }] : [] };
+    },
+  },
+  {
+    id: 'fake-window-chrome',
+    pageLevel: true,
+    label: 'Fake window dots',
+    weight: 1,
+    why: 'Red, amber and green dots on a mock frame stand in for showing the real product.',
+    test(design) {
+      const n = sig(design).trafficLights || 0;
+      return { hit: n > 0, evidence: n ? [{ where: `${n} mock window${n > 1 ? 's' : ''}`, value: 'traffic-light dots' }] : [] };
+    },
+  },
+  {
+    id: 'stock-theme-tokens',
+    pageLevel: true,
+    label: 'Untouched component-library theme',
+    weight: 2,
+    why: 'The stock shadcn/ui radius and neutrals with nothing changed: the theme nobody chose.',
+    test(design) {
+      const t = sig(design).rootTokens || {};
+      const radius = /^0\.(5|625)rem$/.test(t['--radius'] || '');
+      const STOCK = /^(0 0% (3\.9|9|100|45\.1|89\.8|98)%|240 (10|5\.9|5\.3|4\.8|3\.7)% \d+(\.\d+)?%|oklch\((0\.145|0\.205|0\.556|0\.922|0\.985|1) 0 0\))$/;
+      const stock = ['--background', '--foreground', '--muted-foreground', '--border', '--ring'].filter((k) => STOCK.test((t[k] || '').trim()));
+      const hit = radius && stock.length >= 3;
+      return { hit, evidence: hit ? [{ where: ':root', value: `--radius ${t['--radius']}; stock ${stock.join(', ')}` }] : [] };
     },
   },
 ];

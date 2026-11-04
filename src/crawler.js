@@ -1,3 +1,4 @@
+import { collectSlopSignals } from './slop/signals.js';
 import { chromium } from 'playwright';
 import { launchChromium } from './browser.js';
 import { mkdirSync } from 'fs';
@@ -315,8 +316,12 @@ export async function crawlPage(url, options = {}) {
       motionRuntimeObs = await captureRuntimeMotion(page).catch(() => null);
     }
 
+    // Read before anything scrolls: sections that fade up on scroll are still
+    // hidden at this point, which is one of the things being measured.
+    const slopSignals = await page.evaluate(collectSlopSignals).catch(() => null);
     const lightData = await extractPageData(page, ignore, selector);
     lightData.cssCoverage = cssCoverage;
+    if (slopSignals) lightData.slopSignals = slopSignals;
     lightData.stackXray = await collectStackSignals(page, stackCapture, { cssCoverage }).catch(() => null);
     if (lightData.fontData) lightData.fontData.loadedFiles = [...loadedFontFiles];
     if (consentResult?.dismissed) lightData.consentDismissed = consentResult;

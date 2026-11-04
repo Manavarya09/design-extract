@@ -5,7 +5,7 @@ import { DETECTORS } from './detectors.js';
 import { toHex, deltaE } from './color.js';
 
 export const BANDS = { distinct: [0, 34], mixed: [35, 64], generic: [65, 100] };
-export const SATURATION = 0.6;
+export const SATURATION = 0.4;
 
 export function bandOf(score) {
   if (score >= BANDS.generic[0]) return 'generic';
@@ -16,6 +16,9 @@ export function bandOf(score) {
 export function scoreGeneric(design, detectors = DETECTORS) {
   const flags = [];
   let hitWeight = 0;
+  // A read without the page-level signals (older captures, cached reads) is
+  // scored on the checks it can answer, not marked down for the rest.
+  if (!design?.slopSignals) detectors = detectors.filter((d) => !d.pageLevel);
   const total = detectors.reduce((n, d) => n + d.weight, 0);
   for (const d of detectors) {
     let result;
@@ -25,7 +28,7 @@ export function scoreGeneric(design, detectors = DETECTORS) {
       flags.push({ id: d.id, label: d.label, why: d.why, weight: d.weight, evidence: result.evidence });
     }
   }
-  // Tells pile up: a page needs about 60% of the weighted tells, not all of
+  // Tells pile up: a page needs about 40% of the weighted tells, not all of
   // them, to look fully generic. Calibrated in bench/slop-calibrate.mjs.
   const score = total ? Math.min(100, Math.round((100 * hitWeight) / (SATURATION * total))) : 0;
   return { score, band: bandOf(score), flags };
@@ -112,7 +115,8 @@ export function scoreOnBrand(design, brand) {
 }
 
 const ERROR_TEXT = /\b(403|404|429|500|502|503)\b|access denied|forbidden|page not found|just a moment|verify you are (a )?human|attention required|are you a robot|checking your browser|captcha|request blocked|site can.t be reached/i;
-const LOGIN_TEXT = /^(sign in|log in|login|sign into)\b|sign in to continue|log in to continue|please (sign|log) in/i;
+// A title that starts with "Sign in", or says sign-in is needed anywhere.
+const LOGIN_TEXT = /(?:^(?:sign in|log in|login|sign into)\b)|(?:sign in to continue|log in to continue|please (?:sign|log) in)/i;
 const CONSENT_TEXT = /before you continue|we value your privacy|cookie (consent|settings|preferences)|your privacy choices|consent to cookies/i;
 
 export function unreadable(design) {
