@@ -36,20 +36,21 @@ function Hero() {
 
           <div className="hero-copy">
             <h1 className="h1">
-              Read any site&rsquo;s
+              Every AI can design.
               <br />
-              <strong>design system</strong>
+              <strong>designlang knows if it&rsquo;s any good.</strong>
             </h1>
             <div className="hero-side">
             <p className="lede">
-              Paste a URL and a real browser reads its colours, type and spacing, then hands them
-              back as tokens for Tailwind, Figma and your AI editor.
+              A real browser reads the page and measures it: how generic it looks, and how close it stays to your
+              brand. Try it on any site.
             </p>
-            <div className="hero-cta">
-              <a href="#demo" className="btn-pill">Read a site<span className="btn-pill-arrow"><Arrow /></span></a>
-              <CopyCmd cmd="npx designlang stripe.com" />
-            </div>
-            <p className="hero-note">Your first read here is free. Sign in for 3 more. The CLI is free and open source.</p>
+            <form className="hero-slop" action="/slop" method="get">
+              <label htmlFor="hero-slop-url" className="sr-only">Page to score</label>
+              <input id="hero-slop-url" name="url" type="text" inputMode="url" autoComplete="off" placeholder="Paste any URL, like linear.app" required />
+              <button type="submit">Get its Slop Score</button>
+            </form>
+            <p className="hero-note">Free, no account. Or read a whole design system: <a href="#demo">see it run</a>, or <code>npx designlang stripe.com</code></p>
             </div>
           </div>
 
@@ -147,6 +148,69 @@ function ProofSection() {
 }
 
 
+const FREE_TOOLS = [
+  { href: '/slop', art: 'slop', title: 'Slop Score', body: 'How generic does a page look? Ten measured tells of AI-made design, each with its evidence.' },
+  { href: '/leaderboard', art: 'leaderboard', title: 'AI Design Leaderboard', body: 'Which model designs on brand? Every model builds the same screens; we measure them all.' },
+  { href: '/design-index', art: 'index', title: 'The Design Index', body: 'The measured design systems of over a thousand sites. Compare any two.' },
+  { href: '/bench', art: 'bench', title: 'DesignBench', body: 'How accurate is extraction? Hand-sourced truth, every result published, misses first.' },
+];
+
+function FreeTools() {
+  return (
+    <section className="section" aria-labelledby="ft-title">
+      <div className="wrap">
+        <div className="ft-head">
+          <h2 id="ft-title" className="dp-h2">Four free tools, all measured</h2>
+          <p>No account, no model deciding the score. A real browser reads every page.</p>
+        </div>
+        <ul className="ft-grid">
+          {FREE_TOOLS.map((t) => (
+            <li key={t.href}>
+              <a href={t.href} className="ft-card">
+                <Art name={t.art} className="ft-art" sizes="(max-width: 900px) 100vw, 25vw" />
+                <span className="ft-title">{t.title}</span>
+                <span className="ft-body">{t.body}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function VerifySection() {
+  return (
+    <section className="section" aria-labelledby="vf-title">
+      <div className="wrap">
+        <div className="cli is-flip">
+          <Art name="verify" className="cli-art" sizes="(max-width: 1040px) 100vw, 56vw" />
+          <div className="cli-copy">
+            <h2 id="vf-title" className="dp-h2">Verify &amp; Fix, in your editor</h2>
+            <p>
+              Claude Code or Cursor builds a screen. designlang renders it at phone, tablet and desktop widths and in dark
+              mode, checks it against your confirmed brand, and hands back exactly what drifted. The editor fixes it and
+              checks again until it passes.
+            </p>
+            <pre className="vf-demo" aria-label="Example verify_ui result">{`verify_ui  localhost:3000/pricing
+
+FAIL  On brand 71/100   Generic look 38/100
+●  primary colour  390/1280px  expected #2f5d3a, found #6366f1
+●  button          1280px      expected 10px, found 6px
+●  Coloured glow shadows (generic AI tell)
+
+fix: Replace #6366f1 with #2f5d3a (var(--color-primary)).`}</pre>
+            <div className="hero-cta">
+              <a href="/pricing" className="btn-pill">See plans<span className="btn-pill-arrow"><Arrow /></span></a>
+              <CopyCmd cmd="npx designlang verify-ui localhost:3000 --brand DESIGN.md" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function CliSection() {
   return (
     <section className="section" aria-labelledby="cli-title">
@@ -222,6 +286,8 @@ export default function Home() {
     <main className="home">
       <JsonLd data={homeLd(FAQ)} />
       <Hero />
+      <FreeTools />
+      <VerifySection />
       <Showcase />
       <ProofSection />
       <CliSection />

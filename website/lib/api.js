@@ -1,6 +1,7 @@
 // The public site's API client. Browser reads go to the API server: one free
 // read without an account, three more once signed in. When those are used the
-// site points to the free CLI. There are no plans or prices here.
+// site points to the free CLI. Checkout starts here; everything else paid
+// lives in the app (app.designlang.app).
 import { supabase } from './supabase-browser.js';
 
 export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE || '').replace(/\/$/, '');
@@ -48,5 +49,20 @@ export async function paywallFrom(res, url = '') {
   return null;
 }
 
-export async function startCheckout() { return null; }
+// A Dodo hosted checkout for a plan; returns an error message, or navigates.
+export async function startCheckout(interval = 'month', { plan, workspaceId, founding } = {}) {
+  if (!API_BASE) return 'Checkout is not available in this build.';
+  const res = await apiFetch('/api/billing/checkout', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ interval, ...(plan && { plan }), ...(workspaceId && { workspace_id: workspaceId }), ...(founding && { founding: true }) }),
+  });
+  const body = await res.json().catch(() => null);
+  if (res.ok && body?.url) {
+    window.location.href = body.url;
+    return null;
+  }
+  if (res.status === 401) openPaywall('sign_in');
+  return body?.error || 'Could not start checkout.';
+}
 export async function openBillingPortal() { return null; }

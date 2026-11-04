@@ -170,7 +170,7 @@ function Footer() {
     <footer className="ftr">
       <Art name="footer" className="ftr-art" sizes="100vw" alt="" />
       <div className="ftr-cta">
-        <h2>Read any site’s design system from your terminal</h2>
+        <h2>Measure any page. Check every screen you ship.</h2>
         <a href="/docs/getting-started" className="btn-pill">
           Get started
           <span className="btn-pill-arrow" aria-hidden>
@@ -186,7 +186,7 @@ function Footer() {
             <span>designlang</span>
           </a>
           <p className="ftr-tag">
-            Reads any site’s design system in a real browser and hands it back as tokens for Tailwind, Figma and your AI editor. Free and open source.
+            Design Verification: measures any site in a real browser, scores how generic it looks, and checks AI-built UI against your brand. The CLI is free and open source.
           </p>
           <div className="ftr-actions">
             <a className="btn btn-sm" href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer">npm i designlang</a>
@@ -197,9 +197,14 @@ function Footer() {
         <div className="ftr-cols">
           <div className="ftr-col">
             <span className="ftr-title">Free tools</span>
+            <a href="/slop">Slop Score</a>
+            <a href="/leaderboard">AI Design Leaderboard</a>
+            <a href="/design-index">Design Index</a>
+            <a href="/bench">DesignBench</a>
+            <a href="/labs">Labs</a>
+            <span className="ftr-title" style={{ marginTop: 14 }}>More</span>
             <a href="/gallery">Gallery</a>
             <a href="/studio">Studio</a>
-            <a href="/motion">Motion analyzer</a>
             <a href="/spec">DESIGN.md spec</a>
           </div>
           <div className="ftr-col">
@@ -231,6 +236,8 @@ function Footer() {
           <div className="ftr-bottom-right">
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
+            <a href="/acceptable-use">Acceptable use</a>
+            <a href="/takedown">Takedown</a>
             <span>© {new Date().getFullYear()} designlang. MIT licensed.</span>
           </div>
         </div>

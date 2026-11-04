@@ -1,27 +1,36 @@
 // Plan copy for designlang.app. The limits themselves live in the `plans`
-// table (supabase/migrations/20261110000000_plans_and_credits.sql); the prices
-// are set on the two Dodo products. Keep this copy in step with both.
+// table (supabase/migrations, latest 20261120000100_launch_plans.sql); the
+// prices are set on the Dodo products. Keep this copy in step with both.
 
 export const FREE_RUNS = 3;
 
 export const PLAN = {
   name: 'Pro',
-  price: '$9',
+  price: '$19',
   period: 'month',
-  yearlyPrice: '$90',
-  yearlyNote: 'two months free',
-  credits: 200,
+  yearlyPrice: '$180',
+  yearlyNote: 'three months free',
+  credits: 300,
+  repos: 3,
   projects: 10,
   monitors: 10,
   docsSites: 3,
   perks: [
-    '200 credits a month for reads, Time Machine captures and Deep Crawls',
-    '10 projects and 10 monitors',
-    '3 hosted design-system docs sites, with versions, a password and a static ZIP export',
-    'Your run history, saved to your account',
-    'Cancel any time from your account page',
+    'Verify & Fix in Cursor and Claude Code: unlimited hosted checks, with a fix for every issue',
+    'PR checks on 3 repos against your confirmed brand',
+    'Originality check against up to 5 competitors',
+    'Studio preview: screens designed from your brand and checked before you see them',
+    '300 credits a month for reads and Studio previews',
   ],
 };
+
+// The founding offer: Pro for a year at this price, kept for as long as the
+// subscription runs, for the first FOUNDING.limit buyers.
+export const FOUNDING = { price: '$99', interval: 'year', limit: 100 };
+export const foundingOpen = (sold) => Number.isFinite(sold) && sold < FOUNDING.limit;
+
+export const FREE_VERIFY_RUNS = 5;
+export const FREE_VERIFY_RUNS_COPY = `${FREE_VERIFY_RUNS} hosted checks a month`;
 
 // What each plan gets of the three jobs (lib/marketing/jobs.js). These are
 // monthly allowances counted on their own, not paid for with credits.
@@ -58,40 +67,47 @@ export function jobLines(key) {
 export const PLANS = {
   free: {
     key: 'free', name: 'Free', price: '$0', yearlyPrice: '$0', seats: 1, credits: FREE_RUNS, projects: 1, monitors: 0, docsSites: 0,
+    verifyRuns: FREE_VERIFY_RUNS, brandFiles: 1,
     perks: [
-      'The CLI on your own machine: extraction, every output format, the local MCP server and the drift check',
-      `${FREE_RUNS} live runs on designlang.app`,
-      '1 project in the Vault',
+      'The CLI and local MCP server, unlimited: extraction, every format, slop and verify-ui on your machine',
+      'The Slop Score, Design Index, AI Design Leaderboard and DesignBench',
+      '1 confirmed brand file',
+      `${FREE_VERIFY_RUNS_COPY} from your editor`,
     ],
   },
   pro: {
-    key: 'pro', name: PLAN.name, price: PLAN.price, yearlyPrice: PLAN.yearlyPrice, seats: 1, credits: PLAN.credits,
+    key: 'pro', name: PLAN.name, price: PLAN.price, yearlyPrice: PLAN.yearlyPrice, seats: 1, credits: PLAN.credits, repos: PLAN.repos,
     projects: PLAN.projects, monitors: PLAN.monitors, perks: PLAN.perks,
   },
   team: {
-    key: 'team', name: 'Team', price: '$29', yearlyPrice: '$290', seats: 5, credits: 1000, projects: 50, monitors: 25, docsSites: 15,
+    key: 'team', name: 'Team', price: '$59', yearlyPrice: '$590', seats: 5, extraSeat: '$10', credits: 1500, projects: 50, monitors: 25, docsSites: 15,
     perks: [
-      'One shared brand and shared repos, so every seat checks against the same rules',
-      '5 seats, with owner, admin, editor and viewer roles',
-      '1,000 credits a month, shared by the whole team',
-      '50 projects, 25 monitors and 15 hosted docs sites',
-      'Comments on snapshots, tokens and components, with @mentions',
+      'One shared, confirmed brand that every seat and every editor checks against',
+      'PR checks on all your repos',
+      '5 seats, then $10 a month for each extra seat',
+      '1,500 credits a month, shared by the team',
+      'Slack and Figma variables from the brand file',
     ],
   },
   agency: {
-    key: 'agency', name: 'Agency', price: '$79', yearlyPrice: '$790', seats: 15, credits: 3500, projects: 200, monitors: 100, docsSites: 50,
+    key: 'agency', name: 'Agency', price: '$149', yearlyPrice: '$1,490', from: true, seats: 15, credits: 3500, projects: 200, monitors: 100, docsSites: 50,
     perks: [
-      'White-label briefs and reports under your studio’s name',
-      'Authenticated reads of client staging sites',
+      'A brand file for every client, checked in every editor and pull request',
+      'White-label proof-of-brand reports: every screen and PR, scored week by week',
       '15 seats and 3,500 shared credits a month',
-      '200 projects, 100 monitors and 50 hosted docs sites',
-      'Bulk runs and the HTTP API',
+      'The HTTP API',
     ],
   },
 };
 
 // The plans you can buy for a workspace, in the order they are shown.
 export const WORKSPACE_PLAN_KEYS = ['team', 'agency'];
+
+export const LABS = {
+  name: 'Labs',
+  email: 'manavarya0178@gmail.com',
+  perks: ['Private design evaluations of your model or app builder', 'Your own brand briefs and screens on the leaderboard engine', 'A written report with every score explained'],
+};
 
 export const ENTERPRISE = {
   name: 'Enterprise',
@@ -108,7 +124,8 @@ export function enterpriseMailto() {
 export function planPrice(key, interval = 'month') {
   const plan = PLANS[key];
   if (!plan) return null;
-  return interval === 'year' ? `${plan.yearlyPrice}/year` : `${plan.price}/month`;
+  const from = plan.from ? 'from ' : '';
+  return interval === 'year' ? `${from}${plan.yearlyPrice}/year` : `${from}${plan.price}/month`;
 }
 
 // The two ways to pay for Pro, keyed by billing interval.

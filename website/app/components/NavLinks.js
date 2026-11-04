@@ -5,10 +5,10 @@
 import { usePathname } from 'next/navigation';
 
 const LINKS = [
-  ['/features', 'Features'],
-  ['/gallery', 'Gallery'],
-  ['/studio', 'Studio'],
-  ['/motion', 'Motion'],
+  ['/slop', 'Slop Score'],
+  ['/leaderboard', 'Leaderboard'],
+  ['/design-index', 'Index'],
+  ['/pricing', 'Pricing'],
   ['/docs', 'Docs'],
 ];
 
