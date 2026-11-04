@@ -33,19 +33,20 @@ const REDIRECTS = `/badge/* /badge.svg 200
 `;
 
 // Next exports each OG image without an extension, so name its type. One rule
-// per image found in out/, so no pattern can match an HTML page by mistake.
+// per image would pass Cloudflare's 100-rule cap, so two splats cover them all;
+// no HTML page ends in "opengraph-image", so neither can catch a page.
 function ogHeaders(dir, base = '') {
-  const rules = [];
   for (const entry of readdirSync(`${dir}${base}`, { withFileTypes: true })) {
     const rel = `${base}/${entry.name}`;
     if (entry.isDirectory()) {
-      if (entry.name !== '_next' && !rel.startsWith('/gallery/')) rules.push(...ogHeaders(dir, rel));
+      if (entry.name !== '_next' && !rel.startsWith('/gallery/') && ogHeaders(dir, rel).length) return OG_RULES;
     } else if (entry.name === 'opengraph-image') {
-      rules.push(`${rel}\n  Content-Type: image/png\n`);
+      return OG_RULES;
     }
   }
-  return rules;
+  return [];
 }
+const OG_RULES = ['/opengraph-image\n  Content-Type: image/png\n', '/*/opengraph-image\n  Content-Type: image/png\n'];
 
 // Each .md alternate is served as markdown and points search engines at the
 // HTML page as the canonical copy, so the two never compete.
