@@ -21,7 +21,6 @@ function Column({ e, domain }) {
       <p><b>Fonts</b> {e.fonts.join(', ') || 'system'}</p>
       <p><b>Type scale</b> {e.typeScale.slice(0, 6).join(' / ')}px</p>
       <p><b>Spacing base</b> {e.spacingBase ? `${e.spacingBase}px` : '—'} · <b>Corners</b> {e.radii.join(', ') || '0'}px</p>
-      <p><span className={`band is-${e.slop.band}`}>Slop Score {e.slop.score}</span></p>
     </div>
   );
 }

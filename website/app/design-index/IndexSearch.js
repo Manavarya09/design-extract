@@ -1,27 +1,22 @@
 'use client';
 
-// The Design Index list: filter by name and by Slop band, 120 at a time.
+// The Design Index list: find a site by name, 120 at a time.
 import { useMemo, useState } from 'react';
 
-const BANDS = [['all', 'All'], ['distinct', 'Distinct'], ['mixed', 'Mixed'], ['generic', 'Generic']];
 const PAGE = 120;
 
 export default function IndexSearch({ list }) {
   const [q, setQ] = useState('');
-  const [band, setBand] = useState('all');
   const [shown, setShown] = useState(PAGE);
   const hits = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return list.filter((e) => (band === 'all' || e.band === band) && (!term || e.domain.includes(term)));
-  }, [q, band, list]);
+    return list.filter((e) => !term || e.domain.includes(term));
+  }, [q, list]);
   return (
     <div>
       <div className="ix-search">
         <label htmlFor="ix-q" className="sr-only">Find a site</label>
         <input id="ix-q" type="search" placeholder="Find a site, like stripe" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} />
-        <div className="ix-filter" role="group" aria-label="Slop band">
-          {BANDS.map(([k, label]) => <button key={k} type="button" aria-pressed={band === k} onClick={() => { setBand(k); setShown(PAGE); }}>{label}</button>)}
-        </div>
         <span className="ix-count" aria-live="polite">{hits.length.toLocaleString('en-US')} sites</span>
       </div>
       <ul className="ix-grid">

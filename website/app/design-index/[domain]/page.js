@@ -27,7 +27,6 @@ export async function generateMetadata({ params }) {
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
-const BAND = { distinct: 'Looks distinct', mixed: 'Some generic tells', generic: 'Looks generic' };
 
 export default async function IndexEntry({ params }) {
   const { domain } = await params;
@@ -43,7 +42,6 @@ export default async function IndexEntry({ params }) {
           <h1 className="h1" style={{ overflowWrap: 'anywhere' }}>{domain}</h1>
           <p className="lede">Measured in a real browser on {new Date(e.readAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. For reference and benchmarking.</p>
           <div className="pg-hero-cta">
-            <span className={`band is-${e.slop.band}`}>{BAND[e.slop.band]} · Slop Score {e.slop.score}</span>
             <a className="btn-pill" href={`/design-index/compare?a=${domain}`}>Compare with another site</a>
           </div>
         </div>
