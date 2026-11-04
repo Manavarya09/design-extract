@@ -8,7 +8,8 @@
     "start": "next start",
     "build:static": "node scripts/build-static.mjs",
     "e2e:prereqs": "echo 'e2e needs a LOCAL stack: (1) Docker running, then in website/: SUPABASE_AUTH_EMAIL_ENABLE_SIGNUP=true supabase start && supabase db reset; (2) website/.env.local with the local Supabase URL and keys, DESIGNLANG_HOSTED_GUARD=1, EGRESS_FIREWALL=1, DATA_DIR, DODO_WEBHOOK_SECRET and the other secrets (no ANTHROPIC/OPENAI/Dodo/Resend keys); (3) the app on http://127.0.0.1:3002 (npm run dev -- -H 127.0.0.1 -p 3002, or npm run build then NODE_ENV=production PORT=3002 node server/api-server.mjs; port 3000 stays free for real OAuth); (4) the worker: node --env-file=.env.local worker/index.mjs; (5) npx playwright install chromium once. The suite seeds its users itself (scripts/e2e-seed.mjs, localhost only) and reads real sites over the network.'",
-    "e2e": "npm run e2e:prereqs --silent && playwright test"
+    "e2e": "npm run e2e:prereqs --silent && playwright test",
+    "prebuild:static": "node scripts/sync-launch-data.mjs"
   },
   "dependencies": {
     "@sparticuz/chromium": "^147.0.0",
