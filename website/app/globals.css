@@ -1478,7 +1478,7 @@ footer.ftr {
 .ftr-actions .btn:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
 .ftr-cols {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px 32px;
 }
 @media (max-width: 1100px) { .ftr-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

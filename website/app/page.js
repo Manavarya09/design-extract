@@ -36,12 +36,7 @@ function Hero() {
 
           <div className="hero-copy">
             <h1 className="h1">
-              Read any <span className="nowrap">site&rsquo;s<span className="hero-squiggle-anchor" aria-hidden>
-                <svg className="hero-squiggle" viewBox="0 0 120 60" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M6 48C22 20 40 10 52 22s-6 30 12 26S96 22 110 10" />
-                  <path d="M94 8l16 2-4 15" />
-                </svg>
-              </span></span>
+              Read any site&rsquo;s
               <br />
               <strong>design system</strong>
             </h1>
@@ -94,7 +89,7 @@ function Showcase() {
               </span>
             </div>
             <div className="app-body">
-              <Theatre autoStart="stripe.com" redirectOnSubmit />
+              <Theatre reel="/demo/stripe-reel.ndjson" redirectOnSubmit />
             </div>
           </div>
         </div>

@@ -201,8 +201,6 @@ function Footer() {
             <a href="/studio">Studio</a>
             <a href="/motion">Motion analyzer</a>
             <a href="/spec">DESIGN.md spec</a>
-            <a href="/vs/design-extractor">vs design-extractor</a>
-            <a href="/compare/dembrandt">vs Dembrandt</a>
           </div>
           <div className="ftr-col">
             <span className="ftr-title">Docs</span>
@@ -223,13 +221,6 @@ function Footer() {
             <a href="/features#mcp">Windsurf (MCP)</a>
             <a href="/docs/figma-plugin">Figma plugin</a>
             <a href="/docs/github-action">GitHub Action</a>
-          </div>
-          <div className="ftr-col">
-            <span className="ftr-title">Crawlers</span>
-            <a href="/llms.txt">llms.txt</a>
-            <a href="/sitemap.xml">sitemap.xml</a>
-            <a href="/robots.txt">robots.txt</a>
-            <a href="/badge/stripe.com" target="_blank" rel="noreferrer">badge api</a>
           </div>
         </div>
 

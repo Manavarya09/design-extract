@@ -31,6 +31,8 @@ export default function Theatre({
   compact = false,
   big = false,
   redirectOnSubmit = false,
+  // A recorded read (NDJSON) to play on a loop instead of calling the server.
+  reel = null,
 }) {
   const [state, dispatch] = useReducer(theatreReducer, initialTheatreState);
   const [activeUrl, setActiveUrl] = useState(autoStart || '');
@@ -38,12 +40,16 @@ export default function Theatre({
   const [downloadBusy, setDownloadBusy] = useState(false);
   const inputRef = useRef(null);
   const runningRef = useRef(false);
+  const rootRef = useRef(null);
 
   // When embedded on the homepage we don't run inline — submitting opens the
   // dedicated big /watch page. Elsewhere (the /watch page itself) we run here.
   const go = useCallback((rawUrl) => {
     const url = (rawUrl || '').trim();
-    if (!url) return;
+    if (!url) {
+      if (redirectOnSubmit) window.location.href = '/watch';
+      return;
+    }
     if (redirectOnSubmit) {
       const full = url.startsWith('http') ? url : `https://${url}`;
       window.location.href = `/watch?u=${encodeURIComponent(full)}`;
@@ -161,18 +167,59 @@ export default function Theatre({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoStart, live]);
 
+  // The homepage plays a recorded stripe.com read on a loop, paced by its
+  // frame timestamps. It starts once the reader scrolls into view and never
+  // touches the server; a real read happens on /watch.
+  useEffect(() => {
+    if (!reel || !rootRef.current) return undefined;
+    let stop = false;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const play = async () => {
+      let events;
+      try {
+        const text = await fetch(reel).then((r) => r.text());
+        events = text.split('\n').filter(Boolean).map((l) => JSON.parse(l));
+      } catch {
+        return;
+      }
+      while (!stop) {
+        setActiveUrl('https://stripe.com');
+        dispatch({ type: 'start' });
+        let clock = 0;
+        for (const e of events) {
+          if (stop) return;
+          const at = e.type === 'frame' && typeof e.t === 'number' ? Math.max(e.t, clock + 20) : clock + 35;
+          await sleep(at - clock);
+          clock = at;
+          dispatch(e);
+        }
+        // The reel carries no files; mark the run done rather than timed out.
+        dispatch({ type: 'files', files: null });
+        await sleep(5000);
+      }
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      play();
+    }, { rootMargin: '200px' });
+    io.observe(rootRef.current);
+    return () => { stop = true; io.disconnect(); };
+  }, [reel]);
+
   const onSubmit = useCallback((e) => {
     e.preventDefault();
     go(inputRef.current?.value || '');
   }, [go]);
 
-  const streaming = state.status === 'streaming';
+  // A looping reel never locks the form: typing or clicking always leads to /watch.
+  const streaming = state.status === 'streaming' && !reel;
   // Nothing has run or replayed yet: show the sample read instead of empty boxes.
   const idle = !streaming && !state.frame && state.swatches.length === 0 && !state.summary;
   const stageLabel = state.stage ? STAGE_LABEL[state.stage] || state.stage : null;
 
   return (
-    <div className={`thtr ${compact ? 'is-compact' : ''} ${big ? 'is-big' : ''}`}>
+    <div ref={rootRef} className={`thtr ${compact ? 'is-compact' : ''} ${big ? 'is-big' : ''}`}>
       <form className="thtr-form" onSubmit={onSubmit}>
         <span className="thtr-form-prefix">https://</span>
         <input
