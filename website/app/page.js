@@ -7,6 +7,7 @@ import JsonLd from './components/marketing/JsonLd';
 import { homeLd } from '../lib/marketing/schema.js';
 import './home.css';
 import Art from './components/Art';
+import { DETECTORS } from '../../src/slop/detectors.js';
 
 function Arrow() {
   return (
@@ -36,21 +37,20 @@ function Hero() {
 
           <div className="hero-copy">
             <h1 className="h1">
-              Every AI can design.
+              Read any site&rsquo;s
               <br />
-              <strong>designlang knows if it&rsquo;s any good.</strong>
+              <strong>design system</strong>
             </h1>
             <div className="hero-side">
             <p className="lede">
-              A real browser reads the page and measures it: how generic it looks, and how close it stays to your
-              brand. Try it on any site.
+              Paste a URL and a real browser reads its colours, type and spacing, then hands them
+              back as tokens for Tailwind, Figma and your AI editor.
             </p>
-            <form className="hero-slop" action="/slop" method="get">
-              <label htmlFor="hero-slop-url" className="sr-only">Page to score</label>
-              <input id="hero-slop-url" name="url" type="text" inputMode="url" autoComplete="off" placeholder="Paste any URL, like linear.app" required />
-              <button type="submit">Get its Slop Score</button>
-            </form>
-            <p className="hero-note">Free, no account. Or read a whole design system: <a href="#demo">see it run</a>, or <code>npx designlang stripe.com</code></p>
+            <div className="hero-cta">
+              <a href="#demo" className="btn-pill">Read a site<span className="btn-pill-arrow"><Arrow /></span></a>
+              <CopyCmd cmd="npx designlang stripe.com" />
+            </div>
+            <p className="hero-note">Your first read here is free. Sign in for 3 more. The CLI is free and open source.</p>
             </div>
           </div>
 
@@ -104,7 +104,7 @@ function Showcase() {
 
 
 
-// From bench/results/2026-11-03-after.md and 2026-09-15-baseline.md.
+// From bench/results/2026-11-04.md: 111 sites with hand-checked truth.
 function ProofSection() {
   return (
     <section className="section" aria-labelledby="pf-title">
@@ -112,31 +112,29 @@ function ProofSection() {
         <header className="pf-head">
           <h2 id="pf-title" className="dp-h2">A better read, measured</h2>
           <p>
-            A token file is only as good as the read underneath it. We score it against hand-checked ground truth for
-            each site, and run a rival extractor on the same sites with default settings.
+            A token file is only as good as the read underneath it. We score every read against hand-checked ground
+            truth for each site, run a rival extractor on the same sites with default settings, and publish the misses.
           </p>
         </header>
         <Art name="proof" className="pf-art" sizes="(max-width: 1480px) 100vw, 1480px" />
         <div className="pf-grid">
           <div className="pf-tile pf-tile-main">
-            <span className="pf-num">7 of 8</span>
-            <span className="pf-label">sites where designlang named the right brand colour, within ΔE 10. Dembrandt named 4 of 8.</span>
+            <span className="pf-num">89 of 101</span>
+            <span className="pf-label">sites where designlang named the right body font. Dembrandt named 87.</span>
           </div>
           <div className="pf-tile">
-            <span className="pf-num">10.3s</span>
-            <span className="pf-label">median time for a full read. Dembrandt took 29.4s on the same machine.</span>
+            <span className="pf-num">7.9s</span>
+            <span className="pf-label">median time for a full read. Dembrandt took 23.9s on the same machine.</span>
           </div>
           <div className="pf-tile">
-            <span className="pf-num">8 of 8</span>
-            <span className="pf-label">body fonts named correctly. Both tools got all eight.</span>
+            <span className="pf-num">32 of 53</span>
+            <span className="pf-label">sites where designlang named the brand colour, within ΔE 10. Dembrandt named 26. This is the number we are working on.</span>
           </div>
         </div>
         <p className="pf-source">
-          designlang 13.3.2 against Dembrandt 0.39.2 on 3 November 2026, 8 sites: stripe.com, linear.app, gov.uk,
-          duolingo.com, hubspot.com, paypal.com, supabase.com and framer.com. paypal.com is the one we still miss. On an
-          earlier 27-site run in September designlang was behind on colour, 9 of 17 against 12 of 17; the{' '}
-          <a href="https://github.com/Manavarya09/design-extract/blob/main/docs/plans/2026-11-03-dembrandt-parity.md">parity notes</a>{' '}
-          say what changed. Reproduce it with <code>node bench/run.mjs</code>, or read the <a href="/compare/dembrandt">full comparison</a>.
+          designlang 13.4.0 against Dembrandt 0.33.0 on 4 November 2026, 111 sites. Every site, its source for the
+          truth and both tools&rsquo; answers are on <a href="/bench">DesignBench</a>. Reproduce it with{' '}
+          <code>node bench/run.mjs</code>, or read the <a href="/compare/dembrandt">full comparison</a>.
         </p>
       </div>
       <div className="pf-voices">
@@ -148,28 +146,58 @@ function ProofSection() {
 }
 
 
+function SlopSection() {
+  return (
+    <section className="section" id="slop" aria-labelledby="sl-title">
+      <div className="wrap">
+        <div className="cli">
+          <Art name="slop" className="cli-art" sizes="(max-width: 1040px) 100vw, 56vw" />
+          <div className="cli-copy">
+            <h2 id="sl-title" className="dp-h2">Every AI can design. designlang knows if it&rsquo;s any good.</h2>
+            <p>
+              The Slop Score reads any page and checks it for the ten tells of AI-made design. Each flag shows what was
+              measured and where, and the same page always gets the same number.
+            </p>
+            <form className="hero-slop" action="/slop" method="get">
+              <label htmlFor="home-slop-url" className="sr-only">Page to score</label>
+              <input id="home-slop-url" name="url" type="text" inputMode="url" autoComplete="off" placeholder="Paste any URL, like linear.app" required />
+              <button type="submit">Get its Slop Score</button>
+            </form>
+            <ol className="sl-tells" aria-label="The ten tells">
+              {DETECTORS.map((d) => <li key={d.id}>{d.label}</li>)}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const FREE_TOOLS = [
   { href: '/slop', art: 'slop', title: 'Slop Score', body: 'How generic does a page look? Ten measured tells of AI-made design, each with its evidence.' },
-  { href: '/leaderboard', art: 'leaderboard', title: 'AI Design Leaderboard', body: 'Which model designs on brand? Every model builds the same screens; we measure them all.' },
+  { href: '/leaderboard', art: 'leaderboard', title: 'AI Design Leaderboard', body: 'Which model designs on brand? Every model builds the same screens, and we measure them all.' },
   { href: '/design-index', art: 'index', title: 'The Design Index', body: 'The measured design systems of over a thousand sites. Compare any two.' },
-  { href: '/bench', art: 'bench', title: 'DesignBench', body: 'How accurate is extraction? Hand-sourced truth, every result published, misses first.' },
+  { href: '/bench', art: 'bench', title: 'DesignBench', body: 'How accurate is extraction? Hand-checked truth, every result published, misses first.' },
 ];
 
 function FreeTools() {
   return (
     <section className="section" aria-labelledby="ft-title">
       <div className="wrap">
-        <div className="ft-head">
-          <h2 id="ft-title" className="dp-h2">Four free tools, all measured</h2>
-          <p>No account, no model deciding the score. A real browser reads every page.</p>
-        </div>
-        <ul className="ft-grid">
+        <header className="pf-head">
+          <h2 id="ft-title" className="dp-h2">Free, and measured</h2>
+          <p>No account and no model deciding the result. A real browser reads every page, and every number links to how it was measured.</p>
+        </header>
+        <ul className="ft-wall">
           {FREE_TOOLS.map((t) => (
             <li key={t.href}>
-              <a href={t.href} className="ft-card">
-                <Art name={t.art} className="ft-art" sizes="(max-width: 900px) 100vw, 25vw" />
-                <span className="ft-title">{t.title}</span>
-                <span className="ft-body">{t.body}</span>
+              <a href={t.href} className="ft-piece">
+                <Art name={t.art} className="ft-paint" sizes="(max-width: 900px) 100vw, 60vw" />
+                <span className="ft-placard">
+                  <span className="ft-title">{t.title}</span>
+                  <span className="ft-body">{t.body}</span>
+                  <span className="ft-go" aria-hidden><Arrow /></span>
+                </span>
               </a>
             </li>
           ))}
@@ -192,14 +220,34 @@ function VerifySection() {
               mode, checks it against your confirmed brand, and hands back exactly what drifted. The editor fixes it and
               checks again until it passes.
             </p>
-            <pre className="vf-demo" aria-label="Example verify_ui result">{`verify_ui  localhost:3000/pricing
-
-FAIL  On brand 71/100   Generic look 38/100
-●  primary colour  390/1280px  expected #2f5d3a, found #6366f1
-●  button          1280px      expected 10px, found 6px
-●  Coloured glow shadows (generic AI tell)
-
-fix: Replace #6366f1 with #2f5d3a (var(--color-primary)).`}</pre>
+            <figure className="vf-report" aria-label="Example verify_ui result">
+              <div className="vf-head">
+                <code>verify_ui localhost:3000/pricing</code>
+                <span className="vf-badge">Fail</span>
+              </div>
+              <div className="vf-scores">
+                <span><b>71</b>/100 on brand</span>
+                <span><b>38</b>/100 generic look</span>
+              </div>
+              <ul className="vf-issues">
+                <li>
+                  <span className="vf-what">Primary colour</span>
+                  <span className="vf-diff">
+                    <i style={{ background: '#2f5d3a' }} aria-hidden />expected <code>#2f5d3a</code>
+                    <i style={{ background: '#6366f1' }} aria-hidden />found <code>#6366f1</code>
+                  </span>
+                </li>
+                <li>
+                  <span className="vf-what">Button radius</span>
+                  <span className="vf-diff">expected <code>10px</code>, found <code>6px</code></span>
+                </li>
+                <li>
+                  <span className="vf-what">Coloured glow shadows</span>
+                  <span className="vf-diff">a generic AI tell</span>
+                </li>
+              </ul>
+              <figcaption className="vf-fix"><b>Fix</b> Replace <code>#6366f1</code> with <code>var(--color-primary)</code></figcaption>
+            </figure>
             <div className="hero-cta">
               <a href="/pricing" className="btn-pill">See plans<span className="btn-pill-arrow"><Arrow /></span></a>
               <CopyCmd cmd="npx designlang verify-ui localhost:3000 --brand DESIGN.md" />
@@ -286,9 +334,10 @@ export default function Home() {
     <main className="home">
       <JsonLd data={homeLd(FAQ)} />
       <Hero />
-      <FreeTools />
-      <VerifySection />
       <Showcase />
+      <SlopSection />
+      <VerifySection />
+      <FreeTools />
       <ProofSection />
       <CliSection />
       <FaqSection />

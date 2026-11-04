@@ -15,15 +15,22 @@ export const metadata = {
 
 const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
-function Meter({ value, generic = false }) {
-  if (value == null) return <span className="na">no passing runs</span>;
+// On-brand scores sit between 80 and 100, so the strip starts at 70: a
+// 0-100 axis would draw every model as the same blur at the right edge.
+const AXIS_MIN = 70;
+const at = (v) => `${((Math.max(AXIS_MIN, v) - AXIS_MIN) / (100 - AXIS_MIN)) * 100}%`;
+
+function RunStrip({ runs }) {
   return (
-    <span className={`meter${generic ? ' is-generic' : ''}`}>
-      <span className="meter-bar"><i style={{ width: `${value}%` }} /></span>
-      <b>{value}</b>
+    <span className="strip-track">
+      {runs.filter((r) => r.ok).map((r, i) => (
+        <i key={i} style={{ left: at(r.onBrand) }} title={`${r.brief} · ${r.prompt}: ${r.onBrand}`} />
+      ))}
     </span>
   );
 }
+
+const name = (id) => id[0].toUpperCase() + id.slice(1);
 
 export default function LeaderboardPage() {
   const lb = launchData('leaderboard');
@@ -50,21 +57,29 @@ export default function LeaderboardPage() {
                   <p className="lede">Run on {day(lb.date)}: {lb.briefs.length} brands × {lb.prompts.length} screens per model. On brand is higher-is-better; generic look is lower-is-better.</p>
                 </div>
               </header>
-              <div className="ltable-wrap">
-                <table className="ltable">
-                  <thead><tr><th>#</th><th>Model</th><th>On brand</th><th>Generic look</th><th>Failed runs</th></tr></thead>
-                  <tbody>
-                    {lb.table.map((row, i) => (
-                      <tr key={row.model}>
-                        <td>{row.ranked === false ? <span className="na" title="Not ranked">—</span> : <span className={`rank${i === 0 ? ' is-1' : ''}`}>{i + 1}</span>}</td>
-                        <td><b>{row.label}</b><br /><span className="na">{row.vendor}</span></td>
-                        <td><Meter value={row.onBrand} /></td>
-                        <td><Meter value={row.generic} generic /></td>
-                        <td className="num">{row.failures} <span className="na">of {row.n}</span>{row.ranked === false ? <><br /><span className="na">Not ranked: most runs returned nothing</span></> : null}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="sheet" role="table" aria-label="Leaderboard">
+                <div className="sheet-head" role="row">
+                  <span role="columnheader">Model</span>
+                  <span role="columnheader" className="sheet-axis">
+                    <span>Every run, on brand</span>
+                    <span className="sheet-ticks">{[70, 80, 90, 100].map((t) => <i key={t} style={{ left: at(t) }}>{t}</i>)}</span>
+                  </span>
+                  <span role="columnheader">Failed</span>
+                  <span role="columnheader" className="num">On brand</span>
+                  <span role="columnheader" className="num">Generic</span>
+                </div>
+                {lb.table.map((row, i) => (
+                  <div key={row.model} role="row" className={`sheet-row${row.ranked === false ? ' is-unranked' : ''}`}>
+                    <span role="cell" className="sheet-model">
+                      <b className="sheet-rank">{row.ranked === false ? '–' : i + 1}</b>
+                      <span><b>{row.label}</b><small>{row.vendor}{row.ranked === false ? ' · not ranked, most runs returned nothing' : ''}</small></span>
+                    </span>
+                    <span role="cell"><RunStrip runs={(lb.runs || []).filter((r) => r.model === row.model)} /></span>
+                    <span role="cell" className="strip-fail">{row.failures ? <><span aria-hidden>{'×'.repeat(Math.min(row.failures, 8))}</span> {row.failures}</> : <span className="na">0</span>}<span className="sr-only"> of {row.n} failed</span></span>
+                    <span role="cell" className="num sheet-big">{row.onBrand ?? '–'}</span>
+                    <span role="cell" className="num">{row.generic ?? '–'}</span>
+                  </div>
+                ))}
               </div>
               <p className="ix-optout" style={{ marginTop: 12 }}>A failed run (no reply, something other than one complete HTML page, or a page that would not render) counts against its model and is left out of the averages. Runs the provider dropped were tried once more. A model is ranked only when at least three in four of its runs completed. Models were called through Atlas Cloud; the run cost ${lb.spentUsd.toFixed(2)}.</p>
             </div>
@@ -78,15 +93,20 @@ export default function LeaderboardPage() {
                   <p className="lede">Five fictional brands, each a DESIGN.md with colours, fonts, corners and a spacing grid. None of them is a real company.</p>
                 </div>
               </header>
-              <div className="briefs">
-                {lb.briefs.map((b) => (
-                  <article key={b.id} className="brief">
-                    <h3>{b.id[0].toUpperCase() + b.id.slice(1)}</h3>
-                    <div className="brief-chips">{['primary', 'secondary', 'accent'].map((k) => b.brand.colors[k] ? <i key={k} style={{ background: b.brand.colors[k] }} title={`${k} ${b.brand.colors[k]}`} /> : null)}</div>
-                    <p>{b.brand.fonts.join(' · ')}{b.brand.radii.length ? ` · ${b.brand.radii.join('/')}px corners` : ''}</p>
-                  </article>
-                ))}
-              </div>
+              <ul className="brands">
+                {lb.briefs.map((b) => {
+                  const cols = ['primary', 'secondary', 'accent'].map((k) => b.brand.colors[k]).filter(Boolean);
+                  return (
+                    <li key={b.id} className="brand-row">
+                      <span className="brand-bar">{cols.map((c, j) => <i key={c} style={{ background: c, flex: j === 0 ? 3 : 1 }} title={c} />)}</span>
+                      <b>{name(b.id)}</b>
+                      <span className="brand-spec">{b.brand.fonts.join(', ')}</span>
+                      <span className="brand-spec">{cols.join('  ')}</span>
+                      <span className="brand-corner" style={{ borderTopLeftRadius: b.brand.radii[0] ?? 0 }} title={`${b.brand.radii.join('/')}px corners`} />
+                    </li>
+                  );
+                })}
+              </ul>
               <p className="ix-optout" style={{ marginTop: 12 }}>Screens: {lb.prompts.map((p) => p.label).join(', ')}.</p>
             </div>
           </section>
@@ -95,18 +115,11 @@ export default function LeaderboardPage() {
         <section className="section"><div className="wrap"><p className="lede">The first run is being measured. Check back soon.</p></div></section>
       )}
 
-      <section className="section" style={{ paddingBottom: 8 }}>
-        <div className="wrap">
-          <div className="cta-band">
-            <div>
-              <h2>Run it yourself</h2>
-              <p>The briefs, prompts, runner and scorer are open source. Bring your own key and a spending cap.</p>
-            </div>
-            <div className="cta-band-actions">
-              <CopyCmd cmd="ATLAS_API_KEY=… node leaderboard/run.mjs --cap 5" hint="" />
-              <a className="btn-pill" href="/labs">Private evals</a>
-            </div>
-          </div>
+      <section className="section" aria-labelledby="run-h">
+        <div className="wrap term-line">
+          <h2 id="run-h" className="h3">Run it yourself</h2>
+          <p>The briefs, prompts, runner and scorer are open source. Bring your own key and a spending cap, or ask about <a href="/labs">private evals</a>.</p>
+          <CopyCmd cmd="ATLAS_API_KEY=… node leaderboard/run.mjs --cap 5" hint="" />
         </div>
       </section>
     </main>
