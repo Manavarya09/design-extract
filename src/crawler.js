@@ -48,8 +48,7 @@ async function installHostAuthHeaders(context, origin, secret, guard) {
 async function gotoWithRetry(page, url, opts, retries = 3, guarded = false) {
   for (let i = 0; i < retries; i++) {
     try {
-      await page.goto(url, opts);
-      return;
+      return await page.goto(url, opts);
     } catch (err) {
       // A request the guard refused will be refused again; don't retry it.
       if (guarded && /ERR_BLOCKED_BY_CLIENT|ERR_TUNNEL_CONNECTION_FAILED|ERR_EMPTY_RESPONSE|ERR_PROXY_CONNECTION_FAILED/.test(String(err?.message))) throw err;
@@ -261,7 +260,10 @@ export async function crawlPage(url, options = {}) {
     } catch { cssCoverageAvailable = false; }
 
     const stackCapture = attachStackCapture(page);   // Stack X-ray: headers and script snippets as they load
-    await go(page, url, { waitUntil: 'domcontentloaded', timeout: navTimeout });
+    // The HTTP status of the page itself: a 404 or 503 page is not the site's
+    // design, whatever its title says.
+    const mainResponse = await go(page, url, { waitUntil: 'domcontentloaded', timeout: navTimeout });
+    const status = mainResponse ? mainResponse.status() : null;
     // Wait for network to settle — but don't hang on sites with persistent connections
     await page.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_MS }).catch(() => {});
     if (wait > 0) await page.waitForTimeout(wait);
@@ -432,7 +434,7 @@ export async function crawlPage(url, options = {}) {
     }
 
     const result = {
-      url, title,
+      url, title, status,
       light: lightData,
       dark: darkData,
       interactState,
