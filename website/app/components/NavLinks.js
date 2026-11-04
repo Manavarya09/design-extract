@@ -15,14 +15,20 @@ const LINKS = [
   ['/docs', 'Docs'],
 ];
 
+// Grouped so the panel reads as two short lists, each item with its painting.
 const MORE = [
-  ['/studio', 'Studio', 'Generate a design system from a brief'],
-  ['/motion', 'Motion', 'Read the animation of any site'],
-  ['/design-index', 'Design Index', 'A thousand sites, measured'],
-  ['/bench', 'DesignBench', 'How accurate the reads are'],
-  ['/labs', 'Labs', 'Design evaluations for AI teams'],
-  ['/changelog', 'Changelog', 'What shipped, and when'],
+  { title: 'Tools', items: [
+    ['/studio', 'Studio', 'Generate a design system from a brief', 'studio'],
+    ['/motion', 'Motion', 'Read the animation of any site', 'motion'],
+    ['/design-systems', 'Design systems', 'Real systems, by style', 'design-systems'],
+  ] },
+  { title: 'Research', items: [
+    ['/design-index', 'Design Index', 'A thousand sites, measured', 'index'],
+    ['/bench', 'DesignBench', 'How accurate the reads are', 'bench'],
+    ['/labs', 'Labs', 'Design evaluations for AI teams', 'labs'],
+  ] },
 ];
+const MORE_HREFS = [...MORE.flatMap((g) => g.items.map(([href]) => href)), '/changelog'];
 
 const isAt = (path, href) => path === href || path.startsWith(`${href}/`);
 
@@ -40,7 +46,7 @@ export default function NavLinks() {
     return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey); };
   }, [open]);
 
-  const moreActive = MORE.some(([href]) => isAt(path, href));
+  const moreActive = MORE_HREFS.some((href) => isAt(path, href));
   return (
     <nav className="nav-pillnav" aria-label="primary">
       {LINKS.map(([href, label]) => {
@@ -57,16 +63,30 @@ export default function NavLinks() {
           <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M2 3.5 5 6.5 8 3.5" /></svg>
         </button>
         {open ? (
-          <ul id="nav-more-menu" className="nav-more-menu">
-            {MORE.map(([href, label, sub]) => (
-              <li key={href}>
-                <a href={href} aria-current={isAt(path, href) ? 'page' : undefined} onClick={() => setOpen(false)}>
-                  <b>{label}</b>
-                  <span>{sub}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div id="nav-more-menu" className="nav-more-menu">
+            <div className="nav-more-groups">
+              {MORE.map((g) => (
+                <div key={g.title} className="nav-more-group">
+                  <p className="nav-more-title">{g.title}</p>
+                  <ul>
+                    {g.items.map(([href, label, sub, art]) => (
+                      <li key={href}>
+                        <a href={href} aria-current={isAt(path, href) ? 'page' : undefined} onClick={() => setOpen(false)}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/art/art-${art}-800.webp`} alt="" width={64} height={48} loading="lazy" />
+                          <span><b>{label}</b><small>{sub}</small></span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div className="nav-more-foot">
+              <a href="/changelog" onClick={() => setOpen(false)}>Changelog<small>What shipped, and when</small></a>
+              <a href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noreferrer">GitHub<small>Source, issues and releases</small></a>
+            </div>
+          </div>
         ) : null}
       </div>
     </nav>
