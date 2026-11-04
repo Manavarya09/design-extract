@@ -1,0 +1,42 @@
+/* Slop Score result: shared by /slop and the share pages. */
+.slop-result { display: grid; gap: 28px; }
+.slop-result-head { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: clamp(20px, 4vw, 56px); align-items: end; padding: clamp(20px, 3vw, 36px); background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); }
+.slop-result-domain { margin: 0; font: 500 15px/1.3 var(--ff-mono); color: var(--fg-3); overflow-wrap: anywhere; }
+.slop-result-score { margin: 6px 0 0; display: flex; align-items: baseline; gap: 6px; color: var(--navy); }
+.slop-result-score b { font-size: clamp(72px, 10vw, 120px); font-weight: 800; letter-spacing: -0.05em; line-height: 0.9; }
+.slop-result-score span { font-size: 22px; color: var(--fg-3); }
+.slop-result-band { margin: 10px 0 0; font-size: 20px; font-weight: 700; color: var(--navy); }
+
+.slop-rule { width: 100%; }
+.slop-rule-track { position: relative; display: flex; height: 72px; border-radius: 14px; overflow: visible; }
+.slop-rule-zone { display: flex; align-items: flex-start; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--fg-2); background: var(--raised); }
+.slop-rule-zone:first-child { border-radius: 14px 0 0 14px; }
+.slop-rule-zone:nth-child(3) { border-radius: 0 14px 14px 0; }
+.slop-rule-zone.is-distinct.is-here { background: var(--lime); color: var(--navy); }
+.slop-rule-zone.is-mixed.is-here { background: var(--purple-tint); color: var(--purple-ink); }
+.slop-rule-zone.is-generic.is-here { background: var(--navy); color: #fff; }
+.slop-rule-zone + .slop-rule-zone { border-left: 2px solid var(--bg); }
+.slop-rule-ticks { position: absolute; inset: auto 0 0 0; height: 18px; display: flex; justify-content: space-between; pointer-events: none; }
+.slop-rule-ticks i { width: 1px; height: 8px; background: var(--hairline-2); align-self: flex-end; }
+.slop-rule-ticks i.is-major { height: 16px; background: var(--fg-3); }
+.slop-rule-marker { position: absolute; top: -10px; bottom: -10px; width: 3px; margin-left: -1.5px; background: var(--purple-btn); border-radius: 2px; }
+.slop-rule-marker b { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); font: 700 13px/1 var(--ff-mono); color: var(--purple-ink); background: var(--surface); padding: 4px 7px; border-radius: 999px; box-shadow: var(--shadow-soft); }
+.slop-rule-scale { display: flex; justify-content: space-between; margin-top: 8px; font: 12px/1 var(--ff-mono); color: var(--fg-3); }
+
+.slop-flags { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.slop-flag { padding: 22px; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--hairline); }
+.slop-flag h3 { margin: 0; font-size: 18px; color: var(--navy); }
+.slop-flag > p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--fg-2); }
+.slop-evs { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.slop-ev { display: grid; gap: 2px; padding: 9px 11px; border-radius: 10px; background: var(--bg-2); font: 12.5px/1.45 var(--ff-mono); }
+.slop-ev-where { color: var(--fg-3); }
+.slop-ev-value { color: var(--navy); overflow-wrap: anywhere; display: flex; gap: 8px; align-items: flex-start; }
+.slop-ev-chip { flex: none; width: 14px; height: 14px; margin-top: 2px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--hairline-2); }
+.slop-clean { margin: 0; padding: 22px; border-radius: var(--radius); background: var(--lime-soft); color: var(--navy); font-weight: 600; }
+.slop-measured { margin: 0; font-size: 13px; color: var(--fg-3); }
+
+@media (max-width: 720px) {
+  .slop-result-head { grid-template-columns: 1fr; align-items: start; }
+  .slop-rule-zone span { display: none; }
+  .slop-flags { grid-template-columns: 1fr; }
+}
