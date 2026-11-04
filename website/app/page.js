@@ -104,37 +104,37 @@ function Showcase() {
 
 
 
-// From bench/results/2026-11-04.md: 111 sites with hand-checked truth.
+// Our own measurements, from bench/results/2026-11-04.md (111 hand-checked sites).
 function ProofSection() {
   return (
     <section className="section" aria-labelledby="pf-title">
       <div className="wrap">
         <header className="pf-head">
-          <h2 id="pf-title" className="dp-h2">A better read, measured</h2>
+          <h2 id="pf-title" className="dp-h2">What one read gives you</h2>
           <p>
-            A token file is only as good as the read underneath it. We score every read against hand-checked ground
-            truth for each site, run a rival extractor on the same sites with default settings, and publish the misses.
+            A real browser opens the page, lets it render, and measures what it painted: colours, type, spacing, radii,
+            shadows, motion and components. You get the system back as files your tools already read.
           </p>
         </header>
         <Art name="proof" className="pf-art" sizes="(max-width: 1480px) 100vw, 1480px" />
         <div className="pf-grid">
           <div className="pf-tile pf-tile-main">
-            <span className="pf-num">89 of 101</span>
-            <span className="pf-label">sites where designlang named the right body font. Dembrandt named 87.</span>
-          </div>
-          <div className="pf-tile">
             <span className="pf-num">7.9s</span>
-            <span className="pf-label">median time for a full read. Dembrandt took 23.9s on the same machine.</span>
+            <span className="pf-label">for a full read of a live site, median, from opening the page to the finished token files.</span>
           </div>
           <div className="pf-tile">
-            <span className="pf-num">32 of 53</span>
-            <span className="pf-label">sites where designlang named the brand colour, within ΔE 10. Dembrandt named 26. This is the number we are working on.</span>
+            <span className="pf-num">9</span>
+            <span className="pf-label">output formats: DTCG tokens, Tailwind, CSS variables, Figma, shadcn, SwiftUI, Compose, Flutter and WordPress.</span>
+          </div>
+          <div className="pf-tile">
+            <span className="pf-num">88%</span>
+            <span className="pf-label">of body fonts named correctly on 101 hand-checked sites.</span>
           </div>
         </div>
         <p className="pf-source">
-          designlang 13.4.0 against Dembrandt 0.33.0 on 4 November 2026, 111 sites. Every site, its source for the
-          truth and both tools&rsquo; answers are on <a href="/bench">DesignBench</a>. Reproduce it with{' '}
-          <code>node bench/run.mjs</code>, or read the <a href="/compare/dembrandt">full comparison</a>.
+          Measured on 4 November 2026 against hand-checked truth for each site. Brand colour is the harder read, right on
+          32 of 53 sites today, and it is what we are improving next. Every site, its source and every miss is on{' '}
+          <a href="/bench">DesignBench</a>; reproduce it with <code>node bench/run.mjs</code>.
         </p>
       </div>
       <div className="pf-voices">
