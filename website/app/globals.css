@@ -2011,7 +2011,7 @@ table.cmp tbody tr:hover th, table.cmp tbody tr:hover td { background: rgba(28,3
 .acct-run-date { font-size: 13px; color: var(--fg-3); }
 
 .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
-.price-card { display: flex; flex-direction: column; gap: 20px; padding: 32px; border-radius: var(--radius); background: var(--surface); color: var(--fg); }
+.price-card { display: flex; flex-direction: column; gap: 20px; padding: 32px; border: 2px solid var(--navy); border-radius: var(--radius); background: var(--surface); color: var(--fg); }
 .price-card-pro { background: var(--purple-soft); }
 .price-card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .price-card h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
