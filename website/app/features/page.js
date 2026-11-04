@@ -59,11 +59,9 @@ const GROUPS = [
   },
 ];
 
-const TONES = {
-  Extractors: ['tone-white', 'tone-white', 'tone-white'],
-  Emitters: ['tone-purple', 'tone-white', 'tone-lime', 'tone-white', 'tone-grey', 'tone-purple'],
-  'Agent surface': ['tone-navy', 'tone-navy', 'tone-navy'],
-};
+// Each group leads with its painting; the side alternates down the page.
+const GROUP_ART = { Extractors: 'showcase', Emitters: 'platforms', 'Agent surface': 'ai' };
+const GROUP_ID = { Emitters: 'emitters', 'Agent surface': 'mcp' };
 
 
 
@@ -99,28 +97,24 @@ export default function Features() {
         </div>
       </section>
 
-      {GROUPS.map((g) => (
-        <section className="section fc-group" key={g.title} id={g.title === 'Agent surface' ? 'mcp' : g.title === 'Emitters' ? 'emitters' : undefined}>
-          <div className="wrap">
-            <header className="pg-section-head">
-              <div>
-                <h3 className="fc-h3">{g.title}</h3>
+      {GROUPS.map((g, gi) => (
+        <section className="section fx" key={g.title} id={GROUP_ID[g.title]} aria-labelledby={`fx-${gi}`}>
+          <div className={`wrap fx-grid${gi % 2 ? ' is-flip' : ''}`}>
+            <div className="fx-side">
+              <Art name={GROUP_ART[g.title]} className="fx-art" sizes="(max-width: 960px) 100vw, 44vw" />
+              <div className="fx-head">
+                <h2 id={`fx-${gi}`} className="h2">{g.title}</h2>
                 <p className="lede">{g.body}</p>
               </div>
-              <span className="count-pill">{g.items.length} items</span>
-            </header>
-            {g.title === 'Emitters' && <Art name="platforms" className="is-banner fc-art" sizes="(max-width: 900px) 100vw, 1200px" />}
-            <div className="grid-3">
-              {g.items.map(([tag, body], i) => {
-                const tones = TONES[g.title];
-                return (
-                  <article key={tag} className={`tile ${tones[i % tones.length]}`}>
-                    <span className="tile-chip">{tag}</span>
-                    <p>{body}</p>
-                  </article>
-                );
-              })}
             </div>
+            <dl className="fx-list">
+              {g.items.map(([tag, body]) => (
+                <div key={tag} className="fx-row">
+                  <dt>{tag}</dt>
+                  <dd>{body}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
       ))}
