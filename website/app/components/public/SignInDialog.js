@@ -4,6 +4,7 @@
 import { useEffect, useRef } from 'react';
 import { PAYWALL_EVENT } from '../../../lib/api.js';
 import ProviderButton from '../account/ProviderButton';
+import Art from '../Art';
 
 export default function SignInDialog() {
   const ref = useRef(null);
@@ -15,6 +16,7 @@ export default function SignInDialog() {
   return (
     <dialog ref={ref} className="paywall" aria-labelledby="signin-title" aria-describedby="signin-body">
       <button type="button" className="paywall-close" aria-label="Close" onClick={() => ref.current?.close()}>×</button>
+      <Art name="signin" className="signin-art" sizes="400px" alt="" />
       <h2 id="signin-title">Sign in for 3 more free reads</h2>
       <p id="signin-body">Your first browser read is free for everyone. Sign in and you get three more. Nothing to pay.</p>
       <div className="paywall-actions">

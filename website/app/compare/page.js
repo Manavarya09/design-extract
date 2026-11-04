@@ -4,6 +4,7 @@ import { breadcrumbLd } from '../../lib/marketing/schema.js';
 import JsonLd from '../components/marketing/JsonLd';
 import Crumbs from '../components/marketing/Crumbs';
 import '../marketing.css';
+import Art from '../components/Art';
 
 export const metadata = {
   title: 'Compare designlang',
@@ -19,10 +20,13 @@ export default function CompareIndex() {
     <main>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [breadcrumbLd([['designlang', '/'], ['Compare', '/compare']])] }} />
       <section className="pg-hero">
-        <div className="wrap">
+        <div className="wrap pg-hero-grid">
+          <div>
           <Crumbs items={[['Compare']]} />
           <h1 className="h1">Compared <strong>honestly</strong>, with sources</h1>
           <p className="lede">Every row on these pages is either from our own repo or from the other product’s public page, which we link. Where we could not check, we say so. Last checked {CHECKED}.</p>
+          </div>
+          <Art name="compare" priority />
         </div>
       </section>
       <section className="section">

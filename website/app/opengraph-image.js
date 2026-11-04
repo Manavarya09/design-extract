@@ -1,45 +1,43 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { ImageResponse } from 'next/og';
-import { OG_SIZE, C, Brand, Frame, ogFonts } from './og-card';
+import { OG_SIZE, C, Brand, ogFonts } from './og-card';
 
 export const dynamic = 'force-static';
 
 export const runtime = 'nodejs';
 export const alt =
-  'designlang: make your AI build on-brand UI, and keep it that way. Three cards list the jobs: your app in any site’s design, your AI can’t go off-brand, and know the moment a competitor changes.';
+  'designlang: read any website’s design system. An oil painting of a designer holding a fan of colour swatches, beside the headline.';
 export const size = OG_SIZE;
 export const contentType = 'image/png';
 
-const TONE = {
-  purple: { bg: C.purpleSoft, ink: C.navy },
-  lime: { bg: C.lime, ink: C.navy },
-  navy: { bg: C.navy, ink: C.white },
-};
-
+// The painting fills the card; its left side is plain lime wall, which holds the text.
 export default async function OpengraphImage() {
-  const fonts = await ogFonts();
+  const [fonts, art] = await Promise.all([
+    ogFonts(),
+    readFile(path.join(process.cwd(), 'public/art/og-bg.jpg')),
+  ]);
+  const src = `data:image/jpeg;base64,${art.toString('base64')}`;
   return new ImageResponse(
     (
-      <Frame>
-        <Brand right="designlang.app" />
-        <div style={{ display: 'flex', flex: 1, alignItems: 'center', gap: 44, marginTop: 24 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-            <div style={{ display: 'flex', fontSize: 68, lineHeight: 1.04, letterSpacing: -3, fontWeight: 800, color: C.navy }}>
+      <div style={{ display: 'flex', position: 'relative', width: '100%', height: '100%', background: C.lime }}>
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+        <img src={src} width={1200} height={630} style={{ position: 'absolute', left: 0, top: 0, width: 1200, height: 630 }} />
+        <div style={{ display: 'flex', flexDirection: 'column', position: 'relative', width: 620, height: '100%', padding: '56px 0 56px 64px' }}>
+          <Brand />
+          <div style={{ display: 'flex', flexDirection: 'column', marginTop: 'auto' }}>
+            <div style={{ display: 'flex', fontSize: 70, lineHeight: 1.02, letterSpacing: -3, fontWeight: 800, color: C.navy }}>
               Read any website’s design system.
             </div>
-            <div style={{ display: 'flex', marginTop: 24, fontSize: 26, lineHeight: 1.4, color: C.ink2, maxWidth: 560 }}>
-              Colours, type and spacing as DTCG tokens, Tailwind, shadcn and rules for Cursor and Claude. Free and open source.
+            <div style={{ display: 'flex', marginTop: 22, fontSize: 26, lineHeight: 1.4, color: C.navy, opacity: 0.8, maxWidth: 520 }}>
+              Colours, type and spacing as tokens for Tailwind, Figma and your AI editor. Free and open source.
+            </div>
+            <div style={{ display: 'flex', marginTop: 28, alignSelf: 'flex-start', padding: '14px 24px', borderRadius: 999, background: C.navy, color: C.white, fontSize: 24, fontWeight: 600 }}>
+              npx designlang stripe.com
             </div>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', width: 440, gap: 14 }}>
-            {[['npx designlang stripe.com', 'One command, no account'], ['DTCG · Tailwind · shadcn · Figma', 'Every format from one read'], ['MCP for Cursor and Claude', 'Your AI uses the real tokens']].map(([t, sub], i) => (
-              <div key={t} style={{ display: 'flex', flexDirection: 'column', padding: '22px 26px', borderRadius: 28, background: i === 1 ? C.lime || '#d8f56b' : '#efeaff', color: C.navy }}>
-                <div style={{ display: 'flex', fontSize: 20, fontWeight: 800, opacity: 0.7 }}>{sub}</div>
-                <div style={{ display: 'flex', marginTop: 4, fontSize: 28, fontWeight: 800, letterSpacing: -1 }}>{t}</div>
-              </div>
-            ))}
-          </div>
         </div>
-      </Frame>
+      </div>
     ),
     { ...OG_SIZE, fonts }
   );

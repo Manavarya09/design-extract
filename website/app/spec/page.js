@@ -1,4 +1,4 @@
-import { TokensIllustration } from '../components/Illustrations';
+import Art from '../components/Art';
 
 export const metadata = {
   title: 'DESIGN.md spec — designlang',
@@ -32,7 +32,7 @@ export default function Spec() {
               </a>
             </div>
           </div>
-          <div className="pg-art tone-purple" data-reveal><TokensIllustration /></div>
+          <Art name="brandbook" priority />
         </div>
       </section>
 

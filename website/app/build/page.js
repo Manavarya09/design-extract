@@ -9,7 +9,7 @@ export const metadata = {
   },
 };
 
-import { TokensIllustration } from '../components/Illustrations';
+import Art from '../components/Art';
 
 const TONES = ['tone-purple', 'tone-lime', 'tone-white', 'tone-grey', 'tone-white', 'tone-navy'];
 
@@ -46,7 +46,7 @@ export default function BuildPage() {
               <a href="https://github.com/Manavarya09/design-extract/blob/main/src/clone.js" className="btn" target="_blank" rel="noreferrer">CLI version</a>
             </div>
           </div>
-          <div className="pg-art tone-purple" data-reveal><TokensIllustration /></div>
+          <Art name="showcase" priority />
         </div>
       </section>
 

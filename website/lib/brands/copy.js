@@ -62,7 +62,7 @@ export function brandFaq(b) {
   }
   out.push([
     `How do I use the ${b.name} design system in my own app?`,
-    `Download the DTCG tokens, Tailwind config or CSS variables on this page, or run npx designlang ${b.host} for a fresh read. To apply the look to an existing repo, Retheme maps the tokens onto your Tailwind or shadcn theme and opens a pull request.`,
+    `Download the DTCG tokens, Tailwind config or CSS variables on this page, or run npx designlang ${b.host} for a fresh read. To theme an existing app, add the shadcn theme or the Tailwind config to it, or run npx designlang ${b.host} --framework shadcn.`,
   ]);
   out.push([
     'Is this the official design system?',

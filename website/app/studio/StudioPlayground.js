@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { livePausedMessage } from '../../lib/static-site.js';
 import { LIVE_API, apiFetch, paywallFrom } from '../../lib/api.js';
 import { TokensIllustration, ContrastIllustration } from '../components/Illustrations';
+import Art from '../components/Art';
 
 const EXAMPLES = ['stripe.com', 'linear.app', 'vercel.com', 'notion.so'];
 
@@ -81,6 +82,7 @@ export default function StudioPlayground() {
   return (
     <main className="studio-page">
       <section className="studio-hero">
+        <Art name="studio" className="is-hero" sizes="(max-width: 900px) 100vw, 1200px" priority />
         <h1 className="studio-title">
           Edit a website’s design system <strong>live</strong>, <span className="script">then export</span>
         </h1>

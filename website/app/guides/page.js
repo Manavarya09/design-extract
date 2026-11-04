@@ -6,6 +6,7 @@ import Crumbs from '../components/marketing/Crumbs';
 import PillLink from '../components/marketing/PillLink';
 import '../marketing.css';
 import './guides.css';
+import Art from '../components/Art';
 
 const DESCRIPTION = 'Step-by-step guides with real commands and real output: extract design tokens, build a Tailwind or shadcn theme from any site, keep Cursor and Claude on-brand.';
 
@@ -23,10 +24,13 @@ export default function GuidesHome() {
     <main>
       <JsonLd data={collectionLd({ path: '/guides', name: 'Guides', description: DESCRIPTION, items: GUIDES.map((g) => [g.title, `/guides/${g.slug}`]) })} />
       <section className="pg-hero">
-        <div className="wrap">
+        <div className="wrap pg-hero-grid">
+          <div>
           <Crumbs items={[['Guides']]} />
           <h1 className="h1">Guides with <strong>real output</strong></h1>
           <p className="lede">Each guide answers one job from start to finish. The commands are the real CLI, and the output blocks were captured from real runs, not written by hand.</p>
+          </div>
+          <Art name="guides" priority />
         </div>
       </section>
       <section className="section">

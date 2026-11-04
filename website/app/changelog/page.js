@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import '../marketing.css';
+import Art from '../components/Art';
 
 export const revalidate = 3600;
 
@@ -128,6 +129,7 @@ export default async function ChangelogPage() {
     <main>
       <section className="pg-hero">
         <div className="wrap-narrow">
+          <Art name="changelog" className="is-hero" sizes="(max-width: 900px) 100vw, 760px" priority />
           <span className="count-pill">Changelog</span>
           <h1 className="h1" style={{ marginTop: 18 }}>Every <strong>release</strong>.</h1>
           <p className="lede">

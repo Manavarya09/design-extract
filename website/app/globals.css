@@ -476,7 +476,7 @@ code, pre, kbd { font-family: var(--ff-mono); font-size: 13px; }
 .hero-cta { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin-top: 32px; }
 .hero-note { margin: 16px 0 0; color: var(--fg-3); font-size: 14px; }
 
-/* A centred cluster of four overlapping cards of real stripe.com values. */
+/* The hero painting fills the lime panel; its own background is the lime. */
 .hero-art {
   position: relative;
   aspect-ratio: 1 / 0.92;
@@ -484,6 +484,7 @@ code, pre, kbd { font-family: var(--ff-mono); font-size: 13px; }
   background: var(--lime);
   overflow: hidden;
 }
+.hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; }
 .art-card {
   position: absolute;
   border-radius: 18px;
@@ -2057,6 +2058,13 @@ table.cmp tbody tr:hover th, table.cmp tbody tr:hover td { background: rgba(28,3
 .pg-art.tone-purple { background: var(--purple-soft); }
 .pg-art.tone-grey { background: var(--raised); }
 @media (max-width: 900px) { .pg-art { aspect-ratio: auto; padding: 20px; } .pg-art svg { width: 220px; } }
+/* Oil-paint illustrations (components/Art.js) fill their panel edge to edge. */
+.pg-art.pg-art-paint { position: relative; padding: 0; aspect-ratio: 4 / 3; }
+.pg-art-paint img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.pg-art-paint.is-wide { aspect-ratio: 16 / 9; }
+.pg-art-paint.is-square { aspect-ratio: 1 / 1; }
+.pg-art-paint.is-banner { aspect-ratio: 21 / 8; margin-top: clamp(24px, 4vw, 40px); }
+@media (max-width: 900px) { .pg-art.pg-art-paint { aspect-ratio: 4 / 3; padding: 0; } .pg-art-paint.is-banner { aspect-ratio: 16 / 9; } }
 
 .pg-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 32px; }
 .pg-section-head .h2 { margin-bottom: 8px; }
@@ -2136,3 +2144,16 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
 .pub-acct-left { margin: 0 0 10px; font-size: 13px; color: var(--fg-3); }
 .pub-acct-menu button { width: 100%; height: 36px; border: 1px solid var(--hairline-2); border-radius: 999px; background: none; font: 600 14px/1 var(--ff-sans); color: var(--fg); cursor: pointer; }
 .pub-acct-menu button:hover { background: var(--bg-2); }
+
+.pg-art-paint.hero-band { max-width: 1200px; margin-left: auto; margin-right: auto; }
+.pg-art-paint.signin-art { aspect-ratio: 16 / 7; margin: -4px 0 18px; border-radius: 16px; background: var(--lime); }
+.pg-art-paint.ftr-art { aspect-ratio: 21 / 6; margin-bottom: 28px; border-radius: var(--radius-lg); }
+@media (max-width: 900px) { .pg-art-paint.ftr-art { aspect-ratio: 21 / 9; } .pg-art-paint.signin-art { aspect-ratio: 16 / 7; } }
+.pg-art-paint.fc-art { margin: 0 0 24px; }
+.pg-art-paint.state-art { width: min(240px, 70%); margin: 0 auto 16px; }
+
+/* Page heroes: the painting runs full width on top, the title and text sit under it. */
+.pg-hero-grid:has(> .pg-art-paint) { grid-template-columns: 1fr; gap: clamp(28px, 4vw, 44px); }
+.pg-hero-grid > .pg-art-paint { order: -1; aspect-ratio: 21 / 9; }
+.pg-art-paint.is-hero { aspect-ratio: 21 / 9; margin: 0 0 clamp(28px, 4vw, 44px); }
+@media (max-width: 900px) { .pg-hero-grid > .pg-art-paint, .pg-art-paint.is-hero { aspect-ratio: 4 / 3; } }

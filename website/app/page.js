@@ -6,6 +6,7 @@ import { FAQ } from './seo-config';
 import JsonLd from './components/marketing/JsonLd';
 import { homeLd } from '../lib/marketing/schema.js';
 import './home.css';
+import Art from './components/Art';
 
 function Arrow() {
   return (
@@ -14,12 +15,6 @@ function Arrow() {
     </svg>
   );
 }
-
-// Real values from the stripe.com read in public/gallery/stripe-com.
-const STRIPE = {
-  palette: [['#533afd', 'brand'], ['#061b31', 'text'], ['#e5edf5', 'surface'], ['#81b81a', 'accent']],
-  spacing: [28, 32, 40, 48, 64],
-};
 
 function Hero() {
   return (
@@ -48,33 +43,17 @@ function Hero() {
             <p className="hero-note">Your first read here is free. Sign in for 3 more. The CLI is free and open source.</p>
           </div>
 
-          <div className="hero-art" role="img" aria-label="What designlang read from stripe.com: its palette, its typeface Söhne at weight 300, its spacing scale and the token for its brand colour">
-            <div className="art-card art-palette">
-              <div className="art-card-head"><span>Palette</span><span>stripe.com</span></div>
-              <div className="art-swatches">
-                {STRIPE.palette.map(([hex, role]) => (
-                  <div key={hex} className="art-swatch"><span style={{ background: hex }} /><code>{hex}</code><small>{role}</small></div>
-                ))}
-              </div>
-              <svg className="art-cursor" viewBox="0 0 24 24" aria-hidden><path d="M5 3l14 8-6 1.6L10 19z" fill="#1b1d3a" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" /></svg>
-            </div>
-            <div className="art-card art-type">
-              <b>Aa</b>
-              <span>Söhne, 300</span>
-              <p>Financial infrastructure to grow your revenue.</p>
-            </div>
-            <div className="art-card art-spacing">
-              <div className="art-card-head"><span>Spacing</span><span>px</span></div>
-              <div className="art-ruler">
-                {STRIPE.spacing.map((px) => (
-                  <div key={px}><i style={{ height: px * 0.9 }} /><code>{px}</code></div>
-                ))}
-              </div>
-            </div>
-            <div className="art-card art-token">
-              <code>color.action.primary</code>
-              <span><i style={{ background: '#533afd' }} />#533afd</span>
-            </div>
+          <div className="hero-art">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/art/hero-designer.webp"
+              srcSet="/art/hero-designer-820.webp 820w, /art/hero-designer.webp 1536w"
+              sizes="(max-width: 900px) 100vw, 46vw"
+              width={1536}
+              height={1024}
+              alt="Oil painting of a designer in headphones at a desk, a monitor of colour swatches and type in front of her"
+              fetchPriority="high"
+            />
           </div>
         </div>
 
@@ -136,6 +115,7 @@ function ProofSection() {
             each site, and run a rival extractor on the same sites with default settings.
           </p>
         </header>
+        <Art name="proof" className="is-banner pf-art" sizes="(max-width: 900px) 100vw, 1200px" />
         <div className="pf-grid">
           <div className="pf-tile pf-tile-main">
             <span className="pf-num">7 of 8</span>
@@ -179,6 +159,7 @@ function CliSection() {
               account and no key, and it will stay MIT licensed.
             </p>
             <CopyCmd cmd="npx designlang stripe.com" />
+            <Art name="cli" className="cli-art" sizes="(max-width: 1040px) 100vw, 40vw" />
           </div>
           <ul className="cli-list">
             <li><b>Every output format</b><span>DTCG tokens, Tailwind, CSS variables, Figma variables, shadcn, SwiftUI, Compose, Flutter and WordPress.</span></li>
@@ -196,7 +177,9 @@ function CliSection() {
 function FaqSection() {
   return (
     <section id="faq" className="section">
-      <div className="wrap-narrow">
+      <div className="wrap faq-split">
+        <Art name="faq" className="is-square faq-art" sizes="(max-width: 900px) 100vw, 36vw" />
+        <div>
         <h2 className="dp-h2">Questions</h2>
         <div className="faq-list">
           {FAQ.map((item, i) => (
@@ -205,6 +188,7 @@ function FaqSection() {
               <div className="faq-a">{item.a}</div>
             </details>
           ))}
+        </div>
         </div>
       </div>
     </section>
@@ -225,6 +209,7 @@ function SeoCopySection() {
             and runs a stdio <strong>MCP server</strong> for Claude Code, Cursor and Windsurf.
           </p>
         </div>
+        <Art name="ai" className="is-banner" sizes="(max-width: 900px) 100vw, 760px" />
       </div>
     </section>
   );

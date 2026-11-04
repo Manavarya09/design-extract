@@ -1,6 +1,6 @@
 import { listRecent } from '../../lib/cache';
 import GalleryFeatured from './GalleryFeatured';
-import { ReadIllustration } from '../components/Illustrations';
+import Art from '../components/Art';
 
 // Regenerated at most every 10 minutes (and exported as-is for the static site),
 // instead of listing Blob storage on every visit.
@@ -85,7 +85,7 @@ export default async function Gallery() {
               it read live.
             </p>
           </div>
-          <div className="pg-art tone-purple" data-reveal><ReadIllustration /></div>
+          <Art name="gallery" priority />
         </div>
       </section>
 
@@ -115,7 +115,7 @@ export default async function Gallery() {
           </header>
           {entries.length === 0 ? (
             <div className="state-card" data-reveal>
-              <ReadIllustration />
+              <Art name="loading" className="is-square state-art" sizes="240px" alt="" />
               <h3>Nothing here <strong>yet</strong></h3>
               <p>Recent reads show up here as people run extractions. Read a site and yours will be the first.</p>
               <a href="/#extract" className="btn-pill">

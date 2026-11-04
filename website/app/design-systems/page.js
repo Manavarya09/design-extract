@@ -6,6 +6,7 @@ import Crumbs from '../components/marketing/Crumbs';
 import PillLink from '../components/marketing/PillLink';
 import '../marketing.css';
 import '../design-system/ds.css';
+import Art from '../components/Art';
 
 const COUNT = publishedBrands().length;
 const TITLE = `Design systems from ${COUNT} websites: colors, fonts and tokens`;
@@ -36,7 +37,8 @@ export default function DesignSystemsHub() {
     <main>
       <JsonLd data={collectionLd({ path: '/design-systems', name: 'Design systems', description: DESCRIPTION, items: brands.map((b) => [`${b.name} design system`, `/design-system/${b.page}`]) })} />
       <section className="pg-hero">
-        <div className="wrap">
+        <div className="wrap pg-hero-grid">
+          <div>
           <Crumbs items={[['Design systems']]} />
           <h1 className="h1">Design systems of <strong>{COUNT} websites</strong></h1>
           <p className="lede">
@@ -44,8 +46,9 @@ export default function DesignSystemsHub() {
           </p>
           <div className="pg-hero-cta">
             <PillLink href="/guides/extract-design-tokens-from-website">Read any site yourself</PillLink>
-            <a href="/retheme" className="btn">Retheme your app</a>
           </div>
+          </div>
+          <Art name="design-systems" priority />
         </div>
       </section>
 

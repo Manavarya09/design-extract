@@ -357,3 +357,10 @@
 }
 
 @media (max-width: 480px) { .mk-call { grid-template-columns: 1fr; } .mk-call-tool { overflow-wrap: normal; } }
+
+/* Paintings in the home sections */
+.pf-art { margin: 0 0 20px; }
+.cli-art { margin-top: 28px; }
+.faq-split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 64px); align-items: start; }
+.faq-art { position: sticky; top: 96px; }
+@media (max-width: 900px) { .faq-split { grid-template-columns: 1fr; } .faq-art { position: static; max-width: 420px; } }

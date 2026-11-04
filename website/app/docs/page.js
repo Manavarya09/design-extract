@@ -3,6 +3,7 @@ import { docsByGroup, EXTERNAL_DOCS } from '../../lib/marketing/docs.js';
 import { breadcrumbLd } from '../../lib/marketing/schema.js';
 import DocsShell from '../components/marketing/DocsShell';
 import JsonLd from '../components/marketing/JsonLd';
+import Art from '../components/Art';
 
 export const metadata = {
   title: 'Docs — designlang',
@@ -18,6 +19,7 @@ export default function DocsHome() {
   return (
     <DocsShell current="">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [breadcrumbLd([['designlang', '/'], ['Docs', '/docs']])] }} />
+      <Art name="docs" className="is-hero" sizes="(max-width: 900px) 100vw, 900px" priority />
       <h1 className="h1" style={{ fontSize: 'clamp(36px, 5vw, 60px)', marginBottom: 14 }}>Help <strong>center</strong></h1>
       <p className="lede">Guides for the free CLI and its integrations. Use the search box, or pick a topic.</p>
       {groups.map((g) => (

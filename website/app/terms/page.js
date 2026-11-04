@@ -1,4 +1,5 @@
 import { SITE_URL } from '../seo-config';
+import Art from '../components/Art';
 
 export const metadata = {
   title: 'Terms — designlang',
@@ -11,6 +12,7 @@ const UPDATED = '4 November 2026';
 export default function TermsPage() {
   return (
     <main className="acct-page legal">
+      <Art name="privacy" className="is-hero" sizes="(max-width: 900px) 100vw, 760px" priority />
       <h1 className="acct-title">Terms</h1>
       <p className="acct-lede">Last updated {UPDATED}.</p>
 

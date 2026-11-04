@@ -19,6 +19,7 @@ import {
   SITE_KEYWORDS,
 } from './seo-config';
 import './globals.css';
+import Art from './components/Art';
 
 const sans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -167,6 +168,7 @@ async function Nav() {
 function Footer() {
   return (
     <footer className="ftr">
+      <Art name="footer" className="ftr-art" sizes="100vw" alt="" />
       <div className="ftr-cta">
         <h2>Read any site’s design system from your terminal</h2>
         <a href="/docs/getting-started" className="btn-pill">

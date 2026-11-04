@@ -2,7 +2,7 @@
 // paragraph, list item, table row or FAQ that mentions the hosted product,
 // and any heading left with nothing under it.
 
-export const PAID = /designlang Cloud|\bCloud\b|\bPro\b|\bTeam plan|\bAgency\b|pricing|\bcredits?\b|\$\d|\bmonitor|Brand Guard|[Rr]e-theme|\bretheme|sign in|signed in|sign-in|\baccounts?\b|dlk_|dla_|dlx_|\bVault\b|Time Machine|Deep Crawl|Competitor Watch|Competitor intel|\/watch|\/connect|\/intel|\/guard|\/projects|\/dashboard|designlang\.app\/(api|account)/;
+export const PAID = /designlang Cloud|\bCloud\b|\bPro\b|\bTeam plan|\bAgency\b|pricing|\bcredits?\b|\$\d|\bmonitor|Brand Guard|[Rr]e-theme|\b[Rr]etheme|sign in|signed in|sign-in|\baccounts?\b|dlk_|dla_|dlx_|\bVault\b|Time Machine|Deep Crawl|Competitor Watch|Competitor intel|\/watch|\/connect|\/intel|\/guard|\/projects|\/dashboard|designlang\.app\/(api|account)/;
 
 const mentions = (v) => PAID.test(typeof v === 'string' ? v : JSON.stringify(v));
 

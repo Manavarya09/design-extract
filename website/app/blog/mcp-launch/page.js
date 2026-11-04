@@ -1,3 +1,4 @@
+import Art from '../../components/Art';
 export const metadata = {
   title: 'designlang on Claude Code, Cursor and Windsurf — the MCP launch',
   description: "designlang ships an MCP server, so Claude Code, Cursor and Windsurf can read any website's design tokens as native tools. Setup and examples.",
@@ -14,6 +15,7 @@ export default function McpLaunchPost() {
     <main>
       <article className="pg-hero" style={{ paddingBottom: 96 }}>
         <div className="wrap-narrow">
+          <Art name="blog" className="is-hero" sizes="(max-width: 900px) 100vw, 760px" priority />
           <span className="count-pill">Post &middot; 2026-05-15</span>
           <h1 className="h1" style={{ fontSize: 'clamp(36px, 5vw, 60px)', marginTop: 18, maxWidth: '18ch' }}>
             Extract once, <strong>ground</strong> every prompt.

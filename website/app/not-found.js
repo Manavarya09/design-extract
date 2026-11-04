@@ -1,4 +1,4 @@
-import { ReadIllustration } from './components/Illustrations';
+import Art from './components/Art';
 
 export const metadata = {
   title: 'Page not found',
@@ -36,7 +36,7 @@ export default function NotFound() {
               </a>
             </div>
           </div>
-          <div className="pg-art" data-reveal><ReadIllustration /></div>
+          <Art name="404" />
         </div>
       </section>
       <section className="section" style={{ paddingBottom: 8 }}>

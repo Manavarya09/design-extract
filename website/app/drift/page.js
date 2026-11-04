@@ -1,4 +1,4 @@
-import { DriftIllustration } from '../components/Illustrations';
+import Art from '../components/Art';
 
 export const revalidate = 21600; // 6 hours
 
@@ -68,7 +68,7 @@ export default function DriftPage() {
               <a href="/features" className="btn">All features</a>
             </div>
           </div>
-          <div className="pg-art" data-reveal><DriftIllustration /></div>
+          <Art name="changelog" priority />
         </div>
       </section>
 

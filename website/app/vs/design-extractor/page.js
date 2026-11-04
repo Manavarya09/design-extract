@@ -1,5 +1,5 @@
 import CopyCmd from '../../components/CopyCmd';
-import { DriftIllustration } from '../../components/Illustrations';
+import Art from '../../components/Art';
 
 export const metadata = {
   title: 'designlang vs design-extractor.com: a free, open-source alternative',
@@ -58,7 +58,7 @@ export default function Vs() {
               designlang ships DESIGN.md too, plus everything you actually need to <em>build</em> the design.
             </p>
           </div>
-          <div className="pg-art tone-grey" data-reveal><DriftIllustration /></div>
+          <Art name="compare" priority />
         </div>
       </section>
 

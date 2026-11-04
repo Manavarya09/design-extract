@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Art from '../components/Art';
 
 // The static site reads sites in the visitor's terminal: one command for the
 // site they asked about (?u=), what it writes, and the gallery page when that
@@ -31,6 +32,8 @@ export default function RunLocally({ read = {} }) {
   return (
     <section className="section" style={{ paddingTop: 72, paddingBottom: 72 }}>
       <div className="wrap">
+        <div className="pg-hero-grid">
+        <div>
         <h1 className="h1" style={{ fontSize: 'clamp(38px, 6vw, 68px)', maxWidth: '18ch' }}>
           Read <strong>{host}</strong> in your terminal
         </h1>
@@ -57,6 +60,9 @@ export default function RunLocally({ read = {} }) {
             </a>
           </p>
         )}
+        </div>
+        <Art name="limit" priority />
+        </div>
 
         <h2 className="h2" style={{ marginTop: 56, fontSize: 'clamp(24px, 3vw, 32px)' }}>What you get</h2>
         <dl className="fd-grid" style={{ marginTop: 18 }}>

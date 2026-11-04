@@ -7,7 +7,7 @@ import Faq from '../../components/marketing/Faq';
 import Crumbs from '../../components/marketing/Crumbs';
 import PillLink from '../../components/marketing/PillLink';
 import CopyCmd from '../../components/CopyCmd';
-import { DriftIllustration } from '../../components/Illustrations';
+import Art from '../../components/Art';
 import '../../marketing.css';
 
 export const dynamicParams = false;
@@ -54,7 +54,7 @@ export default async function ComparePage({ params }) {
             <h1 className="h1" style={{ marginTop: 18 }}>{pre}<strong>{strong}</strong>{post}</h1>
             <p className="lede">{c.lede}</p>
           </div>
-          <div className="pg-art tone-grey" data-reveal><DriftIllustration /></div>
+          <Art name="compare" priority />
         </div>
       </section>
 

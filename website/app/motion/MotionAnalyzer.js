@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { livePausedMessage } from '../../lib/static-site.js';
 import { LIVE_API, apiFetch, paywallFrom } from '../../lib/api.js';
 import { ReadIllustration, TokensIllustration, ContrastIllustration } from '../components/Illustrations';
+import Art from '../components/Art';
 
 // ─── Bézier helpers (shared shape with gallery MotionLab) ───
 const NAMED = {
@@ -173,6 +174,7 @@ export default function MotionAnalyzer() {
   return (
     <main className="page mp">
       <section className="mp-hero">
+        <Art name="motion" className="is-hero" sizes="(max-width: 900px) 100vw, 1200px" priority />
         <h1 className="mp-title">
           See how a website <strong>moves</strong>, <span className="script">live</span>
         </h1>

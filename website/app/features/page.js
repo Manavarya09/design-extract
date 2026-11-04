@@ -1,5 +1,5 @@
 import CopyCmd from '../components/CopyCmd';
-import { TokensIllustration } from '../components/Illustrations';
+import Art from '../components/Art';
 import JsonLd from '../components/marketing/JsonLd';
 import { breadcrumbLd } from '../../lib/marketing/schema.js';
 import '../marketing.css';
@@ -83,7 +83,7 @@ export default function Features() {
               <CopyCmd cmd="npx designlang stripe.com" hint="" />
             </div>
           </div>
-          <div className="pg-art"><TokensIllustration /></div>
+          <Art name="features" priority />
         </div>
       </section>
 
@@ -109,6 +109,7 @@ export default function Features() {
               </div>
               <span className="count-pill">{g.items.length} items</span>
             </header>
+            {g.title === 'Emitters' && <Art name="platforms" className="is-banner fc-art" sizes="(max-width: 900px) 100vw, 1200px" />}
             <div className="grid-3">
               {g.items.map(([tag, body], i) => {
                 const tones = TONES[g.title];
