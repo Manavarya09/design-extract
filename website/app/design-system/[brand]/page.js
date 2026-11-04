@@ -199,7 +199,7 @@ export default async function BrandPage({ params }) {
                 <div className="dsx-card tone-purple">
                   <h3>Corner radii</h3>
                   <ul className="dsx-radii">
-                    {b.radii.slice(0, 9).map((r, i) => <li key={`${r.value}-${i}`}><span style={{ borderRadius: Math.min(r.value, 28) }} />{r.value >= 999 ? 'pill' : `${r.value}px`}</li>)}
+                    {b.radii.slice(0, 9).map((r, i) => <li key={`${r.value}-${i}`}><span data-keep-radius style={{ borderRadius: Math.min(r.value, 28) }} />{r.value >= 999 ? 'pill' : `${r.value}px`}</li>)}
                   </ul>
                   <p>{b.roundness === 'pill' ? 'Pill-shaped controls are a large share of the rounded elements.' : b.roundness === 'sharp' ? 'Corners stay small across the page.' : 'Medium radii lead, with a few larger ones.'}{b.shadowCount ? ` ${b.shadowCount} distinct box shadows.` : ''}</p>
                 </div>

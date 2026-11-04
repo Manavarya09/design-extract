@@ -402,7 +402,7 @@ export default async function GalleryBrandPage({ params }) {
                   const px = parseFloat(r.value) || 0;
                   return (
                     <div key={i} className="gb-radius">
-                      <div className="gb-radius-tile" style={{ borderRadius: Math.min(px, 32) }} />
+                      <div data-keep-radius className="gb-radius-tile" style={{ borderRadius: Math.min(px, 32) }} />
                       <span className="mono">{r.path.split('.').pop()}</span>
                       <span className="mono faint">{fmtPx(r.value)}</span>
                     </div>

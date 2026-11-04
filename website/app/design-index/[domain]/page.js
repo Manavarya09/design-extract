@@ -65,7 +65,7 @@ export default async function IndexEntry({ params }) {
           </div>
           <div className="ix-card">
             <h2>Corners</h2>
-            {e.radii.length ? <div className="ix-radii">{e.radii.map((r) => <div key={r}><i style={{ borderRadius: Math.min(r, 24) }} />{r >= 999 ? 'pill' : `${r}px`}</div>)}</div> : <p>Square corners throughout.</p>}
+            {e.radii.length ? <div className="ix-radii" data-keep-radius>{e.radii.map((r) => <div key={r}><i style={{ borderRadius: Math.min(r, 24) }} />{r >= 999 ? 'pill' : `${r}px`}</div>)}</div> : <p>Square corners throughout.</p>}
           </div>
           <div className="ix-card">
             <h2>Spacing and depth</h2>

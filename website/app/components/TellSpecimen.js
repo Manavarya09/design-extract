@@ -70,5 +70,5 @@ const DRAW = {
 
 export default function TellSpecimen({ id }) {
   const draw = DRAW[id];
-  return <span className="sp" aria-hidden>{draw ? draw() : null}</span>;
+  return <span className="sp" aria-hidden data-keep-radius>{draw ? draw() : null}</span>;
 }

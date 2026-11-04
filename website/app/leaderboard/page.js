@@ -102,7 +102,7 @@ export default function LeaderboardPage() {
                       <b>{name(b.id)}</b>
                       <span className="brand-spec">{b.brand.fonts.join(', ')}</span>
                       <span className="brand-spec">{cols.join('  ')}</span>
-                      <span className="brand-corner" style={{ borderTopLeftRadius: b.brand.radii[0] ?? 0 }} title={`${b.brand.radii.join('/')}px corners`} />
+                      <span data-keep-radius className="brand-corner" style={{ borderTopLeftRadius: b.brand.radii[0] ?? 0 }} title={`${b.brand.radii.join('/')}px corners`} />
                     </li>
                   );
                 })}

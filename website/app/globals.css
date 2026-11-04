@@ -43,9 +43,9 @@
   --r9: 96px; --r10: 128px;
 
   /* Radius hierarchy: inputs and chips pill or 10, cards 22, panels 28. */
-  --radius: 22px;
-  --radius-sm: 12px;
-  --radius-lg: 28px;
+  --radius: 0;
+  --radius-sm: 0;
+  --radius-lg: 0;
 
   --maxw: 1480px; /* page width, gutters included */
   --gutter: clamp(16px, 2.8vw, 40px); /* side padding on every page */
@@ -2252,3 +2252,11 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
 }
 .legal-mail { user-select: all; font-family: var(--ff-mono); color: var(--navy); }
 .legal > ul { padding-left: 20px; line-height: 1.7; }
+
+/* Square corners, everywhere: buttons, images, cards, inputs, menus. One rule
+   so a hard-coded radius anywhere in the site can't bring a curve back.
+   [data-keep-radius] marks measured data (a site's own corner radii, brand
+   previews, tell specimens), which must show the real curve. */
+*:not([data-keep-radius], [data-keep-radius] *),
+*:not([data-keep-radius], [data-keep-radius] *)::before,
+*:not([data-keep-radius], [data-keep-radius] *)::after { border-radius: 0 !important; }
