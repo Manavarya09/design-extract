@@ -2163,8 +2163,8 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
 .hero-grid { grid-template-columns: 1fr !important; gap: clamp(28px, 4vw, 48px); }
 .hero-art { aspect-ratio: 21 / 8; }
 .hero-art img { object-position: 50% 40%; }
-.hero-copy { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 24px clamp(32px, 5vw, 72px); align-items: end; }
-.hero-copy .h1 { font-size: clamp(46px, 6.4vw, 96px); }
+.hero-copy { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 24px clamp(32px, 5vw, 72px); align-items: start; }
+.hero-copy .h1 { font-size: clamp(44px, 5.8vw, 88px); line-height: 1.02; }
 .hero-side .lede { margin-top: 0; }
 @media (max-width: 960px) { .hero-art { aspect-ratio: 4 / 3; } .hero-copy { grid-template-columns: 1fr; } }
 
@@ -2175,7 +2175,7 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-top: calc(-1 * (var(--nav-h) + 14px));
-  height: clamp(440px, 74vh, 780px);
+  height: clamp(380px, calc(100svh - 280px), 780px);
   aspect-ratio: auto;
   border-radius: 0;
 }
