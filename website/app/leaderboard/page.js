@@ -56,17 +56,17 @@ export default function LeaderboardPage() {
                   <tbody>
                     {lb.table.map((row, i) => (
                       <tr key={row.model}>
-                        <td><span className={`rank${i === 0 ? ' is-1' : ''}`}>{i + 1}</span></td>
+                        <td>{row.ranked === false ? <span className="na" title="Not ranked">—</span> : <span className={`rank${i === 0 ? ' is-1' : ''}`}>{i + 1}</span>}</td>
                         <td><b>{row.label}</b><br /><span className="na">{row.vendor}</span></td>
                         <td><Meter value={row.onBrand} /></td>
                         <td><Meter value={row.generic} generic /></td>
-                        <td className="num">{row.failures} <span className="na">of {row.n}</span></td>
+                        <td className="num">{row.failures} <span className="na">of {row.n}</span>{row.ranked === false ? <><br /><span className="na">Not ranked: most runs returned nothing</span></> : null}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <p className="ix-optout" style={{ marginTop: 12 }}>A failed run (an empty reply, something other than one complete HTML page, or a page that would not render) counts against its model and is left out of the averages. Models were called through Atlas Cloud; the run cost ${lb.spentUsd.toFixed(2)}.</p>
+              <p className="ix-optout" style={{ marginTop: 12 }}>A failed run (no reply, something other than one complete HTML page, or a page that would not render) counts against its model and is left out of the averages. Runs the provider dropped were tried once more. A model is ranked only when at least three in four of its runs completed. Models were called through Atlas Cloud; the run cost ${lb.spentUsd.toFixed(2)}.</p>
             </div>
           </section>
 
