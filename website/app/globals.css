@@ -2202,3 +2202,33 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
 .sc-art.pg-art-paint { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
 .sc-stage .wrap { position: relative; z-index: 1; }
 @media (max-width: 860px) { .sc-stage { padding: 40px 0; } }
+
+/* Page heroes go full bleed like the home hero: edge to edge, starting under the
+   floating nav, with the title and text beneath. The docs keep theirs in the
+   column next to the sidebar. */
+.pg-hero-grid > .pg-art-paint,
+.pg-hero .pg-art-paint.is-hero,
+.page .pg-art-paint.is-hero,
+.studio-page .pg-art-paint.is-hero,
+.acct-page .pg-art-paint.is-hero {
+  width: 100vw;
+  max-width: none;
+  margin-left: calc(50% - 50vw);
+  margin-right: 0;
+  height: clamp(340px, calc(100svh - 340px), 620px);
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.pg-hero-grid > .pg-art-paint,
+.pg-hero .pg-art-paint.is-hero,
+.page .pg-art-paint.is-hero,
+.studio-page .pg-art-paint.is-hero { margin-top: calc(-1 * (var(--nav-h) + 14px + clamp(40px, 6vw, 72px))); }
+.acct-page .pg-art-paint.is-hero { margin-top: calc(-1 * (var(--nav-h) + 14px + 56px)); }
+.dk-content .pg-art-paint.is-hero { width: auto; margin-left: 0; height: auto; aspect-ratio: 21 / 9; border-radius: var(--radius-lg); }
+@media (max-width: 960px) {
+  .pg-hero-grid > .pg-art-paint,
+  .pg-hero .pg-art-paint.is-hero,
+  .page .pg-art-paint.is-hero,
+  .studio-page .pg-art-paint.is-hero,
+  .acct-page .pg-art-paint.is-hero { height: auto; aspect-ratio: 1 / 1; }
+}
