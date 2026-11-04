@@ -186,15 +186,31 @@ function Footer() {
             <span>designlang</span>
           </a>
           <p className="ftr-tag">
-            Design Verification: measures any site in a real browser, scores how generic it looks, and checks AI-built UI against your brand. The CLI is free and open source.
+            Measures any site in a real browser, scores how generic it looks, and checks AI-built UI against your brand.
           </p>
+          <form className="ftr-score" action="/slop" method="get">
+            <label htmlFor="ftr-score-url">How generic does your site look?</label>
+            <div>
+              <input id="ftr-score-url" name="url" type="text" inputMode="url" autoComplete="off" placeholder="yoursite.com" required />
+              <button type="submit">Score it</button>
+            </div>
+          </form>
           <div className="ftr-actions">
             <a className="btn btn-sm" href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer">npm i designlang</a>
             <a className="btn btn-sm" href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noreferrer">GitHub</a>
           </div>
         </div>
 
-        <div className="ftr-cols">
+        <nav className="ftr-cols" aria-label="Footer">
+          <div className="ftr-col">
+            <span className="ftr-title">Product</span>
+            <a href="/features">Features</a>
+            <a href="/gallery">Gallery</a>
+            <a href="/studio">Studio</a>
+            <a href="/motion">Motion</a>
+            <a href="/design-systems">Design systems</a>
+            <a href="/pricing">Pricing</a>
+          </div>
           <div className="ftr-col">
             <span className="ftr-title">Free tools</span>
             <a href="/slop">Slop Score</a>
@@ -202,41 +218,50 @@ function Footer() {
             <a href="/design-index">Design Index</a>
             <a href="/bench">DesignBench</a>
             <a href="/labs">Labs</a>
-            <span className="ftr-title" style={{ marginTop: 14 }}>More</span>
-            <a href="/features">Features</a>
-            <a href="/gallery">Gallery</a>
-            <a href="/studio">Studio</a>
-            <a href="/motion">Motion</a>
-            <a href="/design-systems">Design systems</a>
-            <a href="/spec">DESIGN.md spec</a>
           </div>
           <div className="ftr-col">
-            <span className="ftr-title">Docs</span>
+            <span className="ftr-title">Developers</span>
             <a href="/docs">Help center</a>
             <a href="/docs/cli-reference">CLI reference</a>
-            <a href="/docs/mcp">MCP setup</a>
+            <a href="/docs/mcp">MCP for Claude Code, Cursor, Windsurf</a>
+            <a href="/docs/github-action">GitHub Action</a>
+            <a href="/docs/figma-plugin">Figma plugin</a>
+            <a href="/spec">DESIGN.md spec</a>
             <a href="/changelog">Changelog</a>
-            <span className="ftr-title" style={{ marginTop: 14 }}>Install</span>
-            <a href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer">npm</a>
-            <a href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noreferrer">GitHub source</a>
-            <a href="https://github.com/Manavarya09/design-extract/releases" target="_blank" rel="noreferrer">Releases</a>
-            <a href="https://github.com/Manavarya09/design-extract/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Changelog</a>
           </div>
           <div className="ftr-col">
             <span className="ftr-title">Contact</span>
-            <a href="/contact">Contact me</a>
+            <a href="/contact">Contact</a>
             <a href="mailto:manav@designlang.app">manav@designlang.app</a>
-            <a href="https://x.com/manavaryasingh" target="_blank" rel="noreferrer">X (@manavaryasingh)</a>
+            <a href="https://x.com/manavaryasingh" target="_blank" rel="noreferrer">X, @manavaryasingh</a>
             <a href="https://github.com/Manavarya09/design-extract/issues" target="_blank" rel="noreferrer">Report a bug</a>
-            <span className="ftr-title" style={{ marginTop: 14 }}>Integrations</span>
-            <a href="/features#mcp">Claude Code (MCP)</a>
-            <a href="/features#mcp">Cursor (MCP)</a>
-            <a href="/features#mcp">Windsurf (MCP)</a>
-            <a href="/docs/figma-plugin">Figma plugin</a>
-            <a href="/docs/github-action">GitHub Action</a>
           </div>
-        </div>
+        </nav>
+      </div>
 
+      {/* Our own design system, as designlang reads it. */}
+      <div className="ftr-self">
+        <div className="wrap ftr-self-head">
+          <span>designlang, read by designlang</span>
+          <span>Plus Jakarta Sans · 0px corners · 5 colours</span>
+        </div>
+        <ol className="ftr-self-band" aria-label="designlang's colours">
+          {[
+            ['Ink', '#1b1d3a'],
+            ['Violet', '#8a4fe0'],
+            ['Lilac', '#c9a8f5'],
+            ['Lime', '#d4f56b'],
+            ['Ground', '#ececee'],
+          ].map(([name, hex]) => (
+            <li key={hex} style={{ background: hex }}>
+              <b>{name}</b>
+              <code>{hex}</code>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="wrap">
         <div className="ftr-bottom">
           <div className="ftr-bottom-left">
             <span>Built by <a href="https://www.manavaryasingh.com" target="_blank" rel="noreferrer">Manav Arya Singh</a></span>
@@ -246,7 +271,6 @@ function Footer() {
             <a href="/terms">Terms</a>
             <a href="/acceptable-use">Acceptable use</a>
             <a href="/takedown">Takedown</a>
-            <a href="/contact">Contact</a>
             <span>© {new Date().getFullYear()} designlang. MIT licensed.</span>
           </div>
         </div>
