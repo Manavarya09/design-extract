@@ -2181,3 +2181,24 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
 }
 .hero-art img { object-position: 50% 38%; }
 @media (max-width: 960px) { .hero-art { height: auto; aspect-ratio: 1 / 1; } }
+
+/* Showcase: heading on the left, the painting full bleed, and the live reader
+   window rising out of its lower half. */
+.showcase { margin: clamp(72px, 9vw, 120px) 0 0; padding: 0; border-radius: 0; background: none; color: var(--fg); }
+.sc-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 48px; align-items: end; margin-bottom: 28px; }
+.sc-head .dp-h2 { margin: 0; max-width: 16ch; }
+.sc-head p { margin: 0; max-width: 46ch; font-size: 16px; line-height: 1.6; color: var(--fg-2); }
+.showcase .app-window { box-shadow: 0 40px 90px -40px rgba(27, 29, 58, 0.55); }
+@media (max-width: 860px) {
+  .sc-head { grid-template-columns: 1fr; }
+}
+/* The homepage reader stays clean: no suggestion pills, tags, section ticker or tabs. */
+.showcase .thtr-suggest,
+.showcase .thtr-omnibox-tag,
+.showcase .thtr-ticker,
+.showcase .app-bar-tabs { display: none; }
+/* The painting is the backdrop for the whole reader window. */
+.sc-stage { position: relative; width: 100vw; margin-left: calc(50% - 50vw); padding: clamp(48px, 7vw, 112px) 0; overflow: hidden; }
+.sc-art.pg-art-paint { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
+.sc-stage .wrap { position: relative; z-index: 1; }
+@media (max-width: 860px) { .sc-stage { padding: 40px 0; } }

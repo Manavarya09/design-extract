@@ -71,16 +71,17 @@ function Hero() {
 
 function Showcase() {
   return (
-    <section className="showcase" id="demo">
+    <section className="showcase" id="demo" aria-labelledby="sc-title">
       <div className="wrap">
-        <header className="showcase-head">
-          <h2 className="h2">Your whole design system<br /><strong>in one run</strong></h2>
-          <p className="showcase-sub"><span className="mark-bar">Paste a URL and watch a real browser read it, live.</span></p>
+        <header className="sc-head">
+          <h2 id="sc-title" className="dp-h2">Your whole design system in one run</h2>
+          <p>Paste a URL and watch a real browser read it, live: colours, type, spacing and components, then the files to take with you.</p>
         </header>
+      </div>
+      <div className="sc-stage">
+      <Art name="showcase" className="sc-art" sizes="100vw" />
+      <div className="wrap">
         <div className="showcase-frame">
-          <span className="showcase-chip showcase-chip-1"><i style={{ background: '#533afd' }} />primary #533afd</span>
-          <span className="showcase-chip showcase-chip-2">Söhne 300</span>
-          <span className="showcase-chip showcase-chip-3">AA 7.4</span>
           <div className="app-window">
             <div className="app-bar">
               <span className="app-bar-brand dl-lockup">
@@ -97,6 +98,7 @@ function Showcase() {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );
