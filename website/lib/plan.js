@@ -105,13 +105,13 @@ export const WORKSPACE_PLAN_KEYS = ['team', 'agency'];
 
 export const LABS = {
   name: 'Labs',
-  email: 'manavarya0178@gmail.com',
+  email: 'manav@designlang.app',
   perks: ['Private design evaluations of your model or app builder', 'Your own brand briefs and screens on the leaderboard engine', 'A written report with every score explained'],
 };
 
 export const ENTERPRISE = {
   name: 'Enterprise',
-  email: 'manavarya0178@gmail.com',
+  email: 'manav@designlang.app',
   perks: ['More re-themes and competitors than Agency', 'More seats and credits', 'Invoicing and a signed agreement', 'Help setting it up'],
 };
 

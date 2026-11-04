@@ -10,7 +10,7 @@ export const metadata = {
   alternates: { canonical: 'https://designlang.app/labs' },
 };
 
-const EMAIL = 'manavarya0178@gmail.com';
+const EMAIL = 'manav@designlang.app';
 
 const STEPS = [
   ['Your briefs', 'Bring brand files and screens that look like your users’ work, or use ours. Fictional brands are kept fictional.'],

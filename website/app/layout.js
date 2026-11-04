@@ -225,7 +225,7 @@ function Footer() {
           <div className="ftr-col">
             <span className="ftr-title">Contact</span>
             <a href="/contact">Contact me</a>
-            <a href="mailto:manavarya0178@gmail.com">manavarya0178@gmail.com</a>
+            <a href="mailto:manav@designlang.app">manav@designlang.app</a>
             <a href="https://x.com/manavaryasingh" target="_blank" rel="noreferrer">X (@manavaryasingh)</a>
             <a href="https://github.com/Manavarya09/design-extract/issues" target="_blank" rel="noreferrer">Report a bug</a>
             <span className="ftr-title" style={{ marginTop: 14 }}>Integrations</span>
