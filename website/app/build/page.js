@@ -1,13 +1,11 @@
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Build — designlang',
-  description:
-    'Generate a working Next.js page in any brand. Paste a URL, give a prompt, get a runnable repo using the actually-extracted tokens, anatomy and voice — not a guess.',
-  alternates: { canonical: 'https://designlang.app/build' },
-  openGraph: {
-    title: 'designlang · build',
-    description: 'AI UI generator that uses *your* brand. Not a guess.',
-  },
-};
+  description: 'Generate a working Next.js page in any brand. Paste a URL, give a prompt, get a runnable repo using the actually-extracted tokens, anatomy and voice — not a guess.',
+  path: '/build',
+  ownImage: true,
+  noindex: true,
+});
+import { pageMeta } from '../../lib/seo/meta.js';
 
 import Art from '../components/Art';
 

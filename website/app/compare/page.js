@@ -1,16 +1,16 @@
-import { SITE_URL } from '../seo-config';
 import { compareList, CHECKED } from '../../lib/marketing/compare.js';
 import { breadcrumbLd } from '../../lib/marketing/schema.js';
 import JsonLd from '../components/marketing/JsonLd';
 import Crumbs from '../components/marketing/Crumbs';
 import '../marketing.css';
 import Art from '../components/Art';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
-  title: 'Compare designlang',
+export const metadata = pageMeta({
+  title: 'Compare designlang with other design token tools',
   description: 'Sourced comparisons of designlang with Dembrandt, Supernova and Tokens Studio, including a published benchmark. No claim without a source.',
-  alternates: { canonical: `${SITE_URL}/compare` },
-};
+  path: '/compare',
+});
 
 const TONES = ['tone-lime', 'tone-purple', 'tone-grey'];
 
@@ -31,6 +31,7 @@ export default function CompareIndex() {
       </section>
       <section className="section">
         <div className="wrap">
+          <h2 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>Comparisons</h2>
           <div className="grid-3">
             {list.map((c, i) => (
               <a key={c.slug} href={`/compare/${c.slug}`} className={`tile is-link ${TONES[i % 3]}`}>

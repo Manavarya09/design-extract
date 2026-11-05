@@ -1,11 +1,11 @@
-import { SITE_URL } from '../seo-config';
 import Art from '../components/Art';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Terms — designlang',
   description: 'The terms for using designlang.app, the designlang app and the open-source designlang CLI.',
-  alternates: { canonical: `${SITE_URL}/terms` },
-};
+  path: '/terms',
+});
 
 const UPDATED = '6 November 2026';
 

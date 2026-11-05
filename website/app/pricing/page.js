@@ -1,13 +1,13 @@
-import { SITE_URL } from '../seo-config';
 import { PLAN, PLANS, FOUNDING, FREE_VERIFY_RUNS } from '../../lib/plan.js';
 import PricingPlans from './PricingPlans';
 import Art from '../components/Art';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Pricing — designlang',
-  description: `The CLI and every measuring tool are free. Pro is ${PLAN.price} a month: your AI editor checks every screen against your confirmed brand and fixes what drifts. Team ${PLANS.team.price}, Agency from ${PLANS.agency.price}. Founding offer: Pro at ${FOUNDING.price} a year for the first ${FOUNDING.limit} buyers.`,
-  alternates: { canonical: `${SITE_URL}/pricing` },
-};
+  description: `The CLI and every measuring tool are free. Pro is ${PLAN.price} a month: your AI editor checks every screen against your brand and fixes drift. Team ${PLANS.team.price}, Agency from ${PLANS.agency.price}.`,
+  path: '/pricing',
+});
 
 const FAQ = [
   {

@@ -1,11 +1,11 @@
-import { SITE_URL } from '../seo-config';
 import Art from '../components/Art';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Removal requests — designlang',
   description: 'How to remove your site from the Design Index and from Slop Score share pages, and how to correct a measurement.',
-  alternates: { canonical: `${SITE_URL}/takedown` },
-};
+  path: '/takedown',
+});
 
 const EMAIL = 'manav@designlang.app';
 

@@ -1,17 +1,18 @@
 import { listRecent } from '../../lib/cache';
 import GalleryFeatured from './GalleryFeatured';
 import Art from '../components/Art';
+import { pageMeta } from '../../lib/seo/meta.js';
 
 // Regenerated at most every 10 minutes (and exported as-is for the static site),
 // instead of listing Blob storage on every visit.
 export const revalidate = 600;
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Gallery — design systems extracted by designlang',
   description: "Real design systems read from 37 product sites: brand books, tokens, motion and AI prompt packs. Open any brand and download every file.",
-  alternates: { canonical: 'https://designlang.app/gallery' },
-  openGraph: { title: 'designlang gallery', description: 'Dozens of well-known design systems, graded on real runs — open the brand book or watch it read live.' },
-};
+  path: '/gallery',
+  ownImage: true,
+});
 
 const FEATURED = [
   { host: 'stripe.com',  slug: 'stripe-com',  primary: '#533afd', accent: '#e5edf5', bg: '#ffffff', grade: 'B',  tag: 'fintech' },

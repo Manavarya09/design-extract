@@ -1,17 +1,15 @@
 import Art from '../components/Art';
+import { pageMeta } from '../../lib/seo/meta.js';
 
 export const revalidate = 21600; // 6 hours
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Drift Leaderboard — designlang',
-  description:
-    'Daily snapshot of how much well-known design systems have drifted from their published tokens. designlang ci, run against the public web.',
-  alternates: { canonical: 'https://designlang.app/drift' },
-  openGraph: {
-    title: 'designlang · Drift Leaderboard',
-    description: 'How much have well-known sites drifted from their own design system this week?',
-  },
-};
+  description: 'Daily snapshot of how much well-known design systems have drifted from their published tokens. designlang ci, run against the public web.',
+  path: '/drift',
+  ownImage: true,
+  noindex: true,
+});
 
 // Snapshot data committed to the repo. Each entry was produced by running
 // `designlang ci` against the host with the previous snapshot as the

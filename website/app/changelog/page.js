@@ -3,16 +3,16 @@ import { join } from 'node:path';
 import '../marketing.css';
 import Art from '../components/Art';
 import { latestVersion } from '../../lib/changelog-version.js';
+import { pageMeta } from '../../lib/seo/meta.js';
 
 export const revalidate = 3600;
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Changelog — designlang',
-  description:
-    'Every release of designlang. Brand-book PDF, MCP server, motion tokens, multi-platform emitters, CSS health audit — version by version.',
-  alternates: { canonical: 'https://designlang.app/changelog' },
-  openGraph: { title: 'designlang changelog', description: 'Every release of designlang, version by version.' },
-};
+  description: 'Every release of designlang. Brand-book PDF, MCP server, motion tokens, multi-platform emitters, CSS health audit — version by version.',
+  path: '/changelog',
+  ownImage: true,
+});
 
 // Tiny Markdown renderer: enough for what CHANGELOG.md actually uses.
 function renderMarkdown(md) {

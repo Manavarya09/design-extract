@@ -3,12 +3,13 @@ import JsonLd from '../components/marketing/JsonLd';
 import { breadcrumbLd } from '../../lib/marketing/schema.js';
 import '../marketing.css';
 import '../launch.css';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
-  title: 'designlang Labs: design evaluations for AI labs and app builders',
-  description: 'Private design evaluations on the leaderboard engine: your model or app builder, your briefs and screens, measured in a real browser for brand fidelity and the generic look, with every score explained.',
-  alternates: { canonical: 'https://designlang.app/labs' },
-};
+export const metadata = pageMeta({
+  title: 'designlang Labs: design evaluations for AI labs and builders',
+  description: 'Private design evaluations for AI labs and app builders: your briefs and screens, measured in a real browser for brand fidelity and the generic look.',
+  path: '/labs',
+});
 
 const EMAIL = 'manav@designlang.app';
 

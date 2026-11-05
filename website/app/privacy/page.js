@@ -1,11 +1,11 @@
-import { SITE_URL } from '../seo-config';
 import Art from '../components/Art';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Privacy policy — designlang',
   description: 'designlang.app is a static site with no accounts. The designlang CLI runs on your machine and sends nothing to us.',
-  alternates: { canonical: `${SITE_URL}/privacy` },
-};
+  path: '/privacy',
+});
 
 const UPDATED = '4 November 2026';
 

@@ -5,12 +5,13 @@ import { launchData } from '../../lib/launch-data.js';
 import IndexSearch from './IndexSearch';
 import '../marketing.css';
 import '../launch.css';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
-  title: 'The Design Index: measured design systems of the web — designlang',
-  description: 'Colours, fonts, type scale, spacing and corners of over a thousand public sites, each read in a real browser. Measurements only, for reference and benchmarking. Sites can opt out.',
-  alternates: { canonical: 'https://designlang.app/design-index' },
-};
+export const metadata = pageMeta({
+  title: 'The Design Index: measured design systems of 1,000+ sites',
+  description: 'Colours, fonts, type scale, spacing and corners of over a thousand public sites, each read in a real browser. Measurements only; sites can opt out.',
+  path: '/design-index',
+});
 
 export default function IndexPage() {
   const list = launchData('index-list') || [];

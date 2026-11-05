@@ -1,11 +1,11 @@
-import { SITE_URL } from '../seo-config';
 import Art from '../components/Art';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Acceptable use — designlang',
   description: 'What designlang may and may not be used for: measure and build on your own brand, never pass off, copy trademarks or impersonate.',
-  alternates: { canonical: `${SITE_URL}/acceptable-use` },
-};
+  path: '/acceptable-use',
+});
 
 export default function AcceptableUsePage() {
   return (

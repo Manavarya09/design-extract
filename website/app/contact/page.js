@@ -1,15 +1,15 @@
-import { SITE_URL } from '../seo-config';
 import Art from '../components/Art';
 import JsonLd from '../components/marketing/JsonLd';
 import { breadcrumbLd } from '../../lib/marketing/schema.js';
 import '../marketing.css';
 import '../launch.css';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Contact — designlang',
   description: 'Talk to the person who builds designlang: questions, plans and billing, Labs evaluations, press, removal requests and bugs.',
-  alternates: { canonical: `${SITE_URL}/contact` },
-};
+  path: '/contact',
+});
 
 const EMAIL = 'manav@designlang.app';
 const mail = (subject) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`;

@@ -1,4 +1,3 @@
-import { SITE_URL } from '../seo-config';
 import { docsByGroup, EXTERNAL_DOCS } from '../../lib/marketing/docs.js';
 import { GUIDES } from '../../lib/marketing/guides.js';
 import { breadcrumbLd } from '../../lib/marketing/schema.js';
@@ -8,13 +7,14 @@ import JsonLd from '../components/marketing/JsonLd';
 import CopyCmd from '../components/CopyCmd';
 import CommandIndex from './CommandIndex';
 import './docs-home.css';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Docs — designlang',
   description: "Help center for designlang: getting started, every CLI command, MCP setup for Claude Code and Cursor, the GitHub Action and the Figma plugin.",
-  alternates: { canonical: `${SITE_URL}/docs` },
-  openGraph: { title: 'designlang docs', description: 'Guides for the free designlang CLI.', url: `${SITE_URL}/docs` },
-};
+  path: '/docs',
+  ownImage: true,
+});
 
 // What one read of a site writes, from a real run (public/gallery/stripe-com).
 const WRITES = [

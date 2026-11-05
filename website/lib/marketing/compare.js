@@ -122,7 +122,7 @@ const ALL_COMPARISONS = {
   'tokens-studio': {
     slug: 'tokens-studio',
     name: 'Tokens Studio',
-    title: 'designlang vs Tokens Studio: extracting tokens versus authoring them',
+    title: 'designlang vs Tokens Studio: extracting vs authoring tokens',
     description: 'Tokens Studio is for authoring and syncing tokens in Figma. designlang reads tokens from a live site. A sourced comparison with prices checked on 3 November 2026.',
     h1: ['designlang vs ', 'Tokens Studio', ': read or author'],
     lede: 'Tokens Studio is where designers author, theme and sync tokens, mostly inside Figma. designlang goes the other way and reads what a site already uses. They are adjacent tools, not rivals, and this page says where they differ.',

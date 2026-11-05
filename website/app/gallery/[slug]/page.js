@@ -9,6 +9,8 @@ import { loadBrands, getBrand } from '../../../lib/brands/brands.js';
 import { SpecimenHero, SpecimenColour, SpecimenSpace, SpecimenType, SpecimenMotion } from '../../components/brand/Specimen';
 import { SpecimenNav } from '../../components/brand/SpecimenClient';
 import { pageMeta } from '../../../lib/seo/meta.js';
+import JsonLd from '../../components/marketing/JsonLd';
+import { breadcrumbLd } from '../../../lib/marketing/schema.js';
 
 export const revalidate = 86400;
 export const dynamic = 'force-static';
@@ -122,13 +124,14 @@ export async function generateMetadata({ params }) {
   const b = loadBrands().find((x) => x.slug === slug);
   // The /design-system/<brand> page targets "<brand> design system"; this one
   // is the full artefact kit, so it is titled for that and links across.
+  const long = `${host} brand kit: brand book, motion and AI prompts`;
   return {
     ...pageMeta({
-      title: `${host} brand kit: brand book, motion and AI prompts — designlang`.length <= 70
-        ? `${host} brand kit: brand book, motion and AI prompts — designlang`
-        : `${host} brand kit and AI prompts — designlang`,
+      title: long.length <= 60 ? long : `${host} brand kit and AI prompts — designlang`,
       description: `Every file designlang wrote for ${host}: brand-book PDF, motion lab, component anatomy, icons, voice, MCP payload and prompts for v0, Cursor and Claude.`,
       path: `/gallery/${slug}`,
+      // The matching design-system page's card shows this brand's colours.
+      ...(b?.valid ? { image: `/design-system/${b.page}/opengraph-image`, imageAlt: `${b.name} design system, read by designlang` } : {}),
     }),
     // A capture of a bot-check page is not the brand's design: keep it out of search.
     ...(b?.blocked ? { robots: { index: false, follow: true } } : {}),
@@ -339,6 +342,7 @@ export default async function GalleryBrandPage({ params }) {
 
   return (
     <main className={brand ? 'spx-skin' : undefined}>
+      <JsonLd data={{ '@context': 'https://schema.org', '@graph': [breadcrumbLd([['designlang', '/'], ['Gallery', '/gallery'], [`${meta.host} brand kit`, `/gallery/${slug}`]])] }} />
       {brand ? (
         <>
           <SpecimenHero

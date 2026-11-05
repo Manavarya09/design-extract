@@ -8,19 +8,13 @@ import RunLocally from './PausedCommand';
 import { publishedBrands } from '../../lib/brands/brands.js';
 import '../marketing.css';
 import LiveWatch from './LiveWatch';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-const LIVE_METADATA = {
-  title: 'Watch — see designlang read a website, live',
-  description:
-    'Paste any URL and watch a real headless browser open the page and read its whole design system in real time — palette, type, spacing and motion lifting off the page into a design system as it goes. Share the result; the link unfurls the number.',
-  alternates: { canonical: `${SITE_URL}/watch` },
-  openGraph: {
-    title: 'designlang · watch it read a site',
-    description: 'A real browser opens any URL and reads its design system, live. Then share it.',
-    url: `${SITE_URL}/watch`,
-    images: ['/opengraph-image'],
-  },
-};
+const LIVE_METADATA = pageMeta({
+  title: 'Watch designlang read a website’s design system, live',
+  description: 'Paste any URL and watch a real headless browser read its design system in real time: palette, type, spacing and motion. Then share the result.',
+  path: '/watch',
+});
 
 const PAUSED_METADATA = {
   title: 'Read any site from your terminal — designlang',

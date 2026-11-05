@@ -60,6 +60,23 @@ export function docLd(doc) {
   };
 }
 
+// A dated post. `published` is the date shown on the page.
+export function articleLd({ path, headline, description, published, modified, crumbs }) {
+  const url = `${SITE_URL}${path}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BlogPosting', '@id': url, url, mainEntityOfPage: url, headline, description, inLanguage: 'en',
+        datePublished: published, dateModified: modified || published,
+        author: { '@id': PERSON_ID }, publisher: { '@id': ORG_ID }, about: { '@id': APP_ID },
+        image: `${url}/opengraph-image`,
+      },
+      breadcrumbLd(crumbs || [['designlang', '/'], [headline, path]]),
+    ],
+  };
+}
+
 // ---------- site-wide graph ----------
 // Organization, Person, WebSite and SoftwareApplication with the real plan
 // prices. No ratings or reviews: there are none to cite. The homepage FAQ's
@@ -119,7 +136,7 @@ export function siteLd({ description, definition, version, keywords }) {
         '@id': PERSON_ID,
         name: 'Manav Arya Singh',
         url: 'https://manavaryasingh.com',
-        sameAs: ['https://github.com/Manavarya09'],
+        sameAs: ['https://github.com/Manavarya09', 'https://x.com/manavaryasingh'],
       },
       {
         '@type': 'WebSite',

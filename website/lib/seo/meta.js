@@ -11,8 +11,11 @@ export function absolute(path) {
   return `${SITE_URL}${path === '/' ? '' : path}`;
 }
 
-export function pageMeta({ title, description, path, type = 'website', image, imageAlt, noindex = false, markdown, keywords }) {
+// ownImage: the route has its own opengraph-image file. An image set here
+// replaces the file's tags, so name the file's URL explicitly.
+export function pageMeta({ title, description, path, type = 'website', image, imageAlt, noindex = false, markdown, keywords, ownImage = false }) {
   const url = absolute(path);
+  if (ownImage && image === undefined) image = `${path === '/' ? '' : path}/opengraph-image`;
   const img = image === null ? undefined : [{ url: image || DEFAULT_OG, width: 1200, height: 630, alt: imageAlt || title, type: 'image/png' }];
   const meta = {
     title,

@@ -1,12 +1,12 @@
 import Art from '../components/Art';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
-  title: 'DESIGN.md spec — designlang',
-  description:
-    'The DESIGN.md format spec — single-file, 8-section, YAML front matter agent-native design system artifact.',
-  alternates: { canonical: 'https://designlang.app/spec' },
-  openGraph: { title: 'DESIGN.md — open spec', description: 'The agent-native design-system artifact, formalized.' },
-};
+export const metadata = pageMeta({
+  title: 'DESIGN.md spec: the agent-readable design system file',
+  description: 'The DESIGN.md format spec: one file, eight sections and YAML front matter that AI coding agents read as the design system. CC BY 4.0.',
+  path: '/spec',
+  ownImage: true,
+});
 
 export default function Spec() {
   return (

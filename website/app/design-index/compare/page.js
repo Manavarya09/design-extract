@@ -1,12 +1,13 @@
 import CompareTool from './CompareTool';
 import '../../marketing.css';
 import '../../launch.css';
+import { pageMeta } from '../../../lib/seo/meta.js';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Compare two design systems — designlang',
   description: 'Two sites from the Design Index side by side: colours, fonts, type scale, spacing, corners and Slop Score.',
-  alternates: { canonical: 'https://designlang.app/design-index/compare' },
-};
+  path: '/design-index/compare',
+});
 
 export default function ComparePage() {
   return (

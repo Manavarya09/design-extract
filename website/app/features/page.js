@@ -3,14 +3,14 @@ import Art from '../components/Art';
 import JsonLd from '../components/marketing/JsonLd';
 import { breadcrumbLd } from '../../lib/marketing/schema.js';
 import '../marketing.css';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Features — designlang',
-  description:
-    'Everything the free, open-source designlang CLI reads from a live site and every format it writes: DTCG tokens, Tailwind, shadcn, Figma, native themes and an MCP server.',
-  alternates: { canonical: 'https://designlang.app/features' },
-  openGraph: { title: 'Features — designlang', description: 'What the free designlang CLI reads and every format it writes.' },
-};
+  description: 'Everything the free, open-source designlang CLI reads from a live site and every format it writes: DTCG tokens, Tailwind, shadcn, Figma and an MCP server.',
+  path: '/features',
+  ownImage: true,
+});
 
 const GROUPS = [
   {

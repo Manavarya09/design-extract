@@ -6,7 +6,7 @@ export const TWITTER = '@manavaryasingh';
 export const SITE_TITLE = 'designlang: Design Verification for AI-made UI';
 
 export const SITE_DESCRIPTION =
-  "Every AI can design; designlang knows if it's any good. Measure any site in a real browser, score how generic it looks, and check AI-built UI against your brand. Open-source CLI: npx designlang <url>.";
+  'Measure any site in a real browser, score how generic it looks, and check AI-built UI against your brand. Open-source CLI: npx designlang <url>.';
 
 // One clear, quotable definition, reused by llms.txt and JSON-LD.
 export const DEFINITION =

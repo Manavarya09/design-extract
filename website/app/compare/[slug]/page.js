@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { SITE_URL } from '../../seo-config';
 import { COMPARE_ORDER, BENCH, CHECKED, getComparison } from '../../../lib/marketing/compare.js';
 import { compareLd } from '../../../lib/marketing/schema.js';
 import JsonLd from '../../components/marketing/JsonLd';
@@ -9,6 +8,7 @@ import PillLink from '../../components/marketing/PillLink';
 import CopyCmd from '../../components/CopyCmd';
 import Art from '../../components/Art';
 import '../../marketing.css';
+import { pageMeta } from '../../../lib/seo/meta.js';
 
 export const dynamicParams = false;
 
@@ -20,14 +20,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const c = getComparison(slug);
   if (!c) return {};
-  const url = `${SITE_URL}/compare/${slug}`;
-  return {
-    title: c.title,
-    description: c.description,
-    alternates: { canonical: url },
-    openGraph: { title: c.title, description: c.description, url, type: 'article' },
-    twitter: { card: 'summary_large_image', title: c.title, description: c.description },
-  };
+  return pageMeta({ title: c.title, description: c.description, path: `/compare/${slug}`, ownImage: true, type: 'article' });
 }
 
 function Edge({ edge, rival }) {

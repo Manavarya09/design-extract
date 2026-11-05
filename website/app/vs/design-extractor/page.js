@@ -1,10 +1,18 @@
 import CopyCmd from '../../components/CopyCmd';
 import Art from '../../components/Art';
+import { pageMeta } from '../../../lib/seo/meta.js';
+import JsonLd from '../../components/marketing/JsonLd';
+import { breadcrumbLd } from '../../../lib/marketing/schema.js';
+import { SITE_URL } from '../../seo-config';
 
-export const metadata = {
-  title: 'designlang vs design-extractor.com: a free, open-source alternative',
-  description: "designlang and design-extractor.com compared. Both write DESIGN.md; designlang is MIT licensed, needs no signup and adds DTCG, Tailwind, shadcn and MCP.",
-  alternates: { canonical: 'https://designlang.app/vs/design-extractor' },
+const TITLE = 'designlang vs design-extractor.com: an open-source alternative';
+const DESCRIPTION = "designlang and design-extractor.com compared. Both write DESIGN.md; designlang is MIT licensed, needs no signup and adds DTCG, Tailwind, shadcn and MCP.";
+
+export const metadata = pageMeta({
+  title: TITLE,
+  description: DESCRIPTION,
+  path: '/vs/design-extractor',
+  ownImage: true,
   keywords: [
     'designlang vs design-extractor.com',
     'design-extractor.com alternative',
@@ -16,11 +24,7 @@ export const metadata = {
     'design-extractor.com vs designlang',
     'designextractor alternative',
   ],
-  openGraph: {
-    title: 'designlang vs design-extractor.com — the open-source alternative',
-    description: 'They sell the spec. designlang ships the system. Honest feature comparison + free CLI.',
-  },
-};
+});
 
 const ROWS = [
   ['DESIGN.md (single-file, 8-section, YAML front matter)',     true,  true,  'They invented this format. We emit it too.'],
@@ -45,6 +49,13 @@ const ROWS = [
 export default function Vs() {
   return (
     <main>
+      <JsonLd data={{
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'WebPage', '@id': `${SITE_URL}/vs/design-extractor`, url: `${SITE_URL}/vs/design-extractor`, name: TITLE, description: DESCRIPTION, isPartOf: { '@id': `${SITE_URL}/#website` }, about: { '@id': `${SITE_URL}/#software` } },
+          breadcrumbLd([['designlang', '/'], ['Compare', '/compare'], ['vs design-extractor.com', '/vs/design-extractor']]),
+        ],
+      }} />
       <section className="pg-hero">
         <div className="wrap pg-hero-grid">
           <div>

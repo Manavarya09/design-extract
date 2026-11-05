@@ -1,22 +1,27 @@
 import Art from '../../components/Art';
-export const metadata = {
-  title: 'designlang on Claude Code, Cursor and Windsurf — the MCP launch',
-  description: "designlang ships an MCP server, so Claude Code, Cursor and Windsurf can read any website's design tokens as native tools. Setup and examples.",
-  alternates: { canonical: 'https://designlang.app/blog/mcp-launch' },
-  openGraph: {
-    title: 'designlang × MCP — extract once, ground every prompt',
-    description: 'Wire designlang into Claude Code, Cursor and Windsurf in one command.',
-    type: 'article',
-  },
-};
+import { pageMeta } from '../../../lib/seo/meta.js';
+import JsonLd from '../../components/marketing/JsonLd';
+import { articleLd } from '../../../lib/marketing/schema.js';
+
+const TITLE = 'designlang MCP launch: design tokens in Claude Code and Cursor';
+const DESCRIPTION = "designlang ships an MCP server, so Claude Code, Cursor and Windsurf can read any website's design tokens as native tools. Setup and examples.";
+const PUBLISHED = '2026-05-15';
+export const metadata = pageMeta({
+  title: TITLE,
+  description: DESCRIPTION,
+  path: '/blog/mcp-launch',
+  ownImage: true,
+  type: 'article',
+});
 
 export default function McpLaunchPost() {
   return (
     <main>
+      <JsonLd data={articleLd({ path: '/blog/mcp-launch', headline: TITLE, description: DESCRIPTION, published: PUBLISHED })} />
       <article className="pg-hero" style={{ paddingBottom: 96 }}>
         <div className="wrap-narrow">
           <Art name="blog" className="is-hero" sizes="(max-width: 900px) 100vw, 760px" priority />
-          <span className="count-pill">Post &middot; 2026-05-15</span>
+          <span className="count-pill">Post &middot; <time dateTime={PUBLISHED}>{PUBLISHED}</time></span>
           <h1 className="h1" style={{ fontSize: 'clamp(36px, 5vw, 60px)', marginTop: 18, maxWidth: '18ch' }}>
             Extract once, <strong>ground</strong> every prompt.
           </h1>
