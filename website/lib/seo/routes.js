@@ -3,7 +3,6 @@
 // its source, or the date its data was captured) instead of the build time.
 // App, account, admin and share routes are not listed: they are noindex.
 
-import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,6 +11,7 @@ import { COMPARE_ORDER } from '../marketing/compare.js';
 import { DOCS } from '../marketing/docs.js';
 import { GUIDES } from '../marketing/guides.js';
 import { publishedBrands, loadBrands } from '../brands/brands.js';
+import { allEntries } from './design-index.js';
 
 const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(process.cwd(), 'website');
 
@@ -77,10 +77,11 @@ export function indexableRoutes() {
   for (const slug of COMPARE_ORDER) routes.push({ path: `/compare/${slug}`, priority: 0.6, lastModified: cmpDate });
   for (const g of GUIDES) routes.push({ path: `/guides/${g.slug}`, priority: 0.8, lastModified: new Date(`${g.updated}T00:00:00Z`).toISOString() });
   // Design Index entries: only sites still in the index (opt-outs leave on the next build).
-  try {
-    const list = JSON.parse(readFileSync(join(WEB, 'data', 'launch', 'index-list.json'), 'utf8'));
-    for (const e of list) if (/^[a-z0-9.-]+$/.test(e.domain)) routes.push({ path: `/design-index/${e.domain}`, priority: 0.4 });
-  } catch { /* not synced yet */ }
+  // lastmod is the date the site was read.
+  for (const e of allEntries()) {
+    const read = e.readAt && !Number.isNaN(Date.parse(e.readAt)) ? new Date(`${e.readAt}T00:00:00Z`).toISOString() : undefined;
+    routes.push({ path: `/design-index/${e.domain}`, priority: 0.4, lastModified: read });
+  }
   const brands = publishedBrands(join(WEB, 'public', 'gallery'));
   for (const b of brands) routes.push({ path: `/design-system/${b.page}`, priority: 0.8, lastModified: b.generatedAt || undefined });
   // Gallery pages, except captures of a bot-check page (those are noindex).

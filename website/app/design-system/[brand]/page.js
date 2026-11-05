@@ -8,6 +8,7 @@ import Faq from '../../components/marketing/Faq';
 import '../../marketing.css';
 import '../ds.css';
 import { SpecimenHero, SpecimenSections, SpecimenColour, SpecimenType, SpecimenSpace, SpecimenMotion, SpecimenParts, SpecimenAudit } from '../../components/brand/Specimen';
+import { indexEntry } from '../../../lib/seo/design-index.js';
 
 export const dynamicParams = false;
 
@@ -32,6 +33,8 @@ export default async function BrandPage({ params }) {
   const meta = brandMeta(b);
   const faq = brandFaq(b);
   const date = fmtDate(b.generatedAt);
+  const host = String(b.host || '').replace(/^www\./, '');
+  const inIndex = indexEntry(host) ? host : null;
 
   return (
     <main>
@@ -108,7 +111,7 @@ export default async function BrandPage({ params }) {
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <p className="mk-note">
-            Measured from the public pages of {b.host}{date ? ` on ${date}` : ''}. {b.name} is a trademark of its owner; designlang is not affiliated with it. More: <a href={`/gallery/${b.slug}`}>the full {b.name} brand kit</a>, the <a href="/guides/extract-design-tokens-from-website">token extraction guide</a> and the <a href={`/design-system/${b.page}.md`}>markdown version of this page</a>.
+            Measured from the public pages of {b.host}{date ? ` on ${date}` : ''}. {b.name} is a trademark of its owner; designlang is not affiliated with it. More: <a href={`/gallery/${b.slug}`}>the full {b.name} brand kit</a>, the <a href="/guides/extract-design-tokens-from-website">token extraction guide</a>{inIndex ? <>, <a href={`/design-index/${inIndex}`}>{inIndex} in the Design Index</a></> : null} and the <a href={`/design-system/${b.page}.md`}>markdown version of this page</a>.
           </p>
         </div>
       </section>

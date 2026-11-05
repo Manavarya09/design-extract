@@ -1,6 +1,8 @@
 'use client';
 
-// The Design Index list: find a site by name, 120 at a time.
+// The Design Index list: find a site by name, 120 at a time. Every entry is
+// in the HTML (past the first 120 they are hidden until "Show more"), so
+// crawlers reach each entry page from here and not only from the sitemap.
 import { useMemo, useState } from 'react';
 
 const PAGE = 120;
@@ -20,8 +22,8 @@ export default function IndexSearch({ list }) {
         <span className="ix-count" aria-live="polite">{hits.length.toLocaleString('en-US')} sites</span>
       </div>
       <ul className="ix-grid">
-        {hits.slice(0, shown).map((e) => (
-          <li key={e.domain}><a href={`/design-index/${e.domain}`}><i style={{ background: /^#[0-9a-f]{6}$/i.test(e.primary || '') ? e.primary : 'transparent' }} aria-hidden /><span>{e.domain}</span></a></li>
+        {hits.map((e, i) => (
+          <li key={e.domain} hidden={i >= shown}><a href={`/design-index/${e.domain}`}><i style={{ background: /^#[0-9a-f]{6}$/i.test(e.primary || '') ? e.primary : 'transparent' }} aria-hidden /><span>{e.domain}</span></a></li>
         ))}
       </ul>
       {hits.length > shown ? <button type="button" className="btn-pill ix-more" onClick={() => setShown((n) => n + PAGE)}>Show more</button> : null}
