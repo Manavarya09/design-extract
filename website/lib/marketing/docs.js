@@ -1,5 +1,8 @@
 import { publicBlocks } from './public-filter.js';
 import { APP_ORIGIN } from '../app-routes.js';
+import { PLANS, PLAN, FREE_RUNS } from '../plan.js';
+
+const n = (v) => v.toLocaleString('en-US');
 
 const PROJECTS = `${APP_ORIGIN}/projects`;
 // Help center content as plain data, rendered by app/docs/[slug]/page.js.
@@ -103,7 +106,7 @@ const ALL_DOCS = [
         'After three failed checks in a row, the monitor shows “Can’t reach” and you get one email. After 14 days of failure it pauses.',
       ]],
       ['h2', 'Credits'],
-      ['p', 'Each check costs 1 credit. If credits run out, monitors pause and you get one email. They resume when credits return on the 1st (UTC). See [billing and credits](/docs/billing).'],
+      ['p', 'Each check costs 1 credit. If credits run out, monitors pause and you get one email. They resume when credits return on the 1st (UTC). See [pricing](/pricing).'],
       ['h2', 'Public changelog'],
       ['p', 'A project can publish its confirmed changes as a public page with an RSS feed, for clients or your own team. Each entry links to the compare view.'],
       ['h2', 'Slack and GitHub'],
@@ -164,7 +167,7 @@ const ALL_DOCS = [
         ['Pages read at once', '3'],
         ['Whole job', '40 minutes'],
       ]],
-      ['p', 'A job stops cleanly at the first cap it reaches and delivers what it has. Deep Crawl reads public pages only. For pages behind a login, see [Agency](/docs/cloud-agency).'],
+      ['p', 'A job stops cleanly at the first cap it reaches and delivers what it has. Deep Crawl reads public pages only. For pages behind a login, see [pricing](/pricing) for the Agency plan.'],
     ],
   },
 
@@ -224,7 +227,7 @@ const ALL_DOCS = [
         ['Owner', 'Also handle billing and hand the workspace to someone else.'],
       ]],
       ['ul', [
-        'Team has 5 seats and 1,000 shared credits a month. Agency has 15 seats and 3,500.',
+        `Team has ${PLANS.team.seats} seats and ${n(PLANS.team.credits)} shared credits a month. Agency has ${PLANS.agency.seats} seats and ${n(PLANS.agency.credits)}.`,
         'An open invite holds a seat until it is accepted or revoked.',
         'Anyone can leave. Comments support @mentions on snapshots, tokens and components.',
       ]],
@@ -352,10 +355,11 @@ const ALL_DOCS = [
     blocks: [
       ['h2', 'Plans'],
       ['table', ['Plan', 'Price', 'Credits a month', 'Seats'], [
-        ['Free', '$0', '3 runs in total', '1'],
-        ['Pro', '$9 a month or $90 a year', '200', '1'],
-        ['Team', '$29 a month or $290 a year', '1,000, shared', '5'],
-        ['Agency', '$79 a month or $790 a year', '3,500, shared', '15'],
+        ['Free', PLANS.free.price, `${FREE_RUNS} runs in total`, '1'],
+        ...['pro', 'team', 'agency'].map((k) => {
+          const p = PLANS[k];
+          return [p.name, `${p.from ? 'From ' : ''}${p.price} a month or ${p.yearlyPrice} a year, plus tax`, `${n(p.credits)}${p.seats > 1 ? ', shared' : ''}`, String(p.seats)];
+        }),
         ['Enterprise', 'On request', 'Custom', 'Custom'],
       ]],
       ['p', 'The CLI is free on every plan, with every feature, on your own machine. The [pricing page](/pricing) is the source of truth if these numbers change.'],
@@ -377,7 +381,7 @@ const ALL_DOCS = [
       ['h2', 'Who takes payment?'],
       ['p', 'Dodo Payments, the merchant of record. They take the payment, handle sales tax and GST, and send the receipt. designlang never sees your card details.'],
       ['h2', 'Yearly billing'],
-      ['p', 'Yearly is priced at ten months for twelve on every paid plan.'],
+      ['p', `Yearly costs less than twelve months: Pro is ${PLAN.yearlyPrice} a year (${PLAN.yearlyNote}).`],
     ],
   },
 ];

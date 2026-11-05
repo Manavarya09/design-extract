@@ -1,23 +1,25 @@
 // The designlang Cloud launch entry, shown above the CLI release notes.
-// Cloud ships from the website, so it has no npm version of its own.
+// Cloud ships from the website, so it has no npm version of its own. Links
+// go to the app's pages (the Worker sends them to app.designlang.app).
+import { PLANS } from '../../lib/plan.js';
 
 const SHIPPED = [
-  ['Vault and diff', 'Save snapshots into projects, compare any two, and share the result.', '/docs/cloud-vault'],
-  ['Monitoring', 'Daily, 3-day or weekly checks that alert only after a confirm re-run agrees.', '/features/monitoring'],
-  ['Public changelog', 'Publish a project’s confirmed changes as a page with an RSS feed.', '/docs/cloud-monitoring'],
-  ['Brand Context and Brand Check', 'A hosted MCP server for a saved project, and code linting against it.', '/features/brand-context'],
+  ['Vault and diff', 'Save snapshots into projects, compare any two, and share the result.', '/projects'],
+  ['Monitoring', 'Daily, 3-day or weekly checks that alert only after a confirm re-run agrees.', '/monitors'],
+  ['Public changelog', 'Publish a project’s confirmed changes as a page with an RSS feed.', '/monitors'],
+  ['Brand Context and Brand Check', 'A hosted MCP server for a saved project, and code linting against it.', '/brand'],
   ['Dashboard, search and share links', 'Run history, a token explorer and links you can send.', '/dashboard'],
-  ['Workspaces', 'Team and Agency plans with roles, shared credits and comments.', '/docs/cloud-teams'],
+  ['Workspaces', 'Team and Agency plans with roles, shared credits and comments.', '/workspace'],
   ['AI Design Assistant', 'Ask questions of a saved project from the assistant page.', '/assistant'],
   ['Integrations', 'Slack alerts, the GitHub Preview Gate and the Figma plugin.', '/integrations'],
-  ['Agency tools and the API', 'White-label reports, bulk runs, authenticated reads and /api/v1.', '/features/agency'],
-  ['Chrome extension', 'Preview from the toolbar and save to a project.', '/docs/chrome-extension'],
-  ['Competitor Watch', 'Watch 5, 20 or 100 competitors daily, with instant alerts and a Monday brief.', '/features/competitor-watch'],
-  ['Deep Crawl', 'Read 50 to 200 pages, sampled by template.', '/features/deep-crawl'],
+  ['Agency tools and the API', 'White-label reports, bulk runs, authenticated reads and /api/v1.', '/agency'],
+  ['Chrome extension', 'Preview from the toolbar and save to a project.', '/extension'],
+  ['Competitor Watch', 'Watch 5, 20 or 100 competitors daily, with instant alerts and a Monday brief.', '/compete'],
+  ['Deep Crawl', 'Read 50 to 200 pages, sampled by template.', '/projects'],
   ['Responsive and interaction capture', 'Per-width tokens, and hover, focus and scroll motion recorded safely.', '/docs/cli-reference'],
-  ['Time Machine', 'A site’s history from the Internet Archive.', '/features/time-machine'],
-  ['Design Debt Score', 'A 0 to 100 score for how much styling resolves to a token, with a ranked plan, a trend and a cleanup pull request.', '/features/design-debt'],
-  ['Verified Clone', 'A UI kit generated from a project, re-rendered against the source and scored.', '/features/verified-clone'],
+  ['Time Machine', 'A site’s history from the Internet Archive.', '/projects'],
+  ['Design Debt Score', 'A 0 to 100 score for how much styling resolves to a token, with a ranked plan, a trend and a cleanup pull request.', '/debt'],
+  ['Verified Clone', 'A UI kit generated from a project, re-rendered against the source and scored.', '/projects'],
   ['Token system rebuild', 'Rebuild a site’s tokens as layers with dark-mode generation, edit them and export.', '/projects'],
   ['Edge states and provenance', 'Capture 404, validation, loading, empty and disabled states, and trace each value to the rule that wins.', '/projects'],
   ['Robustness matrix', 'Colour vision simulation, WCAG 2.2 checks and a 320px reflow test with a score.', '/projects'],
@@ -35,7 +37,7 @@ export default function CloudLaunch() {
       <h2 id="cloud-launch-h" className="cl-cloud-title">designlang <strong>Cloud</strong> launches</h2>
       <p className="cl-cloud-lede">
         The free CLI stays free and MIT licensed. Cloud adds a hosted layer for people who need history,
-        alerts and teams: Pro at $9 a month with 200 credits, Team at $29, Agency at $79.
+        alerts and teams: Pro at {PLANS.pro.price} a month with {PLANS.pro.credits} credits, Team at {PLANS.team.price}, Agency at {PLANS.agency.price}, plus tax.
         The <a href="/pricing">pricing page</a> has the details.
       </p>
       <h3>What is in it</h3>

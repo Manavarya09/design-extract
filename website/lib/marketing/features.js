@@ -1,3 +1,5 @@
+import { PLANS } from '../plan.js';
+
 // The flagship feature pages at /features/<slug>. Plain data, so the pages,
 // the sitemap, the search index and llms.txt all read one source.
 //
@@ -252,7 +254,7 @@ export const FEATURES = {
     summary: 'Client-ready brand reports under your own name, bulk extraction, authenticated crawling and an HTTP API.',
     h1: ['Deliver the audit under ', 'your name', ''],
     lede: 'The Agency plan is built for people who read other people’s sites for a living. Put your name on the brand report, run a client’s whole list at once, read staging sites behind a login, and call it all from your own tools.',
-    facts: [['$79', 'per month, 15 seats'], ['3,500', 'shared credits a month'], ['100', 'URLs per bulk run']],
+    facts: [[PLANS.agency.price, `per month, plus tax, ${PLANS.agency.seats} seats`], [PLANS.agency.credits.toLocaleString('en-US'), 'shared credits a month'], ['100', 'URLs per bulk run']],
     how: [
       ['Brand your reports', 'White-label reports carry your name. Send the link, or protect it with a password the client types.'],
       ['Run a list', 'Paste or upload up to 100 URLs. The bulk job extracts each one and returns a CSV of results.'],
@@ -266,7 +268,7 @@ export const FEATURES = {
     ],
     caveats: 'White-label reports, bulk extraction and authenticated crawling are Agency-plan features. The API starts on Pro. Only read sites you have permission to read.',
     faq: [
-      ['What is on Agency that is not on Team?', 'White-label reports, bulk extraction, authenticated crawling and the highest API rate. Agency also has 15 seats and 3,500 shared credits against Team’s 5 and 1,000.'],
+      ['What is on Agency that is not on Team?', `White-label reports, bulk extraction, authenticated crawling and the highest API rate. Agency also has ${PLANS.agency.seats} seats and ${PLANS.agency.credits.toLocaleString('en-US')} shared credits against Team’s ${PLANS.team.seats} and ${PLANS.team.credits.toLocaleString('en-US')}.`],
       ['How are credits shared?', 'A workspace has one pool. Everyone in it draws on it, and an open invite holds a seat until it is accepted or revoked.'],
       ['Is the API stable?', 'It is versioned under /api/v1 and described by an OpenAPI file. The API reference lists the endpoints and error codes.'],
       ['Do clients need an account?', 'No. Clients open the report link, and enter the password if you set one.'],
