@@ -8,7 +8,7 @@
 // (/log/*, /ds/*, /brief/*), on app.designlang.app
 // for everything except /_next/. Every other request is a plain static asset
 // request, which Cloudflare does not bill.
-import { routeRequest, absolutizeNext } from '../lib/app-routes.js';
+import { routeRequest, absolutizeNext, staticShare } from '../lib/app-routes.js';
 
 export function respond(request) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
@@ -34,7 +34,7 @@ export default {
         if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
         const headers = new Headers(res.headers);
         headers.delete('content-length');
-        return new Response(absolutizeNext(await res.text()), { status: res.status, headers });
+        return new Response(absolutizeNext(staticShare(await res.text())), { status: res.status, headers });
       }
       // /log/<ref>, /ds/<ref> and /brief/<id>: the one shell page, under this URL.
       if (route.action === 'rewrite') {

@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  APP_PREFIXES, PROXIED_PREFIX, SHELLS, APP_ORIGIN, SITE_ORIGIN, appHref, shellFor, isAppPath, isSharedPath, oauthRedirect, routeRequest, siteHref,
+  APP_PREFIXES, PROXIED_PREFIX, SHELLS, staticShare, APP_ORIGIN, SITE_ORIGIN, appHref, shellFor, isAppPath, isSharedPath, oauthRedirect, routeRequest, siteHref,
 } from './app-routes.js';
 import { respond } from '../cloudflare/site.js';
 import { NAV_ITEMS } from './app-nav.js';
@@ -220,4 +220,14 @@ test('every app page is in the sidebar or linked from a page that is', () => {
 test('the marketing sitemap lists no page that redirects to the app', async () => {
   const { indexableRoutes } = await import('./seo/routes.js');
   for (const r of indexableRoutes()) assert.equal(isAppPath(r.path), false, r.path);
+});
+
+test('a proxied share page loses its scripts but keeps its content and JSON-LD', () => {
+  const html = '<head><link rel="preload" as="script" href="/_next/a.js"><script src="/_next/b.js" async></script><script type="application/ld+json">{"@type":"WebPage"}</script></head><body><h1>Score 5/100</h1><script>self.__next_f.push([1,"x"])</script></body>';
+  const out = staticShare(html);
+  assert.ok(out.includes('<h1>Score 5/100</h1>'));
+  assert.ok(out.includes('application/ld+json'));
+  assert.ok(!out.includes('__next_f'));
+  assert.ok(!out.includes('b.js'));
+  assert.ok(!out.includes('as="script"'));
 });

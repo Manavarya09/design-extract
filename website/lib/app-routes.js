@@ -30,6 +30,17 @@ export function absolutizeNext(html, origin = API_ORIGIN) {
     .replace(/url\((["']?)\/_next\//g, `url($1${origin}/_next/`);
 }
 
+// A proxied share page is served as finished HTML: its scripts are dropped.
+// Hydrating it under designlang.app fails (React "Connection closed" on a
+// client component from the API build) and blanked the page; everything it
+// shows is already in the server-rendered HTML. JSON-LD stays for search.
+export function staticShare(html) {
+  return String(html)
+    .replace(/<script\b(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<link\b[^>]*\bas=["']script["'][^>]*>/gi, '')
+    .replace(/<link\b[^>]*\brel=["']modulepreload["'][^>]*>/gi, '');
+}
+
 // Every route that belongs to the product. A path matches a prefix when it
 // is the prefix itself or sits below it (/projects/view matches /projects).
 // /log is public (published changelogs); only /log/manage is the app.
