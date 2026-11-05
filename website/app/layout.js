@@ -198,6 +198,7 @@ function Footer() {
             <a href="/studio">Studio</a>
             <a href="/motion">Motion</a>
             <a href="/design-systems">Design systems</a>
+            <a href="/compare">Compare</a>
             <a href="/pricing">Pricing</a>
           </div>
           <div className="ftr-col">
@@ -211,12 +212,14 @@ function Footer() {
           <div className="ftr-col">
             <span className="ftr-title">Developers</span>
             <a href="/docs">Help center</a>
+            <a href="/guides">Guides</a>
             <a href="/docs/cli-reference">CLI reference</a>
             <a href="/docs/mcp">MCP for Claude Code, Cursor, Windsurf</a>
             <a href="/docs/github-action">GitHub Action</a>
             <a href="/docs/figma-plugin">Figma plugin</a>
             <a href="/spec">DESIGN.md spec</a>
             <a href="/changelog">Changelog</a>
+            <a href="/blog/mcp-launch">Blog: the MCP launch</a>
           </div>
           <div className="ftr-col">
             <span className="ftr-title">Contact</span>
