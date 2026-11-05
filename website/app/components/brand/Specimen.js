@@ -116,7 +116,7 @@ export function SpecimenColour({ b }) {
           <ul className="spx-roles" data-reveal>
             {b.colors.roles.map((r) => (
               <li key={r.role} style={{ background: r.hex, color: inkOn(r.hex) }}>
-                <span className="spx-role">{r.role}</span>
+                <span className="spx-role">{r.role === 'Primary' && b.colors.roles.some((x) => x.role === 'Brand') ? 'Action' : r.role}</span>
                 <CopyHex hex={r.hex} />
                 {r.count ? <small>{n(r.count)} uses</small> : null}
               </li>
