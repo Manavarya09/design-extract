@@ -75,6 +75,7 @@ Measured by designlang from each site's public pages; downloadable as DTCG, Tail
 
 - [Getting started](https://designlang.app/docs/getting-started): Read your first site from the command line or the browser in about a minute.
 - [CLI reference](https://designlang.app/docs/cli-reference): Every command and flag in the designlang CLI, generated from the source.
+- [Verify & Fix](https://designlang.app/docs/verify): Let Claude Code or Cursor check every screen it builds against your brand, and fix what drifted.
 - [MCP setup](https://designlang.app/docs/mcp): Connect Claude Code, Cursor or any MCP client to designlang, locally or hosted.
 - [GitHub Action (Preview Gate)](https://designlang.app/docs/github-action): Diff the design of every preview deploy and comment on the pull request.
 - [Figma plugin](https://designlang.app/docs/figma-plugin): Sync a saved project into Figma variables and styles.

@@ -266,6 +266,7 @@ function VerifySection() {
               <a href="/pricing" className="btn-pill">See plans<span className="btn-pill-arrow"><Arrow /></span></a>
               <CopyCmd cmd="npx designlang verify-ui localhost:3000 --brand DESIGN.md" />
             </div>
+            <p className="hero-note"><a href="/docs/verify">Set up Verify &amp; Fix in Claude Code or Cursor</a></p>
           </div>
         </div>
       </div>

@@ -7,6 +7,12 @@ import cliReference from '../docs/cli-reference.json' with { type: 'json' };
 const n = (v) => v.toLocaleString('en-US');
 
 const PROJECTS = `${APP_ORIGIN}/projects`;
+const BRAND = `${APP_ORIGIN}/brand`;
+const GUARD = `${APP_ORIGIN}/guard`;
+
+const VERIFY_MCP_JSON = JSON.stringify({
+  mcpServers: { designlang: { command: 'npx', args: ['-y', 'designlang', 'mcp'], env: { DESIGNLANG_BRAND_TOKEN: '<your brand token>' } } },
+}, null, 2);
 // Help center content as plain data, rendered by app/docs/[slug]/page.js.
 // No MDX. Blocks are tuples:
 //   ['p', text]  ['h2', text]  ['h3', text]  ['ul', [text...]]  ['ol', [text...]]
@@ -238,6 +244,34 @@ const ALL_DOCS = [
   },
 
   {
+    slug: 'verify',
+    group: 'Connect your tools',
+    title: 'Verify & Fix',
+    summary: 'Let Claude Code or Cursor check every screen it builds against your brand, and fix what drifted.',
+    blocks: [
+      ['p', 'Verify & Fix closes the loop on AI-built UI. Your editor builds a screen, then calls the `verify_ui` tool. designlang renders the page at 390, 768 and 1280px (and in dark mode when it has one), checks it against your confirmed brand and returns pass or fail, an on-brand score, a generic-look score and every drift with the expected and actual value. The editor fixes what drifted and checks again until it passes. localhost works.'],
+      ['h2', 'Get your brand token'],
+      ['ol', [
+        `Confirm your brand at [app.designlang.app/brand](${BRAND}): designlang reads your site, and you check the colours, type and spacing it found.`,
+        'Copy the brand token and the brand id shown there. The token lets the local server read your confirmed brand; keep it out of git.',
+      ]],
+      ['h2', 'Set it up in Claude Code'],
+      ['code', 'claude mcp add designlang -e DESIGNLANG_BRAND_TOKEN=<token> -- npx -y designlang mcp'],
+      ['h2', 'Set it up in Cursor or another MCP client'],
+      ['p', 'Add the server to `.cursor/mcp.json` (or your client’s MCP config):'],
+      ['code', VERIFY_MCP_JSON],
+      ['h2', 'Tell the editor to use it'],
+      ['p', 'Add one line to your rules file (`CLAUDE.md`, `AGENTS.md` or a Cursor rule) so the editor checks its own work:'],
+      ['code', 'After building or changing a screen, call verify_ui with the page url and brand "<your brand id>". Fix every issue it reports and call it again until it passes.'],
+      ['h2', 'From the command line'],
+      ['p', 'The same check runs in a terminal or CI. It exits 1 on drift, so it can fail a build. `--brand` also takes a DESIGN.md or tokens file.'],
+      ['code', 'npx designlang verify-ui <url> --brand <id>'],
+      ['h2', 'On pull requests'],
+      ['p', `To check every pull request against the same brand, set up PR checks at [app.designlang.app/guard](${GUARD}).`],
+    ],
+  },
+
+  {
     slug: 'mcp',
     group: 'Connect your tools',
     title: 'MCP setup',
@@ -263,6 +297,7 @@ const ALL_DOCS = [
         ['`get_snapshot_info`', 'Which snapshot is being served.'],
         ['`find_nearest_token`', 'The closest token to a value you give.'],
         ['`check_code`', 'Lint a piece of code against the system.'],
+        ['`verify_ui`', 'Render a page and list every drift from your confirmed brand, with a fix. See [Verify & Fix](/docs/verify).'],
       ]],
       ['p', 'Each key is limited to 60 requests a minute. Revoke a token from the project at any time.'],
       ['h2', 'Brand Check in CI'],
