@@ -2,6 +2,7 @@
 // `npx wrangler deploy` from website/. Static assets are served as they are;
 // the Worker (cloudflare/site.js) runs only for Slop Score share pages (proxied
 // from the API server) and app routes (sent to app.designlang.app).
+// www.designlang.app 301s to the apex through a Cloudflare redirect rule.
 {
   "name": "designlang",
   "main": "cloudflare/site.js",

@@ -26,7 +26,10 @@ const OVERRIDES = ['watch'];
 const aside = (path) =>
   path === 'proxy.js' ? '_static-skip-proxy.js.txt' : path.replace(/app\/([^/]+)$/, 'app/_static-skip-$1');
 
-// Cloudflare Pages rules for links into the server-only routes.
+// Cloudflare rules for links into the server-only routes. /log/<ref>,
+// /ds/<ref> and /brief/<id> are not here: the Worker serves their shell pages
+// (shellFor in lib/app-routes.js), because a splat rule here would also catch
+// real pages such as /log/manage, and rules run before the assets.
 const REDIRECTS = `/badge/* /badge.svg 200
 /design-system /design-systems 301
 /x/* /gallery 302

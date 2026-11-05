@@ -62,15 +62,37 @@ export function isSharedPath(pathname) {
   return /\.[a-z0-9]{1,8}$/i.test(last);
 }
 
+// Pages a static export cannot list one by one: every /log/<ref>,
+// /ds/<ref>/<page...> and /brief/<id> is answered by one shell page that reads
+// the address in the browser. The Worker serves the shell under the visited
+// URL. `pages` are the real pages under the same prefix, served as they are
+// (/log/manage among them, which belongs to the app).
+// The public site has no /log, /ds or /brief pages (they belong to the app
+// build), so it has no shells to serve.
+export const SHELLS = Object.freeze([]);
+
+// The shell page that answers this path, or null when it is a real page.
+export function shellFor(pathname) {
+  const p = cleanPath(pathname);
+  if (isSharedPath(p)) return null;
+  for (const s of SHELLS) {
+    if (!p.startsWith(`${s.prefix}/`)) continue;
+    if (s.pages.some((x) => p === x || p.startsWith(`${x}/`))) return null;
+    return s.shell;
+  }
+  return null;
+}
+
 /**
  * What to do with a request URL:
  *   { action: 'pass' }                          serve the static file
  *   { action: 'redirect', location, status }    send the browser elsewhere
  *   { action: 'proxy', location }               fetch it from the API server
+ *   { action: 'rewrite', location }             serve that page (a shell) under this URL
  * www.designlang.app and plain http on any of our hosts move (301) to the
  * https apex or app host, in one hop: a www link to an app page goes straight
  * to the app host. Hosts other than ours (localhost, *.workers.dev previews)
- * always pass, so a preview serves every page.
+ * always pass, so a preview serves every page, shells included.
  */
 export function routeRequest(rawUrl) {
   let url;
@@ -89,14 +111,16 @@ export function routeRequest(rawUrl) {
   if (host === SITE_HOST) {
     if (path.startsWith(PROXIED_PREFIX)) return { action: 'proxy', location: `${API_ORIGIN}${tail}` };
     if (isAppPath(path)) return { action: 'redirect', status: 301, location: `${APP_ORIGIN}${tail}` };
-    return { action: 'pass' };
+    const shell = shellFor(path);
+    return shell ? { action: 'rewrite', location: shell } : { action: 'pass' };
   }
   if (host === APP_HOST) {
     if (path === '/' || path === '') return { action: 'redirect', status: 302, location: `${APP_ORIGIN}${APP_HOME}${url.search}` };
     if (isAppPath(path) || isSharedPath(path)) return { action: 'pass' };
     return { action: 'redirect', status: 301, location: `${SITE_ORIGIN}${tail}` };
   }
-  return { action: 'pass' };
+  const shell = isAppPath(path) ? null : shellFor(path);
+  return shell ? { action: 'rewrite', location: shell } : { action: 'pass' };
 }
 
 // An absolute link to a page of the product from wherever the page is open.

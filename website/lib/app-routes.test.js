@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  APP_PREFIXES, APP_ORIGIN, SITE_ORIGIN, appHref, isAppPath, isSharedPath, oauthRedirect, routeRequest, siteHref,
+  APP_PREFIXES, PROXIED_PREFIX, SHELLS, APP_ORIGIN, SITE_ORIGIN, appHref, shellFor, isAppPath, isSharedPath, oauthRedirect, routeRequest, siteHref,
 } from './app-routes.js';
 import { respond } from '../cloudflare/site.js';
 import { NAV_ITEMS } from './app-nav.js';
@@ -97,9 +97,48 @@ test('wrangler.jsonc runs the Worker first for exactly the app routes', () => {
   const site = jsonc('wrangler.jsonc');
   assert.equal(site.main, 'cloudflare/site.js');
   assert.equal(site.assets.binding, 'ASSETS');
-  const want = APP_PREFIXES.flatMap((p) => [p, `${p}/*`]).sort();
+  const want = [...APP_PREFIXES.flatMap((p) => [p, `${p}/*`]), `${PROXIED_PREFIX}*`, ...SHELLS.map((s) => `${s.prefix}/*`)].sort();
   assert.deepEqual([...site.assets.run_worker_first].sort(), want);
-  assert.deepEqual(site.routes, [{ pattern: 'designlang.app', custom_domain: true }]);
+  // www is attached here too; a Cloudflare redirect rule 301s it to the apex.
+  assert.deepEqual(site.routes.filter((r) => r.pattern !== 'www.designlang.app'), [{ pattern: 'designlang.app', custom_domain: true }]);
+});
+
+test('changelogs, docs sites and briefs are served by their shell pages; real pages under them are not', { skip: SHELLS.length === 0 && 'this build has no shell pages' }, () => {
+  assert.equal(shellFor('/log/acme'), '/log/view');
+  assert.equal(shellFor('/log/u_abc123/'), '/log/view');
+  assert.equal(shellFor('/ds/stripe'), '/ds/view');
+  assert.equal(shellFor('/ds/stripe/colors'), '/ds/view');
+  assert.equal(shellFor('/brief/abcdefghijklmnopqrstuv'), '/brief/view');
+  for (const p of ['/log', '/log/view', '/log/embed', '/log/manage', '/log/opengraph-image', '/ds/view', '/brief/view', '/log/__next._full.txt', '/pricing']) {
+    assert.equal(shellFor(p), null, p);
+  }
+  for (const s of SHELLS) for (const p of [s.shell, ...s.pages]) assert.ok(existsSync(join(WEB, `app${p}/page.js`)) || p.endsWith('opengraph-image'), p);
+
+  assert.deepEqual(routeRequest('https://designlang.app/log/acme?x=1'), { action: 'rewrite', location: '/log/view' });
+  assert.deepEqual(routeRequest('https://designlang.app/ds/stripe/type'), { action: 'rewrite', location: '/ds/view' });
+  assert.deepEqual(routeRequest('https://designlang.app/brief/abcdefghijklmnopqrstuv'), { action: 'rewrite', location: '/brief/view' });
+  assert.deepEqual(routeRequest('https://designlang.app/log'), { action: 'pass' });
+  assert.deepEqual(routeRequest('https://designlang.app/log/manage'), { action: 'redirect', status: 301, location: 'https://app.designlang.app/log/manage' });
+  assert.deepEqual(routeRequest('https://app.designlang.app/log/manage'), { action: 'pass' });
+  assert.deepEqual(routeRequest('https://app.designlang.app/log/acme'), { action: 'redirect', status: 301, location: 'https://designlang.app/log/acme' });
+  assert.deepEqual(routeRequest('https://designlang.workers.dev/ds/stripe'), { action: 'rewrite', location: '/ds/view' });
+});
+
+test('the static build writes no splat rule that could catch a real page', () => {
+  const src = readFileSync(join(WEB, 'scripts/build-static.mjs'), 'utf8');
+  const rules = src.match(/const REDIRECTS = `([^`]*)`/)[1];
+  for (const s of SHELLS) assert.ok(!rules.includes(`${s.prefix}/*`), `${s.prefix}/* is in _redirects`);
+});
+
+test('the Worker serves a shell page under the visited URL', { skip: SHELLS.length === 0 && 'this build has no shell pages' }, async () => {
+  const site = (await import('../cloudflare/site.js')).default;
+  let asked = null;
+  const env = { ASSETS: { fetch: (req) => { asked = new URL(req.url); return new Response('ok'); } } };
+  await site.fetch(new Request('https://designlang.app/log/acme?limit=5'), env);
+  assert.equal(asked.pathname, '/log/view');
+  assert.equal(asked.search, '?limit=5');
+  await site.fetch(new Request('https://app.designlang.app/log/manage'), env);
+  assert.equal(asked.pathname, '/log/manage');
 });
 
 test('wrangler.app.jsonc serves the same export on app.designlang.app', () => {

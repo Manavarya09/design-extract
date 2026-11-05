@@ -3,8 +3,9 @@
 // which host a page belongs on (lib/app-routes.js) and otherwise hands the
 // request to the static assets untouched.
 //
-// It runs only where a redirect can happen ("run_worker_first" in each
-// config): on designlang.app just for the app routes, on app.designlang.app
+// It runs only where a redirect or rewrite can happen ("run_worker_first" in
+// each config): on designlang.app just for the app routes and the shells
+// (/log/*, /ds/*, /brief/*), on app.designlang.app
 // for everything except /_next/. Every other request is a plain static asset
 // request, which Cloudflare does not bill.
 import { routeRequest, absolutizeNext } from '../lib/app-routes.js';
@@ -34,6 +35,12 @@ export default {
         const headers = new Headers(res.headers);
         headers.delete('content-length');
         return new Response(absolutizeNext(await res.text()), { status: res.status, headers });
+      }
+      // /log/<ref>, /ds/<ref> and /brief/<id>: the one shell page, under this URL.
+      if (route.action === 'rewrite') {
+        const url = new URL(request.url);
+        url.pathname = route.location;
+        return env.ASSETS.fetch(new Request(url, request));
       }
     }
     return respond(request) || env.ASSETS.fetch(request);
