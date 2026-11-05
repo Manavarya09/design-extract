@@ -85,8 +85,10 @@ async function listFiles(slug) {
       for (const f of all) {
         if (f.isDirectory()) {
           try {
-            const sub = await readdir(join(d, f.name));
-            for (const s of sub) flat.push(`${f.name}/${s}`);
+            // One level deep, files only: nested folders (.claude/skills,
+            // .cursor/rules, wordpress-theme/templates) are not downloadable.
+            const sub = await readdir(join(d, f.name), { withFileTypes: true });
+            for (const s of sub) if (s.isFile()) flat.push(`${f.name}/${s.name}`);
           } catch { /* skip */ }
         } else {
           flat.push(f.name);
@@ -284,6 +286,12 @@ export default async function GalleryBrandPage({ params }) {
   const primary = palette[0]?.hex || '#7f1d1d';
   const accent  = palette[1]?.hex || '#dc2626';
 
+  // Brand-book links only for files this brand actually has.
+  const brandHtml = fileList.includes(`${slug}.brand.html`) ? `${slug}.brand.html`
+    : fileList.includes('brand.html') ? 'brand.html' : null;
+  const brandHtmlHref = brandHtml ? `/gallery/${slug}/${brandHtml}` : null;
+  const brandPdfHref = fileList.includes(`${slug}.brand.pdf`) ? `/gallery/${slug}/${slug}.brand.pdf` : null;
+
   // Group files for the downloads strip
   const fileCount = fileList.length;
   const grouped = {};
@@ -313,6 +321,22 @@ export default async function GalleryBrandPage({ params }) {
       })).filter((e) => typeof e.value === 'string').slice(0, 9)
     : [];
 
+  // Section nav: only sections this page renders, in page order.
+  const hasPrompts = !!(promptV0 || promptLovable || promptCursor || promptClaude || promptRecipeButton || promptRecipeCard);
+  const navItems = brand ? [
+    ['spx-colour', 'Colour'],
+    (brand.spacing?.length || brand.radii?.length) ? ['spx-space', 'Space'] : null,
+    ['tokens', 'Tokens'],
+    ['spx-type', 'Type'],
+    (headings.length > 0 || ctaVerbs.length > 0) ? ['voice', 'Voice'] : null,
+    (brand.motion?.easings?.length || brand.motion?.durations?.length) ? ['spx-motion', 'Motion'] : null,
+    anatomyTsx ? ['anatomy', 'Anatomy'] : null,
+    icons ? ['icons', 'Icons'] : null,
+    agentPromptRaw ? ['agent', 'Agent'] : null,
+    hasPrompts ? ['prompts', 'Prompts'] : null,
+    fileCount > 0 ? ['downloads', 'Files'] : null,
+  ].filter(Boolean) : [];
+
   return (
     <main className={brand ? 'spx-skin' : undefined}>
       {brand ? (
@@ -321,16 +345,13 @@ export default async function GalleryBrandPage({ params }) {
             b={brand}
             eyebrow={<a href="/gallery" className="spx-back">Gallery</a>}
             actions={<>
-              <a href={`/gallery/${slug}/${slug}.brand.pdf`} className="btn" download={`${host}-brand.pdf`}>Download the brand book</a>
-              <a href={`/gallery/${slug}/brand.html`} target="_blank" rel="noreferrer" className="btn">Open the brand book</a>
+              {brandPdfHref ? <a href={brandPdfHref} className="btn" download={`${host}-brand.pdf`}>Download the brand book</a> : null}
+              {brandHtmlHref ? <a href={brandHtmlHref} target="_blank" rel="noreferrer" className="btn">Open the brand book</a> : null}
               <a href={`/design-system/${dsPage}`} className="btn">Colours, type and tokens</a>
               <a href="#downloads" className="btn">All {fileCount} files</a>
             </>}
           />
-          <SpecimenNav items={[
-            ['spx-colour', 'Colour'], ['spx-space', 'Space'], ['tokens', 'Tokens'], ['spx-type', 'Type'], ['voice', 'Voice'], ['spx-motion', 'Motion'],
-            ['anatomy', 'Anatomy'], ['icons', 'Icons'], ['agent', 'Agent'], ['prompts', 'Prompts'], ['downloads', 'Files'],
-          ]} />
+          <SpecimenNav items={navItems} />
           <SpecimenColour b={brand} />
           <SpecimenSpace b={brand} />
         </>
@@ -353,15 +374,17 @@ export default async function GalleryBrandPage({ params }) {
                   Generated with one command.
                 </p>
                 <div className="gb-hero-cta">
-                  <a href={`/gallery/${slug}/${slug}.brand.pdf`} className="btn-pill" download={`${host}-brand.pdf`}>
-                    Download brand book PDF
-                    <span className="btn-pill-arrow" aria-hidden>
-                      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3v9M5 8l4 4 4-4M4 15h10" /></svg>
-                    </span>
-                  </a>
-                  <a href={`/gallery/${slug}/brand.html`} target="_blank" rel="noreferrer" className="btn">Open in browser</a>
+                  {brandPdfHref ? (
+                    <a href={brandPdfHref} className="btn-pill" download={`${host}-brand.pdf`}>
+                      Download brand book PDF
+                      <span className="btn-pill-arrow" aria-hidden>
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3v9M5 8l4 4 4-4M4 15h10" /></svg>
+                      </span>
+                    </a>
+                  ) : null}
+                  {brandHtmlHref ? <a href={brandHtmlHref} target="_blank" rel="noreferrer" className="btn">Open the brand book</a> : null}
                   {dsPage ? <a href={`/design-system/${dsPage}`} className="btn btn-ghost">Colors, fonts and tokens</a> : null}
-                  <a href="#agent" className="btn btn-ghost">Agent prompt</a>
+                  {agentPromptRaw ? <a href="#agent" className="btn btn-ghost">Agent prompt</a> : null}
                   <a href="#downloads" className="btn btn-ghost">All {fileCount} files</a>
                 </div>
               </div>
@@ -449,6 +472,7 @@ export default async function GalleryBrandPage({ params }) {
             <GalleryTabs
               host={host}
               slug={slug}
+              brandHref={brandHtmlHref}
               files={[
                 // spec
                 { id: 'design',     label: 'DESIGN.md',           body: designMd          || '', group: 'spec' },

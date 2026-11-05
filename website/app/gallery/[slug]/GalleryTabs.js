@@ -12,7 +12,7 @@ const GROUP_LABEL = {
   other:     'Other',
 };
 
-export default function GalleryTabs({ slug, files = [] }) {
+export default function GalleryTabs({ slug, files = [], brandHref = null }) {
   const TABS = useMemo(() => files.filter(t => t.body), [files]);
   const groups = useMemo(() => {
     const order = Object.keys(GROUP_LABEL);
@@ -83,7 +83,7 @@ export default function GalleryTabs({ slug, files = [] }) {
         <div className="gb-source-actions">
           <span className="gb-chars">{(tab?.body || '').length.toLocaleString()} chars</span>
           <button type="button" className="gb-copy" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
-          <a href={`/gallery/${slug}/brand.html`} target="_blank" rel="noreferrer" className="gb-copy gb-pdf">Brand book</a>
+          {brandHref ? <a href={brandHref} target="_blank" rel="noreferrer" className="gb-copy gb-pdf">Brand book</a> : null}
         </div>
       </div>
       <pre className="gb-source-body">{tab?.body || ''}</pre>
