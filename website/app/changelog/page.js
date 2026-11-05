@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import '../marketing.css';
 import Art from '../components/Art';
+import { latestVersion } from '../../lib/changelog-version.js';
 
 export const revalidate = 3600;
 
@@ -108,12 +109,13 @@ function Block({ b }) {
 }
 
 async function loadChangelog() {
-  // Bundled copy lives at website/public/CHANGELOG.md so it ships with the
-  // build on Vercel. Fall back to the repo root for local dev.
+  // The repo root's CHANGELOG.md is the source of truth (dev and the static
+  // build both run from website/). scripts/build-static.mjs copies it into
+  // public/ before building, so the bundled copy is the fallback where the
+  // repo root is not around (a Vercel build of website/ alone).
   const candidates = [
-    join(process.cwd(), 'public', 'CHANGELOG.md'),
-    join(process.cwd(), 'CHANGELOG.md'),
     join(process.cwd(), '..', 'CHANGELOG.md'),
+    join(process.cwd(), 'public', 'CHANGELOG.md'),
   ];
   for (const p of candidates) {
     try { return await readFile(p, 'utf-8'); } catch { /* try next */ }
@@ -124,6 +126,7 @@ async function loadChangelog() {
 export default async function ChangelogPage() {
   const md = await loadChangelog();
   const blocks = renderMarkdown(md);
+  const latest = latestVersion(md);
 
   return (
     <main>
@@ -133,7 +136,7 @@ export default async function ChangelogPage() {
           <span className="count-pill">Changelog</span>
           <h1 className="h1" style={{ marginTop: 18 }}>Every <strong>release</strong>.</h1>
           <p className="lede">
-            From v0.1.0 to v12.12.0, every shipping change to designlang.
+            {latest ? `From v0.1.0 to v${latest}, every` : 'Every'} shipping change to designlang.
             Sourced live from <code className="kbd">CHANGELOG.md</code> in the repo.
           </p>
         </div>

@@ -76,6 +76,9 @@ try {
     cpSync(`static-overrides/${name}`, `app/${name}`, { recursive: true });
     placed.push(`app/${name}`);
   }
+  // The changelog page reads the repo root's CHANGELOG.md; keep the copy that
+  // ships in public/ the same, so /CHANGELOG.md is never a release behind.
+  if (existsSync('../CHANGELOG.md')) cpSync('../CHANGELOG.md', 'public/CHANGELOG.md');
   // llms.txt is generated from the site's data before the build copies public/.
   spawnSync('node', ['scripts/gen-seo-files.mjs'], { stdio: 'inherit' });
   const res = spawnSync('npx', ['next', 'build', '--webpack'], {
