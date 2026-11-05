@@ -586,7 +586,7 @@ export default async function GalleryBrandPage({ params }) {
         <section className="section" style={{ paddingTop: 32 }} id="motion">
           <div className="wrap">
             <header style={{ marginBottom: 22 }}>
-              <p className="eyebrow" style={{ marginBottom: 8 }}>motionlang</p>
+              <p className="eyebrow" style={{ marginBottom: 8 }}>designlang Motion</p>
               <h2 className="h2 sec-h2">Motion <strong>Lab</strong></h2>
               <p className="lede" style={{ margin: 0 }}>
                 Every easing curve and duration {host} ships, drawn and replayed live.

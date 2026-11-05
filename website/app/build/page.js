@@ -73,7 +73,7 @@ export default function BuildPage() {
           <header className="pg-section-head">
             <div>
               <h2 className="h2">Or run it from the <strong>CLI</strong></h2>
-              <p className="lede">The hosted builder is in early access. The CLI version ships in v12.12.0 today.</p>
+              <p className="lede">The hosted builder is in early access. The CLI version has shipped since v12.12.0.</p>
             </div>
           </header>
           <div className="card build-cli" data-reveal>

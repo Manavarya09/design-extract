@@ -5,7 +5,7 @@ export const dynamic = 'force-static';
 export const runtime = 'nodejs';
 export const size = OG_SIZE;
 export const contentType = 'image/png';
-export const alt = "Motionlang: motion tokens read from a website.";
+export const alt = "designlang Motion: motion tokens read from a website.";
 
 export default async function Image() {
   const fonts = await ogFonts();

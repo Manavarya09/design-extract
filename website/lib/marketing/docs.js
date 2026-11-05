@@ -1,6 +1,8 @@
 import { publicBlocks } from './public-filter.js';
 import { APP_ORIGIN } from '../app-routes.js';
 import { PLANS, PLAN, FREE_RUNS } from '../plan.js';
+// The CLI version, from the reference generated from the CLI source.
+import cliReference from '../docs/cli-reference.json' with { type: 'json' };
 
 const n = (v) => v.toLocaleString('en-US');
 
@@ -281,7 +283,7 @@ const ALL_DOCS = [
         `Pick a baseline: a committed tokens file (\`baseline\`), or a saved project. For a project, open it in [your projects](${PROJECTS}), create a key on its Connect tab and store it as the repository secret \`DESIGNLANG_KEY\`.`,
         'Add the workflow below. It waits for the preview, then runs the action.',
       ]],
-      ['code', 'name: Preview Gate\non:\n  pull_request:\n    paths: [\'src/**\', \'app/**\', \'**/*.css\', \'tailwind.config.*\']\npermissions:\n  contents: read\n  pull-requests: write\njobs:\n  gate:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: \'22\' }\n      - uses: Manavarya09/design-extract/github-action@v13.3.2\n        with:\n          preview-url: ${{ steps.preview.outputs.url }}\n          designlang-key: ${{ secrets.DESIGNLANG_KEY }}\n          fail-on: major'],
+      ['code', `name: Preview Gate\non:\n  pull_request:\n    paths: [\'src/**\', \'app/**\', \'**/*.css\', \'tailwind.config.*\']\npermissions:\n  contents: read\n  pull-requests: write\njobs:\n  gate:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: \'22\' }\n      - uses: Manavarya09/design-extract/github-action@v${cliReference.version}\n        with:\n          preview-url: \${{ steps.preview.outputs.url }}\n          designlang-key: \${{ secrets.DESIGNLANG_KEY }}\n          fail-on: major`],
       ['p', `Add a step before it that exposes your host’s preview URL as \`steps.preview.outputs.url\`. The [integrations page](${APP_ORIGIN}/integrations) has the full workflow, with a Vercel wait step.`],
       ['h2', 'Inputs that matter'],
       ['table', ['Input', 'Default', 'Meaning'], [
