@@ -94,7 +94,10 @@ try {
     const gen = spawnSync('node', ['scripts/gen-seo-files.mjs', 'out'], { stdio: 'inherit' });
     if (gen.status !== 0) status = gen.status ?? 1;
     writeFileSync('out/_redirects', REDIRECTS);
-    writeFileSync('out/_headers', ogHeaders('out').join('') + markdownHeaders('out'));
+    // The app (app.designlang.app) reads Design Index entries from here for
+    // its originality check, so they are readable cross-origin from the app.
+    const INDEX_CORS = '/index-data/*\n  Access-Control-Allow-Origin: https://app.designlang.app\n  Vary: Origin\n';
+    writeFileSync('out/_headers', ogHeaders('out').join('') + markdownHeaders('out') + INDEX_CORS);
   }
 } finally {
   for (const dir of placed) rmSync(dir, { recursive: true, force: true });
