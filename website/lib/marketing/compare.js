@@ -1,6 +1,6 @@
 import { publicRows, publicFaq, isPublicText } from './public-filter.js';
 // Comparison pages at /compare/<slug>. Every row is either from our own
-// repo (bench results, the parity matrix in docs/plans) or from the rival's
+// measurements (DesignBench at /bench) or from the rival's
 // public page, named in `sources`. Where we could not check something, the
 // row says so instead of guessing. Checked on CHECKED.
 
@@ -13,7 +13,8 @@ export const BENCH = {
   rival: { name: 'Dembrandt', version: '0.39.2', primary: '4/8', font: '8/8', failed: 0, median: '29.4 s' },
   siteList: 'stripe.com, linear.app, gov.uk, duolingo.com, hubspot.com, paypal.com, supabase.com, framer.com',
   method: 'A colour counts when it is within delta-E 10 (CIE76) of the brand colour on the site’s official brand page. A font counts when it names the body-text family. Default settings, darwin-arm64, Node 22, each run capped at 180 s.',
-  repo: 'https://github.com/Manavarya09/design-extract/blob/main/bench/results/2026-11-03-after.md',
+  // The site's own DesignBench page carries the method and every run.
+  repo: 'https://designlang.app/bench',
 };
 
 export const COMPARE_ORDER = ['dembrandt', 'tokens-studio'];
@@ -61,10 +62,9 @@ const ALL_COMPARISONS = {
     ],
     bench: true,
     sources: [
-      ['designlang bench results, 3 November 2026', BENCH.repo],
+      ['DesignBench: method and results', BENCH.repo],
       ['Dembrandt on GitHub', 'https://github.com/dembrandt/dembrandt'],
       ['Dembrandt app', 'https://www.dembrandt.com/app'],
-      ['Parity matrix in the designlang repo', 'https://github.com/Manavarya09/design-extract/blob/main/docs/plans/2026-11-03-dembrandt-parity.md'],
     ],
     faq: [
       ['Is designlang better than Dembrandt?', 'On our eight-site benchmark, designlang found the right primary colour on 7 sites against 4 and had a median run of 10.3 s against 29.4 s. Dembrandt is ahead on interactive login, a DTCG validator, logo depth and framework versions. Neither result is general: it is eight sites.'],

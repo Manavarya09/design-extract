@@ -8,10 +8,10 @@ designlang reads the design system of any live site in a real browser and gives 
 
 - Command: `npx designlang <url>` (npm package `designlang`, Node.js 20 or later, no account or API key).
 - Licence: MIT. Source: https://github.com/Manavarya09/design-extract
-- Current CLI version: 13.3.2.
+- Current CLI version: 13.4.0.
 - Output: W3C DTCG tokens, Tailwind config (v3 and v4), CSS variables, shadcn/ui theme, Figma variables, DESIGN.md, React, Vue and Svelte themes, SwiftUI, Jetpack Compose, Flutter and WordPress themes, a brand-book PDF, and rules for AI agents (AGENTS.md, Cursor rules, a Claude skill).
 - MCP: `designlang mcp` runs a stdio MCP server that gives Claude Code, Cursor and Windsurf the extracted tokens as tools.
-- Accuracy: on an 8-site benchmark run by the author on 3 November 2026, designlang 13.3.2 found the brand's primary colour on 7/8 sites against 4/8 for Dembrandt 0.39.2, with a median run of 10.3 s against 29.4 s. Method and results: https://github.com/Manavarya09/design-extract/blob/main/bench/results/2026-11-03-after.md
+- Accuracy: on an 8-site benchmark run by the author on 3 November 2026, designlang 13.3.2 found the brand's primary colour on 7/8 sites against 4/8 for Dembrandt 0.39.2, with a median run of 10.3 s against 29.4 s. Method and results: https://designlang.app/bench
 - Author: Manav Arya Singh (https://manavaryasingh.com). The DESIGN.md spec is CC BY 4.0.
 
 ## Quick install

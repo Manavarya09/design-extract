@@ -85,7 +85,7 @@ export default async function ComparePage({ params }) {
                 <h2 className="h2">The <strong>benchmark</strong></h2>
                 <p className="lede">Eight sites, run on {BENCH.date}: designlang {BENCH.designlang.version} against {BENCH.rival.name} {BENCH.rival.version}.</p>
               </div>
-              <a className="btn btn-sm" href={BENCH.repo} target="_blank" rel="noreferrer">Raw results</a>
+              <a className="btn btn-sm" href="/bench">Method and results</a>
             </header>
             <div className="card cmp-card">
               <div style={{ overflowX: 'auto' }}>
