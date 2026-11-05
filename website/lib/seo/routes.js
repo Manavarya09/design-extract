@@ -42,8 +42,8 @@ const STATIC = [
   ['/spec', 'app/spec/page.js', 0.7],
   ['/compare', 'app/compare/page.js', 0.7],
   ['/vs/design-extractor', 'app/vs/design-extractor/page.js', 0.7],
-  ['/drift', 'app/drift/page.js', 0.6],
-  ['/build', 'app/build/page.js', 0.5],
+  // The public /watch page; app/watch is the server-only version.
+  ['/watch', 'static-overrides/watch/page.js', 0.7],
   ['/changelog', 'app/changelog/page.js', 0.6],
   ['/blog/mcp-launch', 'app/blog/mcp-launch/page.js', 0.5],
   ['/privacy', 'app/privacy/page.js', 0.2],
