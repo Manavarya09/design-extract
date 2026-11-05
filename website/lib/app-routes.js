@@ -105,15 +105,23 @@ export function siteHref(path = '/', hostname = typeof window === 'undefined' ? 
   return String(hostname || '').toLowerCase() === APP_HOST ? `${SITE_ORIGIN}${p}` : p;
 }
 
+// Marketing pages where a sign-in is the first step of buying: the buyer
+// comes back to the same page and carries on to checkout.
+export const STAY_PATHS = Object.freeze(['/pricing']);
+
 // Where OAuth sends people back after sign-in. Signing in on the marketing
-// site lands in the app; signing in inside the app returns to the same page.
-// Anywhere else (localhost) it is the page you were on.
-export function oauthRedirect(href) {
+// site lands in the app, except on /pricing or when the caller asks to stay
+// (signing in to subscribe or claim the founding offer), which return to the
+// same page. Signing in inside the app returns to the same page. Anywhere else
+// (localhost) it is the page you were on.
+export function oauthRedirect(href, { stay = false } = {}) {
   let url;
   try { url = new URL(href); } catch { return href; }
   const host = url.hostname.toLowerCase();
   if (host === SITE_HOST || host === `www.${SITE_HOST}`) {
-    return isAppPath(url.pathname) ? `${APP_ORIGIN}${url.pathname}${url.search}` : `${APP_ORIGIN}${APP_HOME}`;
+    if (isAppPath(url.pathname)) return `${APP_ORIGIN}${url.pathname}${url.search}`;
+    if (stay || STAY_PATHS.includes(cleanPath(url.pathname))) return `${SITE_ORIGIN}${url.pathname}${url.search}`;
+    return `${APP_ORIGIN}${APP_HOME}`;
   }
   url.hash = '';
   return url.toString();

@@ -23,10 +23,15 @@ export async function apiFetch(path, init = {}) {
 
 export const PAYWALL_EVENT = 'designlang:paywall';
 
-// Opens the sign-in dialog. Only 'sign_in' exists on the public site.
-export function openPaywall(reason = 'sign_in') {
-  if (typeof window === 'undefined' || reason !== 'sign_in') return;
-  window.dispatchEvent(new CustomEvent(PAYWALL_EVENT, { detail: { code: 'sign_in' } }));
+// Why the public site's sign-in dialog was opened: 'sign_in' (more free
+// reads), 'subscribe' (to buy a plan) or 'claim' (the founding offer). The last
+// two return to the same page after sign-in so the buyer carries on to checkout.
+export const SIGN_IN_REASONS = Object.freeze(['sign_in', 'subscribe', 'claim']);
+
+// Opens the sign-in dialog. Other reasons (the app's walls) do nothing here.
+export function openPaywall(reason = 'sign_in', { plan } = {}) {
+  if (typeof window === 'undefined' || !SIGN_IN_REASONS.includes(reason)) return;
+  window.dispatchEvent(new CustomEvent(PAYWALL_EVENT, { detail: { code: reason, ...(plan && { plan }) } }));
 }
 
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return 'stripe.com'; } };

@@ -34,14 +34,14 @@ function ProAction({ interval, founding = false }) {
   const { enabled, loading, user, paid, credits } = useAccount();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  if (!enabled) return <p className="acct-note">Accounts are coming soon.</p>;
   if (loading) return null;
+  if (!enabled) return <p className="acct-note">Accounts are coming soon.</p>;
   // Any paid plan already covers what Pro does.
   if (paid || pricingAction({ user, plan: credits?.plan, card: 'pro' }) === 'open_app' || (user && credits?.plan && credits.plan !== 'free')) {
     return <a className="paywall-btn" href={appHref('/dashboard')}>Open the app</a>;
   }
   const go = async () => {
-    if (!user) { openPaywall('sign_in'); return; }
+    if (!user) { openPaywall(founding ? 'claim' : 'subscribe', { plan: 'Pro' }); return; }
     setBusy(true);
     setError(await startCheckout(founding ? 'year' : interval, founding ? { founding: true } : {}));
     setBusy(false);
@@ -63,10 +63,10 @@ function TeamAction({ planKey, interval }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const plan = PLANS[planKey];
-  if (!enabled) return <p className="acct-note">Accounts are coming soon.</p>;
   if (loading) return null;
+  if (!enabled) return <p className="acct-note">Accounts are coming soon.</p>;
   if (!user) {
-    return <button type="button" className="paywall-btn" onClick={() => openPaywall('sign_in')}>Sign in to start {plan.name}</button>;
+    return <button type="button" className="paywall-btn" onClick={() => openPaywall('subscribe', { plan: plan.name })}>Sign in to start {plan.name}</button>;
   }
   if (status === 'loading' || status === 'idle') return null;
 
@@ -77,7 +77,7 @@ function TeamAction({ planKey, interval }) {
     return <a className="paywall-btn" href={appHref('/dashboard')}>Open the app</a>;
   }
   if (!owned.length) {
-    return <a className="paywall-btn" href="/workspace?new=1">Create a team workspace</a>;
+    return <a className="paywall-btn" href={appHref('/workspace?new=1')}>Create a team workspace</a>;
   }
   const open = owned.filter((w) => w.plan === 'free');
   const selected = choice || open[0]?.id || '';
@@ -98,7 +98,7 @@ function TeamAction({ planKey, interval }) {
       <button type="button" className="paywall-btn" onClick={go} disabled={busy || !selected}>
         {busy ? 'Opening checkout…' : `Choose ${plan.name}`}
       </button>
-      <a className="price-alt" href="/workspace?new=1">Or create another workspace</a>
+      <a className="price-alt" href={appHref('/workspace?new=1')}>Or create another workspace</a>
       {error && <p className="paywall-error" role="alert">{error}</p>}
     </>
   );

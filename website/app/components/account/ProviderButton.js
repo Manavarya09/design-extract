@@ -31,7 +31,7 @@ const PROVIDERS = {
   github: { label: 'Continue with GitHub', Mark: GitHubMark },
 };
 
-export default function ProviderButton({ provider }) {
+export default function ProviderButton({ provider, stay = false }) {
   const [going, setGoing] = useState(false);
   const { label, Mark } = PROVIDERS[provider];
   return (
@@ -39,7 +39,7 @@ export default function ProviderButton({ provider }) {
       type="button"
       className={`oauth-btn oauth-btn-${provider}`}
       disabled={going}
-      onClick={() => { setGoing(true); signIn(provider).catch(() => setGoing(false)); }}
+      onClick={() => { setGoing(true); signIn(provider, { stay }).catch(() => setGoing(false)); }}
     >
       <Mark />
       <span>{going ? 'Opening sign-in…' : label}</span>

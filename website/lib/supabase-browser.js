@@ -4,7 +4,8 @@
 // On designlang.app and app.designlang.app the session lives in a cookie for
 // .designlang.app (lib/session-storage.js), so one sign-in covers both hosts;
 // on localhost it stays in localStorage. Signing in on designlang.app lands on
-// the app's dashboard (oauthRedirect), the same as signing in on the app.
+// the app's dashboard (oauthRedirect), except on /pricing or with { stay }
+// (signing in to subscribe or claim), which come back to the same page.
 
 import { createClient } from '@supabase/supabase-js';
 import { browserAuthStorage } from './session-storage.js';
@@ -29,10 +30,10 @@ export function supabase() {
   return client;
 }
 
-export async function signIn(provider) {
+export async function signIn(provider, { stay = false } = {}) {
   const sb = supabase();
   if (!sb) return;
-  await sb.auth.signInWithOAuth({ provider, options: { redirectTo: oauthRedirect(window.location.href) } });
+  await sb.auth.signInWithOAuth({ provider, options: { redirectTo: oauthRedirect(window.location.href, { stay }) } });
 }
 
 export async function signOut() {
