@@ -51,6 +51,31 @@ test('app.designlang.app: / is the overview, app routes stay, marketing pages go
   assert.equal(routeRequest('https://app.designlang.app/features/agency').location, 'https://designlang.app/features/agency');
 });
 
+test('www moves to the apex and http to https, in one hop, path and query kept', () => {
+  assert.deepEqual(routeRequest('https://www.designlang.app/pricing?interval=year'), {
+    action: 'redirect', status: 301, location: 'https://designlang.app/pricing?interval=year',
+  });
+  assert.equal(routeRequest('https://www.designlang.app/').location, 'https://designlang.app/');
+  assert.deepEqual(routeRequest('http://designlang.app/gallery/stripe-com'), {
+    action: 'redirect', status: 301, location: 'https://designlang.app/gallery/stripe-com',
+  });
+  assert.equal(routeRequest('http://www.designlang.app/docs').location, 'https://designlang.app/docs');
+  // An app page on www or http goes straight to the app host.
+  assert.deepEqual(routeRequest('https://www.designlang.app/projects/view?id=p1'), {
+    action: 'redirect', status: 301, location: 'https://app.designlang.app/projects/view?id=p1',
+  });
+  assert.equal(routeRequest('http://app.designlang.app/guard').location, 'https://app.designlang.app/guard');
+  assert.equal(routeRequest('http://app.designlang.app/').location, 'https://app.designlang.app/dashboard');
+  assert.equal(routeRequest('http://app.designlang.app/').status, 301);
+  // A share page on www moves to the apex, which then proxies it.
+  assert.equal(routeRequest('https://www.designlang.app/s/abc').location, 'https://designlang.app/s/abc');
+  // https apex is untouched.
+  assert.deepEqual(routeRequest('https://designlang.app/pricing'), { action: 'pass' });
+  const r = respond(new Request('http://www.designlang.app/bench'));
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('location'), 'https://designlang.app/bench');
+});
+
 test('other hosts (localhost, previews) always pass', () => {
   for (const u of ['http://localhost:3000/pricing', 'http://localhost:3000/dashboard', 'https://designlang.example.workers.dev/', 'not a url']) {
     assert.deepEqual(routeRequest(u), { action: 'pass' }, u);

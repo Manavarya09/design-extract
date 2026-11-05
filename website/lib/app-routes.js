@@ -7,6 +7,7 @@
 // pin it (app-routes.test.js).
 
 export const SITE_HOST = 'designlang.app';
+export const WWW_HOST = `www.${SITE_HOST}`;
 export const APP_HOST = 'app.designlang.app';
 export const SITE_ORIGIN = `https://${SITE_HOST}`;
 export const APP_ORIGIN = `https://${APP_HOST}`;
@@ -66,8 +67,10 @@ export function isSharedPath(pathname) {
  *   { action: 'pass' }                          serve the static file
  *   { action: 'redirect', location, status }    send the browser elsewhere
  *   { action: 'proxy', location }               fetch it from the API server
- * Hosts other than the two (localhost, *.workers.dev previews) always pass,
- * so a preview serves every page.
+ * www.designlang.app and plain http on any of our hosts move (301) to the
+ * https apex or app host, in one hop: a www link to an app page goes straight
+ * to the app host. Hosts other than ours (localhost, *.workers.dev previews)
+ * always pass, so a preview serves every page.
  */
 export function routeRequest(rawUrl) {
   let url;
@@ -75,6 +78,13 @@ export function routeRequest(rawUrl) {
   const host = url.hostname.toLowerCase();
   const path = url.pathname;
   const tail = `${path}${url.search}`;
+
+  if ((host === WWW_HOST || host === SITE_HOST || host === APP_HOST) && (host === WWW_HOST || url.protocol === 'http:')) {
+    const canonical = `https://${host === WWW_HOST ? SITE_HOST : host}${tail}`;
+    const next = routeRequest(canonical);
+    if (next.action === 'redirect') return { ...next, status: 301 };
+    return { action: 'redirect', status: 301, location: canonical };
+  }
 
   if (host === SITE_HOST) {
     if (path.startsWith(PROXIED_PREFIX)) return { action: 'proxy', location: `${API_ORIGIN}${tail}` };
