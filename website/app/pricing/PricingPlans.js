@@ -21,7 +21,7 @@ function Amount({ plan, interval }) {
   return (
     <p className="price-amount">
       {plan.from ? <small>from </small> : null}{yearly ? plan.yearlyPrice : plan.price}
-      <span>{plan.key === 'free' ? 'forever' : `per ${yearly ? 'year' : 'month'}`}</span>
+      <span>{plan.key === 'free' ? 'forever' : `per ${yearly ? 'year' : 'month'}, plus tax`}</span>
     </p>
   );
 }
