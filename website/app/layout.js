@@ -9,6 +9,7 @@ import MobileMenu from './components/MobileMenu';
 import SiteChrome from './components/SiteChrome';
 import AccountButton from './components/public/AccountButton';
 import SignInDialog from './components/public/SignInDialog';
+import FooterCta from './components/public/FooterCta';
 import NavLinks from './components/NavLinks';
 import RevealObserver from './components/RevealObserver';
 import {
@@ -171,12 +172,7 @@ function Footer() {
       <Art name="footer" className="ftr-art" sizes="100vw" alt="" />
       <div className="ftr-cta">
         <h2>Measure any page. Check every screen you ship.</h2>
-        <a href="/docs/getting-started" className="btn-pill">
-          Get started
-          <span className="btn-pill-arrow" aria-hidden>
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
-          </span>
-        </a>
+        <FooterCta />
       </div>
       <div className="wrap ftr-grid">
         <div className="ftr-brand">

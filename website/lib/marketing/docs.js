@@ -1,4 +1,7 @@
 import { publicBlocks } from './public-filter.js';
+import { APP_ORIGIN } from '../app-routes.js';
+
+const PROJECTS = `${APP_ORIGIN}/projects`;
 // Help center content as plain data, rendered by app/docs/[slug]/page.js.
 // No MDX. Blocks are tuples:
 //   ['p', text]  ['h2', text]  ['h3', text]  ['ul', [text...]]  ['ol', [text...]]
@@ -240,9 +243,9 @@ const ALL_DOCS = [
       ['p', 'The local server exposes your latest extraction as resources and tools over stdio. Run an extraction first, then add the server.'],
       ['code', 'npx designlang stripe.com\nclaude mcp add designlang -- npx designlang mcp'],
       ['p', 'For Cursor or another client, use a stdio entry that runs `npx designlang mcp`. The server reads the extraction from `./design-extract-output`, or the folder you pass with `--output-dir`.'],
-      ['h2', 'Hosted Brand Context (Pro)'],
+      ['h2', 'Hosted Brand Context'],
       ['ol', [
-        'Open a saved project and go to Connect.',
+        `Open a saved project in [your projects](${PROJECTS}) and go to Connect.`,
         'Create a token. It starts with `dlk_` and is shown once.',
         'Copy the command for your client.',
       ]],
@@ -259,7 +262,7 @@ const ALL_DOCS = [
       ['p', 'Each key is limited to 60 requests a minute. Revoke a token from the project at any time.'],
       ['h2', 'Brand Check in CI'],
       ['p', 'Lint files on your own machine against a saved project, without sending your code anywhere:'],
-      ['code', 'DESIGNLANG_KEY=dlk_YOUR_TOKEN npx designlang check src --context https://designlang.app'],
+      ['code', 'DESIGNLANG_KEY=<your project key> npx designlang check src --context https://designlang.app'],
     ],
   },
 
@@ -272,11 +275,11 @@ const ALL_DOCS = [
       ['p', 'Preview Gate reads a pull request’s preview deploy, diffs its tokens against a baseline, checks contrast and Brand Check on the changed files, and posts one comment. It can fail the check on severity.'],
       ['h2', 'Set up'],
       ['ol', [
-        'Pick a baseline: a committed tokens file (`baseline`), or a saved project through a `dlk_` token stored as the repository secret `DESIGNLANG_KEY`.',
+        `Pick a baseline: a committed tokens file (\`baseline\`), or a saved project. For a project, open it in [your projects](${PROJECTS}), create a key on its Connect tab and store it as the repository secret \`DESIGNLANG_KEY\`.`,
         'Add the workflow below. It waits for the preview, then runs the action.',
       ]],
       ['code', 'name: Preview Gate\non:\n  pull_request:\n    paths: [\'src/**\', \'app/**\', \'**/*.css\', \'tailwind.config.*\']\npermissions:\n  contents: read\n  pull-requests: write\njobs:\n  gate:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: \'22\' }\n      - uses: Manavarya09/design-extract/github-action@v13.3.2\n        with:\n          preview-url: ${{ steps.preview.outputs.url }}\n          designlang-key: ${{ secrets.DESIGNLANG_KEY }}\n          fail-on: major'],
-      ['p', 'Add a step before it that exposes your host’s preview URL as `steps.preview.outputs.url`. The [integrations page](/integrations) has the full workflow, with a Vercel wait step.'],
+      ['p', `Add a step before it that exposes your host’s preview URL as \`steps.preview.outputs.url\`. The [integrations page](${APP_ORIGIN}/integrations) has the full workflow, with a Vercel wait step.`],
       ['h2', 'Inputs that matter'],
       ['table', ['Input', 'Default', 'Meaning'], [
         ['`preview-url`', '', 'The preview deploy to read.'],
@@ -308,7 +311,7 @@ const ALL_DOCS = [
       ]],
       ['h2', 'Set up'],
       ['ol', [
-        'On your project’s Connect tab, create a context key.',
+        `Open your project in [your projects](${PROJECTS}) and create a context key on its Connect tab.`,
         'In Figma, choose Plugins, Development, Import plugin from manifest, and select `figma-plugin/manifest.json` from the [repository](https://github.com/Manavarya09/design-extract/tree/main/figma-plugin).',
         'Run the plugin, paste the key and press Add project.',
         'Pick a snapshot and press Sync to Figma.',

@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { apiFetch, paywallFrom } from '../../../lib/api.js';
 import useAccount from '../account/useAccount';
+import { appHref } from '../../../lib/app-routes.js';
 
 export default function SaveToProject({ url, hash }) {
   const { user, loading } = useAccount();
@@ -33,7 +34,7 @@ export default function SaveToProject({ url, hash }) {
 
   if (state.status === 'saved') {
     return (
-      <a className="btn btn-sm share-primary" href={`/projects/view?id=${encodeURIComponent(state.project.id)}`}>
+      <a className="btn btn-sm share-primary" href={appHref(`/projects/view?id=${encodeURIComponent(state.project.id)}`)}>
         Saved. Open the project
       </a>
     );

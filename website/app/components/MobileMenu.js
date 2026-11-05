@@ -5,10 +5,11 @@ import { createPortal } from 'react-dom';
 import StarCount from './StarCount';
 import useAccount from './account/useAccount';
 import { appHref } from '../../lib/app-routes.js';
+import { openPaywall } from '../../lib/api.js';
 
 export default function MobileMenu({ stars }) {
   const [open, setOpen] = useState(false);
-  const { user } = useAccount();
+  const { enabled, loading, user } = useAccount();
   const [mounted, setMounted] = useState(false);
   const closeRef = useRef(null);
   const burgerRef = useRef(null);
@@ -67,6 +68,10 @@ export default function MobileMenu({ stars }) {
             </nav>
             <div className="nav-sheet-meta">
               {user ? <a href={appHref('/dashboard')} className="btn-pill nav-sheet-cta">Open your dashboard</a> : null}
+              {/* The header hides its Sign in button on the narrowest phones; this is the way in there. */}
+              {!user && enabled && !loading ? (
+                <button type="button" className="btn-pill nav-sheet-cta" onClick={() => { setOpen(false); openPaywall('sign_in'); }}>Sign in</button>
+              ) : null}
               <a href="/docs/getting-started" className="btn-pill nav-sheet-cta" onClick={() => setOpen(false)}>
                 Get the CLI
                 <span className="btn-pill-arrow" aria-hidden>
