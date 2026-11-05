@@ -99,7 +99,7 @@ const ALL_COMPARISONS = {
     },
     rows: [
       ['Where the system comes from', 'A live website URL, read by a headless browser.', 'Data sources. The pricing page lists Figma and Storybook sources and Figma variables import. A live-site reader is not on that page.', 'neutral'],
-      ['Free entry point', `The CLI is free and MIT licensed. ${FREE_RUNS} free live runs on designlang.app.`, 'Starter is free: 3 editors, 1,000 workspace credits a month.', 'neutral'],
+      ['Free entry point', `The CLI is free and MIT licensed. On designlang.app your first live read is free, and ${FREE_RUNS} more after you sign in.`, 'Starter is free: 3 editors, 1,000 workspace credits a month.', 'neutral'],
       ['Entry paid price', `Pro ${PRO.price} a month (${PRO.yearlyPrice} a year), ${PRO.credits} credits. Team ${TEAM.price} and Agency ${AGENCY.price}. Plus tax.`, 'Pro $399 a month, 10 editors, 10,000 workspace credits. Annual prices are not shown.', 'neutral'],
       ['MCP', 'Local MCP server in the CLI (free). Hosted Brand Context MCP per saved project, with revocable tokens.', 'MCP editing on all plans. Consumer MCP servers: 1 on Starter, 2 on Pro, unlimited on Enterprise.', 'neutral'],
       ['Code output', 'Fixed emitters: DTCG, Tailwind, CSS variables, Figma variables, shadcn, iOS, Android, Flutter, WordPress and more.', 'Custom code exporters on Pro and Enterprise. SDK access on all plans.', 'neutral'],
@@ -141,7 +141,7 @@ const ALL_COMPARISONS = {
     },
     rows: [
       ['Direction', 'Reads tokens from a rendered website.', 'Authors and syncs tokens, mostly in the Figma plugin.', 'neutral'],
-      ['Free plan', `CLI is free and MIT. ${FREE_RUNS} free live runs on designlang.app.`, 'Free: €0, 1 editor seat, unlimited viewers, 1 project with 1 branch.', 'neutral'],
+      ['Free plan', `CLI is free and MIT. On designlang.app your first live read is free, and ${FREE_RUNS} more after you sign in.`, 'Free: €0, 1 editor seat, unlimited viewers, 1 project with 1 branch.', 'neutral'],
       ['Entry paid plan', `Pro ${PRO.price} a month or ${PRO.yearlyPrice} a year, plus tax, ${PRO.credits} credits.`, 'Team €39 a month, billed annually, with 1 editor. Extra editors €39 a month each, up to 150.', 'neutral'],
       ['Higher plan', `Team ${TEAM.price} for ${TEAM.seats} seats. Agency ${AGENCY.price} for ${AGENCY.seats} seats.`, 'Organization €499 a month, billed annually, 5 editors, SSO and directory sync as add-ons.', 'neutral'],
       ['Git sync', 'Not the product’s job. designlang writes files you commit yourself.', 'Direct Git sync, listed with the paid Figma plugin features.', 'neutral'],

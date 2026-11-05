@@ -3,6 +3,7 @@
 // browser; without one it shows the one command that reads the site locally.
 import { SITE_URL } from '../seo-config';
 import { LIVE_API } from '../../lib/api.js';
+import { FREE_RUNS } from '../../lib/plan.js';
 import RunLocally from './PausedCommand';
 import { publishedBrands } from '../../lib/brands/brands.js';
 import '../marketing.css';
@@ -41,7 +42,7 @@ export default function WatchPage() {
             </h1>
             <p className="lede" style={{ marginTop: 18, maxWidth: '52ch' }}>
               Real headless Chromium opens the page and reads its design system in real time.
-              Your first read is free. Sign in for 3 more, or run any site free in your terminal.
+              Your first read is free. Sign in for {FREE_RUNS} more, or run any site free in your terminal.
             </p>
           </div>
         </section>

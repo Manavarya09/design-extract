@@ -1,8 +1,9 @@
 // The public site's API client. Browser reads go to the API server: one free
-// read without an account, three more once signed in. When those are used the
+// read without an account, FREE_RUNS more once signed in. When those are used the
 // site points to the free CLI. Checkout starts here; everything else paid
 // lives in the app (app.designlang.app).
 import { supabase } from './supabase-browser.js';
+import { FREE_RUNS } from './plan.js';
 
 export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE || '').replace(/\/$/, '');
 export const LIVE_API = !!API_BASE;
@@ -46,7 +47,7 @@ export async function paywallFrom(res, url = '') {
   const cli = `npx designlang ${hostOf(url)}`;
   if (code === 'anon_limit' || code === 'sign_in') {
     openPaywall('sign_in');
-    return { error: `Sign in for 3 more free reads, or run it in your terminal: ${cli}` };
+    return { error: `Sign in for ${FREE_RUNS} more free reads, or run it in your terminal: ${cli}` };
   }
   if (['subscribe', 'quota', 'pro_only', 'pro_required'].includes(code)) {
     return { error: `You’ve used your free browser reads. Every site is free in your terminal: ${cli}` };

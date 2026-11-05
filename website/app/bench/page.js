@@ -25,6 +25,7 @@ function Mark({ score, ok, value }) {
 export default function BenchPage() {
   const bench = launchData('bench');
   const history = launchData('bench-history') || [];
+  const holdoutSites = launchData('bench-holdout')?.sites?.length;
   if (!bench) return <main className="wrap" style={{ padding: '96px 0' }}><h1 className="h1">DesignBench</h1><p className="lede">The first run is being measured. Check back soon.</p></main>;
   const d = bench.summary.designlang;
   const r = bench.summary.dembrandt;
@@ -127,7 +128,7 @@ export default function BenchPage() {
           <div className="cta-band">
             <div>
               <h2>Run it yourself</h2>
-              <p>The site list, the sources, the scorer and the runner are all in the repo. A 20-site holdout no extraction change has seen keeps us honest.</p>
+              <p>The site list, the sources, the scorer and the runner are all in the repo. {holdoutSites ? `A ${holdoutSites}-site holdout` : 'A holdout set'} no extraction change has seen keeps us honest.</p>
             </div>
             <div className="cta-band-actions">
               <CopyCmd cmd="git clone https://github.com/Manavarya09/design-extract && node bench/run.mjs" hint="" />

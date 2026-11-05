@@ -3,6 +3,9 @@
 // prices are set on the Dodo products. Keep this copy in step with both.
 
 export const FREE_RUNS = 3;
+// How free browser reads work on designlang.app: one read without an account,
+// then FREE_RUNS more once signed in. Say it this way everywhere.
+export const FREE_READS_COPY = `Your first read is free. Sign in for ${FREE_RUNS} more.`;
 
 export const PLAN = {
   name: 'Pro',
@@ -19,6 +22,7 @@ export const PLAN = {
     'Verify & Fix in Cursor and Claude Code: unlimited hosted checks, with a fix for every issue',
     'PR checks on 3 repos against your confirmed brand',
     'Originality check against up to 5 competitors',
+    'The full Slop Score report: every tell, where it is, and its fix',
     'Studio preview: screens designed from your brand and checked before you see them',
     '300 credits a month for reads and Studio previews',
   ],

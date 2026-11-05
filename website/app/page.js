@@ -7,6 +7,8 @@ import JsonLd from './components/marketing/JsonLd';
 import { homeLd } from '../lib/marketing/schema.js';
 import './home.css';
 import Art from './components/Art';
+import { launchData } from '../lib/launch-data.js';
+import { FREE_READS_COPY } from '../lib/plan.js';
 import { DETECTORS } from '../../src/slop/detectors.js';
 
 function Arrow() {
@@ -50,7 +52,7 @@ function Hero() {
               <a href="#demo" className="btn-pill">Read a site<span className="btn-pill-arrow"><Arrow /></span></a>
               <CopyCmd cmd="npx designlang stripe.com" />
             </div>
-            <p className="hero-note">Your first read here is free. Sign in for 3 more. The CLI is free and open source.</p>
+            <p className="hero-note">{FREE_READS_COPY} The CLI is free and open source.</p>
             </div>
           </div>
 
@@ -104,8 +106,20 @@ function Showcase() {
 
 
 
-// Our own measurements, from bench/results/2026-11-04.md (111 hand-checked sites).
+// Our own measurements: the newest DesignBench run (data/launch/bench.json,
+// the same file /bench renders), so the two pages always agree. The numbers
+// in the fallback are the 4 November 2026 run.
+function benchFacts() {
+  const b = launchData('bench');
+  const s = b?.summary?.designlang;
+  if (!s) return { sites: 111, fontSites: 101, fontHits: 89, colorSites: 53, colorHits: 32, median: 7.9, date: '4 November 2026' };
+  const date = b.date ? new Date(`${b.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : null;
+  return { sites: s.sites, fontSites: s.fontSites, fontHits: s.fontHits, colorSites: s.colorSites, colorHits: s.colorHits, median: s.medianSeconds, date };
+}
+
 function ProofSection() {
+  const f = benchFacts();
+  const fontPct = f.fontSites ? Math.round((f.fontHits / f.fontSites) * 100) : null;
   return (
     <section className="section" aria-labelledby="pf-title">
       <div className="wrap">
@@ -119,21 +133,21 @@ function ProofSection() {
         <Art name="proof" className="pf-art" sizes="(max-width: 1480px) 100vw, 1480px" />
         <div className="pf-grid">
           <div className="pf-tile pf-tile-main">
-            <span className="pf-num">7.9s</span>
+            <span className="pf-num">{f.median}s</span>
             <span className="pf-label">for a full read of a live site, median, from opening the page to the finished token files.</span>
           </div>
           <div className="pf-tile">
-            <span className="pf-num">9</span>
-            <span className="pf-label">output formats: DTCG tokens, Tailwind, CSS variables, Figma, shadcn, SwiftUI, Compose, Flutter and WordPress.</span>
+            <span className="pf-num">1 read</span>
+            <span className="pf-label">writes DTCG tokens, Tailwind, CSS variables, Figma variables, shadcn, SwiftUI, Compose, Flutter, WordPress, a brand-book PDF and rules for your AI editor.</span>
           </div>
           <div className="pf-tile">
-            <span className="pf-num">88%</span>
-            <span className="pf-label">of body fonts named correctly on 101 hand-checked sites.</span>
+            <span className="pf-num">{fontPct}%</span>
+            <span className="pf-label">of body fonts named correctly ({f.fontHits} of {f.fontSites}) across the {f.sites} hand-checked sites on DesignBench.</span>
           </div>
         </div>
         <p className="pf-source">
-          Measured on 4 November 2026 against hand-checked truth for each site. Brand colour is the harder read, right on
-          32 of 53 sites today, and it is what we are improving next. Every site, its source and every miss is on{' '}
+          Measured{f.date ? ` on ${f.date}` : ''} against hand-checked truth for each site. Brand colour is the harder read, right on
+          {' '}{f.colorHits} of {f.colorSites} sites today, and it is what we are improving next. Every site, its source and every miss is on{' '}
           <a href="/bench">DesignBench</a>; reproduce it with <code>node bench/run.mjs</code>.
         </p>
       </div>

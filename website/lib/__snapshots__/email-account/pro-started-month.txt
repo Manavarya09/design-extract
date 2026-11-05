@@ -7,6 +7,7 @@ Your subscription is $19 a month. It renews on 12 Dec 2026. Here is what you get
 - Verify & Fix in Cursor and Claude Code: unlimited hosted checks, with a fix for every issue
 - PR checks on 3 repos against your confirmed brand
 - Originality check against up to 5 competitors
+- The full Slop Score report: every tell, where it is, and its fix
 - Studio preview: screens designed from your brand and checked before you see them
 - 300 credits a month for reads and Studio previews
 
