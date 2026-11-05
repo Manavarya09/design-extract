@@ -17,6 +17,7 @@ const LIVE_METADATA = {
     title: 'designlang · watch it read a site',
     description: 'A real browser opens any URL and reads its design system, live. Then share it.',
     url: `${SITE_URL}/watch`,
+    images: ['/opengraph-image'],
   },
 };
 

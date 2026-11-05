@@ -14,7 +14,7 @@ export const metadata = {
   title: 'Slop Score: how generic does your site look? — designlang',
   description: 'Paste any URL. A real browser reads the page and checks it for the measured tells of AI-made design, from indigo gradients to hero-then-three-cards. The score is free; the full report with fixes comes with Pro.',
   alternates: { canonical: 'https://designlang.app/slop' },
-  openGraph: { title: 'Slop Score — designlang', description: 'How generic does your site look? Measured in a real browser, not guessed.' },
+  openGraph: { title: 'Slop Score — designlang', description: 'How generic does your site look? Measured in a real browser, not guessed.', images: ['/opengraph-image'] },
 };
 
 const pct = (x) => `${Math.round(x * 100)}%`;

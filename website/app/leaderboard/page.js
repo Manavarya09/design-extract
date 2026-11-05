@@ -10,7 +10,7 @@ export const metadata = {
   title: 'AI Design Leaderboard: which model designs on brand? — designlang',
   description: 'Each AI model builds the same screens for the same fictional brands. A real browser renders every page and designlang measures how close it stayed to the brand and how generic it looks. Every run is listed, failures included.',
   alternates: { canonical: 'https://designlang.app/leaderboard' },
-  openGraph: { title: 'AI Design Leaderboard — designlang', description: 'Which AI model designs on brand? Measured, not judged.' },
+  openGraph: { title: 'AI Design Leaderboard — designlang', description: 'Which AI model designs on brand? Measured, not judged.', images: ['/opengraph-image'] },
 };
 
 const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });

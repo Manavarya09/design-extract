@@ -10,7 +10,7 @@ export const metadata = {
   title: 'DesignBench: how accurate is design extraction? — designlang',
   description: 'An open benchmark of design extraction against hand-sourced ground truth: official brand colours that are actually on the page, and the font that renders body text. Every result is published, misses included.',
   alternates: { canonical: 'https://designlang.app/bench' },
-  openGraph: { title: 'DesignBench — designlang', description: 'Open accuracy benchmark for design extraction, misses included.' },
+  openGraph: { title: 'DesignBench — designlang', description: 'Open accuracy benchmark for design extraction, misses included.', images: ['/opengraph-image'] },
 };
 
 const pct = (h, n) => (n ? Math.round((h / n) * 100) : 0);
