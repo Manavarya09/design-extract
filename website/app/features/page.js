@@ -54,7 +54,7 @@ const GROUPS = [
       ['DESIGN.md',   'Single-file, 8-section spec — agent-readable, repo-checkable, badge-verifiable.'],
       ['Studio',      'Local browser studio. Inspect every token, every spec, every emitter output.'],
       ['CI drift',    'Snapshots tokens. Fails the build when your design system silently drifts.'],
-      ['Permalinks',  'Every extraction gets a /x/<hash> permalink. Share without re-running.'],
+      ['Share links', 'Every Slop Score gets a /s/<id> link that opens the full result. Share without re-running.'],
     ],
   },
 ];
