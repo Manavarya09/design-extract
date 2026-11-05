@@ -1,11 +1,21 @@
 'use client';
 
-// Header slot on the public site: "Sign in", or the signed-in person's
-// initial with a sign-out menu and their free reads left.
+// Header slot on the public site: "Sign in", or, once signed in, a Dashboard
+// button into the app and the person's initial with a menu of app pages.
 import { useEffect, useRef, useState } from 'react';
 import useAccount from '../account/useAccount';
 import { openPaywall } from '../../../lib/api.js';
 import { signOut } from '../../../lib/supabase-browser.js';
+import { appHref } from '../../../lib/app-routes.js';
+
+const MENU = [
+  ['/dashboard', 'Dashboard'],
+  ['/read', 'Read a site'],
+  ['/projects', 'Projects'],
+  ['/brand', 'Your brand'],
+  ['/account/usage', 'Usage & billing'],
+  ['/account', 'Settings'],
+];
 
 export default function AccountButton() {
   const { enabled, loading, user, credits } = useAccount();
@@ -25,6 +35,8 @@ export default function AccountButton() {
   const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email || '';
   const left = credits && typeof credits.credits_limit === 'number' ? Math.max(0, credits.credits_limit - (credits.credits_used || 0)) : null;
   return (
+    <>
+    <a className="nav-account pub-dash" href={appHref('/dashboard')}>Dashboard</a>
     <div className="pub-acct" ref={box}>
       <button type="button" className="pub-acct-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} aria-label="Account">
         <span aria-hidden="true">{(name.trim()[0] || '?').toUpperCase()}</span>
@@ -32,10 +44,12 @@ export default function AccountButton() {
       {open && (
         <div className="pub-acct-menu" role="menu">
           <p className="pub-acct-name">{name}</p>
-          {left != null && <p className="pub-acct-left">{left} of {credits.credits_limit} free reads left</p>}
+          {left != null && <p className="pub-acct-left">{left} of {credits.credits_limit} credits left</p>}
+          {MENU.map(([path, label]) => <a key={path} role="menuitem" href={appHref(path)}>{label}</a>)}
           <button type="button" role="menuitem" onClick={async () => { await signOut(); window.location.reload(); }}>Sign out</button>
         </div>
       )}
     </div>
+    </>
   );
 }

@@ -3,9 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import StarCount from './StarCount';
+import useAccount from './account/useAccount';
+import { appHref } from '../../lib/app-routes.js';
 
 export default function MobileMenu({ stars }) {
   const [open, setOpen] = useState(false);
+  const { user } = useAccount();
   const [mounted, setMounted] = useState(false);
   const closeRef = useRef(null);
   const burgerRef = useRef(null);
@@ -63,6 +66,7 @@ export default function MobileMenu({ stars }) {
               <a href="/changelog" onClick={() => setOpen(false)}>Changelog</a>
             </nav>
             <div className="nav-sheet-meta">
+              {user ? <a href={appHref('/dashboard')} className="btn-pill nav-sheet-cta">Open your dashboard</a> : null}
               <a href="/docs/getting-started" className="btn-pill nav-sheet-cta" onClick={() => setOpen(false)}>
                 Get the CLI
                 <span className="btn-pill-arrow" aria-hidden>

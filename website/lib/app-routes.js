@@ -33,7 +33,7 @@ export function absolutizeNext(html, origin = API_ORIGIN) {
 // is the prefix itself or sits below it (/projects/view matches /projects).
 // /log is public (published changelogs); only /log/manage is the app.
 export const APP_PREFIXES = Object.freeze([
-  '/dashboard', '/brand', '/verify', '/studio-preview',
+  '/dashboard', '/read', '/score', '/brand', '/verify', '/studio-preview',
   '/retheme', '/guard', '/intel',
   '/projects', '/search', '/history',
   '/debt', '/fonts', '/monitors', '/compete', '/assistant', '/log/manage',
