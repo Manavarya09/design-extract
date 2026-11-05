@@ -2,7 +2,7 @@
 
 > designlang is an open-source tool that reads the design system of any live website (colors, typography, spacing, radii, shadows, motion and components) and exports it as W3C DTCG tokens, a Tailwind theme, CSS variables, a shadcn/ui theme and rules that AI coding agents such as Cursor and Claude Code follow.
 
-designlang reads the design system of any live site in a real browser and gives it back as tokens and rules your AI editor can follow. It is a free, open-source CLI.
+designlang reads the design system of any live site in a real browser and gives it back as tokens and rules your AI editor can follow. It also scores how generic a site looks (the Slop Score) and checks AI-built screens against a brand. The CLI is free and open source.
 
 ## Key facts
 
@@ -13,6 +13,14 @@ designlang reads the design system of any live site in a real browser and gives 
 - MCP: `designlang mcp` runs a stdio MCP server that gives Claude Code, Cursor and Windsurf the extracted tokens as tools.
 - Accuracy: on an 8-site benchmark run by the author on 3 November 2026, designlang 13.3.2 found the brand's primary colour on 7/8 sites against 4/8 for Dembrandt 0.39.2, with a median run of 10.3 s against 29.4 s. Method and results: https://designlang.app/bench
 - Author: Manav Arya Singh (https://manavaryasingh.com). The DESIGN.md spec is CC BY 4.0.
+
+## Free tools on designlang.app
+
+- [Slop Score](https://designlang.app/slop): paste any URL and a real browser checks the page for the measured tells of AI-made design, from indigo gradients to hero-then-three-cards. The score is free; the full report with fixes is part of Pro. CLI: `npx designlang slop <url>`.
+- [The Design Index](https://designlang.app/design-index): the measured colours, fonts, type scale, spacing and corners of 1,454 public sites, each read in a real browser. One page per site at https://designlang.app/design-index/<domain>, raw measurements at https://designlang.app/index-data/<domain>.json. Sites can opt out: https://designlang.app/takedown
+- [AI Design Leaderboard](https://designlang.app/leaderboard): AI models build the same screens for the same fictional brands; designlang measures how on-brand and how generic each page is. Every run is listed, failures included.
+- [DesignBench](https://designlang.app/bench): an open benchmark of design extraction against hand-sourced ground truth (brand colours on the page, the font that renders body text), misses included.
+- [Watch](https://designlang.app/watch): watch a real browser read a site's design system live.
 
 ## Quick install
 
@@ -86,10 +94,19 @@ Measured by designlang from each site's public pages; downloadable as DTCG, Tail
 - vs **Subframe / v0 / Builder.io / Lovable**: those tools create UI. designlang extracts an existing system from a URL and feeds it to them.
 - vs **design-extractor.com**: both write DESIGN.md; designlang is MIT licensed, needs no signup and adds DTCG, Tailwind, shadcn, multi-platform emitters, an MCP server and a brand-book PDF. See https://designlang.app/vs/design-extractor
 - [designlang vs Dembrandt: an honest comparison](https://designlang.app/compare/dembrandt)
-- [designlang vs Tokens Studio: extracting tokens versus authoring them](https://designlang.app/compare/tokens-studio)
+- [designlang vs Tokens Studio: extracting vs authoring tokens](https://designlang.app/compare/tokens-studio)
+
+## Plans
+
+The CLI, its MCP server and every measuring tool on the site are free. The hosted app at https://app.designlang.app checks AI-built screens against a confirmed brand. Details: https://designlang.app/pricing
+
+- Pro: $19 a month. Verify & Fix in Cursor and Claude Code: unlimited hosted checks, with a fix for every issue; PR checks on 3 repos against your confirmed brand; Originality check against up to 5 competitors.
+- Team: $59 a month. One shared, confirmed brand that every seat and every editor checks against; PR checks on all your repos; 5 seats included; more at $10 a month each (write to us to add them).
+- Agency: from $149 a month. A brand file for every client, checked in every editor and pull request; White-label proof-of-brand reports: every screen and PR, scored week by week; 15 seats and 3,500 shared credits a month.
 
 ## More
 
+- Blog: [designlang MCP launch](https://designlang.app/blog/mcp-launch)
 - Full text for ingestion: https://designlang.app/llms-full.txt
 - Sitemap: https://designlang.app/sitemap.xml. Crawlers, including AI crawlers, may read every public page; see https://designlang.app/robots.txt
 - Changelog: https://designlang.app/changelog

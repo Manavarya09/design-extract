@@ -49,6 +49,7 @@ const llms = buildLlms({
   brands,
   comparisons: compareList(),
   bench: BENCH,
+  indexCount: (() => { try { return JSON.parse(readFileSync(join(WEB, 'data', 'launch', 'index-list.json'), 'utf8')).length; } catch { return 0; } })(),
 });
 writeFileSync(join(WEB, 'public', 'llms.txt'), llms);
 console.log(`llms.txt: ${llms.length} bytes`);

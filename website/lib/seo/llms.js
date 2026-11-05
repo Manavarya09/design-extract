@@ -38,12 +38,35 @@ const DIFFERS = [
   '- vs **design-extractor.com**: both write DESIGN.md; designlang is MIT licensed, needs no signup and adds DTCG, Tailwind, shadcn, multi-platform emitters, an MCP server and a brand-book PDF. See https://designlang.app/vs/design-extractor',
 ];
 
-export function buildLlms({ version, definition, plans, freeRuns, jobs, jobLimits, guides, docs, features, brands, comparisons, bench }) {
+// The free measuring tools on designlang.app, in the words of their pages.
+export function toolLines({ indexCount } = {}) {
+  return [
+    `- [Slop Score](${SITE}/slop): paste any URL and a real browser checks the page for the measured tells of AI-made design, from indigo gradients to hero-then-three-cards. The score is free; the full report with fixes is part of Pro. CLI: \`npx designlang slop <url>\`.`,
+    `- [The Design Index](${SITE}/design-index): the measured colours, fonts, type scale, spacing and corners of ${indexCount ? `${n(indexCount)} public sites` : 'over a thousand public sites'}, each read in a real browser. One page per site at ${SITE}/design-index/<domain>, raw measurements at ${SITE}/index-data/<domain>.json. Sites can opt out: ${SITE}/takedown`,
+    `- [AI Design Leaderboard](${SITE}/leaderboard): AI models build the same screens for the same fictional brands; designlang measures how on-brand and how generic each page is. Every run is listed, failures included.`,
+    `- [DesignBench](${SITE}/bench): an open benchmark of design extraction against hand-sourced ground truth (brand colours on the page, the font that renders body text), misses included.`,
+    `- [Watch](${SITE}/watch): watch a real browser read a site's design system live.`,
+  ];
+}
+
+// The paid plans, from lib/plan.js PLANS (the same copy as /pricing).
+export function planLines(plans) {
+  if (!plans) return [];
+  const out = [];
+  for (const key of ['pro', 'team', 'agency']) {
+    const p = plans[key];
+    if (!p) continue;
+    out.push(`- ${p.name}: ${p.from ? 'from ' : ''}${p.price} a month${p.perks?.length ? `. ${p.perks.slice(0, 3).join('; ')}.` : '.'}`);
+  }
+  return out;
+}
+
+export function buildLlms({ version, definition, plans, freeRuns, jobs, jobLimits, guides, docs, features, brands, comparisons, bench, indexCount }) {
   const L = [];
   const featureName = Object.fromEntries(features.map((f) => [f.slug, f.name]));
   L.push('# designlang', '');
   L.push(`> ${definition}`, '');
-  L.push('designlang reads the design system of any live site in a real browser and gives it back as tokens and rules your AI editor can follow. It is a free, open-source CLI.', '');
+  L.push('designlang reads the design system of any live site in a real browser and gives it back as tokens and rules your AI editor can follow. It also scores how generic a site looks (the Slop Score) and checks AI-built screens against a brand. The CLI is free and open source.', '');
 
   L.push('## Key facts', '');
   L.push('- Command: `npx designlang <url>` (npm package `designlang`, Node.js 20 or later, no account or API key).');
@@ -55,6 +78,8 @@ export function buildLlms({ version, definition, plans, freeRuns, jobs, jobLimit
   L.push('- Author: Manav Arya Singh (https://manavaryasingh.com). The DESIGN.md spec is CC BY 4.0.');
   L.push('');
 
+
+  L.push('## Free tools on designlang.app', '', ...toolLines({ indexCount }), '');
 
   L.push('## Quick install', '', ...INSTALL, '', 'Requires Node.js 20 or later. No account, no API key.', '');
 
@@ -79,7 +104,15 @@ export function buildLlms({ version, definition, plans, freeRuns, jobs, jobLimit
   for (const c of comparisons || []) L.push(`- [${c.title}](${SITE}/compare/${c.slug})`);
   L.push('');
 
+  const paid = planLines(plans);
+  if (paid.length) {
+    L.push('## Plans', '');
+    L.push(`The CLI, its MCP server and every measuring tool on the site are free. The hosted app at https://app.designlang.app checks AI-built screens against a confirmed brand. Details: ${SITE}/pricing`, '');
+    L.push(...paid, '');
+  }
+
   L.push('## More', '');
+  L.push(`- Blog: [designlang MCP launch](${SITE}/blog/mcp-launch)`);
   L.push(`- Full text for ingestion: ${SITE}/llms-full.txt`);
   L.push(`- Sitemap: ${SITE}/sitemap.xml. Crawlers, including AI crawlers, may read every public page; see ${SITE}/robots.txt`);
   L.push(`- Changelog: ${SITE}/changelog`);

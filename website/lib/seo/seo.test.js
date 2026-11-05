@@ -17,6 +17,8 @@ import { siteLd, brandLd, guideLd, planOffers } from '../marketing/schema.js';
 import { buildLlms, FALLBACK_JOBS } from './llms.js';
 import { PLANS, FREE_RUNS, JOB_LIMITS } from '../plan.js';
 import { featureList } from '../marketing/features.js';
+import { routeRequest } from '../app-routes.js';
+import { allEntries, entryMeta, relatedEntries, entrySummary } from './design-index.js';
 
 const SITE = 'https://designlang.app';
 
@@ -56,7 +58,7 @@ test('sitemap: every design-system page, guide and doc is listed; bot-check capt
   assert.ok(urls.has(`${SITE}/design-systems`) && urls.has(`${SITE}/guides`));
 });
 
-test('robots: private and app routes closed to everyone, public pages open, AI crawlers named', () => {
+test('robots: private routes closed to everyone, public pages open, AI crawlers named', () => {
   const r = robots();
   assert.equal(r.sitemap, `${SITE}/sitemap.xml`);
   const star = r.rules.find((x) => x.userAgent === '*');
@@ -66,12 +68,18 @@ test('robots: private and app routes closed to everyone, public pages open, AI c
   for (const group of [star, ai]) {
     assert.equal(group.allow, '/');
     assert.ok(!group.disallow.includes('/') && !group.disallow.includes('/_next/'), 'must not block the site or its assets');
-    for (const p of ['/api/x', '/account', '/admin/ops', '/dashboard', '/projects/view', '/ds/stripe', '/g/abc', '/s', '/s?t=1', '/log/manage']) {
-      assert.ok(blocked(p, group.disallow), `${p} should be blocked`);
-    }
+    assert.ok(blocked('/api/x', group.disallow), '/api/ should be blocked');
     for (const { path } of indexableRoutes()) assert.ok(!blocked(path, group.disallow), `${path} is in the sitemap but blocked`);
   }
   assert.deepEqual(star.disallow, PRIVATE_PREFIXES);
+  // App, account and admin pages never render on designlang.app: the Worker
+  // moves them to the app host (which has its own robots.txt), in one hop.
+  for (const p of ['/account', '/admin/ops', '/dashboard', '/projects/view', '/log/manage']) {
+    const r2 = routeRequest(`${SITE}${p}`);
+    assert.equal(r2.action, 'redirect', p);
+    assert.equal(r2.status, 301, p);
+    assert.ok(r2.location.startsWith('https://app.designlang.app/'), p);
+  }
 });
 
 test('metadata: design-system pages have unique, well-sized titles and descriptions', () => {
@@ -121,8 +129,8 @@ test('JSON-LD: real plan prices, no ratings or reviews, valid page graphs', () =
   const org = site['@graph'].find((n) => n['@type'] === 'Organization');
   assert.ok(org.logo.url.endsWith('.png'));
   assert.ok(org.sameAs.some((u) => u.includes('github.com')) && org.sameAs.some((u) => u.includes('npmjs.com')));
-  assert.deepEqual(planOffers().map((o) => o.price), ['0', PLANS.pro.price.slice(1), PLANS.team.price.slice(1), PLANS.agency.price.slice(1)]);
-  assert.deepEqual(planOffers().slice(1).map((o) => o.price), ['9', '29', '79']);
+  // The SoftwareApplication is the free CLI; its one offer is free.
+  assert.deepEqual(planOffers().map((o) => o.price), ['0']);
   const b = publishedBrands()[0];
   const ld = brandLd(b, brandMeta(b));
   assert.deepEqual(ld['@graph'].map((n) => n['@type']), ['WebPage', 'Dataset', 'BreadcrumbList']);
@@ -134,22 +142,44 @@ test('JSON-LD: real plan prices, no ratings or reviews, valid page graphs', () =
   }
 });
 
-test('llms.txt states the plan prices and job allowances from lib/plan.js', () => {
+test('llms.txt states the plan prices from lib/plan.js and lists the free tools', () => {
   const txt = buildLlms({
     version: '1.0.0', definition: 'designlang is a tool.', plans: PLANS, freeRuns: FREE_RUNS, jobs: FALLBACK_JOBS, jobLimits: JOB_LIMITS,
-    guides: GUIDES, docs: DOCS, features: featureList(), brands: publishedBrands(), comparisons: [],
+    guides: GUIDES, docs: DOCS, features: featureList(), brands: publishedBrands(), comparisons: [], indexCount: 1000,
   });
   for (const key of ['pro', 'team', 'agency']) {
-    assert.ok(txt.includes(`${PLANS[key].name}: ${PLANS[key].price} a month`), key);
-    if (JOB_LIMITS) {
-      const l = JOB_LIMITS[key];
-      assert.ok(txt.includes(`${l.rethemes.toLocaleString('en-US')} re-theme pull requests, ${l.prChecks.toLocaleString('en-US')} pull request checks and ${l.competitors.toLocaleString('en-US')} competitors`), key);
-    }
+    const p = PLANS[key];
+    assert.ok(txt.includes(`${p.name}: ${p.from ? 'from ' : ''}${p.price} a month`), key);
   }
-  for (const href of ['/retheme', '/guard', '/intel']) assert.ok(txt.includes(`${SITE}${href}`), href);
+  for (const href of ['/slop', '/design-index', '/leaderboard', '/bench', '/pricing']) assert.ok(txt.includes(`${SITE}${href}`), href);
+  assert.ok(txt.includes('1,000 public sites'));
   // The committed file is generated from the same data.
   const committed = readFileSync(join(process.cwd(), 'public', 'llms.txt'), 'utf8');
-  if (JOB_LIMITS) assert.ok(committed.includes(`${JOB_LIMITS.pro.prChecks} pull request checks`), 'public/llms.txt is stale: run node scripts/gen-seo-files.mjs');
+  assert.ok(committed.includes(`${PLANS.pro.name}: ${PLANS.pro.price} a month`), 'public/llms.txt is stale: run node scripts/gen-seo-files.mjs');
+});
+
+test('Design Index entries: search-length titles and descriptions, data-only summaries, linked to each other', () => {
+  const all = allEntries();
+  if (!all.length) return;
+  const titles = new Set();
+  for (const e of all) {
+    const m = entryMeta(e.domain, e);
+    assert.ok(m.title.length <= 70, `${e.domain} title ${m.title.length}`);
+    assert.ok(m.description.length <= 160, `${e.domain} description ${m.description.length}`);
+    titles.add(m.title);
+    assert.ok(entrySummary(e.domain, e).startsWith(e.domain));
+  }
+  assert.equal(titles.size, all.length);
+  // Every entry is linked from at least one other entry page.
+  const linked = new Set();
+  for (const e of all) {
+    const { sameFont, nearby } = relatedEntries(e.domain);
+    for (const x of [...sameFont, ...nearby]) { assert.notEqual(x.domain, e.domain); linked.add(x.domain); }
+  }
+  for (const e of all) assert.ok(linked.has(e.domain), `${e.domain} has no inbound entry link`);
+  const map = sitemap().filter((u) => u.url.includes('/design-index/') && !u.url.endsWith('/compare'));
+  assert.equal(map.length, all.length);
+  for (const u of map) assert.ok(u.lastModified, `${u.url} has no lastmod`);
 });
 
 // The exported pages, when a static build is present.
