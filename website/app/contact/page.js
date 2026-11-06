@@ -50,7 +50,7 @@ export default function ContactPage() {
               </li>
             ))}
           </ul>
-          <p className="ix-optout" style={{ marginTop: 18 }}>Also on <a href="https://x.com/manavaryasingh" target="_blank" rel="noreferrer">X (@manavaryasingh)</a> and <a href="https://github.com/Manavarya09" target="_blank" rel="noreferrer">GitHub</a>.</p>
+          <p className="ix-optout" style={{ marginTop: 18 }}>Also on <a href="https://x.com/manavaryasingh" target="_blank" rel="noreferrer">X (@manavaryasingh)</a>, <a href="https://www.linkedin.com/company/designlang" target="_blank" rel="noreferrer">LinkedIn</a> and <a href="https://github.com/Manavarya09" target="_blank" rel="noreferrer">GitHub</a>.</p>
         </div>
       </section>
     </main>

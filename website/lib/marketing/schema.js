@@ -128,6 +128,7 @@ export function siteLd({ description, definition, version, keywords }) {
         sameAs: [
           'https://github.com/Manavarya09/design-extract',
           'https://www.npmjs.com/package/designlang',
+          'https://www.linkedin.com/company/designlang',
         ],
         founder: { '@id': PERSON_ID },
       },

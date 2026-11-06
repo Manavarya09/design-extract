@@ -76,6 +76,7 @@ export function buildLlms({ version, definition, plans, freeRuns, jobs, jobLimit
   L.push('- MCP: `designlang mcp` runs a stdio MCP server that gives Claude Code, Cursor and Windsurf the extracted tokens as tools.');
   if (bench) L.push(`- Accuracy: on an ${bench.sites}-site benchmark run by the author on ${bench.date}, designlang ${bench.designlang.version} found the brand's primary colour on ${bench.designlang.primary} sites against ${bench.rival.primary} for ${bench.rival.name} ${bench.rival.version}, with a median run of ${bench.designlang.median} against ${bench.rival.median}. Method and results: ${bench.repo}`);
   L.push('- Author: Manav Arya Singh (https://manavaryasingh.com). The DESIGN.md spec is CC BY 4.0.');
+  L.push('- Company page: https://www.linkedin.com/company/designlang');
   L.push('');
 
 

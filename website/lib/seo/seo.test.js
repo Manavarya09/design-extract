@@ -128,7 +128,7 @@ test('JSON-LD: real plan prices, no ratings or reviews, valid page graphs', () =
   for (const t of ['Organization', 'WebSite', 'SoftwareApplication']) assert.ok(types.includes(t), t);
   const org = site['@graph'].find((n) => n['@type'] === 'Organization');
   assert.ok(org.logo.url.endsWith('.png'));
-  assert.ok(org.sameAs.some((u) => u.includes('github.com')) && org.sameAs.some((u) => u.includes('npmjs.com')));
+  assert.ok(org.sameAs.some((u) => u.includes('github.com')) && org.sameAs.some((u) => u.includes('npmjs.com')) && org.sameAs.some((u) => u.includes('linkedin.com/company/designlang')));
   // The SoftwareApplication is the free CLI; its one offer is free.
   assert.deepEqual(planOffers().map((o) => o.price), ['0']);
   const b = publishedBrands()[0];

@@ -226,6 +226,7 @@ function Footer() {
             <a href="/contact">Contact</a>
             <a href="mailto:manav@designlang.app">manav@designlang.app</a>
             <a href="https://x.com/manavaryasingh" target="_blank" rel="noreferrer">X, @manavaryasingh</a>
+            <a href="https://www.linkedin.com/company/designlang" target="_blank" rel="noreferrer">LinkedIn</a>
             <a href="https://github.com/Manavarya09/design-extract/issues" target="_blank" rel="noreferrer">Report a bug</a>
           </div>
         </nav>
