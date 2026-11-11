@@ -24,9 +24,22 @@ export function respond(request) {
   });
 }
 
+// floss.fund proves who owns a funding.json by reading this list of manifest
+// URLs off the domain. It is served here rather than from public/ because
+// Wrangler mishandles extensionless files under /.well-known/ when it uploads
+// the static assets (workers-sdk#4989).
+const FUNDING_MANIFEST_URLS = 'https://designlang.app/funding.json\n';
+
 export default {
   async fetch(request, env) {
     if (request.method === 'GET' || request.method === 'HEAD') {
+      const { hostname, pathname } = new URL(request.url);
+      if (pathname === '/.well-known/funding-manifest-urls' && hostname.toLowerCase() === 'designlang.app') {
+        return new Response(FUNDING_MANIFEST_URLS, {
+          status: 200,
+          headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' },
+        });
+      }
       const route = routeRequest(request.url);
       // Share pages live on the API server; pass them through under this host.
       if (route.action === 'proxy') {
