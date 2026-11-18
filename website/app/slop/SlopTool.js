@@ -118,7 +118,7 @@ export default function SlopTool() {
         <input id="slop-url" type="text" inputMode="url" autoComplete="off" placeholder="Paste any URL, like linear.app" value={url} onChange={(e) => setUrl(e.target.value)} disabled={!!stage} required />
         <button type="submit" className="slop-go" disabled={!!stage}>{stage ? 'Reading…' : 'Get the score'}</button>
       </form>
-      {!stage && !result ? <p className="slop-note">Free score, no account. The full report, with every tell and its fix, comes with Pro.</p> : null}
+      {!stage && !result ? <p className="slop-note">Free score, no account. For every tell, where it is and its fix, across your key pages, <a href="https://app.designlang.app/scan">scan your site</a>, also free.</p> : null}
 
       {stage ? (
         <section className="slop-live" aria-live="polite" aria-label={`Reading ${target}`}>
@@ -152,7 +152,7 @@ export default function SlopTool() {
 
       {result?.generic ? (
         <div className="slop-out">
-          <SlopResult result={result} upgradeHref="/pricing" />
+          <SlopResult result={result} />
           <div className="slop-actions">
             <button type="button" className="btn-pill" onClick={async () => { await navigator.clipboard.writeText(share); setCopied(true); }}>
               {copied ? 'Link copied' : 'Copy the share link'}

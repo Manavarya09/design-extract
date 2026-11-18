@@ -1,7 +1,10 @@
 // A Slop Score report. The page that was scored sits in a browser frame on the
 // left, the score on the right, and the tells below: every one with evidence
-// and its fix on a paid plan, a count and a locked list otherwise. No hooks, so
-// the server-rendered share page and the live tool on /slop both use it.
+// and its fix on a paid plan, otherwise a count and a pointer to the free scan,
+// which names them all with where they are and their fix. No hooks, so the
+// server-rendered share page and the live tool on /slop both use it.
+
+import { scanHref } from '../../lib/scan-link.js';
 
 const BAND_WORDS = { distinct: 'Looks distinct', mixed: 'Some generic tells', generic: 'Looks generic' };
 const BANDS = [
@@ -72,7 +75,7 @@ function Evidence({ where, value }) {
 
 // Free reports carry the score and how many tells, not which: the rows are
 // placeholders, so there is nothing here to copy into an editor.
-function Locked({ found, upgradeHref }) {
+function Locked({ found, domain }) {
   return (
     <div className="sr-locked">
       <ol className="sr-locked-rows" aria-hidden>
@@ -80,14 +83,14 @@ function Locked({ found, upgradeHref }) {
       </ol>
       <div className="sr-locked-card">
         <h3>See which {found === 1 ? 'tell it is' : `${found} tells they are`}, and how to fix {found === 1 ? 'it' : 'them'}</h3>
-        <p>The full report names every tell, shows where it is on the page and what was measured, and gives a fix your AI editor can apply.</p>
-        <a className="btn-pill" href={upgradeHref}>Unlock the full report</a>
+        <p>Scan your site names every tell, points at it on a screenshot of the page and gives its fix, on your key pages too. Free, no account.</p>
+        <a className="btn-pill" href={scanHref(domain)}>Scan your site free</a>
       </div>
     </div>
   );
 }
 
-export default function SlopResult({ result, upgradeHref = 'https://designlang.app/pricing' }) {
+export default function SlopResult({ result }) {
   const g = result.generic;
   const found = g.found ?? g.flags.length;
   return (
@@ -106,7 +109,7 @@ export default function SlopResult({ result, upgradeHref = 'https://designlang.a
         </div>
       </div>
 
-      {g.locked && found ? <Locked found={found} upgradeHref={upgradeHref} /> : found ? (
+      {g.locked && found ? <Locked found={found} domain={result.domain} /> : found ? (
         <ol className="sr-tells">
           {g.flags.map((f) => (
             <li key={f.id} className="sr-tell">

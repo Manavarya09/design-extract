@@ -22,7 +22,7 @@ const pct = (x) => `${Math.round(x * 100)}%`;
 export default function SlopPage() {
   const calibration = launchData('slop-calibration');
   // The classic tells are published with the open-source CLI; the rest are
-  // measured on the server and named only in the full report.
+  // measured on the server and named, where a page has them, by the free scan.
   const classic = DETECTORS.filter((d) => !d.pageLevel);
   const more = DETECTORS.length - classic.length;
   return (
@@ -32,7 +32,7 @@ export default function SlopPage() {
         <div className="wrap pg-hero-grid">
           <div>
             <h1 className="h1">How <strong>generic</strong> does your site look?</h1>
-            <p className="lede">Paste any URL. A real browser reads the page and checks it for the measured tells of AI-made design. The score is free; the full report names every tell, where it is, and how to fix it.</p>
+            <p className="lede">Paste any URL. A real browser reads the page and checks it for the measured tells of AI-made design. The score is free, and so is the full scan: every tell, where it is on your page, and how to fix it.</p>
           </div>
           <Art name="slop" priority />
         </div>
@@ -65,9 +65,9 @@ export default function SlopPage() {
           <div className="plates-more">
             <div className="plates-more-art" aria-hidden>{Array.from({ length: 6 }, (_, i) => <i key={i} />)}</div>
             <div>
-              <h3>{more} more tells, in the full report</h3>
-              <p>Measured in the browser on every read: type, layout, motion, iconography and theme tells we keep to ourselves, so the score stays hard to game. Pro reports name each one on your page and give the fix.</p>
-              <a className="btn-pill" href="/pricing">See Pro</a>
+              <h3>{more} more tells, measured on every read</h3>
+              <p>Type, layout, motion, iconography and theme tells we don't publish as a list, so the score stays hard to game. Scan your site names each one your page has, points at it on a screenshot and gives the fix, free.</p>
+              <a className="btn-pill" href="https://app.designlang.app/scan">Scan your site</a>
             </div>
           </div>
         </div>
