@@ -330,7 +330,7 @@ Each run writes 17+ files to `./design-extract-output/`. The headline outputs:
 | File | What it is |
 |---|---|
 | `*-design-language.md` | 19-section markdown — feed any LLM to recreate the design |
-| `*-design-tokens.json` | W3C DTCG tokens (primitive + semantic + composite layers) |
+| `*-design-tokens.json` | DTCG-style tokens (primitive, semantic, and composite layers) |
 | `*-tailwind.config.js` | Drop-in Tailwind theme |
 | `*-shadcn-theme.css` | shadcn/ui `globals.css` variables |
 | `*-figma-variables.json` | Figma Variables import (light + dark) |
@@ -346,6 +346,21 @@ Each run writes 17+ files to `./design-extract-output/`. The headline outputs:
 | `*-remix.<vocab>.html` | **v12.3** Site restyled in another vocabulary — brutalist / swiss / art-deco / cyberpunk / soft-ui / editorial |
 
 Multi-platform (`--platforms web,ios,android,flutter,wordpress,all`) adds `ios/`, `android/`, `flutter/`, and a WordPress block theme. `--emit-agent-rules` adds Cursor / Claude Code / generic agent rule files.
+
+### Token format compatibility
+
+`*-design-tokens.json` uses CSS strings for dimensions such as spacing (`"8px"`).
+`*-motion-tokens.json` uses CSS strings for durations (`"150ms"`),
+named easings (`"ease"`), and spring curves (`"cubic-bezier(0.34, 1.56, 0.64, 1)"`).
+
+[DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) uses objects
+for dimensions (`{ "value": 8, "unit": "px" }`) and durations
+(`{ "value": 150, "unit": "ms" }`), and four-number arrays for
+`cubicBezier` curves (`[0.34, 1.56, 0.64, 1]`). If your importer
+requires those typed values, convert the corresponding strings before import.
+Use the four CSS control-point values directly for `cubic-bezier(...)`.
+For the `ease` keyword, use `[0.25, 0.1, 0.25, 1]`, its equivalent in
+[CSS Easing Functions](https://www.w3.org/TR/css-easing-1/#cubic-bezier-easing-functions).
 
 ## Why designlang vs anything else
 
@@ -432,7 +447,7 @@ designlang doctor                           # sanity-check the local install
 | A11y remediation | automatic | Nearest palette color passing AA / AAA for every failing pair |
 | Semantic regions | automatic | nav / hero / pricing / testimonials / cta / footer classification |
 | Reusable components | automatic | DOM subtree + style-vector clustering with variants |
-| DTCG tokens | default | W3C Design Tokens v1 with semantic + composite layers (`--tokens-legacy` for pre-v7) |
+| DTCG-style tokens | default | Layered design tokens with CSS strings for dimensions (`--tokens-legacy` for the pre-v7 flat layout) |
 
 ## Full CLI Reference
 
