@@ -19,16 +19,16 @@ const SPONSORS = [
     href: 'https://www.infistar.cc/register?aff=K75QCZ2F&ref_source=link',
   },
   {
-    name: 'Atlas Cloud',
-    logo: '/sponsors/atlas-cloud.svg',
-    line: 'OpenAI-compatible inference behind designlang’s --smart classification.',
-    href: 'https://www.atlascloud.ai/?utm_source=designlang&utm_medium=referral&utm_campaign=design-extract',
-  },
-  {
     name: 'Bloome',
     logo: '/sponsors/bloome.png',
     line: 'Deploys your AI clone to handle every audience conversation, running in the cloud, 24/7.',
     href: 'https://bloome.im/agent/join/XP8NQwFj?ref=9ZZRRy82',
+  },
+  {
+    name: 'Atlas Cloud',
+    logo: '/sponsors/atlas-cloud.svg',
+    line: 'OpenAI-compatible inference behind designlang’s --smart classification.',
+    href: 'https://www.atlascloud.ai/?utm_source=designlang&utm_medium=referral&utm_campaign=design-extract',
   },
 ];
 
