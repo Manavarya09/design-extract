@@ -455,7 +455,9 @@
 @keyframes spf-flow { to { transform: translateX(calc(-50% - 6px)); } }
 .spf-card { display: flex; flex-direction: column; gap: 5px; width: 320px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--hairline); color: var(--fg); text-decoration: none; transition: border-color .15s ease; }
 .spf-card b { font-size: 16px; letter-spacing: -0.02em; color: var(--navy); }
-.spf-card span { font-size: 13.5px; line-height: 1.45; color: #5b5f7a; }
+.spf-head { display: flex; align-items: center; gap: 10px; }
+.spf-head img { width: 28px; height: 28px; border-radius: 7px; flex: none; }
+.spf-card .spf-line { font-size: 13.5px; line-height: 1.45; color: #5b5f7a; }
 .spf-card:hover { border-color: var(--navy); }
 .spf-card:focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
 @media (max-width: 1000px) { /* stacks with the logo strip above it */
