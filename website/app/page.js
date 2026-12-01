@@ -2,6 +2,7 @@ import Theatre from './components/theatre/Theatre';
 import RedditMarquee from './components/RedditMarquee';
 import CopyCmd from './components/CopyCmd';
 import BrandMarks from './components/BrandMarks';
+import SponsorFlow from './components/SponsorFlow';
 import { FAQ } from './seo-config';
 import JsonLd from './components/marketing/JsonLd';
 import { homeLd } from '../lib/marketing/schema.js';
@@ -62,6 +63,8 @@ function Hero() {
           <p className="logo-strip-label">Reads the design systems of</p>
           <BrandMarks />
         </div>
+
+        <SponsorFlow />
       </div>
     </section>
   );
