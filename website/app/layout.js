@@ -258,6 +258,8 @@ function Footer() {
         <div className="ftr-bottom">
           <div className="ftr-bottom-left">
             <span>Built by <a href="https://www.manavaryasingh.com" target="_blank" rel="noreferrer">Manav Arya Singh</a></span>
+            {/* A paid placement, so the link is marked sponsored, as search engines ask. */}
+            <span>Sponsored by <a href="https://byteful.com/" target="_blank" rel="sponsored noopener">Byteful</a></span>
           </div>
           <div className="ftr-bottom-right">
             <a href="/privacy">Privacy</a>
