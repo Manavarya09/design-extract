@@ -28,6 +28,12 @@
 ## Sponsors
 
 <p align="center">
+  <a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=design_extract_github_sponsorship">
+    <img src="./assets/byteful-banner.png" alt="Byteful, proud sponsor of design-extract: fast, ethically sourced proxies built in the UK. Use code DESIGNEXTRACT10 for 10% off" width="720">
+  </a>
+</p>
+
+<p align="center">
   <a href="https://www.atlascloud.ai/?utm_source=github&utm_medium=referral&utm_campaign=design-extract">
     <img src="./assets/atlas-cloud-logo-on-white.svg" alt="Atlas Cloud" width="300">
   </a>
@@ -44,12 +50,8 @@
 </p>
 
 <p align="center">
-  <a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=design_extract_github_sponsorship">
-    <img src="./assets/byteful-banner.png" alt="Byteful, proud sponsor of design-extract: fast, ethically sourced proxies built in the UK. Use code DESIGNEXTRACT10 for 10% off" width="720">
-  </a>
-</p>
-
-<p align="center">
+  <strong><a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=design_extract_github_sponsorship">Byteful</a></strong> — supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code <code>DESIGNEXTRACT10</code>: 10% off residential proxies.
+  <br>
   <strong><a href="https://www.atlascloud.ai/?utm_source=github&utm_medium=referral&utm_campaign=design-extract">Atlas Cloud</a></strong> — powers OpenAI-compatible <code>--smart</code> classification. For AI coding workflows, try the <a href="https://www.atlascloud.ai/console/coding-plan?utm_source=github&utm_medium=referral&utm_campaign=design-extract">Atlas Cloud coding plan</a>.
   <br>
   <strong><a href="https://bloome.im/agent/join/XP8NQwFj?ref=9ZZRRy82">Bloome</a></strong> — deploys your AI clone to handle every audience conversation, running in the cloud, 24/7.
@@ -57,8 +59,6 @@
   Try designlang on <a href="https://bloome.im/agent/join/XP8NQwFj?ref=9ZZRRy82">Bloome</a>.
   <br>
   <strong><a href="https://www.infistar.cc/register?aff=K75QCZ2F&ref_source=link">Infistar.cc</a></strong> — Claude, GPT, Gemini, Grok, DeepSeek and more with one key, from 0.1× official pricing (up to 99% off). Official upstreams and genuine, verifiable models; 1,000+ redundant routes with automatic failover; 200+ text, image and video models from 16 brands. Use one key for <code>--smart</code> classification and AI coding workflows. design-extract users get CNY 5 free when they <a href="https://www.infistar.cc/register?aff=K75QCZ2F&ref_source=link">sign up through this link</a>.
-  <br>
-  <strong><a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=design_extract_github_sponsorship">Byteful</a></strong> — supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code <code>DESIGNEXTRACT10</code>: 10% off residential proxies.
 </p>
 
 ---
