@@ -329,6 +329,22 @@ npx designlang https://stripe.com --smart
 - Alias envs also work: `ATLAS_CLOUD_API_KEY`, `ATLAS_CLOUD_MODEL`, `ATLAS_CLOUD_API_BASE`
 - Existing `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` flows keep working unchanged
 
+## Infistar for `--smart`
+
+[Infistar.cc](https://www.infistar.cc/register?aff=K75QCZ2F&ref_source=link) (a designlang sponsor) gives you one OpenAI-compatible key for Claude, GPT, Gemini, DeepSeek and 200+ other models. designlang reads it through the standard OpenAI variables:
+
+```bash
+export OPENAI_API_KEY="<infistar-api-key>"
+export OPENAI_BASE_URL="https://infistar.cc/v1"
+export DESIGNLANG_MODEL="<model-id>"   # any model from the Infistar model list
+
+npx designlang https://stripe.com --smart
+```
+
+- Create a key in the Infistar console after you [sign up](https://www.infistar.cc/register?aff=K75QCZ2F&ref_source=link). New users who sign up through that link get CNY 5 free.
+- Copy the model ID exactly as the Infistar model list shows it, for example a Claude, GPT or Gemini model.
+- designlang uses `ANTHROPIC_API_KEY` or `ATLASCLOUD_API_KEY` first when either is set, so unset them to route `--smart` through Infistar.
+
 ## What you get
 
 <p align="center">
