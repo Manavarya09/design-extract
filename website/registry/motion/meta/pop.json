@@ -1,0 +1,70 @@
+{
+  "name": "Pop",
+  "component": "Pop",
+  "group": "Enter and exit",
+  "no": 23,
+  "summary": "A count badge appears with some life: it grows from half size on a bouncy spring, passes full size and settles. It leaves quicker, with no bounce.",
+  "access": "It wraps whatever you give it and adds no role. In the demo the count is part of the button's name and a status line says the patient is on the list, so nothing depends on seeing the badge. Focus stays on the button pressed.",
+  "reduced": "The badge appears and goes at once, at full size.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Pop", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "from": "scale $scale, opacity 0", "authority": "Apple's bouncy spring (bounce 0.3) at 0.3 seconds, as stiffness and damping; growing from half size is common practice for a badge, which is small enough to start that far back" },
+    { "key": "exit", "label": "Leave", "kind": "spring", "stiffness": 878, "damping": 59.3, "authority": "Twice the stiffness, critically damped: exits are quicker than entrances and do not bounce, as in Material's paired transitions" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.1, "default": 29.3 },
+    { "prop": "scale", "label": "Grows from", "type": "range", "min": 0, "max": 0.95, "step": 0.05, "default": 0.5 }
+  ],
+  "code": {
+    "css": [
+      "/* The spring baked into linear(). Show and hide with the hidden attribute. */",
+      ".badge {",
+      "  transition:",
+      "    scale {{springMs}}ms {{springLinear}},",
+      "    opacity 100ms linear,",
+      "    display {{springMs}}ms allow-discrete;",
+      "}",
+      ".badge[hidden] {",
+      "  display: none;",
+      "  opacity: 0;",
+      "  scale: {{scale}};",
+      "  transition: scale 120ms ease-in, opacity 120ms ease-in, display 120ms allow-discrete;",
+      "}",
+      "@starting-style {",
+      "  .badge { opacity: 0; scale: {{scale}}; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .badge, .badge[hidden] { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence initial={false}>",
+      "  {count > 0 && (",
+      "    <motion.span",
+      "      initial={{ opacity: 0, scale: {{scale}} }}",
+      "      animate={{ opacity: 1, scale: 1, transition: { type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} } }}",
+      "      exit={{ opacity: 0, scale: {{scale}}, transition: { duration: 0.12, ease: \"easeIn\" } }}",
+      "    >",
+      "      {count}",
+      "    </motion.span>",
+      "  )}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0)",
+      "",
+      "// show",
+      "shown.value = withSpring(1, { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1 })",
+      "// hide",
+      "shown.value = withTiming(0, { duration: 120, easing: Easing.in(Easing.ease) })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  opacity: Math.min(shown.value / 0.4, 1),",
+      "  transform: [{ scale: {{scale}} + (1 - {{scale}}) * shown.value }],",
+      "}))"
+    ]
+  }
+}

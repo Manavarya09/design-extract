@@ -1,0 +1,58 @@
+{
+  "name": "Clip reveal",
+  "component": "ClipReveal",
+  "group": "Enter and exit",
+  "no": 21,
+  "summary": "A filter panel is wiped open from its top edge with clip-path, and covered again faster. The panel does not move or change size: its contents stay put and are uncovered.",
+  "access": "It wraps whatever you give it and adds no role. In the demo the Filters button says whether the panel is open and names it; the filters are toggle buttons, reached with Tab. While the panel closes it is inert. Focus stays on the button.",
+  "reduced": "The panel fades in and out, in 150ms at most, and nothing is wiped.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Open", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "clipped to its top edge", "authority": "Material 3 emphasized decelerate; 350ms sits in Material's medium durations, which a wipe needs because the eye follows the edge the whole way" },
+    { "key": "exit", "label": "Close", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "fully shown", "authority": "Material's emphasized pair closes in 200ms, a little over half the opening" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Open, ms", "type": "range", "min": 100, "max": 1000, "step": 10, "default": 350 },
+    { "prop": "exitDuration", "label": "Close, ms", "type": "range", "min": 50, "max": 1000, "step": 10, "default": 200 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.05, 0.7, 0.1, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* Show and hide it with the hidden attribute. */",
+      ".panel {",
+      "  clip-path: inset(0);",
+      "  transition: clip-path {{duration}}ms {{easing}}, display {{duration}}ms allow-discrete;",
+      "}",
+      ".panel[hidden] {",
+      "  display: none;",
+      "  clip-path: inset(0 0 100% 0); /* opens from the top edge */",
+      "  transition-duration: {{exitDuration}}ms;",
+      "}",
+      "@starting-style {",
+      "  .panel { clip-path: inset(0 0 100% 0); }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .panel { transition: opacity 150ms linear, display 150ms allow-discrete; }",
+      "  .panel[hidden] { clip-path: inset(0); opacity: 0; }",
+      "  @starting-style {",
+      "    .panel { clip-path: inset(0); opacity: 0; }",
+      "  }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence initial={false}>",
+      "  {open && (",
+      "    <motion.div",
+      "      initial={{ clipPath: \"inset(0% 0% 100% 0%)\" }}",
+      "      animate={{ clipPath: \"inset(0% 0% 0% 0%)\", transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "      exit={{ clipPath: \"inset(0% 0% 100% 0%)\", transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "    >",
+      "      {filters}",
+      "    </motion.div>",
+      "  )}",
+      "</AnimatePresence>"
+    ]
+  }
+}

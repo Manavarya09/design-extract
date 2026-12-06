@@ -1,0 +1,74 @@
+{
+  "name": "Fade up",
+  "component": "FadeUp",
+  "group": "Enter and exit",
+  "no": 16,
+  "summary": "A confirmation card arrives with a small rise: it fades in while travelling up 10px, and leaves by the same path in less time.",
+  "access": "It wraps whatever you give it and adds no role. In the demo the card sits in a status region that is always in the page, so a screen reader says it when it arrives. While it leaves it is hidden from screen readers. Focus is not touched.",
+  "reduced": "It fades in and out, in 150ms at most, and does not travel.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, $distance px lower", "authority": "Common practice: a rise of 8 to 12px in 200 to 250ms, short because the distance is; the curve is Material 3 standard decelerate" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "opacity 1, in place", "authority": "Exit in about two thirds of the entrance, as Material's paired transitions do" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 80, "max": 800, "step": 10, "default": 220 },
+    { "prop": "exitDuration", "label": "Exit, ms", "type": "range", "min": 50, "max": 800, "step": 10, "default": 150 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0, 0, 0, 1)", "options": "EASINGS" },
+    { "prop": "distance", "label": "Rise, px", "type": "range", "min": 0, "max": 48, "step": 1, "default": 10 }
+  ],
+  "code": {
+    "css": [
+      "/* Show and hide it with the hidden attribute. */",
+      ".card {",
+      "  transition:",
+      "    opacity {{duration}}ms {{easing}},",
+      "    translate {{duration}}ms {{easing}},",
+      "    display {{duration}}ms allow-discrete;",
+      "}",
+      ".card[hidden] {",
+      "  display: none;",
+      "  opacity: 0;",
+      "  translate: 0 {{distance}}px;",
+      "  transition-duration: {{exitDuration}}ms;",
+      "}",
+      "@starting-style {",
+      "  .card { opacity: 0; translate: 0 {{distance}}px; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .card, .card[hidden] { translate: none; transition-duration: 150ms; }",
+      "  @starting-style {",
+      "    .card { translate: none; }",
+      "  }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence initial={false}>",
+      "  {show && (",
+      "    <motion.div",
+      "      initial={{ opacity: 0, y: {{distance}} }}",
+      "      animate={{ opacity: 1, y: 0, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "      exit={{ opacity: 0, y: {{distance}}, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "    >",
+      "      Visit booked",
+      "    </motion.div>",
+      "  )}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0)",
+      "",
+      "// show",
+      "shown.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "// hide",
+      "shown.value = withTiming(0, { duration: {{exitDuration}}, easing: {{easing|rn}} })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  opacity: shown.value,",
+      "  transform: [{ translateY: {{distance}} * (1 - shown.value) }],",
+      "}))"
+    ]
+  }
+}
