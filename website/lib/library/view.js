@@ -14,9 +14,9 @@ export const sourceOf = (section) => readFileSync(join(WEB, section.file), 'utf8
 // kind 'app' adds it after the brands, as the phone's dark appearance.
 export function tabThemes(kind) {
   return [
-    ...(kind === 'fx' ? [{ key: 'dl', name: 'designlang', host: 'designlang dark', accent: '#8a4fe0', fontNote: 'Inter' }] : []),
+    ...(kind === 'fx' ? [{ key: 'dl', name: 'designlang', host: 'designlang dark', accent: '#e02424', fontNote: 'Inter' }] : []),
     ...fittedThemes().map((t) => ({ key: t.key, name: t.name, host: t.host, accent: t.colours.primary, fontNote: t.fontNote })),
-    ...(kind === 'app' ? [{ key: 'dl', name: 'Dark', host: 'designlang dark', accent: '#8a4fe0', fontNote: 'Inter' }] : []),
+    ...(kind === 'app' ? [{ key: 'dl', name: 'Dark', host: 'designlang dark', accent: '#e02424', fontNote: 'Inter' }] : []),
     { key: 'none', name: 'Not fitted', host: null, accent: null, fontNote: 'System font' },
   ];
 }
@@ -57,6 +57,6 @@ export function readabilitySummary(kind) {
 const STOCK = { primary: 'oklch(0.205 0 0)', 'primary-foreground': 'oklch(0.985 0 0)', foreground: 'oklch(0.145 0 0)', background: 'oklch(1 0 0)', card: 'oklch(1 0 0)', 'muted-foreground': 'oklch(0.556 0 0)', border: 'oklch(0.922 0 0)', input: 'oklch(0.922 0 0)', ring: 'oklch(0.708 0 0)' };
 const asVars = (colours) => Object.fromEntries(Object.entries(colours).map(([k, v]) => [`--${k}`, v]));
 export function themePalettes() {
-  const DL = { primary: '#8a4fe0', 'primary-foreground': '#ffffff', foreground: '#f4f4fb', background: '#000000', card: '#111113', 'muted-foreground': '#a8a8b3', border: '#26262b', input: '#6b6b78', ring: '#d4f56b' };
+  const DL = { primary: '#e02424', 'primary-foreground': '#ffffff', foreground: '#f5f5f4', background: '#000000', card: '#111113', 'muted-foreground': '#a8a8b3', border: '#26262b', input: '#6b6b78', ring: '#f5efe6' };
   return { ...Object.fromEntries(fittedThemes().map((t) => [t.key, asVars(t.colours)])), none: asVars(STOCK), dl: asVars(DL) };
 }

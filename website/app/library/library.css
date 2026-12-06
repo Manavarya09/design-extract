@@ -249,31 +249,31 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 
 /* ------------------------------------------------------------------------
    The gallery on /library: a dark band across the whole page, in designlang's
-   black, with its violet and lime. Sidebar, grid of large live cards, rail. */
+   black, with designlang's lime for its own buttons. No purple. Sidebar, grid of large live cards, rail. */
 .lb-hero { margin-bottom: 28px; }
 .lb-hero .lb-h1 { margin-bottom: 8px; }
 .lb-points { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 16px; color: var(--fg-2); }
 .lb-points a { color: var(--purple-ink); text-decoration: underline; text-underline-offset: 3px; }
 .lg {
-  --lg-bg: #000000; --lg-panel: #0e0e10; --lg-line: #26262b; --lg-fg: #f4f4fb; --lg-soft: #a8a8b3; --lg-violet: #a66ef0; --lg-lime: #d4f56b;
+  --lg-bg: #000000; --lg-panel: #0e0e10; --lg-line: #26262b; --lg-fg: #f5f5f4; --lg-soft: #a8a8b3; --lg-lime: #d4f56b; --lg-hi: #ffffff;
   display: grid; grid-template-columns: 236px minmax(0, 1fr) 272px; align-items: start; gap: 0 28px;
   margin: 0 calc(50% - 50vw); padding: 28px clamp(16px, 2.2vw, 36px) 56px;
   background: var(--lg-bg); color: var(--lg-fg);
 }
 .lg > * { min-width: 0; }
 .lg button, .lg select, .lg input { font-family: var(--ff-sans); }
-.lg :focus-visible { outline: 2px solid var(--lg-lime); outline-offset: 2px; }
+.lg :focus-visible { outline: 2px solid var(--lg-hi); outline-offset: 2px; }
 .lg-side, .lg-rail { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--lg-line) transparent; padding: 4px 4px 24px; }
 .lg-kinds { display: grid; gap: 4px; }
 .lg-kinds button { appearance: none; display: flex; justify-content: space-between; padding: 9px 12px; border: 1px solid transparent; background: none; font-size: 15px; font-weight: 700; color: var(--lg-soft); cursor: pointer; text-align: left; }
 .lg-kinds button span { font-weight: 500; font-variant-numeric: tabular-nums; }
 .lg-kinds button:hover { color: var(--lg-fg); background: var(--lg-panel); }
-.lg-kinds button[aria-pressed='true'] { color: var(--lg-bg); background: var(--lg-lime); }
+.lg-kinds button[aria-pressed='true'] { color: #000000; background: var(--lg-lime); }
 .lg-state { margin: 18px 0 8px; font-size: 13px; color: var(--lg-soft); }
 .lg-icons { display: flex; flex-wrap: wrap; gap: 6px; }
 .lg-icons button { appearance: none; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--lg-line); background: var(--lg-panel); color: var(--lg-soft); cursor: pointer; }
-.lg-icons button:hover { color: var(--lg-fg); border-color: var(--lg-violet); }
-.lg-icons button[aria-pressed='true'] { color: var(--lg-bg); background: var(--lg-violet); border-color: var(--lg-violet); }
+.lg-icons button:hover { color: var(--lg-fg); border-color: var(--lg-hi); }
+.lg-icons button[aria-pressed='true'] { color: #000000; background: var(--lg-lime); border-color: var(--lg-lime); }
 .lg-filter input, .lg-search input, .lg-select select { width: 100%; height: 38px; border: 1px solid var(--lg-line); background: var(--lg-panel); color: var(--lg-fg); font-size: 14.5px; }
 .lg-filter { display: block; margin-top: 10px; }
 .lg-filter input { padding: 0 12px; }
@@ -281,18 +281,18 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 .lg-links { display: grid; gap: 2px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--lg-line); }
 .lg-links a, .lg-list a { display: flex; justify-content: space-between; padding: 6px 8px; font-size: 14.5px; color: var(--lg-soft); text-decoration: none; }
 .lg-links a:hover, .lg-list a:hover { color: var(--lg-fg); background: var(--lg-panel); }
-.lg-paid a b { color: var(--lg-lime); }
+.lg-paid a b { color: var(--lg-hi); }
 .lg-list { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--lg-line); }
-.lg-list h3 { margin: 16px 8px 4px; font-size: 12.5px; font-weight: 700; color: var(--lg-violet); }
+.lg-list h3 { margin: 16px 8px 4px; font-size: 12.5px; font-weight: 700; color: var(--lg-fg); }
 .lg-list ul { margin: 0; padding: 0; list-style: none; }
 .lg-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 24px; margin-bottom: 18px; }
 .lg-top h2 { margin: 0; font-size: clamp(26px, 2.6vw, 36px); font-weight: 800; letter-spacing: -0.03em; color: var(--lg-fg); }
 .lg-count { margin: 4px 0 0; font-size: 14px; color: var(--lg-soft); }
-.lg-count button, .lg .lb-empty button { appearance: none; padding: 0; border: 0; background: none; font: inherit; color: var(--lg-lime); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lg-count button, .lg .lb-empty button { appearance: none; padding: 0; border: 0; background: none; font: inherit; color: var(--lg-hi); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .lg-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .lg-search { display: flex; align-items: center; gap: 8px; width: 220px; height: 38px; padding: 0 10px; border: 1px solid var(--lg-line); background: var(--lg-panel); color: var(--lg-soft); }
 .lg-search input { flex: 1; min-width: 0; height: auto; border: 0; background: none; outline: none; }
-.lg-search:focus-within { outline: 2px solid var(--lg-lime); outline-offset: 2px; }
+.lg-search:focus-within { outline: 2px solid var(--lg-hi); outline-offset: 2px; }
 .lg-search kbd { padding: 0 6px; border: 1px solid var(--lg-line); font: 600 12px var(--ff-mono); }
 .lg-select select { width: auto; padding: 0 30px 0 12px; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--lg-soft) 50%), linear-gradient(135deg, var(--lg-soft) 50%, transparent 50%); background-position: calc(100% - 15px) 16px, calc(100% - 10px) 16px; background-size: 5px 5px; background-repeat: no-repeat; cursor: pointer; }
 .lg .lb-brand { margin-bottom: 16px; }
@@ -300,15 +300,15 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 .lg .lb-thumb { margin-bottom: 10px; background: var(--lg-panel); border-color: var(--lg-line); }
 .lg .lb-thumb-live { background: var(--lg-bg); }
 .lg .lb-thumb-app { background: #000; }
-.lg .lb-card:hover .lb-thumb { border-color: var(--lg-violet); box-shadow: 0 0 0 1px var(--lg-violet), 0 18px 50px -18px rgba(138, 79, 224, .7); }
-.lg .lb-card:has(a:focus-visible) .lb-thumb { outline: 2px solid var(--lg-lime); }
+.lg .lb-card:hover .lb-thumb { border-color: var(--lg-hi); box-shadow: 0 0 0 1px var(--lg-hi), 0 18px 50px -18px rgba(212, 245, 107, .35); }
+.lg .lb-card:has(a:focus-visible) .lb-thumb { outline: 2px solid var(--lg-hi); }
 .lg .lb-card h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15.5px; font-weight: 700; color: var(--lg-fg); }
 .lg .lb-card p { font-size: 13.5px; color: var(--lg-soft); }
 .lb-new { padding: 1px 7px; background: var(--lg-lime, #d4f56b); font-size: 11.5px; font-weight: 800; color: #000000; }
 .lg .lb-tag { margin-left: 0; border-color: var(--lg-line); color: var(--lg-soft); }
 .lg .lb-empty { color: var(--lg-soft); }
 .lg-promo, .lg-sponsors { padding: 18px; border: 1px solid var(--lg-line); background: var(--lg-panel); }
-.lg-promo { background: linear-gradient(160deg, #24173f, var(--lg-panel) 60%); border-color: #3d2f6b; }
+.lg-promo { background: var(--lg-panel); border-color: var(--lg-line); }
 .lg-rail h2 { margin: 0 0 8px; font-size: 16px; font-weight: 800; color: var(--lg-fg); }
 .lg-rail p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--lg-soft); }
 .lg-price b { font-size: 26px; font-weight: 800; color: var(--lg-lime); margin-right: 6px; }
@@ -321,7 +321,7 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 .lg-sponsors li img { background: #fff; }
 .lg-sponsors li span { font-size: 12.5px; line-height: 1.45; color: var(--lg-soft); }
 .lg-sponsors li b { display: block; font-size: 14px; color: var(--lg-fg); }
-.lg-more { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--lg-lime); text-underline-offset: 3px; }
+.lg-more { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--lg-hi); text-underline-offset: 3px; }
 .lg + section { margin-top: 56px; }
 @media (max-width: 1200px) {
   .lg { grid-template-columns: 220px minmax(0, 1fr); }

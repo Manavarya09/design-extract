@@ -31,17 +31,17 @@ ${fontFaces}
   --border: oklch(0.922 0 0); --input: oklch(0.922 0 0); --ring: oklch(0.708 0 0);
 }
 ${fittedThemes().map((t) => themeCss(t, `[data-theme="${t.key}"]`)).join('\n')}
-/* The dark stage the effects are shown on by default: black, with designlang's
-   violet and lime. --ring carries the lime, as the second accent. */
+/* The dark stage the effects are shown on by default: black, with one red.
+   --ring carries a warm white, as the second accent. */
 [data-theme="dl"] {
-  --background: #000000; --foreground: #f4f4fb;
-  --card: #111113; --card-foreground: #f4f4fb;
-  --popover: #111113; --popover-foreground: #f4f4fb;
-  --primary: #8a4fe0; --primary-foreground: #ffffff;
-  --secondary: #111113; --secondary-foreground: #f4f4fb;
+  --background: #000000; --foreground: #f5f5f4;
+  --card: #111113; --card-foreground: #f5f5f4;
+  --popover: #111113; --popover-foreground: #f5f5f4;
+  --primary: #e02424; --primary-foreground: #ffffff;
+  --secondary: #111113; --secondary-foreground: #f5f5f4;
   --muted: #111113; --muted-foreground: #a8a8b3;
-  --accent: #1f2150; --accent-foreground: #f4f4fb;
-  --border: #26262b; --input: #6b6b78; --ring: #d4f56b;
+  --accent: #2a0d0d; --accent-foreground: #f5f5f4;
+  --border: #26262b; --input: #6b6b78; --ring: #f5efe6;
   --radius: 0.75rem; --button-radius: 10px; --card-radius: 14px;
   --heading-size: 3.5rem; --heading-weight: 800; --heading-tracking: -0.035em;
   --subheading-weight: 700; --body-size: 1.0625rem;
