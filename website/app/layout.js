@@ -12,6 +12,7 @@ import SignInDialog from './components/public/SignInDialog';
 import FooterCta from './components/public/FooterCta';
 import NavLinks from './components/NavLinks';
 import SiteTheme from './components/SiteTheme';
+import StyledJsxRegistry from './registry';
 import RevealObserver from './components/RevealObserver';
 import {
   SITE_URL,
@@ -313,7 +314,7 @@ export default function RootLayout({ children }) {
       <body>
         {/* App routes get the app shell instead of the marketing nav and footer. */}
         <SiteChrome nav={<Nav />} footer={<Footer />} extras={<SponsorSlot />}>
-          {children}
+          <StyledJsxRegistry>{children}</StyledJsxRegistry>
         </SiteChrome>
         <SignInDialog />
         <RevealObserver />

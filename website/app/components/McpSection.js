@@ -166,7 +166,7 @@ export default function McpSection() {
     <div>
       <div style={{ padding: 'var(--r5) 0 var(--r6)' }}>
         <h2 className="display">Your editor reads this.</h2>
-        <p className="prose" style={{ marginTop: 'var(--r4)', fontSize: 18, maxWidth: '52ch' }}>
+        <p className="prose" style={{ marginTop: 'var(--r4)', fontSize: 18, maxWidth: '37.44em' }}>
           The MCP server exposes five resources and five tools over stdio, speaking
           JSON-RPC to Claude Code, Cursor, and Windsurf. See <a href="#install">§09</a> for install.
         </p>

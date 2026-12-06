@@ -52,12 +52,12 @@
 .price-card-team .price-jobs .job-glyph-guard { background: var(--lime-soft); }
 .price-credits { margin-top: 20px; padding: 22px 26px; border-radius: var(--radius); background: var(--surface); display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr); gap: 8px 32px; align-items: baseline; }
 .price-credits h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
-.price-credits p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--fg-2); max-width: 80ch; }
+.price-credits p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--fg-2); max-width: 57.6em; }
 @media (max-width: 760px) { .price-credits { grid-template-columns: 1fr; } }
 
 .price-founding { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; margin: 0 0 22px; padding: 22px 26px; border-radius: var(--radius-lg); background: var(--lime); color: var(--on-lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 .price-founding h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
-.price-founding p { margin: 6px 0 0; font-size: 15px; color: var(--navy); opacity: .85; max-width: 60ch; }
+.price-founding p { margin: 6px 0 0; font-size: 15px; color: var(--navy); opacity: .85; max-width: 43.2em; }
 .price-founding-act { display: grid; gap: 6px; min-width: 240px; }
 .price-amount small { font-size: 0.42em; font-weight: 600; margin-right: 4px; color: var(--fg-3); }
 .price-art.pg-art-paint { aspect-ratio: 21 / 8; margin-bottom: 28px; }

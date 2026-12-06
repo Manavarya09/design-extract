@@ -56,7 +56,7 @@
 .spx-sec { padding: clamp(56px, 8vw, 104px) 0 0; scroll-margin-top: calc(var(--nav-h, 64px) + 80px); }
 .spx-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px 48px; align-items: end; padding-bottom: 22px; margin-bottom: 28px; border-bottom: 2px solid var(--navy-line); }
 .spx-head h2 { margin: 0; font-size: clamp(40px, 5.4vw, 76px); line-height: .9; letter-spacing: -0.05em; font-weight: 700; color: var(--navy); }
-.spx-head p { margin: 0; max-width: 62ch; font-size: 16px; line-height: 1.55; color: var(--fg-2); }
+.spx-head p { margin: 0; max-width: 44.64em; font-size: 16px; line-height: 1.55; color: var(--fg-2); }
 .spx-sub { margin: 40px 0 14px; font-size: 18px; letter-spacing: -0.01em; color: var(--navy); }
 
 .spx-copy { border: 0; padding: 0; background: none; font: 13px var(--ff-mono); color: inherit; cursor: copy; text-align: left; }
@@ -192,5 +192,5 @@
 .spx-skin .sec-h2 { margin: 0; font-size: clamp(40px, 5.4vw, 76px); line-height: .9; letter-spacing: -0.05em; font-weight: 700; color: var(--navy); }
 .spx-skin .sec-h2 strong { font-weight: inherit; }
 .spx-skin .section > .wrap > header .eyebrow { display: none; }
-.spx-skin .section > .wrap > header .lede { margin-top: 12px !important; font-size: 16px; max-width: 62ch; }
+.spx-skin .section > .wrap > header .lede { margin-top: 12px !important; font-size: 16px; max-width: 44.64em; }
 .spx-skin .section { padding-top: clamp(56px, 8vw, 104px) !important; }

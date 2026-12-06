@@ -345,7 +345,7 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
           font-size: 15px;
           line-height: 1.65;
           color: var(--fg);
-          max-width: 72ch;
+          max-width: 51.84em;
           margin: 0 auto; /* centre the reading column inside the full-width viewer */
         }
         .md-doc :global(.md-front-matter) {

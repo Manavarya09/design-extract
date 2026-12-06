@@ -18,7 +18,7 @@
 .ft-role small { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--purple-ink); }
 .ft-role b { font-size: 18px; color: var(--navy); overflow-wrap: anywhere; }
 .ft-role i { font-style: normal; font-size: 13px; color: var(--fg-2); }
-.ft-pairing { margin: 0; font-size: 15px; color: var(--navy); max-width: 70ch; }
+.ft-pairing { margin: 0; font-size: 15px; color: var(--navy); max-width: 50.4em; }
 
 .ft-font { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .ft-font .vt-stack { grid-template-columns: minmax(0, 1fr); }

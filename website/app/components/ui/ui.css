@@ -24,7 +24,7 @@
 .ui-empty-purple .ui-empty-mark, .ui-empty-grey .ui-empty-mark { background: rgba(255, 255, 255, .7); }
 .ui-empty-lime .ui-empty-mark { background: rgba(255, 255, 255, .6); color: var(--navy); }
 .ui-empty h2, .ui-empty h3 { margin: 4px 0 0; font-size: clamp(20px, 3vw, 26px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--navy); }
-.ui-empty p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--fg-2); max-width: 52ch; }
+.ui-empty p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--fg-2); max-width: 37.44em; }
 .ui-empty-purple p, .ui-empty-lime p { color: var(--navy); opacity: .85; }
 .ui-empty-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .ui-empty-compact { padding: 18px 20px; gap: 6px; }

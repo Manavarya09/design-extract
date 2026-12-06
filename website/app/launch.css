@@ -24,7 +24,7 @@
 .plate { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 22px; align-items: start; padding: 22px 0; border-bottom: 1px solid var(--hairline-2); }
 .plate-text { display: grid; gap: 6px; }
 .plate h3 { margin: 0; font-size: 19px; letter-spacing: -0.02em; color: var(--navy); }
-.plate p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--fg-2); max-width: 52ch; }
+.plate p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--fg-2); max-width: 37.44em; }
 .plate-meta { font-size: 12.5px; color: var(--fg-3); }
 .plate-meta code { font: 12px var(--ff-mono); }
 @media (max-width: 900px) { .plates { grid-template-columns: 1fr; } }
@@ -111,7 +111,7 @@
 /* ── Shared: split sections and stat tiles ───────────────────── */
 .launch-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
 .launch-split > div { display: grid; gap: 14px; justify-items: start; }
-.launch-body { margin: 0; max-width: 60ch; font-size: 16px; line-height: 1.6; color: var(--fg-2); }
+.launch-body { margin: 0; max-width: 43.2em; font-size: 16px; line-height: 1.6; color: var(--fg-2); }
 .stat-tiles { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .stat-tile { margin: 0; padding: 24px; border-radius: var(--radius-lg); background: var(--surface); display: grid; gap: 10px; align-content: space-between; min-height: 170px; }
 .stat-tile:first-child { grid-column: 1 / -1; }
@@ -225,7 +225,7 @@
 .plates-more-art { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .plates-more-art i { aspect-ratio: 4 / 3; border-radius: 10px; background: repeating-linear-gradient(135deg, var(--raised) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px var(--hairline-2); }
 .plates-more h3 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; color: var(--navy); }
-.plates-more p { margin: 0 0 16px; max-width: 60ch; color: var(--fg-2); line-height: 1.55; }
+.plates-more p { margin: 0 0 16px; max-width: 43.2em; color: var(--fg-2); line-height: 1.55; }
 @media (max-width: 700px) { .plates-more { grid-template-columns: 1fr; } }
 
 /* Slop Score tool: the form, then the live read, then the report. */

@@ -48,7 +48,7 @@ export default function DriftPage() {
         <div className="wrap pg-hero-grid">
           <div>
             <span className="count-pill">Drift leaderboard</span>
-            <h1 className="h1" style={{ marginTop: 18, fontSize: 'clamp(36px, 5vw, 64px)', maxWidth: '16ch' }}>
+            <h1 className="h1" style={{ marginTop: 18, fontSize: 'clamp(36px, 5vw, 64px)', maxWidth: '11.52em' }}>
               How much did your favourite design system <strong>drift</strong> this <span className="script">week</span>?
             </h1>
             <p className="lede">

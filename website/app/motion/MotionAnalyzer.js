@@ -412,9 +412,9 @@ export default function MotionAnalyzer() {
       <style jsx>{`
         .mp { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter) 96px; }
         .mp-hero { padding-top: clamp(40px, 6vw, 72px); }
-        .mp-title { font-size: clamp(38px, 5.6vw, 68px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.04; margin: 0 0 20px; max-width: 18ch; }
+        .mp-title { font-size: clamp(38px, 5.6vw, 68px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.04; margin: 0 0 20px; max-width: 12.96em; }
         .mp-title :global(strong) { font-weight: 800; }
-        .mp-sub { max-width: 60ch; color: var(--fg-2); font-size: 18px; line-height: 1.6; margin: 0 0 32px; }
+        .mp-sub { max-width: 43.2em; color: var(--fg-2); font-size: 18px; line-height: 1.6; margin: 0 0 32px; }
         .mp-states { margin-top: 40px; }
         .mp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
         .mp-tiles :global(.tile) { padding: 28px; }
@@ -426,7 +426,7 @@ export default function MotionAnalyzer() {
         .mp-feel { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; border-radius: var(--radius-lg); background: var(--lime); color: var(--navy); padding: clamp(24px, 3.5vw, 44px); align-items: center; }
         .mp-feel-tag { display: inline-flex; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,0.7); font-size: 13px; font-weight: 700; color: var(--navy); }
         .mp-feel-word { font-size: clamp(44px, 7vw, 88px); font-weight: 800; line-height: 0.98; letter-spacing: -0.045em; text-transform: lowercase; margin: 14px 0 12px; color: var(--navy) !important; }
-        .mp-feel-copy { color: var(--navy); font-size: 16px; line-height: 1.55; max-width: 44ch; margin: 0; }
+        .mp-feel-copy { color: var(--navy); font-size: 16px; line-height: 1.55; max-width: 31.68em; margin: 0; }
         .mp-feel-host { font-size: 14px; color: var(--navy); margin: 14px 0 0; opacity: 0.8; }
         .mp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .mp-stat { background: #fff; padding: 18px 12px; text-align: center; border-radius: 18px; }

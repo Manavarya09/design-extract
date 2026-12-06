@@ -111,7 +111,7 @@ table.cmp.mk-cmp td { vertical-align: top; }
 @media (max-width: 600px) { .dk-home-grid { grid-template-columns: 1fr; } }
 .dk-group { margin: 40px 0 14px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
 
-.dk-prose { max-width: 74ch; color: var(--fg-2); font-size: 16.5px; line-height: 1.7; }
+.dk-prose { max-width: 53.28em; color: var(--fg-2); font-size: 16.5px; line-height: 1.7; }
 .dk-prose h2 { margin: 44px 0 12px; font-size: clamp(24px, 3vw, 32px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--fg); }
 .dk-prose h3 { margin: 28px 0 8px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); }
 .dk-prose p { margin: 0 0 14px; }
@@ -146,7 +146,7 @@ table.cmp.mk-cmp td { vertical-align: top; }
 .mk-edge.is-them { background: var(--purple-tint); color: var(--purple-ink); }
 
 /* Cloud launch entry on /changelog. */
-.cl-cloud { max-width: 72ch; margin: 0 0 56px; padding: clamp(24px, 4vw, 40px); border-radius: var(--radius-lg); background: var(--lime); color: var(--on-lime); scroll-margin-top: 96px; --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
+.cl-cloud { max-width: 51.84em; margin: 0 0 56px; padding: clamp(24px, 4vw, 40px); border-radius: var(--radius-lg); background: var(--lime); color: var(--on-lime); scroll-margin-top: 96px; --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 .cl-cloud-date { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
 .cl-cloud-title { margin: 0 0 14px; font-size: clamp(28px, 4vw, 40px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.1; }
 .cl-cloud-title strong { font-weight: 800; }
@@ -169,7 +169,7 @@ table.cmp.mk-cmp td { vertical-align: top; }
 .fj-navy .fj-name .job-glyph { background: var(--lime); color: var(--on-lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 .fj-h2 { margin: 16px 0 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.06; letter-spacing: -0.04em; font-weight: 600; color: inherit; }
 .fj-purple .fj-h2, .fj-lime .fj-h2 { color: var(--navy); }
-.fj-sum { margin: 12px 0 0; max-width: 60ch; font-size: 16px; line-height: 1.6; color: var(--fg-2); }
+.fj-sum { margin: 12px 0 0; max-width: 43.2em; font-size: 16px; line-height: 1.6; color: var(--fg-2); }
 .fj-navy .fj-sum { color: #d6d8ea; }
 .fj-navy .btn-pill { background: var(--lime); color: var(--on-lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 .fj-navy .btn-pill .btn-pill-arrow { background: var(--navy-fill); color: var(--lime); }
@@ -202,7 +202,7 @@ a.fj-card:hover { color: var(--navy); box-shadow: inset 0 0 0 2px var(--purple-s
 .fx-side { position: sticky; top: 96px; display: grid; gap: 24px; }
 .fx-art.pg-art-paint { aspect-ratio: 4 / 3; }
 .fx-head .h2 { margin: 0 0 10px; font-size: clamp(32px, 3.6vw, 48px); }
-.fx-head .lede { margin: 0; max-width: 40ch; }
+.fx-head .lede { margin: 0; max-width: 28.8em; }
 .fx-list { margin: 0; border-top: 1px solid rgba(27, 29, 58, 0.14); }
 .fx-row { display: grid; grid-template-columns: minmax(120px, 0.32fr) minmax(0, 1fr); gap: 8px 28px; padding: 20px 0; border-bottom: 1px solid rgba(27, 29, 58, 0.14); }
 .fx-row dt { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--navy); }

@@ -32,7 +32,7 @@
 .sr-band.is-generic { background: var(--navy-fill); color: var(--on-fill); }
 .sr-found { margin: 22px 0 0; font-size: 17px; color: var(--navy); }
 .sr-found b { font-size: 22px; }
-.sr-meta { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--fg-3); max-width: 44ch; }
+.sr-meta { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--fg-3); max-width: 31.68em; }
 
 .sr-rule { display: grid; gap: 10px; }
 .sr-rule-track { position: relative; display: flex; gap: 3px; height: 10px; }

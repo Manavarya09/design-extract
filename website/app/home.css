@@ -20,10 +20,10 @@
 .hx { padding: clamp(40px, 6vw, 72px) 0 0; }
 .hx-grid { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
 @media (max-width: 1040px) { .hx-grid { grid-template-columns: 1fr; } }
-.hx-h1 { margin: 0; max-width: 13ch; font-size: clamp(40px, 5.4vw, 76px); line-height: 1.02; letter-spacing: -0.045em; font-weight: 600; color: var(--navy); text-wrap: balance; }
-.hx-lede { margin: 26px 0 0; max-width: 54ch; font-size: clamp(17px, 1.45vw, 19px); line-height: 1.6; color: var(--fg-2); }
+.hx-h1 { margin: 0; max-width: 9.36em; font-size: clamp(40px, 5.4vw, 76px); line-height: 1.02; letter-spacing: -0.045em; font-weight: 600; color: var(--navy); text-wrap: balance; }
+.hx-lede { margin: 26px 0 0; max-width: 38.88em; font-size: clamp(17px, 1.45vw, 19px); line-height: 1.6; color: var(--fg-2); }
 .hx-cta { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; margin-top: 32px; }
-.hx-note { margin: 18px 0 0; max-width: 54ch; font-size: 14px; line-height: 1.6; color: var(--fg-3); }
+.hx-note { margin: 18px 0 0; max-width: 38.88em; font-size: 14px; line-height: 1.6; color: var(--fg-3); }
 .hx-note code { font-size: 13px; color: var(--navy); background: var(--surface); padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
 .home .logo-strip { margin-top: clamp(48px, 6vw, 72px); }
 
@@ -45,7 +45,7 @@
 .hm-ui-crumb { font-size: 13px; }
 .hm-ui-avatar { width: 24px; height: 24px; border-radius: 50%; margin-left: auto; }
 .hm-ui-h { margin: 0; font-size: 21px; line-height: 1.2; }
-.hm-ui-p { margin: 0; font-size: 13.5px; line-height: 1.5; max-width: 34ch; }
+.hm-ui-p { margin: 0; font-size: 13.5px; line-height: 1.5; max-width: 24.48em; }
 .hm-ui-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
 .hm-ui-plan { display: grid; gap: 2px; padding: 12px 14px; font-size: 13px; }
 .hm-ui-plan b { font-size: 14px; }
@@ -137,7 +137,7 @@
 .jb-intel .jb-name .job-glyph { background: var(--lime); color: var(--on-lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 .jb-h2 { margin: 20px 0 0; font-size: clamp(32px, 3.8vw, 52px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 600; color: inherit; text-wrap: balance; }
 .jb-retheme .jb-h2, .jb-guard .jb-h2 { color: var(--navy); }
-.jb-pitch { margin: 18px 0 0; max-width: 52ch; font-size: 17px; line-height: 1.6; color: var(--fg-2); }
+.jb-pitch { margin: 18px 0 0; max-width: 37.44em; font-size: 17px; line-height: 1.6; color: var(--fg-2); }
 .jb-intel .jb-pitch { color: #d6d8ea; }
 .jb-outputs { margin-top: 24px; }
 .jb-outputs h3, .jb-depth h3 { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--navy); }
@@ -296,7 +296,7 @@
 .dp { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 56px); padding: clamp(24px, 4vw, 48px); border-radius: var(--radius-lg); background: var(--surface); }
 @media (max-width: 1040px) { .dp { grid-template-columns: 1fr; } }
 .dp-h2 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.06; letter-spacing: -0.04em; font-weight: 600; color: var(--navy); text-wrap: balance; }
-.dp-head p, .pf-head p { margin: 14px 0 0; max-width: 46ch; font-size: 16px; line-height: 1.6; color: var(--fg-2); }
+.dp-head p, .pf-head p { margin: 14px 0 0; max-width: 33.12em; font-size: 16px; line-height: 1.6; color: var(--fg-2); }
 .dp-grid { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 760px) { .dp-grid { grid-template-columns: 1fr; } }
 @media (min-width: 761px) and (max-width: 1040px) { .dp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -313,8 +313,8 @@
 .pf-tile { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; min-height: 200px; padding: 26px; border-radius: var(--radius); background: var(--surface); }
 .pf-tile-main { background: var(--lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 .pf-num { font-size: clamp(52px, 6vw, 84px); font-weight: 800; letter-spacing: -0.05em; line-height: .95; color: var(--navy); font-variant-numeric: tabular-nums; }
-.pf-label { max-width: 34ch; font-size: 16px; line-height: 1.45; color: var(--navy); }
-.pf-source { margin: 18px 0 0; max-width: 92ch; font-size: 14px; line-height: 1.65; color: var(--fg-3); }
+.pf-label { max-width: 24.48em; font-size: 16px; line-height: 1.45; color: var(--navy); }
+.pf-source { margin: 18px 0 0; max-width: 66.24em; font-size: 14px; line-height: 1.65; color: var(--fg-3); }
 .pf-source a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
 .pf-source code { font-size: 12.5px; color: var(--navy); }
 .pf-voices { margin-top: clamp(48px, 6vw, 72px); }
@@ -326,7 +326,7 @@
 /* ---- The free CLI ---- */
 .cli { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); padding: clamp(24px, 4vw, 48px); border-radius: var(--radius-lg); background: var(--purple-tint); }
 @media (max-width: 1040px) { .cli { grid-template-columns: 1fr; } }
-.cli p { margin: 14px 0 24px; max-width: 46ch; font-size: 16px; line-height: 1.6; color: var(--fg-2); }
+.cli p { margin: 14px 0 24px; max-width: 33.12em; font-size: 16px; line-height: 1.6; color: var(--fg-2); }
 .cli .copycmd { max-width: 100%; }
 .cli-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 640px) { .cli-list { grid-template-columns: 1fr; } }
@@ -446,7 +446,7 @@
 /* Cards flow sideways: the track holds the list twice (gap 12px) and slides
    by half its width plus half a gap, so the loop has no seam. */
 .spf { display: flex; align-items: center; gap: 18px 32px; margin-top: 18px; }
-.spf-label { margin: 0; flex: 0 0 auto; max-width: calc(15ch + 36px); padding-left: 36px; font-size: 14px; font-weight: 700; color: var(--fg); line-height: 1.35; } /* lines up with the logo strip's label */
+.spf-label { margin: 0; flex: 0 0 auto; max-width: calc(10.8em + 36px); padding-left: 36px; font-size: 14px; font-weight: 700; color: var(--fg); line-height: 1.35; } /* lines up with the logo strip's label */
 .spf-label a { color: var(--purple-ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .spf-label span { display: block; margin-top: 4px; font-weight: 500; font-size: 13px; color: #6b6f88; }
 .spf-view { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }

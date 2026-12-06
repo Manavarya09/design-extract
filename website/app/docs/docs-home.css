@@ -1,7 +1,7 @@
 /* Docs home: a quickstart you can run, then every topic and command. */
 .dh-hero { padding-bottom: 22px; margin-bottom: 8px; border-bottom: 2px solid var(--navy-line); }
 .dh-hero h1 { margin: 0; font-size: clamp(56px, 8vw, 112px); line-height: .9; letter-spacing: -0.055em; font-weight: 700; color: var(--navy); }
-.dh-hero p { margin: 16px 0 0; max-width: 60ch; font-size: 17px; line-height: 1.55; color: var(--fg-2); }
+.dh-hero p { margin: 16px 0 0; max-width: 43.2em; font-size: 17px; line-height: 1.55; color: var(--fg-2); }
 
 /* Quickstart: three steps, each a command you can copy. */
 .dh-steps { list-style: none; margin: 0; padding: 0; }
@@ -11,7 +11,7 @@
 .dh-step:nth-child(3) .dh-step-n { background: var(--lime); color: var(--on-lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 .dh-step-body { display: grid; gap: 10px; justify-items: start; min-width: 0; }
 .dh-step h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; color: var(--navy); }
-.dh-step p { margin: 0; max-width: 62ch; font-size: 15.5px; line-height: 1.55; color: var(--fg-2); }
+.dh-step p { margin: 0; max-width: 44.64em; font-size: 15.5px; line-height: 1.55; color: var(--fg-2); }
 .dh-step .copycmd { max-width: 100%; }
 .dh-writes { list-style: none; margin: 8px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); border-top: 1px solid var(--hairline); border-left: 1px solid var(--hairline); }
 .dh-writes li { display: grid; gap: 2px; padding: 10px 12px; border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); background: var(--surface); }
@@ -53,7 +53,7 @@
 
 .dh-help { margin: clamp(48px, 6vw, 80px) 0 0; padding: 28px; display: grid; gap: 10px; justify-items: start; background: var(--navy-fill); color: var(--on-fill); }
 .dh-help h2 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
-.dh-help p { margin: 0; color: #c9cbe0; max-width: 60ch; }
+.dh-help p { margin: 0; color: #c9cbe0; max-width: 43.2em; }
 .dh-help a:not(.btn) { color: var(--lime); }
 .dh-help .btn { background: var(--lime); color: var(--on-lime); border-color: var(--lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 

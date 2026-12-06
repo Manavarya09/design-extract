@@ -190,7 +190,7 @@ html.dla-locked, html.dla-locked body { overflow: hidden; }
 .dla-main .vt-title,
 .dla-main .acct-title { font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; margin: 0; }
 .dla-main .vt-title strong, .dla-main .acct-title strong { font-weight: 700; }
-.dla-main .vt-sub, .dla-main .acct-lede { margin: 6px 0 0; font-size: 14px; line-height: 1.5; max-width: 72ch; }
+.dla-main .vt-sub, .dla-main .acct-lede { margin: 6px 0 0; font-size: 14px; line-height: 1.5; max-width: 51.84em; }
 .dla-main .acct-lede { margin-bottom: 20px; }
 .dla-main .acct-subtitle { margin: 32px 0 12px; font-size: 17px; font-weight: 700; }
 .dla-main .vt-crumb { margin-bottom: 10px; font-size: 13px; }

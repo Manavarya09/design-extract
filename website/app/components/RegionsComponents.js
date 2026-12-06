@@ -92,7 +92,7 @@ export default function RegionsComponents() {
           <h2 className="display" style={{ marginBottom: 'var(--r4)' }}>
             Structure, not just style.
           </h2>
-          <p className="prose" style={{ fontSize: 18, maxWidth: '62ch', color: 'var(--ink-2)' }}>
+          <p className="prose" style={{ fontSize: 18, maxWidth: '44.64em', color: 'var(--ink-2)' }}>
             designlang labels the page before measuring it. Nav, hero, pricing, footer — nine
             roles; landmarks first, heuristics second. Components are clustered by DOM signature
             and style vector, not by guessing at class names.
