@@ -106,7 +106,7 @@ export default function PlatformTabs() {
       <div style={{ padding: 'var(--r5) 0 var(--r4)' }}>
         <div className="eyebrow" style={{ marginBottom: 'var(--r3)' }}>§03 Multi-platform emitters</div>
         <h2 className="display">One token. Five languages.</h2>
-        <p className="prose" style={{ marginTop: 'var(--r4)', fontSize: 18, maxWidth: '52ch' }}>
+        <p className="prose" style={{ marginTop: 'var(--r4)', fontSize: 18, maxWidth: '37.44em' }}>
           The same semantic token, emitted in five native dialects. No style leaks,
           no translation layer.
         </p>

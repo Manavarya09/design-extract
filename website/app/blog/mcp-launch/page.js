@@ -22,7 +22,7 @@ export default function McpLaunchPost() {
         <div className="wrap-narrow">
           <Art name="blog" className="is-hero" sizes="(max-width: 900px) 100vw, 760px" priority />
           <span className="count-pill">Post &middot; <time dateTime={PUBLISHED}>{PUBLISHED}</time></span>
-          <h1 className="h1" style={{ fontSize: 'clamp(36px, 5vw, 60px)', marginTop: 18, maxWidth: '18ch' }}>
+          <h1 className="h1" style={{ fontSize: 'clamp(36px, 5vw, 60px)', marginTop: 18, maxWidth: '12.96em' }}>
             Extract once, <strong>ground</strong> every prompt.
           </h1>
           <p className="lede" style={{ marginTop: 18 }}>

@@ -190,9 +190,9 @@ export default function StudioPlayground() {
 
       <style jsx>{`
         .studio-page { max-width: var(--maxw); margin: 0 auto; padding: clamp(40px, 6vw, 72px) var(--gutter) 96px; }
-        .studio-title { font-size: clamp(38px, 5.6vw, 68px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.04; margin: 0 0 20px; color: var(--fg); max-width: 18ch; }
+        .studio-title { font-size: clamp(38px, 5.6vw, 68px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.04; margin: 0 0 20px; color: var(--fg); max-width: 12.96em; }
         .studio-title :global(strong) { font-weight: 800; }
-        .studio-sub { max-width: 60ch; color: var(--fg-2); font-size: 18px; line-height: 1.6; margin: 0 0 32px; }
+        .studio-sub { max-width: 43.2em; color: var(--fg-2); font-size: 18px; line-height: 1.6; margin: 0 0 32px; }
         .studio-stage-shell { margin-top: 40px; }
         .studio-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
         .studio-tiles :global(.tile) { padding: 28px; }

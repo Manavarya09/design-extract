@@ -26,10 +26,13 @@ const WIDTHS = [1280, 360];
 
 // The previews are served from a local address: the effects' script is a
 // module, which a browser will not load from a file path.
-const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', woff2: 'font/woff2' };
+const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', woff2: 'font/woff2', webp: 'image/webp' };
 const server = createServer((req, res) => {
-  const file = normalize(join(PREVIEWS, decodeURIComponent(new URL(req.url, 'http://x').pathname)));
-  if (!file.startsWith(PREVIEWS) || !existsSync(file)) { res.writeHead(404); res.end(); return; }
+  // The demos' photographs are served from /library-img/, beside the previews.
+  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const root = path.startsWith('/library-img/') ? join(WEB, 'public') : PREVIEWS;
+  const file = normalize(join(root, path));
+  if (!file.startsWith(root) || !existsSync(file)) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'content-type': TYPES[file.split('.').pop()] || 'application/octet-stream' });
   res.end(readFileSync(file));
 });
@@ -44,8 +47,9 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const jobs = [];
 for (const { slug, kind } of [...ALL_ITEMS, { slug: 'all' }]) {
   out[slug] = {};
-  // An effect is also measured on the dark stage, where it opens.
-  for (const theme of kind === 'fx' ? ['dl', ...THEME_KEYS] : THEME_KEYS) jobs.push({ slug, theme });
+  // An effect is also measured on the dark stage, where it opens, and a
+  // mobile screen in the same dark colours.
+  for (const theme of kind === 'fx' || kind === 'app' ? ['dl', ...THEME_KEYS] : THEME_KEYS) jobs.push({ slug, theme });
 }
 async function run({ slug, theme }) {
   const all = { text: [], buttons: [], fields: [], images: 0 };

@@ -96,7 +96,7 @@ export default function Comparison() {
             Where designlang doesn&apos;t win,<br />
             <em style={{ fontStyle: 'italic', color: 'var(--accent)' }}>it says so.</em>
           </h2>
-          <p className="prose" style={{ fontSize: 18, lineHeight: 1.5, maxWidth: '62ch' }}>
+          <p className="prose" style={{ fontSize: 18, lineHeight: 1.5, maxWidth: '44.64em' }}>
             We picked five tools doing closely adjacent work. The matrix below is our honest
             assessment on 2026-04-18, written by someone who actually uses all six.
           </p>
@@ -220,7 +220,7 @@ export default function Comparison() {
               padding: 0,
               display: 'grid',
               gap: 'var(--r3)',
-              maxWidth: '72ch',
+              maxWidth: '51.84em',
             }}
           >
             <li

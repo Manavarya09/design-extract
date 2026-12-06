@@ -1,7 +1,7 @@
 "use client"
 
 // designlang effects: Orbit picker.
-// Written by the designlang author; no third-party code. Reworked from one of our own sites.
+// Written for this library by the designlang author; no third-party code.
 // A set of things laid out as planets on rings round a hub. The ring lines
 // turn slowly, each planet takes its colour from where it sits between the
 // two accents, and picking one sends rings out from it and opens a note

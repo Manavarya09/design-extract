@@ -8,58 +8,183 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import CopyCmd from '../components/CopyCmd';
+import { parseBrand } from '../../lib/brands/parse.js';
+import { liveTheme, hostOf, slugOf } from '../../lib/library/yours.js';
+import { apiFetch, paywallFrom, LIVE_API } from '../../lib/api.js';
 
-const Ctx = createContext({ theme: 'stripe', setTheme: () => {}, themes: [] });
+const Ctx = createContext({ theme: 'none', setTheme: () => {}, themes: [], brand: null, setBrand: () => {} });
 const KEY = 'dl-library-theme';
+const BRAND_KEY = 'dl-library-brand';
 
 export function ThemeProvider({ themes, storageKey = KEY, children }) {
   const [theme, setThemeState] = useState(themes[0].key);
+  // The visitor's own site, once fitted: kept in the browser so every page of
+  // the library wears it.
+  const [brand, setBrandState] = useState(null);
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(storageKey);
       if (saved && themes.some((t) => t.key === saved)) setThemeState(saved);
+      const kept = JSON.parse(window.localStorage.getItem(BRAND_KEY) || 'null');
+      if (kept && kept.vars && kept.host) setBrandState(kept);
     } catch { /* storage is optional */ }
   }, [themes, storageKey]);
+  const setBrand = (b) => {
+    setBrandState(b);
+    try { if (b) window.localStorage.setItem(BRAND_KEY, JSON.stringify(b)); else window.localStorage.removeItem(BRAND_KEY); } catch { /* storage is optional */ }
+  };
   const setTheme = (key) => {
     setThemeState(key);
     try { window.localStorage.setItem(storageKey, key); } catch { /* storage is optional */ }
   };
-  return <Ctx.Provider value={{ theme, setTheme, themes }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ theme, setTheme, themes, brand, setBrand }}>{children}</Ctx.Provider>;
 }
 
 export const useTheme = () => useContext(Ctx);
 
-export function ThemeTabs({ label = 'Brand the previews are fitted to' }) {
-  const { theme, setTheme, themes } = useTheme();
+export function ThemeTabs({ label = 'What the previews are fitted to' }) {
+  const { theme, setTheme, themes, brand } = useTheme();
   return (
     <div className="lb-brand" role="group" aria-label={label}>
       <span className="lb-brand-label" aria-hidden="true">Fitted to</span>
       {themes.map((t) => (
         <button key={t.key} type="button" aria-pressed={t.key === theme} onClick={() => setTheme(t.key)}>
-          {t.host ? <><span className="pk-tab-sw" style={{ background: t.accent }} aria-hidden />{t.name}</> : 'Not fitted'}
+          {t.key === 'yours' && brand ? <span className="pk-tab-sw" style={{ background: brand.colours.primary }} aria-hidden /> : t.accent ? <span className="pk-tab-sw" style={{ background: t.accent }} aria-hidden /> : null}
+          {t.key === 'yours' && brand ? brand.host : t.name}
         </button>
       ))}
     </div>
   );
 }
 
+// Reads the two files of a designlang reading into a brand, or null.
+function brandOf(slug, md, tokensText) {
+  let tokens = null;
+  try { tokens = tokensText ? JSON.parse(tokensText) : null; } catch { tokens = null; }
+  try {
+    const b = parseBrand(slug, md, tokens);
+    return b && (b.colors.roles.length || b.colors.neutrals.length) ? b : null;
+  } catch { return null; }
+}
+
+// A reading designlang already has on file (the gallery's), fetched as static files.
+async function readOnFile(slug) {
+  try {
+    const md = await fetch(`/gallery/${slug}/${slug}-design-language.md`);
+    if (!md.ok || !(md.headers.get('content-type') || '').includes('markdown')) return null;
+    const tokens = await fetch(`/gallery/${slug}/${slug}-design-tokens.json`);
+    return brandOf(slug, await md.text(), tokens.ok ? await tokens.text() : null);
+  } catch { return null; }
+}
+
+// A fresh reading from the API server: the same call the homepage makes.
+async function readLive(host, onStage) {
+  const url = `https://${host}`;
+  const res = await apiFetch('/api/extract', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
+  if (!res.ok) {
+    const gated = await paywallFrom(res, url);
+    if (gated) throw new Error(gated.error);
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.error || 'That site could not be read. Check the address and try again.');
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+  let files = null;
+  const take = (line) => {
+    try {
+      const e = JSON.parse(line);
+      if (e.type === 'stage' && e.name) onStage(e.name);
+      if (e.type === 'files' && e.files) files = e.files;
+      if (e.type === 'error') throw Object.assign(new Error(e.error || 'That site could not be read.'), { shown: true });
+    } catch (err) { if (err.shown) throw err; }
+  };
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += value;
+    let nl;
+    while ((nl = buffer.indexOf('\n')) !== -1) { const line = buffer.slice(0, nl).trim(); buffer = buffer.slice(nl + 1); if (line) take(line); }
+  }
+  if (buffer.trim()) take(buffer.trim());
+  const key = Object.keys(files || {}).find((k) => k.endsWith('-design-language.md'));
+  if (!key) return null;
+  const tokens = Object.keys(files).find((k) => k.endsWith('-design-tokens.json'));
+  return brandOf(slugOf(host), files[key], tokens ? files[tokens] : null);
+}
+
+// Under the switch when "Your brand" is chosen: a field for the visitor's
+// site, then what was read from it. The fitting is worked out in the browser
+// from the reading (lib/library/yours.js) and sent to every preview.
+export function BrandConnect() {
+  const { theme, brand, setBrand } = useTheme();
+  const [value, setValue] = useState('');
+  const [state, setState] = useState({ busy: false, note: '', error: '' });
+  if (theme !== 'yours') return null;
+  const submit = async (e) => {
+    e.preventDefault();
+    if (state.busy) return;
+    const host = hostOf(value);
+    if (!host) { setState({ busy: false, note: '', error: 'Enter your site’s address, for example yoursite.com.' }); return; }
+    setState({ busy: true, note: `Reading ${host}`, error: '' });
+    try {
+      let b = await readOnFile(slugOf(host));
+      if (!b) {
+        if (!LIVE_API) throw new Error(`Live reads are not switched on in this build. Run it in your terminal: npx designlang ${host}`);
+        b = await readLive(host, (stage) => setState({ busy: true, note: `Reading ${host}: ${stage}`, error: '' }));
+      }
+      if (!b) throw new Error('The reading came back too thin to fit. Try your home page address.');
+      const t = liveTheme(b);
+      setBrand({ host: t.host || host, vars: t.vars, colours: t.colours, shape: t.shape, fontNote: t.fontNote, adjusted: t.adjusted, checks: t.checks, readAt: t.readAt });
+      setState({ busy: false, note: '', error: '' });
+      setValue('');
+    } catch (err) {
+      setState({ busy: false, note: '', error: err.message || 'That site could not be read.' });
+    }
+  };
+  if (brand) {
+    const c = brand.colours;
+    const lowest = Math.min(...brand.checks.map((k) => k.ratio / k.min));
+    return (
+      <div className="lb-yours" role="status">
+        <span className="lb-yours-sw" aria-hidden="true">{[c.background, c.card, c.foreground, c['muted-foreground'], c.primary].map((h, i) => <i key={i} style={{ background: h }} />)}</span>
+        <p>
+          <b>Fitted to {brand.host}.</b> Colours, corners and heading type come from a reading of the site. {brand.fontNote}.{' '}
+          {brand.adjusted.length ? `Adjusted to stay readable: ${brand.adjusted.join(', ')}.` : 'Every colour is the site’s own.'}{' '}
+          {lowest >= 1 ? 'All eight colour pairs meet their contrast ratios.' : 'Some colour pairs fall short of their contrast ratios.'}
+        </p>
+        <button type="button" onClick={() => setBrand(null)}>Use another site</button>
+      </div>
+    );
+  }
+  return (
+    <form className="lb-yours" onSubmit={submit}>
+      <label htmlFor="lb-yours-site">Your site’s address</label>
+      <input id="lb-yours-site" type="text" inputMode="url" value={value} onChange={(e) => setValue(e.target.value)} placeholder="yoursite.com" autoComplete="url" autoCapitalize="none" spellCheck={false} disabled={state.busy} aria-describedby="lb-yours-note" />
+      <button type="submit" disabled={state.busy}>{state.busy ? 'Reading' : 'Fit the previews'}</button>
+      <p id="lb-yours-note" role="status" className={state.error ? 'is-error' : undefined}>{state.error || state.note || 'designlang reads your site’s colours, type and corners, then every preview takes them on.'}</p>
+    </form>
+  );
+}
+
 // Keeps one iframe on the current theme.
 // `fixed` pins the frame to one theme whatever the brand switch says.
 function useFrame(slug, fixed = null) {
-  const chosen = useTheme().theme;
+  const { theme: chosen, brand } = useTheme();
   const theme = fixed || chosen;
   const ref = useRef(null);
+  // "Your brand" is the stock theme with the visitor's values set over it.
   const send = () => {
-    try { ref.current?.contentWindow?.postMessage({ dlTheme: theme }, window.location.origin); } catch { /* frame not ready */ }
+    const data = theme === 'yours' ? { dlTheme: 'none', dlVars: brand ? brand.vars : null } : { dlTheme: theme, dlVars: null };
+    try { ref.current?.contentWindow?.postMessage(data, window.location.origin); } catch { /* frame not ready */ }
   };
-  useEffect(send, [theme]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(send, [theme, brand]); // eslint-disable-line react-hooks/exhaustive-deps
   return { ref, send, theme, slug };
 }
 
 // The big panel on a section page: the live preview and the source behind
 // two tabs, with the brand switch beside them. The preview fits its content
 // and can be narrowed to a phone so the section's own breakpoints take effect.
-export function Showcase({ slug, title, file, lines, startHeight = 520, fx = null, children }) {
+export function Showcase({ slug, title, file, lines, startHeight = 520, fx = null, app = false, children }) {
   const { ref, send: sendTheme, theme } = useFrame(slug);
   // An effect's page: the values of its controls, sent to the frame as they change.
   const defaults = fx ? Object.fromEntries(fx.controls.map((c) => [c.prop, c.default])) : null;
@@ -106,6 +231,7 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
   const copy = async () => {
     try { await navigator.clipboard.writeText(codeRef.current?.textContent || ''); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* clipboard unavailable */ }
   };
+  const replayIcon = <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4" fill="none" stroke="currentColor" strokeWidth="1.75" /><path d="M12.2 1v3.4H8.8" fill="none" stroke="currentColor" strokeWidth="1.75" /></svg>;
   return (
     <div className="lb-show">
       <div className="lb-show-bar">
@@ -114,22 +240,30 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
             <button key={key} ref={tabRefs[key]} type="button" role="tab" id={`lb-tab-${key}`} aria-controls={`lb-panel-${key}`} aria-selected={tab === key} tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)}>{text}</button>
           ))}
         </div>
-        <ThemeTabs />
+        <div className="lb-show-tools">
+          {app ? null : (
+            <div className="lb-width" role="group" aria-label="Preview width">
+              <button type="button" aria-pressed={!phone} onClick={() => { setPhone(false); setTab('preview'); }}>
+                <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true"><rect x="1" y="1" width="16" height="10" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M6 13h6" stroke="currentColor" strokeWidth="1.6" /></svg>
+                Full width
+              </button>
+              <button type="button" aria-pressed={phone} onClick={() => { setPhone(true); setTab('preview'); }}>
+                <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><rect x="1" y="1" width="8" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+                Phone
+              </button>
+            </div>
+          )}
+          <a className="lb-open" href={`/library-preview/${slug}.html#${theme === 'yours' ? 'none' : theme}`} target="_blank" rel="noopener">Open on its own</a>
+          <ThemeTabs />
+        </div>
       </div>
+      <BrandConnect />
       <div role="tabpanel" id="lb-panel-preview" aria-labelledby="lb-tab-preview" hidden={tab !== 'preview'}>
-        <div className={fx ? 'lb-fx' : undefined}>
-          <div className={`lb-stage${phone ? ' is-phone' : ''}`}>
-            <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#${fx ? 'dl' : 'stripe'}`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
-          </div>
-          {fx ? <Controls fx={fx} values={values} defaults={defaults} set={set} replay={replay} reset={reset} theme={theme} /> : null}
+        <div className={`lb-stage${phone ? ' is-phone' : ''}${app ? ' is-app' : ''}${fx ? ' is-fx' : ''}`}>
+          <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#${fx ? 'dl' : 'none'}`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
+          {fx ? <button type="button" className="lb-replay" onClick={replay} aria-label="Play it again" title="Play it again">{replayIcon}</button> : null}
         </div>
-        <div className="lb-show-foot">
-          <div className="lb-width" role="group" aria-label="Preview width">
-            <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}>Full width</button>
-            <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>Phone, 360px</button>
-          </div>
-          <a href={`/library-preview/${slug}.html#${theme}`} target="_blank" rel="noopener">Open the preview on its own</a>
-        </div>
+        {fx ? <Controls fx={fx} values={values} defaults={defaults} set={set} reset={reset} theme={theme} /> : null}
       </div>
       <div role="tabpanel" id="lb-panel-code" aria-labelledby="lb-tab-code" hidden={tab !== 'code'} className="lb-code">
         <div className="lb-code-head">
@@ -142,35 +276,38 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
   );
 }
 
-// The panel beside an effect's preview: one control for each thing the effect
-// lets you set, a replay button, and the props as they now stand.
+// The panel under an effect's preview: one cell for each thing the effect
+// lets you set, and the component as it now stands. A slider's cell is its
+// own track: the fill behind the label shows where the value sits.
 const shown = (v) => (typeof v === 'number' ? String(Math.round(v * 1000) / 1000) : String(v));
 
-function Controls({ fx, values, defaults, set, replay, reset, theme }) {
+function Controls({ fx, values, defaults, set, reset, theme }) {
   const changed = fx.controls.filter((c) => values[c.prop] !== defaults[c.prop]);
   const palette = fx.palette[theme] || {};
   const jsx = `<${fx.component}${changed.map((c) => ` ${c.prop}=${typeof values[c.prop] === 'string' ? JSON.stringify(values[c.prop]) : `{${shown(values[c.prop])}}`}`).join('')} />`;
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(jsx); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* clipboard unavailable */ }
+  };
   return (
-    <form className="lb-ctl" aria-label={`Controls for ${fx.name}`} onSubmit={(e) => e.preventDefault()}>
+    <form className="lb-ctl" aria-label={`Settings for ${fx.name}`} onSubmit={(e) => e.preventDefault()}>
       <div className="lb-ctl-head">
-        <h2>Controls</h2>
-        <button type="button" className="lb-ctl-replay" onClick={replay}>
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4" fill="none" stroke="currentColor" strokeWidth="1.75" /><path d="M12.2 1v3.4H8.8" fill="none" stroke="currentColor" strokeWidth="1.75" /></svg>
-          Replay
-        </button>
+        <h2>Customise</h2>
+        <button type="button" className="lb-ctl-reset" onClick={reset} disabled={!changed.length}>Reset</button>
       </div>
       <div className="lb-ctl-list">
         {fx.controls.map((c) => {
           const id = `lb-ctl-${c.prop}`;
           const v = values[c.prop];
+          const off = v !== defaults[c.prop] ? ' is-set' : '';
           if (c.type === 'range') return (
-            <div key={c.prop} className="lb-ctl-row">
+            <div key={c.prop} className={`lb-k lb-k-range${off}`} style={{ '--p': `${((v - c.min) / (c.max - c.min)) * 100}%` }}>
               <label htmlFor={id}>{c.label}</label><output htmlFor={id}>{shown(v)}</output>
               <input id={id} type="range" min={c.min} max={c.max} step={c.step} value={v} onChange={(e) => set(c.prop, Number(e.target.value))} />
             </div>
           );
           if (c.type === 'select') return (
-            <div key={c.prop} className="lb-ctl-row">
+            <div key={c.prop} className={`lb-k lb-k-select${off}`}>
               <label htmlFor={id}>{c.label}</label>
               <select id={id} value={String(v)} onChange={(e) => set(c.prop, c.options.find((o) => String(o.value) === e.target.value).value)}>
                 {c.options.map((o) => <option key={String(o.value)} value={String(o.value)}>{o.label}</option>)}
@@ -178,28 +315,30 @@ function Controls({ fx, values, defaults, set, replay, reset, theme }) {
             </div>
           );
           if (c.type === 'toggle') return (
-            <div key={c.prop} className="lb-ctl-row lb-ctl-toggle">
+            <div key={c.prop} className={`lb-k lb-k-toggle${off}`}>
               <label htmlFor={id}>{c.label}</label>
               <input id={id} type="checkbox" role="switch" checked={v} onChange={(e) => set(c.prop, e.target.checked)} />
             </div>
           );
           if (c.type === 'colour') return (
-            <fieldset key={c.prop} className="lb-ctl-row lb-ctl-colour">
+            <fieldset key={c.prop} className={`lb-k lb-k-colour${off}`}>
               <legend>{c.label}</legend>
-              {c.options.map((o) => {
-                const name = String(o.value).match(/^var\((--[\w-]+)\)$/);
-                const paint = name ? palette[name[1]] : null;
-                return (
-                  <label key={o.value}>
-                    <input type="radio" name={id} checked={v === o.value} onChange={() => set(c.prop, o.value)} />
-                    <span>{paint ? <i style={{ background: paint }} aria-hidden="true" /> : null}{o.label}</span>
-                  </label>
-                );
-              })}
+              <div>
+                {c.options.map((o) => {
+                  const name = String(o.value).match(/^var\((--[\w-]+)\)$/);
+                  const paint = name ? palette[name[1]] : null;
+                  return (
+                    <label key={o.value} title={o.label}>
+                      <input type="radio" name={id} checked={v === o.value} onChange={() => set(c.prop, o.value)} />
+                      <span><i style={paint ? { background: paint } : undefined} aria-hidden="true" /><b>{o.label}</b></span>
+                    </label>
+                  );
+                })}
+              </div>
             </fieldset>
           );
           return (
-            <div key={c.prop} className="lb-ctl-row">
+            <div key={c.prop} className={`lb-k lb-k-text${off}`}>
               <label htmlFor={id}>{c.label}</label>
               <input id={id} type="text" value={v} maxLength={120} autoComplete="off" spellCheck={false} onChange={(e) => set(c.prop, e.target.value)} />
             </div>
@@ -207,11 +346,44 @@ function Controls({ fx, values, defaults, set, replay, reset, theme }) {
         })}
       </div>
       <div className="lb-ctl-foot">
-        <p>As set:</p>
         <pre tabIndex={0} aria-label="The component with these settings"><code>{jsx}</code></pre>
-        <button type="button" className="lb-ctl-reset" onClick={reset} disabled={!changed.length}>Reset to the defaults</button>
+        <button type="button" className="lb-ctl-copy" onClick={copy}><span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span></button>
       </div>
     </form>
+  );
+}
+
+// The list down the side of an item's page: everything of the same kind, by
+// group, with a box to narrow it. The open item is marked and scrolled into
+// view inside the list, without moving the page.
+export function SideList({ groups, current, label, all }) {
+  const [q, setQ] = useState('');
+  const box = useRef(null);
+  useEffect(() => {
+    const el = box.current?.querySelector('[aria-current="page"]');
+    if (el && box.current) box.current.scrollTop = Math.max(0, el.offsetTop - box.current.clientHeight / 2);
+  }, []);
+  const want = q.trim().toLowerCase();
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  const found = groups.map((g) => ({ ...g, items: want ? g.items.filter((x) => x.name.toLowerCase().includes(want)) : g.items })).filter((g) => g.items.length);
+  return (
+    <nav className="lb-side" aria-label={label}>
+      <a className="lb-side-all" href={all}>All {label.toLowerCase()}</a>
+      <label className="lb-sr" htmlFor="lb-side-q">Filter {label.toLowerCase()}</label>
+      <input id="lb-side-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Filter ${total} ${label.toLowerCase()}`} autoComplete="off" spellCheck={false} />
+      <div className="lb-side-list" ref={box}>
+        {found.length ? found.map((g) => (
+          <div key={g.group}>
+            <h2>{g.group}</h2>
+            <ul>
+              {g.items.map((x) => (
+                <li key={x.slug}><a href={`/library/${x.slug}`} aria-current={x.slug === current ? 'page' : undefined}>{x.name}{x.isNew ? <em>New</em> : null}</a></li>
+              ))}
+            </ul>
+          </div>
+        )) : <p>Nothing called that.</p>}
+      </div>
+    </nav>
   );
 }
 
@@ -246,8 +418,8 @@ export function Card({ section, hidden = false, tag = null, isNew = false, plain
   const hover = live ? { onPointerMove: onMove, onPointerLeave: () => post({ pointer: null }) } : {};
   return (
     <li className="lb-card" hidden={hidden} {...hover}>
-      <span className={live ? 'lb-thumb lb-thumb-live' : 'lb-thumb'} aria-hidden="true" ref={thumb}>
-        <iframe ref={ref} onLoad={live ? undefined : send} src={`/library-preview/${section.slug}.html?${live ? 'thumb#dl' : 'static#stripe'}`} title={`${section.name}: preview`} loading="lazy" tabIndex={-1} scrolling="no" inert={live ? true : undefined} />
+      <span className={live ? 'lb-thumb lb-thumb-live' : section.kind === 'app' ? 'lb-thumb lb-thumb-app' : 'lb-thumb'} aria-hidden="true" ref={thumb}>
+        <iframe ref={ref} onLoad={live ? undefined : send} src={`/library-preview/${section.slug}.html?${live ? 'thumb#dl' : 'static#none'}`} title={`${section.name}: preview`} loading="lazy" tabIndex={-1} scrolling="no" inert={live ? true : undefined} />
       </span>
       <h3><a href={`/library/${section.slug}`}>{section.name}</a>{isNew ? <span className="lb-new">New</span> : null}{tag ? <span className="lb-tag">{tag}</span> : null}</h3>
       {plain ? <p>{section.group}</p> : <p>{section.summary}</p>}
@@ -263,6 +435,14 @@ const GROUP_ICONS = {
   Backgrounds: <path d="M2 11c2-3 4 3 6 0s4 3 6 0M2 6c2-3 4 3 6 0s4 3 6 0" />,
   'Page showpieces': <path d="M2 3h12v8H2zM5 14h6M8 11v3" />,
   'Animated components': <path d="M3 5l5-3 5 3v6l-5 3-5-3zM3 5l5 3 5-3M8 8v6" />,
+  'Onboarding and sign in': <path d="M9 2H4v12h5M7 8h7M11.5 5.5L14 8l-2.5 2.5" />,
+  Home: <path d="M2.5 7.5L8 3l5.5 4.5M4 6.5V13h8V6.5" />,
+  'Lists and search': <path d="M2 4h12M2 8h8M2 12h5M12.5 12.5l1.5 1.5M11.5 13a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />,
+  Detail: <path d="M4.5 1.5h7v13h-7zM7 12.5h2" />,
+  'Shopping and payments': <path d="M2 4.5h12v8H2zM2 7.5h12" />,
+  Messaging: <path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z" />,
+  'Profile and settings': <path d="M8 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 13.5a5 5 0 0 1 10 0" />,
+  States: <path d="M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM8 5.5v3M8 10.5h.01" />,
 };
 const icon = (key) => <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{GROUP_ICONS[key] || <circle cx="8" cy="8" r="4.5" />}</svg>;
 
@@ -271,7 +451,7 @@ const icon = (key) => <svg viewBox="0 0 16 16" width="16" height="16" fill="none
 // and the sponsors. A search looks through every kind at once. Cards that do
 // not match are hidden, not removed, so their previews are not loaded again.
 export function Gallery({ kinds, groups, items, offer, sponsors }) {
-  const [kind, setKind] = useState(kinds[kinds.length - 1].key);
+  const [kind, setKind] = useState((kinds.find((k) => k.key === 'fx') || kinds[kinds.length - 1]).key);
   const [group, setGroup] = useState('all');
   const [sort, setSort] = useState('new');
   const [q, setQ] = useState('');
@@ -287,7 +467,7 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
   }, []);
   // The address can open on one kind: /library#ui.
   useEffect(() => {
-    const fromHash = () => { const k = window.location.hash.slice(1); if (kinds.some((x) => x.key === k)) { setKind(k); setGroup('all'); } };
+    const fromHash = () => { const h = window.location.hash.slice(1); const k = h === 'section' ? 'ui' : h; if (kinds.some((x) => x.key === k)) { setKind(k); setGroup('all'); } };
     fromHash();
     window.addEventListener('hashchange', fromHash);
     return () => window.removeEventListener('hashchange', fromHash);
@@ -324,8 +504,7 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
         </nav>
         <nav className="lg-links lg-paid" aria-label="The pack">
           <a href="/packs">Website pack <b>{offer.price}</b></a>
-          <a href="#section" onClick={() => pick('section')}>Website sections</a>
-          <a href="#ui" onClick={() => pick('ui')}>UI components</a>
+          <a href="#ui" onClick={() => pick('ui')}>Components</a>
         </nav>
         <nav className="lg-list" aria-label={`All ${current.lower}`}>
           {mine.map((g) => (
@@ -364,7 +543,7 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
             </label>
           </div>
         </div>
-        {kind !== 'fx' && !searching ? <ThemeTabs label="Brand these previews are fitted to" /> : null}
+        {kind !== 'fx' && !searching ? <><ThemeTabs /><BrandConnect /></> : null}
         <ul className="lb-grid lg-grid">
           {order.map((s) => <Card key={s.slug} section={s} hidden={!matches(s)} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
         </ul>
@@ -399,14 +578,23 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
 
 // The command that applies the chosen brand's fitting.
 export function FitCommand({ base }) {
-  const { theme, themes } = useTheme();
+  const { theme, themes, brand } = useTheme();
   const t = themes.find((x) => x.key === theme);
   if (t && t.key === 'dl') return <p className="lb-note">The dark stage is designlang’s own. Pick a brand to see its fitting.</p>;
-  if (!t || !t.host) return <p className="lb-note">“Not fitted” is the stock shadcn/ui theme. There is nothing to install for it.</p>;
+  if (t && t.key === 'yours') {
+    if (!brand) return <p className="lb-note">Enter your site’s address above the previews to see its fitting here.</p>;
+    const css = `:root {\n${Object.entries(brand.vars).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}`;
+    return (
+      <>
+        <pre className="lb-yours-css" tabIndex={0} aria-label={`The fitting for ${brand.host}, as CSS`}><code>{css}</code></pre>
+        <p className="lb-note">The fitting for {brand.host}: paste it into your stylesheet after the shadcn/ui theme. {brand.fontNote}.</p>
+      </>
+    );
+  }
   return (
     <>
-      <CopyCmd cmd={`npx shadcn@latest add ${base}/theme-${t.key}.json`} />
-      <p className="lb-note">Applies the {t.name} example fitting: colours, corners, heading and body type, and borders, as CSS variables in your stylesheet. {t.fontNote}.</p>
+      <p className="lb-note">“Not fitted” is the stock shadcn/ui theme. There is nothing to install for it. An example fitting, read from stripe.com:</p>
+      <CopyCmd cmd={`npx shadcn@latest add ${base}/theme-stripe.json`} />
     </>
   );
 }

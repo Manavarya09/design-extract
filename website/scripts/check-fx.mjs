@@ -27,6 +27,9 @@ import { FX_ITEMS, FX_PLANNED, FX_SOURCES, checkControls } from '../lib/library/
 const WEB = process.cwd();
 const slugs = process.argv.slice(2);
 if (!slugs.length) { console.log('usage: node scripts/check-fx.mjs <slug> [<slug> ...]'); process.exit(1); }
+// The demos' photographs, read from disk here (see lib/library/photos.js).
+const PHOTO_DIR = `${pathToFileURL(join(WEB, 'public/library-img')).href}/`;
+globalThis.__dlPhotos = PHOTO_DIR;
 const browser = await launch();
 let failed = false;
 
@@ -73,7 +76,7 @@ for (const slug of slugs) {
   writeFileSync(join(out, 'in.css'), previewCss({ web: WEB, sources: [file, demo, 'registry/preview/fx-host.tsx'], fonts: pathToFileURL(join(WEB, 'public/library-preview/fonts')).href }));
   const tw = spawnSync(join(WEB, 'node_modules/.bin/tailwindcss'), ['-i', join(out, 'in.css'), '-o', join(out, 'preview.css')], { cwd: WEB, stdio: ['ignore', 'ignore', 'inherit'] });
   if (tw.status !== 0) { console.log(`${slug}: the stylesheet does not build`); failed = true; continue; }
-  writeFileSync(join(out, 'index.html'), `<!doctype html><html lang="en" data-theme="none" data-slug="${slug}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="preview.css"><script>(function(){var d=document.documentElement;function set(){d.dataset.theme=location.hash.slice(1)||'none'}set();addEventListener('hashchange',set);if(location.search.indexOf('thumb')>=0)d.dataset.thumb=''})()</script></head><body><div id="root">${html}</div><script src="preview.js"></script></body></html>`);
+  writeFileSync(join(out, 'index.html'), `<!doctype html><html lang="en" data-theme="none" data-slug="${slug}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="preview.css"><script>window.__dlPhotos=${JSON.stringify(PHOTO_DIR)};(function(){var d=document.documentElement;function set(){d.dataset.theme=location.hash.slice(1)||'none'}set();addEventListener('hashchange',set);if(location.search.indexOf('thumb')>=0)d.dataset.thumb=''})()</script></head><body><div id="root">${html}</div><script src="preview.js"></script></body></html>`);
   const url = pathToFileURL(join(out, 'index.html')).href;
 
   const errors = [];

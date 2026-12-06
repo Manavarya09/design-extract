@@ -1,0 +1,17 @@
+{
+  "name": "Waiting rings",
+  "component": "WaitingRings",
+  "group": "Animated components",
+  "own": true,
+  "summary": "A waiting state for holding a phone near a reader: four rings spread in turn from a floating mark over a soft glow, then settle as a row of dots fills one by one.",
+  "access": "The drawing is hidden from screen readers; a status line says it is waiting and then that it is done, in words you set. The component has nothing to operate, and the button in the demo that changes the state is a real button. With reduced motion nothing moves: the rings stand still as four circles, and a change of state shows the tick and the filled dots at once.",
+  "controls": [
+    { "prop": "speed", "label": "One ring's journey, seconds", "type": "range", "min": 0.8, "max": 5, "step": 0.1, "default": 2.4 },
+    { "prop": "size", "label": "Width, px", "type": "range", "min": 160, "max": 360, "step": 10, "default": 260 },
+    { "prop": "dots", "label": "Dots in the row", "type": "range", "min": 0, "max": 10, "step": 1, "default": 6 },
+    { "prop": "filled", "label": "Dots filled when done", "type": "range", "min": 0, "max": 10, "step": 1, "default": 4 },
+    { "prop": "glow", "label": "Light behind the mark", "type": "toggle", "default": true },
+    { "prop": "color", "label": "Ring colour", "type": "colour", "default": "var(--foreground)" },
+    { "prop": "accent", "label": "Mark colour", "type": "colour", "default": "var(--primary)" }
+  ]
+}

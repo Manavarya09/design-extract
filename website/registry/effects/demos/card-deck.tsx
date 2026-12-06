@@ -81,7 +81,7 @@ export default function Demo({ thumb, ...props }: CardDeckProps & { thumb?: bool
         <div className="mx-auto max-w-xl px-6 text-center">
           <h2 className="text-title font-pack-heading text-balance">What clinics say after a season with Harbor</h2>
           <p className="mx-auto mt-3 max-w-[44ch] text-body text-muted-foreground">
-            Drag the top card to either side, or use the buttons or the arrow keys.
+            Drag the top card to either side, tap a card behind it, or use the buttons or the arrow keys.
           </p>
         </div>
         <CardDeck label="What clinics say" {...props} cards={cards} className="mt-12 px-6 py-2" />

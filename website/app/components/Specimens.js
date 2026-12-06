@@ -92,7 +92,7 @@ export default function Specimens() {
             Six design systems,<br />
             <em style={{ fontStyle: 'italic', color: 'var(--accent)' }}>one format.</em>
           </h2>
-          <p className="prose" style={{ fontSize: 18, lineHeight: 1.5, maxWidth: '62ch' }}>
+          <p className="prose" style={{ fontSize: 18, lineHeight: 1.5, maxWidth: '44.64em' }}>
             Each specimen was crawled once and written to DTCG. The page accent below is
             pulled from the specimen&apos;s own extracted primary — the same{' '}
             <code className="mono" style={{ fontSize: 14 }}>semantic.color.action.primary</code>{' '}

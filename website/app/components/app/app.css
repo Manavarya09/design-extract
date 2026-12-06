@@ -27,7 +27,7 @@ html.dla-locked, html.dla-locked body { overflow: hidden; }
 
 .dla-skip {
   position: fixed; left: 12px; top: -60px; z-index: 100;
-  padding: 10px 14px; border-radius: 10px; background: var(--navy); color: #fff; font-weight: 600;
+  padding: 10px 14px; border-radius: 10px; background: var(--navy-fill); color: var(--on-fill); font-weight: 600;
 }
 .dla-skip:focus { top: 12px; color: #fff; }
 
@@ -87,9 +87,9 @@ html.dla-locked, html.dla-locked body { overflow: hidden; }
 .dla-upgrade-body { margin: 0 0 12px; font-size: 12.5px; line-height: 1.45; color: var(--fg-2); }
 .dla-upgrade-btn {
   display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px;
-  background: var(--navy); color: #fff; font-size: 12.5px; font-weight: 600;
+  background: var(--navy-fill); color: var(--on-fill); font-size: 12.5px; font-weight: 600;
 }
-.dla-upgrade-btn:hover { background: var(--navy-2); color: #fff; }
+.dla-upgrade-btn:hover { background: var(--navy-fill-2); color: var(--on-fill); }
 
 /* Folded to icons */
 .dla.is-collapsed .dla-side-inner { padding-left: 12px; padding-right: 12px; }
@@ -136,7 +136,7 @@ html.dla-locked, html.dla-locked body { overflow: hidden; }
   border: 1px solid var(--hairline-2); background: var(--surface); color: var(--fg); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
 }
 .dla-allow:hover { border-color: rgba(28, 31, 59, 0.3); }
-.dla-allow svg { flex: none; width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--lime); color: var(--navy); }
+.dla-allow svg { flex: none; width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--lime); color: var(--on-lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 .dla-allow b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .dla-allow-more { color: var(--ap-muted); padding-left: 8px; border-left: 1px solid var(--hairline-2); }
 .dla-allow.is-low svg { background: var(--purple-tint); color: var(--purple-ink); }
@@ -151,20 +151,20 @@ html.dla-locked, html.dla-locked body { overflow: hidden; }
 .dla-meter-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--fg-2); }
 .dla-meter-top b { color: var(--fg); font-weight: 650; font-variant-numeric: tabular-nums; }
 .dla-meter-bar { height: 6px; margin: 6px 0 4px; border-radius: 99px; background: var(--raised); overflow: hidden; }
-.dla-meter-bar span { display: block; height: 100%; border-radius: inherit; background: var(--navy); }
+.dla-meter-bar span { display: block; height: 100%; border-radius: inherit; background: var(--navy-fill); }
 .dla-meter-sub { font-size: 12px; color: var(--ap-muted); }
 
 .dla-avatar, .dla-avatar-ghost {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
-  border: 0; padding: 0; background: var(--navy); color: #fff; font: 700 13px/1 var(--ff-sans); cursor: pointer;
+  border: 0; padding: 0; background: var(--navy-fill); color: var(--on-fill); font: 700 13px/1 var(--ff-sans); cursor: pointer;
 }
 .dla-avatar-ghost { background: var(--raised); cursor: default; }
 .dla-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .dla-signin {
-  height: 36px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--navy); color: #fff;
+  height: 36px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--navy-fill); color: var(--on-fill);
   font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
 }
-.dla-signin:hover { background: var(--navy-2); }
+.dla-signin:hover { background: var(--navy-fill-2); }
 .dla-pop-menu { width: 248px; display: flex; flex-direction: column; }
 .dla-pop-menu a, .dla-pop-menu button {
   display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px;
@@ -176,7 +176,7 @@ html.dla-locked, html.dla-locked body { overflow: hidden; }
 .dla-pop-who b { font-size: 13.5px; }
 .dla-pop-who span { font-size: 12.5px; color: var(--ap-muted); }
 .dla-plan { justify-self: start; margin-top: 6px; padding: 2px 8px; border-radius: 99px; font-size: 11.5px !important; font-weight: 700; background: var(--raised); color: var(--fg-2) !important; }
-.dla-plan-pro, .dla-plan-team, .dla-plan-agency { background: var(--lime); color: var(--navy) !important; }
+.dla-plan-pro, .dla-plan-team, .dla-plan-agency { background: var(--lime); color: var(--navy) !important; --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 
 /* ---- main area: the tool pages, full width beside the sidebar -------- */
 
@@ -190,7 +190,7 @@ html.dla-locked, html.dla-locked body { overflow: hidden; }
 .dla-main .vt-title,
 .dla-main .acct-title { font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; margin: 0; }
 .dla-main .vt-title strong, .dla-main .acct-title strong { font-weight: 700; }
-.dla-main .vt-sub, .dla-main .acct-lede { margin: 6px 0 0; font-size: 14px; line-height: 1.5; max-width: 72ch; }
+.dla-main .vt-sub, .dla-main .acct-lede { margin: 6px 0 0; font-size: 14px; line-height: 1.5; max-width: 51.84em; }
 .dla-main .acct-lede { margin-bottom: 20px; }
 .dla-main .acct-subtitle { margin: 32px 0 12px; font-size: 17px; font-weight: 700; }
 .dla-main .vt-crumb { margin-bottom: 10px; font-size: 13px; }

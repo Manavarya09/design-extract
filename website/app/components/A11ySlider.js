@@ -90,7 +90,7 @@ export default function A11ySlider() {
           <h2 className="display" style={{ marginBottom: 'var(--r4)' }}>
             From score to fix.
           </h2>
-          <p className="prose" style={{ fontSize: 18, maxWidth: '62ch', color: 'var(--ink-2)' }}>
+          <p className="prose" style={{ fontSize: 18, maxWidth: '44.64em', color: 'var(--ink-2)' }}>
             Most tools hand you a failing contrast ratio. designlang hands you the next color in
             your own palette that passes AA. Drag to see the difference.
           </p>
@@ -236,7 +236,7 @@ export default function A11ySlider() {
                   marginTop: 'var(--r3)',
                   fontSize: 11,
                   color: 'var(--ink-3)',
-                  maxWidth: '52ch',
+                  maxWidth: '37.44em',
                 }}
               >
                 designlang only suggests colors that already exist in the extracted palette. No

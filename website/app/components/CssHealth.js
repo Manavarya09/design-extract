@@ -109,7 +109,7 @@ export default function CssHealth() {
           <h2 className="display" style={{ marginBottom: 'var(--r4)' }}>
             The stylesheet is the problem.
           </h2>
-          <p className="prose" style={{ fontSize: 18, maxWidth: '62ch', color: 'var(--ink-2)' }}>
+          <p className="prose" style={{ fontSize: 18, maxWidth: '44.64em', color: 'var(--ink-2)' }}>
             Most sites ship 40–90% unused CSS, long walls of <code>!important</code> escalations,
             and a specificity graph that rises forever. v7.0 surfaces all of it — not as a
             vanity score, but as exact declaration-level evidence.

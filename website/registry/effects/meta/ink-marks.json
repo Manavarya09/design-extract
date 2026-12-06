@@ -1,0 +1,21 @@
+{
+  "name": "Ink marks",
+  "component": "InkMarks",
+  "group": "Animated components",
+  "own": true,
+  "summary": "Draws pen marks round a headline one stroke at a time (a ring, a squiggle underline, an arrow, sparkles, an asterisk), each bent by a noise filter so it pools and skips like real ink.",
+  "access": "The headline is ordinary text in a real heading and reads as one sentence; every mark is decoration, hidden from screen readers. Nothing here takes focus, so there is nothing to reach with the keyboard. The pen waits until the headline is on screen and stops while it is off screen or the tab is hidden. With reduced motion every mark is shown already drawn and nothing moves.",
+  "controls": [
+    { "prop": "text", "label": "Headline", "type": "text", "default": "The whole week, booked in one sitting" },
+    { "prop": "circled", "label": "Words to ring", "type": "text", "default": "one sitting" },
+    { "prop": "underlined", "label": "Words to underline", "type": "text", "default": "whole week" },
+    { "prop": "scatter", "label": "Sparkles, asterisk and plus", "type": "toggle", "default": true },
+    { "prop": "arrow", "label": "Arrow", "type": "toggle", "default": true },
+    { "prop": "roughness", "label": "Ink roughness", "type": "range", "min": 0, "max": 8, "step": 0.5, "default": 3 },
+    { "prop": "thickness", "label": "Pen width", "type": "range", "min": 1.5, "max": 6, "step": 0.5, "default": 3 },
+    { "prop": "duration", "label": "Drawing time, seconds", "type": "range", "min": 0.8, "max": 6, "step": 0.2, "default": 3.2 },
+    { "prop": "loop", "label": "Draw again after a pause", "type": "toggle", "default": false },
+    { "prop": "color", "label": "Ink colour", "type": "colour", "default": "var(--foreground)" },
+    { "prop": "accent", "label": "Sparkle fill", "type": "colour", "default": "var(--primary)" }
+  ]
+}

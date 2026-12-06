@@ -1,7 +1,34 @@
 import * as React from "react"
 
 import { ScrollBox } from "../../preview/fx-host"
+import { photo } from "../../preview/photos"
 import { SidewaysGallery, type SidewaysGalleryProps } from "../sideways-gallery"
+
+const projects = [
+  { title: "Saltmarsh Ferry", caption: "A timetable people can read from the quay", picture: "lake-dock" },
+  { title: "Orchard Radio", caption: "A station site that starts playing in one tap", picture: "grapes" },
+  { title: "Field Notes Press", caption: "Forty pocket guides, one grid", picture: "typewriter" },
+  { title: "Lantern Hotel", caption: "Signs for a building with nine staircases", picture: "arches" },
+  { title: "Tidewater Bank", caption: "Opening an account in four screens", picture: "skyline" },
+]
+
+// The panels with their photographs. Each title names its project, so the
+// pictures carry no alt text. A wash of the page colour at the foot keeps the
+// panel number readable on any photograph.
+const panels = () =>
+  projects.map(({ picture, ...panel }) => ({
+    ...panel,
+    image: (
+      <div className="relative">
+        <img src={photo(picture)} alt="" className="size-full object-cover" loading="lazy" decoding="async" draggable={false} />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(to top, color-mix(in oklab, var(--background) 82%, transparent), transparent 46%)" }}
+        />
+      </div>
+    ),
+  }))
 
 export default function Demo(props: SidewaysGalleryProps & { thumb?: boolean }) {
   const { thumb, ...rest } = props
@@ -9,7 +36,7 @@ export default function Demo(props: SidewaysGalleryProps & { thumb?: boolean }) 
   if (thumb) {
     return (
       <ScrollBox className="h-screen" label="Selected work; scroll to move the row sideways">
-        <SidewaysGallery {...rest} panelWidth={560} />
+        <SidewaysGallery {...rest} panels={panels()} panelWidth={560} />
       </ScrollBox>
     )
   }
@@ -26,7 +53,7 @@ export default function Demo(props: SidewaysGalleryProps & { thumb?: boolean }) 
         </p>
       </div>
 
-      <SidewaysGallery {...rest}>
+      <SidewaysGallery {...rest} panels={panels()}>
         <p className="text-sm text-muted-foreground">Selected work, 2024 to 2026</p>
       </SidewaysGallery>
 

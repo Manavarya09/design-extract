@@ -4,7 +4,9 @@
 // Written for the library; no third-party code.
 // A pile of cards, fanned so the ones beneath peek out. Drag or flick the top
 // card to either side and it flies off, tucks in at the back of the pile, and
-// the rest move up. Buttons and the arrow keys do the same.
+// the rest move up. Buttons and the arrow keys do the same. The pile can also
+// be fanned up and to the right, leaning back in depth, and a tap on any card
+// that peeks out brings that one to the front.
 
 import * as React from "react"
 
@@ -25,8 +27,10 @@ export type CardDeckProps = {
   threshold?: number
   /** Thrown cards go to the back of the pile; when off, the deck ends at its last card. */
   loop?: boolean
-  /** Which way the pile is stacked: the cards beneath show below or above. */
-  stack?: "down" | "up"
+  /** Which way the pile is stacked: the cards beneath show below, above, or up and to the right, leaning back in depth. */
+  stack?: "down" | "up" | "corner"
+  /** A tap on a card that peeks out brings it to the front. */
+  tapToFront?: boolean
   /** The widest the cards get, in pixels. The space either side is where a thrown card flies. */
   maxWidth?: number
   /** Deal the next card by itself every couple of seconds, while nobody is using the deck. */
@@ -52,6 +56,7 @@ export function CardDeck({
   threshold = 110,
   loop = true,
   stack = "down",
+  tapToFront = true,
   maxWidth = 448,
   autoplay = false,
   controls = true,
@@ -79,6 +84,15 @@ export function CardDeck({
     (depth: number) => {
       const d = Math.max(depth, 0)
       const shown = Math.min(d, visible)
+      const hidden = { opacity: depth < 0 ? 0 : clamp(visible + 1 - d), zIndex: depth < 0 ? 0 : count - Math.round(d) }
+      // Up and to the right: each card a step further back, turned a little away.
+      if (stack === "corner") {
+        const step = (shown * offset).toFixed(2)
+        return {
+          transform: `perspective(900px) translate3d(${step}px, ${-step}px, 0) rotateY(${(-Math.min(shown * fan * 1.3, 22)).toFixed(2)}deg) rotateX(${Math.min(shown * fan, 16).toFixed(2)}deg) scale(${(1 - shown * 0.025).toFixed(4)})`,
+          ...hidden,
+        }
+      }
       const way = stack === "up" ? -1 : 1
       // Alternate sides, a little more with each card down.
       const turn = (r: number) => (r ? (r % 2 ? -1 : 1) * (0.6 + 0.4 * Math.ceil(r / 2)) * fan : 0)
@@ -86,8 +100,7 @@ export function CardDeck({
       const rotate = turn(low) + (turn(Math.min(low + 1, visible)) - turn(low)) * (shown - low)
       return {
         transform: `translate3d(0, ${(shown * offset * way).toFixed(2)}px, 0) scale(${(1 - shown * 0.045).toFixed(4)}) rotate(${rotate.toFixed(2)}deg)`,
-        opacity: depth < 0 ? 0 : clamp(visible + 1 - d),
-        zIndex: depth < 0 ? 0 : count - Math.round(d),
+        ...hidden,
       }
     },
     [visible, offset, fan, stack, count]
@@ -195,6 +208,14 @@ export function CardDeck({
     }
   }
 
+  // A tap on a card that peeks out: it comes to the front, and in a deck that
+  // loops the ones that were on top of it go round to the back.
+  const bring = (i: number) => {
+    if (drag.current?.held || i === index) return
+    flights.current.forEach((animation) => animation.finish())
+    setTop(i)
+  }
+
   // Dealing by itself. It waits while the pointer or the focus is on the deck.
   const busy = React.useRef(false)
   const deal = React.useRef(() => {})
@@ -293,6 +314,8 @@ export function CardDeck({
   }
 
   const room = Math.min(visible, Math.max(count - 1, 0)) * offset + 6
+  const space: React.CSSProperties =
+    stack === "corner" ? { maxWidth, paddingTop: room, paddingRight: room } : stack === "up" ? { maxWidth, paddingTop: room } : { maxWidth, paddingBottom: room }
 
   return (
     <div
@@ -309,25 +332,25 @@ export function CardDeck({
         tabIndex={0}
         onKeyDown={onKeyDown}
         className="mx-auto grid w-full rounded-card focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring"
-        style={stack === "up" ? { maxWidth, paddingTop: room } : { maxWidth, paddingBottom: room }}
+        style={space}
       >
         {list.map((card, i) => {
           const depth = depthOf(i, index)
           const p = pose(depth)
           const isTop = depth === 0
+          const peeks = tapToFront && depth > 0 && depth <= visible
           return (
             <div
               key={i}
               ref={(el) => {
                 els.current[i] = el
               }}
-              aria-hidden={isTop ? undefined : true}
-              inert={!isTop}
               className={cn(
                 "col-start-1 row-start-1 min-w-0 touch-pan-y rounded-card relative border border-input bg-card text-foreground shadow-[0_26px_60px_-34px_color-mix(in_oklab,var(--primary)_75%,transparent),inset_0_1px_0_color-mix(in_oklab,var(--foreground)_12%,transparent)] select-none",
-                isTop && count > 1 ? "cursor-grab active:cursor-grabbing" : "pointer-events-none"
+                isTop ? (count > 1 ? "cursor-grab active:cursor-grabbing" : "") : peeks ? "cursor-pointer" : "pointer-events-none"
               )}
-              style={{ transform: p.transform, opacity: p.opacity, zIndex: p.zIndex }}
+              style={{ transform: p.transform, opacity: p.opacity, zIndex: p.zIndex, transformOrigin: stack === "corner" ? "0% 100%" : undefined }}
+              onClick={peeks ? () => bring(i) : undefined}
               onPointerDown={isTop ? onPointerDown : undefined}
               onPointerMove={isTop ? onPointerMove : undefined}
               onPointerUp={isTop ? (event) => release(event, false) : undefined}
@@ -349,7 +372,10 @@ export function CardDeck({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[linear-gradient(155deg,color-mix(in_oklab,var(--primary)_22%,transparent),transparent_55%)]"
               />
-              {card}
+              {/* Only the top card can be read or used; the ones beneath are a picture of a pile. */}
+              <div aria-hidden={isTop ? undefined : true} inert={!isTop} className={isTop ? "contents" : "pointer-events-none contents"}>
+                {card}
+              </div>
             </div>
           )
         })}

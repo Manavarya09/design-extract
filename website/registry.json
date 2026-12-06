@@ -6771,6 +6771,54 @@
       }
     },
     {
+      "name": "scripted-card",
+      "type": "registry:ui",
+      "title": "Scripted card",
+      "description": "A pinned section where scrolling moves one card through a script: it goes to one side, turns a quarter turn, holds beside a panel of figures, then returns and grows as the background darkens.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/scripted-card.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/scripted-card.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
       "name": "signal-switchboard",
       "type": "registry:ui",
       "title": "Signal switchboard",
@@ -6784,6 +6832,54 @@
           "path": "registry/effects/signal-switchboard.tsx",
           "type": "registry:component",
           "target": "@components/effects/signal-switchboard.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "trading-round",
+      "type": "registry:ui",
+      "title": "Trading round",
+      "description": "A short playable round with made-up money: four made-up companies, a feed of news and rumours that may be denied, buy and sell buttons that move the price, live ink charts, a countdown and a result.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/trading-round.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/trading-round.tsx"
         },
         {
           "path": "registry/effects/lib/fx.ts",
@@ -6918,7 +7014,7 @@
       "name": "card-deck",
       "type": "registry:ui",
       "title": "Card deck",
-      "description": "A fanned pile of cards: drag or flick the top one aside and it flies off, tucks in at the back, and the rest spring up a place.",
+      "description": "A fanned pile of cards: drag or flick the top one aside and it tucks in at the back, or tap a card that peeks out to bring it forward.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -7299,6 +7395,54 @@
       }
     },
     {
+      "name": "bottom-sheet",
+      "type": "registry:ui",
+      "title": "Bottom sheet",
+      "description": "A sheet that rises from the bottom, follows a drag on its handle and closes on distance or a quick flick; where there is room it is a centred dialog.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/bottom-sheet.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/bottom-sheet.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
       "name": "figure-reel",
       "type": "registry:ui",
       "title": "Figure reel",
@@ -7408,6 +7552,54 @@
           "path": "registry/effects/icon-globe.tsx",
           "type": "registry:component",
           "target": "@components/effects/icon-globe.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "ink-marks",
+      "type": "registry:ui",
+      "title": "Ink marks",
+      "description": "Draws pen marks round a headline one stroke at a time (a ring, a squiggle underline, an arrow, sparkles, an asterisk), each bent by a noise filter so it pools and skips like real ink.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/ink-marks.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/ink-marks.tsx"
         },
         {
           "path": "registry/effects/lib/fx.ts",
@@ -7744,6 +7936,102 @@
           "path": "registry/effects/tilted-step-through.tsx",
           "type": "registry:component",
           "target": "@components/effects/tilted-step-through.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "tucking-bar",
+      "type": "registry:ui",
+      "title": "Tucking bar",
+      "description": "A floating top bar that tucks into a narrower pill once the page scrolls, with a menu button that crosses into an X and opens a blurred sheet of links on narrow screens.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/tucking-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/tucking-bar.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "waiting-rings",
+      "type": "registry:ui",
+      "title": "Waiting rings",
+      "description": "A waiting state for holding a phone near a reader: four rings spread in turn from a floating mark over a soft glow, then settle as a row of dots fills one by one.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/waiting-rings.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/waiting-rings.tsx"
         },
         {
           "path": "registry/effects/lib/fx.ts",

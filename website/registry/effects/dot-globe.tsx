@@ -1,7 +1,7 @@
 "use client"
 
 // designlang effects: Dot globe.
-// Written by the designlang author; no third-party code. Reworked from one of our own sites.
+// Written for this library by the designlang author; no third-party code.
 // A turning globe made of dots. Land is drawn as bright dots that breathe,
 // sea as a faint lattice; the colour runs from one accent to the other across
 // the face, the far side shows through, and pins pulse where you place them.
