@@ -3,6 +3,7 @@
 // awards score needs from the same file. Pure: no file system, no network.
 
 import { parseBrand, section, tableRows } from '../brands/parse.js';
+import { toHex } from '../../../src/slop/color.js';
 
 const COLOR = /rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g;
 
@@ -14,7 +15,10 @@ function gradientsOf(md) {
     const m = line.match(/((?:repeating-)?(?:linear|radial|conic)-gradient\(.+\))\s*(?:,\s*none)?;?\s*$/);
     if (!m || seen.has(m[1])) continue;
     seen.add(m[1]);
-    out.push({ raw: m[1], stops: (m[1].match(COLOR) || []).map((color) => ({ color })) });
+    // Distinct colours only: one colour fading to its own transparent form is
+    // a single stop, as the indigo-gradient check intends.
+    const stops = [...new Set((m[1].match(COLOR) || []).map((c) => toHex(c)).filter(Boolean))];
+    out.push({ raw: m[1], stops: stops.map((color) => ({ color })) });
   }
   return out;
 }
@@ -47,6 +51,8 @@ export function readingFrom(slug, md, tokens = null) {
       // had nothing to test, whatever percentage it printed.
       pairs: pairs ? { passing: Number(pairs[1]), failing: Number(pairs[2]) } : { passing: brand.a11y.passing.length, failing: brand.a11y.failing.length },
       failingDetail,
+      // Distinct colours painted on the page (the full inventory, not only the named roles).
+      colourCount: tableRows(section(section(md, 'Color Palette'), 'Full Color Inventory', 3)).filter(([hex]) => /^#[0-9a-f]{3,8}$/i.test(hex || '')).length || null,
       gradients: gradientsOf(md),
       headings: headingsOf(md),
       sections: sectionsOf(md),

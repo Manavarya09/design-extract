@@ -12,21 +12,9 @@
 import { scoreGeneric } from '../../../src/slop/score.js';
 import { DETECTORS } from '../../../src/slop/detectors.js';
 import { slopDesign } from './reading.js';
+import { METHOD_VERSION, CRAFTS, CRAFT_IDS, craftById } from './crafts.js';
 
-// Changes to weights, formulas or refusals bump this. Scores made under
-// different versions are never compared (see mostImproved in rank.js).
-export const METHOD_VERSION = '1.0';
-
-export const CRAFTS = [
-  { id: 'type', label: 'Type', award: 'Best type', weight: 20 },
-  { id: 'colour', label: 'Colour system', award: 'Best colour system', weight: 20 },
-  { id: 'system', label: 'Spacing and consistency', award: 'Most consistent system', weight: 20 },
-  { id: 'accessibility', label: 'Accessibility', award: 'Most accessible', weight: 20 },
-  { id: 'motion', label: 'Motion', award: 'Best motion', weight: 10 },
-  { id: 'originality', label: 'Least generic', award: 'Least generic', weight: 10 },
-];
-export const CRAFT_IDS = CRAFTS.map((c) => c.id);
-export const craftById = (id) => CRAFTS.find((c) => c.id === id) || null;
+export { METHOD_VERSION, CRAFTS, CRAFT_IDS, craftById };
 
 // The Slop Score checks a stored reading file can answer. The other checks
 // read page-level facts in the browser, which a stored reading does not hold.
@@ -40,7 +28,8 @@ const PLAIN_EASING = ['ease-in-out', 'ease-in'];
 
 const round1 = (n) => Math.round(n * 10) / 10;
 const cat = (reading, name) => reading.score?.categories.find((c) => c.name === name)?.score ?? null;
-const ev = (label, value, where) => ({ label, value: String(value), where });
+const clip = (v, n = 96) => (String(v).length > n ? `${String(v).slice(0, n - 1)}…` : String(v));
+const ev = (label, value, where) => ({ label, value: clip(value, 160), where });
 
 export function refusal(reading) {
   if (reading.blocked) {
@@ -82,6 +71,7 @@ function colourCraft(r) {
     score: cat(r, 'Color Discipline'),
     source: 'Design System Score: Color Discipline',
     evidence: [
+      ...(r.measured.colourCount ? [ev('Distinct colours on the page', r.measured.colourCount, 'Color Palette, Full Color Inventory')] : []),
       ev('Primary colour', r.colors.primary || 'none found', 'Color Palette, Primary Colors'),
       ev('Role colours', r.colors.roles.map((c) => `${c.role} ${c.hex}`).join(', ') || 'none', 'Color Palette, Primary Colors'),
       ev('Neutrals', r.colors.neutrals.length, 'Color Palette, Neutral Colors'),
@@ -158,11 +148,11 @@ function originalityCraft(r) {
   return {
     score: 100 - generic.score,
     source: `100 minus the Slop Score, on the ${GENERIC_DETECTORS.length} checks a stored reading can answer`,
-    slop: { score: generic.score, band: generic.band, checks: GENERIC_DETECTORS.length, flags: generic.flags.map((f) => ({ id: f.id, label: f.label, why: f.why, evidence: f.evidence })) },
+    slop: { score: generic.score, band: generic.band, checks: GENERIC_DETECTORS.length, flags: generic.flags.map((f) => ({ id: f.id, label: f.label, why: f.why, evidence: f.evidence.map((e) => ({ where: e.where, value: clip(e.value) })) })) },
     evidence: [
       ev('Slop Score', `${generic.score} (${generic.band})`, 'Slop Score'),
       ...(generic.flags.length
-        ? generic.flags.flatMap((f) => f.evidence.slice(0, 2).map((e) => ev(f.label, `${e.where}: ${e.value}`, 'Slop Score')))
+        ? generic.flags.flatMap((f) => f.evidence.slice(0, 2).map((e) => ev(f.label, `${e.where}: ${clip(e.value)}`, 'Slop Score')))
         : [ev('Generic tells found', `0 of ${GENERIC_DETECTORS.length} checks`, 'Slop Score')]),
     ],
   };

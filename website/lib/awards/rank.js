@@ -4,7 +4,7 @@
 // is a scored scoreReading() result and history is every scored read of the
 // site, oldest first, as { readAt, methodVersion, overall }.
 
-import { CRAFTS } from './score.js';
+import { CRAFTS } from './crafts.js';
 
 const valueOf = (site, craft) => (craft && craft !== 'overall' ? site.result.crafts[craft]?.score ?? null : site.result.overall);
 const byName = (a, b) => a.host.localeCompare(b.host);
