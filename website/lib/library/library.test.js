@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { CONTENTS, SECTION_COUNT } from '../packs/offer.js';
 import { GROUPS, SECTIONS, THEME_KEYS } from './sections.js';
 import { buildRegistry, publicRegistry, isPublicItem, isFree, FREE_SECTIONS, FREE_EFFECTS, REGISTRY_URL, installCommand } from './registry.js';
-import { FX_GROUPS, FX_ITEMS, FX_PLANNED, FX_KIT, FX_SOURCES, checkControls } from './effects.js';
+import { FX_GROUPS, FX_ITEMS, FX_PLANNED, FX_KIT, FX_SOURCES, HELD_EFFECTS, checkControls } from './effects.js';
 import { readdirSync } from 'node:fs';
 import { creditsMarkdown, CREDITS } from './credits.js';
 import { PACK_TOKENS } from '../packs/theme.js';
@@ -364,4 +364,25 @@ test('the switch offers Not fitted first and Your brand, and no other company', 
   assert.deepEqual(tabThemes('section').map((t) => t.key), ['none', 'yours']);
   assert.deepEqual(tabThemes('fx').map((t) => t.key), ['dl', 'none', 'yours']);
   assert.deepEqual(tabThemes('app').map((t) => t.key), ['none', 'dl', 'yours']);
+});
+
+test('held effects: source kept, absent from the catalogue, the routes, the registry and everything under public/', () => {
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
+  const shipped = [...walk('public/library-preview'), ...walk('public/r')];
+  const routes = indexableRoutes().map((r) => r.path);
+  const registry = readFileSync('registry.json', 'utf8');
+  const measured = Object.keys(JSON.parse(readFileSync('lib/library/readability.json', 'utf8')).sections);
+  for (const slug of HELD_EFFECTS) {
+    assert.ok(existsSync(`registry/effects/${slug}.tsx`), `${slug}: the source stays in the repo`);
+    assert.ok(!ALL_ITEMS.some((x) => x.slug === slug), `${slug} is in the catalogue`);
+    assert.ok(!FX_PLANNED.includes(slug), `${slug} is in the planned list`);
+    assert.ok(!routes.includes(`/library/${slug}`), `${slug} has a route`);
+    assert.ok(!registry.includes(slug), `${slug} is in registry.json`);
+    assert.ok(!measured.includes(slug), `${slug} is in the measurements`);
+    assert.ok(!creditsMarkdown().includes(slug), `${slug} is in the credits`);
+    for (const f of shipped) {
+      assert.ok(!f.includes(slug), `${slug}: ${f} ships`);
+      if (/\.(html|json)$/.test(f) || f.endsWith('preview-fx.mjs')) assert.ok(!readFileSync(f, 'utf8').includes(slug), `${slug} is named in ${f}`);
+    }
+  }
 });
