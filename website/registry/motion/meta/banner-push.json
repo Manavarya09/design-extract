@@ -1,0 +1,93 @@
+{
+  "name": "Banner push",
+  "component": "BannerPush",
+  "group": "Sheets and toasts",
+  "no": 71,
+  "summary": "A banner opens above the content and pushes it down, then closes faster. The layout changes at once; the banner and the content travel with transforms only.",
+  "access": "The banner opens inside a status region that is always in the page, so it is announced. Nothing takes focus and what is focused in the content stays focused while it moves. The banner's own button is reached with Tab.",
+  "reduced": "The content takes its new place at once. The banner fades in over 150ms and is gone at once.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "rare",
+  "feel": [
+    {
+      "key": "enter",
+      "label": "Open",
+      "kind": "curve",
+      "duration": "$duration",
+      "easing": "$easing",
+      "from": "the banner's height above",
+      "authority": "Common practice: a height opening takes 200 to 250ms on an ease-out, long enough to follow and short enough not to hold up the page"
+    },
+    {
+      "key": "exit",
+      "label": "Close",
+      "kind": "curve",
+      "duration": "$exitDuration",
+      "easing": "$easing",
+      "from": "in place",
+      "authority": "About 70% of the opening, as Material shortens its exits"
+    }
+  ],
+  "controls": [
+    {
+      "prop": "duration",
+      "label": "Open, ms",
+      "type": "range",
+      "min": 80,
+      "max": 800,
+      "step": 10,
+      "default": 250
+    },
+    {
+      "prop": "exitDuration",
+      "label": "Close, ms",
+      "type": "range",
+      "min": 50,
+      "max": 800,
+      "step": 10,
+      "default": 180
+    },
+    {
+      "prop": "easing",
+      "label": "Curve",
+      "type": "select",
+      "default": "ease-out",
+      "options": "EASINGS"
+    }
+  ],
+  "code": {
+    "css": [
+      "/* CSS alone has to animate the row's height, which lays the page out",
+      "   every frame. The component moves the content with a transform. */",
+      ".banner {",
+      "  display: grid;",
+      "  grid-template-rows: 0fr;",
+      "  transition: grid-template-rows {{exitDuration}}ms {{easing}};",
+      "}",
+      ".banner > * { overflow: hidden; min-height: 0; }",
+      ".banner[data-state=\"open\"] {",
+      "  grid-template-rows: 1fr;",
+      "  transition-duration: {{duration}}ms;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .banner { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence initial={false}>",
+      "  {open && (",
+      "    <motion.div",
+      "      role=\"status\"",
+      "      style={{ overflow: \"hidden\" }}",
+      "      initial={{ height: 0 }}",
+      "      animate={{ height: \"auto\", transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "      exit={{ height: 0, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "    >",
+      "      <p>Room 2 is running 20 minutes late.</p>",
+      "    </motion.div>",
+      "  )}",
+      "</AnimatePresence>"
+    ]
+  }
+}

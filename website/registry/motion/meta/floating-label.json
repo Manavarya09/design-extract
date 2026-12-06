@@ -1,0 +1,73 @@
+{
+  "name": "Floating label",
+  "component": "FloatingField",
+  "group": "Tabs and form controls",
+  "no": 110,
+  "summary": "A field's label rests where the text will go, then moves up and shrinks to three quarters when the field has focus or a value. Only translate and scale change.",
+  "access": "A real label tied to a real input, so the field is named for screen readers and a press on the label focuses it. The label is never replaced by a placeholder, so the name stays in view while typing.",
+  "reduced": "The label is in its new place and size at once.",
+  "trigger": "click",
+  "key": "a",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "move", "label": "Label", "kind": "curve", "duration": "$duration", "easing": "$easing", "to": "up $distance px, scale $scale", "authority": "Material 3's text field: the label goes from body size to label size (16 to 12, a scale of 0.75) in 150ms on the standard curve" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Duration, ms", "type": "range", "min": 0, "max": 600, "step": 10, "default": 150 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "cubic-bezier(0.2, 0, 0, 1)" },
+    { "prop": "scale", "label": "Shrinks to", "type": "range", "min": 0.6, "max": 0.9, "step": 0.01, "default": 0.75 },
+    { "prop": "distance", "label": "Moves up, px", "type": "range", "min": 8, "max": 16, "step": 1, "default": 12 }
+  ],
+  "code": {
+    "css": [
+      "/* <div class=\"field\"><input id=\"name\" placeholder=\" \"><label for=\"name\">Name</label></div> */",
+      ".field { position: relative; }",
+      ".field input { height: 56px; padding: 22px 14px 6px; font-size: 16px; }",
+      ".field label {",
+      "  position: absolute; left: 14px; top: 50%;",
+      "  translate: 0 -50%;",
+      "  transform-origin: left center;",
+      "  pointer-events: none;",
+      "  transition: translate {{duration}}ms {{easing}}, scale {{duration}}ms {{easing}};",
+      "}",
+      ".field input:focus + label,",
+      ".field input:not(:placeholder-shown) + label,",
+      ".field input:autofill + label {",
+      "  translate: 0 calc(-50% - {{distance}}px);",
+      "  scale: {{scale}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .field label { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "const up = focused || value !== \"\"",
+      "",
+      "<div className=\"field\">",
+      "  <input id=\"name\" value={value} onChange={(e) => setValue(e.target.value)}",
+      "    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />",
+      "  <motion.label",
+      "    htmlFor=\"name\"",
+      "    style={{ originX: 0 }}",
+      "    initial={false}",
+      "    animate={{ y: up ? -{{distance}} : 0, scale: up ? {{scale}} : 1 }}",
+      "    transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "  >",
+      "    Name",
+      "  </motion.label>",
+      "</div>"
+    ],
+    "reanimated": [
+      "const up = useSharedValue(0)",
+      "",
+      "// on focus, on blur, and when the value changes",
+      "up.value = withTiming(focused || value !== \"\" ? 1 : 0, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "",
+      "const label = useAnimatedStyle(() => ({",
+      "  transformOrigin: \"left center\",",
+      "  transform: [{ translateY: -{{distance}} * up.value }, { scale: 1 - (1 - {{scale}}) * up.value }],",
+      "}))"
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "name": "Optimistic add",
+  "component": "OptimisticAdd",
+  "group": "Lists",
+  "no": 100,
+  "summary": "A new row is in the list at once, dimmed, before the server answers. Confirmed, it firms up. Failed, it shakes its head, fades, and the gap closes.",
+  "access": "A plain list, named. The new row is announced politely when it arrives and again if it fails, and it is marked busy while it waits. Focus stays on the control that added it. The shake is never the only sign: the demo says what failed in words under the list.",
+  "reduced": "The row appears and firms up with a fade of 150ms or less. Nothing moves: the rows take their places at once and a failed row does not shake before it goes.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "confirm", "label": "Firms up", "kind": "curve", "duration": "$duration", "easing": "ease-out", "from": "opacity $dim", "authority": "Common practice for optimistic interfaces: 0.6 while it waits and 150ms to full strength, quick because nothing has changed for the person, only for the server" },
+    { "key": "open", "label": "Rows make room", "kind": "curve", "duration": 200, "easing": "cubic-bezier(0.2, 0, 0, 1)", "authority": "200ms on the Material 3 standard curve, the same as any list insert: the row does not wait for the server to appear" },
+    { "key": "shake", "label": "Failure shake", "kind": "curve", "duration": 360, "easing": "linear", "authority": "Common practice: four swings that die away in about a third of a second, long enough to be seen and too short to be a punishment. Then a 120ms fade while the gap closes" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Firms up, ms", "type": "range", "min": 50, "max": 600, "step": 10, "default": 150 },
+    { "prop": "dim", "label": "Strength while waiting", "type": "range", "min": 0.2, "max": 0.9, "step": 0.05, "default": 0.6 },
+    { "prop": "distance", "label": "Shake, px", "type": "range", "min": 2, "max": 16, "step": 1, "default": 6 }
+  ],
+  "code": {
+    "css": [
+      ".row { transition: opacity {{duration}}ms ease-out; }",
+      ".row[data-status=\"pending\"],",
+      ".row[data-status=\"failed\"] { opacity: {{dim}}; }",
+      "@starting-style { .row { opacity: 0; } }",
+      ".row[data-status=\"failed\"] { animation: no 360ms linear; }",
+      "@keyframes no {",
+      "  12% { translate: -{{distance}}px 0; }",
+      "  37% { translate: calc({{distance}}px * 0.52) 0; }",
+      "  62% { translate: calc({{distance}}px * -0.27) 0; }",
+      "  87% { translate: calc({{distance}}px * 0.14) 0; }",
+      "  100% { translate: 0 0; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .row[data-status=\"failed\"] { animation: none; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence initial={false}>",
+      "  {items.map((item) => (",
+      "    <motion.li",
+      "      key={item.id}",
+      "      layout",
+      "      initial={{ opacity: 0 }}",
+      "      animate={{",
+      "        opacity: item.status === \"confirmed\" ? 1 : {{dim}},",
+      "        x: item.status === \"failed\" ? [0, -{{distance}}, {{distance}} * 0.52, {{distance}} * -0.27, {{distance}} * 0.14, 0] : 0,",
+      "      }}",
+      "      exit={{ opacity: 0, transition: { duration: 0.12 } }}",
+      "      transition={{ opacity: { duration: {{duration|s}}, ease: \"easeOut\" }, x: { duration: 0.36 }, layout: { duration: 0.2, ease: [0.2, 0, 0, 1] } }}",
+      "      onAnimationComplete={() => item.status === \"failed\" && remove(item.id)}",
+      "    />",
+      "  ))}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const strength = useSharedValue({{dim}})",
+      "const x = useSharedValue(0)",
+      "",
+      "// confirmed",
+      "strength.value = withTiming(1, { duration: {{duration}}, easing: Easing.out(Easing.ease) })",
+      "// failed: shake, then take it out",
+      "x.value = withSequence(",
+      "  withTiming(-{{distance}}, { duration: 45 }),",
+      "  withTiming({{distance}} * 0.52, { duration: 90 }),",
+      "  withTiming({{distance}} * -0.27, { duration: 90 }),",
+      "  withTiming({{distance}} * 0.14, { duration: 90 }),",
+      "  withTiming(0, { duration: 45 }, () => runOnJS(remove)(id))",
+      ")",
+      "",
+      "const style = useAnimatedStyle(() => ({ opacity: strength.value, transform: [{ translateX: x.value }] }))"
+    ]
+  }
+}

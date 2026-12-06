@@ -1,0 +1,63 @@
+{
+  "name": "Snap back",
+  "component": "SnapBack",
+  "group": "Drag, gesture and scroll",
+  "no": 136,
+  "summary": "A visit card follows the pointer, resisting more the further it is pulled, and springs home from the speed it was let go at. It can be caught again mid-flight.",
+  "access": "The card is one tab stop, named after the visit, with a description saying it returns when let go. Holding an arrow key tugs it that way and letting go sends it home, so the motion is not for the pointer alone. Focus never moves. Nothing about the visit changes, so nothing is announced.",
+  "reduced": "It still follows the pointer, which is the person's own movement, and is back in its place at once on release.",
+  "trigger": "drag",
+  "key": "ArrowRight",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "snap", "label": "Return", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Motion's drag boundary spring, stiffness 500, with its damping raised from 10 to 28: firm enough for interface furniture, one small overshoot. It starts at the release velocity" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 500 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 28 },
+    { "prop": "distance", "label": "Furthest pull, px", "type": "range", "min": 40, "max": 320, "step": 10, "default": 140 }
+  ],
+  "code": {
+    "css": [
+      "/* CSS cannot follow a pointer or take its speed. Set --x and --y from",
+      "   pointermove while dragging; on release set both to 0 and let the",
+      "   baked spring run. It starts from rest: use a real spring for flicks. */",
+      ".card {",
+      "  touch-action: none;",
+      "  translate: var(--x, 0px) var(--y, 0px);",
+      "  transition: translate {{springMs}}ms {{springLinear}};",
+      "}",
+      ".card[data-dragging] { transition: none; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .card { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.div",
+      "  drag",
+      "  dragSnapToOrigin",
+      "  dragElastic={0.5}",
+      "  dragConstraints={{ top: 0, right: 0, bottom: 0, left: 0 }}",
+      "  dragTransition={{ bounceStiffness: {{stiffness}}, bounceDamping: {{damping}} }}",
+      "  whileDrag={{ cursor: \"grabbing\" }}",
+      "/>"
+    ],
+    "reanimated": [
+      "const x = useSharedValue(0)",
+      "const y = useSharedValue(0)",
+      "const spring = { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1 }",
+      "",
+      "const drag = Gesture.Pan()",
+      "  .onChange((e) => { x.value += e.changeX; y.value += e.changeY })",
+      "  .onEnd((e) => {",
+      "    x.value = withSpring(0, { ...spring, velocity: e.velocityX })",
+      "    y.value = withSpring(0, { ...spring, velocity: e.velocityY })",
+      "  })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  transform: [{ translateX: x.value }, { translateY: y.value }],",
+      "}))"
+    ]
+  }
+}

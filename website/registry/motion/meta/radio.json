@@ -1,0 +1,77 @@
+{
+  "name": "Radio",
+  "component": "MotionRadio",
+  "group": "Tabs and form controls",
+  "no": 109,
+  "summary": "The chosen radio's dot grows in from half size as its ring fills, and the dot of the one chosen before shrinks away in less time, so the choice is seen to move.",
+  "access": "The browser's own radio input with its look replaced: radios that share a name are one tab stop, the arrow keys move and choose, and each says whether it is chosen. Put the set in a fieldset with a legend. The dot is decoration.",
+  "reduced": "The dot and the fill are there, or gone, at once.",
+  "trigger": "click",
+  "key": "ArrowDown",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "enter", "label": "Dot in", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, scale $scale", "authority": "Common practice: 120 to 150ms ease-out from half size. A dot that grows from nothing reads as a blink, and one this small needs no longer" },
+    { "key": "exit", "label": "Dot out", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "opacity 1, scale 1", "authority": "The old dot leaves in about two thirds of the time, so the eye is on the new one" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "In, ms", "type": "range", "min": 0, "max": 600, "step": 10, "default": 150 },
+    { "prop": "exitDuration", "label": "Out, ms", "type": "range", "min": 0, "max": 600, "step": 10, "default": 100 },
+    { "prop": "scale", "label": "Grows from", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "ease-out" }
+  ],
+  "code": {
+    "css": [
+      "/* <span class=\"radio\"><input type=\"radio\" name=\"way\"><span class=\"dot\"></span></span> */",
+      ".radio { position: relative; display: inline-grid; place-items: center; }",
+      ".radio > * { grid-area: 1 / 1; }",
+      ".radio input {",
+      "  appearance: none; width: 20px; height: 20px; border-radius: 50%;",
+      "  border: 1px solid var(--input); background: var(--background);",
+      "  transition: background-color {{exitDuration}}ms ease-out;",
+      "}",
+      ".radio input:checked { background: var(--primary); transition-duration: {{duration}}ms; }",
+      ".radio .dot {",
+      "  width: 8px; height: 8px; border-radius: 50%; background: var(--primary-foreground);",
+      "  pointer-events: none;",
+      "  opacity: 0;",
+      "  scale: {{scale}};",
+      "  transition: opacity {{exitDuration}}ms {{easing}}, scale {{exitDuration}}ms {{easing}};",
+      "}",
+      ".radio input:checked + .dot { opacity: 1; scale: 1; transition-duration: {{duration}}ms; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .radio input, .radio .dot { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<label>",
+      "  <input type=\"radio\" name=\"way\" className=\"sr-only\" checked={on} onChange={choose} />",
+      "  <span className=\"ring\">",
+      "    <AnimatePresence initial={false}>",
+      "      {on && (",
+      "        <motion.span",
+      "          className=\"dot\"",
+      "          initial={{ opacity: 0, scale: {{scale}} }}",
+      "          animate={{ opacity: 1, scale: 1, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "          exit={{ opacity: 0, scale: {{scale}}, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "        />",
+      "      )}",
+      "    </AnimatePresence>",
+      "  </span>",
+      "</label>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(on ? 1 : 0)",
+      "",
+      "// when it is chosen",
+      "shown.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "// when another is chosen",
+      "shown.value = withTiming(0, { duration: {{exitDuration}}, easing: {{easing|rn}} })",
+      "",
+      "const dot = useAnimatedStyle(() => ({",
+      "  opacity: shown.value,",
+      "  transform: [{ scale: {{scale}} + (1 - {{scale}}) * shown.value }],",
+      "}))"
+    ]
+  }
+}

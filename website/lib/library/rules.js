@@ -38,3 +38,36 @@ export function lintEffect(src) {
   if (/requestAnimationFrame\(/.test(src) && !/cancelAnimationFrame\(/.test(src)) problems.push('starts a frame loop and never cancels it');
   return problems;
 }
+
+// The rules a motion keeps. `src` is the motion's file (or the kit, or a demo
+// with demo: true). A motion animates on purpose, so the line-by-line
+// motion-reduce rule of the components does not apply; instead the file must
+// handle reduced motion somewhere, and everything timed goes through the kit
+// so that slow motion reaches it.
+export function lintMotion(src, { demo = false, kit = false } = {}) {
+  const problems = lintSource(src).filter((p) => !/^animates without|^runs an animation outside/.test(p));
+  if (!demo && !src.startsWith('"use client"')) problems.push('must start with "use client"');
+  if (!demo) {
+    const head = src.split('\n').slice(0, 40).join('\n');
+    const adapted = /Adapted from /.test(head);
+    if (!adapted && !/no third-party code/.test(head)) problems.push('the header comment must say "no third-party code", or "Adapted from <library>" with its notice');
+    if (adapted && !(/Copyright/.test(head) && (/Permission is hereby granted, free of charge/.test(head) || /Licensed under the Apache License/.test(head)))) problems.push('an adapted file must keep the copyright line and the licence notice in its header');
+    if (adapted && !/Changes:/.test(head)) problems.push('an adapted file must say what was changed ("Changes: ...")');
+    if (!kit && !/useReducedMotion|prefersReducedMotion|motion-reduce:|prefers-reduced-motion|animation-timeline|usePresence|useFlip|useSpring|createSpring|\bflip\(/.test(src)) problems.push('does nothing about reduced motion');
+  }
+  if (/react-?bits|aceternity|hover\.dev|21st\.dev|tailwind ?plus|catalyst|animate-ui|gsap|animate\.css|easings\.net/i.test(src)) problems.push('mentions a library nothing may be taken from');
+  if (/\b(?:rgb|hsl|oklch|oklab)a?\(\s*[\d.]/.test(src)) problems.push('has a literal colour function; take colours from the theme');
+  if (/\u2014/.test(src)) problems.push('has an em dash');
+  const allowed = demo ? /^(?:react|@\/lib\/utils|\.\.\/[\w-]+|\.\/_harbor|\.\.\/lib\/motion|\.\.\/\.\.\/preview\/motion-host)$/ : /^(?:react|@\/lib\/utils|\.\/lib\/motion)$/;
+  for (const m of src.matchAll(/from "([^"]+)"/g)) if (!(kit ? m[1] === 'react' : allowed.test(m[1]))) problems.push(`imports ${m[1]}; a motion uses only react, @/lib/utils and ./lib/motion`);
+  if (/\btransition-all\b|transition:\s*all\b/.test(src)) problems.push('transitions every property (transition-all); name the ones that move');
+  if (!kit) {
+    // Timed things go through the kit, or slow motion would not reach them.
+    if (/\b(?:setTimeout|setInterval|requestAnimationFrame)\(/.test(src)) problems.push('starts its own timer or frame loop; use after(), every(), onFrame() or a spring from ./lib/motion');
+    if (/\.animate\(/.test(src)) problems.push('calls element.animate() itself; use animate() from ./lib/motion');
+  }
+  if (/addEventListener\(/.test(src) && !/removeEventListener\(/.test(src)) problems.push('adds a listener and never removes it');
+  if (/requestAnimationFrame\(/.test(src) && !/cancelAnimationFrame\(/.test(src)) problems.push('starts a frame loop and never cancels it');
+  if (/autoFocus|\bautofocus\b/.test(src)) problems.push('uses autofocus; focus moves only when a person acts');
+  return problems;
+}

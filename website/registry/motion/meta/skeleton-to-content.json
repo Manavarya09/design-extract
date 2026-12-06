@@ -1,0 +1,73 @@
+{
+  "name": "Skeleton to content",
+  "component": "SkeletonToContent",
+  "group": "Numbers and loading",
+  "no": 128,
+  "summary": "Real content replaces its placeholder with a short crossfade and no jump: both sit in one grid cell. While it waits, one slow sheen crosses all the placeholder's blocks in step.",
+  "access": "The region is marked aria-busy while it loads and a status line tells screen readers it is loading. The placeholder is hidden from them, and the content cannot be reached or focused until it has arrived.",
+  "reduced": "The placeholder's blocks are still, with no sheen, and the swap is a plain fade of 150ms or less.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "swap", "label": "Crossfade", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "placeholder opacity 1, content opacity 0, same box", "authority": "Common practice: a 200ms crossfade between layers of identical size, Material 3's short4 duration, so the page does not blink and nothing shifts" },
+    { "key": "sheen", "label": "Sheen, one pass", "kind": "curve", "duration": "$shimmer", "easing": "linear", "authority": "Common practice: a 1.5 to 2 second linear sweep, all blocks in step. Slow enough to say waiting without asking to be watched" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Crossfade, ms", "type": "range", "min": 0, "max": 800, "step": 10, "default": 200 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "ease-out", "options": "EASINGS" },
+    { "prop": "shimmer", "label": "Sheen, ms", "type": "range", "min": 600, "max": 4000, "step": 100, "default": 1800 }
+  ],
+  "code": {
+    "css": [
+      "/* Placeholder and content share one cell, so the box never changes size. */",
+      ".swap { display: grid; }",
+      ".swap > * { grid-area: 1 / 1; transition: opacity {{duration}}ms {{easing}}; }",
+      ".swap[aria-busy=\"true\"] > .content,",
+      ".swap[aria-busy=\"false\"] > .skeleton { opacity: 0; }",
+      "",
+      "/* background-attachment: fixed puts every block's sheen on one band. */",
+      ".bone {",
+      "  background: linear-gradient(100deg, transparent 35%, var(--sheen) 50%, transparent 65%) var(--bone);",
+      "  background-size: 200vw 100%;",
+      "  background-attachment: fixed;",
+      "  animation: sheen {{shimmer}}ms linear infinite;",
+      "}",
+      "@keyframes sheen {",
+      "  from { background-position: 100vw 0; }",
+      "  to { background-position: -100vw 0; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .bone { animation: none; }",
+      "  .swap > * { transition-duration: min({{duration}}ms, 150ms); }",
+      "}"
+    ],
+    "motion": [
+      "<div aria-busy={loading} style={{ display: \"grid\" }}>",
+      "  <AnimatePresence initial={false}>",
+      "    <motion.div",
+      "      key={loading ? \"skeleton\" : \"content\"}",
+      "      style={{ gridArea: \"1 / 1\" }}",
+      "      initial={{ opacity: 0 }}",
+      "      animate={{ opacity: 1 }}",
+      "      exit={{ opacity: 0 }}",
+      "      transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "    >",
+      "      {loading ? <VisitsSkeleton /> : <Visits />}",
+      "    </motion.div>",
+      "  </AnimatePresence>",
+      "</div>"
+    ],
+    "reanimated": [
+      "const here = useSharedValue(0)",
+      "",
+      "useEffect(() => {",
+      "  here.value = withTiming(loading ? 0 : 1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "}, [loading])",
+      "",
+      "// Both layers fill the same box: the placeholder is absolutely placed over the content.",
+      "const content = useAnimatedStyle(() => ({ opacity: here.value }))",
+      "const skeleton = useAnimatedStyle(() => ({ opacity: 1 - here.value }))"
+    ]
+  }
+}

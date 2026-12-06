@@ -1,0 +1,65 @@
+{
+  "name": "Tooltip",
+  "component": "Tooltip",
+  "group": "Overlays",
+  "no": 51,
+  "summary": "A button's name fades in above it after the pointer has rested there. Slide to a neighbouring button and its name is there at once, with no wait and no animation.",
+  "access": "The words are the button's accessible name, so a screen reader has them without the tooltip; the bubble itself is hidden from it. Keyboard focus shows the tooltip with no wait, Escape hides it, and focus never moves. Touch does not open it.",
+  "reduced": "It fades in and out and does not grow. The wait and the handoff are unchanged.",
+  "trigger": "hover",
+  "overlay": true,
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "delay": "$delay", "from": "opacity 0, scale $scale", "authority": "125ms ease-out from 97% is common practice for tooltips (Base UI's examples are close); the wait is inside the 300 to 700ms that Radix and Base UI default to" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "opacity 1", "authority": "Common practice: a tooltip leaves in about two thirds of its entrance and does not shrink, so it is gone before the pointer reaches anything else" },
+    { "key": "handoff", "label": "Handoff", "kind": "curve", "duration": 1, "easing": "linear", "authority": "No wait and no animation for the next tooltip within 300ms of the last, as Radix's skip delay and Base UI's instant state do" }
+  ],
+  "controls": [
+    { "prop": "delay", "label": "Wait, ms", "type": "range", "min": 0, "max": 600, "step": 20, "default": 400 },
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 40, "max": 500, "step": 5, "default": 125 },
+    { "prop": "exitDuration", "label": "Exit, ms", "type": "range", "min": 20, "max": 500, "step": 5, "default": 80 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "ease-out", "options": "EASINGS" },
+    { "prop": "scale", "label": "Grows from", "type": "range", "min": 0.5, "max": 1, "step": 0.01, "default": 0.97 }
+  ],
+  "code": {
+    "css": [
+      "/* Add the element on hover: the wait is the transition's delay. Set",
+      "   --wait to 0 on keyboard focus. Set data-instant when another tooltip",
+      "   was open in the last 300ms: no wait and no animation. */",
+      ".tooltip {",
+      "  --wait: {{delay}}ms;",
+      "  transform-origin: bottom center;",
+      "  opacity: 1;",
+      "  scale: 1;",
+      "  transition: opacity {{duration}}ms {{easing}} var(--wait), scale {{duration}}ms {{easing}} var(--wait);",
+      "}",
+      "@starting-style {",
+      "  .tooltip { opacity: 0; scale: {{scale}}; }",
+      "}",
+      ".tooltip[data-state=\"closed\"] {",
+      "  opacity: 0;",
+      "  transition: opacity {{exitDuration}}ms {{easing}};",
+      "}",
+      ".tooltip[data-instant] { transition: none; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  @starting-style { .tooltip { scale: 1; } }",
+      "}"
+    ],
+    "motion": [
+      "// instant: another tooltip was open in the last 300ms",
+      "<AnimatePresence>",
+      "  {open && (",
+      "    <motion.span",
+      "      role=\"tooltip\"",
+      "      style={{ transformOrigin: \"bottom center\" }}",
+      "      initial={instant ? false : { opacity: 0, scale: {{scale}} }}",
+      "      animate={{ opacity: 1, scale: 1 }}",
+      "      exit={{ opacity: 0, transition: { duration: instant ? 0 : {{exitDuration|s}} } }}",
+      "      transition={{ duration: {{duration|s}}, ease: {{easing|motion}}, delay: instant ? 0 : {{delay|s}} }}",
+      "    />",
+      "  )}",
+      "</AnimatePresence>"
+    ]
+  }
+}

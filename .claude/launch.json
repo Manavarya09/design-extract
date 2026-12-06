@@ -65,6 +65,20 @@
         "4200"
       ],
       "port": 4200
+    },
+    {
+      "name": "motion-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "website",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "4210"
+      ],
+      "port": 4210
     }
   ]
 }

@@ -1,0 +1,78 @@
+{
+  "name": "Step progress",
+  "component": "StepProgress",
+  "group": "Tabs and form controls",
+  "no": 116,
+  "summary": "Moving on a step fills the line to the next marker in 300ms, and the marker pops as the line arrives. Going back is quicker: the marker and the line leave together.",
+  "access": "An ordered list named for the flow. The current step says it is the current step, and each step's name is read with done, now or to do. The line and the numbers are decoration. The buttons that move between steps are yours.",
+  "reduced": "The line is full and the marker is filled at once; nothing grows or pops.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Line fills", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "Common practice: 300ms ease-out, the large step on a 100, 150, 200, 300 scale, because the line covers the most distance on the screen" },
+    { "key": "pop", "label": "Marker pops", "kind": "curve", "duration": "$popDuration", "easing": "cubic-bezier(0.3, 1.4, 0.6, 1)", "delay": "$duration", "from": "opacity 0, scale 0.5", "authority": "Common practice: a 150ms pop from half size with a small overshoot, held back until the line has arrived so cause comes before effect" },
+    { "key": "exit", "label": "Going back", "kind": "curve", "duration": "$exitDuration", "easing": "ease-out", "authority": "Leaving takes half the fill and has no sequence: the person has already moved on" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Line, ms", "type": "range", "min": 50, "max": 1000, "step": 10, "default": 300 },
+    { "prop": "popDuration", "label": "Pop, ms", "type": "range", "min": 0, "max": 600, "step": 10, "default": 150 },
+    { "prop": "exitDuration", "label": "Back, ms", "type": "range", "min": 0, "max": 600, "step": 10, "default": 150 },
+    { "prop": "easing", "label": "Line curve", "type": "select", "options": "EASINGS", "default": "ease-out" }
+  ],
+  "code": {
+    "css": [
+      "/* Set data-on on a line when the step after it is reached, and on a marker when its step is. */",
+      ".line {",
+      "  transform-origin: left;",
+      "  scale: 0 1;",
+      "  transition: scale {{exitDuration}}ms ease-out;",
+      "}",
+      ".line[data-on] { scale: 1 1; transition: scale {{duration}}ms {{easing}}; }",
+      ".marker {",
+      "  opacity: 0;",
+      "  scale: 0.5;",
+      "  transition: scale {{exitDuration}}ms ease-out, opacity {{exitDuration}}ms ease-out;",
+      "}",
+      ".marker[data-on] {",
+      "  opacity: 1;",
+      "  scale: 1;",
+      "  transition: scale {{popDuration}}ms cubic-bezier(0.3, 1.4, 0.6, 1) {{duration}}ms, opacity {{popDuration}}ms ease-out {{duration}}ms;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .line, .marker, .line[data-on], .marker[data-on] { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.span",
+      "  className=\"line\"",
+      "  style={{ originX: 0 }}",
+      "  initial={false}",
+      "  animate={{ scaleX: reached ? 1 : 0 }}",
+      "  transition={reached ? { duration: {{duration|s}}, ease: {{easing|motion}} } : { duration: {{exitDuration|s}}, ease: \"easeOut\" }}",
+      "/>",
+      "<motion.span",
+      "  className=\"marker\"",
+      "  initial={false}",
+      "  animate={{ opacity: reached ? 1 : 0, scale: reached ? 1 : 0.5 }}",
+      "  transition={reached",
+      "    ? { duration: {{popDuration|s}}, delay: {{duration|s}}, ease: [0.3, 1.4, 0.6, 1] }",
+      "    : { duration: {{exitDuration|s}}, ease: \"easeOut\" }}",
+      "/>"
+    ],
+    "reanimated": [
+      "const line = useSharedValue(0)",
+      "const marker = useSharedValue(0)",
+      "",
+      "// on to the next step",
+      "line.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "marker.value = withDelay({{duration}}, withTiming(1, { duration: {{popDuration}}, easing: Easing.bezier(0.3, 1.4, 0.6, 1) }))",
+      "// back",
+      "line.value = withTiming(0, { duration: {{exitDuration}} })",
+      "marker.value = withTiming(0, { duration: {{exitDuration}} })",
+      "",
+      "const lineStyle = useAnimatedStyle(() => ({ transformOrigin: \"left\", transform: [{ scaleX: line.value }] }))",
+      "const markerStyle = useAnimatedStyle(() => ({ opacity: Math.min(marker.value, 1), transform: [{ scale: 0.5 + 0.5 * marker.value }] }))"
+    ]
+  }
+}

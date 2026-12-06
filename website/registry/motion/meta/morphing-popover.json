@@ -1,0 +1,65 @@
+{
+  "name": "Morphing popover",
+  "component": "MorphingPopover",
+  "group": "Overlays",
+  "no": 55,
+  "summary": "The button itself grows into the panel it opens, on a spring, and shrinks back into the button. Its label stays put; the rest of the panel fades in 100ms after the growth starts.",
+  "access": "The button says it opens a dialog and whether it is open. Opening it moves focus to the first field; Escape, Cancel or a press outside closes it and focus returns to the button, which is the same element throughout. The panel is named by the label it grew from.",
+  "reduced": "The panel is there, and gone, at once: no growing, and its contents do not fade.",
+  "trigger": "click",
+  "overlay": true,
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "morph", "label": "Growth", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "A 0.35 second spring with a bounce of 0.1: the shared-element layout spring Motion's layoutId examples use for a button that becomes a panel" },
+    { "key": "content", "label": "Contents", "kind": "curve", "duration": 200, "easing": "ease-out", "delay": "$contentDelay", "authority": "Common practice: contents fade in about 100ms after the container starts to grow, so nothing is read while it moves, and leave in 75ms" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 322 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 32 },
+    { "prop": "contentDelay", "label": "Contents wait, ms", "type": "range", "min": 0, "max": 400, "step": 10, "default": 100 }
+  ],
+  "code": {
+    "css": [
+      "/* The panel lies over the button at full size and is cut down to the",
+      "   button's box. Set --cut-x and --cut-y to the difference in size. A",
+      "   spring baked into linear() loses its speed when interrupted. */",
+      ".panel {",
+      "  clip-path: inset(0 var(--cut-x) var(--cut-y) 0 round 10px);",
+      "  transition: clip-path {{springMs}}ms {{springLinear}};",
+      "}",
+      ".panel[data-state=\"open\"] { clip-path: inset(0 0 0 0 round 10px); }",
+      ".panel-contents {",
+      "  opacity: 0;",
+      "  transition: opacity 75ms ease-out;",
+      "}",
+      ".panel[data-state=\"open\"] .panel-contents {",
+      "  opacity: 1;",
+      "  transition: opacity 200ms ease-out {{contentDelay}}ms;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .panel, .panel-contents { transition: none !important; }",
+      "}"
+    ],
+    "motion": [
+      "const spring = { type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }",
+      "",
+      "// One layoutId, on whichever of the two is in the page.",
+      "{open ? (",
+      "  <motion.div layoutId=\"note\" role=\"dialog\" transition={spring}>",
+      "    <motion.span layoutId=\"note-label\" transition={spring}>Add a note</motion.span>",
+      "    <motion.div",
+      "      initial={{ opacity: 0 }}",
+      "      animate={{ opacity: 1, transition: { duration: 0.2, delay: {{contentDelay|s}} } }}",
+      "    >",
+      "      {children}",
+      "    </motion.div>",
+      "  </motion.div>",
+      ") : (",
+      "  <motion.button layoutId=\"note\" transition={spring} onClick={() => setOpen(true)}>",
+      "    <motion.span layoutId=\"note-label\" transition={spring}>Add a note</motion.span>",
+      "  </motion.button>",
+      ")}"
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "name": "Button loading",
+  "component": "LoadingButton",
+  "group": "Numbers and loading",
+  "no": 125,
+  "summary": "While its work is under way a button's label fades out where it stands and a spinner takes its place. The button keeps its width, and the label returns when the work is done.",
+  "access": "A real button that stays focusable while busy: it is marked aria-busy and aria-disabled and ignores presses, so focus is never lost. A status line beside it tells screen readers what it is doing. The spinner is decoration.",
+  "reduced": "The label and the indicator swap with a plain fade, and nothing turns: three dots breathe in opacity where the spinner would be.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "swap", "label": "Swap", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "label to opacity 0, scale 0.95; spinner from opacity 0, scale 0.5", "authority": "Common practice: a swap inside a control is a small change, so it takes 150ms, the top of Material 3's short durations, on the standard decelerate curve" },
+    { "key": "turn", "label": "Spinner, one turn", "kind": "curve", "duration": "$spin", "easing": "linear", "authority": "Common practice: 0.6 to 0.8 seconds a turn at a steady rate reads as working without looking hurried" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Swap, ms", "type": "range", "min": 0, "max": 600, "step": 10, "default": 150 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0, 0, 0, 1)", "options": "EASINGS" },
+    { "prop": "spin", "label": "One turn, ms", "type": "range", "min": 300, "max": 2000, "step": 50, "default": 700 }
+  ],
+  "code": {
+    "css": [
+      ".button { position: relative; }",
+      "/* The label stays in the layout, so the width cannot change. */",
+      ".button .label, .button .spinner {",
+      "  transition: opacity {{duration}}ms {{easing}}, scale {{duration}}ms {{easing}};",
+      "}",
+      ".button .spinner {",
+      "  position: absolute; inset: 0; display: grid; place-items: center;",
+      "  opacity: 0; scale: 0.5;",
+      "}",
+      ".button[aria-busy=\"true\"] .label { opacity: 0; scale: 0.95; }",
+      ".button[aria-busy=\"true\"] .spinner { opacity: 1; scale: 1; }",
+      ".button .spinner svg { animation: turn {{spin}}ms linear infinite; }",
+      "@keyframes turn { to { rotate: 1turn; } }",
+      "@keyframes breathe { 50% { opacity: 0.3; } }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .button .label, .button .spinner { scale: 1; transition-property: opacity; }",
+      "  .button .spinner svg { animation: breathe 1200ms ease-in-out infinite; }",
+      "}"
+    ],
+    "motion": [
+      "<button aria-busy={loading} style={{ position: \"relative\" }}>",
+      "  <motion.span",
+      "    animate={{ opacity: loading ? 0 : 1, scale: loading ? 0.95 : 1 }}",
+      "    transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "  >",
+      "    Move visit",
+      "  </motion.span>",
+      "  <AnimatePresence>",
+      "    {loading && (",
+      "      <motion.span",
+      "        style={{ position: \"absolute\", inset: 0, display: \"grid\", placeItems: \"center\" }}",
+      "        initial={{ opacity: 0, scale: 0.5 }}",
+      "        animate={{ opacity: 1, scale: 1 }}",
+      "        exit={{ opacity: 0, scale: 0.5 }}",
+      "        transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "      >",
+      "        <motion.svg animate={{ rotate: 360 }} transition={{ duration: {{spin|s}}, ease: \"linear\", repeat: Infinity }} />",
+      "      </motion.span>",
+      "    )}",
+      "  </AnimatePresence>",
+      "</button>"
+    ],
+    "reanimated": [
+      "const busy = useSharedValue(0)",
+      "const turn = useSharedValue(0)",
+      "",
+      "useEffect(() => {",
+      "  busy.value = withTiming(loading ? 1 : 0, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "  turn.value = loading ? withRepeat(withTiming(360, { duration: {{spin}}, easing: Easing.linear }), -1) : 0",
+      "}, [loading])",
+      "",
+      "const label = useAnimatedStyle(() => ({ opacity: 1 - busy.value, transform: [{ scale: 1 - 0.05 * busy.value }] }))",
+      "const spinner = useAnimatedStyle(() => ({",
+      "  opacity: busy.value,",
+      "  transform: [{ scale: 0.5 + 0.5 * busy.value }, { rotate: `${turn.value}deg` }],",
+      "}))"
+    ]
+  }
+}

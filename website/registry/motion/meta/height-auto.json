@@ -1,0 +1,70 @@
+{
+  "name": "Height auto",
+  "component": "HeightAuto",
+  "group": "Layout and shared elements",
+  "no": 74,
+  "summary": "A card grows or shrinks to fit new content while the old content fades out and the new fades in. No height is animated: the surface is scaled and the content uncovered.",
+  "access": "The button that changes the content says whether the full summary is shown and keeps focus while the card resizes. The content that is leaving is inert and hidden from screen readers while it fades.",
+  "reduced": "The card is its new size at once; the content changes with a fade of 150ms or less.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "resize", "label": "Height", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "Common practice for a container that resizes around new content: 200 to 300ms on an ease-out, short because the content is what was asked for. The default curve is the standard quintic ease-out" },
+    { "key": "content", "label": "New content", "kind": "curve", "duration": "$duration", "easing": "ease-out", "from": "opacity 0", "authority": "The new content fades in over the resize and the old is gone in half that time, so the two are not read together" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Duration, ms", "type": "range", "min": 80, "max": 800, "step": 10, "default": 250 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "cubic-bezier(0.23, 1, 0.32, 1)" }
+  ],
+  "code": {
+    "css": [
+      "/* In CSS the height itself is animated, which lays the page out every",
+      "   frame. interpolate-size lets a transition reach height: auto. */",
+      ":root { interpolate-size: allow-keywords; }",
+      ".card-body {",
+      "  height: auto;",
+      "  overflow: clip;",
+      "  transition: height {{duration}}ms {{easing}};",
+      "}",
+      ".card-body > * { transition: opacity {{duration}}ms ease-out; }",
+      "@starting-style {",
+      "  .card-body > * { opacity: 0; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .card-body { transition: none; }",
+      "  .card-body > * { transition-duration: 150ms; }",
+      "}"
+    ],
+    "motion": [
+      "const resize = { duration: {{duration|s}}, ease: {{easing|motion}} }",
+      "",
+      "<motion.div layout transition={resize} style={{ borderRadius: 12 }}>",
+      "  <motion.header layout=\"position\" transition={resize}>{header}</motion.header>",
+      "  <AnimatePresence mode=\"popLayout\" initial={false}>",
+      "    <motion.div",
+      "      key={contentKey}",
+      "      layout=\"position\"",
+      "      initial={{ opacity: 0 }}",
+      "      animate={{ opacity: 1, transition: { duration: {{duration|s}}, ease: \"easeOut\" } }}",
+      "      exit={{ opacity: 0, transition: { duration: {{duration|s}} / 2 } }}",
+      "    >",
+      "      {children}",
+      "    </motion.div>",
+      "  </AnimatePresence>",
+      "  <motion.footer layout=\"position\" transition={resize}>{footer}</motion.footer>",
+      "</motion.div>"
+    ],
+    "reanimated": [
+      "const resize = LinearTransition.duration({{duration}}).easing({{easing|rn}})",
+      "",
+      "<Animated.View layout={resize}>",
+      "  {header}",
+      "  <Animated.View key={contentKey} entering={FadeIn.duration({{duration}})} exiting={FadeOut.duration({{duration}} / 2)}>",
+      "    {children}",
+      "  </Animated.View>",
+      "  <Animated.View layout={resize}>{footer}</Animated.View>",
+      "</Animated.View>"
+    ]
+  }
+}

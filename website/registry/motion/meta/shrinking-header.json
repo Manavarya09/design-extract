@@ -1,0 +1,62 @@
+{
+  "name": "Shrinking header",
+  "component": "ShrinkingHeader",
+  "group": "Drag, gesture and scroll",
+  "no": 146,
+  "summary": "A panel's tall header condenses to a short bar over the first 96px of scroll: the title shrinks into the top row, its second line fades, the bottom edge rises.",
+  "access": "The panel is a region named after its title, with a tab stop, so the keyboard scrolls it. The title is a real heading at every size and the header's buttons stay where they are and stay reachable. Nothing takes or moves focus.",
+  "reduced": "No in-between sizes: the header is tall at the top and becomes the short bar in one step once the stretch has been scrolled.",
+  "trigger": "scroll",
+  "frequency": "every time",
+  "feel": [
+    { "key": "condense", "label": "Size against scroll", "kind": "curve", "unit": "px", "duration": "$distance", "easing": "linear", "from": "112px tall, title at full size", "authority": "The Material 3 large top app bar, which gives up its extra height as the content scrolls under it; 80 to 120px of scroll is the usual stretch. It is linear and tied to the scroll, so the length shown here is pixels scrolled, not milliseconds" }
+  ],
+  "controls": [
+    { "prop": "distance", "label": "Scroll stretch, px", "type": "range", "min": 40, "max": 240, "step": 8, "default": 96 },
+    { "prop": "scale", "label": "Title, condensed", "type": "range", "min": 0.6, "max": 1, "step": 0.01, "default": 0.8 }
+  ],
+  "code": {
+    "css": [
+      ".header { position: sticky; top: 0; height: 112px; }",
+      ".plate, .title {",
+      "  animation: linear both;",
+      "  animation-timeline: scroll(nearest block);",
+      "  animation-range: 0px {{distance}}px;",
+      "}",
+      ".plate { animation-name: plate; }",
+      ".title { animation-name: title; transform-origin: left; }",
+      "@keyframes plate { to { translate: 0 -56px; } }",
+      "@keyframes title { to { translate: 0 -38px; scale: {{scale}}; } }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .plate, .title { animation-timing-function: step-end; }",
+      "}"
+    ],
+    "motion": [
+      "const panel = useRef(null)",
+      "const { scrollY } = useScroll({ container: panel })",
+      "const plateY = useTransform(scrollY, [0, {{distance}}], [0, -56], { clamp: true })",
+      "const titleY = useTransform(scrollY, [0, {{distance}}], [0, -38], { clamp: true })",
+      "const titleScale = useTransform(scrollY, [0, {{distance}}], [1, {{scale}}], { clamp: true })",
+      "",
+      "<header style={{ position: \"sticky\", top: 0, height: 112 }}>",
+      "  <motion.div className=\"plate\" style={{ y: plateY }} />",
+      "  <motion.h2 style={{ y: titleY, scale: titleScale, transformOrigin: \"left\" }}>{title}</motion.h2>",
+      "</header>"
+    ],
+    "reanimated": [
+      "const y = useSharedValue(0)",
+      "const onScroll = useAnimatedScrollHandler((e) => { y.value = e.contentOffset.y })",
+      "",
+      "const plate = useAnimatedStyle(() => ({",
+      "  transform: [{ translateY: interpolate(y.value, [0, {{distance}}], [0, -56], Extrapolation.CLAMP) }],",
+      "}))",
+      "const heading = useAnimatedStyle(() => ({",
+      "  transformOrigin: \"left\",",
+      "  transform: [",
+      "    { translateY: interpolate(y.value, [0, {{distance}}], [0, -38], Extrapolation.CLAMP) },",
+      "    { scale: interpolate(y.value, [0, {{distance}}], [1, {{scale}}], Extrapolation.CLAMP) },",
+      "  ],",
+      "}))"
+    ]
+  }
+}

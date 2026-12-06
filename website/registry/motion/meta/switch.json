@@ -1,0 +1,71 @@
+{
+  "name": "Switch",
+  "component": "MotionSwitch",
+  "group": "Tabs and form controls",
+  "no": 107,
+  "summary": "A switch whose thumb slides across on a fast spring while the track fades to its new colour. Held down, the thumb widens toward the side it is going to.",
+  "access": "A button with the switch role: it says on or off, takes its name from the text beside it, and Space or Enter flips it. Focus stays on it while the thumb moves. The thumb is decoration and hidden from screen readers.",
+  "reduced": "The thumb is at its new place at once and does not widen on the way; the colours change with no fade.",
+  "trigger": "click",
+  "key": " ",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "move", "label": "Thumb", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Material 3's fast spatial spring, the one for small components: stiffness 1400 at a damping ratio of 0.9" },
+    { "key": "colour", "label": "Track colour", "kind": "curve", "duration": "$duration", "easing": "ease-out", "authority": "Material 3 moves colour on its fast effects spring (3800, ratio 1), which has no overshoot and settles in about 150ms; as a curve that is 150ms ease-out" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 2000, "step": 1, "default": 1400 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 100, "step": 0.1, "default": 67.3 },
+    { "prop": "stretch", "label": "Widens by, px", "type": "range", "min": 0, "max": 12, "step": 1, "default": 6 },
+    { "prop": "duration", "label": "Colour, ms", "type": "range", "min": 0, "max": 500, "step": 10, "default": 150 }
+  ],
+  "code": {
+    "css": [
+      "/* The spring baked into linear(). It forgets its speed when it is",
+      "   interrupted; use the component for the real thing. */",
+      ".switch {",
+      "  position: relative; width: 48px; height: 28px; border-radius: 999px;",
+      "  background: var(--input);",
+      "  transition: background-color {{duration}}ms ease-out;",
+      "}",
+      ".switch[aria-checked=\"true\"] { background: var(--primary); }",
+      ".switch .thumb {",
+      "  position: absolute; inset: 0; border-radius: inherit; background: var(--background);",
+      "  clip-path: inset(3px 23px 3px 3px round 999px);",
+      "  transition: clip-path {{springMs}}ms {{springLinear}};",
+      "}",
+      ".switch:active .thumb { clip-path: inset(3px calc(23px - {{stretch}}px) 3px 3px round 999px); }",
+      ".switch[aria-checked=\"true\"] .thumb { clip-path: inset(3px 3px 3px 23px round 999px); }",
+      ".switch[aria-checked=\"true\"]:active .thumb { clip-path: inset(3px 3px 3px calc(23px - {{stretch}}px) round 999px); }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .switch, .switch .thumb { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.button",
+      "  role=\"switch\"",
+      "  aria-checked={on}",
+      "  onClick={() => setOn(!on)}",
+      "  initial={false}",
+      "  animate={{ backgroundColor: on ? \"var(--primary)\" : \"var(--input)\" }}",
+      "  transition={{ duration: {{duration|s}}, ease: \"easeOut\" }}",
+      ">",
+      "  <motion.span",
+      "    className=\"thumb\"",
+      "    initial={false}",
+      "    animate={{ x: on ? 20 : 0 }}",
+      "    transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      "  />",
+      "</motion.button>"
+    ],
+    "reanimated": [
+      "const x = useSharedValue(on ? 20 : 0)",
+      "",
+      "// on change",
+      "x.value = withSpring(on ? 20 : 0, { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1 })",
+      "",
+      "const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))"
+    ]
+  }
+}

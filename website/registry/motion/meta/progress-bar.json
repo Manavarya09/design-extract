@@ -1,0 +1,56 @@
+{
+  "name": "Progress bar",
+  "component": "ProgressBar",
+  "group": "Numbers and loading",
+  "no": 121,
+  "summary": "A bar that eases toward each new value instead of jumping. Only a scale along x is animated, a value that arrives mid-flight redirects it, and it never travels backwards.",
+  "access": "A progressbar with a name, a minimum, a maximum and the value now, plus the value in words where a percentage is not enough. It takes no focus; the button that advances the work keeps it.",
+  "reduced": "The bar is at each new value at once.",
+  "trigger": "click",
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "fill", "label": "Each update", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "Common practice: 200 to 300ms with an ease-out. Long enough to see the bar travel, short enough to be over before the next update arrives" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Each update, ms", "type": "range", "min": 0, "max": 1200, "step": 10, "default": 250 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "ease-out", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* <div class=\"bar\" role=\"progressbar\" aria-valuenow=\"40\" style=\"--progress: 0.4\"> */",
+      ".bar { height: 8px; overflow: hidden; border-radius: 999px; }",
+      ".bar > .fill {",
+      "  width: 100%; height: 100%;",
+      "  transform-origin: left;",
+      "  transform: scaleX(var(--progress));",
+      "  transition: transform {{duration}}ms {{easing}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .bar > .fill { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "// Keep the furthest value seen, so the bar never goes back.",
+      "<div role=\"progressbar\" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} style={{ overflow: \"hidden\" }}>",
+      "  <motion.div",
+      "    style={{ height: \"100%\", originX: 0 }}",
+      "    initial={false}",
+      "    animate={{ scaleX: value / max }}",
+      "    transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "  />",
+      "</div>"
+    ],
+    "reanimated": [
+      "const progress = useSharedValue(0)",
+      "",
+      "useEffect(() => {",
+      "  progress.value = withTiming(value / max, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "}, [value, max])",
+      "",
+      "const fill = useAnimatedStyle(() => ({",
+      "  transformOrigin: \"left\",",
+      "  transform: [{ scaleX: progress.value }],",
+      "}))"
+    ]
+  }
+}

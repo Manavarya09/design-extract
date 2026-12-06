@@ -1,0 +1,68 @@
+{
+  "name": "Rubber band",
+  "component": "RubberBand",
+  "group": "Sheets and toasts",
+  "no": 65,
+  "summary": "Drag a list past its first or last row and it follows less and less, then springs back on release at the speed the pointer had. Thrown at an end, it runs over and settles.",
+  "access": "A named group with one tab stop. Up and Down move a row, Page Up and Page Down a windowful, Home and End go to the ends; at an end the list gives a small nudge and stays. The wheel scrolls it. Focus never moves.",
+  "reduced": "A drag still follows the pointer, resistance included. On release, and from the keys, the list is in its place at once with no spring.",
+  "trigger": "drag",
+  "key": "ArrowUp",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "release", "label": "Spring back", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's smooth spring (no bounce) at 0.3 seconds, started at the pointer's speed. The resistance is the factor of 0.55 that falls off with distance, the usual way to match iOS scrolling; Motion's dragElastic does the same job with 0.2 to 0.5" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 42 },
+    { "prop": "resistance", "label": "Follows", "type": "range", "min": 0.1, "max": 1, "step": 0.05, "default": 0.55 }
+  ],
+  "code": {
+    "css": [
+      "/* The resistance is arithmetic, not CSS. With d the pixels past the limit",
+      "   and h the height of the window, show the list at",
+      "     d * h * {{resistance}} / (h + {{resistance}} * d)",
+      "   and set that as --y from pointermove. On release set --y to 0. */",
+      ".list {",
+      "  translate: 0 var(--y, 0px);",
+      "  transition: translate {{springMs}}ms {{springLinear}};",
+      "}",
+      ".list[data-dragging] { transition: none; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .list { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<div ref={view} style={{ overflow: \"hidden\" }}>",
+      "  <motion.ul",
+      "    drag=\"y\"",
+      "    dragConstraints={view}",
+      "    dragElastic={ {{resistance}} }",
+      "    dragTransition={{ bounceStiffness: {{stiffness}}, bounceDamping: {{damping}} }}",
+      "  >",
+      "    {rows}",
+      "  </motion.ul>",
+      "</div>"
+    ],
+    "reanimated": [
+      "const y = useSharedValue(0)",
+      "const start = useSharedValue(0)",
+      "const band = (d: number) => { 'worklet'; return (d * height * {{resistance}}) / (height + {{resistance}} * Math.abs(d)) }",
+      "",
+      "const pan = Gesture.Pan()",
+      "  .onBegin(() => { start.value = y.value })",
+      "  .onChange((e) => {",
+      "    const raw = start.value + e.translationY",
+      "    const edge = Math.min(0, Math.max(least, raw))",
+      "    y.value = edge + band(raw - edge)",
+      "  })",
+      "  .onEnd((e) => {",
+      "    const edge = Math.min(0, Math.max(least, y.value))",
+      "    y.value = withSpring(edge, { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1, velocity: e.velocityY })",
+      "  })",
+      "",
+      "const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }))"
+    ]
+  }
+}

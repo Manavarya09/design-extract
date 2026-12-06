@@ -1,0 +1,60 @@
+{
+  "name": "Expand in place",
+  "component": "ExpandInPlace",
+  "group": "Layout and shared elements",
+  "no": 76,
+  "summary": "A card in a list opens to show its detail and the cards below glide out of the way on a spring. The layout changes at once; only transforms are animated.",
+  "access": "Each card's heading is a button that says whether its detail is open, and the detail is a region named by it. Enter or Space toggles. Focus stays on the button while the cards move.",
+  "reduced": "The card opens and the others take their new places at once; the detail still fades in.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "move", "label": "Cards", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "A 0.35 second spring with a bounce of 0.1, the layout spring of expandable cards; Material would use its default spatial spring (700, ratio 0.9)" },
+    { "key": "content", "label": "Detail", "kind": "curve", "duration": 200, "easing": "ease-out", "delay": "$contentDelay", "authority": "The detail fades in about 100ms after the card starts to open, so it is not read while it moves" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 322 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 32 },
+    { "prop": "contentDelay", "label": "Detail waits, ms", "type": "range", "min": 0, "max": 400, "step": 10, "default": 100 }
+  ],
+  "code": {
+    "css": [
+      "/* CSS cannot move the neighbours without animating layout. Where it is",
+      "   supported, interpolate-size opens the card; the cards below follow. */",
+      ":root { interpolate-size: allow-keywords; }",
+      ".card-detail {",
+      "  height: 0;",
+      "  overflow: clip;",
+      "  opacity: 0;",
+      "  transition: height {{springMs}}ms {{springLinear}}, opacity 200ms ease-out {{contentDelay}}ms;",
+      "}",
+      ".card[open] .card-detail { height: auto; opacity: 1; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .card-detail { transition: opacity 200ms ease-out; }",
+      "}"
+    ],
+    "motion": [
+      "{items.map((item) => (",
+      "  <motion.li key={item.id} layout transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}>",
+      "    <motion.button layout=\"position\" onClick={() => toggle(item.id)}>{item.title}</motion.button>",
+      "    {open === item.id && (",
+      "      <motion.div",
+      "        layout=\"position\"",
+      "        initial={{ opacity: 0 }}",
+      "        animate={{ opacity: 1, transition: { duration: 0.2, delay: {{contentDelay|s}} } }}",
+      "      >",
+      "        {item.detail}",
+      "      </motion.div>",
+      "    )}",
+      "  </motion.li>",
+      "))}"
+    ],
+    "reanimated": [
+      "<Animated.View layout={LinearTransition.springify().stiffness({{stiffness}}).damping({{damping}})}>",
+      "  <Pressable onPress={() => toggle(item.id)}>{/* heading */}</Pressable>",
+      "  {open && <Animated.View entering={FadeIn.duration(200).delay({{contentDelay}})}>{/* detail */}</Animated.View>}",
+      "</Animated.View>"
+    ]
+  }
+}

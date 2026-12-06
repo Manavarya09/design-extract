@@ -1,0 +1,61 @@
+{
+  "name": "Value flash",
+  "component": "ValueFlash",
+  "group": "Numbers and loading",
+  "no": 120,
+  "summary": "A cell in a table tints the moment its value changes and the tint fades over 800ms, with a small arrow for up or down. The new value itself is shown at once.",
+  "access": "The tint and the arrow are decoration and hidden from screen readers; the value is plain text in a real table cell. Say what changed in a status line, as the demo does. Nothing takes or moves focus.",
+  "reduced": "The tint and arrow appear at once, stay for the same length of time, then leave with a 150ms fade. There is no long fade.",
+  "trigger": "click",
+  "frequency": "every time",
+  "feel": [
+    { "key": "fade", "label": "Tint fades", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "tint at opacity $strength, in 0ms", "authority": "Common practice on trading screens and dashboards: the tint is there in 0ms and fades over 600 to 1000ms, so it catches the eye and is gone before the next update" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Fade, ms", "type": "range", "min": 200, "max": 3000, "step": 50, "default": 800 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "ease-out", "options": "EASINGS" },
+    { "prop": "strength", "label": "Tint strength", "type": "range", "min": 0.1, "max": 0.6, "step": 0.05, "default": 0.3 }
+  ],
+  "code": {
+    "css": [
+      "/* Give the cell a new data-changed value (or re-add the attribute)",
+      "   each time its number changes: that restarts the animation. */",
+      "td[data-changed] { animation: flash {{duration}}ms {{easing}}; }",
+      "@keyframes flash {",
+      "  from { background-color: color-mix(in srgb, var(--primary) calc({{strength}} * 100%), transparent); }",
+      "  to { background-color: transparent; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  /* Hold the tint, then drop it: no long fade. */",
+      "  td[data-changed] { animation-timing-function: step-end; }",
+      "}"
+    ],
+    "motion": [
+      "// key={value} gives a changed cell a fresh element, which plays `initial` again.",
+      "const tint = \"color-mix(in srgb, var(--primary) calc({{strength}} * 100%), transparent)\"",
+      "const first = useRef(true)",
+      "useEffect(() => { first.current = false }, [])",
+      "",
+      "<motion.td",
+      "  key={value}",
+      "  initial={first.current ? false : { backgroundColor: tint }}",
+      "  animate={{ backgroundColor: \"rgba(0, 0, 0, 0)\" }}",
+      "  transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      ">",
+      "  {value}",
+      "</motion.td>"
+    ],
+    "reanimated": [
+      "const tint = useSharedValue(0)",
+      "",
+      "useEffect(() => {",
+      "  if (first.current) { first.current = false; return }",
+      "  tint.value = {{strength}}",
+      "  tint.value = withTiming(0, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "}, [value])",
+      "",
+      "// An absolutely placed layer behind the number, in the accent colour.",
+      "const layer = useAnimatedStyle(() => ({ opacity: tint.value }))"
+    ]
+  }
+}

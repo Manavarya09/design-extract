@@ -1,0 +1,70 @@
+{
+  "name": "Command palette",
+  "component": "CommandPalette",
+  "group": "Overlays",
+  "no": 54,
+  "summary": "A palette that appears in 150ms from 98% of its size. As you type, the results change at once and the panel's height follows them on a fast spring, using transforms only.",
+  "access": "A native modal dialog holding a combobox: focus goes to the input, the up and down arrows move through the results (announced through aria-activedescendant), Enter runs one, Escape closes and focus returns to where it was. Ctrl K or Command K opens it from anywhere.",
+  "reduced": "It fades in and out without growing, and the height changes at once with the results.",
+  "trigger": "click",
+  "overlay": true,
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "enter", "label": "Appear", "kind": "curve", "duration": "$duration", "easing": "cubic-bezier(0, 0, 0, 1)", "from": "opacity 0, scale $scale", "authority": "Common practice for palettes (cmdk-based ones such as shadcn/ui's): 100 to 150ms from 98%, because it is opened many times a day; the curve is Material 3 standard decelerate, which is most of the way there in 30ms" },
+    { "key": "exit", "label": "Leave", "kind": "curve", "duration": "$exitDuration", "easing": "cubic-bezier(0, 0, 0, 1)", "from": "opacity 1, scale 1", "authority": "Exit in about two thirds of the entrance, as Material's dialogs do" },
+    { "key": "height", "label": "Height", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Material 3 fast spatial spring (1400, ratio 0.9): it settles in about the 150ms cmdk palettes give the height, and keeps its speed when you type again" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Appear, ms", "type": "range", "min": 40, "max": 600, "step": 10, "default": 150 },
+    { "prop": "exitDuration", "label": "Leave, ms", "type": "range", "min": 30, "max": 600, "step": 10, "default": 100 },
+    { "prop": "scale", "label": "Appears from", "type": "range", "min": 0.8, "max": 1, "step": 0.01, "default": 0.98 },
+    { "prop": "stiffness", "label": "Height stiffness", "type": "range", "min": 100, "max": 2000, "step": 10, "default": 1400 },
+    { "prop": "damping", "label": "Height damping", "type": "range", "min": 8, "max": 100, "step": 0.5, "default": 67 }
+  ],
+  "code": {
+    "css": [
+      "/* The list sets --list-height (a ResizeObserver on its contents writes it).",
+      "   This animates height, a layout property; the component uses transforms. */",
+      ".palette-list {",
+      "  height: var(--list-height);",
+      "  overflow: clip;",
+      "  transition: height {{springMs}}ms {{springLinear}};",
+      "}",
+      "dialog.palette {",
+      "  opacity: 0;",
+      "  scale: {{scale}};",
+      "  transition: opacity {{exitDuration}}ms cubic-bezier(0, 0, 0, 1), scale {{exitDuration}}ms cubic-bezier(0, 0, 0, 1),",
+      "    overlay {{exitDuration}}ms allow-discrete, display {{exitDuration}}ms allow-discrete;",
+      "}",
+      "dialog.palette[open] { opacity: 1; scale: 1; transition-duration: {{duration}}ms; }",
+      "@starting-style {",
+      "  dialog.palette[open] { opacity: 0; scale: {{scale}}; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  dialog.palette, dialog.palette[open] { scale: 1; }",
+      "  .palette-list { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence>",
+      "  {open && (",
+      "    <motion.div",
+      "      role=\"dialog\"",
+      "      aria-modal=\"true\"",
+      "      layout",
+      "      initial={{ opacity: 0, scale: {{scale}} }}",
+      "      animate={{ opacity: 1, scale: 1, transition: { duration: {{duration|s}}, ease: [0, 0, 0, 1] } }}",
+      "      exit={{ opacity: 0, scale: {{scale}}, transition: { duration: {{exitDuration|s}}, ease: [0, 0, 0, 1] } }}",
+      "      transition={{ layout: { type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} } }}",
+      "    >",
+      "      <motion.input layout=\"position\" value={query} onChange={(e) => setQuery(e.target.value)} />",
+      "      <motion.ul layout=\"position\">",
+      "        {results.map((r) => <li key={r.id}>{r.label}</li>)}",
+      "      </motion.ul>",
+      "    </motion.div>",
+      "  )}",
+      "</AnimatePresence>"
+    ]
+  }
+}

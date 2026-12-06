@@ -1,0 +1,71 @@
+{
+  "name": "Stagger",
+  "component": "Stagger",
+  "group": "Curves and springs",
+  "no": 13,
+  "summary": "Rows of a list arrive one after another, 40ms apart, with the whole run capped near 300ms. They leave together. CSS only, shown on a waiting list.",
+  "access": "A real list, in the page only while it is shown. The button says whether the list is expanded and keeps focus while the rows arrive; nothing waits on the motion to be read or reached.",
+  "reduced": "The rows fade in together where they rest, in 150ms or less. Nothing rises and nothing waits its turn.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Each row", "kind": "curve", "duration": "$duration", "easing": "$easing", "stagger": "$stagger", "from": "opacity 0, $distance pixels lower", "authority": "Common practice: steps of 30 to 50ms read as one gesture, and the run is capped near 300ms so a long list keeps nobody waiting. Each row arrives on Material 3 standard decelerate at 200ms" }
+  ],
+  "controls": [
+    { "prop": "stagger", "label": "Step, ms", "type": "range", "min": 0, "max": 120, "step": 5, "default": 40 },
+    { "prop": "duration", "label": "Each row, ms", "type": "range", "min": 80, "max": 600, "step": 10, "default": 200 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0, 0, 0, 1)", "options": "EASINGS" },
+    { "prop": "distance", "label": "Rises, px", "type": "range", "min": 0, "max": 32, "step": 1, "default": 8 }
+  ],
+  "code": {
+    "css": [
+      "/* Set --i on each row: 0, 1, 2 and so on. */",
+      ".row {",
+      "  transition:",
+      "    opacity {{duration}}ms {{easing}},",
+      "    translate {{duration}}ms {{easing}};",
+      "  /* The wait stops growing at 300ms. */",
+      "  transition-delay: min(calc(var(--i) * {{stagger}}ms), 300ms);",
+      "}",
+      "@starting-style {",
+      "  .row { opacity: 0; translate: 0 {{distance}}px; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .row { transition: opacity 150ms linear; }",
+      "  @starting-style {",
+      "    .row { translate: none; }",
+      "  }",
+      "}"
+    ],
+    "motion": [
+      "const list = { shown: { transition: { staggerChildren: {{stagger|s}} } } }",
+      "const row = {",
+      "  away: { opacity: 0, y: {{distance}} },",
+      "  shown: { opacity: 1, y: 0, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } },",
+      "}",
+      "",
+      "<MotionConfig reducedMotion=\"user\">",
+      "  <motion.ul variants={list} initial=\"away\" animate=\"shown\">",
+      "    {visits.map((visit) => (",
+      "      <motion.li key={visit.id} variants={row}>{visit.name}</motion.li>",
+      "    ))}",
+      "  </motion.ul>",
+      "</MotionConfig>"
+    ],
+    "reanimated": [
+      "// in each row; index is its place in the list",
+      "const shown = useSharedValue(0)",
+      "",
+      "useEffect(() => {",
+      "  const wait = Math.min(index * {{stagger}}, 300)",
+      "  shown.value = withDelay(wait, withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} }))",
+      "}, [])",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  opacity: shown.value,",
+      "  transform: [{ translateY: (1 - shown.value) * {{distance}} }],",
+      "}))"
+    ]
+  }
+}

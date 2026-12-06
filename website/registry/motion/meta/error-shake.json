@@ -1,0 +1,74 @@
+{
+  "name": "Error shake",
+  "component": "ShakeField",
+  "group": "Press, hover and focus",
+  "no": 40,
+  "summary": "A field shakes from side to side when its value is rejected: four swings, each smaller than the last, in about a third of a second. The message under it says what is wrong.",
+  "access": "A labelled input. When a value is rejected the field is marked invalid and the message under it, which the field is described by, is announced at once as an alert. Focus stays where it was. The shake carries no information the message does not.",
+  "reduced": "No shake. The field's edge darkens and the message appears, at once.",
+  "trigger": "click",
+  "frequency": "rare",
+  "feel": [
+    { "key": "shake", "label": "Shake", "kind": "curve", "duration": "$duration", "easing": "linear", "to": "side to side: $swings swings from $distance px, dying away", "authority": "Common practice, after the macOS login window: 3 to 4 swings starting 6 to 8px wide and over in 300 to 400ms. The clock runs straight; the dying away is in the keyframes" }
+  ],
+  "controls": [
+    { "prop": "distance", "label": "First swing, px", "type": "range", "min": 2, "max": 20, "step": 1, "default": 7 },
+    { "prop": "duration", "label": "Length, ms", "type": "range", "min": 150, "max": 900, "step": 10, "default": 360 },
+    { "prop": "swings", "label": "Swings", "type": "range", "min": 2, "max": 8, "step": 1, "default": 4 }
+  ],
+  "code": {
+    "css": [
+      "/* Four swings, each about half the one before. Add the class when a",
+      "   value is rejected; remove it on animationend so it can play again. */",
+      "@keyframes shake {",
+      "  0%, 100% { translate: 0; }",
+      "  12.5% { translate: calc({{distance}}px * -1); }",
+      "  37.5% { translate: calc({{distance}}px * 0.52); }",
+      "  62.5% { translate: calc({{distance}}px * -0.27); }",
+      "  87.5% { translate: calc({{distance}}px * 0.14); }",
+      "}",
+      ".field.rejected {",
+      "  animation: shake {{duration}}ms ease-in-out;",
+      "}",
+      ".field[aria-invalid=\"true\"] {",
+      "  border-color: currentColor;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .field.rejected { animation: none; }",
+      "}"
+    ],
+    "motion": [
+      "const [field, animate] = useAnimate()",
+      "const reduced = useReducedMotion()",
+      "",
+      "function reject(message) {",
+      "  setError(message) // shown in an element with role=\"alert\"",
+      "  if (reduced) return",
+      "  const d = {{distance}}",
+      "  animate(",
+      "    field.current,",
+      "    { x: [0, -d, d * 0.52, -d * 0.27, d * 0.14, 0] },",
+      "    { duration: {{duration|s}}, ease: \"easeInOut\" }",
+      "  )",
+      "}",
+      "",
+      "<input ref={field} aria-invalid={Boolean(error)} aria-describedby=\"error\" />"
+    ],
+    "reanimated": [
+      "const x = useSharedValue(0)",
+      "const d = {{distance}}",
+      "const step = { duration: {{duration}} / 5, easing: Easing.inOut(Easing.sin) }",
+      "",
+      "// on a rejected value",
+      "x.value = withSequence(",
+      "  withTiming(-d, step),",
+      "  withTiming(d * 0.52, step),",
+      "  withTiming(-d * 0.27, step),",
+      "  withTiming(d * 0.14, step),",
+      "  withTiming(0, step)",
+      ")",
+      "",
+      "const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))"
+    ]
+  }
+}

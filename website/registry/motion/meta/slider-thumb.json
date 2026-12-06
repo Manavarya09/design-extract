@@ -1,0 +1,66 @@
+{
+  "name": "Slider thumb",
+  "component": "MotionSlider",
+  "group": "Tabs and form controls",
+  "no": 111,
+  "summary": "A slider's thumb grows on a spring when grabbed and a bubble with the value fades in and rises 4px. The value is never eased: it is under the pointer on the same frame.",
+  "access": "The browser's own range input does the work: arrow keys step, Home and End jump to the ends, and screen readers hear the value in words. With keyboard focus the thumb gets a ring and the bubble stays up. The drawn thumb, fill and bubble are decoration.",
+  "reduced": "The thumb is its grabbed size at once and the bubble fades in without rising. The value follows the pointer as before, since that is not an animation.",
+  "trigger": "drag",
+  "key": "ArrowRight",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "grab", "label": "Thumb grows", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "to": "scale $scale", "authority": "Common practice is a thumb at 1.2 on a spring; the spring here is Material 3's fast spatial one (1400, ratio 0.9), the one for small components, so the thumb answers the grab at once" },
+    { "key": "bubble", "label": "Bubble", "kind": "curve", "duration": "$duration", "easing": "ease-out", "from": "opacity 0, $distance px lower", "authority": "Common practice: a 100ms fade with a 4px rise. Anything slower and the number is still arriving while the hand is already moving" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 2000, "step": 1, "default": 1400 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 100, "step": 0.1, "default": 67.3 },
+    { "prop": "scale", "label": "Grows to", "type": "range", "min": 1, "max": 1.6, "step": 0.05, "default": 1.2 },
+    { "prop": "duration", "label": "Bubble, ms", "type": "range", "min": 0, "max": 500, "step": 10, "default": 100 },
+    { "prop": "distance", "label": "Bubble rises, px", "type": "range", "min": 0, "max": 16, "step": 1, "default": 4 }
+  ],
+  "code": {
+    "css": [
+      "/* The spring baked into linear(). No transition on the value: it follows the pointer. */",
+      "input[type=\"range\"]::-webkit-slider-thumb { transition: scale {{springMs}}ms {{springLinear}}; }",
+      "input[type=\"range\"]::-moz-range-thumb { transition: scale {{springMs}}ms {{springLinear}}; }",
+      "input[type=\"range\"]:active::-webkit-slider-thumb { scale: {{scale}}; }",
+      "input[type=\"range\"]:active::-moz-range-thumb { scale: {{scale}}; }",
+      "/* <output class=\"bubble\"> after the input, placed over the thumb from the value */",
+      ".bubble {",
+      "  opacity: 0;",
+      "  translate: 0 {{distance}}px;",
+      "  transition: opacity {{duration}}ms ease-out, translate {{duration}}ms ease-out;",
+      "}",
+      "input[type=\"range\"]:active + .bubble,",
+      "input[type=\"range\"]:focus-visible + .bubble { opacity: 1; translate: 0 0; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  input[type=\"range\"]::-webkit-slider-thumb, input[type=\"range\"]::-moz-range-thumb { transition: none; }",
+      "  .bubble { translate: 0 0; transition: opacity {{duration}}ms ease-out; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.span",
+      "  className=\"thumb\"",
+      "  style={{ left: `${part * 100}%` }} // no transition: the value follows the pointer",
+      "  animate={{ scale: held ? {{scale}} : 1 }}",
+      "  transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      "/>",
+      "<AnimatePresence>",
+      "  {held && (",
+      "    <motion.output",
+      "      className=\"bubble\"",
+      "      initial={{ opacity: 0, y: {{distance}} }}",
+      "      animate={{ opacity: 1, y: 0 }}",
+      "      exit={{ opacity: 0, y: {{distance}} }}",
+      "      transition={{ duration: {{duration|s}}, ease: \"easeOut\" }}",
+      "    >",
+      "      {value}",
+      "    </motion.output>",
+      "  )}",
+      "</AnimatePresence>"
+    ]
+  }
+}

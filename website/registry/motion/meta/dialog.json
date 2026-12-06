@@ -1,0 +1,81 @@
+{
+  "name": "Dialog in and out",
+  "component": "MotionDialog",
+  "group": "Overlays",
+  "no": 45,
+  "summary": "A modal that fades in and grows from 95% of its size, and leaves the same way in less time. CSS only, on the browser's own dialog element.",
+  "access": "A native modal dialog: focus moves into it when a person opens it, Tab stays inside, Escape closes it and focus returns to the button that opened it. It is named by its heading. Pressing the page behind closes it too.",
+  "reduced": "It fades in and out and does not change size.",
+  "trigger": "click",
+  "overlay": true,
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, scale $scale", "authority": "200ms from 95% is the shadcn/ui dialog; the curve is Material 3 standard decelerate" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "opacity 1, scale 1", "authority": "Exit in about three quarters of the entrance, as Material's dialogs do" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 80, "max": 800, "step": 10, "default": 200 },
+    { "prop": "exitDuration", "label": "Exit, ms", "type": "range", "min": 50, "max": 800, "step": 10, "default": 150 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0, 0, 0, 1)", "options": "EASINGS" },
+    { "prop": "scale", "label": "Grows from", "type": "range", "min": 0.5, "max": 1, "step": 0.01, "default": 0.95 }
+  ],
+  "code": {
+    "css": [
+      "dialog {",
+      "  opacity: 0;",
+      "  scale: {{scale}};",
+      "  transition:",
+      "    opacity {{exitDuration}}ms {{easing}},",
+      "    scale {{exitDuration}}ms {{easing}},",
+      "    overlay {{exitDuration}}ms allow-discrete,",
+      "    display {{exitDuration}}ms allow-discrete;",
+      "}",
+      "dialog[open] {",
+      "  opacity: 1;",
+      "  scale: 1;",
+      "  transition-duration: {{duration}}ms;",
+      "}",
+      "@starting-style {",
+      "  dialog[open] { opacity: 0; scale: {{scale}}; }",
+      "}",
+      "dialog::backdrop {",
+      "  opacity: 0;",
+      "  transition: opacity {{exitDuration}}ms linear, overlay {{exitDuration}}ms allow-discrete, display {{exitDuration}}ms allow-discrete;",
+      "}",
+      "dialog[open]::backdrop { opacity: 1; transition-duration: {{duration}}ms; }",
+      "@starting-style {",
+      "  dialog[open]::backdrop { opacity: 0; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  dialog, dialog[open] { scale: 1; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence>",
+      "  {open && (",
+      "    <motion.div",
+      "      role=\"dialog\"",
+      "      aria-modal=\"true\"",
+      "      initial={{ opacity: 0, scale: {{scale}} }}",
+      "      animate={{ opacity: 1, scale: 1, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "      exit={{ opacity: 0, scale: {{scale}}, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "    />",
+      "  )}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0)",
+      "",
+      "// open",
+      "shown.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "// close",
+      "shown.value = withTiming(0, { duration: {{exitDuration}}, easing: {{easing|rn}} })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  opacity: shown.value,",
+      "  transform: [{ scale: {{scale}} + (1 - {{scale}}) * shown.value }],",
+      "}))"
+    ]
+  }
+}

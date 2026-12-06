@@ -1,0 +1,53 @@
+{
+  "name": "Segmented pill",
+  "component": "SegmentedPill",
+  "group": "Tabs and form controls",
+  "no": 104,
+  "summary": "A segmented control whose thumb slides to the chosen segment on a spring. Choose again mid-flight and it turns from where it is, keeping its speed.",
+  "access": "A radio group: one tab stop, the arrow keys move and choose, Home and End jump to the ends, and each segment says whether it is chosen. The thumb is decoration and hidden from screen readers.",
+  "reduced": "The thumb is at the chosen segment at once; the label colours change with no fade.",
+  "trigger": "click",
+  "key": "ArrowRight",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "move", "label": "Thumb", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's snappy spring (bounce 0.15) at 0.3 seconds, as stiffness and damping" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 36 }
+  ],
+  "code": {
+    "css": [
+      "/* A spring baked into linear(). It has a fixed length and loses its",
+      "   speed when interrupted; use the component for the real thing. */",
+      ".thumb {",
+      "  transition: translate {{springMs}}ms {{springLinear}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .thumb { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "{options.map((option, i) => (",
+      "  <button key={option} role=\"radio\" aria-checked={i === value} onClick={() => setValue(i)}>",
+      "    {i === value && (",
+      "      <motion.span",
+      "        layoutId=\"thumb\"",
+      "        transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      "      />",
+      "    )}",
+      "    {option}",
+      "  </button>",
+      "))}"
+    ],
+    "reanimated": [
+      "const x = useSharedValue(0)",
+      "",
+      "// on select",
+      "x.value = withSpring(left[index], { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1 })",
+      "",
+      "const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))"
+    ]
+  }
+}

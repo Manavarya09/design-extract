@@ -1,0 +1,66 @@
+{
+  "name": "Top loading bar",
+  "component": "TopLoadingBar",
+  "group": "Numbers and loading",
+  "no": 133,
+  "summary": "A thin bar along the top while the next page loads: quickly to about 30%, then creeping ever slower toward 90%. When the page arrives it finishes in 200ms and fades.",
+  "access": "A progressbar with a name and no value, which is how a wait of unknown length is said; it is in the page only while loading. The demo marks the loading region aria-busy and says in a status line which page is coming. Focus stays on the link.",
+  "reduced": "Nothing creeps. A full-width bar breathes in opacity while the page loads and leaves with a fade of 150ms or less.",
+  "trigger": "click",
+  "frequency": "every time",
+  "feel": [
+    { "key": "creep", "label": "Creep to 90%", "kind": "curve", "duration": "$crawl", "easing": "linear(0, 0.2 2%, 0.333 6%, 0.453 12%, 0.589 20%, 0.724 30%, 0.843 42%, 0.932 56%, 0.983 72%, 1)", "authority": "The NProgress idiom, with a curve written for the library: a third of the way in the first 300ms so the press is answered, then slower and slower so the bar never claims to be nearly done" },
+    { "key": "finish", "label": "Finish", "kind": "curve", "duration": "$duration", "easing": "ease-out", "authority": "Common practice: complete in 200ms, Material 3's short4 duration, from wherever the bar has got to" },
+    { "key": "fade", "label": "Fade", "kind": "curve", "duration": "$exitDuration", "easing": "linear", "authority": "Common practice: the full bar is seen for a moment, then fades in 200ms" }
+  ],
+  "controls": [
+    { "prop": "crawl", "label": "Creep, ms", "type": "range", "min": 2000, "max": 12000, "step": 500, "default": 5000 },
+    { "prop": "duration", "label": "Finish, ms", "type": "range", "min": 50, "max": 800, "step": 10, "default": 200 },
+    { "prop": "exitDuration", "label": "Fade, ms", "type": "range", "min": 50, "max": 800, "step": 10, "default": 200 }
+  ],
+  "code": {
+    "css": [
+      ".loading-bar {",
+      "  position: fixed; inset: 0 0 auto; height: 2px;",
+      "  transform-origin: left;",
+      "  scale: 0 1; opacity: 0;",
+      "  transition: none; /* back to the start out of sight */",
+      "}",
+      ".loading-bar[data-state=\"loading\"] {",
+      "  scale: 0.9 1; opacity: 1;",
+      "  transition: scale {{crawl}}ms linear(0, 0.2 2%, 0.333 6%, 0.453 12%, 0.589 20%, 0.724 30%, 0.843 42%, 0.932 56%, 0.983 72%, 1);",
+      "}",
+      ".loading-bar[data-state=\"done\"] {",
+      "  scale: 1 1; opacity: 0;",
+      "  transition: scale {{duration}}ms ease-out, opacity {{exitDuration}}ms linear {{duration}}ms;",
+      "}",
+      "/* Remove data-state when the opacity transition ends. */",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .loading-bar[data-state] { scale: 1 1; transition: opacity 150ms linear; }",
+      "  .loading-bar[data-state=\"loading\"] { animation: breathe 1600ms ease-in-out infinite; }",
+      "}",
+      "@keyframes breathe { 50% { opacity: 0.35; } }"
+    ],
+    "motion": [
+      "<AnimatePresence>",
+      "  {loading && (",
+      "    <motion.div",
+      "      role=\"progressbar\"",
+      "      aria-label=\"Loading the page\"",
+      "      style={{ position: \"fixed\", inset: \"0 0 auto\", height: 2, originX: 0 }}",
+      "      initial={{ scaleX: 0, opacity: 1 }}",
+      "      animate={{",
+      "        scaleX: [0, 0.3, 0.53, 0.76, 0.9],",
+      "        transition: { duration: {{crawl|s}}, times: [0, 0.06, 0.2, 0.42, 1], ease: \"linear\" },",
+      "      }}",
+      "      exit={{",
+      "        scaleX: 1,",
+      "        opacity: 0,",
+      "        transition: { scaleX: { duration: {{duration|s}}, ease: \"easeOut\" }, opacity: { duration: {{exitDuration|s}}, delay: {{duration|s}} } },",
+      "      }}",
+      "    />",
+      "  )}",
+      "</AnimatePresence>"
+    ]
+  }
+}

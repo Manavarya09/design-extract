@@ -1,0 +1,65 @@
+{
+  "name": "Distance-scaled duration",
+  "component": "DistanceDuration",
+  "group": "Curves and springs",
+  "no": 11,
+  "summary": "A longer move takes longer, but not in proportion: 100ms plus 0.3ms for every pixel, held between 150 and 500ms. Shown on a visit moved along the hours of a day.",
+  "access": "Each hour is a real button that says whether the visit is there, and focus stays on the one pressed while the visit moves. A polite status line says where the visit is now.",
+  "reduced": "Nothing travels: the visit is at the chosen hour at once.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "short", "label": "Shortest move", "kind": "curve", "duration": "$min", "easing": "$easing", "authority": "Common practice: under about 150ms a move reads as a jump, so the shortest hops are held there" },
+    { "key": "long", "label": "Longest move", "kind": "curve", "duration": "$max", "easing": "$easing", "authority": "Material's guidance that duration grows with the distance covered, but not in proportion; 500ms is Material's time for a full-screen move, and nothing in a page should take longer" }
+  ],
+  "controls": [
+    { "prop": "rate", "label": "Added per pixel, ms", "type": "range", "min": 0, "max": 1.5, "step": 0.05, "default": 0.3 },
+    { "prop": "min", "label": "Shortest, ms", "type": "range", "min": 50, "max": 300, "step": 10, "default": 150 },
+    { "prop": "max", "label": "Longest, ms", "type": "range", "min": 300, "max": 1000, "step": 10, "default": 500 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.2, 0, 0, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* Set --distance from script, as a plain number of pixels,",
+      "   just before you change where the element is. */",
+      ".moves {",
+      "  transition-property: translate;",
+      "  transition-timing-function: {{easing}};",
+      "  transition-duration: clamp(",
+      "    {{min}}ms,",
+      "    calc(100ms + var(--distance, 0) * {{rate}}ms),",
+      "    {{max}}ms",
+      "  );",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .moves { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "const time = (pixels) =>",
+      "  Math.min(Math.max(100 + Math.abs(pixels) * {{rate}}, {{min}}), {{max}}) / 1000",
+      "",
+      "<MotionConfig reducedMotion=\"user\">",
+      "  <motion.div",
+      "    initial={false}",
+      "    animate={{ x: to }}",
+      "    transition={{ duration: time(to - from), ease: {{easing|motion}} }}",
+      "  />",
+      "</MotionConfig>"
+    ],
+    "reanimated": [
+      "const x = useSharedValue(0)",
+      "",
+      "const moveTo = (to) => {",
+      "  const pixels = Math.abs(to - x.value)",
+      "  const duration = Math.min(Math.max(100 + pixels * {{rate}}, {{min}}), {{max}})",
+      "  x.value = withTiming(to, { duration, easing: {{easing|rn}} })",
+      "}",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  transform: [{ translateX: x.value }],",
+      "}))"
+    ]
+  }
+}

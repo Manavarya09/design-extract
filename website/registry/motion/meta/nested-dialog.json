@@ -1,0 +1,65 @@
+{
+  "name": "Nested dialog",
+  "component": "NestedDialog",
+  "group": "Overlays",
+  "no": 57,
+  "summary": "When a second dialog opens from inside the first, the first steps back: it shrinks to 96%, moves up 16px and is dimmed. It steps forward again, faster, when the second closes.",
+  "access": "Each is a native dialog named by its heading. The second is modal: focus moves into it, Tab stays inside, and the first cannot be reached while it is open. Escape closes only the top one and focus returns to the button that opened it.",
+  "reduced": "The first dialog does not move or shrink; it is only dimmed by the second's scrim. The second fades in.",
+  "trigger": "click",
+  "overlay": true,
+  "reversible": true,
+  "frequency": "rare",
+  "feel": [
+    { "key": "enter", "label": "Step back", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "scale 1, in place", "to": "scale $scale, $distance px up", "authority": "The 16px displacement is Vaul's for nested drawers and 96% is Base UI's nested dialog example; 250ms on Material 3's standard curve, the one for things that stay on screen" },
+    { "key": "exit", "label": "Step forward", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "authority": "Coming back takes about four fifths of stepping back, as Material's exits do" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Step back, ms", "type": "range", "min": 80, "max": 800, "step": 10, "default": 250 },
+    { "prop": "exitDuration", "label": "Step forward, ms", "type": "range", "min": 60, "max": 800, "step": 10, "default": 200 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.2, 0, 0, 1)", "options": "EASINGS" },
+    { "prop": "scale", "label": "Steps back to", "type": "range", "min": 0.8, "max": 1, "step": 0.01, "default": 0.96 },
+    { "prop": "distance", "label": "Moves up, px", "type": "range", "min": 0, "max": 48, "step": 1, "default": 16 }
+  ],
+  "code": {
+    "css": [
+      "/* Set data-covered on the first dialog while another is open over it",
+      "   (or use :has(dialog[open]) when the second is written inside it). */",
+      "dialog {",
+      "  transition: scale {{exitDuration}}ms {{easing}}, translate {{exitDuration}}ms {{easing}};",
+      "}",
+      "dialog[data-covered] {",
+      "  scale: {{scale}};",
+      "  translate: 0 -{{distance}}px;",
+      "  transition-duration: {{duration}}ms;",
+      "}",
+      "/* The second dialog's scrim is what dims the first. */",
+      "dialog[data-nested]::backdrop { background: color-mix(in srgb, var(--background) 50%, transparent); }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  dialog[data-covered] { scale: 1; translate: 0 0; transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.div",
+      "  role=\"dialog\"",
+      "  aria-modal=\"true\"",
+      "  animate={covered ? { scale: {{scale}}, y: -{{distance}} } : { scale: 1, y: 0 }}",
+      "  transition={{ duration: covered ? {{duration|s}} : {{exitDuration|s}}, ease: {{easing|motion}} }}",
+      ">",
+      "  {children}",
+      "</motion.div>"
+    ],
+    "reanimated": [
+      "const back = useSharedValue(0)",
+      "",
+      "// a second dialog opens",
+      "back.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "// it closes",
+      "back.value = withTiming(0, { duration: {{exitDuration}}, easing: {{easing|rn}} })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  transform: [{ translateY: -{{distance}} * back.value }, { scale: 1 - (1 - {{scale}}) * back.value }],",
+      "}))"
+    ]
+  }
+}
