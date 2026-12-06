@@ -12,17 +12,17 @@ import CopyCmd from '../components/CopyCmd';
 const Ctx = createContext({ theme: 'stripe', setTheme: () => {}, themes: [] });
 const KEY = 'dl-library-theme';
 
-export function ThemeProvider({ themes, children }) {
+export function ThemeProvider({ themes, storageKey = KEY, children }) {
   const [theme, setThemeState] = useState(themes[0].key);
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(KEY);
+      const saved = window.localStorage.getItem(storageKey);
       if (saved && themes.some((t) => t.key === saved)) setThemeState(saved);
     } catch { /* storage is optional */ }
-  }, [themes]);
+  }, [themes, storageKey]);
   const setTheme = (key) => {
     setThemeState(key);
-    try { window.localStorage.setItem(KEY, key); } catch { /* storage is optional */ }
+    try { window.localStorage.setItem(storageKey, key); } catch { /* storage is optional */ }
   };
   return <Ctx.Provider value={{ theme, setTheme, themes }}>{children}</Ctx.Provider>;
 }
@@ -44,8 +44,10 @@ export function ThemeTabs({ label = 'Brand the previews are fitted to' }) {
 }
 
 // Keeps one iframe on the current theme.
-function useFrame(slug) {
-  const { theme } = useTheme();
+// `fixed` pins the frame to one theme whatever the brand switch says.
+function useFrame(slug, fixed = null) {
+  const chosen = useTheme().theme;
+  const theme = fixed || chosen;
   const ref = useRef(null);
   const send = () => {
     try { ref.current?.contentWindow?.postMessage({ dlTheme: theme }, window.location.origin); } catch { /* frame not ready */ }
@@ -57,8 +59,18 @@ function useFrame(slug) {
 // The big panel on a section page: the live preview and the source behind
 // two tabs, with the brand switch beside them. The preview fits its content
 // and can be narrowed to a phone so the section's own breakpoints take effect.
-export function Showcase({ slug, title, file, lines, startHeight = 520, children }) {
-  const { ref, send, theme } = useFrame(slug);
+export function Showcase({ slug, title, file, lines, startHeight = 520, fx = null, children }) {
+  const { ref, send: sendTheme, theme } = useFrame(slug);
+  // An effect's page: the values of its controls, sent to the frame as they change.
+  const defaults = fx ? Object.fromEntries(fx.controls.map((c) => [c.prop, c.default])) : null;
+  const [values, setValues] = useState(defaults);
+  const post = (data) => {
+    try { ref.current?.contentWindow?.postMessage({ dlFx: slug, ...data }, window.location.origin); } catch { /* frame not ready */ }
+  };
+  const set = (prop, value) => { const next = { ...values, [prop]: value }; setValues(next); post({ values: next }); };
+  const replay = () => post({ replay: true });
+  const reset = () => { setValues(defaults); post({ values: defaults, replay: true }); };
+  const send = () => { sendTheme(); if (fx) post({ values }); };
   const [height, setHeight] = useState(startHeight);
   const [phone, setPhone] = useState(false);
   const [tab, setTab] = useState('preview');
@@ -73,6 +85,14 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, children
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [slug, ref]);
+  // An effect fills its frame, so the frame cannot shrink by itself: after the
+  // window changes size it is measured again from a small height.
+  useEffect(() => {
+    if (!fx) return undefined;
+    const again = () => setHeight(startHeight);
+    window.addEventListener('resize', again);
+    return () => window.removeEventListener('resize', again);
+  }, [fx, startHeight]);
   // Coming back from the code tab, the frame was hidden and may have missed a
   // brand change, so it is told again.
   useEffect(() => { if (tab === 'preview') send(); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -97,8 +117,11 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, children
         <ThemeTabs />
       </div>
       <div role="tabpanel" id="lb-panel-preview" aria-labelledby="lb-tab-preview" hidden={tab !== 'preview'}>
-        <div className={`lb-stage${phone ? ' is-phone' : ''}`}>
-          <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#stripe`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
+        <div className={fx ? 'lb-fx' : undefined}>
+          <div className={`lb-stage${phone ? ' is-phone' : ''}`}>
+            <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#${fx ? 'dl' : 'stripe'}`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
+          </div>
+          {fx ? <Controls fx={fx} values={values} defaults={defaults} set={set} replay={replay} reset={reset} theme={theme} /> : null}
         </div>
         <div className="lb-show-foot">
           <div className="lb-width" role="group" aria-label="Preview width">
@@ -119,29 +142,138 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, children
   );
 }
 
+// The panel beside an effect's preview: one control for each thing the effect
+// lets you set, a replay button, and the props as they now stand.
+const shown = (v) => (typeof v === 'number' ? String(Math.round(v * 1000) / 1000) : String(v));
+
+function Controls({ fx, values, defaults, set, replay, reset, theme }) {
+  const changed = fx.controls.filter((c) => values[c.prop] !== defaults[c.prop]);
+  const palette = fx.palette[theme] || {};
+  const jsx = `<${fx.component}${changed.map((c) => ` ${c.prop}=${typeof values[c.prop] === 'string' ? JSON.stringify(values[c.prop]) : `{${shown(values[c.prop])}}`}`).join('')} />`;
+  return (
+    <form className="lb-ctl" aria-label={`Controls for ${fx.name}`} onSubmit={(e) => e.preventDefault()}>
+      <div className="lb-ctl-head">
+        <h2>Controls</h2>
+        <button type="button" className="lb-ctl-replay" onClick={replay}>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4" fill="none" stroke="currentColor" strokeWidth="1.75" /><path d="M12.2 1v3.4H8.8" fill="none" stroke="currentColor" strokeWidth="1.75" /></svg>
+          Replay
+        </button>
+      </div>
+      <div className="lb-ctl-list">
+        {fx.controls.map((c) => {
+          const id = `lb-ctl-${c.prop}`;
+          const v = values[c.prop];
+          if (c.type === 'range') return (
+            <div key={c.prop} className="lb-ctl-row">
+              <label htmlFor={id}>{c.label}</label><output htmlFor={id}>{shown(v)}</output>
+              <input id={id} type="range" min={c.min} max={c.max} step={c.step} value={v} onChange={(e) => set(c.prop, Number(e.target.value))} />
+            </div>
+          );
+          if (c.type === 'select') return (
+            <div key={c.prop} className="lb-ctl-row">
+              <label htmlFor={id}>{c.label}</label>
+              <select id={id} value={String(v)} onChange={(e) => set(c.prop, c.options.find((o) => String(o.value) === e.target.value).value)}>
+                {c.options.map((o) => <option key={String(o.value)} value={String(o.value)}>{o.label}</option>)}
+              </select>
+            </div>
+          );
+          if (c.type === 'toggle') return (
+            <div key={c.prop} className="lb-ctl-row lb-ctl-toggle">
+              <label htmlFor={id}>{c.label}</label>
+              <input id={id} type="checkbox" role="switch" checked={v} onChange={(e) => set(c.prop, e.target.checked)} />
+            </div>
+          );
+          if (c.type === 'colour') return (
+            <fieldset key={c.prop} className="lb-ctl-row lb-ctl-colour">
+              <legend>{c.label}</legend>
+              {c.options.map((o) => {
+                const name = String(o.value).match(/^var\((--[\w-]+)\)$/);
+                const paint = name ? palette[name[1]] : null;
+                return (
+                  <label key={o.value}>
+                    <input type="radio" name={id} checked={v === o.value} onChange={() => set(c.prop, o.value)} />
+                    <span>{paint ? <i style={{ background: paint }} aria-hidden="true" /> : null}{o.label}</span>
+                  </label>
+                );
+              })}
+            </fieldset>
+          );
+          return (
+            <div key={c.prop} className="lb-ctl-row">
+              <label htmlFor={id}>{c.label}</label>
+              <input id={id} type="text" value={v} maxLength={120} autoComplete="off" spellCheck={false} onChange={(e) => set(c.prop, e.target.value)} />
+            </div>
+          );
+        })}
+      </div>
+      <div className="lb-ctl-foot">
+        <p>As set:</p>
+        <pre tabIndex={0} aria-label="The component with these settings"><code>{jsx}</code></pre>
+        <button type="button" className="lb-ctl-reset" onClick={reset} disabled={!changed.length}>Reset to the defaults</button>
+      </div>
+    </form>
+  );
+}
+
 // One card in a grid: the preview is the card, with the name and one line
 // under it. The picture is the item's own page at a third of its size,
 // without its script. `tag` names the kind when both kinds are listed together.
-export function Card({ section, hidden = false, tag = null }) {
-  const { ref, send } = useFrame(section.slug);
+// One card: the preview is the card. An effect's picture runs its script, so
+// it moves: it is only alive while it is on screen (the frame mounts the
+// effect when the card is in view and drops it when it leaves), starts again
+// when the card is pointed at, and is told where the pointer is, so hover
+// effects answer inside the card. Effects are always shown on the dark stage.
+export function Card({ section, hidden = false, tag = null, isNew = false, plain = false }) {
+  const live = section.kind === 'fx';
+  const { ref, send } = useFrame(section.slug, live ? 'dl' : null);
+  const thumb = useRef(null);
+  const queued = useRef(0);
+  const post = (data) => {
+    try { ref.current?.contentWindow?.postMessage({ dlFx: section.slug, ...data }, window.location.origin); } catch { /* frame not ready */ }
+  };
+  const onMove = (e) => {
+    const { clientX, clientY } = e;
+    if (queued.current) return;
+    queued.current = requestAnimationFrame(() => {
+      queued.current = 0;
+      const box = thumb.current?.getBoundingClientRect();
+      if (!box) return;
+      const x = (clientX - box.left) / box.width;
+      const y = (clientY - box.top) / box.height;
+      post({ pointer: x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x, y } : null });
+    });
+  };
+  const hover = live ? { onPointerMove: onMove, onPointerLeave: () => post({ pointer: null }) } : {};
   return (
-    <li className="lb-card" hidden={hidden}>
-      <span className="lb-thumb" aria-hidden="true">
-        <iframe ref={ref} onLoad={send} src={`/library-preview/${section.slug}.html?static#stripe`} title={`${section.name}: preview`} loading="lazy" tabIndex={-1} scrolling="no" />
+    <li className="lb-card" hidden={hidden} {...hover}>
+      <span className={live ? 'lb-thumb lb-thumb-live' : 'lb-thumb'} aria-hidden="true" ref={thumb}>
+        <iframe ref={ref} onLoad={live ? undefined : send} src={`/library-preview/${section.slug}.html?${live ? 'thumb#dl' : 'static#stripe'}`} title={`${section.name}: preview`} loading="lazy" tabIndex={-1} scrolling="no" inert={live ? true : undefined} />
       </span>
-      <h3><a href={`/library/${section.slug}`}>{section.name}</a>{tag ? <span className="lb-tag">{tag}</span> : null}</h3>
-      <p>{section.summary}</p>
+      <h3><a href={`/library/${section.slug}`}>{section.name}</a>{isNew ? <span className="lb-new">New</span> : null}{tag ? <span className="lb-tag">{tag}</span> : null}</h3>
+      {plain ? <p>{section.group}</p> : <p>{section.summary}</p>}
     </li>
   );
 }
 
-// The index: a switch between website sections and UI components, the brand
-// switch, a search box and group filters over one grid of cards. A search
-// looks through both kinds at once. Cards that do not match are hidden, not
-// removed, so their previews are not loaded again.
-export function Browser({ kinds, groups, sections }) {
-  const [kind, setKind] = useState(kinds[0].key);
+// Small drawings for the group buttons in the gallery's sidebar.
+const GROUP_ICONS = {
+  all: <path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z" />,
+  Text: <path d="M3 3h10M8 3v10M6 13h4" />,
+  'Motion and interaction': <path d="M3 2l9 5-4 1.5L6.5 13z" />,
+  Backgrounds: <path d="M2 11c2-3 4 3 6 0s4 3 6 0M2 6c2-3 4 3 6 0s4 3 6 0" />,
+  'Page showpieces': <path d="M2 3h12v8H2zM5 14h6M8 11v3" />,
+  'Animated components': <path d="M3 5l5-3 5 3v6l-5 3-5-3zM3 5l5 3 5-3M8 8v6" />,
+};
+const icon = (key) => <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{GROUP_ICONS[key] || <circle cx="8" cy="8" r="4.5" />}</svg>;
+
+// The index, as a gallery: a sidebar (what kind, which group, a filter box,
+// every item by name), a grid of large live cards, and a rail with the pack
+// and the sponsors. A search looks through every kind at once. Cards that do
+// not match are hidden, not removed, so their previews are not loaded again.
+export function Gallery({ kinds, groups, items, offer, sponsors }) {
+  const [kind, setKind] = useState(kinds[kinds.length - 1].key);
   const [group, setGroup] = useState('all');
+  const [sort, setSort] = useState('new');
   const [q, setQ] = useState('');
   const input = useRef(null);
   useEffect(() => {
@@ -163,51 +295,104 @@ export function Browser({ kinds, groups, sections }) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const searching = words.length > 0;
   const current = kinds.find((k) => k.key === kind);
-  const hit = (s) => words.every((w) => `${s.name} ${s.summary} ${s.group}`.toLowerCase().includes(w));
-  const matches = (s) => (searching ? hit(s) : s.kind === kind && (group === 'all' || s.group === group));
-  const shown = sections.filter(matches);
-  const per = (k) => shown.filter((s) => s.kind === k.key).length;
+  const mine = groups.filter((g) => g.kind === kind);
+  const matches = (s) => (searching ? words.every((w) => `${s.name} ${s.group} ${s.summary}`.toLowerCase().includes(w)) : s.kind === kind && (group === 'all' || s.group === group));
+  const shown = items.filter(matches);
+  const order = sort === 'az' ? [...items].sort((a, b) => a.name.localeCompare(b.name)) : [...items].sort((a, b) => Number(b.isNew) - Number(a.isNew));
   const pick = (k) => { setKind(k); setGroup('all'); setQ(''); };
   const clear = () => { setGroup('all'); setQ(''); };
+  const state = searching ? `Searching everything: ${shown.length} found` : group === 'all' ? 'Viewing all' : `Viewing ${group}`;
   return (
-    <section aria-labelledby="lb-all-h" className="lb-browse">
-      <h2 id="lb-all-h" className="lb-sr">Browse the library</h2>
-      <div className="lb-tools">
-        <div className="lb-tools-row">
-          <div className="lb-kind" role="group" aria-label="What to show">
-            {kinds.map((k) => (
-              <button key={k.key} type="button" aria-pressed={!searching && k.key === kind} onClick={() => pick(k.key)}>{k.label} <span>{searching ? per(k) : k.count}</span></button>
-            ))}
-          </div>
-          <label className="lb-search">
-            <span className="lb-sr">Search website sections and UI components</span>
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.5" /></svg>
-            <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder={`Search all ${sections.length}`} autoComplete="off" spellCheck={false} />
-            <kbd aria-hidden="true">/</kbd>
-          </label>
+    <section aria-labelledby="lg-h" className="lg">
+      <aside className="lg-side" aria-label="Browse the library">
+        <div className="lg-kinds" role="group" aria-label="What to show">
+          {kinds.map((k) => <button key={k.key} type="button" aria-pressed={!searching && k.key === kind} onClick={() => pick(k.key)}>{k.short}<span>{k.count}</span></button>)}
         </div>
-        <div className="lb-tools-row lb-tools-sub">
-          {searching ? <p className="lb-chips-note">Searching website sections and UI components together.</p> : (
-            <div className="lb-chips" role="group" aria-label={`Show one group of ${current.lower}`}>
-              <button type="button" aria-pressed={group === 'all'} onClick={() => setGroup('all')}>All <span>{current.count}</span></button>
-              {groups.filter((g) => g.kind === kind).map((g) => (
-                <button key={g.group} type="button" aria-pressed={group === g.group} onClick={() => setGroup(g.group)}>{g.group} <span>{g.count}</span></button>
-              ))}
+        <p className="lg-state" role="status">{state}</p>
+        <div className="lg-icons" role="group" aria-label={`Show one group of ${current.lower}`}>
+          <button type="button" aria-pressed={group === 'all'} aria-label="All" title="All" onClick={() => setGroup('all')}>{icon('all')}</button>
+          {mine.map((g) => <button key={g.group} type="button" aria-pressed={group === g.group} aria-label={g.group} title={g.group} onClick={() => { setGroup(g.group); setQ(''); }}>{icon(g.group)}</button>)}
+        </div>
+        <label className="lg-filter">
+          <span className="lb-sr">Filter the library</span>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Filter ${current.count} ${current.lower}…`} autoComplete="off" spellCheck={false} />
+        </label>
+        <nav className="lg-links" aria-label="About the library">
+          <a href="#lb-intro">Introduction</a>
+          <a href="#lb-install">Installation</a>
+          <a href="/library/credits">Credits</a>
+        </nav>
+        <nav className="lg-links lg-paid" aria-label="The pack">
+          <a href="/packs">Website pack <b>{offer.price}</b></a>
+          <a href="#section" onClick={() => pick('section')}>Website sections</a>
+          <a href="#ui" onClick={() => pick('ui')}>UI components</a>
+        </nav>
+        <nav className="lg-list" aria-label={`All ${current.lower}`}>
+          {mine.map((g) => (
+            <div key={g.group}>
+              <h3>{g.group}</h3>
+              <ul>{items.filter((s) => s.kind === kind && s.group === g.group).map((s) => <li key={s.slug}><a href={`/library/${s.slug}`}>{s.name}</a></li>)}</ul>
             </div>
-          )}
-          <ThemeTabs label="Brand every preview on this page is fitted to" />
+          ))}
+        </nav>
+      </aside>
+
+      <div className="lg-main">
+        <div className="lg-top">
+          <div>
+            <h2 id="lg-h">{searching ? 'Search' : current.label}</h2>
+            <p className="lg-count">{searching ? `${shown.length} of ${items.length}` : group === 'all' ? `${current.count} ${current.lower}` : `${shown.length} of ${current.count}`}{searching || group !== 'all' ? <> <button type="button" onClick={clear}>Show all</button></> : null}</p>
+          </div>
+          <div className="lg-tools">
+            <label className="lg-search">
+              <span className="lb-sr">Search the whole library</span>
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.5" /></svg>
+              <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder="Search" autoComplete="off" spellCheck={false} />
+              <kbd aria-hidden="true">/</kbd>
+            </label>
+            <label className="lg-select"><span className="lb-sr">Group</span>
+              <select value={group} onChange={(e) => { setGroup(e.target.value); setQ(''); }}>
+                <option value="all">All groups</option>
+                {mine.map((g) => <option key={g.group} value={g.group}>{g.group} ({g.count})</option>)}
+              </select>
+            </label>
+            <label className="lg-select"><span className="lb-sr">Sort</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                <option value="new">Newest</option>
+                <option value="az">A to Z</option>
+              </select>
+            </label>
+          </div>
         </div>
+        {kind !== 'fx' && !searching ? <ThemeTabs label="Brand these previews are fitted to" /> : null}
+        <ul className="lb-grid lg-grid">
+          {order.map((s) => <Card key={s.slug} section={s} hidden={!matches(s)} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
+        </ul>
+        {shown.length === 0 ? <p className="lb-empty">Nothing matches “{q.trim()}”. <button type="button" onClick={clear}>Clear</button></p> : null}
       </div>
-      <p className="lb-count" role="status">
-        {searching
-          ? `${shown.length} of ${sections.length} match: ${kinds.map((k) => `${per(k)} ${k.lower}`).join(', ')}.`
-          : group !== 'all' ? `Showing ${shown.length} of ${current.count} ${current.lower}.` : `All ${current.count} ${current.lower}.`}
-        {searching || group !== 'all' ? <> <button type="button" onClick={clear}>{searching ? 'Clear the search' : 'Show all'}</button></> : null}
-      </p>
-      <ul className="lb-grid">
-        {sections.map((s) => <Card key={s.slug} section={s} hidden={!matches(s)} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
-      </ul>
-      {shown.length === 0 ? <p className="lb-empty">Nothing matches “{q.trim()}” among the {sections.length} sections and components. Try a shorter word, or <button type="button" onClick={clear}>clear the search</button>.</p> : null}
+
+      <aside className="lg-rail" aria-label="The Website pack and sponsors">
+        <div className="lg-promo">
+          <h2>{offer.pack}</h2>
+          <p>{offer.count} website sections, fitted to your own site’s colours, type and corners.</p>
+          <p className="lg-price"><b>{offer.price}</b> pre-order</p>
+          <a className="lg-btn" href="/packs">See the pack</a>
+        </div>
+        <div className="lg-sponsors">
+          <h2>Sponsors</h2>
+          <ul>
+            {sponsors.map((sp) => (
+              <li key={sp.name}>
+                <a href={sp.href} target="_blank" rel="sponsored noopener">
+                  <img src={sp.logo} alt="" width="24" height="24" loading="lazy" decoding="async" />
+                  <span><b>{sp.name}</b>{sp.line}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a className="lg-more" href="/sponsors">Become a sponsor</a>
+        </div>
+      </aside>
     </section>
   );
 }
@@ -216,6 +401,7 @@ export function Browser({ kinds, groups, sections }) {
 export function FitCommand({ base }) {
   const { theme, themes } = useTheme();
   const t = themes.find((x) => x.key === theme);
+  if (t && t.key === 'dl') return <p className="lb-note">The dark stage is designlang’s own. Pick a brand to see its fitting.</p>;
   if (!t || !t.host) return <p className="lb-note">“Not fitted” is the stock shadcn/ui theme. There is nothing to install for it.</p>;
   return (
     <>
