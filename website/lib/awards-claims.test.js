@@ -136,7 +136,10 @@ test('verifying: a host moves only after the old proof has been missing for seve
   assert.equal((await store.findById(a.id)).proof_missing_since, null);
   // Gone again, and still gone seven days later: the claim moves to Bob.
   assert.equal(await code(verifyClaim(store, bob, b.id, { ...gone, now: t0 + 10 * 86400000 })), 'contested');
-  const done = await verifyClaim(store, bob, b.id, { ...gone, now: t0 + 17 * 86400000 });
+  // Nobody looked for a month: the old sighting is stale and the clock starts again.
+  assert.equal(await code(verifyClaim(store, bob, b.id, { ...gone, now: t0 + 40 * 86400000 })), 'contested');
+  assert.equal((await store.findById(a.id)).proof_missing_since, new Date(t0 + 40 * 86400000).toISOString());
+  const done = await verifyClaim(store, bob, b.id, { ...gone, now: t0 + 48 * 86400000 });
   assert.equal(done.verified_via, 'meta');
   // The page stays hidden; it does not come back because the claim moved.
   assert.equal(done.visibility, 'hidden');
@@ -159,6 +162,18 @@ test('proof state: absent needs a clear answer from both the page and the DNS', 
   assert.equal(await proofState('acme.com', 'tok', { ...page('<head></head>'), resolveTxt: async () => [['other']] }), 'absent');
   assert.equal(await proofState('acme.com', 'tok', { ...down, ...noName }), 'unknown');
   assert.equal(await proofState('acme.com', 'tok', { ...page('<head></head>'), ...broken }), 'unknown');
+  // One address failed, the other answered without the tag: not sure.
+  const half = { fetchText: async (u) => { if (u.includes('www.')) throw new Error('timeout'); return '<head></head>'; } };
+  assert.equal(await proofState('acme.com', 'tok', { ...half, ...noName }), 'unknown');
+  // The apex redirects (no page) and www answers without the tag: absent.
+  const redirect = { fetchText: async (u) => (u.includes('www.') ? '<head></head>' : null) };
+  assert.equal(await proofState('acme.com', 'tok', { ...redirect, ...noName }), 'absent');
+  // Neither address serves a page, or the page was cut off: not sure.
+  assert.equal(await proofState('acme.com', 'tok', { fetchText: async () => null, ...noName }), 'unknown');
+  assert.equal(await proofState('acme.com', 'tok', { ...page('x'.repeat(262144)), ...noName }), 'unknown');
+  // One DNS name fails while the other is clean: not sure.
+  const flaky = { resolveTxt: async (n) => { if (n.startsWith('_designlang.')) return [['other']]; const e = new Error('servfail'); e.code = 'ESERVFAIL'; throw e; } };
+  assert.equal(await proofState('acme.com', 'tok', { ...page('<head></head>'), ...flaky }), 'unknown');
 });
 
 test('nobody can touch another user\'s claim', async () => {

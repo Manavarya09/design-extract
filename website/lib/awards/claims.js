@@ -112,29 +112,44 @@ export function hasMetaTag(html, token) {
   return headMetas(html).some((m) => String(m.name || '').trim().toLowerCase() === META_NAME && m.content === token);
 }
 
-// 'present' when the tag is on the home page, 'absent' when a page answered
-// and did not carry it, 'unknown' when no page could be read.
+const PAGE_BYTES = 262144;
+
+// 'present' when the tag is on the home page. 'absent' only when nothing
+// went wrong: no request failed, at least one of the two addresses answered
+// 200 with a whole page that lacks the tag, and the other did the same or
+// answered with something that is not a page (a redirect to the first).
+// Anything else (an error, a timeout, a page cut off at the size limit) is
+// 'unknown'.
 export async function metaState(host, token, { fetchText = defaultFetchText } = {}) {
-  let answered = false;
+  let pages = 0;
+  let unsure = false;
   for (const name of [host, `www.${host}`]) {
     let html;
-    try { html = await fetchText(`https://${name}/`, { maxBytes: 262144, timeoutMs: 8000 }); } catch { continue; }
+    try { html = await fetchText(`https://${name}/`, { maxBytes: PAGE_BYTES, timeoutMs: 8000 }); } catch { unsure = true; continue; }
     if (typeof html !== 'string') continue;
     if (hasMetaTag(html, token)) return 'present';
-    answered = true;
+    if (html.length >= PAGE_BYTES) unsure = true; else pages += 1;
   }
-  return answered ? 'absent' : 'unknown';
+  return !unsure && pages > 0 ? 'absent' : 'unknown';
 }
 
 export const checkMeta = async (host, token, deps) => (await metaState(host, token, deps)) === 'present';
 
-// The same three answers for the DNS record. Only a clear "no such name" or
-// "no TXT records" from the resolver counts as absent.
-export async function dnsState(host, token, deps = {}) {
-  if (await checkDns(host, token, deps)) return 'present';
-  try { await (deps.resolveTxt || dns.resolveTxt)(`_designlang.${host}`); return 'absent'; } catch (e) {
-    return ['ENOTFOUND', 'ENODATA'].includes(e?.code) ? 'absent' : 'unknown';
+// The same three answers for the DNS record, over the names checkDns reads.
+// 'absent' only when every name answered cleanly: records without the token,
+// or "no such name" or "no TXT records" from the resolver.
+export async function dnsState(host, token, { resolveTxt = dns.resolveTxt } = {}) {
+  const want = `${VERIFY_PREFIX}${token}`;
+  let unsure = false;
+  for (const name of [`_designlang.${host}`, host]) {
+    try {
+      const records = (await resolveTxt(name)).map((r) => (Array.isArray(r) ? r.join('') : String(r)));
+      if (records.some((r) => r.trim() === want)) return 'present';
+    } catch (e) {
+      if (!['ENOTFOUND', 'ENODATA'].includes(e?.code)) unsure = true;
+    }
   }
+  return unsure ? 'unknown' : 'absent';
 }
 
 // -> { ok, via?: 'meta' | 'dns' }
@@ -193,8 +208,8 @@ async function own(store, user, id) {
 // proof is checked again and the check fails closed:
 //   still on the site, or the check could not be made: they keep the claim;
 //   confirmed gone: the date is recorded and they still keep the claim;
-//   confirmed gone again RELEASE_AFTER_DAYS or more later: the claim moves
-//   to the person who can prove control today.
+//   confirmed gone again 7 to 14 days later: the claim moves to the person
+//   who can prove control today. After 14 days the clock starts again.
 // The new owner inherits the page's visibility, so a hidden or removed page
 // does not come back just because the claim changed hands.
 export async function verifyClaim(store, user, id, deps = {}) {
@@ -212,12 +227,17 @@ export async function verifyClaim(store, user, id, deps = {}) {
       if (state === 'present' && owner.proof_missing_since) await store.update(owner.id, { proof_missing_since: null });
       throw new ClaimError(409, 'claimed', `${claim.host} is already claimed. ${state === 'present' ? "That owner's proof is still on the site." : "We could not check that owner's proof just now, so the claim stays with them. Try again later."}`);
     }
+    // The proof must be seen missing twice: once to start the clock, and
+    // again RELEASE_AFTER_DAYS to twice that many days later. An older
+    // sighting is stale (nobody looked in between) and starts the clock again.
     const since = owner.proof_missing_since ? Date.parse(owner.proof_missing_since) : null;
-    if (since === null || now - since < RELEASE_AFTER_DAYS * DAY) {
-      const from = since ?? now;
-      if (since === null) await store.update(owner.id, { proof_missing_since: new Date(now).toISOString() });
+    const age = since === null ? null : now - since;
+    if (age === null || age < RELEASE_AFTER_DAYS * DAY || age > 2 * RELEASE_AFTER_DAYS * DAY) {
+      const fresh = age === null || age > 2 * RELEASE_AFTER_DAYS * DAY;
+      const from = fresh ? now : since;
+      if (fresh) await store.update(owner.id, { proof_missing_since: new Date(now).toISOString() });
       const when = new Date(from + RELEASE_AFTER_DAYS * DAY).toISOString().slice(0, 10);
-      throw new ClaimError(409, 'contested', `${claim.host} is claimed by someone else, but their proof is no longer on the site. If it is still missing on ${when}, check again and the claim moves to you.`);
+      throw new ClaimError(409, 'contested', `${claim.host} is claimed by someone else, but their proof is no longer on the site. If it is still missing on ${when}, check again within seven days of that date and the claim moves to you.`);
     }
     visibility = owner.visibility;
     await store.update(owner.id, { verified_at: null, verified_via: null, visibility: 'public', kind: null, proof_missing_since: null });

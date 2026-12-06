@@ -98,7 +98,7 @@ export default function MethodPage() {
             </ul>
 
             <h2 id="claims">7. Owners</h2>
-            <p>The owner of a site can claim its page by proving control of the domain, with a meta tag in the head of the home page or a DNS TXT record. The proof should stay in place: if someone else later proves control of the same domain, the first owner's proof is checked again. They keep the claim while it is there, and whenever the check cannot be made. The claim moves only when the proof has been confirmed missing for seven days, and a hidden or removed page stays that way when it does. A claim never changes a score. It gives the owner:</p>
+            <p>The owner of a site can claim its page by proving control of the domain, with a meta tag in the head of the home page or a DNS TXT record. The proof should stay in place: if someone else later proves control of the same domain, the first owner's proof is checked again. They keep the claim while it is there, and whenever the check cannot be made. The claim moves only when the proof has been confirmed missing twice, at least seven days apart, and a hidden or removed page stays that way when it does. A claim never changes a score. It gives the owner:</p>
             <ul>
               <li>a badge that shows the live rank, and a certificate image;</li>
               <li>a new reading on request, at most once every seven days;</li>

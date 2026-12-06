@@ -27,7 +27,8 @@ create table public.award_claims (
   kind text check (kind in ('saas', 'devtools', 'ai', 'fintech', 'design', 'consumer', 'agency',
                             'portfolio', 'shop', 'restaurant', 'docs', 'nonprofit', 'media', 'other')),
   -- Set when someone else proved control of the host and this owner's proof was
-  -- confirmed missing. The claim can move once it has been missing for 7 days.
+  -- confirmed missing. The claim can move when it is confirmed missing again
+  -- 7 to 14 days later (verifyClaim).
   proof_missing_since timestamptz,
   created_at timestamptz not null default now(),
   constraint award_claims_one_per_user unique (user_id, host),
