@@ -1,0 +1,69 @@
+{
+  "name": "Moving gradient text",
+  "component": "GradientText",
+  "summary": "Text filled with a gradient of theme colours that drifts through the letters, along a line or turning about a point, with a soft bloom, and follows the pointer.",
+  "access": "The text is ordinary text, read once by a screen reader. Nothing here takes focus, and the pointer only changes the colouring. With reduced motion the gradient is still and does not follow the pointer.",
+  "controls": [
+    {
+      "prop": "text",
+      "label": "Text",
+      "type": "text",
+      "default": "Booking that runs itself"
+    },
+    {
+      "prop": "mode",
+      "label": "Movement",
+      "type": "select",
+      "default": "linear",
+      "options": [
+        {
+          "value": "linear",
+          "label": "Drift along a line"
+        },
+        {
+          "value": "conic",
+          "label": "Turn about a point"
+        }
+      ]
+    },
+    {
+      "prop": "speed",
+      "label": "Speed",
+      "type": "range",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "prop": "spread",
+      "label": "Spread",
+      "type": "range",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1,
+      "default": 1.5
+    },
+    {
+      "prop": "glow",
+      "label": "Bloom",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.55
+    },
+    {
+      "prop": "via",
+      "label": "Middle colour",
+      "type": "colour",
+      "default": "var(--primary)"
+    },
+    {
+      "prop": "steer",
+      "label": "Pointer steers it",
+      "type": "toggle",
+      "default": true
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "name": "Pointer trail",
+  "component": "PointerTrail",
+  "summary": "Inside its area the pointer leaves a glowing trail: dots that shrink and fade, a ribbon that tapers away, or grid squares that light up and go out.",
+  "access": "The trail is drawn on one canvas that is hidden from screen readers and never takes a click, so the content under it reads and works as usual by keyboard. With reduced motion no trail is drawn at all.",
+  "controls": [
+    {
+      "prop": "shape",
+      "label": "Shape",
+      "type": "select",
+      "default": "ribbon",
+      "options": [
+        {
+          "value": "ribbon",
+          "label": "Ribbon"
+        },
+        {
+          "value": "dots",
+          "label": "Dots"
+        },
+        {
+          "value": "squares",
+          "label": "Grid squares"
+        }
+      ]
+    },
+    {
+      "prop": "color",
+      "label": "Colour",
+      "type": "colour",
+      "default": "var(--primary)"
+    },
+    {
+      "prop": "colorTo",
+      "label": "Colour as it ages",
+      "type": "colour",
+      "default": "var(--ring)"
+    },
+    {
+      "prop": "glow",
+      "label": "Glow",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.6
+    },
+    {
+      "prop": "size",
+      "label": "Size, px",
+      "type": "range",
+      "min": 3,
+      "max": 40,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "prop": "length",
+      "label": "Life of a mark, seconds",
+      "type": "range",
+      "min": 0.2,
+      "max": 2.5,
+      "step": 0.1,
+      "default": 0.8
+    },
+    {
+      "prop": "grid",
+      "label": "Square size, px (grid squares)",
+      "type": "range",
+      "min": 12,
+      "max": 64,
+      "step": 2,
+      "default": 28
+    }
+  ]
+}

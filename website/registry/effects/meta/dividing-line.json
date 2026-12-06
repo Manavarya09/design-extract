@@ -1,0 +1,18 @@
+{
+  "name": "Dividing line",
+  "component": "DividingLine",
+  "group": "Page showpieces",
+  "own": true,
+  "summary": "A row of two-faced cards travels past a fixed, lit line: left of the line each card shows one face, right of it the other, changing over where the line cuts.",
+  "access": "The row is a labelled region that takes focus and scrolls sideways with the arrow keys; both faces of every card are read, and the repeated copies are hidden from screen readers. The row stops while it has focus or is held. With reduced motion it does not travel: it starts with the line through the first card and moves only when scrolled.",
+  "controls": [
+    { "prop": "speed", "label": "Speed, px a second", "type": "range", "min": 0, "max": 240, "step": 5, "default": 55 },
+    { "prop": "direction", "label": "Travels", "type": "select", "default": "left", "options": [
+      { "value": "left", "label": "To the left" }, { "value": "right", "label": "To the right" } ] },
+    { "prop": "linePosition", "label": "Line position", "type": "range", "min": 0.2, "max": 0.8, "step": 0.05, "default": 0.5 },
+    { "prop": "cardWidth", "label": "Card width, px", "type": "range", "min": 240, "max": 380, "step": 10, "default": 300 },
+    { "prop": "gap", "label": "Space between cards, px", "type": "range", "min": 8, "max": 64, "step": 2, "default": 28 },
+    { "prop": "stagger", "label": "Drop of every second card, px", "type": "range", "min": 0, "max": 60, "step": 2, "default": 28 },
+    { "prop": "lineColor", "label": "Line colour", "type": "colour", "default": "var(--ring)" }
+  ]
+}

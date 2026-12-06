@@ -31,6 +31,22 @@ ${fontFaces}
   --border: oklch(0.922 0 0); --input: oklch(0.922 0 0); --ring: oklch(0.708 0 0);
 }
 ${fittedThemes().map((t) => themeCss(t, `[data-theme="${t.key}"]`)).join('\n')}
+/* The dark stage the effects are shown on by default: black, with designlang's
+   violet and lime. --ring carries the lime, as the second accent. */
+[data-theme="dl"] {
+  --background: #000000; --foreground: #f4f4fb;
+  --card: #111113; --card-foreground: #f4f4fb;
+  --popover: #111113; --popover-foreground: #f4f4fb;
+  --primary: #8a4fe0; --primary-foreground: #ffffff;
+  --secondary: #111113; --secondary-foreground: #f4f4fb;
+  --muted: #111113; --muted-foreground: #a8a8b3;
+  --accent: #1f2150; --accent-foreground: #f4f4fb;
+  --border: #26262b; --input: #6b6b78; --ring: #d4f56b;
+  --radius: 0.75rem; --button-radius: 10px; --card-radius: 14px;
+  --heading-size: 3.5rem; --heading-weight: 800; --heading-tracking: -0.035em;
+  --subheading-weight: 700; --body-size: 1.0625rem;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
 @theme inline {
 ${COLOURS.map((c) => `  --color-${c}: var(--${c});`).join('\n')}
   --radius-sm: calc(var(--radius) - 4px);
@@ -47,8 +63,33 @@ ${keyframesCss()}
   /* In a card on /library a short section sits in the middle of the picture. */
   html[data-thumb] { scrollbar-gutter: auto; overflow: hidden; }
   html[data-thumb] body { min-height: 100vh; display: grid; align-content: center; }
+  /* An effect's card is drawn by its script; the server's markup is not shown first. */
+  html[data-thumb][data-script="preview-fx.js"] #root:not([data-live]) { visibility: hidden; }
 }
 `;
 }
 
-export const bootScript = `(function(){var d=document.documentElement;function set(t){if(/^[a-z]+$/.test(t||''))d.dataset.theme=t}set(location.hash.slice(1));addEventListener('hashchange',function(){set(location.hash.slice(1))});addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.dlTheme){set(e.data.dlTheme);tell()}});function tell(){if(parent!==window)parent.postMessage({dlPreview:d.dataset.slug,height:Math.ceil(document.body.getBoundingClientRect().height)},location.origin)}addEventListener('load',function(){tell();if(window.ResizeObserver)new ResizeObserver(tell).observe(document.body)});if(location.search.indexOf('static')>=0){d.dataset.thumb=''}else{var s=document.createElement('script');s.src=d.dataset.script||'preview.js';s.defer=true;document.head.appendChild(s)}})();`;
+// The entry files for the effects' preview pages, written out from the list
+// of effects so that adding one needs no hand-kept import list.
+export function fxEntries({ web, items, split = false }) {
+  const abs = (rel) => JSON.stringify(resolve(web, rel));
+  const demo = (e) => abs(`registry/effects/demos/${e.slug}.tsx`);
+  const imports = items.map((e, i) => `import D${i} from ${demo(e)};`).join('\n');
+  const controls = `const controls = ${JSON.stringify(Object.fromEntries(items.map((e) => [e.slug, e.controls])))};`;
+  const table = `${controls}\nconst demos = { ${items.map((e, i) => `${JSON.stringify(e.slug)}: D${i}`).join(', ')} };`;
+  const host = `import * as React from "react";\nimport { FxHost } from ${abs('registry/preview/fx-host.tsx')};\n`;
+  const page = 'const page = (slug, Demo, thumb = false) => <FxHost slug={slug} controls={controls[slug]} Demo={Demo} thumb={thumb} />;\n';
+  // On a card the effect is drawn fresh (it shows only the effect, not the
+  // whole demo) and at a lower pixel ratio: the frame is shown at half size.
+  const start = `const slug = document.documentElement.dataset.slug || "";\nconst root = document.getElementById("root");\nconst thumb = "thumb" in document.documentElement.dataset;\nconst start = (Demo) => {\n  if (thumb) {\n    Object.defineProperty(window, "devicePixelRatio", { get: () => 0.75, configurable: true });\n    root.textContent = "";\n    createRoot(root).render(page(slug, Demo, true));\n    root.dataset.live = "";\n  } else hydrateRoot(root, page(slug, Demo));\n};\n`;
+  return {
+    server: `import { renderToString } from "react-dom/server";\n${host}${imports}\n${table}\n${page}export const fxSlugs = Object.keys(demos);\nexport const renderFx = (slug) => renderToString(page(slug, demos[slug]));\n`,
+    // split: each demo is its own chunk, fetched by the page that shows it,
+    // so a card loads the shared code once and then only its own effect.
+    client: split
+      ? `import { hydrateRoot, createRoot } from "react-dom/client";\n${host}${controls}\nconst demos = { ${items.map((e) => `${JSON.stringify(e.slug)}: () => import(${demo(e)})`).join(', ')} };\n${page}${start}if (root && demos[slug]) demos[slug]().then((m) => start(m.default));\n`
+      : `import { hydrateRoot, createRoot } from "react-dom/client";\n${host}${imports}\n${table}\n${page}${start}if (root && demos[slug]) start(demos[slug]);\n`,
+  };
+}
+
+export const bootScript = `(function(){var d=document.documentElement;function set(t){if(/^[a-z]+$/.test(t||''))d.dataset.theme=t}set(location.hash.slice(1));addEventListener('hashchange',function(){set(location.hash.slice(1))});addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.dlTheme){set(e.data.dlTheme);tell()}});function tell(){if(parent!==window)parent.postMessage({dlPreview:d.dataset.slug,height:Math.ceil(document.body.getBoundingClientRect().height)},location.origin)}addEventListener('load',function(){tell();if(window.ResizeObserver)new ResizeObserver(tell).observe(document.body)});var q=location.search;if(q.indexOf('static')>=0||q.indexOf('thumb')>=0){d.dataset.thumb=''}if(q.indexOf('static')<0){var s=document.createElement('script');s.src=d.dataset.script||'preview.js';if(/\\.mjs$/.test(s.src))s.type='module';s.defer=true;document.head.appendChild(s)}})();`;

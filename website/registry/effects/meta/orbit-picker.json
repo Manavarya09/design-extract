@@ -1,0 +1,17 @@
+{
+  "name": "Orbit picker",
+  "component": "OrbitPicker",
+  "group": "Animated components",
+  "own": true,
+  "summary": "Things laid out as glowing planets on turning rings round a hub. Pick one and rings spread from it and a note opens beside it; chips dim the rest.",
+  "access": "Every planet and chip is a button with a name and a pressed state, reached by Tab; the open note describes its planet and Escape closes it. With reduced motion the rings do not turn, nothing is picked by itself and the note appears without a spring.",
+  "controls": [
+    { "prop": "perRing", "label": "Planets on a ring", "type": "range", "min": 3, "max": 8, "step": 1, "default": 5 },
+    { "prop": "inner", "label": "Inner ring size", "type": "range", "min": 0.3, "max": 0.6, "step": 0.02, "default": 0.42 },
+    { "prop": "spin", "label": "Ring turn, seconds", "type": "range", "min": 0, "max": 90, "step": 5, "default": 40 },
+    { "prop": "autoplay", "label": "Picks by itself every, seconds", "type": "range", "min": 0, "max": 6, "step": 0.2, "default": 2.6 },
+    { "prop": "filters", "label": "Group chips", "type": "toggle", "default": true },
+    { "prop": "color", "label": "First colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "colorTo", "label": "Second colour", "type": "colour", "default": "var(--ring)" }
+  ]
+}

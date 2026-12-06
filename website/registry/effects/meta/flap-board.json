@@ -1,0 +1,15 @@
+{
+  "name": "Flap board",
+  "component": "FlapBoard",
+  "summary": "A departure-board row of tiles that flip through the alphabet, top half folding over the next character, and settle left to right on each message in turn.",
+  "access": "Screen readers get the current message as one line, announced politely when it changes; the tiles are hidden from them. Nothing here needs the keyboard. With reduced motion the board shows the first message and does not flip.",
+  "controls": [
+    { "prop": "text", "label": "Messages, separated by |", "type": "text", "default": "NOW BOOKING|NEXT: 09:40|ROOM 3 FREE|WAITLIST: 2" },
+    { "prop": "columns", "label": "Tiles in a row", "type": "range", "min": 6, "max": 20, "step": 1, "default": 11 },
+    { "prop": "flipSpeed", "label": "Flips a second", "type": "range", "min": 6, "max": 40, "step": 1, "default": 18 },
+    { "prop": "stagger", "label": "Delay between columns, seconds", "type": "range", "min": 0, "max": 0.25, "step": 0.01, "default": 0.07 },
+    { "prop": "hold", "label": "Pause on a message, seconds", "type": "range", "min": 0.5, "max": 6, "step": 0.1, "default": 2.2 },
+    { "prop": "size", "label": "Tile width, px at most", "type": "range", "min": 20, "max": 72, "step": 2, "default": 56 },
+    { "prop": "inverted", "label": "Light tiles on dark, or the reverse", "type": "toggle", "default": false }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Halftone tide",
+  "component": "HalftoneTide",
+  "summary": "A print-style screen of round dots that swell and shrink as slow bands of light cross it, in two colours, with a swell under the pointer.",
+  "access": "The canvas is decoration and is hidden from screen readers; whatever you put inside stays ordinary content on top of it. Nothing needs the pointer or keyboard. With reduced motion one still picture of the dots is drawn and the pointer does nothing.",
+  "controls": [
+    { "prop": "pitch", "label": "Dot pitch, px", "type": "range", "min": 8, "max": 40, "step": 1, "default": 14 },
+    { "prop": "angle", "label": "Screen angle, degrees", "type": "range", "min": 0, "max": 90, "step": 1, "default": 28 },
+    { "prop": "waveScale", "label": "Wave size", "type": "range", "min": 0.4, "max": 2.5, "step": 0.1, "default": 1 },
+    { "prop": "speed", "label": "Speed", "type": "range", "min": 0, "max": 4, "step": 0.1, "default": 1 },
+    { "prop": "contrast", "label": "Contrast", "type": "range", "min": 0.6, "max": 3, "step": 0.1, "default": 1.1 },
+    { "prop": "screens", "label": "Screens", "type": "select", "default": 1, "options": [
+      { "value": 1, "label": "One" },
+      { "value": 2, "label": "Two plates" }
+    ] },
+    { "prop": "pointerSwell", "label": "Pointer swell", "type": "toggle", "default": true }
+  ]
+}

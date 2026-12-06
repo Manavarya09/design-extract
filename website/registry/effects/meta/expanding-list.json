@@ -1,0 +1,16 @@
+{
+  "name": "Expanding list",
+  "component": "ExpandingList",
+  "summary": "A row of panels where one is open and the rest are narrow strips; choosing a strip grows it as the open one shrinks, and it becomes a stack on narrow screens.",
+  "access": "Each panel's header is a button with aria-expanded that controls a labelled region; closed regions are inert. Tab reaches the headers and the open panel's link, the arrow keys, Home and End move between headers, and Enter or Space opens one. With reduced motion panels switch at once.",
+  "controls": [
+    { "prop": "defaultOpen", "label": "Open panel", "type": "select", "default": 0, "options": [
+      { "value": 0, "label": "First" }, { "value": 1, "label": "Second" }, { "value": 2, "label": "Third" }, { "value": 3, "label": "Fourth" } ] },
+    { "prop": "openOn", "label": "Opens on", "type": "select", "default": "click", "options": [
+      { "value": "click", "label": "Click" }, { "value": "hover", "label": "Hover" } ] },
+    { "prop": "duration", "label": "Duration, seconds", "type": "range", "min": 0.2, "max": 1.6, "step": 0.05, "default": 0.65 },
+    { "prop": "collapsedSize", "label": "Closed strip, px", "type": "range", "min": 48, "max": 120, "step": 4, "default": 76 },
+    { "prop": "height", "label": "Height, px", "type": "range", "min": 320, "max": 520, "step": 10, "default": 380 },
+    { "prop": "gap", "label": "Gap, px", "type": "range", "min": 0, "max": 20, "step": 1, "default": 8 }
+  ]
+}

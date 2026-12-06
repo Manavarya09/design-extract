@@ -1,0 +1,18 @@
+{
+  "name": "Light board",
+  "component": "LightBoard",
+  "group": "Animated components",
+  "source": { "library": "Cult UI", "component": "LightBoard" },
+  "summary": "A scrolling sign made of round lights: the words cross the board one column at a time, lit lights glow and shade from one colour to another.",
+  "access": "Screen readers get the text once; the canvas is hidden from them. Holding the pointer over the board stops it. With reduced motion the line is drawn once, from its first letter, and does not move.",
+  "controls": [
+    { "prop": "text", "label": "Text", "type": "text", "default": "Next appointment 14:30" },
+    { "prop": "speed", "label": "Speed, columns a second", "type": "range", "min": 2, "max": 60, "step": 1, "default": 16 },
+    { "prop": "rows", "label": "Rows of lights", "type": "range", "min": 5, "max": 16, "step": 1, "default": 7 },
+    { "prop": "lightSize", "label": "Light size, px", "type": "range", "min": 2, "max": 14, "step": 1, "default": 6 },
+    { "prop": "gap", "label": "Gap, px", "type": "range", "min": 1, "max": 8, "step": 1, "default": 3 },
+    { "prop": "direction", "label": "Direction", "type": "select", "default": "left", "options": [{ "value": "left", "label": "Leftwards" }, { "value": "right", "label": "Rightwards" }] },
+    { "prop": "color", "label": "Colour, left", "type": "colour", "default": "var(--primary)" },
+    { "prop": "colorTo", "label": "Colour, right", "type": "colour", "default": "var(--ring)" }
+  ]
+}

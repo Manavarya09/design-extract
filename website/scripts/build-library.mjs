@@ -15,14 +15,15 @@
 // Run from website/:  node scripts/build-library.mjs
 // REGISTRY_URL=http://localhost:4100/r builds the pack item for a local test.
 
-import { mkdirSync, writeFileSync, rmSync, cpSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, cpSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { build } from 'esbuild';
 import { buildRegistry, publicRegistry, fittedThemes, REGISTRY_URL } from '../lib/library/registry.js';
 import { ALL_ITEMS } from '../lib/library/catalog.js';
-import { previewCss, FONT_FILES, bootScript } from './library-shared.mjs';
+import { previewCss, FONT_FILES, bootScript, fxEntries } from './library-shared.mjs';
+import { FX_ITEMS } from '../lib/library/effects.js';
 import { creditsMarkdown } from '../lib/library/credits.js';
 
 const WEB = process.cwd();
@@ -55,11 +56,23 @@ await build({ ...shared, entryPoints: ['registry/preview/client-ui.tsx'], outfil
 // Inside node_modules so the bundle resolves react from this project.
 const serverFile = join(TMP, 'server.mjs');
 await build({ ...shared, entryPoints: ['registry/preview/server.tsx'], outfile: serverFile, format: 'esm', platform: 'node', packages: 'external' });
-const { render, slugs, uiSlugs } = await import(`${pathToFileURL(serverFile).href}?t=${Date.now()}`);
+const base = await import(`${pathToFileURL(serverFile).href}?t=${Date.now()}`);
+// The effects have their own script, so neither of the others grows.
+const fx = fxEntries({ web: WEB, items: FX_ITEMS, split: true });
+writeFileSync(join(TMP, 'fx-client.tsx'), fx.client);
+writeFileSync(join(TMP, 'fx-server.tsx'), fx.server);
+// One module for the shared code and one chunk per effect.
+await build({ ...shared, entryPoints: { 'preview-fx': join(TMP, 'fx-client.tsx') }, outdir: join(OUT_P, 'fx'), format: 'esm', splitting: true, minify: true, target: 'es2020', outExtension: { '.js': '.mjs' }, chunkNames: '[name]-[hash]' });
+await build({ ...shared, entryPoints: [join(TMP, 'fx-server.tsx')], outfile: join(TMP, 'fx-server.mjs'), format: 'esm', platform: 'node', packages: 'external' });
+const { renderFx, fxSlugs } = await import(`${pathToFileURL(join(TMP, 'fx-server.mjs')).href}?t=${Date.now()}`);
+const { uiSlugs } = base;
+const slugs = [...base.slugs, ...fxSlugs];
+const render = (slug) => (fxSlugs.includes(slug) ? renderFx(slug) : base.render(slug));
+const scriptOf = (slug) => (fxSlugs.includes(slug) ? 'fx/preview-fx.mjs' : uiSlugs.includes(slug) ? 'preview-ui.js' : null);
 
 // 3. Stylesheet: fonts, the stock and fitted themes, the pack tokens.
 for (const [from, to] of FONT_FILES) cpSync(join(WEB, 'node_modules', from), join(OUT_P, 'fonts', to));
-const css = previewCss({ web: WEB, sources: ['registry/website-pack', 'registry/ui'] });
+const css = previewCss({ web: WEB, sources: ['registry/website-pack', 'registry/ui', 'registry/effects', 'registry/preview/fx-host.tsx'] });
 const cssIn = join(TMP, 'preview.css');
 writeFileSync(cssIn, css);
 const tw = spawnSync(join(WEB, 'node_modules/.bin/tailwindcss'), ['-i', cssIn, '-o', join(OUT_P, 'preview.css'), '--minify'], { cwd: WEB, stdio: ['ignore', 'inherit', 'inherit'] });
@@ -74,7 +87,7 @@ const boot = bootScript;
 for (const slug of slugs) {
   const title = slug === 'all' ? 'The whole Website pack' : names[slug];
   writeFileSync(join(OUT_P, `${slug}.html`), `<!doctype html>
-<html lang="en" data-theme="none" data-slug="${slug}"${uiSlugs.includes(slug) ? ' data-script="preview-ui.js"' : ''}>
+<html lang="en" data-theme="none" data-slug="${slug}"${scriptOf(slug) ? ` data-script="${scriptOf(slug)}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -87,5 +100,6 @@ for (const slug of slugs) {
 </html>
 `);
 }
+const fxFiles = readdirSync(join(OUT_P, 'fx'));
 const size = (f) => `${Math.round(readFileSync(join(OUT_P, f)).length / 1024)} KB`;
-console.log(`library: ${pub.items.length} published registry items, ${slugs.length} preview pages, preview.css ${size('preview.css')}, preview.js ${size('preview.js')}, preview-ui.js ${size('preview-ui.js')} (registry at ${url})`);
+console.log(`library: ${pub.items.length} published registry items, ${slugs.length} preview pages, preview.css ${size('preview.css')}, preview.js ${size('preview.js')}, preview-ui.js ${size('preview-ui.js')}, effects: shared ${size('fx/preview-fx.mjs')} + ${fxFiles.length - 1} chunks, largest ${Math.round(Math.max(...fxFiles.filter((f) => f !== 'preview-fx.mjs').map((f) => readFileSync(join(OUT_P, 'fx', f)).length)) / 1024)} KB, ${Math.round(fxFiles.reduce((n, f) => n + readFileSync(join(OUT_P, 'fx', f)).length, 0) / 1024)} KB in all (registry at ${url})`);

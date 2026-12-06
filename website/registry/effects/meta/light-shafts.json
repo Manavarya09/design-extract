@@ -1,0 +1,19 @@
+{
+  "name": "Light shafts",
+  "component": "LightShafts",
+  "summary": "Beams of light falling from a top corner or the top centre, with fine rays inside them, slowly swaying and breathing, and dust drifting in the light.",
+  "access": "The light is decoration and is hidden from screen readers; whatever you put inside stays ordinary content on top of it. It does not react to the pointer or keyboard. With reduced motion one still picture of the beams is drawn.",
+  "controls": [
+    { "prop": "origin", "label": "Light comes from", "type": "select", "default": "left", "options": [
+      { "value": "left", "label": "Top left" },
+      { "value": "center", "label": "Top centre" },
+      { "value": "right", "label": "Top right" }
+    ] },
+    { "prop": "intensity", "label": "Intensity", "type": "range", "min": 0.1, "max": 1, "step": 0.05, "default": 0.7 },
+    { "prop": "beams", "label": "Beams", "type": "range", "min": 1, "max": 12, "step": 1, "default": 6 },
+    { "prop": "spread", "label": "Spread, degrees", "type": "range", "min": 15, "max": 110, "step": 5, "default": 60 },
+    { "prop": "speed", "label": "Speed", "type": "range", "min": 0, "max": 4, "step": 0.1, "default": 1 },
+    { "prop": "color", "label": "Colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "motes", "label": "Dust", "type": "toggle", "default": true }
+  ]
+}

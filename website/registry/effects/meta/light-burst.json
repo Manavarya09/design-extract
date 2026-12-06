@@ -1,0 +1,18 @@
+{
+  "name": "Light burst",
+  "component": "LightBurst",
+  "group": "Text",
+  "source": { "library": "Animata", "component": "Light Burst" },
+  "summary": "A heading that throws rays of light out from its letters, shifting from one accent to the other, with the source following the pointer.",
+  "access": "The heading is real text, read once by screen readers; the canvas of light behind it is hidden from them. Nothing needs a pointer or a key. With reduced motion the rays are drawn once and stay still.",
+  "controls": [
+    { "prop": "text", "label": "Text", "type": "text", "default": "Booked in seconds" },
+    { "prop": "spread", "label": "Reach", "type": "range", "min": 0.1, "max": 0.9, "step": 0.05, "default": 0.55 },
+    { "prop": "rays", "label": "Rays", "type": "range", "min": 6, "max": 80, "step": 2, "default": 34 },
+    { "prop": "intensity", "label": "Brightness", "type": "range", "min": 0.3, "max": 2, "step": 0.1, "default": 1 },
+    { "prop": "speed", "label": "Speed", "type": "range", "min": 0, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "follow", "label": "Follow the pointer", "type": "toggle", "default": true },
+    { "prop": "color", "label": "Inner colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "outerColor", "label": "Outer colour", "type": "colour", "default": "var(--ring)" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Hand-drawn chart",
+  "component": "HandDrawnChart",
+  "group": "Animated components",
+  "own": true,
+  "summary": "A line chart that looks inked by hand: the line draws itself over a hatched fill, trembling like frame-by-frame animation, with a lit dot and running figure.",
+  "access": "Screen readers get one image with the label you give it; the drawing itself is hidden from them and nothing takes focus. With reduced motion the finished chart is shown at once and the ink holds still.",
+  "controls": [
+    { "prop": "shape", "label": "Sample data", "type": "range", "min": 1, "max": 9, "step": 1, "default": 3 },
+    { "prop": "duration", "label": "Drawing time, seconds", "type": "range", "min": 1, "max": 12, "step": 0.5, "default": 5 },
+    { "prop": "roughness", "label": "Roughness", "type": "range", "min": 0, "max": 14, "step": 1, "default": 5 },
+    { "prop": "boil", "label": "Tremble, changes a second", "type": "range", "min": 0, "max": 16, "step": 1, "default": 7 },
+    { "prop": "thickness", "label": "Line width", "type": "range", "min": 2, "max": 8, "step": 0.5, "default": 4 },
+    { "prop": "fill", "label": "Under the line", "type": "select", "default": "hatch", "options": [
+      { "value": "hatch", "label": "Hatching" }, { "value": "wash", "label": "A wash" }, { "value": "none", "label": "Nothing" } ] },
+    { "prop": "fillColor", "label": "Fill colour", "type": "colour", "default": "var(--primary)" }
+  ]
+}

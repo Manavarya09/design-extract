@@ -1,0 +1,15 @@
+{
+  "name": "Wave lines",
+  "component": "WaveLines",
+  "summary": "A sheet of glowing lines that ripples like cloth seen from the side, crests picked out in a second colour, with a soft dent where the pointer presses.",
+  "access": "The canvas is decoration and is hidden from screen readers; whatever you put inside stays ordinary content on top of it. Nothing needs the keyboard. With reduced motion the lines are drawn once, as a still sheet, and do not follow the pointer; without WebGL it shows straight lines drawn in CSS.",
+  "controls": [
+    { "prop": "count", "label": "Lines", "type": "range", "min": 6, "max": 40, "step": 1, "default": 18 },
+    { "prop": "amplitude", "label": "Wave height, px", "type": "range", "min": 0, "max": 40, "step": 1, "default": 16 },
+    { "prop": "wavelength", "label": "Wave length, px", "type": "range", "min": 120, "max": 900, "step": 20, "default": 360 },
+    { "prop": "speed", "label": "Speed", "type": "range", "min": 0, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "perspective", "label": "Perspective", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.4 },
+    { "prop": "color", "label": "Line colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "crestColor", "label": "Crest colour", "type": "colour", "default": "var(--ring)" }
+  ]
+}

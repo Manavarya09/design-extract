@@ -1,0 +1,15 @@
+{
+  "name": "Moiré rings",
+  "component": "MoireRings",
+  "summary": "A shader background of fine concentric rings in two colours whose centres drift past each other, so the lines interfere in slowly shifting patterns.",
+  "access": "The canvas is decoration and is hidden from screen readers; whatever you put inside stays ordinary content on top of it, so set text on a panel. With reduced motion one still picture is drawn and no centre follows the pointer. Without WebGL it shows still rings in the same colours.",
+  "controls": [
+    { "prop": "spacing", "label": "Ring spacing, px", "type": "range", "min": 6, "max": 40, "step": 1, "default": 12 },
+    { "prop": "thickness", "label": "Line thickness, px", "type": "range", "min": 0.6, "max": 5, "step": 0.1, "default": 1.6 },
+    { "prop": "sets", "label": "Sets of rings", "type": "range", "min": 2, "max": 3, "step": 1, "default": 2 },
+    { "prop": "speed", "label": "Drift speed", "type": "range", "min": 0, "max": 5, "step": 0.1, "default": 1 },
+    { "prop": "drift", "label": "Drift distance", "type": "range", "min": 0, "max": 0.6, "step": 0.02, "default": 0.3 },
+    { "prop": "color", "label": "First colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "secondColor", "label": "Second colour", "type": "colour", "default": "var(--ring)" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Comic lettering",
+  "component": "ComicLettering",
+  "group": "Text",
+  "source": { "library": "Magic UI", "component": "comic-text" },
+  "summary": "Slanted capitals filled with drifting halftone dots, thickly outlined with a hard shadow, that punch in one letter at a time.",
+  "access": "Screen readers get the text once, in its own case; the drawn letters are hidden from them. Pointing at it only replays the entrance. With reduced motion the lettering is shown finished and the dots stay still.",
+  "controls": [
+    { "prop": "text", "label": "Text", "type": "text", "default": "Slot filled" },
+    { "prop": "skew", "label": "Slant, degrees", "type": "range", "min": -16, "max": 16, "step": 1, "default": -8 },
+    { "prop": "tilt", "label": "Unevenness, degrees", "type": "range", "min": 0, "max": 6, "step": 0.5, "default": 4 },
+    { "prop": "dot", "label": "Dot spacing, em", "type": "range", "min": 0.05, "max": 0.22, "step": 0.01, "default": 0.1 },
+    { "prop": "depth", "label": "Shadow distance, em", "type": "range", "min": 0, "max": 0.14, "step": 0.01, "default": 0.07 },
+    { "prop": "drift", "label": "Dots drift", "type": "toggle", "default": true },
+    { "prop": "color", "label": "Fill colour", "type": "colour", "default": "var(--ring)", "options": [
+      { "value": "var(--ring)", "label": "Second accent" }, { "value": "var(--card)", "label": "Panel" }, { "value": "var(--background)", "label": "Page" } ] }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Shuffle gallery",
+  "component": "ShuffleGallery",
+  "summary": "A packed grid of tiles of different heights that glide to their new places when you filter, shuffle or resize; leaving tiles shrink away and new ones grow in.",
+  "access": "The filters are a labelled group of toggle buttons with aria-pressed, Shuffle is a button, and the number of tiles showing is announced politely. Tiles are a list in the same order they are placed, so reading and Tab order run top to bottom, left to right; tiles on their way out are inert. With reduced motion the layout changes at once.",
+  "controls": [
+    { "prop": "minColumnWidth", "label": "Narrowest column, px", "type": "range", "min": 100, "max": 320, "step": 10, "default": 140 },
+    { "prop": "gap", "label": "Gap, px", "type": "range", "min": 0, "max": 32, "step": 2, "default": 12 },
+    { "prop": "duration", "label": "Duration, seconds", "type": "range", "min": 0.2, "max": 1.6, "step": 0.05, "default": 0.6 },
+    { "prop": "stagger", "label": "Delay between tiles, seconds", "type": "range", "min": 0, "max": 0.1, "step": 0.005, "default": 0.025 },
+    { "prop": "easing", "label": "Movement", "type": "select", "default": "smooth", "options": [
+      { "value": "smooth", "label": "Smooth" }, { "value": "spring", "label": "Springy" }, { "value": "snappy", "label": "Snappy" } ] }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Leaning gallery",
+  "component": "LeaningGallery",
+  "summary": "A sideways row of tall picture cards you drag or flick; the cards lean and stretch with the speed and the pictures slide inside their frames.",
+  "access": "The cards are a list in order and each can take focus; the left and right arrow keys move one card at a time, Home and End go to the ends, and the row scrolls to follow. With reduced motion it is an ordinary scrolling row with its scrollbar: nothing leans, stretches, slides or glides by itself.",
+  "controls": [
+    { "prop": "skew", "label": "Lean, degrees", "type": "range", "min": 0, "max": 12, "step": 0.5, "default": 5 },
+    { "prop": "stretch", "label": "Stretch", "type": "range", "min": 0, "max": 0.2, "step": 0.01, "default": 0.06 },
+    { "prop": "friction", "label": "Glide after a flick", "type": "range", "min": 0.85, "max": 0.99, "step": 0.01, "default": 0.94 },
+    { "prop": "parallax", "label": "Picture slide, px", "type": "range", "min": 0, "max": 100, "step": 5, "default": 40 },
+    { "prop": "cardWidth", "label": "Card width, px", "type": "range", "min": 180, "max": 420, "step": 10, "default": 280 },
+    { "prop": "gap", "label": "Gap, px", "type": "range", "min": 8, "max": 64, "step": 4, "default": 24 },
+    { "prop": "autoplay", "label": "Glide by itself", "type": "toggle", "default": false }
+  ]
+}

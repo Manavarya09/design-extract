@@ -10,8 +10,10 @@ const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(proces
 const readability = JSON.parse(readFileSync(join(WEB, 'lib/library/readability.json'), 'utf8'));
 export const sourceOf = (section) => readFileSync(join(WEB, section.file), 'utf8');
 
-export function tabThemes() {
+// kind 'fx' adds designlang's own dark stage, first: effects open on it.
+export function tabThemes(kind) {
   return [
+    ...(kind === 'fx' ? [{ key: 'dl', name: 'designlang', host: 'designlang dark', accent: '#8a4fe0', fontNote: 'Inter' }] : []),
     ...fittedThemes().map((t) => ({ key: t.key, name: t.name, host: t.host, accent: t.colours.primary, fontNote: t.fontNote })),
     { key: 'none', name: 'Not fitted', host: null, accent: null, fontNote: 'System font' },
   ];
@@ -23,7 +25,7 @@ const cell = (m, min) => (m ? { text: `${m.ratio.toFixed(2)}:1`, ok: m.ratio >= 
 
 export function readabilityRows(slug) {
   const byTheme = readability.sections[slug] || {};
-  return tabThemes().filter((t) => byTheme[t.key]).map((t) => {
+  return tabThemes(getItem(slug)?.kind).filter((t) => byTheme[t.key]).map((t) => {
     const m = byTheme[t.key];
     return {
       key: t.key,
@@ -37,7 +39,7 @@ export function readabilityRows(slug) {
 export function readabilitySummary(kind) {
   // kind: 'section' or 'ui' counts only those pages; left out, all of them.
   const pages = Object.entries(readability.sections).filter(([slug]) => slug !== 'all' && (!kind || getItem(slug)?.kind === kind));
-  const fitted = pages.flatMap(([, themes]) => Object.entries(themes).filter(([k]) => k !== 'none').map(([, m]) => m));
+  const fitted = pages.flatMap(([, themes]) => Object.entries(themes).filter(([k]) => k !== 'none' && k !== 'dl').map(([, m]) => m));
   const stock = pages.map(([, themes]) => themes.none).filter(Boolean);
   return {
     sections: pages.length,
@@ -46,4 +48,13 @@ export function readabilitySummary(kind) {
     pieces: fitted.reduce((n, m) => n + m.pieces, 0),
     stockShort: stock.filter((m) => !m.pass).length,
   };
+}
+
+// The colours a control's swatches show, for each theme a preview can wear.
+// The stock values are the ones scripts/library-shared.mjs writes.
+const STOCK = { primary: 'oklch(0.205 0 0)', 'primary-foreground': 'oklch(0.985 0 0)', foreground: 'oklch(0.145 0 0)', background: 'oklch(1 0 0)', card: 'oklch(1 0 0)', 'muted-foreground': 'oklch(0.556 0 0)', border: 'oklch(0.922 0 0)', input: 'oklch(0.922 0 0)', ring: 'oklch(0.708 0 0)' };
+const asVars = (colours) => Object.fromEntries(Object.entries(colours).map(([k, v]) => [`--${k}`, v]));
+export function themePalettes() {
+  const DL = { primary: '#8a4fe0', 'primary-foreground': '#ffffff', foreground: '#f4f4fb', background: '#000000', card: '#111113', 'muted-foreground': '#a8a8b3', border: '#26262b', input: '#6b6b78', ring: '#d4f56b' };
+  return { ...Object.fromEntries(fittedThemes().map((t) => [t.key, asVars(t.colours)])), none: asVars(STOCK), dl: asVars(DL) };
 }

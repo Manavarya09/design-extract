@@ -1,0 +1,16 @@
+{
+  "name": "Ticker",
+  "component": "Ticker",
+  "summary": "A band of items that moves sideways without end, eases to a stop under the pointer, and can be dragged or flicked. Two rows move opposite ways.",
+  "access": "Each row is a real list read once; the repeated copies are hidden from screen readers and cannot take focus. It stops while anything inside has keyboard focus and brings a focused item into view. With reduced motion it does not move: every item is shown once in a centred row that wraps.",
+  "controls": [
+    { "prop": "speed", "label": "Speed, px a second", "type": "range", "min": 0, "max": 240, "step": 5, "default": 50 },
+    { "prop": "direction", "label": "Direction", "type": "select", "default": "left", "options": [
+      { "value": "left", "label": "To the left" }, { "value": "right", "label": "To the right" } ] },
+    { "prop": "rows", "label": "Rows", "type": "range", "min": 1, "max": 2, "step": 1, "default": 2 },
+    { "prop": "gap", "label": "Space between items, px", "type": "range", "min": 8, "max": 80, "step": 2, "default": 28 },
+    { "prop": "fade", "label": "Fade at the edges", "type": "toggle", "default": true },
+    { "prop": "pauseOnHover", "label": "Stop under the pointer", "type": "toggle", "default": true },
+    { "prop": "draggable", "label": "Can be dragged", "type": "toggle", "default": true }
+  ]
+}

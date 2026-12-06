@@ -1,0 +1,16 @@
+{
+  "name": "Tilted step-through",
+  "component": "TiltedStepThrough",
+  "group": "Animated components",
+  "own": true,
+  "summary": "Steps through a list with one large statement and two tilted cards per step; the cards swing up and out as the next pair swings in from below.",
+  "access": "Screen readers get every step as an ordered list, and the current step is announced when you change it yourself. Previous and Next are real buttons; the automatic advance waits while the pointer or keyboard focus is inside. With reduced motion nothing advances by itself and a step changes at once, without movement.",
+  "controls": [
+    { "prop": "interval", "label": "Hold each step, seconds (0 is off)", "type": "range", "min": 0, "max": 8, "step": 0.5, "default": 4 },
+    { "prop": "duration", "label": "Change, seconds", "type": "range", "min": 0.3, "max": 1.8, "step": 0.1, "default": 0.9 },
+    { "prop": "tilt", "label": "Lean of the cards", "type": "range", "min": 0, "max": 2, "step": 0.1, "default": 1 },
+    { "prop": "numbered", "label": "Step numbers", "type": "toggle", "default": true },
+    { "prop": "accent", "label": "Card colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "glow", "label": "Second colour", "type": "colour", "default": "var(--ring)" }
+  ]
+}

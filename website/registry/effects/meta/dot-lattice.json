@@ -1,0 +1,15 @@
+{
+  "name": "Dot lattice",
+  "component": "DotLattice",
+  "summary": "A background of evenly spaced dots that swell, take the accent colour and lean away where the pointer is, with a slow swell when it is not.",
+  "access": "The canvas is decoration and is hidden from screen readers; whatever you put inside stays ordinary content on top of it. With reduced motion the dots are drawn once and do not follow the pointer.",
+  "controls": [
+    { "prop": "gap", "label": "Spacing, px", "type": "range", "min": 12, "max": 48, "step": 1, "default": 22 },
+    { "prop": "size", "label": "Dot size, px", "type": "range", "min": 1, "max": 5, "step": 0.2, "default": 1.6 },
+    { "prop": "reach", "label": "Pointer reach, px", "type": "range", "min": 40, "max": 320, "step": 10, "default": 140 },
+    { "prop": "push", "label": "Lean, px", "type": "range", "min": 0, "max": 30, "step": 1, "default": 10 },
+    { "prop": "drift", "label": "Idle swell", "type": "range", "min": 0, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "color", "label": "Dot colour", "type": "colour", "default": "var(--input)" },
+    { "prop": "activeColor", "label": "Colour near the pointer", "type": "colour", "default": "var(--primary)" }
+  ]
+}

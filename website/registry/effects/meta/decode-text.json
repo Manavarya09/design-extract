@@ -1,0 +1,18 @@
+{
+  "name": "Decode",
+  "component": "DecodeText",
+  "summary": "A line that starts as random characters and settles into the real text, one character at a time, without the line shifting.",
+  "access": "Screen readers get the finished text once; the changing characters are hidden from them. With reduced motion the text is shown finished and nothing changes.",
+  "controls": [
+    { "prop": "text", "label": "Text", "type": "text", "default": "Every booking, confirmed" },
+    { "prop": "duration", "label": "Duration, seconds", "type": "range", "min": 0.4, "max": 4, "step": 0.1, "default": 1.4 },
+    { "prop": "rate", "label": "Changes a second", "type": "range", "min": 6, "max": 60, "step": 2, "default": 24 },
+    { "prop": "glyphs", "label": "Characters", "type": "select", "default": "letters", "options": [
+      { "value": "letters", "label": "Letters" }, { "value": "digits", "label": "Digits" }, { "value": "symbols", "label": "Symbols" }, { "value": "blocks", "label": "Blocks" } ] },
+    { "prop": "from", "label": "Settles from", "type": "select", "default": "start", "options": [
+      { "value": "start", "label": "The start" }, { "value": "end", "label": "The end" }, { "value": "centre", "label": "The centre" }, { "value": "scattered", "label": "Scattered" } ] },
+    { "prop": "trigger", "label": "Runs", "type": "select", "default": "view", "options": [
+      { "value": "view", "label": "When it comes on screen" }, { "value": "hover", "label": "When pointed at" } ] },
+    { "prop": "color", "label": "Unsettled colour", "type": "colour", "default": "var(--muted-foreground)" }
+  ]
+}

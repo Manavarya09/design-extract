@@ -1,0 +1,15 @@
+{
+  "name": "Grid pulse",
+  "component": "GridPulse",
+  "summary": "A fine grid with glowing pulses in two colours running along its lines and turning corners, crossings that spark and cells that flash as they pass.",
+  "access": "The canvas is decoration and is hidden from screen readers; whatever you put inside stays ordinary content on top of it. Nothing depends on the pointer. With reduced motion the grid is drawn once with its pulses stopped where they are.",
+  "controls": [
+    { "prop": "cell", "label": "Cell size, px", "type": "range", "min": 20, "max": 96, "step": 2, "default": 40 },
+    { "prop": "pulses", "label": "Pulses", "type": "range", "min": 0, "max": 24, "step": 1, "default": 14 },
+    { "prop": "speed", "label": "Pulse speed", "type": "range", "min": 0.2, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "pulseColor", "label": "Pulse colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "secondColor", "label": "Second pulse colour", "type": "colour", "default": "var(--ring)" },
+    { "prop": "lineColor", "label": "Line colour", "type": "colour", "default": "var(--input)" },
+    { "prop": "fade", "label": "Fade at the edges", "type": "toggle", "default": true }
+  ]
+}
