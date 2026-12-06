@@ -2036,13 +2036,25 @@ table.cmp tbody tr:hover th, table.cmp tbody tr:hover td { background: rgba(28,3
   transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
 .oauth-btn svg { flex: none; }
-.oauth-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.oauth-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
 .oauth-btn:disabled { opacity: 0.7; cursor: progress; }
 .oauth-btn:focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
-.oauth-btn-google { background: var(--surface); color: #1f1f1f; border: 1px solid #747775; }
+/* Google's button is white in both appearances, as its guidelines ask. */
+.oauth-btn-google { background: #fff; color: #1f1f1f; border: 1px solid #747775; }
 .oauth-btn-google:hover { background: #f8f9fa; box-shadow: 0 1px 2px rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15); }
 .oauth-btn-github { background: #24292f; color: #fff; border: 1px solid #24292f; }
 .oauth-btn-github:hover { background: #32383f; }
+/* The public site's sign-in dialog: plain, squared, in the site's own colours. */
+.paywall.signin { width: min(420px, calc(100vw - 32px)); padding: 0 28px 24px; border: 1px solid var(--hairline-2); border-radius: 0; background: var(--surface); box-shadow: 0 32px 80px -24px rgba(0,0,0,0.6); }
+.paywall.signin::backdrop { background: rgba(0,0,0,0.72); }
+.signin-top { display: flex; align-items: center; justify-content: space-between; margin: 0 -28px 26px; padding: 0 8px 0 28px; height: 52px; border-bottom: 1px solid var(--hairline); border-top: 3px solid var(--lime); font-size: 13px; font-weight: 600; color: var(--fg-2); }
+.signin-x { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--fg-2); cursor: pointer; }
+.signin-x:hover { color: var(--fg); background: var(--hairline); }
+.signin-x:focus-visible, .paywall.signin .oauth-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.paywall.signin h2 { font-size: 24px; text-wrap: balance; }
+.paywall.signin .oauth-btn { border-radius: 0; height: 48px; }
+.paywall.signin .oauth-btn-github { border-color: var(--hairline-2); }
+@media (max-width: 480px) { .paywall.signin { padding: 0 20px 20px; } .signin-top { margin: 0 -20px 22px; padding-left: 20px; } }
 .paywall-btn-navy:hover { background: var(--navy-fill-2); }
 .paywall-perks { margin: 0 0 24px; padding: 18px 20px; border-radius: 18px; background: var(--purple-tint); list-style: none; display: grid; gap: 10px; color: var(--fg); font-size: 15px; }
 .paywall-perks li, .price-card li { display: flex; gap: 10px; align-items: baseline; }
@@ -2383,3 +2395,4 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
 /* A painting's frame is quiet until the picture arrives, so a slow load does
    not flash a block of lime. */
 .pg-art.pg-art-paint { background: var(--raised); }
+.ftr-title-2 { margin-top: 14px; }

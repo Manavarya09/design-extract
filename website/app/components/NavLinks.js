@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 const LINKS = [
-  ['/features', 'Features'],
+  ['/library', 'Library'],
   ['/gallery', 'Gallery'],
   ['/slop', 'Slop Score'],
   ['/leaderboard', 'Leaderboard'],
@@ -22,14 +22,14 @@ const MORE = [
     ['/motion', 'Motion', 'Read the animation of any site', 'motion'],
     ['/design-systems', 'Design systems', 'Real systems, by style', 'design-systems'],
   ] },
-  { title: 'Research', items: [
+  { title: 'About', items: [
+    ['/features', 'Features', 'Everything a read gives you', 'features'],
     ['/awards', 'Site awards', 'Real sites, ranked on measured design', 'gallery'],
-    ['/design-index', 'Design Index', 'A thousand sites, measured', 'index'],
-    ['/bench', 'DesignBench', 'How accurate the reads are', 'bench'],
-    ['/labs', 'Labs', 'Design evaluations for AI teams', 'labs'],
+    ['/guides', 'Guides', 'Design systems, for developers', 'guides'],
+    ['/changelog', 'Changelog', 'What shipped, and when', 'changelog'],
   ] },
 ];
-const MORE_HREFS = [...MORE.flatMap((g) => g.items.map(([href]) => href)), '/changelog'];
+const MORE_HREFS = MORE.flatMap((g) => g.items.map(([href]) => href));
 
 const isAt = (path, href) => path === href || path.startsWith(`${href}/`);
 
@@ -84,7 +84,7 @@ export default function NavLinks() {
               ))}
             </div>
             <div className="nav-more-foot">
-              <a href="/changelog" onClick={() => setOpen(false)}>Changelog<small>What shipped, and when</small></a>
+              <a href="/contact" onClick={() => setOpen(false)}>Contact<small>Questions, bugs and sponsorship</small></a>
               <a href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noreferrer">GitHub<small>Source, issues and releases</small></a>
             </div>
           </div>

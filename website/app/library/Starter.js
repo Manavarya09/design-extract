@@ -10,6 +10,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildIndex } from '../../lib/library/search.js';
 import { QUESTIONS, pickLibrary, projectBrief, libraryName } from '../../lib/library/starter.js';
+import useAccount from '../components/account/useAccount';
+import { openPaywall } from '../../lib/api.js';
 
 const KEY = 'dl-library-starter';
 const KIND = { ui: 'Components', fx: 'Effects', motion: 'Motion', app: 'Mobile screens' };
@@ -35,6 +37,10 @@ export default function Starter({ items, start = false, handle, onCount }) {
   const [picks, setPicks] = useState(null);
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
+  // Taking the briefs away needs an account wherever the site can sign people in.
+  const account = useAccount();
+  const locked = account.enabled && !account.user;
+  const gate = () => { if (!locked) return false; dialog.current?.close(); openPaywall('prompt'); return true; };
   const last = QUESTIONS.length; // the free-text step; the result comes after it
 
   const save = (a, p) => { try { window.localStorage.setItem(KEY, JSON.stringify({ answers: a, picks: p })); } catch { /* private window */ } };
@@ -74,6 +80,7 @@ export default function Starter({ items, start = false, handle, onCount }) {
   const name = libraryName(answers);
 
   const copy = async () => {
+    if (gate()) return;
     setBusy('copy'); setNote('');
     try {
       const text = combined(answers, list, await briefs(list));
@@ -83,6 +90,7 @@ export default function Starter({ items, start = false, handle, onCount }) {
     setBusy('');
   };
   const download = async () => {
+    if (gate()) return;
     setBusy('zip'); setNote('');
     try {
       const texts = await briefs(list);
@@ -148,11 +156,14 @@ export default function Starter({ items, start = false, handle, onCount }) {
                 <button type="button" className="st-btn st-ghost" onClick={copy} disabled={!list.length || Boolean(busy)}>{busy === 'copy' ? 'Copying…' : 'Copy prompt'}</button>
                 <button type="button" className="st-link" onClick={restart}>Start again</button>
               </div>
-              <p className="st-note" role="status">{note}</p>
+              <p className="st-note" role="status">{note || (locked ? 'Sign in to download or copy. It is free, and your list is kept.' : '')}</p>
               <ol className="st-list">
                 {list.map((s, i) => (
                   <li key={s.slug}>
                     <span className="st-n">{String(i + 1).padStart(2, '0')}</span>
+                    <a className={s.kind === 'app' ? 'st-pic st-pic-app' : 'st-pic'} href={`/library/${s.slug}`} target="_blank" rel="noreferrer" tabIndex={-1} aria-hidden="true">
+                      {s.poster ? <img src={`/library-poster/${s.slug}.webp?v=${s.poster.v}`} width={s.poster.w} height={s.poster.h} alt="" loading="lazy" decoding="async" /> : null}
+                    </a>
                     <div>
                       <a href={`/library/${s.slug}`} target="_blank" rel="noreferrer">{s.name}</a>
                       <p>{KIND[s.kind] || s.kind} · {s.why}</p>
