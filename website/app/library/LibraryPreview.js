@@ -231,6 +231,7 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
   const copy = async () => {
     try { await navigator.clipboard.writeText(codeRef.current?.textContent || ''); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* clipboard unavailable */ }
   };
+  const replayIcon = <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4" fill="none" stroke="currentColor" strokeWidth="1.75" /><path d="M12.2 1v3.4H8.8" fill="none" stroke="currentColor" strokeWidth="1.75" /></svg>;
   return (
     <div className="lb-show">
       <div className="lb-show-bar">
@@ -239,25 +240,30 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
             <button key={key} ref={tabRefs[key]} type="button" role="tab" id={`lb-tab-${key}`} aria-controls={`lb-panel-${key}`} aria-selected={tab === key} tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)}>{text}</button>
           ))}
         </div>
-        <ThemeTabs />
+        <div className="lb-show-tools">
+          {app ? null : (
+            <div className="lb-width" role="group" aria-label="Preview width">
+              <button type="button" aria-pressed={!phone} onClick={() => { setPhone(false); setTab('preview'); }}>
+                <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true"><rect x="1" y="1" width="16" height="10" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M6 13h6" stroke="currentColor" strokeWidth="1.6" /></svg>
+                Full width
+              </button>
+              <button type="button" aria-pressed={phone} onClick={() => { setPhone(true); setTab('preview'); }}>
+                <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><rect x="1" y="1" width="8" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+                Phone
+              </button>
+            </div>
+          )}
+          <a className="lb-open" href={`/library-preview/${slug}.html#${theme === 'yours' ? 'none' : theme}`} target="_blank" rel="noopener">Open on its own</a>
+          <ThemeTabs />
+        </div>
       </div>
       <BrandConnect />
       <div role="tabpanel" id="lb-panel-preview" aria-labelledby="lb-tab-preview" hidden={tab !== 'preview'}>
-        <div className={fx ? 'lb-fx' : undefined}>
-          <div className={`lb-stage${phone ? ' is-phone' : ''}${app ? ' is-app' : ''}`}>
-            <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#${fx ? 'dl' : 'none'}`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
-          </div>
-          {fx ? <Controls fx={fx} values={values} defaults={defaults} set={set} replay={replay} reset={reset} theme={theme} /> : null}
+        <div className={`lb-stage${phone ? ' is-phone' : ''}${app ? ' is-app' : ''}${fx ? ' is-fx' : ''}`}>
+          <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#${fx ? 'dl' : 'none'}`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
+          {fx ? <button type="button" className="lb-replay" onClick={replay} aria-label="Play it again" title="Play it again">{replayIcon}</button> : null}
         </div>
-        <div className="lb-show-foot">
-          {app ? <span /> : (
-            <div className="lb-width" role="group" aria-label="Preview width">
-              <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}>Full width</button>
-              <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>Phone, 360px</button>
-            </div>
-          )}
-          <a href={`/library-preview/${slug}.html#${theme === 'yours' ? 'none' : theme}`} target="_blank" rel="noopener">Open the preview on its own</a>
-        </div>
+        {fx ? <Controls fx={fx} values={values} defaults={defaults} set={set} reset={reset} theme={theme} /> : null}
       </div>
       <div role="tabpanel" id="lb-panel-code" aria-labelledby="lb-tab-code" hidden={tab !== 'code'} className="lb-code">
         <div className="lb-code-head">
@@ -270,35 +276,38 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
   );
 }
 
-// The panel beside an effect's preview: one control for each thing the effect
-// lets you set, a replay button, and the props as they now stand.
+// The panel under an effect's preview: one cell for each thing the effect
+// lets you set, and the component as it now stands. A slider's cell is its
+// own track: the fill behind the label shows where the value sits.
 const shown = (v) => (typeof v === 'number' ? String(Math.round(v * 1000) / 1000) : String(v));
 
-function Controls({ fx, values, defaults, set, replay, reset, theme }) {
+function Controls({ fx, values, defaults, set, reset, theme }) {
   const changed = fx.controls.filter((c) => values[c.prop] !== defaults[c.prop]);
   const palette = fx.palette[theme] || {};
   const jsx = `<${fx.component}${changed.map((c) => ` ${c.prop}=${typeof values[c.prop] === 'string' ? JSON.stringify(values[c.prop]) : `{${shown(values[c.prop])}}`}`).join('')} />`;
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(jsx); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* clipboard unavailable */ }
+  };
   return (
-    <form className="lb-ctl" aria-label={`Controls for ${fx.name}`} onSubmit={(e) => e.preventDefault()}>
+    <form className="lb-ctl" aria-label={`Settings for ${fx.name}`} onSubmit={(e) => e.preventDefault()}>
       <div className="lb-ctl-head">
-        <h2>Controls</h2>
-        <button type="button" className="lb-ctl-replay" onClick={replay}>
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4" fill="none" stroke="currentColor" strokeWidth="1.75" /><path d="M12.2 1v3.4H8.8" fill="none" stroke="currentColor" strokeWidth="1.75" /></svg>
-          Replay
-        </button>
+        <h2>Customise</h2>
+        <button type="button" className="lb-ctl-reset" onClick={reset} disabled={!changed.length}>Reset</button>
       </div>
       <div className="lb-ctl-list">
         {fx.controls.map((c) => {
           const id = `lb-ctl-${c.prop}`;
           const v = values[c.prop];
+          const off = v !== defaults[c.prop] ? ' is-set' : '';
           if (c.type === 'range') return (
-            <div key={c.prop} className="lb-ctl-row">
+            <div key={c.prop} className={`lb-k lb-k-range${off}`} style={{ '--p': `${((v - c.min) / (c.max - c.min)) * 100}%` }}>
               <label htmlFor={id}>{c.label}</label><output htmlFor={id}>{shown(v)}</output>
               <input id={id} type="range" min={c.min} max={c.max} step={c.step} value={v} onChange={(e) => set(c.prop, Number(e.target.value))} />
             </div>
           );
           if (c.type === 'select') return (
-            <div key={c.prop} className="lb-ctl-row">
+            <div key={c.prop} className={`lb-k lb-k-select${off}`}>
               <label htmlFor={id}>{c.label}</label>
               <select id={id} value={String(v)} onChange={(e) => set(c.prop, c.options.find((o) => String(o.value) === e.target.value).value)}>
                 {c.options.map((o) => <option key={String(o.value)} value={String(o.value)}>{o.label}</option>)}
@@ -306,28 +315,30 @@ function Controls({ fx, values, defaults, set, replay, reset, theme }) {
             </div>
           );
           if (c.type === 'toggle') return (
-            <div key={c.prop} className="lb-ctl-row lb-ctl-toggle">
+            <div key={c.prop} className={`lb-k lb-k-toggle${off}`}>
               <label htmlFor={id}>{c.label}</label>
               <input id={id} type="checkbox" role="switch" checked={v} onChange={(e) => set(c.prop, e.target.checked)} />
             </div>
           );
           if (c.type === 'colour') return (
-            <fieldset key={c.prop} className="lb-ctl-row lb-ctl-colour">
+            <fieldset key={c.prop} className={`lb-k lb-k-colour${off}`}>
               <legend>{c.label}</legend>
-              {c.options.map((o) => {
-                const name = String(o.value).match(/^var\((--[\w-]+)\)$/);
-                const paint = name ? palette[name[1]] : null;
-                return (
-                  <label key={o.value}>
-                    <input type="radio" name={id} checked={v === o.value} onChange={() => set(c.prop, o.value)} />
-                    <span>{paint ? <i style={{ background: paint }} aria-hidden="true" /> : null}{o.label}</span>
-                  </label>
-                );
-              })}
+              <div>
+                {c.options.map((o) => {
+                  const name = String(o.value).match(/^var\((--[\w-]+)\)$/);
+                  const paint = name ? palette[name[1]] : null;
+                  return (
+                    <label key={o.value} title={o.label}>
+                      <input type="radio" name={id} checked={v === o.value} onChange={() => set(c.prop, o.value)} />
+                      <span><i style={paint ? { background: paint } : undefined} aria-hidden="true" /><b>{o.label}</b></span>
+                    </label>
+                  );
+                })}
+              </div>
             </fieldset>
           );
           return (
-            <div key={c.prop} className="lb-ctl-row">
+            <div key={c.prop} className={`lb-k lb-k-text${off}`}>
               <label htmlFor={id}>{c.label}</label>
               <input id={id} type="text" value={v} maxLength={120} autoComplete="off" spellCheck={false} onChange={(e) => set(c.prop, e.target.value)} />
             </div>
@@ -335,11 +346,44 @@ function Controls({ fx, values, defaults, set, replay, reset, theme }) {
         })}
       </div>
       <div className="lb-ctl-foot">
-        <p>As set:</p>
         <pre tabIndex={0} aria-label="The component with these settings"><code>{jsx}</code></pre>
-        <button type="button" className="lb-ctl-reset" onClick={reset} disabled={!changed.length}>Reset to the defaults</button>
+        <button type="button" className="lb-ctl-copy" onClick={copy}><span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span></button>
       </div>
     </form>
+  );
+}
+
+// The list down the side of an item's page: everything of the same kind, by
+// group, with a box to narrow it. The open item is marked and scrolled into
+// view inside the list, without moving the page.
+export function SideList({ groups, current, label, all }) {
+  const [q, setQ] = useState('');
+  const box = useRef(null);
+  useEffect(() => {
+    const el = box.current?.querySelector('[aria-current="page"]');
+    if (el && box.current) box.current.scrollTop = Math.max(0, el.offsetTop - box.current.clientHeight / 2);
+  }, []);
+  const want = q.trim().toLowerCase();
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  const found = groups.map((g) => ({ ...g, items: want ? g.items.filter((x) => x.name.toLowerCase().includes(want)) : g.items })).filter((g) => g.items.length);
+  return (
+    <nav className="lb-side" aria-label={label}>
+      <a className="lb-side-all" href={all}>All {label.toLowerCase()}</a>
+      <label className="lb-sr" htmlFor="lb-side-q">Filter {label.toLowerCase()}</label>
+      <input id="lb-side-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Filter ${total} ${label.toLowerCase()}`} autoComplete="off" spellCheck={false} />
+      <div className="lb-side-list" ref={box}>
+        {found.length ? found.map((g) => (
+          <div key={g.group}>
+            <h2>{g.group}</h2>
+            <ul>
+              {g.items.map((x) => (
+                <li key={x.slug}><a href={`/library/${x.slug}`} aria-current={x.slug === current ? 'page' : undefined}>{x.name}{x.isNew ? <em>New</em> : null}</a></li>
+              ))}
+            </ul>
+          </div>
+        )) : <p>Nothing called that.</p>}
+      </div>
+    </nav>
   );
 }
 
