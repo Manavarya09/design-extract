@@ -129,7 +129,7 @@ export default async function SectionPage({ params }) {
             </dl>
           </div>
           <div className="lb-main">
-            <Showcase slug={s.slug} title={s.name} file={file} lines={lines} app={app} startHeight={app ? 900 : 520} fx={fx || mo ? { name: s.name, component: s.component, controls: s.controls, palette: themePalettes() } : null} motion={mo ? { feel: s.feel, code: s.code, trigger: s.trigger } : null}>
+            <Showcase slug={s.slug} title={s.name} file={file} lines={lines} app={app} startHeight={app ? 900 : 520} fx={fx || mo ? { name: s.name, component: s.component, controls: s.controls, palette: themePalettes() } : null} motion={mo ? { feel: s.feel, code: s.code, trigger: s.trigger, controls: s.controls } : null}>
               {free
                 ? <pre tabIndex={0} aria-label={`Source of ${s.name}`}><code>{code}</code></pre>
                 : fx || ui || app || mo

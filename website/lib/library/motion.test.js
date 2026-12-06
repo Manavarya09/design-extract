@@ -8,6 +8,8 @@ import { MOTION_GROUPS, MOTION_GROUP_NAMES, MOTION_ITEMS, MOTION_KIT, MOTION_SOU
 import { fillTemplate, templateText, resolveFeel, CODE_TARGETS } from './motion-code.js';
 import { bezier, easingFn, isEasing, springAt, springRest, springEasing, springFrom, overshoot, dampingRatio, EASINGS, SPRINGS } from './motion-math.js';
 import { ALL_ITEMS, KINDS } from './catalog.js';
+import { siteMotion, applySiteMotion } from './motion-site.js';
+import { parseBrand } from '../brands/parse.js';
 import { lintMotion } from './rules.js';
 import { readabilityRows, tabThemes } from './view.js';
 import { CREDITS, ORIGINAL } from './credits.js';
@@ -172,4 +174,26 @@ test('motion previews: their own script, a page each, measured in the still stat
   }
   assert.ok(!read('public/library-preview/preview-ui.js').includes('dlMotion'));
   assert.ok(CREDITS.length > 0);
+});
+
+test('use my site motion: the durations and usual curve of a reading are set over the controls', () => {
+  const md = read('public/gallery/stripe-com/stripe-com-design-language.md');
+  const site = siteMotion(parseBrand('stripe-com', md, null).motion);
+  assert.ok(site.durations.length >= 2 && site.durations.every((d, i, a) => !i || d > a[i - 1]));
+  assert.match(site.easing, /^cubic-bezier\(/);
+  const controls = [
+    { prop: 'duration', label: 'Enter, ms', type: 'range', min: 80, max: 600, step: 10, default: 210 },
+    { prop: 'exitDuration', label: 'Exit, ms', type: 'range', min: 60, max: 600, step: 10, default: 150 },
+    { prop: 'easing', label: 'Curve', type: 'select', options: [{ value: 'ease-out', label: 'ease-out' }], default: 'ease-out' },
+    { prop: 'stiffness', label: 'Stiffness', type: 'range', min: 50, max: 1500, step: 1, default: 439 },
+  ];
+  const { patch, changed } = applySiteMotion(controls, site);
+  assert.ok(site.durations.includes(patch.duration));
+  assert.ok(patch.exitDuration <= patch.duration, 'exit is never slower than enter');
+  assert.equal(patch.easing, site.easing);
+  assert.ok(!('stiffness' in patch), 'springs are left alone');
+  assert.ok(changed.length >= 1);
+  assert.deepEqual(applySiteMotion(controls, { durations: [900], easing: null }).patch, { duration: 600, exitDuration: 600 });
+  assert.equal(siteMotion({ durations: [], easings: [{ family: 'linear', uses: 9, value: 'linear' }] }), null);
+  assert.equal(siteMotion(null), null);
 });

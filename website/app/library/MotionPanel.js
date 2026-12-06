@@ -10,6 +10,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { easingFn, springAt, springRest, overshoot, dampingRatio, SPRINGS, EASINGS } from '../../lib/library/motion-math.js';
 import { CODE_TARGETS, fillTemplate, resolveFeel } from '../../lib/library/motion-code.js';
+import { siteMotion, applySiteMotion } from '../../lib/library/motion-site.js';
+import { parseBrand } from '../../lib/brands/parse.js';
+import { hostOf, slugOf } from '../../lib/library/yours.js';
 
 const SPEEDS = [[1, '1x'], [0.5, '0.5x'], [0.1, '0.1x']];
 const MODES = [['tuned', 'Tuned'], ['average', 'Linear, 500ms'], ['off', 'None']];
@@ -72,6 +75,85 @@ function Graph({ parts, slug }) {
   );
 }
 
+const SITE_KEY = 'dl-library-motion-site';
+
+// "Use my site's motion": the durations and easing of a site designlang has
+// read, set over this motion's controls. The reading is one of the gallery's,
+// fetched as a static file; nothing is sent anywhere.
+function SiteMotion({ motion, api }) {
+  const [site, setSite] = useState(null);
+  const [value, setValue] = useState('');
+  const [state, setState] = useState({ busy: false, error: '' });
+  const applied = useRef('');
+  const use = (next) => {
+    const { patch } = applySiteMotion(motion.controls, next);
+    if (Object.keys(patch).length) api.setMany(patch);
+  };
+  // A site chosen on another motion's page is still chosen here.
+  useEffect(() => {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(SITE_KEY) || 'null');
+      if (kept && kept.host && Array.isArray(kept.durations)) setSite(kept);
+    } catch { /* nothing kept */ }
+  }, []);
+  useEffect(() => {
+    if (!site || applied.current === site.host) return;
+    applied.current = site.host;
+    // After the preview has loaded, so the frame is there to be told.
+    const t = setTimeout(() => use(site), 600);
+    return () => clearTimeout(t);
+  }, [site]); // eslint-disable-line react-hooks/exhaustive-deps
+  const submit = async (e) => {
+    e.preventDefault();
+    const host = hostOf(value);
+    if (!host || state.busy) { if (!host) setState({ busy: false, error: 'Enter a site, for example stripe.com.' }); return; }
+    setState({ busy: true, error: '' });
+    try {
+      const slug = slugOf(host);
+      const res = await fetch(`/gallery/${slug}/${slug}-design-language.md`);
+      if (!res.ok || !(res.headers.get('content-type') || '').includes('markdown')) throw new Error(`There is no reading of ${host} on file. Read it yourself with npx designlang ${host}; the durations and easings are in its Motion Language section.`);
+      const found = siteMotion(parseBrand(slug, await res.text(), null)?.motion);
+      if (!found) throw new Error(`The reading of ${host} found no durations or easings to use.`);
+      const next = { host, ...found };
+      try { sessionStorage.setItem(SITE_KEY, JSON.stringify(next)); } catch { /* not kept */ }
+      applied.current = '';
+      setSite(next);
+      setValue('');
+      setState({ busy: false, error: '' });
+    } catch (err) {
+      setState({ busy: false, error: err.message || 'That reading could not be loaded.' });
+    }
+  };
+  const clear = () => {
+    try { sessionStorage.removeItem(SITE_KEY); } catch { /* nothing kept */ }
+    applied.current = '';
+    setSite(null);
+    api.setMany(Object.fromEntries(motion.controls.map((c) => [c.prop, c.default])));
+  };
+  if (site) {
+    const { changed } = applySiteMotion(motion.controls, site);
+    return (
+      <div className="mo-site">
+        <p><b>Using {site.host}’s motion.</b> {site.durations.length ? `Its durations: ${site.durations.map((d) => `${d}ms`).join(', ')}.` : 'It has no duration scale.'} {site.easing ? <>Its usual curve: <code>{site.easing}</code>.</> : null} {changed.length ? `Set here: ${changed.join(', ')}.` : 'Nothing here takes a duration or a curve, so this motion is unchanged.'}</p>
+        <div className="mo-site-row">
+          <button type="button" onClick={() => use(site)}>Apply again</button>
+          <button type="button" onClick={clear}>Back to the tuned values</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <form className="mo-site" onSubmit={submit}>
+      <label htmlFor="mo-site-in">Use my site’s motion</label>
+      <div className="mo-site-row">
+        <input id="mo-site-in" type="text" inputMode="url" autoComplete="off" spellCheck="false" placeholder="stripe.com" value={value} onChange={(e) => setValue(e.target.value)} aria-describedby="mo-site-note" />
+        <button type="submit" disabled={state.busy}>{state.busy ? 'Reading' : 'Use'}</button>
+      </div>
+      <p id="mo-site-note" role={state.error ? 'alert' : undefined}>{state.error || 'Sets the durations and curve from a designlang reading of a site in the gallery.'}</p>
+    </form>
+  );
+}
+
 const easingName = (value) => EASINGS.find((e) => e.value === value)?.label || value;
 
 export function MotionPanel({ motion, api, slug }) {
@@ -126,6 +208,7 @@ export function MotionPanel({ motion, api, slug }) {
           {SPRINGS.map((s) => <button key={s.name} type="button" title={s.from} aria-pressed={spring.stiffness === s.stiffness && spring.damping === s.damping} onClick={() => setMany({ stiffness: s.stiffness, damping: s.damping })}>{s.name}</button>)}
         </div>
       ) : null}
+      {motion.controls.some((c) => /duration|easing/i.test(c.prop)) ? <SiteMotion motion={motion} api={api} /> : null}
     </div>
   );
 }

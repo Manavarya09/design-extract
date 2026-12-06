@@ -310,6 +310,7 @@ function Controls({ fx, values, defaults, set, replay, reset, theme }) {
             <div key={c.prop} className="lb-ctl-row">
               <label htmlFor={id}>{c.label}</label>
               <select id={id} value={String(v)} onChange={(e) => set(c.prop, c.options.find((o) => String(o.value) === e.target.value).value)}>
+                {c.options.some((o) => String(o.value) === String(v)) ? null : <option value={String(v)}>From the site: {String(v)}</option>}
                 {c.options.map((o) => <option key={String(o.value)} value={String(o.value)}>{o.label}</option>)}
               </select>
             </div>

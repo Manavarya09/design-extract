@@ -48,3 +48,13 @@
   .mo-side { border-left: 0; border-top: 1px solid var(--navy-line); }
 }
 @media (prefers-reduced-motion: reduce) { .mo-dot { transition: none; } }
+.mo-site { margin: 0; padding: 12px 16px; display: grid; gap: 7px; border-bottom: 1px solid var(--hairline-2); font-size: 13px; line-height: 1.45; color: var(--fg-3); }
+.mo-site label { font-size: 14px; font-weight: 600; color: var(--fg-2); }
+.mo-site p { margin: 0; }
+.mo-site b { color: var(--navy); }
+.mo-site code { font: 12px var(--ff-mono); color: var(--fg-2); overflow-wrap: anywhere; }
+.mo-site-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.mo-site input { flex: 1; min-width: 0; padding: 6px 9px; border: 1px solid var(--navy-line); background: transparent; font: 13px var(--ff-sans); color: var(--navy); }
+.mo-site button { appearance: none; padding: 6px 11px; border: 1px solid var(--navy-line); background: transparent; font: 600 13px var(--ff-sans); color: var(--fg-2); cursor: pointer; }
+.mo-site button:hover { color: var(--navy); }
+.mo-site input:focus-visible, .mo-site button:focus-visible { outline: 3px solid var(--purple-btn); outline-offset: 2px; }
