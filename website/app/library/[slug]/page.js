@@ -15,6 +15,9 @@ import { ThemeProvider, Showcase, Card, FitCommand, ReadabilityTable } from '../
 import '../../packs/packs.css';
 import '../library.css';
 import '../motion.css';
+import '../prompt.css';
+import CopyPrompt from '../CopyPrompt';
+import { promptFor } from '../../../lib/library/prompt.js';
 import { resolveFeel } from '../../../lib/library/motion-code.js';
 import { dampingRatio, springRest, EASINGS } from '../../../lib/library/motion-math.js';
 
@@ -60,6 +63,7 @@ export default async function SectionPage({ params }) {
   const feel = mo ? resolveFeel(s.feel, Object.fromEntries(s.controls.map((c) => [c.prop, c.default]))) : [];
   const code = sourceOf(s);
   const lines = code.split('\n').length - 1;
+  const prompt = promptFor(s, code);
 
   const file = app ? `components/mobile/${s.id}.tsx` : mo ? `components/motion/${s.id}.tsx` : ui ? `components/designlang/${s.slug}.tsx` : s.file.replace('registry/', 'components/');
   const freeList = FREE_SECTIONS.map((f, i) => <span key={f}>{i ? ', ' : ''}<a href={`/library/${f}`}>{getSection(f).name}</a></span>);
@@ -82,6 +86,7 @@ export default async function SectionPage({ params }) {
             <p className="lb-lede">{s.summary}</p>
           </header>
           <div className="lb-rail">
+            <CopyPrompt prompt={prompt} name={s.name} textHref={`/library-prompt/${s.slug}.md`} />
             {free ? (
               <>
                 <h2>Install, free</h2>

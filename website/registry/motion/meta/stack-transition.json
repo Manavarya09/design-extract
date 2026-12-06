@@ -10,7 +10,7 @@
   "frequency": "sometimes",
   "keeps": [],
   "feel": [
-    { "key": "enter", "label": "The change", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "the new view below the bottom edge with rounded top corners; the old one sinks to $depth of its size at 45% opacity", "authority": "Common practice for moving between a list and a detail page on award-style shop sites: a second on a quartic ease-in-out, both views moving for the whole of it so neither is seen waiting" }
+    { "key": "enter", "label": "The change", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "the new view below the bottom edge with rounded top corners; the old one sinks back, smaller, at 45% opacity", "authority": "Common practice for moving between a list and a detail page on award-style shop sites: a second on a quartic ease-in-out, both views moving for the whole of it so neither is seen waiting" }
   ],
   "controls": [
     { "prop": "duration", "label": "Change, ms", "type": "range", "min": 300, "max": 2000, "step": 50, "default": 1000 },

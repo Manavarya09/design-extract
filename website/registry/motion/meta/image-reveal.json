@@ -10,7 +10,7 @@
   "frequency": "rare",
   "exitMayBeSlower": true,
   "feel": [
-    { "key": "enter", "label": "Wipe", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "cut away to one edge; the picture at $zoom times its size, settling over 1.3 times as long", "authority": "Common practice for a first picture on shop and editorial pages: over a second on an exponential ease-out, with the picture still settling as the wipe ends" },
+    { "key": "enter", "label": "Wipe", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "cut away to one edge; the picture enlarged, settling over 1.3 times as long", "authority": "Common practice for a first picture on shop and editorial pages: over a second on an exponential ease-out, with the picture still settling as the wipe ends" },
     { "key": "exit", "label": "Cover", "kind": "curve", "duration": "$exitDuration", "easing": "cubic-bezier(0.7, 0, 0.84, 0)", "from": "fully shown", "authority": "Under half the arrival, gathering speed, as leaving should" }
   ],
   "controls": [

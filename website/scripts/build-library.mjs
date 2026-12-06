@@ -44,6 +44,17 @@ writeFileSync(join(OUT_R, 'registry.json'), `${JSON.stringify(pub.index, null, 2
 writeFileSync(join(WEB, 'registry.json'), `${JSON.stringify(index, null, 2)}\n`);
 writeFileSync(join(WEB, 'registry/CREDITS.md'), creditsMarkdown());
 
+// Every item's "Copy prompt" brief as a text file, so an agent can be pointed at a URL.
+{
+  const { ALL_ITEMS } = await import('../lib/library/catalog.js');
+  const { sourceOf } = await import('../lib/library/view.js');
+  const { promptFor } = await import('../lib/library/prompt.js');
+  const OUT_PROMPT = join(WEB, 'public/library-prompt');
+  rmSync(OUT_PROMPT, { recursive: true, force: true });
+  mkdirSync(OUT_PROMPT, { recursive: true });
+  for (const item of ALL_ITEMS) writeFileSync(join(OUT_PROMPT, `${item.slug}.md`), `${promptFor(item, sourceOf(item))}\n`);
+}
+
 // 2. Preview script and server-rendered HTML.
 rmSync(OUT_P, { recursive: true, force: true });
 mkdirSync(join(OUT_P, 'fonts'), { recursive: true });

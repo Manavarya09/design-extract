@@ -198,3 +198,20 @@ test('use my site motion: the durations and usual curve of a reading are set ove
   assert.equal(siteMotion({ durations: [], easings: [{ family: 'linear', uses: 9, value: 'linear' }] }), null);
   assert.equal(siteMotion(null), null);
 });
+
+test('every item has a Copy prompt brief: a specification, not the source', async () => {
+  const { promptFor, headNote, exportedTypes } = await import('./prompt.js');
+  const { sourceOf } = await import('./view.js');
+  for (const item of ALL_ITEMS) {
+    const text = promptFor(item, sourceOf(item));
+    assert.ok(text.length > 1500 && text.length < 12000, `${item.slug}: ${text.length} characters`);
+    assert.ok(text.includes(`\`${item.component}\``), `${item.slug} names its component`);
+    assert.ok(text.includes(item.summary), `${item.slug} says what it is`);
+    assert.match(text, /## Done when/, item.slug);
+    assert.doesNotMatch(text, /—|NaN|\[object Object\]|\{\{/u, item.slug);
+    // The brief carries types and prose, never the implementation.
+    assert.doesNotMatch(text, /\breturn \(|className=\{cn\(|React\.useEffect\(/, `${item.slug} leaks source`);
+  }
+  assert.equal(headNote('"use client"\n\n// designlang motion: X.\n// Written for the library; no third-party code.\n// It moves.\n\nimport'), 'It moves.');
+  assert.deepEqual(exportedTypes('export type AProps = {\n  a: string\n}\n\nconst x = 1\n'), ['export type AProps = {\n  a: string\n}']);
+});

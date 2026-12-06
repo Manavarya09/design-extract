@@ -57,15 +57,16 @@ export function Scene({ thumb, children, className }: { thumb?: boolean; childre
 }
 
 /**
- * For a motion that plays when the page arrives: shown a moment after the
- * first paint, and played again (taken away, then shown) each time `play`
+ * For a motion that plays when the page arrives: shown once the page is live, and played again (taken away, then shown) each time `play`
  * goes up or replay() is called. `gap` is how long it stays away.
  */
 export function useReplay(play: number | undefined, gap = 700): readonly [boolean, () => void] {
   const [show, setShow] = React.useState(false)
   const cancel = React.useRef<() => void>(() => {})
+  // Shown as soon as the page is live, with no timer in between: a page left
+  // in a background tab must not be found blank.
   React.useEffect(() => {
-    cancel.current = after(60, () => setShow(true))
+    setShow(true)
     return () => cancel.current()
   }, [])
   const replay = () => {
