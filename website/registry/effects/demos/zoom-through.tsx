@@ -1,0 +1,57 @@
+import * as React from "react"
+
+import { ScrollBox } from "../../preview/fx-host"
+import { ZoomThrough, type ZoomThroughProps } from "../zoom-through"
+
+// The section the camera arrives in: the first case study.
+function CaseStudy({ big }: { big?: boolean }) {
+  return (
+    <div className="grid place-items-center px-6 py-12 text-center">
+      <div>
+        <p className={big ? "text-2xl text-muted-foreground" : "text-sm text-muted-foreground"}>Case study 07</p>
+        <h3 className={big ? "mt-4 font-pack-display text-8xl tracking-display" : "mt-3 text-display font-pack-display tracking-display"}>Saltmarsh</h3>
+        {big ? null : (
+          <>
+            <p className="mx-auto mt-4 max-w-[38ch] text-body text-foreground">
+              A short film for Tidewater Lodge, shot over four evenings on the estuary.
+            </p>
+            <a
+              href="#saltmarsh-study"
+              className="mt-7 inline-flex h-11 items-center rounded-button bg-primary px-5 text-sm font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Read the case study
+            </a>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default function Demo({ thumb, ...props }: ZoomThroughProps & { thumb?: boolean }) {
+  if (thumb)
+    return (
+      <ScrollBox className="h-screen" label="Selected work; scroll to push in through the middle picture">
+        <ZoomThrough {...props} distance={Math.min(props.distance || 1.6, 1.25)}>
+          <CaseStudy big />
+        </ZoomThrough>
+      </ScrollBox>
+    )
+  return (
+    <ScrollBox className="h-[36rem]" label="Northlight, selected work; scroll to push in through the middle picture">
+      <div className="px-6 pt-10 pb-8 text-center">
+        <p className="font-pack-heading text-lg">Northlight</p>
+        <p className="mx-auto mt-2 max-w-[46ch] text-body text-muted-foreground">Scroll this panel. The camera pushes in through the middle picture.</p>
+      </div>
+      <ZoomThrough {...props}>
+        <CaseStudy />
+      </ZoomThrough>
+      <div className="mx-auto max-w-3xl px-6 py-16">
+        <h3 className="font-pack-heading text-title">Four evenings, one tide table</h3>
+        <p className="mt-3 text-body text-muted-foreground">
+          The lodge wanted a film that felt like the walk down to the water. We shot at dusk only, from the same three places, and let the light do the editing.
+        </p>
+      </div>
+    </ScrollBox>
+  )
+}

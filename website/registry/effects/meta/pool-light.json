@@ -1,0 +1,19 @@
+{
+  "name": "Pool light",
+  "component": "PoolLight",
+  "summary": "The web of bright, wavering lines sunlight draws on a pool floor: thin filaments that braid, part and rejoin, with a ripple under the pointer.",
+  "access": "The canvas is decoration and is hidden from screen readers; whatever you put inside stays ordinary content on top of it. Nothing needs the pointer or keyboard. With reduced motion one still picture of the light is drawn and the pointer does nothing.",
+  "controls": [
+    { "prop": "scale", "label": "Cell size", "type": "range", "min": 0.5, "max": 2.5, "step": 0.1, "default": 1 },
+    { "prop": "speed", "label": "Speed", "type": "range", "min": 0, "max": 4, "step": 0.1, "default": 1 },
+    { "prop": "sharpness", "label": "Sharpness", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.6 },
+    { "prop": "brightness", "label": "Brightness", "type": "range", "min": 0.2, "max": 1.5, "step": 0.05, "default": 1 },
+    { "prop": "crestColor", "label": "Bright lines", "type": "colour", "default": "var(--ring)", "options": [
+      { "value": "var(--ring)", "label": "Second accent" },
+      { "value": "var(--primary)", "label": "Accent" },
+      { "value": "var(--foreground)", "label": "Text" }
+    ] },
+    { "prop": "depth", "label": "Depth layer", "type": "toggle", "default": true },
+    { "prop": "pointerRipple", "label": "Pointer ripple", "type": "toggle", "default": true }
+  ]
+}

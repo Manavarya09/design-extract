@@ -1,0 +1,17 @@
+{
+  "name": "Arriving list",
+  "component": "ArrivingList",
+  "group": "Animated components",
+  "source": { "library": "Magic UI", "component": "animated-list" },
+  "summary": "A feed that keeps arriving: each new item springs in at one end, the rest slide along to make room, and the oldest fades out.",
+  "access": "It is an ordinary list, and the item on its way out is hidden from screen readers. New arrivals wait while the pointer is over the list or something inside has focus. With reduced motion the list is shown full and nothing arrives.",
+  "controls": [
+    { "prop": "interval", "label": "Seconds between arrivals", "type": "range", "min": 0.6, "max": 5, "step": 0.2, "default": 1.6 },
+    { "prop": "visible", "label": "Items in view", "type": "range", "min": 1, "max": 6, "step": 1, "default": 4 },
+    { "prop": "from", "label": "Arrives at the", "type": "select", "default": "top", "options": [
+      { "value": "top", "label": "Top" }, { "value": "bottom", "label": "Bottom" } ] },
+    { "prop": "duration", "label": "Arrival, seconds", "type": "range", "min": 0.2, "max": 1.4, "step": 0.05, "default": 0.55 },
+    { "prop": "highlight", "label": "Light on the newest", "type": "colour", "default": "var(--ring)" },
+    { "prop": "pauseOnHover", "label": "Hold while pointed at", "type": "toggle", "default": true }
+  ]
+}

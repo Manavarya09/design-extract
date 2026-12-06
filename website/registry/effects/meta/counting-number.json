@@ -1,0 +1,80 @@
+{
+  "name": "Counting number",
+  "component": "CountingNumber",
+  "summary": "A figure that runs up or down to its value when it comes on screen and slows into the final number, glowing as it runs, with steady digit widths.",
+  "access": "Screen readers get the final figure only, with its prefix and suffix; the running digits are hidden from them. Nothing here takes focus. With reduced motion the final figure is shown at once.",
+  "controls": [
+    {
+      "prop": "value",
+      "label": "Value",
+      "type": "range",
+      "min": 0,
+      "max": 5000,
+      "step": 1,
+      "default": 1204
+    },
+    {
+      "prop": "from",
+      "label": "Starts from",
+      "type": "range",
+      "min": 0,
+      "max": 5000,
+      "step": 50,
+      "default": 0
+    },
+    {
+      "prop": "duration",
+      "label": "Duration, seconds",
+      "type": "range",
+      "min": 0.4,
+      "max": 5,
+      "step": 0.1,
+      "default": 1.8
+    },
+    {
+      "prop": "easing",
+      "label": "Slows down",
+      "type": "select",
+      "default": "settle",
+      "options": [
+        {
+          "value": "settle",
+          "label": "Fast, then a long finish"
+        },
+        {
+          "value": "glide",
+          "label": "Gently, all the way"
+        },
+        {
+          "value": "overshoot",
+          "label": "Past the value and back"
+        },
+        {
+          "value": "steady",
+          "label": "Not at all"
+        }
+      ]
+    },
+    {
+      "prop": "decimals",
+      "label": "Decimal places",
+      "type": "range",
+      "min": 0,
+      "max": 2,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "prop": "glow",
+      "label": "Glow colour",
+      "type": "colour",
+      "default": "var(--primary)"
+    },
+    {
+      "prop": "suffix",
+      "label": "After the figure",
+      "type": "text",
+      "default": ""
+    }
+  ]
+}

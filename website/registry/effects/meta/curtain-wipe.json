@@ -1,0 +1,13 @@
+{
+  "name": "Curtain wipe",
+  "component": "CurtainWipe",
+  "summary": "A coloured sheet with a liquid edge sweeps over the box, shows the next view's title large, then leaves to uncover the new view.",
+  "access": "Previous and next are real buttons, and the new view's name is announced politely when it arrives; focus inside a view moves to the new view rather than being lost. The sheet and its title are decoration. With reduced motion the views swap at once and nothing runs by itself.",
+  "controls": [
+    { "prop": "style", "label": "Sheet", "type": "select", "default": "curve", "options": [{ "value": "curve", "label": "Curve" }, { "value": "bands", "label": "Stacked bands" }, { "value": "diagonal", "label": "Diagonal" }] },
+    { "prop": "direction", "label": "Travels", "type": "select", "default": "up", "options": [{ "value": "up", "label": "Up" }, { "value": "down", "label": "Down" }, { "value": "left", "label": "Left" }, { "value": "right", "label": "Right" }] },
+    { "prop": "duration", "label": "Sweep, seconds", "type": "range", "min": 0.3, "max": 1.6, "step": 0.05, "default": 0.8 },
+    { "prop": "hold", "label": "Hold, seconds", "type": "range", "min": 0, "max": 1.5, "step": 0.05, "default": 0.45 },
+    { "prop": "color", "label": "Sheet colour", "type": "colour", "default": "var(--primary)" }
+  ]
+}

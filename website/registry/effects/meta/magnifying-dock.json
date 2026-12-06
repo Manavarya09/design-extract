@@ -1,0 +1,14 @@
+{
+  "name": "Magnifying dock",
+  "component": "MagnifyingDock",
+  "summary": "A tray of icon buttons where the icons near the pointer grow from the baseline and the tray widens with them, then springs back.",
+  "access": "A toolbar of real buttons or links, each with its name; open items say so. One Tab stop, then Left, Right, Home and End move between items, and the focused one grows as if pointed at. With reduced motion nothing grows: items keep ordinary hover and focus styles and labels.",
+  "controls": [
+    { "prop": "maxSize", "label": "Size under the pointer, px", "type": "range", "min": 48, "max": 120, "step": 2, "default": 84 },
+    { "prop": "size", "label": "Size at rest, px", "type": "range", "min": 32, "max": 64, "step": 2, "default": 48 },
+    { "prop": "reach", "label": "Reach, px", "type": "range", "min": 60, "max": 320, "step": 10, "default": 150 },
+    { "prop": "gap", "label": "Gap, px", "type": "range", "min": 2, "max": 20, "step": 1, "default": 8 },
+    { "prop": "stiffness", "label": "Spring stiffness", "type": "range", "min": 80, "max": 600, "step": 20, "default": 260 },
+    { "prop": "labels", "label": "Labels", "type": "toggle", "default": true }
+  ]
+}

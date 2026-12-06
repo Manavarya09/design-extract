@@ -1,0 +1,15 @@
+{
+  "name": "Filling headline",
+  "component": "FillingHeadline",
+  "summary": "A very large outlined headline whose letters fill with a violet-to-lime gradient, line by line, as it is scrolled through view, while the lines slide against each other.",
+  "access": "Screen readers get the headline once, as one heading; the outlined and filled letters are hidden from them. Nothing here takes focus. With reduced motion the headline is shown filled and does not slide.",
+  "controls": [
+    { "prop": "text", "label": "Text, | for a new line", "type": "text", "default": "Slow work|sharp ideas|long view" },
+    { "prop": "slide", "label": "Sideways slide, px", "type": "range", "min": 0, "max": 200, "step": 10, "default": 60 },
+    { "prop": "range", "label": "Fills over this share of the view", "type": "range", "min": 0.2, "max": 0.9, "step": 0.05, "default": 0.5 },
+    { "prop": "outline", "label": "Outline, px", "type": "range", "min": 0.5, "max": 4, "step": 0.5, "default": 1.5 },
+    { "prop": "fillFrom", "label": "Fill starts", "type": "colour", "default": "var(--primary)" },
+    { "prop": "fillTo", "label": "Fill ends", "type": "colour", "default": "var(--ring)" },
+    { "prop": "outlineColor", "label": "Outline colour", "type": "colour", "default": "var(--muted-foreground)" }
+  ]
+}

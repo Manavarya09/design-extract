@@ -1,0 +1,13 @@
+{
+  "name": "Stacking cards",
+  "component": "StackingCards",
+  "summary": "Cards that pin near the top and pile up as you scroll; each one shrinks, fades and leans back a little as the next slides over it.",
+  "access": "The cards are ordinary content in document order, read and tabbed through in that order; nothing is hidden from screen readers. Cards too tall to pin whole are not pinned. With reduced motion it is a plain vertical list: nothing pins, shrinks or fades.",
+  "controls": [
+    { "prop": "scaleStep", "label": "Shrink for each card on top", "type": "range", "min": 0, "max": 0.12, "step": 0.01, "default": 0.05 },
+    { "prop": "dim", "label": "Fade when covered", "type": "range", "min": 0, "max": 0.9, "step": 0.05, "default": 0.45 },
+    { "prop": "tilt", "label": "Lean back, degrees", "type": "range", "min": 0, "max": 12, "step": 1, "default": 3 },
+    { "prop": "gap", "label": "Edge left showing, px", "type": "range", "min": 0, "max": 32, "step": 2, "default": 14 },
+    { "prop": "top", "label": "Distance from the top, px", "type": "range", "min": 0, "max": 64, "step": 4, "default": 24 }
+  ]
+}

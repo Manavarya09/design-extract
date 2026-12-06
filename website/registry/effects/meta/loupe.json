@@ -1,0 +1,16 @@
+{
+  "name": "Loupe",
+  "component": "Loupe",
+  "group": "Motion and interaction",
+  "source": { "library": "Magic UI", "component": "Lens" },
+  "summary": "A round magnifying glass that follows the pointer over anything inside it and shows an enlarged copy underneath. It wanders slowly when nobody is pointing.",
+  "access": "The content is read once; the enlarged copy is hidden from screen readers and cannot take focus. The region takes focus by Tab: arrow keys move the glass and Escape puts it away. With reduced motion the glass rests in one place and does not follow the pointer; arrow keys still move it.",
+  "controls": [
+    { "prop": "zoom", "label": "Zoom", "type": "range", "min": 1.1, "max": 3, "step": 0.1, "default": 1.6 },
+    { "prop": "size", "label": "Glass, px", "type": "range", "min": 90, "max": 280, "step": 10, "default": 170 },
+    { "prop": "smoothing", "label": "Lag", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 },
+    { "prop": "idle", "label": "Wander when idle", "type": "toggle", "default": true },
+    { "prop": "rimColor", "label": "Rim colour", "type": "colour", "default": "var(--ring)" },
+    { "prop": "glowColor", "label": "Glow colour", "type": "colour", "default": "var(--primary)" }
+  ]
+}

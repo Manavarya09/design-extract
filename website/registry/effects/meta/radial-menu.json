@@ -1,0 +1,18 @@
+{
+  "name": "Radial menu",
+  "component": "RadialMenu",
+  "summary": "A round button that opens its actions on an arc around it: each flies out from the centre on a spring, curling and turning, and they return in reverse order.",
+  "access": "The button says whether its menu is open; opening it moves focus to the first action, arrow keys move round the ring, Escape closes and returns focus, and a press elsewhere closes it. Each action is a named button, and closed ones cannot be reached. With reduced motion it opens and closes without flight.",
+  "controls": [
+    { "prop": "arc", "label": "Arc, degrees", "type": "select", "default": 360, "options": [
+      { "value": 360, "label": "Full circle" }, { "value": 180, "label": "Half" }, { "value": 90, "label": "Quarter" } ] },
+    { "prop": "direction", "label": "Faces", "type": "select", "default": "up", "options": [
+      { "value": "up", "label": "Up" }, { "value": "up-right", "label": "Up and right" }, { "value": "right", "label": "Right" }, { "value": "down-right", "label": "Down and right" },
+      { "value": "down", "label": "Down" }, { "value": "down-left", "label": "Down and left" }, { "value": "left", "label": "Left" }, { "value": "up-left", "label": "Up and left" } ] },
+    { "prop": "radius", "label": "Radius, px", "type": "range", "min": 60, "max": 150, "step": 2, "default": 96 },
+    { "prop": "itemSize", "label": "Button size, px", "type": "range", "min": 36, "max": 64, "step": 2, "default": 48 },
+    { "prop": "stagger", "label": "Delay between buttons, seconds", "type": "range", "min": 0, "max": 0.15, "step": 0.005, "default": 0.045 },
+    { "prop": "duration", "label": "Duration, seconds", "type": "range", "min": 0.2, "max": 1.2, "step": 0.05, "default": 0.5 },
+    { "prop": "bounce", "label": "Bounce", "type": "range", "min": 0, "max": 0.7, "step": 0.05, "default": 0.4 }
+  ]
+}

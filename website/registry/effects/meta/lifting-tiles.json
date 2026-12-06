@@ -1,0 +1,17 @@
+{
+  "name": "Lifting tiles",
+  "component": "LiftingTiles",
+  "group": "Animated components",
+  "source": { "library": "Eldora UI", "component": "Animated Frameworks" },
+  "summary": "A row of icon tiles that rise and tip back one after another, each lighting up as it lifts, while a light runs a routed line behind them.",
+  "access": "The tiles are a list and each has a text name, shown or kept for screen readers only; icons and the routed line are hidden from them. Nothing needs a pointer or a key. With reduced motion the middle tile stays lifted and lit and nothing moves.",
+  "controls": [
+    { "prop": "hold", "label": "Time lifted, seconds", "type": "range", "min": 0.4, "max": 3, "step": 0.1, "default": 1.2 },
+    { "prop": "rest", "label": "Pause between tiles, seconds", "type": "range", "min": 0.1, "max": 2, "step": 0.1, "default": 0.7 },
+    { "prop": "lift", "label": "Lift, px", "type": "range", "min": 2, "max": 24, "step": 1, "default": 10 },
+    { "prop": "tilt", "label": "Tilt, degrees", "type": "range", "min": 0, "max": 30, "step": 1, "default": 12 },
+    { "prop": "run", "label": "Light's lap, seconds", "type": "range", "min": 1, "max": 8, "step": 0.1, "default": 3.5 },
+    { "prop": "labels", "label": "Show names", "type": "toggle", "default": true },
+    { "prop": "color", "label": "Glow colour", "type": "colour", "default": "var(--primary)" }
+  ]
+}

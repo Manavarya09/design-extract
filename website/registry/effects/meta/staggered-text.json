@@ -1,0 +1,91 @@
+{
+  "name": "Staggered reveal",
+  "component": "StaggeredText",
+  "summary": "A heading that arrives by letter, word or line: rising from the baseline, coming into focus, fading or dropping in, each piece lit as it lands.",
+  "access": "Screen readers get the whole text once; the moving pieces are hidden from them. Nothing here takes focus. With reduced motion the text is simply there, finished, and does not repeat.",
+  "controls": [
+    {
+      "prop": "text",
+      "label": "Text",
+      "type": "text",
+      "default": "Fewer no-shows, fuller days"
+    },
+    {
+      "prop": "style",
+      "label": "Entrance",
+      "type": "select",
+      "default": "rise",
+      "options": [
+        {
+          "value": "rise",
+          "label": "Rise from the baseline"
+        },
+        {
+          "value": "blur",
+          "label": "Into focus"
+        },
+        {
+          "value": "fade",
+          "label": "Fade"
+        },
+        {
+          "value": "drop",
+          "label": "Drop and turn"
+        }
+      ]
+    },
+    {
+      "prop": "by",
+      "label": "Piece by piece",
+      "type": "select",
+      "default": "letter",
+      "options": [
+        {
+          "value": "letter",
+          "label": "By letter"
+        },
+        {
+          "value": "word",
+          "label": "By word"
+        },
+        {
+          "value": "line",
+          "label": "By line"
+        }
+      ]
+    },
+    {
+      "prop": "stagger",
+      "label": "Delay between letters, seconds",
+      "type": "range",
+      "min": 0,
+      "max": 0.12,
+      "step": 0.005,
+      "default": 0.03
+    },
+    {
+      "prop": "duration",
+      "label": "Duration, seconds",
+      "type": "range",
+      "min": 0.2,
+      "max": 2.4,
+      "step": 0.1,
+      "default": 0.9
+    },
+    {
+      "prop": "glow",
+      "label": "Lit colour",
+      "type": "colour",
+      "default": "var(--ring)"
+    },
+    {
+      "prop": "repeat",
+      "label": "Repeat after, seconds (0 is once)",
+      "type": "range",
+      "min": 0,
+      "max": 6,
+      "step": 0.5,
+      "default": 0
+    }
+  ]
+}

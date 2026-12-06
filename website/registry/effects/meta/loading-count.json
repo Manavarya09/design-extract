@@ -1,0 +1,17 @@
+{
+  "name": "Loading count",
+  "component": "LoadingCount",
+  "summary": "A page opener: huge rolling numerals count unevenly from 0 to 100, then the screen lifts away as a curved curtain and the page rises into place.",
+  "access": "The opener is hidden from screen readers and the page underneath is in the document from the start; it cannot be focused until the curtain lifts. With reduced motion there is no opener at all: the page is shown at once and onDone is called straight away.",
+  "controls": [
+    { "prop": "duration", "label": "Count, seconds", "type": "range", "min": 0.8, "max": 6, "step": 0.2, "default": 2.6 },
+    { "prop": "position", "label": "Numerals", "type": "select", "default": "corner", "options": [
+      { "value": "corner", "label": "In the corner" }, { "value": "centre", "label": "In the centre" } ] },
+    { "prop": "curve", "label": "Curve of the edge", "type": "range", "min": 0, "max": 0.6, "step": 0.02, "default": 0.3 },
+    { "prop": "curtainColor", "label": "Curtain colour", "type": "colour", "default": "var(--primary)", "options": [
+      { "value": "var(--primary)", "label": "Accent" }, { "value": "var(--foreground)", "label": "Text" }, { "value": "var(--card)", "label": "Panel" }, { "value": "var(--ring)", "label": "Second accent" } ] },
+    { "prop": "trailColor", "label": "Second sheet", "type": "colour", "default": "var(--ring)", "options": [
+      { "value": "var(--ring)", "label": "Second accent" }, { "value": "var(--primary)", "label": "Accent" }, { "value": "var(--foreground)", "label": "Text" }, { "value": "var(--card)", "label": "Panel" } ] },
+    { "prop": "label", "label": "Label", "type": "text", "default": "Loading the studio" }
+  ]
+}

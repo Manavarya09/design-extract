@@ -1,0 +1,14 @@
+{
+  "name": "Morphing cursor",
+  "component": "MorphingCursor",
+  "summary": "A dot and trailing ring replace the pointer inside an area; over marked elements the ring grows into a labelled disc or snaps round the element's box.",
+  "access": "The cursor is decoration and hidden from screen readers; links and buttons under it stay ordinary, focusable controls with their own focus ring. It never shows for touch, it steps aside when a key is pressed, and the system cursor is only hidden while a mouse is inside. With reduced motion it is switched off and the normal cursor stays.",
+  "controls": [
+    { "prop": "blend", "label": "Blend", "type": "select", "default": "normal", "options": [
+      { "value": "normal", "label": "Solid colour" }, { "value": "difference", "label": "Invert what is under it" } ] },
+    { "prop": "color", "label": "Colour", "type": "colour", "default": "var(--ring)" },
+    { "prop": "lag", "label": "Ring lag, seconds", "type": "range", "min": 0.04, "max": 0.4, "step": 0.02, "default": 0.12 },
+    { "prop": "size", "label": "Ring size, px", "type": "range", "min": 20, "max": 72, "step": 2, "default": 38 },
+    { "prop": "labelSize", "label": "Labelled disc, px", "type": "range", "min": 64, "max": 150, "step": 2, "default": 96 }
+  ]
+}
