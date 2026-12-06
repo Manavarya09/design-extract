@@ -1,15 +1,14 @@
 import * as React from "react"
 
+import { photo, photoAlt } from "../../preview/photos"
 import { ChatThread, type ChatThreadMessage } from "../chat-thread"
 
 const START: ChatThreadMessage[] = [
-  { id: "a", day: "Yesterday", text: "Found the trail map.", time: "18:02" },
-  { id: "b", mine: true, text: "Nice, bring it along.", time: "18:10" },
-  { id: "1", day: "Today", text: "Are we still on for the ridge walk on Saturday?", time: "9:12" },
-  { id: "2", mine: true, text: "Yes. I checked the forecast and it stays dry until four.", time: "9:20" },
-  { id: "3", text: "Good. I can drive.", time: "9:21" },
-  { id: "4", text: "Leaving at eight?", time: "9:21" },
-  { id: "5", mine: true, text: "Eight works. I will bring coffee.", time: "9:38" },
+  { id: "1", day: "Today", place: { name: "Hollow Pine car park", detail: "Start of the ridge path, 1.2 km" }, text: "Meet here on Saturday?", time: "9:12" },
+  { id: "2", mine: true, text: "Yes. It stays dry until four.", time: "9:20", liked: 1 },
+  { id: "3", plan: { title: "Ridge walk", when: "Saturday, 8:00", going: ["NH", "TK"] }, time: "9:22" },
+  { id: "4", mine: true, voice: 14, time: "9:38" },
+  { id: "5", photos: [{ uri: photo("mountain-ridge", true), label: photoAlt("mountain-ridge") }, { uri: photo("cloud-peak", true), label: photoAlt("cloud-peak") }], text: "The view from the top last spring.", time: "9:40" },
 ]
 
 const REPLIES = ["Perfect. See you at eight.", "Noted. I will pack the map too.", "Sounds good to me."]
@@ -18,9 +17,10 @@ export default function ChatThreadDemo() {
   const [messages, setMessages] = React.useState(START)
   const [receipt, setReceipt] = React.useState("Read 9:38")
   const [typing, setTyping] = React.useState(false)
+  const [answers, setAnswers] = React.useState<Record<string, "yes" | "no">>({})
+  const [playing, setPlaying] = React.useState<string | undefined>()
 
-  // What you send is added at once and marked delivered. A moment later Noor
-  // reads it, types, and answers.
+  // What you send is added at once and marked delivered. A moment later Noor reads it, types, and answers.
   const send = (text: string) => {
     const turn = messages.length
     setMessages((all) => [...all, { id: `mine-${turn}`, mine: true, text, time: "9:41" }])
@@ -35,5 +35,16 @@ export default function ChatThreadDemo() {
     }, 2400)
   }
 
-  return <ChatThread messages={messages} receipt={receipt} typing={typing} onSend={send} />
+  return (
+    <ChatThread
+      messages={messages}
+      receipt={receipt}
+      typing={typing}
+      answers={answers}
+      onAnswer={(id, a) => setAnswers({ ...answers, [id]: a })}
+      playing={playing}
+      onPlay={(id) => setPlaying(playing === id ? undefined : id)}
+      onSend={send}
+    />
+  )
 }
