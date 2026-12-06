@@ -11,6 +11,7 @@ import AccountButton from './components/public/AccountButton';
 import SignInDialog from './components/public/SignInDialog';
 import FooterCta from './components/public/FooterCta';
 import NavLinks from './components/NavLinks';
+import SiteTheme from './components/SiteTheme';
 import RevealObserver from './components/RevealObserver';
 import {
   SITE_URL,
@@ -99,10 +100,10 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#ececee',
+  themeColor: '#000000',
   width: 'device-width',
   initialScale: 1,
-  colorScheme: 'light',
+  colorScheme: 'dark light',
 };
 
 async function fetchStars() {
@@ -157,6 +158,7 @@ async function Nav() {
             </svg>
             <StarCount initial={stars} />
           </a>
+          <SiteTheme />
           <AccountButton />
           <a href="/docs/getting-started" className="nav-cta">Get the CLI</a>
           <MobileMenu stars={stars} />
@@ -291,6 +293,8 @@ export default function RootLayout({ children }) {
         {/* Scroll reveals and the homepage mocks wait only once JS is running
             and motion is allowed; reveals are forced visible after 3s and the
             mocks played after 6s if their observer never starts. */}
+        {/* The site is dark unless the visitor chose light: set before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('dl-site-theme')==='light')document.documentElement.dataset.site='light'}catch(e){}" }} />
         <script
           dangerouslySetInnerHTML={{
             __html: "try{if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.classList.add('js-anim','play-ready');setTimeout(function(){if(!d.dataset.play)document.querySelectorAll('[data-play]').forEach(function(e){e.classList.add('is-playing')})},6000)}}catch(e){}",

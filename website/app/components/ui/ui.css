@@ -18,7 +18,7 @@
 /* ---- EmptyState ---- */
 .ui-empty { border-radius: var(--radius); padding: clamp(24px, 4vw, 40px); background: var(--surface); display: grid; gap: 10px; justify-items: start; max-width: 720px; }
 .ui-empty-purple { background: var(--purple-soft); }
-.ui-empty-lime { background: var(--lime); }
+.ui-empty-lime { background: var(--lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 .ui-empty-grey { background: var(--raised); }
 .ui-empty-mark { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--purple-tint); color: var(--purple-ink); font-weight: 800; font-size: 20px; }
 .ui-empty-purple .ui-empty-mark, .ui-empty-grey .ui-empty-mark { background: rgba(255, 255, 255, .7); }
@@ -34,13 +34,13 @@
 .ui-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px;
   border-radius: 999px; font-size: 15px; font-weight: 600; line-height: 1; border: 1px solid transparent;
-  background: var(--purple-btn); color: #fff; transition: background .15s ease, border-color .15s ease;
+  background: var(--purple-btn); color: var(--on-accent); transition: background .15s ease, border-color .15s ease;
 }
-.ui-btn:hover { background: var(--purple-btn-hover); color: #fff; }
+.ui-btn:hover { background: var(--purple-btn-hover); color: var(--on-accent); }
 .ui-btn-quiet { background: var(--surface); color: var(--fg); border-color: var(--hairline-2); }
 .ui-btn-quiet:hover { background: var(--surface); color: var(--fg); border-color: rgba(28, 31, 59, .32); }
-.ui-btn-navy { background: var(--navy); }
-.ui-btn-navy:hover { background: var(--navy-2); }
+.ui-btn-navy { background: var(--navy-fill); }
+.ui-btn-navy:hover { background: var(--navy-fill-2); }
 .ui-btn:focus-visible, .ui-link:focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
 
 /* ---- Paywall dialog additions ---- */

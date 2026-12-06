@@ -1,14 +1,14 @@
 /* Docs home: a quickstart you can run, then every topic and command. */
-.dh-hero { padding-bottom: 22px; margin-bottom: 8px; border-bottom: 2px solid var(--navy); }
+.dh-hero { padding-bottom: 22px; margin-bottom: 8px; border-bottom: 2px solid var(--navy-line); }
 .dh-hero h1 { margin: 0; font-size: clamp(56px, 8vw, 112px); line-height: .9; letter-spacing: -0.055em; font-weight: 700; color: var(--navy); }
 .dh-hero p { margin: 16px 0 0; max-width: 60ch; font-size: 17px; line-height: 1.55; color: var(--fg-2); }
 
 /* Quickstart: three steps, each a command you can copy. */
 .dh-steps { list-style: none; margin: 0; padding: 0; }
 .dh-step { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 20px; padding: 26px 0; border-bottom: 1px solid var(--hairline-2); }
-.dh-step-n { display: grid; place-items: center; width: 48px; height: 48px; background: var(--navy); color: var(--lime); font: 700 22px var(--ff-sans); }
-.dh-step:nth-child(2) .dh-step-n { background: var(--purple-btn); color: #fff; }
-.dh-step:nth-child(3) .dh-step-n { background: var(--lime); color: var(--navy); }
+.dh-step-n { display: grid; place-items: center; width: 48px; height: 48px; background: var(--navy-fill); color: var(--lime); font: 700 22px var(--ff-sans); }
+.dh-step:nth-child(2) .dh-step-n { background: var(--purple-btn); color: var(--on-accent); }
+.dh-step:nth-child(3) .dh-step-n { background: var(--lime); color: var(--on-lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 .dh-step-body { display: grid; gap: 10px; justify-items: start; min-width: 0; }
 .dh-step h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; color: var(--navy); }
 .dh-step p { margin: 0; max-width: 62ch; font-size: 15.5px; line-height: 1.55; color: var(--fg-2); }
@@ -23,7 +23,7 @@
 @keyframes dh-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .dh-sec { margin-top: clamp(48px, 6vw, 80px); }
-.dh-h { margin: 0 0 20px; padding-bottom: 14px; border-bottom: 2px solid var(--navy); font-size: clamp(30px, 3.6vw, 48px); line-height: .95; letter-spacing: -0.045em; font-weight: 700; color: var(--navy); }
+.dh-h { margin: 0 0 20px; padding-bottom: 14px; border-bottom: 2px solid var(--navy-line); font-size: clamp(30px, 3.6vw, 48px); line-height: .95; letter-spacing: -0.045em; font-weight: 700; color: var(--navy); }
 
 /* Topics: grouped rows */
 .dh-topics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
@@ -35,7 +35,7 @@
 .dh-topic-group a:hover b, .dh-guides a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
 /* Every command */
-.dh-cmds-filter { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; border-bottom: 2px solid var(--navy); }
+.dh-cmds-filter { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; border-bottom: 2px solid var(--navy-line); }
 .dh-cmds-filter input { flex: 1; min-width: 0; padding: 12px 0; border: 0; background: transparent; font: 500 17px var(--ff-sans); color: var(--navy); }
 .dh-cmds-filter input:focus { outline: none; }
 .dh-cmds-filter:focus-within { border-bottom-color: var(--purple-btn); }
@@ -51,11 +51,11 @@
 
 .dh-guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
 
-.dh-help { margin: clamp(48px, 6vw, 80px) 0 0; padding: 28px; display: grid; gap: 10px; justify-items: start; background: var(--navy); color: #fff; }
+.dh-help { margin: clamp(48px, 6vw, 80px) 0 0; padding: 28px; display: grid; gap: 10px; justify-items: start; background: var(--navy-fill); color: var(--on-fill); }
 .dh-help h2 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
 .dh-help p { margin: 0; color: #c9cbe0; max-width: 60ch; }
 .dh-help a:not(.btn) { color: var(--lime); }
-.dh-help .btn { background: var(--lime); color: var(--navy); border-color: var(--lime); }
+.dh-help .btn { background: var(--lime); color: var(--on-lime); border-color: var(--lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 
 @media (max-width: 900px) {
   .dh-topics, .dh-cmds ul, .dh-guides { grid-template-columns: 1fr; }
