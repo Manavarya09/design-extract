@@ -1,0 +1,8 @@
+{
+  "name": "Data table",
+  "component": "DataTable",
+  "client": true,
+  "summary": "A real table built from column definitions, generic over the row type: sortable headers, row selection with a header checkbox, a text filter, a status filter, pagination with rows per page, an empty result state, and a bar of bulk actions that appears while rows are selected. On narrow screens it scrolls sideways with the first column kept in view.",
+  "access": "It is a native table with a caption and column headers. Sortable headers are buttons and the header cell carries aria-sort. Every checkbox is a native one named after its row; the header checkbox selects the page and shows a partly ticked state. The filters are a labelled search field and a native select, and the range (\"1 to 8 of 42\") is announced when it changes. The scrolling area is a named region that takes keyboard focus so it can be scrolled with the arrow keys. Statuses in the demo differ by mark and fill, not colour alone.",
+  "radix": false
+}

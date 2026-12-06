@@ -1,0 +1,8 @@
+{
+  "name": "Breadcrumb",
+  "component": "Breadcrumb",
+  "client": true,
+  "summary": "A trail of links with drawn chevron or slash separators and the current page marked. A long trail folds its middle into a button that opens a menu of the hidden pages; compose the parts or pass a list to BreadcrumbTrail.",
+  "access": "A nav landmark named Breadcrumb holding an ordered list. Separators are hidden from screen readers and the last crumb is announced as the current page. The folded middle is a real menu button: Enter, Space or the down arrow opens it, the arrows move through the links, Escape closes it and focus goes back to the button.",
+  "radix": true
+}

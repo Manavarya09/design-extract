@@ -1,0 +1,8 @@
+{
+  "name": "File upload",
+  "component": "FileUpload",
+  "client": true,
+  "summary": "A drop zone over a real file input, and a list of files with name, size, a progress bar, done and failed states, retry and remove. It does not upload anything itself: you pass the files in and handle the callbacks.",
+  "access": "The drop zone is a label around a native file input, so Tab reaches it and Enter or Space opens the file chooser. Each progress bar has progressbar semantics with its value, failures are stated in words with an icon, and the remove and retry buttons name their file. A summary of the list is announced when it changes.",
+  "radix": false
+}

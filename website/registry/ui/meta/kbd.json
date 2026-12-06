@@ -1,0 +1,8 @@
+{
+  "name": "Kbd",
+  "component": "Kbd",
+  "client": false,
+  "summary": "A key cap for a single key and a group that sets several as a shortcut, such as Cmd+K. Two sizes, an inverted tone for dark fills, and an optional separator between keys.",
+  "access": "Uses the kbd element, with a group nested as kbd inside kbd as HTML describes for shortcuts. A cap that shows a symbol can carry a spoken name, so a screen reader says Command rather than the glyph. Nothing here takes focus.",
+  "radix": false
+}

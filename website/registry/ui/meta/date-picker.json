@@ -1,0 +1,8 @@
+{
+  "name": "Date picker",
+  "component": "DatePicker",
+  "client": true,
+  "summary": "A month calendar in a popover that opens from a button showing the chosen date; the calendar is also exported for use inline. Takes the month, value and today as ISO strings, and supports unavailable days and a first and last day.",
+  "access": "The calendar is a grid: arrow keys move by day and week, Home and End go to the ends of the week, Page Up and Page Down change month (with Shift, year), and Enter or Space chooses. Each day is announced with its full date, and whether it is today, chosen or unavailable. The popover is Radix Popover, so Escape closes it and focus returns to the button.",
+  "radix": true
+}

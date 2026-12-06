@@ -1,0 +1,8 @@
+{
+  "name": "Pagination",
+  "component": "Pagination",
+  "client": false,
+  "summary": "Page links with previous and next in two sizes. Gaps are worked out from the page, the page count and how many neighbours to show; on a narrow screen it becomes \"Page 3 of 12\". PaginationSummary adds the rows shown and a rows-per-page select.",
+  "access": "A nav landmark named Pagination. Every page is a button or link named \"Page 4\", the current one is marked as the current page, and previous and next are switched off at the ends. The gaps are hidden from screen readers, the rows-per-page select has a label, and the row summary is announced when it changes.",
+  "radix": false
+}
