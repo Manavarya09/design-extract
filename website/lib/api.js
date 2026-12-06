@@ -25,9 +25,10 @@ export async function apiFetch(path, init = {}) {
 export const PAYWALL_EVENT = 'designlang:paywall';
 
 // Why the public site's sign-in dialog was opened: 'sign_in' (more free
-// reads), 'subscribe' (to buy a plan) or 'claim' (the founding offer). The last
-// two return to the same page after sign-in so the buyer carries on to checkout.
-export const SIGN_IN_REASONS = Object.freeze(['sign_in', 'subscribe', 'claim']);
+// reads), 'subscribe' (to buy a plan), 'claim' (the founding offer) or 'prompt'
+// (to copy a library brief). The last three return to the same page after
+// sign-in so the person carries on where they were.
+export const SIGN_IN_REASONS = Object.freeze(['sign_in', 'subscribe', 'claim', 'prompt']);
 
 // Opens the sign-in dialog. Other reasons (the app's walls) do nothing here.
 export function openPaywall(reason = 'sign_in', { plan } = {}) {

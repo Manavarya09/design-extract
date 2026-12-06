@@ -52,6 +52,7 @@ export default function MobileMenu({ stars }) {
               <span className="nav-burger-bar is-x2" />
             </button>
             <nav className="nav-sheet-links" aria-label="primary">
+              <a href="/library" onClick={() => setOpen(false)}>Library</a>
               <a href="/features" onClick={() => setOpen(false)}>Features</a>
               <a href="/gallery" onClick={() => setOpen(false)}>Gallery</a>
               <a href="/slop" onClick={() => setOpen(false)}>Slop Score</a>

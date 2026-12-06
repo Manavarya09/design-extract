@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from 'react';
 import { PAYWALL_EVENT, SIGN_IN_REASONS } from '../../../lib/api.js';
 import { FOUNDING, FREE_RUNS } from '../../../lib/plan.js';
 import ProviderButton from '../account/ProviderButton';
-import Art from '../Art';
 
 function copyFor(reason, plan) {
   if (reason === 'claim') {
@@ -21,6 +20,12 @@ function copyFor(reason, plan) {
     return {
       title: `Sign in to subscribe${plan ? ` to ${plan}` : ''}`,
       body: 'Sign in and you come straight back here to check out.',
+    };
+  }
+  if (reason === 'prompt') {
+    return {
+      title: 'Sign in to copy the prompt',
+      body: 'Prompts from the library are free with an account. Sign in and you come straight back to this page.',
     };
   }
   return {
@@ -44,16 +49,18 @@ export default function SignInDialog() {
   const copy = copyFor(wall.reason, wall.plan);
   const stay = wall.reason !== 'sign_in';
   return (
-    <dialog ref={ref} className="paywall" aria-labelledby="signin-title" aria-describedby="signin-body">
-      <button type="button" className="paywall-close on-art" aria-label="Close" onClick={() => ref.current?.close()}><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
-      <Art name="signin" className="signin-art" sizes="400px" alt="" />
+    <dialog ref={ref} className="paywall signin" aria-labelledby="signin-title" aria-describedby="signin-body" onClick={(e) => { if (e.target === ref.current) ref.current.close(); }}>
+      <div className="signin-top">
+        <span>Free account</span>
+        <button type="button" className="signin-x" aria-label="Close" onClick={() => ref.current?.close()}><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg></button>
+      </div>
       <h2 id="signin-title">{copy.title}</h2>
       <p id="signin-body">{copy.body}</p>
       <div className="paywall-actions">
         <ProviderButton provider="google" stay={stay} />
         <ProviderButton provider="github" stay={stay} />
       </div>
-      <p className="paywall-cli">Every site is free in your terminal too: <code>npx designlang &lt;site&gt;</code></p>
+      {wall.reason === 'sign_in' ? <p className="paywall-cli">Every site is free in your terminal too: <code>npx designlang &lt;site&gt;</code></p> : <p className="paywall-cli">No card needed. Signing in opens Google or GitHub and brings you back.</p>}
     </dialog>
   );
 }

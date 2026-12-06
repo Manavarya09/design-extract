@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 const LINKS = [
-  ['/features', 'Features'],
+  ['/library', 'Library'],
   ['/gallery', 'Gallery'],
   ['/slop', 'Slop Score'],
   ['/leaderboard', 'Leaderboard'],
@@ -28,7 +28,7 @@ const MORE = [
     ['/labs', 'Labs', 'Design evaluations for AI teams', 'labs'],
   ] },
 ];
-const MORE_HREFS = [...MORE.flatMap((g) => g.items.map(([href]) => href)), '/changelog'];
+const MORE_HREFS = [...MORE.flatMap((g) => g.items.map(([href]) => href)), '/features', '/changelog'];
 
 const isAt = (path, href) => path === href || path.startsWith(`${href}/`);
 
@@ -83,6 +83,7 @@ export default function NavLinks() {
               ))}
             </div>
             <div className="nav-more-foot">
+              <a href="/features" onClick={() => setOpen(false)}>Features<small>Everything a read gives you</small></a>
               <a href="/changelog" onClick={() => setOpen(false)}>Changelog<small>What shipped, and when</small></a>
               <a href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noreferrer">GitHub<small>Source, issues and releases</small></a>
             </div>
