@@ -3,7 +3,7 @@
 // and is also written to registry/CREDITS.md.
 
 import { pageMeta } from '../../../lib/seo/meta.js';
-import { CREDITS, ORIGINAL, NOT_USED, BRAND_NOTE } from '../../../lib/library/credits.js';
+import { CREDITS, ORIGINAL, NOT_USED, BRAND_NOTE, PHOTO_NOTE, PHOTO_CREDITS } from '../../../lib/library/credits.js';
 import '../../packs/packs.css';
 import '../library.css';
 
@@ -50,6 +50,27 @@ export default function CreditsPage() {
         </div>
         <p className="lb-note">Licences were read from each project’s own licence file on 6 December 2026.</p>
         <p className="lb-note">{BRAND_NOTE}</p>
+      </section>
+
+      <section aria-labelledby="lb-ph-h">
+        <h2 id="lb-ph-h" className="pk-h">Photographs</h2>
+        <p className="lb-prose">{PHOTO_NOTE} <a href="https://unsplash.com/license">The Unsplash licence</a>.</p>
+        <div className="lb-table-wrap">
+          <table className="lb-credits">
+            <thead>
+              <tr><th scope="col">Photograph</th><th scope="col">By</th><th scope="col">Source</th></tr>
+            </thead>
+            <tbody>
+              {PHOTO_CREDITS.map((p) => (
+                <tr key={p.name}>
+                  <th scope="row">{p.alt}</th>
+                  <td>{p.by}</td>
+                  <td><a href={p.source}>Unsplash</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </main>
   );

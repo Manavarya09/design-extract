@@ -75,6 +75,7 @@ ${keyframesCss()}
   .rn-press:focus-visible, .rn-input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   .rn-text { display: block; position: relative; min-width: 0; font-size: 14px; color: #000; white-space: pre-wrap; overflow-wrap: break-word; }
   .rn-text .rn-text { display: inline; font-size: inherit; color: inherit; }
+  .rn-image { display: block; position: relative; box-sizing: border-box; flex-shrink: 0; min-width: 0; border: 0 solid var(--border); }
   .rn-scroll { overflow: hidden; scrollbar-width: none; flex-shrink: 1; }
   .rn-scroll-y { overflow-y: auto; }
   .rn-scroll-x { overflow-x: auto; flex-direction: row; }

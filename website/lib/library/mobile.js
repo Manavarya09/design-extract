@@ -32,8 +32,11 @@ const classStrings = (src) => [...src.matchAll(/(?:className|contentContainerCla
 
 // The reasons a screen file would not run on a phone, if any.
 export function checkScreen(id, src) {
+  const demo = /\/demos\//.test(id);
   const problems = [];
-  for (const m of src.matchAll(/from "([^"]+)"/g)) if (!APP_IMPORTS.includes(m[1]) && !/^\.\.?\/(?:lib\/)?[\w-]+$/.test(m[1])) problems.push(`imports ${m[1]}`);
+  for (const m of src.matchAll(/from "([^"]+)"/g)) if (!APP_IMPORTS.includes(m[1]) && !/^\.\.?\/(?:lib\/)?[\w-]+$/.test(m[1]) && !(demo && m[1] === '../../preview/photos')) problems.push(`imports ${m[1]}`);
+  // A photograph is demo content: the screen takes its address as a prop.
+  if (!demo && /library-img|\.webp|\.jpg|\.png|https?:\/\//.test(src)) problems.push('names an image file or a web address (take it as a prop; the demo passes it)');
   const tag = src.match(/<(div|span|p|button|input|img|svg|path|a|ul|li|h[1-6]|section|label|form)[\s>/]/);
   if (tag) problems.push(`uses the browser element <${tag[1]}>`);
   if (/\b(?:window|document|navigator|localStorage)\./.test(src)) problems.push('uses a browser global');

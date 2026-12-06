@@ -21,6 +21,9 @@ import { APP_GROUP_NAMES, checkScreen } from '../lib/library/mobile.js';
 const WEB = process.cwd();
 const ids = process.argv.slice(2);
 if (!ids.length) { console.log('usage: node scripts/check-mobile.mjs <id> [<id> ...]'); process.exit(1); }
+// The demos' photographs, read from disk here (see lib/library/photos.js).
+const PHOTO_DIR = `${pathToFileURL(join(WEB, 'public/library-img')).href}/`;
+globalThis.__dlPhotos = PHOTO_DIR;
 const browser = await launch();
 let failed = false;
 
@@ -65,7 +68,7 @@ for (const id of ids) {
   writeFileSync(join(out, 'in.css'), previewCss({ web: WEB, sources: [file, demo, 'registry/mobile/lib', 'registry/preview/phone.tsx'], fonts: pathToFileURL(join(WEB, 'node_modules/.cache/mobile-check/fonts')).href }));
   const tw = spawnSync(join(WEB, 'node_modules/.bin/tailwindcss'), ['-i', join(out, 'in.css'), '-o', join(out, 'preview.css')], { cwd: WEB, stdio: ['ignore', 'ignore', 'inherit'] });
   if (tw.status !== 0) { console.log(`${id}: the stylesheet does not build`); failed = true; continue; }
-  writeFileSync(join(out, 'index.html'), `<!doctype html><html lang="en" data-theme="none" data-slug="${slug}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="preview.css"><script>(function(){var d=document.documentElement;function set(){d.dataset.theme=location.hash.slice(1)||'none'}set();addEventListener('hashchange',set)})()</script></head><body><div id="root">${html}</div><script src="preview.js"></script></body></html>`);
+  writeFileSync(join(out, 'index.html'), `<!doctype html><html lang="en" data-theme="none" data-slug="${slug}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="preview.css"><script>window.__dlPhotos=${JSON.stringify(PHOTO_DIR)};(function(){var d=document.documentElement;function set(){d.dataset.theme=location.hash.slice(1)||'none'}set();addEventListener('hashchange',set)})()</script></head><body><div id="root">${html}</div><script src="preview.js"></script></body></html>`);
   const url = pathToFileURL(join(out, 'index.html')).href;
 
   const errors = [];

@@ -6,6 +6,11 @@
 export const ORIGINAL = 'All 18 website sections and all the UI components were written for this library, and so were most of the effects. The effects that were adapted from an MIT-licensed library say so on their own page and keep that library’s copyright and permission notice at the top of the file; the libraries are listed below. Some effects were reworked from sites we built ourselves. The mobile app screens and their icons were written for this library; they import React Native, NativeWind and react-native-svg as dependencies. The interactive UI components import Radix UI primitives as a dependency for focus handling, layering and keyboard behaviour; the markup and styling around them are ours.';
 
 import { FX_SOURCES, FX_ITEMS } from './effects.js';
+import { PHOTOS } from './photos.js';
+
+// The photographs in the demos, grouped by who took them.
+export const PHOTO_NOTE = 'The photographs in the previews are from Unsplash and are free to use under the Unsplash licence. They were fetched through Lorem Picsum, resized, and are demo content only: nothing you install includes a photograph.';
+export const PHOTO_CREDITS = Object.entries(PHOTOS).map(([name, p]) => ({ name, alt: p.alt, by: p.by, source: p.source }));
 
 const adapted = Object.entries(FX_SOURCES).map(([name, s]) => {
   const items = FX_ITEMS.filter((e) => e.source && e.source.library === name);
@@ -36,5 +41,6 @@ export const BRAND_NOTE = 'The fitted previews use values designlang read from t
 
 export function creditsMarkdown() {
   const rows = CREDITS.map((c) => `| [${c.name}](${c.url}) | ${c.by} | ${c.licence} | ${c.used} | ${c.shipped} |`).join('\n');
-  return `# Credits\n\n${ORIGINAL}\n\n${NOT_USED}\n\n| Source | By | Licence | How it is used | In what you install? |\n| --- | --- | --- | --- | --- |\n${rows}\n\n${BRAND_NOTE}\n`;
+  const photos = PHOTO_CREDITS.map((p) => `| ${p.alt} | ${p.by} | [Unsplash](${p.source}) |`).join('\n');
+  return `# Credits\n\n${ORIGINAL}\n\n${NOT_USED}\n\n| Source | By | Licence | How it is used | In what you install? |\n| --- | --- | --- | --- | --- |\n${rows}\n\n${BRAND_NOTE}\n\n## Photographs\n\n${PHOTO_NOTE}\n\n| Photograph | By | Source |\n| --- | --- | --- |\n${photos}\n`;
 }

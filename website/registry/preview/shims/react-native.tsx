@@ -68,6 +68,22 @@ export function Text(p: Any) {
   )
 }
 
+// source={{ uri }} only. The picture covers its box unless resizeMode says otherwise.
+export function Image(p: Any) {
+  const label = p.accessibilityLabel ?? p.alt
+  return (
+    <img
+      {...a11y(p)}
+      src={p.source?.uri ?? p.src}
+      alt={label ?? ""}
+      aria-label={undefined}
+      className={join("rn-image", p.className)}
+      style={{ objectFit: p.resizeMode === "contain" ? "contain" : "cover", ...flat(p.style) }}
+      draggable={false}
+    />
+  )
+}
+
 export function Pressable(p: Any) {
   const [pressed, setPressed] = React.useState(false)
   const disabled = Boolean(p.disabled || p.accessibilityState?.disabled)
