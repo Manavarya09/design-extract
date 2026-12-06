@@ -271,7 +271,7 @@ img, svg { display: block; max-width: 100%; }
 .nav-more-group a small, .nav-more-foot a small { font-size: 12.5px; line-height: 1.35; color: var(--fg-3); }
 .nav-pillnav .nav-more-group a:hover, .nav-pillnav .nav-more-group a[aria-current='page'] { background: var(--bg-2, #f1f0f6); }
 .nav-pillnav .nav-more-group a:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.nav-more-foot { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 1px solid var(--hairline); background: var(--bg-2, #f6f5fa); }
+.nav-more-foot { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--hairline); background: var(--bg-2, #f6f5fa); }
 .nav-pillnav .nav-more-foot a { display: grid; gap: 2px; height: auto; padding: 12px 20px; font-size: 14px; font-weight: 600; color: var(--navy); white-space: normal; }
 .nav-pillnav .nav-more-foot a + a { border-left: 1px solid var(--hairline); }
 .nav-pillnav .nav-more-foot a:hover { background: var(--surface); }
@@ -2395,3 +2395,4 @@ a.tile:hover, .tile.is-link:hover { box-shadow: var(--shadow-lift); transform: t
 /* A painting's frame is quiet until the picture arrives, so a slow load does
    not flash a block of lime. */
 .pg-art.pg-art-paint { background: var(--raised); }
+.ftr-title-2 { margin-top: 14px; }

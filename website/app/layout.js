@@ -198,34 +198,32 @@ function Footer() {
             <span className="ftr-title">Product</span>
             <a href="/features">Features</a>
             <a href="/gallery">Gallery</a>
+            <a href="/slop">Slop Score</a>
+            <a href="/leaderboard">AI Design Leaderboard</a>
             <a href="/studio">Studio</a>
             <a href="/motion">Motion</a>
             <a href="/design-systems">Design systems</a>
-            <a href="/compare">Compare</a>
             <a href="/pricing">Pricing</a>
+          </div>
+          <div className="ftr-col">
+            <span className="ftr-title">Library</span>
             <a href="/library">Component library</a>
             <a href="/packs">Website pack</a>
             <a href="/sponsors">Sponsor</a>
-          </div>
-          <div className="ftr-col">
-            <span className="ftr-title">Free tools</span>
-            <a href="/slop">Slop Score</a>
-            <a href="/leaderboard">AI Design Leaderboard</a>
+            <span className="ftr-title ftr-title-2">Research</span>
             <a href="/design-index">Design Index</a>
             <a href="/bench">DesignBench</a>
             <a href="/labs">Labs</a>
           </div>
           <div className="ftr-col">
-            <span className="ftr-title">Developers</span>
+            <span className="ftr-title">Help</span>
             <a href="/docs">Help center</a>
-            <a href="/guides">Guides</a>
             <a href="/docs/cli-reference">CLI reference</a>
             <a href="/docs/mcp">MCP for Claude Code, Cursor, Windsurf</a>
-            <a href="/docs/github-action">GitHub Action</a>
-            <a href="/docs/figma-plugin">Figma plugin</a>
             <a href="/spec">DESIGN.md spec</a>
+            <a href="/guides">Guides</a>
+            <a href="/compare">Compare</a>
             <a href="/changelog">Changelog</a>
-            <a href="/blog/mcp-launch">Blog: the MCP launch</a>
           </div>
           <div className="ftr-col">
             <span className="ftr-title">Contact</span>
