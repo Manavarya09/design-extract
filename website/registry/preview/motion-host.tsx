@@ -126,12 +126,13 @@ export function MotionHost({ slug, controls, Demo, thumb = false }: { slug: stri
   React.useEffect(() => {
     if (!thumb || !near || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const first = window.setTimeout(() => setPlay((n) => n + 1), 700)
-    const timer = window.setInterval(() => setPlay((n) => n + 1), 2600)
+    // A slow motion asks for a longer turn: its demo says so (Demo.cycle, in ms).
+    const timer = window.setInterval(() => setPlay((n) => n + 1), (Demo as { cycle?: number }).cycle || 2600)
     return () => {
       window.clearTimeout(first)
       window.clearInterval(timer)
     }
-  }, [thumb, near])
+  }, [thumb, near, Demo])
 
   // Speed and mode: the kit's clock, a stylesheet for the CSS, and a frame
   // loop that keeps every running animation at the chosen rate and tells the
@@ -173,7 +174,9 @@ export function MotionHost({ slug, controls, Demo, thumb = false }: { slug: stri
       else if (best) { tell({ elapsed: best.elapsed, duration: best.duration, easing: best.easing, property: best.property }); told = true }
       else if (told) { tell(null); told = false }
     }
-    raf = requestAnimationFrame(frame)
+    // A card on /library is never slowed and tells nobody anything: it runs no
+    // loop of its own, so a page of cards costs nothing while they are still.
+    if (!thumb) raf = requestAnimationFrame(frame)
     // A transition is slowed the moment it starts, not a frame later: at a
     // tenth of the speed one full-speed frame would show as a jump.
     const slow = () => { if (speed !== 1 && typeof document.getAnimations === "function") for (const a of document.getAnimations()) if (timed(a) && a.playbackRate !== speed) a.playbackRate = speed }

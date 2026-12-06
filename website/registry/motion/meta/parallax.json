@@ -1,0 +1,59 @@
+{
+  "name": "Parallax picture",
+  "component": "Parallax",
+  "group": "Scroll scenes",
+  "no": 211,
+  "summary": "A picture drifts inside its frame as the page scrolls, moving less than the text around it, so it seems to sit behind a window. Tied to the scroll position, not to a clock.",
+  "access": "It wraps whatever you give it and adds no role. In the demo the article is a named region with a tab stop, so the arrow keys, Page Down, Space and End scroll it. Nothing takes or moves focus.",
+  "reduced": "The picture does not drift: it stays still in its frame.",
+  "trigger": "scroll",
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "drift", "label": "Drift against scroll", "kind": "curve", "unit": "scroll", "duration": 1000, "easing": "$easing", "from": "moved up by the drift as the frame enters, down by the same as it leaves", "authority": "Common practice: a drift of about a sixth of the frame's height, linear against the scroll. It is a CSS scroll-driven animation, so the length shown stands for the frame crossing the screen, not for a time" }
+  ],
+  "controls": [
+    { "prop": "shift", "label": "Drift, px", "type": "range", "min": 0, "max": 120, "step": 4, "default": 48 },
+    { "prop": "easing", "label": "Mapping", "type": "select", "options": "EASINGS", "default": "linear" }
+  ],
+  "code": {
+    "css": [
+      ".frame {",
+      "  position: relative;",
+      "  overflow: hidden;",
+      "  view-timeline: --frame block;",
+      "}",
+      ".frame img {",
+      "  position: absolute;",
+      "  inset: -{{shift}}px 0; /* taller than the frame by the drift, each way */",
+      "  width: 100%;",
+      "  height: calc(100% + 2 * {{shift}}px);",
+      "  object-fit: cover;",
+      "}",
+      "@supports (animation-timeline: view()) {",
+      "  @media (prefers-reduced-motion: no-preference) {",
+      "    .frame img {",
+      "      animation: drift {{easing}} both;",
+      "      animation-timeline: --frame;",
+      "    }",
+      "  }",
+      "}",
+      "@keyframes drift {",
+      "  from { translate: 0 -{{shift}}px; }",
+      "  to { translate: 0 {{shift}}px; }",
+      "}"
+    ],
+    "motion": [
+      "const frame = useRef(null)",
+      "const { scrollYProgress } = useScroll({ target: frame, offset: [\"start end\", \"end start\"] })",
+      "const y = useTransform(scrollYProgress, [0, 1], [-{{shift}}, {{shift}}])",
+      "",
+      "<div ref={frame} style={{ position: \"relative\", overflow: \"hidden\" }}>",
+      "  <motion.img",
+      "    src={src}",
+      "    alt=\"\"",
+      "    style={{ y, position: \"absolute\", inset: \"-{{shift}}px 0\", height: \"calc(100% + 2 * {{shift}}px)\", objectFit: \"cover\" }}",
+      "  />",
+      "</div>"
+    ]
+  }
+}

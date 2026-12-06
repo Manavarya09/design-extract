@@ -1,0 +1,60 @@
+{
+  "name": "Grow to full width",
+  "component": "ScrollGrow",
+  "group": "Scroll scenes",
+  "no": 212,
+  "summary": "A picture starts as an inset, rounded card and opens out to the full width of the page as it is scrolled to the middle of the screen. Tied to the scroll position, not to a clock.",
+  "access": "It wraps whatever you give it and adds no role. In the demo the article is a named region with a tab stop, so the keyboard scrolls it. The frame never changes size, so nothing on the page shifts. Nothing takes or moves focus.",
+  "reduced": "The picture is shown in full, at its own size, and nothing opens as the page scrolls.",
+  "trigger": "scroll",
+  "frequency": "rare",
+  "feel": [
+    { "key": "open", "label": "Opening against scroll", "kind": "curve", "unit": "scroll", "duration": 1000, "easing": "$easing", "from": "cut in from every side with rounded corners, the picture enlarged; fully open by the middle of the screen", "authority": "Common practice on campaign pages: the opening runs from just after the frame appears until it is centred, linear against the scroll, so it is finished while the picture is the thing being looked at" }
+  ],
+  "controls": [
+    { "prop": "inset", "label": "Cut in, %", "type": "range", "min": 0, "max": 35, "step": 1, "default": 16 },
+    { "prop": "radius", "label": "Corners, px", "type": "range", "min": 0, "max": 48, "step": 2, "default": 20 },
+    { "prop": "zoom", "label": "Starts at, times", "type": "range", "min": 1, "max": 1.6, "step": 0.02, "default": 1.2 },
+    { "prop": "easing", "label": "Mapping", "type": "select", "options": "EASINGS", "default": "linear" }
+  ],
+  "code": {
+    "css": [
+      ".frame { view-timeline: --frame block; }",
+      ".frame .clip { height: 100%; overflow: hidden; }",
+      "@supports (animation-timeline: view()) {",
+      "  @media (prefers-reduced-motion: no-preference) {",
+      "    .frame .clip, .frame img {",
+      "      animation-timing-function: {{easing}};",
+      "      animation-fill-mode: both;",
+      "      animation-timeline: --frame;",
+      "      animation-range: entry 30% cover 55%;",
+      "    }",
+      "    .frame .clip { animation-name: open; }",
+      "    .frame img { animation-name: settle; }",
+      "  }",
+      "}",
+      "@keyframes open {",
+      "  from { clip-path: inset(calc({{inset}}% * 0.6) {{inset}}% round {{radius}}px); }",
+      "  to { clip-path: inset(0 0 round 0px); }",
+      "}",
+      "@keyframes settle {",
+      "  from { scale: {{zoom}}; }",
+      "  to { scale: 1; }",
+      "}"
+    ],
+    "motion": [
+      "const frame = useRef(null)",
+      "const { scrollYProgress } = useScroll({ target: frame, offset: [\"start 0.8\", \"center center\"] })",
+      "const clipPath = useTransform(",
+      "  scrollYProgress,",
+      "  [0, 1],",
+      "  [\"inset(calc({{inset}}% * 0.6) {{inset}}% round {{radius}}px)\", \"inset(0% 0% round 0px)\"]",
+      ")",
+      "const scale = useTransform(scrollYProgress, [0, 1], [{{zoom}}, 1])",
+      "",
+      "<motion.div ref={frame} style={{ clipPath, overflow: \"hidden\" }}>",
+      "  <motion.img src={src} alt=\"\" style={{ scale: scale }} />",
+      "</motion.div>"
+    ]
+  }
+}

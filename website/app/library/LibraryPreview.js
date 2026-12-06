@@ -6,7 +6,7 @@
 // brand tabs post the chosen theme to every frame on the page; the frame
 // repaints the same markup and reports its height back.
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import CopyCmd from '../components/CopyCmd';
 import { parseBrand } from '../../lib/brands/parse.js';
 import { liveTheme, hostOf, slugOf } from '../../lib/library/yours.js';
@@ -532,11 +532,25 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
     window.addEventListener('hashchange', fromHash);
     return () => window.removeEventListener('hashchange', fromHash);
   }, [kinds]);
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const searching = words.length > 0;
+  // The search takes a description in the person's own words ("the thing that
+  // slides up from the bottom") and ranks the whole library against it.
+  // The search code and its index are only fetched and built when someone
+  // goes to search; until they arrive, a plain word match stands in.
+  const [finder, setFinder] = useState(null);
+  const wanted = useRef(false);
+  const wake = () => { if (wanted.current) return; wanted.current = true; import('../../lib/library/search.js').then((m) => setFinder({ search: m.search, index: m.buildIndex(items) })).catch(() => { wanted.current = false; }); };
+  const asked = useDeferredValue(q).trim();
+  const searching = asked.length > 0;
+  useEffect(() => { if (searching) wake(); });
+  const rank = useMemo(() => {
+    if (!asked) return new Map();
+    if (finder) return new Map(finder.search(finder.index, asked, 12).map((r, i) => [r.item.slug, i]));
+    const words = asked.toLowerCase().split(/\s+/).filter(Boolean);
+    return new Map(items.filter((s) => words.every((w) => `${s.name} ${s.group} ${s.summary}`.toLowerCase().includes(w))).map((s, i) => [s.slug, i]));
+  }, [finder, asked, items]);
   const current = kinds.find((k) => k.key === kind);
   const mine = groups.filter((g) => g.kind === kind);
-  const matches = (s) => (searching ? words.every((w) => `${s.name} ${s.group} ${s.summary}`.toLowerCase().includes(w)) : s.kind === kind && (group === 'all' || s.group === group));
+  const matches = (s) => (searching ? rank.has(s.slug) : s.kind === kind && (group === 'all' || s.group === group));
   const shown = items.filter(matches);
   // Only the cards being shown exist, and a long list arrives a screen at a time.
   const STEP = 12;
@@ -557,7 +571,7 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
   const order = sort === 'az' ? [...items].sort((a, b) => a.name.localeCompare(b.name)) : [...items].sort((a, b) => Number(b.isNew) - Number(a.isNew));
   const pick = (k) => { setKind(k); setGroup('all'); setQ(''); };
   const clear = () => { setGroup('all'); setQ(''); };
-  const state = searching ? `Searching everything: ${shown.length} found` : group === 'all' ? 'Viewing all' : `Viewing ${group}`;
+  const state = searching ? `Searching everything: ${shown.length} closest` : group === 'all' ? 'Viewing all' : `Viewing ${group}`;
   return (
     <section aria-labelledby="lg-h" className="lg">
       <aside className="lg-side" aria-label="Browse the library">
@@ -595,14 +609,14 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
       <div className="lg-main">
         <div className="lg-top">
           <div>
-            <h2 id="lg-h">{searching ? 'Search' : current.label}</h2>
-            <p className="lg-count">{searching ? `${shown.length} of ${items.length}` : group === 'all' ? `${current.count} ${current.lower}` : `${shown.length} of ${current.count}`}{searching || group !== 'all' ? <> <button type="button" onClick={clear}>Show all</button></> : null}</p>
+            <h2 id="lg-h">{searching ? 'Closest matches' : current.label}</h2>
+            <p className="lg-count">{searching ? `${shown.length} of ${items.length}, best first` : group === 'all' ? `${current.count} ${current.lower}` : `${shown.length} of ${current.count}`}{searching || group !== 'all' ? <> <button type="button" onClick={clear}>Show all</button></> : null}</p>
           </div>
           <div className="lg-tools">
-            <label className="lg-search">
+            <label className="lg-search lg-describe">
               <span className="lb-sr">Search the whole library</span>
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.5" /></svg>
-              <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder="Search" autoComplete="off" spellCheck={false} />
+              <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} onFocus={wake} onKeyDown={(e) => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder="Describe what you need" autoComplete="off" spellCheck={false} />
               <kbd aria-hidden="true">/</kbd>
             </label>
             <label className="lg-select"><span className="lb-sr">Group</span>
@@ -621,10 +635,10 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
         </div>
         {kind !== 'fx' && kind !== 'motion' && !searching ? <><ThemeTabs /><BrandConnect /></> : null}
         <ul className="lb-grid lg-grid">
-          {order.filter(matches).slice(0, limit).map((s) => <Card key={s.slug} section={s} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
+          {(searching ? [...shown].sort((a, b) => rank.get(a.slug) - rank.get(b.slug)) : order.filter(matches)).slice(0, limit).map((s) => <Card key={s.slug} section={s} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
         </ul>
         {shown.length > limit ? <div ref={more} className="lg-more-cards" aria-hidden="true" /> : null}
-        {shown.length === 0 ? <p className="lb-empty">Nothing matches “{q.trim()}”. <button type="button" onClick={clear}>Clear</button></p> : null}
+        {shown.length === 0 ? <p className="lb-empty">Nothing close to “{q.trim()}”. Say what it does, in any words: {['slides up from the bottom', 'numbers that count up', 'wiggle when the password is wrong'].map((x, i) => <span key={x}>{i ? ', ' : ''}<button type="button" onClick={() => setQ(x)}>{x}</button></span>)}. <button type="button" onClick={clear}>Clear</button></p> : null}
       </div>
 
       <aside className="lg-rail" aria-label="The Website pack and sponsors">

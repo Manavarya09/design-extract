@@ -1,0 +1,60 @@
+{
+  "name": "Rolling link",
+  "component": "RollLink",
+  "group": "Hover",
+  "no": 221,
+  "summary": "On hover or focus each letter of a link slides up out of a mask as a second copy rises into its place, one letter after another, so a wave runs along the word.",
+  "access": "A real link. Screen readers get its text once, as plain text; the rolling letters are hidden from them. Keyboard focus rolls it as hover does, and shows a focus ring. Nothing takes focus.",
+  "reduced": "The letters do not move. The link is underlined on hover and focus instead.",
+  "trigger": "hover",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Each letter rolls", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "at rest; its copy one line below", "authority": "Common practice for navigation on studio and shop sites: around 600ms on an exponential ease-out, 15 to 25ms apart, which is long for a hover and right for a few large links seen now and then" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Roll, ms", "type": "range", "min": 150, "max": 1400, "step": 25, "default": 600 },
+    { "prop": "stagger", "label": "Between letters, ms", "type": "range", "min": 0, "max": 60, "step": 2, "default": 18 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.16, 1, 0.3, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* <a class=\"roll\"><span class=\"mask\"><span class=\"letter\" data-letter=\"S\" style=\"--i: 0\">S</span>...</span></a> */",
+      ".roll .mask { display: inline-flex; overflow: hidden; line-height: 1.15; }",
+      ".roll .letter {",
+      "  position: relative;",
+      "  transition: translate {{duration}}ms {{easing}};",
+      "  transition-delay: calc(var(--i) * {{stagger}}ms);",
+      "}",
+      ".roll .letter::after {",
+      "  content: attr(data-letter);",
+      "  position: absolute;",
+      "  top: 1.35em;",
+      "  left: 0;",
+      "}",
+      ".roll:hover .letter,",
+      ".roll:focus-visible .letter { translate: 0 -1.35em; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .roll .letter { transition: none; translate: none !important; }",
+      "  .roll:hover, .roll:focus-visible { text-decoration: underline; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.a href={href} initial=\"rest\" whileHover=\"rolled\" whileFocus=\"rolled\" aria-label={text}>",
+      "  <span aria-hidden style={{ display: \"inline-flex\", overflow: \"hidden\", lineHeight: 1.15 }}>",
+      "    {[...text].map((letter, i) => (",
+      "      <motion.span",
+      "        key={i}",
+      "        style={{ position: \"relative\", whiteSpace: \"pre\" }}",
+      "        variants={{ rest: { y: 0 }, rolled: { y: \"-1.35em\" } }}",
+      "        transition={{ duration: {{duration|s}}, ease: {{easing|motion}}, delay: i * {{stagger|s}} }}",
+      "      >",
+      "        {letter}",
+      "        <span style={{ position: \"absolute\", top: \"1.35em\", left: 0 }}>{letter}</span>",
+      "      </motion.span>",
+      "    ))}",
+      "  </span>",
+      "</motion.a>"
+    ]
+  }
+}

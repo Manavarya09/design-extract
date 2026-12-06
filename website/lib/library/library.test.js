@@ -16,6 +16,7 @@ import { MOTION_ITEMS } from './motion.js';
 import { lintSource, lintEffect } from './rules.js';
 import { indexableRoutes } from '../seo/routes.js';
 import { APP_GROUPS, APP_GROUP_NAMES, APP_ITEMS, checkScreen } from './mobile.js';
+import { ALIASES } from './search.js';
 
 const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(process.cwd(), 'website');
 const read = (rel) => readFileSync(join(WEB, rel), 'utf8');
@@ -369,7 +370,7 @@ test('the switch offers Not fitted first and Your brand, and no other company', 
 
 test('held effects: source kept, absent from the catalogue, the routes, the registry and everything under public/', () => {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
-  const shipped = [...walk('public/library-preview'), ...walk('public/library-poster'), ...walk('public/r')];
+  const shipped = [...walk('public/library-preview'), ...walk('public/library-poster'), ...walk('public/r'), ...walk('public/library-prompt')];
   const routes = indexableRoutes().map((r) => r.path);
   const registry = readFileSync('registry.json', 'utf8');
   const measured = Object.keys(JSON.parse(readFileSync('lib/library/readability.json', 'utf8')).sections);
@@ -382,9 +383,10 @@ test('held effects: source kept, absent from the catalogue, the routes, the regi
     assert.ok(!measured.includes(slug), `${slug} is in the measurements`);
     assert.ok(!creditsMarkdown().includes(slug), `${slug} is in the credits`);
     assert.ok(!(slug in JSON.parse(readFileSync('lib/library/posters.json', 'utf8'))), `${slug} has a card picture`);
+    assert.ok(!(slug in ALIASES), `${slug} is in the search's other names`);
     for (const f of shipped) {
       assert.ok(!f.includes(slug), `${slug}: ${f} ships`);
-      if (/\.(html|json)$/.test(f) || f.endsWith('preview-fx.mjs')) assert.ok(!readFileSync(f, 'utf8').includes(slug), `${slug} is named in ${f}`);
+      if (/\.(html|json|md)$/.test(f) || f.endsWith('preview-fx.mjs')) assert.ok(!readFileSync(f, 'utf8').includes(slug), `${slug} is named in ${f}`);
     }
   }
 });
