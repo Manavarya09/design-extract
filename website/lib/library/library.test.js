@@ -14,6 +14,7 @@ import { UI_GROUPS, UI_ITEMS } from './ui.js';
 import { ALL_ITEMS, KINDS } from './catalog.js';
 import { lintSource, lintEffect } from './rules.js';
 import { indexableRoutes } from '../seo/routes.js';
+import { APP_GROUPS, APP_GROUP_NAMES, APP_ITEMS, checkScreen } from './mobile.js';
 
 const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(process.cwd(), 'website');
 const read = (rel) => readFileSync(join(WEB, rel), 'utf8');
@@ -143,7 +144,7 @@ test('the UI half of the library: 31 items in five groups, none sharing a name w
   assert.equal(UI_ITEMS.length, 31);
   assert.deepEqual(UI_GROUPS.map((g) => g.group), ['Buttons and inputs', 'Overlays', 'Navigation', 'Data display', 'App screens']);
   assert.equal(new Set(ALL_ITEMS.map((s) => s.slug)).size, ALL_ITEMS.length);
-  assert.deepEqual(KINDS.map((k) => k.label), ['Website sections', 'UI components', 'Effects']);
+  assert.deepEqual(KINDS.map((k) => k.label), ['Website sections', 'UI components', 'Effects', 'Mobile app screens']);
   for (const c of UI_ITEMS) {
     assert.ok(c.name && c.summary.length > 30 && c.access.length > 30, `${c.slug} is described`);
     assert.doesNotMatch(`${c.summary} ${c.access}`, /[\u2014\u{1F300}-\u{1FAFF}]/u, `${c.slug} copy`);
@@ -285,4 +286,51 @@ test('effect previews: their own script, a page each, measured in the still stat
   }
   // The UI script must not have grown by taking the effects in.
   assert.ok(!ui.includes('dlFx'), 'the effects host is not in the UI script');
+});
+
+// ---------------------------------------------------------------------------
+// Mobile app screens.
+
+test('mobile screens: complete, in a known group, runnable in React Native, previews only', () => {
+  assert.ok(KINDS.some((k) => k.key === 'app' && k.label === 'Mobile app screens'));
+  assert.deepEqual(APP_GROUPS.map((g) => g.group), APP_GROUP_NAMES);
+  assert.ok(APP_ITEMS.length >= 1);
+  assert.equal(new Set(APP_ITEMS.map((s) => s.name)).size, APP_ITEMS.length);
+  const metas = readdirSync(join(WEB, 'registry/mobile/meta')).length;
+  assert.equal(APP_ITEMS.length, metas, 'every screen with a meta file is listed (its group is a known one, and its files exist)');
+  const { index } = buildRegistry({ web: WEB });
+  for (const s of APP_ITEMS) {
+    assert.match(s.slug, /^mobile-[a-z0-9-]+$/);
+    const src = read(s.file);
+    assert.deepEqual(checkScreen(s.file, src), []);
+    assert.deepEqual(checkScreen(s.demo, read(s.demo)), []);
+    assert.match(src, new RegExp(`export function ${s.component}\\(`), s.slug);
+    assert.match(src, /^\/\/ designlang mobile: /, s.slug);
+    for (const key of ['name', 'summary', 'access']) assert.ok(s[key], `${s.slug} needs ${key}`);
+    assert.doesNotMatch(`${s.summary} ${s.access} ${src}`, /[\u2014\u{1F300}-\u{1FAFF}]/u, `${s.slug} copy`);
+    // Not in the shadcn registry (that is for web projects), and not published.
+    assert.ok(!index.items.some((i) => i.name === s.slug), s.slug);
+    assert.ok(!isFree(s.slug));
+    assert.ok(!existsSync(join(WEB, `public/r/${s.slug}.json`)));
+  }
+  // The stand-ins are only for the previews: nothing installable imports them.
+  for (const s of APP_ITEMS) assert.ok(!/preview\/shims/.test(read(s.file)));
+});
+
+test('mobile previews: a page each in the phone frame, their own script, measured, in the sitemap', () => {
+  assert.ok(existsSync(join(WEB, 'public/library-preview/preview-app.js')));
+  for (const s of APP_ITEMS) {
+    const html = read(`public/library-preview/${s.slug}.html`);
+    assert.match(html, /data-script="preview-app\.js"/, s.slug);
+    assert.match(html, /class="rn-view/, s.slug);
+    const rows = readabilityRows(s.slug);
+    assert.deepEqual(rows.map((r) => r.key), ['stripe', 'linear', 'posthog', 'dl', 'none'], s.slug);
+    for (const r of rows.filter((x) => x.key !== 'none')) {
+      assert.ok(r.pass, `${s.slug} in ${r.key}`);
+      assert.equal(r.cells[4].text, 'Yes', `${s.slug} in ${r.key} fits 360px`);
+    }
+    assert.ok(indexableRoutes().some((r) => r.path === `/library/${s.slug}`), `${s.slug} in the sitemap`);
+  }
+  // The other scripts did not take React Native's stand-ins in.
+  for (const f of ['preview.js', 'preview-ui.js']) assert.ok(!read(`public/library-preview/${f}`).includes('rn-view'), f);
 });

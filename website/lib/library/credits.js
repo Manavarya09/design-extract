@@ -3,7 +3,7 @@
 // this list. Licences were read from each project's own LICENSE file on
 // 6 December 2026.
 
-export const ORIGINAL = 'All 18 website sections and all the UI components were written for this library, and so were most of the effects. The effects that were adapted from an MIT-licensed library say so on their own page and keep that library’s copyright and permission notice at the top of the file; the libraries are listed below. Some effects were reworked from sites we built ourselves. The interactive UI components import Radix UI primitives as a dependency for focus handling, layering and keyboard behaviour; the markup and styling around them are ours.';
+export const ORIGINAL = 'All 18 website sections and all the UI components were written for this library, and so were most of the effects. The effects that were adapted from an MIT-licensed library say so on their own page and keep that library’s copyright and permission notice at the top of the file; the libraries are listed below. Some effects were reworked from sites we built ourselves. The mobile app screens and their icons were written for this library; they import React Native, NativeWind and react-native-svg as dependencies. The interactive UI components import Radix UI primitives as a dependency for focus handling, layering and keyboard behaviour; the markup and styling around them are ours.';
 
 import { FX_SOURCES, FX_ITEMS } from './effects.js';
 
@@ -16,6 +16,9 @@ export const CREDITS = [
   { name: 'shadcn/ui', by: 'shadcn', licence: 'MIT', url: 'https://github.com/shadcn-ui/ui', used: 'The conventions the sections follow (colour variable names, the registry format) and the cn() helper. The pack does not ship cn(); the shadcn CLI adds the project’s own copy. The “Not fitted” preview uses shadcn/ui’s stock neutral theme values.', shipped: 'Conventions only' },
   { name: 'Radix UI', by: 'WorkOS', licence: 'MIT', url: 'https://github.com/radix-ui/primitives', used: 'The unstyled primitives under the interactive UI components: dialog, drawer, menus, select, popover, tabs, accordion, tooltip, toast, switch, checkbox, radio group and Slot. Imported from the radix-ui package, not copied; each file that uses it says so in its first lines. The website sections do not use it.', shipped: 'Installed as a dependency of the UI components that use it' },
   ...adapted,
+  { name: 'React Native', by: 'Meta Platforms', licence: 'MIT', url: 'https://github.com/facebook/react-native', used: 'The mobile app screens are React Native components. The previews on this site do not load it: they run on a small stand-in written for this library.', shipped: 'Required in your app' },
+  { name: 'NativeWind', by: 'Mark Lawlor', licence: 'MIT', url: 'https://github.com/nativewind/nativewind', used: 'The mobile app screens are styled with its class names.', shipped: 'Required in your app' },
+  { name: 'react-native-svg', by: 'Software Mansion and contributors', licence: 'MIT', url: 'https://github.com/software-mansion/react-native-svg', used: 'The icons and drawings in the mobile app screens.', shipped: 'Required in your app' },
   { name: 'Tailwind CSS', by: 'Tailwind Labs', licence: 'MIT', url: 'https://github.com/tailwindlabs/tailwindcss', used: 'The sections are styled with Tailwind utility classes. Tailwind’s compiler builds the preview stylesheet on this site.', shipped: 'Required in your project' },
   { name: 'clsx', by: 'Luke Edwards', licence: 'MIT', url: 'https://github.com/lukeed/clsx', used: 'Inside cn(), in the previews.', shipped: 'Installed by the shadcn CLI' },
   { name: 'tailwind-merge', by: 'Dany Castillo', licence: 'MIT', url: 'https://github.com/dcastil/tailwind-merge', used: 'Inside cn(), in the previews.', shipped: 'Installed by the shadcn CLI' },

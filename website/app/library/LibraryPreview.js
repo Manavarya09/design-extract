@@ -59,7 +59,7 @@ function useFrame(slug, fixed = null) {
 // The big panel on a section page: the live preview and the source behind
 // two tabs, with the brand switch beside them. The preview fits its content
 // and can be narrowed to a phone so the section's own breakpoints take effect.
-export function Showcase({ slug, title, file, lines, startHeight = 520, fx = null, children }) {
+export function Showcase({ slug, title, file, lines, startHeight = 520, fx = null, app = false, children }) {
   const { ref, send: sendTheme, theme } = useFrame(slug);
   // An effect's page: the values of its controls, sent to the frame as they change.
   const defaults = fx ? Object.fromEntries(fx.controls.map((c) => [c.prop, c.default])) : null;
@@ -118,16 +118,18 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
       </div>
       <div role="tabpanel" id="lb-panel-preview" aria-labelledby="lb-tab-preview" hidden={tab !== 'preview'}>
         <div className={fx ? 'lb-fx' : undefined}>
-          <div className={`lb-stage${phone ? ' is-phone' : ''}`}>
+          <div className={`lb-stage${phone ? ' is-phone' : ''}${app ? ' is-app' : ''}`}>
             <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#${fx ? 'dl' : 'stripe'}`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
           </div>
           {fx ? <Controls fx={fx} values={values} defaults={defaults} set={set} replay={replay} reset={reset} theme={theme} /> : null}
         </div>
         <div className="lb-show-foot">
-          <div className="lb-width" role="group" aria-label="Preview width">
-            <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}>Full width</button>
-            <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>Phone, 360px</button>
-          </div>
+          {app ? <span /> : (
+            <div className="lb-width" role="group" aria-label="Preview width">
+              <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}>Full width</button>
+              <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>Phone, 360px</button>
+            </div>
+          )}
           <a href={`/library-preview/${slug}.html#${theme}`} target="_blank" rel="noopener">Open the preview on its own</a>
         </div>
       </div>
@@ -246,7 +248,7 @@ export function Card({ section, hidden = false, tag = null, isNew = false, plain
   const hover = live ? { onPointerMove: onMove, onPointerLeave: () => post({ pointer: null }) } : {};
   return (
     <li className="lb-card" hidden={hidden} {...hover}>
-      <span className={live ? 'lb-thumb lb-thumb-live' : 'lb-thumb'} aria-hidden="true" ref={thumb}>
+      <span className={live ? 'lb-thumb lb-thumb-live' : section.kind === 'app' ? 'lb-thumb lb-thumb-app' : 'lb-thumb'} aria-hidden="true" ref={thumb}>
         <iframe ref={ref} onLoad={live ? undefined : send} src={`/library-preview/${section.slug}.html?${live ? 'thumb#dl' : 'static#stripe'}`} title={`${section.name}: preview`} loading="lazy" tabIndex={-1} scrolling="no" inert={live ? true : undefined} />
       </span>
       <h3><a href={`/library/${section.slug}`}>{section.name}</a>{isNew ? <span className="lb-new">New</span> : null}{tag ? <span className="lb-tag">{tag}</span> : null}</h3>
@@ -263,6 +265,14 @@ const GROUP_ICONS = {
   Backgrounds: <path d="M2 11c2-3 4 3 6 0s4 3 6 0M2 6c2-3 4 3 6 0s4 3 6 0" />,
   'Page showpieces': <path d="M2 3h12v8H2zM5 14h6M8 11v3" />,
   'Animated components': <path d="M3 5l5-3 5 3v6l-5 3-5-3zM3 5l5 3 5-3M8 8v6" />,
+  'Onboarding and sign in': <path d="M9 2H4v12h5M7 8h7M11.5 5.5L14 8l-2.5 2.5" />,
+  Home: <path d="M2.5 7.5L8 3l5.5 4.5M4 6.5V13h8V6.5" />,
+  'Lists and search': <path d="M2 4h12M2 8h8M2 12h5M12.5 12.5l1.5 1.5M11.5 13a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />,
+  Detail: <path d="M4.5 1.5h7v13h-7zM7 12.5h2" />,
+  'Shopping and payments': <path d="M2 4.5h12v8H2zM2 7.5h12" />,
+  Messaging: <path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z" />,
+  'Profile and settings': <path d="M8 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 13.5a5 5 0 0 1 10 0" />,
+  States: <path d="M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM8 5.5v3M8 10.5h.01" />,
 };
 const icon = (key) => <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{GROUP_ICONS[key] || <circle cx="8" cy="8" r="4.5" />}</svg>;
 
@@ -271,7 +281,7 @@ const icon = (key) => <svg viewBox="0 0 16 16" width="16" height="16" fill="none
 // and the sponsors. A search looks through every kind at once. Cards that do
 // not match are hidden, not removed, so their previews are not loaded again.
 export function Gallery({ kinds, groups, items, offer, sponsors }) {
-  const [kind, setKind] = useState(kinds[kinds.length - 1].key);
+  const [kind, setKind] = useState((kinds.find((k) => k.key === 'fx') || kinds[kinds.length - 1]).key);
   const [group, setGroup] = useState('all');
   const [sort, setSort] = useState('new');
   const [q, setQ] = useState('');

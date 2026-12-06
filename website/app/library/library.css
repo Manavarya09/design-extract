@@ -76,6 +76,11 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 .lb-thumb iframe { position: absolute; top: 0; left: 0; width: 300%; height: 300%; border: 0; transform: scale(.33334); transform-origin: 0 0; pointer-events: none; }
 /* An effect is shown at half size, not a third, so the motion can be seen. */
 .lb-thumb-live iframe { width: 200%; height: 200%; transform: scale(.5); }
+/* A mobile screen's card is upright: the phone, on black, at a third of its size. */
+.lb-thumb-app { aspect-ratio: 10 / 19; background: #000; }
+.lb-thumb-app iframe { width: 190%; height: 190%; transform: scale(.52632); }
+.lb-stage.is-app { background: #000; }
+.lb-stage.is-app iframe { background: #000; }
 .lb-card h3 { margin: 0 0 3px; font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--navy); }
 .lb-card h3 a { color: inherit; text-decoration: none; }
 .lb-card h3 a::after { content: ''; position: absolute; inset: 0; }
@@ -294,6 +299,7 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 .lg-grid { gap: 26px 18px; }
 .lg .lb-thumb { margin-bottom: 10px; background: var(--lg-panel); border-color: var(--lg-line); }
 .lg .lb-thumb-live { background: var(--lg-bg); }
+.lg .lb-thumb-app { background: #000; }
 .lg .lb-card:hover .lb-thumb { border-color: var(--lg-violet); box-shadow: 0 0 0 1px var(--lg-violet), 0 18px 50px -18px rgba(138, 79, 224, .7); }
 .lg .lb-card:has(a:focus-visible) .lb-thumb { outline: 2px solid var(--lg-lime); }
 .lg .lb-card h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15.5px; font-weight: 700; color: var(--lg-fg); }

@@ -65,6 +65,20 @@ ${keyframesCss()}
   html[data-thumb] body { min-height: 100vh; display: grid; align-content: center; }
   /* An effect's card is drawn by its script; the server's markup is not shown first. */
   html[data-thumb][data-script="preview-fx.js"] #root:not([data-live]) { visibility: hidden; }
+  /* React Native's layout rules, for the mobile screens' previews (see
+     registry/preview/shims): a View is a column flex box that does not
+     shrink; text is 14px and takes no colour from the View around it. */
+  .rn-view { display: flex; flex-direction: column; align-items: stretch; position: relative; box-sizing: border-box; min-width: 0; min-height: 0; flex-shrink: 0; border-width: 0; border-style: solid; }
+  .rn-row { flex-direction: row; }
+  .rn-press { appearance: none; background: transparent; padding: 0; margin: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
+  .rn-press:disabled { cursor: default; }
+  .rn-press:focus-visible, .rn-input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .rn-text { display: block; position: relative; min-width: 0; font-size: 14px; color: #000; white-space: pre-wrap; overflow-wrap: break-word; }
+  .rn-text .rn-text { display: inline; font-size: inherit; color: inherit; }
+  .rn-scroll { overflow: hidden; scrollbar-width: none; flex-shrink: 1; }
+  .rn-scroll-y { overflow-y: auto; }
+  .rn-scroll-x { overflow-x: auto; flex-direction: row; }
+  .rn-input { appearance: none; box-sizing: border-box; min-width: 0; margin: 0; padding: 0; border: 0 solid var(--border); background: transparent; font: inherit; font-size: 14px; color: #000; outline: none; resize: none; }
 }
 `;
 }
@@ -89,6 +103,18 @@ export function fxEntries({ web, items, split = false }) {
     client: split
       ? `import { hydrateRoot, createRoot } from "react-dom/client";\n${host}${controls}\nconst demos = { ${items.map((e) => `${JSON.stringify(e.slug)}: () => import(${demo(e)})`).join(', ')} };\n${page}${start}if (root && demos[slug]) demos[slug]().then((m) => start(m.default));\n`
       : `import { hydrateRoot, createRoot } from "react-dom/client";\n${host}${imports}\n${table}\n${page}${start}if (root && demos[slug]) start(demos[slug]);\n`,
+  };
+}
+
+// The entry files for the mobile screens' preview pages: every demo inside
+// the phone frame. One script for all of them; the cards on /library show the
+// server's markup and load no script.
+export function appEntries({ web, items }) {
+  const abs = (rel) => JSON.stringify(resolve(web, rel));
+  const head = `import * as React from "react";\nimport { Phone } from ${abs('registry/preview/phone.tsx')};\n${items.map((s, i) => `import D${i} from ${abs(s.demo)};`).join('\n')}\nconst demos = { ${items.map((s, i) => `${JSON.stringify(s.slug)}: D${i}`).join(', ')} };\nconst page = (slug) => { const Demo = demos[slug]; return <Phone><Demo /></Phone>; };\n`;
+  return {
+    server: `import { renderToString } from "react-dom/server";\n${head}export const appSlugs = Object.keys(demos);\nexport const renderApp = (slug) => renderToString(page(slug));\n`,
+    client: `import { hydrateRoot } from "react-dom/client";\n${head}const slug = document.documentElement.dataset.slug || "";\nconst root = document.getElementById("root");\nif (root && demos[slug]) hydrateRoot(root, page(slug));\n`,
   };
 }
 

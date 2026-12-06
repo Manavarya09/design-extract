@@ -22,8 +22,9 @@ import { spawnSync } from 'node:child_process';
 import { build } from 'esbuild';
 import { buildRegistry, publicRegistry, fittedThemes, REGISTRY_URL } from '../lib/library/registry.js';
 import { ALL_ITEMS } from '../lib/library/catalog.js';
-import { previewCss, FONT_FILES, bootScript, fxEntries } from './library-shared.mjs';
+import { previewCss, FONT_FILES, bootScript, fxEntries, appEntries } from './library-shared.mjs';
 import { FX_ITEMS } from '../lib/library/effects.js';
+import { APP_ITEMS } from '../lib/library/mobile.js';
 import { creditsMarkdown } from '../lib/library/credits.js';
 
 const WEB = process.cwd();
@@ -48,7 +49,14 @@ mkdirSync(join(OUT_P, 'fonts'), { recursive: true });
 mkdirSync(TMP, { recursive: true });
 const shared = {
   bundle: true, jsx: 'automatic', logLevel: 'warning',
-  alias: { '@/lib/utils': resolve(WEB, 'registry/lib/utils.ts') },
+  // The mobile screens import React Native; in the previews those names
+  // resolve to small browser stand-ins.
+  alias: {
+    '@/lib/utils': resolve(WEB, 'registry/lib/utils.ts'),
+    'react-native': resolve(WEB, 'registry/preview/shims/react-native.tsx'),
+    'react-native-svg': resolve(WEB, 'registry/preview/shims/react-native-svg.tsx'),
+    nativewind: resolve(WEB, 'registry/preview/shims/nativewind.ts'),
+  },
   define: { 'process.env.NODE_ENV': '"production"' },
 };
 await build({ ...shared, entryPoints: ['registry/preview/client.tsx'], outfile: join(OUT_P, 'preview.js'), format: 'iife', minify: true, target: 'es2020' });
@@ -65,14 +73,21 @@ writeFileSync(join(TMP, 'fx-server.tsx'), fx.server);
 await build({ ...shared, entryPoints: { 'preview-fx': join(TMP, 'fx-client.tsx') }, outdir: join(OUT_P, 'fx'), format: 'esm', splitting: true, minify: true, target: 'es2020', outExtension: { '.js': '.mjs' }, chunkNames: '[name]-[hash]' });
 await build({ ...shared, entryPoints: [join(TMP, 'fx-server.tsx')], outfile: join(TMP, 'fx-server.mjs'), format: 'esm', platform: 'node', packages: 'external' });
 const { renderFx, fxSlugs } = await import(`${pathToFileURL(join(TMP, 'fx-server.mjs')).href}?t=${Date.now()}`);
+// The mobile screens: one script, and the markup of each inside the phone frame.
+const app = appEntries({ web: WEB, items: APP_ITEMS });
+writeFileSync(join(TMP, 'app-client.tsx'), app.client);
+writeFileSync(join(TMP, 'app-server.tsx'), app.server);
+await build({ ...shared, entryPoints: [join(TMP, 'app-client.tsx')], outfile: join(OUT_P, 'preview-app.js'), format: 'iife', minify: true, target: 'es2020' });
+await build({ ...shared, entryPoints: [join(TMP, 'app-server.tsx')], outfile: join(TMP, 'app-server.mjs'), format: 'esm', platform: 'node', packages: 'external' });
+const { renderApp, appSlugs } = await import(`${pathToFileURL(join(TMP, 'app-server.mjs')).href}?t=${Date.now()}`);
 const { uiSlugs } = base;
-const slugs = [...base.slugs, ...fxSlugs];
-const render = (slug) => (fxSlugs.includes(slug) ? renderFx(slug) : base.render(slug));
-const scriptOf = (slug) => (fxSlugs.includes(slug) ? 'fx/preview-fx.mjs' : uiSlugs.includes(slug) ? 'preview-ui.js' : null);
+const slugs = [...base.slugs, ...fxSlugs, ...appSlugs];
+const render = (slug) => (fxSlugs.includes(slug) ? renderFx(slug) : appSlugs.includes(slug) ? renderApp(slug) : base.render(slug));
+const scriptOf = (slug) => (fxSlugs.includes(slug) ? 'fx/preview-fx.mjs' : appSlugs.includes(slug) ? 'preview-app.js' : uiSlugs.includes(slug) ? 'preview-ui.js' : null);
 
 // 3. Stylesheet: fonts, the stock and fitted themes, the pack tokens.
 for (const [from, to] of FONT_FILES) cpSync(join(WEB, 'node_modules', from), join(OUT_P, 'fonts', to));
-const css = previewCss({ web: WEB, sources: ['registry/website-pack', 'registry/ui', 'registry/effects', 'registry/preview/fx-host.tsx'] });
+const css = previewCss({ web: WEB, sources: ['registry/website-pack', 'registry/ui', 'registry/effects', 'registry/preview/fx-host.tsx', 'registry/mobile', 'registry/preview/phone.tsx'] });
 const cssIn = join(TMP, 'preview.css');
 writeFileSync(cssIn, css);
 const tw = spawnSync(join(WEB, 'node_modules/.bin/tailwindcss'), ['-i', cssIn, '-o', join(OUT_P, 'preview.css'), '--minify'], { cwd: WEB, stdio: ['ignore', 'inherit', 'inherit'] });
@@ -102,4 +117,4 @@ for (const slug of slugs) {
 }
 const fxFiles = readdirSync(join(OUT_P, 'fx'));
 const size = (f) => `${Math.round(readFileSync(join(OUT_P, f)).length / 1024)} KB`;
-console.log(`library: ${pub.items.length} published registry items, ${slugs.length} preview pages, preview.css ${size('preview.css')}, preview.js ${size('preview.js')}, preview-ui.js ${size('preview-ui.js')}, effects: shared ${size('fx/preview-fx.mjs')} + ${fxFiles.length - 1} chunks, largest ${Math.round(Math.max(...fxFiles.filter((f) => f !== 'preview-fx.mjs').map((f) => readFileSync(join(OUT_P, 'fx', f)).length)) / 1024)} KB, ${Math.round(fxFiles.reduce((n, f) => n + readFileSync(join(OUT_P, 'fx', f)).length, 0) / 1024)} KB in all (registry at ${url})`);
+console.log(`library: ${pub.items.length} published registry items, ${slugs.length} preview pages, preview.css ${size('preview.css')}, preview.js ${size('preview.js')}, preview-ui.js ${size('preview-ui.js')}, preview-app.js ${size('preview-app.js')}, effects: shared ${size('fx/preview-fx.mjs')} + ${fxFiles.length - 1} chunks, largest ${Math.round(Math.max(...fxFiles.filter((f) => f !== 'preview-fx.mjs').map((f) => readFileSync(join(OUT_P, 'fx', f)).length)) / 1024)} KB, ${Math.round(fxFiles.reduce((n, f) => n + readFileSync(join(OUT_P, 'fx', f)).length, 0) / 1024)} KB in all (registry at ${url})`);

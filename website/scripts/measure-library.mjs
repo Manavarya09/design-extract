@@ -44,8 +44,9 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const jobs = [];
 for (const { slug, kind } of [...ALL_ITEMS, { slug: 'all' }]) {
   out[slug] = {};
-  // An effect is also measured on the dark stage, where it opens.
-  for (const theme of kind === 'fx' ? ['dl', ...THEME_KEYS] : THEME_KEYS) jobs.push({ slug, theme });
+  // An effect is also measured on the dark stage, where it opens, and a
+  // mobile screen in the same dark colours.
+  for (const theme of kind === 'fx' || kind === 'app' ? ['dl', ...THEME_KEYS] : THEME_KEYS) jobs.push({ slug, theme });
 }
 async function run({ slug, theme }) {
   const all = { text: [], buttons: [], fields: [], images: 0 };

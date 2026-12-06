@@ -11,10 +11,12 @@ const readability = JSON.parse(readFileSync(join(WEB, 'lib/library/readability.j
 export const sourceOf = (section) => readFileSync(join(WEB, section.file), 'utf8');
 
 // kind 'fx' adds designlang's own dark stage, first: effects open on it.
+// kind 'app' adds it after the brands, as the phone's dark appearance.
 export function tabThemes(kind) {
   return [
     ...(kind === 'fx' ? [{ key: 'dl', name: 'designlang', host: 'designlang dark', accent: '#8a4fe0', fontNote: 'Inter' }] : []),
     ...fittedThemes().map((t) => ({ key: t.key, name: t.name, host: t.host, accent: t.colours.primary, fontNote: t.fontNote })),
+    ...(kind === 'app' ? [{ key: 'dl', name: 'Dark', host: 'designlang dark', accent: '#8a4fe0', fontNote: 'Inter' }] : []),
     { key: 'none', name: 'Not fitted', host: null, accent: null, fontNote: 'System font' },
   ];
 }

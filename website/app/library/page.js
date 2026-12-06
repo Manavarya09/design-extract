@@ -1,5 +1,5 @@
-// /library: the gallery. Website sections, UI components and effects, each
-// as a live preview. The effects open on designlang's dark stage; sections
+// /library: the gallery. Website sections, UI components, effects and mobile
+// app screens, each as a live preview. The effects open on designlang's dark stage; sections
 // and components are shown fitted to a brand.
 
 import { pageMeta } from '../../lib/seo/meta.js';
@@ -7,6 +7,7 @@ import { SECTIONS } from '../../lib/library/sections.js';
 import { KINDS, ALL_GROUPS, ALL_ITEMS } from '../../lib/library/catalog.js';
 import { UI_COUNT } from '../../lib/library/ui.js';
 import { FX_COUNT, isNewEffect } from '../../lib/library/effects.js';
+import { APP_COUNT } from '../../lib/library/mobile.js';
 import { REGISTRY_URL, FREE_SECTIONS, installCommand } from '../../lib/library/registry.js';
 import { OFFER } from '../../lib/packs/offer.js';
 import { tabThemes } from '../../lib/library/view.js';
@@ -17,15 +18,15 @@ import '../packs/packs.css';
 import './library.css';
 
 export const metadata = pageMeta({
-  title: `Component library: ${FX_COUNT} animated effects, ${SECTIONS.length} website sections and ${UI_COUNT} UI components — designlang`,
-  description: `${FX_COUNT} animated effects (shader backgrounds, moving text, pointer and scroll interactions), ${SECTIONS.length} website sections and ${UI_COUNT} UI components in React and Tailwind CSS. Every one is a live preview you can change.`,
+  title: `Component library: ${FX_COUNT} animated effects, ${APP_COUNT} mobile app screens, ${SECTIONS.length} website sections and ${UI_COUNT} UI components — designlang`,
+  description: `${FX_COUNT} animated effects (shader backgrounds, moving text, pointer and scroll interactions), ${SECTIONS.length} website sections and ${UI_COUNT} UI components in React and Tailwind CSS, and ${APP_COUNT} mobile app screens in React Native. Every one is a live preview you can change.`,
   path: '/library',
 });
 
-const SHORT = { section: 'Sections', ui: 'Components', fx: 'Effects' };
+const SHORT = { section: 'Sections', ui: 'Components', fx: 'Effects', app: 'Mobile' };
 
 export default function LibraryPage() {
-  const items = ALL_ITEMS.map((s) => ({ slug: s.slug, name: s.name, summary: s.summary, group: s.group, kind: s.kind, isNew: s.kind === 'fx' && isNewEffect(s) }));
+  const items = ALL_ITEMS.map((s) => ({ slug: s.slug, name: s.name, summary: s.summary, group: s.group, kind: s.kind, isNew: s.kind === 'app' || (s.kind === 'fx' && isNewEffect(s)) }));
   const groups = ALL_GROUPS.filter((g) => g.items.length).map(({ kind, group, items: list }) => ({ kind, group, count: list.length }));
   const kinds = KINDS.map((k) => ({ ...k, short: SHORT[k.key], count: ALL_ITEMS.filter((s) => s.kind === k.key).length }));
   return (
@@ -33,7 +34,7 @@ export default function LibraryPage() {
       <ThemeProvider themes={tabThemes()}>
         <header className="lb-hero">
           <h1 className="lb-h1">Component library</h1>
-          <p className="lb-lede">{FX_COUNT} effects, {SECTIONS.length} website sections, {UI_COUNT} UI components. React and Tailwind CSS.</p>
+          <p className="lb-lede">{FX_COUNT} effects, {SECTIONS.length} website sections, {UI_COUNT} UI components in React and Tailwind CSS. {APP_COUNT} mobile app screens in React Native.</p>
         </header>
 
         <Gallery kinds={kinds} groups={groups} items={items} offer={{ pack: OFFER.pack, price: OFFER.price, count: SECTIONS.length }} sponsors={SPONSORS} />

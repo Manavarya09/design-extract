@@ -86,13 +86,18 @@ export function measure() {
     const fill = rgba(cs.backgroundColor);
     if (el.matches('a, button, label') && fill[3] > 0.5 && el.textContent.trim()) {
       const bg = over(fill, backdrop(el, false).bg);
-      const fg = over(rgba(cs.color), bg);
+      // A React Native Pressable does not pass its colour down: its label's own colour counts.
+      const label = el.matches('.rn-press') ? el.querySelector('.rn-text') : null;
+      const fg = over(rgba(getComputedStyle(label || el).color), bg);
       buttons.push({ ratio: ratio(fg, bg), fg: hex(fg), bg: hex(bg), sample: el.textContent.trim().slice(0, 48) });
     }
     if (el.matches('input, textarea, select')) {
-      const around = backdrop(el, false).bg;
-      const inside = over(fill, around);
-      const edge = over(rgba(cs.borderTopColor), around);
+      // A React Native field's edge is drawn by the View around the input.
+      let frame = el;
+      if (el.matches('.rn-input')) for (let n = el; n && n.id !== 'root'; n = n.parentElement) if (parseFloat(getComputedStyle(n).borderBottomWidth) > 0) { frame = n; break; }
+      const around = backdrop(frame, false).bg;
+      const inside = over(fill, backdrop(el, false).bg);
+      const edge = over(rgba(getComputedStyle(frame).borderBottomColor), around);
       fields.push({ ratio: ratio(edge, around), fg: hex(edge), bg: hex(around), sample: 'field edge' });
       const ph = getComputedStyle(el, '::placeholder');
       if (el.placeholder) text.push({ ratio: ratio(over(rgba(ph.color), inside), inside), large: false, fg: hex(over(rgba(ph.color), inside)), bg: hex(inside), sample: `placeholder: ${el.placeholder}`, px: parseFloat(cs.fontSize) });
