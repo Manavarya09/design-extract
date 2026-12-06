@@ -13708,6 +13708,322 @@
         "pass": true
       }
     },
+    "motion-dialog": {
+      "dl": {
+        "text": {
+          "ratio": 8,
+          "fg": "#a8a8b3",
+          "bg": "#111113",
+          "sample": "Filling, 10:10, Room 1"
+        },
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Cancel a visit"
+        },
+        "button": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Cancel visit"
+        },
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Filling, 10:10, Room 1"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Cancel a visit"
+        },
+        "button": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Cancel visit"
+        },
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "Filling, 10:10, Room 1"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Cancel a visit"
+        },
+        "button": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Cancel visit"
+        },
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Harbor for clinics"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Cancel a visit"
+        },
+        "button": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Cancel visit"
+        },
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Harbor for clinics"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Cancel a visit"
+        },
+        "button": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Cancel visit"
+        },
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-expand-in-place": {
+      "dl": {
+        "text": {
+          "ratio": 8,
+          "fg": "#a8a8b3",
+          "bg": "#111113",
+          "sample": "09:40, Check-up, Room 2"
+        },
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "This morning"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 22,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "09:40, Check-up, Room 2"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "This morning"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 22,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "09:40, Check-up, Room 2"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "This morning"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 22,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Harbor for clinics"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "This morning"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 22,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Harbor for clinics"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "This morning"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 22,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-segmented-pill": {
+      "dl": {
+        "text": {
+          "ratio": 8,
+          "fg": "#a8a8b3",
+          "bg": "#111113",
+          "sample": "Week"
+        },
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "The diary, four ways"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 28,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Week"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "The diary, four ways"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 28,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "Week"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "The diary, four ways"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 28,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Harbor for clinics"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "The diary, four ways"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 28,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.34,
+          "fg": "#737373",
+          "bg": "#f5f5f5",
+          "sample": "Week"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "The diary, four ways"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 28,
+        "fits360": true,
+        "pass": false
+      }
+    },
     "mobile-create-account": {
       "dl": {
         "text": {
