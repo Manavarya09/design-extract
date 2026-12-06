@@ -1,0 +1,63 @@
+{
+  "name": "Bouncy spring",
+  "component": "BouncySpring",
+  "group": "Curves and springs",
+  "no": 8,
+  "summary": "A spring that goes about 5% past its end and settles back, for small playful confirmations only. Shown on a marker and on a badge that pops in when a patient is checked in.",
+  "access": "The bounce is decoration. The button is a real button and keeps focus; the badge is hidden from screen readers until it is in, and a polite status line says the patient is checked in.",
+  "reduced": "Nothing grows or bounces: the badge is there at once, and the marker is at its new end at once.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "pop", "label": "Pop", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "from": "opacity 0, scale $scale", "authority": "Apple's bouncy spring (bounce 0.3) at 0.3 seconds, as stiffness and damping" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.1, "default": 29.3 },
+    { "prop": "scale", "label": "Grows from", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 }
+  ],
+  "code": {
+    "css": [
+      "/* The spring baked into linear(), overshoot included. It forgets its",
+      "   speed when interrupted, which a badge that pops in once can afford. */",
+      ".badge {",
+      "  transition:",
+      "    scale {{springMs}}ms {{springLinear}},",
+      "    opacity 120ms linear;",
+      "}",
+      ".badge[data-state=\"away\"] {",
+      "  scale: {{scale}};",
+      "  opacity: 0;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .badge { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<MotionConfig reducedMotion=\"user\">",
+      "  <AnimatePresence>",
+      "    {show && (",
+      "      <motion.span",
+      "        initial={{ opacity: 0, scale: {{scale}} }}",
+      "        animate={{ opacity: 1, scale: 1 }}",
+      "        exit={{ opacity: 0, scale: {{scale}} }}",
+      "        transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      "      />",
+      "    )}",
+      "  </AnimatePresence>",
+      "</MotionConfig>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0)",
+      "",
+      "// when it is confirmed",
+      "shown.value = withSpring(1, { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1 })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  opacity: Math.min(Math.max(shown.value * 2.5, 0), 1),",
+      "  transform: [{ scale: {{scale}} + (1 - {{scale}}) * shown.value }],",
+      "}))"
+    ]
+  }
+}

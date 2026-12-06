@@ -1,0 +1,47 @@
+{
+  "name": "Spring in CSS",
+  "component": "SpringInCss",
+  "group": "Curves and springs",
+  "no": 9,
+  "summary": "A spring baked into a CSS linear() easing with a duration to match, so a stylesheet can run it. Set beside the real spring, which keeps its speed when interrupted.",
+  "access": "The motion is decoration and hidden from screen readers. The button is a real button, says whether it is pressed, and keeps focus while the markers move.",
+  "reduced": "Nothing travels: both markers are at their new places at once.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "move", "label": "Move", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's snappy spring (bounce 0.15) at 0.3 seconds, sampled into a CSS linear() easing; its duration is the time the spring takes to settle within a thousandth of its end" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.1, "default": 35.6 }
+  ],
+  "code": {
+    "css": [
+      ".moves {",
+      "  translate: calc(12rem * var(--at, 0)) 0;",
+      "  /* Browsers without linear() get a plain ease-out of the same length. */",
+      "  transition: translate {{springMs}}ms cubic-bezier(0, 0, 0, 1);",
+      "}",
+      "@supports (transition-timing-function: linear(0, 1)) {",
+      "  .moves {",
+      "    transition-timing-function: {{springLinear}};",
+      "  }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .moves { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "// Motion runs the real spring, so there is nothing to bake:",
+      "// it keeps its speed when `at` changes mid-flight.",
+      "<MotionConfig reducedMotion=\"user\">",
+      "  <motion.div",
+      "    initial={false}",
+      "    animate={{ x: at * 192 }}",
+      "    transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      "  />",
+      "</MotionConfig>"
+    ]
+  }
+}

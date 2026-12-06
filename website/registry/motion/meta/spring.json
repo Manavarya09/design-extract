@@ -1,0 +1,54 @@
+{
+  "name": "Snappy spring",
+  "component": "Spring",
+  "group": "Curves and springs",
+  "no": 6,
+  "summary": "The default for pressed, toggled and moved things: a real spring that can be sent somewhere new mid-flight and keeps its speed. Shown on a marker and on a visit changing its hour.",
+  "access": "The motion is decoration. The button is a real button and keeps focus while the visit moves, and a polite status line says which hour the visit is at now.",
+  "reduced": "Nothing travels: the visit and the marker are at their new places at once.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "move", "label": "Move", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's snappy spring (bounce 0.15) at 0.3 seconds, as stiffness and damping" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.1, "default": 35.6 }
+  ],
+  "code": {
+    "css": [
+      "/* The spring baked into linear(). It has a fixed length and forgets its",
+      "   speed when it is interrupted; use the component where a person can",
+      "   change their mind mid-flight. */",
+      ".moves {",
+      "  translate: 0 calc(3rem * var(--at, 0));",
+      "  transition: translate {{springMs}}ms {{springLinear}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .moves { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<MotionConfig reducedMotion=\"user\">",
+      "  <motion.div",
+      "    initial={false}",
+      "    animate={{ y: at * 48 }}",
+      "    transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      "  >",
+      "    {children}",
+      "  </motion.div>",
+      "</MotionConfig>"
+    ],
+    "reanimated": [
+      "const y = useSharedValue(0)",
+      "",
+      "// when it moves to place n",
+      "y.value = withSpring(n * 48, { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1 })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  transform: [{ translateY: y.value }],",
+      "}))"
+    ]
+  }
+}

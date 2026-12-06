@@ -1,0 +1,54 @@
+{
+  "name": "Ease in-out",
+  "component": "EaseInOut",
+  "group": "Curves and springs",
+  "no": 3,
+  "summary": "The curve for things that move across the screen and stay: it eases away, crosses, and eases to a stop. Shown on a marker and on a visit card changing column.",
+  "access": "The motion is decoration. The button is a real button and keeps focus while the card moves, and a polite status line says where the patient is now.",
+  "reduced": "Nothing travels: the card and the marker are at their new places at once.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "move", "label": "Move", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "Material 3 standard curve at 300ms, one of Material's medium durations; 200 to 300ms is the usual range for a move within the page" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Duration, ms", "type": "range", "min": 80, "max": 1000, "step": 10, "default": 300 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.2, 0, 0, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* Set --at to the place it should be: 0, 1, 2 and so on. */",
+      ".moves {",
+      "  --step: 12rem;",
+      "  translate: calc(var(--step) * var(--at, 0)) 0;",
+      "  transition: translate {{duration}}ms {{easing}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .moves { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "// Render the card in the column it belongs to; layout carries it across.",
+      "<MotionConfig reducedMotion=\"user\">",
+      "  <motion.li",
+      "    layout",
+      "    layoutId={visit.id}",
+      "    transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "  >",
+      "    {visit.name}",
+      "  </motion.li>",
+      "</MotionConfig>"
+    ],
+    "reanimated": [
+      "const x = useSharedValue(0)",
+      "",
+      "// when it moves to place n",
+      "x.value = withTiming(n * step, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  transform: [{ translateX: x.value }],",
+      "}))"
+    ]
+  }
+}
