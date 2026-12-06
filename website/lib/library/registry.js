@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SECTIONS } from './sections.js';
 import { UI_ITEMS } from './ui.js';
+import { FX_ITEMS, FX_KIT } from './effects.js';
 import { publishedBrands } from '../brands/brands.js';
 import { fitBrand, PICKS } from '../packs/fit.js';
 import { themeFor, themeItem, PACK_TOKENS, PACK_KEYFRAMES } from '../packs/theme.js';
@@ -70,6 +71,28 @@ const uiItem = (c, web, withContent) => {
   };
 };
 
+// An effect. One file, plus the shared kit when the effect uses it, so a
+// single install brings both.
+const fxItem = (e, web, withContent) => ({
+  $schema: ITEM_SCHEMA,
+  name: e.slug,
+  type: 'registry:ui',
+  title: e.name,
+  description: e.summary,
+  author: 'designlang <https://designlang.app>',
+  ...(e.deps.length ? { dependencies: e.deps } : {}),
+  registryDependencies: ['utils'],
+  files: [e.file, ...(e.kit ? [FX_KIT] : [])].map((path) => ({
+    path,
+    type: 'registry:component',
+    target: `@components/effects/${path.replace('registry/effects/', '')}`,
+    ...(withContent ? { content: readFileSync(join(web, path), 'utf8') } : {}),
+  })),
+  cssVars: { theme: PACK_TOKENS },
+  categories: ['effects'],
+  meta: { group: e.group, client: true },
+});
+
 // url: where the built items are served from, so the pack item can name them.
 export function buildRegistry({ web = process.cwd(), url = REGISTRY_URL } = {}) {
   const sections = SECTIONS.map((s) => sectionItem(s, web, true));
@@ -85,12 +108,13 @@ export function buildRegistry({ web = process.cwd(), url = REGISTRY_URL } = {}) 
   };
   const themes = fittedThemes().map(themeItem);
   const ui = UI_ITEMS.map((c) => uiItem(c, web, true));
-  const items = [...sections, pack, ...ui, ...themes];
+  const fx = FX_ITEMS.map((e) => fxItem(e, web, true));
+  const items = [...sections, pack, ...ui, ...fx, ...themes];
   const index = {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
     name: 'designlang',
     homepage: 'https://designlang.app/library',
-    items: [...SECTIONS.map((s) => sectionItem(s, web, false)), pack, ...UI_ITEMS.map((c) => uiItem(c, web, false)), ...themes].map(({ $schema, ...item }) => item),
+    items: [...SECTIONS.map((s) => sectionItem(s, web, false)), pack, ...UI_ITEMS.map((c) => uiItem(c, web, false)), ...FX_ITEMS.map((e) => fxItem(e, web, false)), ...themes].map(({ $schema, ...item }) => item),
   };
   return { items, index };
 }
@@ -100,7 +124,11 @@ export function buildRegistry({ web = process.cwd(), url = REGISTRY_URL } = {}) 
 // source; the rest, and every UI component, are shown as previews. Everything
 // else stays out of public/r.
 export const FREE_SECTIONS = ['navbar', 'hero-product', 'footer'];
-export const isFree = (slug) => FREE_SECTIONS.includes(slug);
+// Effects published with their source. None yet: every effect is a preview.
+// To publish one, add its slug here and run `npm run build:library`; its page
+// then shows the install command and the source, and public/r serves it.
+export const FREE_EFFECTS = [];
+export const isFree = (slug) => FREE_SECTIONS.includes(slug) || FREE_EFFECTS.includes(slug);
 export const isPublicItem = (item) => isFree(item.name) || item.name.startsWith('theme-');
 export function publicRegistry(opts) {
   const { items, index } = buildRegistry(opts);

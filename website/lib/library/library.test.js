@@ -4,14 +4,15 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONTENTS, SECTION_COUNT } from '../packs/offer.js';
 import { GROUPS, SECTIONS, THEME_KEYS } from './sections.js';
-import { buildRegistry, publicRegistry, isPublicItem, FREE_SECTIONS, REGISTRY_URL, installCommand } from './registry.js';
+import { buildRegistry, publicRegistry, isPublicItem, isFree, FREE_SECTIONS, FREE_EFFECTS, REGISTRY_URL, installCommand } from './registry.js';
+import { FX_GROUPS, FX_ITEMS, FX_PLANNED, FX_KIT, FX_SOURCES, checkControls } from './effects.js';
 import { readdirSync } from 'node:fs';
 import { creditsMarkdown, CREDITS } from './credits.js';
 import { PACK_TOKENS } from '../packs/theme.js';
 import { readabilityRows, readabilitySummary } from './view.js';
 import { UI_GROUPS, UI_ITEMS } from './ui.js';
 import { ALL_ITEMS, KINDS } from './catalog.js';
-import { lintSource } from './rules.js';
+import { lintSource, lintEffect } from './rules.js';
 import { indexableRoutes } from '../seo/routes.js';
 
 const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(process.cwd(), 'website');
@@ -57,7 +58,7 @@ test('interactive sections respect reduced motion wherever they animate', () => 
 
 test('the registry on disk is what the sources build to', () => {
   const { items, index } = buildRegistry({ web: WEB });
-  assert.equal(items.length, SECTIONS.length + 1 + UI_ITEMS.length + 3);
+  assert.equal(items.length, SECTIONS.length + 1 + UI_ITEMS.length + FX_ITEMS.length + 3);
   const pub = publicRegistry({ web: WEB });
   for (const item of pub.items) assert.deepEqual(JSON.parse(read(`public/r/${item.name}.json`)), item, `${item.name} is stale: run node scripts/build-library.mjs`);
   assert.deepEqual(JSON.parse(read('public/r/registry.json')), pub.index);
@@ -66,7 +67,7 @@ test('the registry on disk is what the sources build to', () => {
 
 test('only the free sections and the themes are published with source', () => {
   const served = readdirSync(new URL('../../public/r/', import.meta.url)).filter((f) => f !== 'registry.json').map((f) => f.replace('.json', '')).sort();
-  assert.deepEqual(served, [...FREE_SECTIONS, 'theme-linear', 'theme-posthog', 'theme-stripe'].sort());
+  assert.deepEqual(served, [...FREE_SECTIONS, ...FREE_EFFECTS, 'theme-linear', 'theme-posthog', 'theme-stripe'].sort());
   const { items } = buildRegistry({ web: WEB });
   for (const item of items.filter(isPublicItem)) {
     for (const dep of item.registryDependencies || []) {
@@ -142,7 +143,7 @@ test('the UI half of the library: 31 items in five groups, none sharing a name w
   assert.equal(UI_ITEMS.length, 31);
   assert.deepEqual(UI_GROUPS.map((g) => g.group), ['Buttons and inputs', 'Overlays', 'Navigation', 'Data display', 'App screens']);
   assert.equal(new Set(ALL_ITEMS.map((s) => s.slug)).size, ALL_ITEMS.length);
-  assert.deepEqual(KINDS.map((k) => k.label), ['Website sections', 'UI components']);
+  assert.deepEqual(KINDS.map((k) => k.label), ['Website sections', 'UI components', 'Effects']);
   for (const c of UI_ITEMS) {
     assert.ok(c.name && c.summary.length > 30 && c.access.length > 30, `${c.slug} is described`);
     assert.doesNotMatch(`${c.summary} ${c.access}`, /[\u2014\u{1F300}-\u{1FAFF}]/u, `${c.slug} copy`);
@@ -189,4 +190,99 @@ test('measured readability: every UI component passes in every fitted theme and 
 test('every section and component page is in the sitemap', () => {
   const paths = indexableRoutes().map((r) => r.path);
   for (const s of ALL_ITEMS) assert.ok(paths.includes(`/library/${s.slug}`), s.slug);
+});
+
+// ---------------------------------------------------------------------------
+// Effects.
+
+test('the effects: five groups, at least 45, every one complete, no slug or name used twice', () => {
+  assert.deepEqual(FX_GROUPS.map((g) => g.group), ['Text', 'Motion and interaction', 'Backgrounds', 'Page showpieces', 'Animated components']);
+  for (const g of FX_GROUPS) assert.ok(g.items.length >= 6, `${g.group} has ${g.items.length}`);
+  assert.ok(FX_ITEMS.length >= 45, `${FX_ITEMS.length} effects`);
+  assert.ok(FX_GROUPS.find((g) => g.group === 'Backgrounds').items.length >= 14);
+  // Every effect in the planned list is written; nothing is listed and missing.
+  for (const slug of FX_PLANNED) assert.ok(FX_ITEMS.some((e) => e.slug === slug), `${slug} is planned but not written`);
+  assert.equal(new Set(ALL_ITEMS.map((s) => s.slug)).size, ALL_ITEMS.length);
+  assert.equal(new Set(FX_ITEMS.map((e) => e.name)).size, FX_ITEMS.length);
+  assert.ok(KINDS.some((k) => k.key === 'fx' && k.label === 'Effects'));
+});
+
+test('an adapted effect names an allowed source, keeps its notice, and is credited; the rest say they are ours', () => {
+  for (const e of FX_ITEMS) {
+    const src = read(e.file);
+    const meta = JSON.parse(read(`registry/effects/meta/${e.slug}.json`));
+    if (meta.source) {
+      assert.ok(FX_SOURCES[meta.source.library], `${e.slug}: ${meta.source.library} is not an allowed source`);
+      assert.ok(src.includes(FX_SOURCES[meta.source.library].copyright), `${e.slug} keeps the copyright line`);
+      assert.match(src, /Permission is hereby granted, free of charge/, e.slug);
+      assert.ok(CREDITS.some((c) => c.name === meta.source.library && c.used.includes(e.name)), `${e.slug} is in the credits`);
+    } else {
+      assert.match(src.split('\n').slice(0, 40).join('\n'), /no third-party code/, e.slug);
+    }
+    assert.doesNotMatch(src, /react ?bits|aceternity|hover\.dev|21st\.dev|catalyst/i, e.slug);
+  }
+});
+
+test('each effect keeps the source rules, exports its component and has a demo', () => {
+  for (const e of FX_ITEMS) {
+    const src = read(e.file);
+    assert.deepEqual(lintEffect(src), [], e.slug);
+    assert.match(src, new RegExp(`export function ${e.component}\\(`), e.slug);
+    const demo = read(`registry/effects/demos/${e.slug}.tsx`);
+    assert.deepEqual(lintSource(demo), [], `${e.slug} demo`);
+    assert.match(demo, /export default function Demo\(/, e.slug);
+    assert.ok(e.summary && e.summary.length <= 200, `${e.slug} summary`);
+    assert.ok(e.access, `${e.slug} access notes`);
+  }
+  assert.deepEqual(lintEffect(read(FX_KIT)).filter((p) => !/reduced motion/.test(p)), []);
+});
+
+test('each effect has controls that name real props, with defaults inside their limits', () => {
+  for (const e of FX_ITEMS) {
+    assert.deepEqual(checkControls(e.slug, e.controls), []);
+    const src = read(e.file);
+    for (const c of e.controls) assert.match(src, new RegExp(`\\b${c.prop}\\b`), `${e.slug}: ${c.prop}`);
+  }
+});
+
+test('effects are previews: listed in the registry index, never served with source', () => {
+  const { items, index } = buildRegistry({ web: WEB });
+  const pub = publicRegistry({ web: WEB });
+  for (const e of FX_ITEMS) {
+    const item = items.find((i) => i.name === e.slug);
+    assert.equal(item.type, 'registry:ui');
+    assert.deepEqual(item.categories, ['effects']);
+    assert.equal(item.files[0].content, read(e.file));
+    assert.equal(item.files.length, e.kit ? 2 : 1, `${e.slug} brings the kit when it uses it`);
+    assert.ok(index.items.find((i) => i.name === e.slug && !i.files[0].content), `${e.slug} is in the index without source`);
+    const free = FREE_EFFECTS.includes(e.slug);
+    assert.equal(isFree(e.slug), free);
+    assert.equal(Boolean(pub.items.find((i) => i.name === e.slug)), free, `${e.slug} published only if listed in FREE_EFFECTS`);
+    assert.equal(existsSync(join(WEB, `public/r/${e.slug}.json`)), free, `${e.slug} in public/r only if listed in FREE_EFFECTS`);
+  }
+  for (const slug of FREE_EFFECTS) assert.ok(FX_ITEMS.some((e) => e.slug === slug), `${slug} is not an effect`);
+  assert.ok(!existsSync(join(WEB, 'public/r/fx.json')));
+});
+
+test('effects only depend on what the credits list', () => {
+  const credited = CREDITS.map((c) => c.name.toLowerCase());
+  for (const e of FX_ITEMS) for (const dep of e.deps) assert.ok(credited.includes(dep), `${e.slug} imports ${dep}, which the credits do not list`);
+});
+
+test('effect previews: their own script, a page each, measured in the still state, in the sitemap', () => {
+  assert.ok(existsSync(join(WEB, 'public/library-preview/fx/preview-fx.mjs')));
+  const ui = read('public/library-preview/preview-ui.js');
+  for (const e of FX_ITEMS) {
+    const html = read(`public/library-preview/${e.slug}.html`);
+    assert.match(html, /data-script="fx\/preview-fx\.mjs"/, e.slug);
+    const rows = readabilityRows(e.slug);
+    assert.deepEqual(rows.map((r) => r.key), ['dl', ...THEME_KEYS], e.slug);
+    for (const r of rows.filter((x) => x.key !== 'none')) {
+      assert.ok(r.pass, `${e.slug} in ${r.key}`);
+      assert.equal(r.cells[4].text, 'Yes', `${e.slug} in ${r.key} fits 360px`);
+    }
+    assert.ok(indexableRoutes().some((r) => r.path === `/library/${e.slug}`), `${e.slug} in the sitemap`);
+  }
+  // The UI script must not have grown by taking the effects in.
+  assert.ok(!ui.includes('dlFx'), 'the effects host is not in the UI script');
 });

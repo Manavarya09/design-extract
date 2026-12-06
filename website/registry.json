@@ -3656,6 +3656,4177 @@
       }
     },
     {
+      "name": "staggered-text",
+      "type": "registry:ui",
+      "title": "Staggered reveal",
+      "description": "A heading that arrives by letter, word or line: rising from the baseline, coming into focus, fading or dropping in, each piece lit as it lands.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/staggered-text.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/staggered-text.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "decode-text",
+      "type": "registry:ui",
+      "title": "Decode",
+      "description": "A line that starts as random characters and settles into the real text, one character at a time, without the line shifting.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/decode-text.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/decode-text.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "typed-line",
+      "type": "registry:ui",
+      "title": "Typed line",
+      "description": "Types a phrase, holds it, deletes it and types the next, with a lit caret, letters that glow as they land and a human rhythm. The layout never jumps.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/typed-line.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/typed-line.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "counting-number",
+      "type": "registry:ui",
+      "title": "Counting number",
+      "description": "A figure that runs up or down to its value when it comes on screen and slows into the final number, glowing as it runs, with steady digit widths.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/counting-number.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/counting-number.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "word-swap",
+      "type": "registry:ui",
+      "title": "Word swap",
+      "description": "One word in a sentence that changes every few seconds, letter by letter, while the gap it sits in changes width smoothly so the sentence slides, not jumps.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/word-swap.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/word-swap.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "light-sweep",
+      "type": "registry:ui",
+      "title": "Light sweep",
+      "description": "A band of light with a coloured fringe and a soft bloom that passes across a line of text at intervals, like light catching metal. The text stays readable.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/light-sweep.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/light-sweep.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "gradient-text",
+      "type": "registry:ui",
+      "title": "Moving gradient text",
+      "description": "Text filled with a gradient of theme colours that drifts through the letters, along a line or turning about a point, with a soft bloom, and follows the pointer.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/gradient-text.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/gradient-text.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "weight-wave",
+      "type": "registry:ui",
+      "title": "Weight wave",
+      "description": "A heading whose letters get heavier and light up near the pointer and ease back after, with a slow swell of weight along the line when nobody is pointing.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/weight-wave.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/weight-wave.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "text-on-a-curve",
+      "type": "registry:ui",
+      "title": "Text on a curve",
+      "description": "A line of text set along a wave, an arch or a circle, repeated to fill the path and moving along it without a seam. The circle makes a turning badge.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/text-on-a-curve.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/text-on-a-curve.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "marker-underline",
+      "type": "registry:ui",
+      "title": "Marker",
+      "description": "Draws a hand-made stroke on a few words when they come on screen: a wobbly underline, a highlighter band, a loose loop round them or a strike.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/marker-underline.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/marker-underline.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "flap-board",
+      "type": "registry:ui",
+      "title": "Flap board",
+      "description": "A departure-board row of tiles that flip through the alphabet, top half folding over the next character, and settle left to right on each message in turn.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/flap-board.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/flap-board.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "comic-lettering",
+      "type": "registry:ui",
+      "title": "Comic lettering",
+      "description": "Slanted capitals filled with drifting halftone dots, thickly outlined with a hard shadow, that punch in one letter at a time.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/comic-lettering.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/comic-lettering.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "glitch-text",
+      "type": "registry:ui",
+      "title": "Glitch",
+      "description": "A heading with two coloured copies behind it that sit as a fine fringe, then jump apart in short bursts while bands of the line slip sideways.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/glitch-text.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/glitch-text.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "hatched-shadow",
+      "type": "registry:ui",
+      "title": "Hatched shadow",
+      "description": "A heading with a shadow drawn in fine diagonal lines that never stop sliding, set just behind the letters.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/hatched-shadow.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/hatched-shadow.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "letter-cradle",
+      "type": "registry:ui",
+      "title": "Letter cradle",
+      "description": "A headline hung from a rail like a Newton's cradle: lift a letter, let go, and the knock passes along the word and throws out the far end.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/letter-cradle.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/letter-cradle.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "light-burst",
+      "type": "registry:ui",
+      "title": "Light burst",
+      "description": "A heading that throws rays of light out from its letters, shifting from one accent to the other, with the source following the pointer.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/light-burst.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/light-burst.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Text",
+        "client": true
+      }
+    },
+    {
+      "name": "magnetic-pull",
+      "type": "registry:ui",
+      "title": "Magnetic pull",
+      "description": "A wrapper that makes a button, link or icon lean toward the pointer when it comes near, on a spring that overshoots a little and settles.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/magnetic-pull.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/magnetic-pull.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Motion and interaction",
+        "client": true
+      }
+    },
+    {
+      "name": "pointer-glow",
+      "type": "registry:ui",
+      "title": "Pointer glow",
+      "description": "A card lit by a soft glow that follows the pointer, with the border brightening nearest to it. Neighbouring cards answer as the pointer nears them.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/pointer-glow.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/pointer-glow.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Motion and interaction",
+        "client": true
+      }
+    },
+    {
+      "name": "click-burst",
+      "type": "registry:ui",
+      "title": "Click burst",
+      "description": "A wrapper that throws a short burst of lines, dots, rings or tumbling squares from wherever you click inside it.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/click-burst.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/click-burst.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Motion and interaction",
+        "client": true
+      }
+    },
+    {
+      "name": "leaning-card",
+      "type": "registry:ui",
+      "title": "Leaning card",
+      "description": "A card that leans in 3D under the pointer, with layers that lift off its surface, a band of sheen and a shadow that shifts, then springs back level.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/leaning-card.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/leaning-card.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Motion and interaction",
+        "client": true
+      }
+    },
+    {
+      "name": "travelling-border",
+      "type": "registry:ui",
+      "title": "Travelling border",
+      "description": "A card or button outline with a light going round it: a bright head and a fading tail that follow the rounded corners at one steady speed.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/travelling-border.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/travelling-border.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Motion and interaction",
+        "client": true
+      }
+    },
+    {
+      "name": "scroll-entrance",
+      "type": "registry:ui",
+      "title": "Scroll entrance",
+      "description": "A wrapper that brings its children in as they scroll into view: rising, sliding, growing, wiped open or coming into focus, one after another.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/scroll-entrance.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/scroll-entrance.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Motion and interaction",
+        "client": true
+      }
+    },
+    {
+      "name": "ticker",
+      "type": "registry:ui",
+      "title": "Ticker",
+      "description": "A band of items that moves sideways without end, eases to a stop under the pointer, and can be dragged or flicked. Two rows move opposite ways.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/ticker.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/ticker.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Motion and interaction",
+        "client": true
+      }
+    },
+    {
+      "name": "pointer-trail",
+      "type": "registry:ui",
+      "title": "Pointer trail",
+      "description": "Inside its area the pointer leaves a glowing trail: dots that shrink and fade, a ribbon that tapers away, or grid squares that light up and go out.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/pointer-trail.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/pointer-trail.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Motion and interaction",
+        "client": true
+      }
+    },
+    {
+      "name": "stacking-cards",
+      "type": "registry:ui",
+      "title": "Stacking cards",
+      "description": "Cards that pin near the top and pile up as you scroll; each one shrinks, fades and leans back a little as the next slides over it.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/stacking-cards.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/stacking-cards.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Motion and interaction",
+        "client": true
+      }
+    },
+    {
+      "name": "card-carousel",
+      "type": "registry:ui",
+      "title": "Card carousel",
+      "description": "Cards set round a turning ring in 3D: it drifts by itself, far cards fall into shadow, and you can drag it, flick it, or step it with two buttons.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/card-carousel.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/card-carousel.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Motion and interaction",
+        "client": true
+      }
+    },
+    {
+      "name": "loupe",
+      "type": "registry:ui",
+      "title": "Loupe",
+      "description": "A round magnifying glass that follows the pointer over anything inside it and shows an enlarged copy underneath. It wanders slowly when nobody is pointing.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/loupe.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/loupe.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Motion and interaction",
+        "client": true
+      }
+    },
+    {
+      "name": "gradient-drift",
+      "type": "registry:ui",
+      "title": "Gradient drift",
+      "description": "A background of large, soft colour fields that drift and fold over each other like cloth, with fine bright creases, in two theme colours.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/gradient-drift.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/gradient-drift.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "particle-web",
+      "type": "registry:ui",
+      "title": "Particle web",
+      "description": "Glowing points drifting at three depths, joined by thin lines when they come close, in two colours, with the pointer as one more node that draws lines to itself.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/particle-web.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/particle-web.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "dot-lattice",
+      "type": "registry:ui",
+      "title": "Dot lattice",
+      "description": "A background of evenly spaced dots that swell, take the accent colour and lean away where the pointer is, with a slow swell when it is not.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/dot-lattice.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/dot-lattice.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "grid-pulse",
+      "type": "registry:ui",
+      "title": "Grid pulse",
+      "description": "A fine grid with glowing pulses in two colours running along its lines and turning corners, crossings that spark and cells that flash as they pass.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/grid-pulse.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/grid-pulse.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "light-shafts",
+      "type": "registry:ui",
+      "title": "Light shafts",
+      "description": "Beams of light falling from a top corner or the top centre, with fine rays inside them, slowly swaying and breathing, and dust drifting in the light.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/light-shafts.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/light-shafts.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "wave-lines",
+      "type": "registry:ui",
+      "title": "Wave lines",
+      "description": "A sheet of glowing lines that ripples like cloth seen from the side, crests picked out in a second colour, with a soft dent where the pointer presses.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/wave-lines.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/wave-lines.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "water-rings",
+      "type": "registry:ui",
+      "title": "Water rings",
+      "description": "A dark pool where each click or tap drops glowing rings that spread, thin and fade, bending the lines on the floor, with a drop falling on its own when idle.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/water-rings.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/water-rings.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "contour-map",
+      "type": "registry:ui",
+      "title": "Contour map",
+      "description": "Glowing map contours over a slowly shifting landscape, every fifth line heavier and in a second colour, with a small hill rising under the pointer.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/contour-map.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/contour-map.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "ink-bloom",
+      "type": "registry:ui",
+      "title": "Ink bloom",
+      "description": "A shader background of two inks unfurling in still water: curling plumes that fold and thin into wisps, glow at their edges and stir under the pointer.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/ink-bloom.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/ink-bloom.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "silk-fold",
+      "type": "registry:ui",
+      "title": "Silk fold",
+      "description": "A shader background of two-tone satin lying in broad diagonal folds: lit ridges, dark valleys, a bright line along each fold and a slow ripple along the cloth.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/silk-fold.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/silk-fold.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "moire-rings",
+      "type": "registry:ui",
+      "title": "Moiré rings",
+      "description": "A shader background of fine concentric rings in two colours whose centres drift past each other, so the lines interfere in slowly shifting patterns.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/moire-rings.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/moire-rings.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "halftone-tide",
+      "type": "registry:ui",
+      "title": "Halftone tide",
+      "description": "A print-style screen of round dots that swell and shrink as slow bands of light cross it, in two colours, with a swell under the pointer.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/halftone-tide.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/halftone-tide.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "pool-light",
+      "type": "registry:ui",
+      "title": "Pool light",
+      "description": "The web of bright, wavering lines sunlight draws on a pool floor: thin filaments that braid, part and rejoin, with a ripple under the pointer.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/pool-light.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/pool-light.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "field-lines",
+      "type": "registry:ui",
+      "title": "Field lines",
+      "description": "Fine streaks lined up with a field, like iron filings around magnets, as two or three glowing poles orbit slowly and one follows the pointer.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/field-lines.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/field-lines.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "beam-lanes",
+      "type": "registry:ui",
+      "title": "Beam lanes",
+      "description": "A background of fine lanes that fan out wide and gather into one bright beam, with pulses of light running along them and their tails behind.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/beam-lanes.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/beam-lanes.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "character-rain",
+      "type": "registry:ui",
+      "title": "Character rain",
+      "description": "A background of falling columns of characters, each drop led by a lit character with a fading tail that keeps changing behind it.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/character-rain.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/character-rain.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "flicker-squares",
+      "type": "registry:ui",
+      "title": "Flicker squares",
+      "description": "A background of small squares that flicker at random, with slow clouds of light drifting across and a few squares sparking in a second colour.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/flicker-squares.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/flicker-squares.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "flock",
+      "type": "registry:ui",
+      "title": "Flock",
+      "description": "A background of small darts that fly as a flock: they follow their neighbours, sweep after a slow lure and scatter from the pointer.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/flock.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/flock.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "meteor-shower",
+      "type": "registry:ui",
+      "title": "Meteor shower",
+      "description": "A background of meteors falling at one angle, each with a bright head, a soft glow and a tail that fades behind it. Near ones are larger and faster.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/meteor-shower.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/meteor-shower.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "sea-floor",
+      "type": "registry:ui",
+      "title": "Sea floor",
+      "description": "An underwater scene for behind a footer: shafts of light, weed swaying on the dunes, fish crossing and bubbles rising, in layers that slide as the pointer moves.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/sea-floor.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/sea-floor.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "warp-tunnel",
+      "type": "registry:ui",
+      "title": "Warp tunnel",
+      "description": "Four grid walls drawn in perspective make a tunnel around the content, with blocks of light flying along the walls toward the viewer.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/warp-tunnel.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/warp-tunnel.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Backgrounds",
+        "client": true
+      }
+    },
+    {
+      "name": "loading-count",
+      "type": "registry:ui",
+      "title": "Loading count",
+      "description": "A page opener: huge rolling numerals count unevenly from 0 to 100, then the screen lifts away as a curved curtain and the page rises into place.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/loading-count.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/loading-count.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "hover-image-list",
+      "type": "registry:ui",
+      "title": "Hover image list",
+      "description": "A list of project titles in very large type; pointing at a row brings in a picture that trails the pointer, leans with its speed and swaps between rows.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/hover-image-list.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/hover-image-list.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "sideways-gallery",
+      "type": "registry:ui",
+      "title": "Sideways gallery",
+      "description": "A pinned section where scrolling down moves a row of large panels sideways, with a progress line, panel numbers and a drift between picture and caption.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/sideways-gallery.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/sideways-gallery.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "filling-headline",
+      "type": "registry:ui",
+      "title": "Filling headline",
+      "description": "A very large outlined headline whose letters fill with a violet-to-lime gradient, line by line, as it is scrolled through view, while the lines slide against each other.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/filling-headline.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/filling-headline.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "morphing-cursor",
+      "type": "registry:ui",
+      "title": "Morphing cursor",
+      "description": "A dot and trailing ring replace the pointer inside an area; over marked elements the ring grows into a labelled disc or snaps round the element's box.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/morphing-cursor.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/morphing-cursor.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "rippling-image",
+      "type": "registry:ui",
+      "title": "Rippling image",
+      "description": "A picture drawn through WebGL that ripples like water where the pointer moves, splits its colours slightly at the crests and settles back.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/rippling-image.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/rippling-image.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "rolling-menu",
+      "type": "registry:ui",
+      "title": "Rolling menu",
+      "description": "A full-area site menu: the overlay wipes in, very large links rise in one after another, and each link's letters roll over when you point at or focus it.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/rolling-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/rolling-menu.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "zoom-through",
+      "type": "registry:ui",
+      "title": "Zoom through",
+      "description": "A pinned section where scrolling pushes the camera through a cluster of framed pictures until the middle one fills the view and becomes the next section.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/zoom-through.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/zoom-through.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "footer-reveal",
+      "type": "registry:ui",
+      "title": "Footer reveal",
+      "description": "The page's last section lifts away to uncover a footer lying underneath, with a giant wordmark that runs faster as you scroll.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/footer-reveal.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/footer-reveal.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "counter-scroll-columns",
+      "type": "registry:ui",
+      "title": "Counter-scroll columns",
+      "description": "A pinned section of tall picture cards in columns that travel in opposite directions as you scroll, with a caption held in the middle.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/counter-scroll-columns.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/counter-scroll-columns.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "curtain-wipe",
+      "type": "registry:ui",
+      "title": "Curtain wipe",
+      "description": "A coloured sheet with a liquid edge sweeps over the box, shows the next view's title large, then leaves to uncover the new view.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/curtain-wipe.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/curtain-wipe.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "leaning-gallery",
+      "type": "registry:ui",
+      "title": "Leaning gallery",
+      "description": "A sideways row of tall picture cards you drag or flick; the cards lean and stretch with the speed and the pictures slide inside their frames.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/leaning-gallery.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/leaning-gallery.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "coupled-coils",
+      "type": "registry:ui",
+      "title": "Coupled coils",
+      "description": "Two spiral coils in perspective with loops of field running through both, sparks riding the loops, and an upper coil that follows the pointer and glows as it picks up power.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/coupled-coils.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/coupled-coils.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "diorama-hero",
+      "type": "registry:ui",
+      "title": "Diorama hero",
+      "description": "A hero built like a paper theatre: sky, clouds, a town, hills and a phone rising out of swaying leaves, each layer sliding at its own depth as you scroll or point.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/diorama-hero.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/diorama-hero.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "dividing-line",
+      "type": "registry:ui",
+      "title": "Dividing line",
+      "description": "A row of two-faced cards travels past a fixed, lit line: left of the line each card shows one face, right of it the other, changing over where the line cuts.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/dividing-line.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/dividing-line.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "dot-globe",
+      "type": "registry:ui",
+      "title": "Dot globe",
+      "description": "A turning globe drawn in dots: land breathes in a two-colour gradient, the far side shows through, pins pulse, and a drag spins it.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/dot-globe.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/dot-globe.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "parting-headline",
+      "type": "registry:ui",
+      "title": "Parting headline",
+      "description": "A pinned headline split around a slim lit window; scrolling widens the window to the full screen and pushes each half of every line off its edge.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/parting-headline.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/parting-headline.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "signal-switchboard",
+      "type": "registry:ui",
+      "title": "Signal switchboard",
+      "description": "A hub with every connected tool around it on a wire. Streaks of light travel both ways, and pointing at a tool lights its wire and says what moves.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/signal-switchboard.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/signal-switchboard.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "twin-window-hero",
+      "type": "registry:ui",
+      "title": "Twin window hero",
+      "description": "A pinned hero: two out-of-step windows onto one scene slide level, join and open to the full screen while a huge word rises behind the skyline.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/twin-window-hero.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/twin-window-hero.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Page showpieces",
+        "client": true
+      }
+    },
+    {
+      "name": "magnifying-dock",
+      "type": "registry:ui",
+      "title": "Magnifying dock",
+      "description": "A tray of icon buttons where the icons near the pointer grow from the baseline and the tray widens with them, then springs back.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/magnifying-dock.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/magnifying-dock.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "card-deck",
+      "type": "registry:ui",
+      "title": "Card deck",
+      "description": "A fanned pile of cards: drag or flick the top one aside and it flies off, tucks in at the back, and the rest spring up a place.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/card-deck.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/card-deck.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "shuffle-gallery",
+      "type": "registry:ui",
+      "title": "Shuffle gallery",
+      "description": "A packed grid of tiles of different heights that glide to their new places when you filter, shuffle or resize; leaving tiles shrink away and new ones grow in.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/shuffle-gallery.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/shuffle-gallery.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "expanding-list",
+      "type": "registry:ui",
+      "title": "Expanding list",
+      "description": "A row of panels where one is open and the rest are narrow strips; choosing a strip grows it as the open one shrinks, and it becomes a stack on narrow screens.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/expanding-list.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/expanding-list.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "sliding-tabs",
+      "type": "registry:ui",
+      "title": "Sliding tabs",
+      "description": "Tabs whose marker stretches from the old tab to the new one and settles, with a lighter marker that follows the pointer and panels that cross-fade.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/sliding-tabs.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/sliding-tabs.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "flip-counter",
+      "type": "registry:ui",
+      "title": "Flip counter",
+      "description": "A number on cards that flip like a mechanical counter: only the digits that change fold over, right to left. Shows a value, a countdown or the time.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/flip-counter.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/flip-counter.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "logo-swap",
+      "type": "registry:ui",
+      "title": "Logo swap",
+      "description": "A grid of customer logos whose cells take turns changing to a logo that is not showing, by turning over, sliding through or blurring across.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/logo-swap.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/logo-swap.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "radial-menu",
+      "type": "registry:ui",
+      "title": "Radial menu",
+      "description": "A round button that opens its actions on an arc around it: each flies out from the centre on a spring, curling and turning, and they return in reverse order.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/radial-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/radial-menu.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "arriving-list",
+      "type": "registry:ui",
+      "title": "Arriving list",
+      "description": "A feed that keeps arriving: each new item springs in at one end, the rest slide along to make room, and the oldest fades out.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/arriving-list.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/arriving-list.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "figure-reel",
+      "type": "registry:ui",
+      "title": "Figure reel",
+      "description": "A looping film of line drawings that ink themselves in stroke by stroke, timed by a bar of segments, beside the paragraphs they explain.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/figure-reel.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/figure-reel.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "hand-drawn-chart",
+      "type": "registry:ui",
+      "title": "Hand-drawn chart",
+      "description": "A line chart that looks inked by hand: the line draws itself over a hatched fill, trembling like frame-by-frame animation, with a lit dot and running figure.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/hand-drawn-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/hand-drawn-chart.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "icon-globe",
+      "type": "registry:ui",
+      "title": "Icon globe",
+      "description": "Icons spread over a wire globe that turns slowly: near ones large and bright, far ones small and dim. Drag to spin it, or let the pointer steer it.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/icon-globe.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/icon-globe.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "lifting-tiles",
+      "type": "registry:ui",
+      "title": "Lifting tiles",
+      "description": "A row of icon tiles that rise and tip back one after another, each lighting up as it lifts, while a light runs a routed line behind them.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/lifting-tiles.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/lifting-tiles.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "light-board",
+      "type": "registry:ui",
+      "title": "Light board",
+      "description": "A scrolling sign made of round lights: the words cross the board one column at a time, lit lights glow and shade from one colour to another.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/light-board.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/light-board.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "liquid-gauge",
+      "type": "registry:ui",
+      "title": "Liquid gauge",
+      "description": "A usage meter filled with liquid: the level overshoots and settles, the surface sloshes when dragged or stirred, and bubbles rise while it fills.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/liquid-gauge.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/liquid-gauge.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "orbit-picker",
+      "type": "registry:ui",
+      "title": "Orbit picker",
+      "description": "Things laid out as glowing planets on turning rings round a hub. Pick one and rings spread from it and a note opens beside it; chips dim the rest.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/orbit-picker.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/orbit-picker.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "phone-tour",
+      "type": "registry:ui",
+      "title": "Phone tour",
+      "description": "A walk-through beside a phone: each step plays in turn on a shape that changes outline, colour and lean, with a timed bar, a spring as the phone settles and dots to jump.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/phone-tour.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/phone-tour.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "signature-loader",
+      "type": "registry:ui",
+      "title": "Signature loader",
+      "description": "A loading screen that signs its name: one pen stroke draws the mark with a lit tip, the name is typed under it and a hairline fills.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/signature-loader.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/signature-loader.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "tilted-step-through",
+      "type": "registry:ui",
+      "title": "Tilted step-through",
+      "description": "Steps through a list with one large statement and two tilted cards per step; the cards swing up and out as the next pair swings in from below.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/tilted-step-through.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/tilted-step-through.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
+      "name": "worked-answer-board",
+      "type": "registry:ui",
+      "title": "Worked answer board",
+      "description": "A piece of working written out step by step: a line, a drawn brace with its label, a wrong figure struck through and the right one boxed and lit, led by a glowing nib.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/worked-answer-board.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/worked-answer-board.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Animated components",
+        "client": true
+      }
+    },
+    {
       "name": "theme-stripe",
       "type": "registry:theme",
       "title": "Stripe fitting",
