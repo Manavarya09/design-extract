@@ -6,12 +6,13 @@
 // brand tabs post the chosen theme to every frame on the page; the frame
 // repaints the same markup and reports its height back.
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import CopyCmd from '../components/CopyCmd';
 import { parseBrand } from '../../lib/brands/parse.js';
 import { liveTheme, hostOf, slugOf } from '../../lib/library/yours.js';
 import { apiFetch, paywallFrom, LIVE_API } from '../../lib/api.js';
 import { MotionPanel, MotionCode } from './MotionPanel';
+import { buildIndex, search } from '../../lib/library/search.js';
 
 const Ctx = createContext({ theme: 'none', setTheme: () => {}, themes: [], brand: null, setBrand: () => {} });
 const KEY = 'dl-library-theme';
@@ -361,7 +362,7 @@ function Controls({ fx, values, defaults, set, replay, reset, theme }) {
 // effect when the card is in view and drops it when it leaves), starts again
 // when the card is pointed at, and is told where the pointer is, so hover
 // effects answer inside the card. Effects are always shown on the dark stage.
-export function Card({ section, hidden = false, tag = null, isNew = false, plain = false }) {
+export function Card({ section, hidden = false, tag = null, isNew = false, plain = false, order }) {
   const live = section.kind === 'fx' || section.kind === 'motion';
   const { ref, send } = useFrame(section.slug, live ? 'dl' : null);
   const thumb = useRef(null);
@@ -383,7 +384,7 @@ export function Card({ section, hidden = false, tag = null, isNew = false, plain
   };
   const hover = live ? { onPointerMove: onMove, onPointerLeave: () => post({ pointer: null }) } : {};
   return (
-    <li className="lb-card" hidden={hidden} {...hover}>
+    <li className="lb-card" hidden={hidden} style={order === undefined ? undefined : { order }} {...hover}>
       <span className={live ? 'lb-thumb lb-thumb-live' : section.kind === 'app' ? 'lb-thumb lb-thumb-app' : 'lb-thumb'} aria-hidden="true" ref={thumb}>
         <iframe ref={ref} onLoad={live ? undefined : send} src={`/library-preview/${section.slug}.html?${live ? 'thumb#dl' : 'static#none'}`} title={`${section.name}: preview`} loading="lazy" tabIndex={-1} scrolling="no" inert={live ? true : undefined} />
       </span>
@@ -448,16 +449,20 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
     window.addEventListener('hashchange', fromHash);
     return () => window.removeEventListener('hashchange', fromHash);
   }, [kinds]);
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const searching = words.length > 0;
+  // The search takes a description in the person's own words ("the thing that
+  // slides up from the bottom") and ranks the whole library against it.
+  const index = useMemo(() => buildIndex(items), [items]);
+  const asked = useDeferredValue(q).trim();
+  const searching = asked.length > 0;
+  const rank = useMemo(() => new Map(search(index, asked, 12).map((r, i) => [r.item.slug, i])), [index, asked]);
   const current = kinds.find((k) => k.key === kind);
   const mine = groups.filter((g) => g.kind === kind);
-  const matches = (s) => (searching ? words.every((w) => `${s.name} ${s.group} ${s.summary}`.toLowerCase().includes(w)) : s.kind === kind && (group === 'all' || s.group === group));
+  const matches = (s) => (searching ? rank.has(s.slug) : s.kind === kind && (group === 'all' || s.group === group));
   const shown = items.filter(matches);
   const order = sort === 'az' ? [...items].sort((a, b) => a.name.localeCompare(b.name)) : [...items].sort((a, b) => Number(b.isNew) - Number(a.isNew));
   const pick = (k) => { setKind(k); setGroup('all'); setQ(''); };
   const clear = () => { setGroup('all'); setQ(''); };
-  const state = searching ? `Searching everything: ${shown.length} found` : group === 'all' ? 'Viewing all' : `Viewing ${group}`;
+  const state = searching ? `Searching everything: ${shown.length} closest` : group === 'all' ? 'Viewing all' : `Viewing ${group}`;
   return (
     <section aria-labelledby="lg-h" className="lg">
       <aside className="lg-side" aria-label="Browse the library">
@@ -495,14 +500,14 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
       <div className="lg-main">
         <div className="lg-top">
           <div>
-            <h2 id="lg-h">{searching ? 'Search' : current.label}</h2>
-            <p className="lg-count">{searching ? `${shown.length} of ${items.length}` : group === 'all' ? `${current.count} ${current.lower}` : `${shown.length} of ${current.count}`}{searching || group !== 'all' ? <> <button type="button" onClick={clear}>Show all</button></> : null}</p>
+            <h2 id="lg-h">{searching ? 'Closest matches' : current.label}</h2>
+            <p className="lg-count">{searching ? `${shown.length} of ${items.length}, best first` : group === 'all' ? `${current.count} ${current.lower}` : `${shown.length} of ${current.count}`}{searching || group !== 'all' ? <> <button type="button" onClick={clear}>Show all</button></> : null}</p>
           </div>
           <div className="lg-tools">
-            <label className="lg-search">
+            <label className="lg-search lg-describe">
               <span className="lb-sr">Search the whole library</span>
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.5" /></svg>
-              <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder="Search" autoComplete="off" spellCheck={false} />
+              <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder="Describe what you need" autoComplete="off" spellCheck={false} />
               <kbd aria-hidden="true">/</kbd>
             </label>
             <label className="lg-select"><span className="lb-sr">Group</span>
@@ -521,9 +526,9 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
         </div>
         {kind !== 'fx' && kind !== 'motion' && !searching ? <><ThemeTabs /><BrandConnect /></> : null}
         <ul className="lb-grid lg-grid">
-          {order.map((s) => <Card key={s.slug} section={s} hidden={!matches(s)} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
+          {order.map((s) => <Card key={s.slug} section={s} hidden={!matches(s)} order={searching ? rank.get(s.slug) : undefined} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
         </ul>
-        {shown.length === 0 ? <p className="lb-empty">Nothing matches “{q.trim()}”. <button type="button" onClick={clear}>Clear</button></p> : null}
+        {shown.length === 0 ? <p className="lb-empty">Nothing close to “{q.trim()}”. Say what it does, in any words: {['slides up from the bottom', 'numbers that count up', 'wiggle when the password is wrong'].map((x, i) => <span key={x}>{i ? ', ' : ''}<button type="button" onClick={() => setQ(x)}>{x}</button></span>)}. <button type="button" onClick={clear}>Clear</button></p> : null}
       </div>
 
       <aside className="lg-rail" aria-label="The Website pack and sponsors">
