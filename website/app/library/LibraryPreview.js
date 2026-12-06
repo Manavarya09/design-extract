@@ -120,25 +120,27 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, children
 }
 
 // One card in a grid: the preview is the card, with the name and one line
-// under it. The picture is the section's own page at a third of its size,
-// without its script.
-export function Card({ section, hidden = false }) {
+// under it. The picture is the item's own page at a third of its size,
+// without its script. `tag` names the kind when both kinds are listed together.
+export function Card({ section, hidden = false, tag = null }) {
   const { ref, send } = useFrame(section.slug);
   return (
     <li className="lb-card" hidden={hidden}>
       <span className="lb-thumb" aria-hidden="true">
         <iframe ref={ref} onLoad={send} src={`/library-preview/${section.slug}.html?static#stripe`} title={`${section.name}: preview`} loading="lazy" tabIndex={-1} scrolling="no" />
       </span>
-      <h3><a href={`/library/${section.slug}`}>{section.name}</a></h3>
+      <h3><a href={`/library/${section.slug}`}>{section.name}</a>{tag ? <span className="lb-tag">{tag}</span> : null}</h3>
       <p>{section.summary}</p>
     </li>
   );
 }
 
-// The index: brand switch, search box and group filters over one grid of
-// cards. Cards that do not match are hidden, not removed, so their previews
-// are not loaded again.
-export function Browser({ groups, sections }) {
+// The index: a switch between website sections and UI components, the brand
+// switch, a search box and group filters over one grid of cards. A search
+// looks through both kinds at once. Cards that do not match are hidden, not
+// removed, so their previews are not loaded again.
+export function Browser({ kinds, groups, sections }) {
+  const [kind, setKind] = useState(kinds[0].key);
   const [group, setGroup] = useState('all');
   const [q, setQ] = useState('');
   const input = useRef(null);
@@ -151,39 +153,61 @@ export function Browser({ groups, sections }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+  // The address can open on one kind: /library#ui.
+  useEffect(() => {
+    const fromHash = () => { const k = window.location.hash.slice(1); if (kinds.some((x) => x.key === k)) { setKind(k); setGroup('all'); } };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    return () => window.removeEventListener('hashchange', fromHash);
+  }, [kinds]);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = (s) => (group === 'all' || s.group === group) && words.every((w) => `${s.name} ${s.summary} ${s.group}`.toLowerCase().includes(w));
-  const shown = sections.filter(matches).length;
-  const filtered = group !== 'all' || words.length > 0;
+  const searching = words.length > 0;
+  const current = kinds.find((k) => k.key === kind);
+  const hit = (s) => words.every((w) => `${s.name} ${s.summary} ${s.group}`.toLowerCase().includes(w));
+  const matches = (s) => (searching ? hit(s) : s.kind === kind && (group === 'all' || s.group === group));
+  const shown = sections.filter(matches);
+  const per = (k) => shown.filter((s) => s.kind === k.key).length;
+  const pick = (k) => { setKind(k); setGroup('all'); setQ(''); };
   const clear = () => { setGroup('all'); setQ(''); };
   return (
     <section aria-labelledby="lb-all-h" className="lb-browse">
-      <h2 id="lb-all-h" className="lb-sr">Browse the sections</h2>
+      <h2 id="lb-all-h" className="lb-sr">Browse the library</h2>
       <div className="lb-tools">
         <div className="lb-tools-row">
-          <ThemeTabs label="Brand every preview on this page is fitted to" />
+          <div className="lb-kind" role="group" aria-label="What to show">
+            {kinds.map((k) => (
+              <button key={k.key} type="button" aria-pressed={!searching && k.key === kind} onClick={() => pick(k.key)}>{k.label} <span>{searching ? per(k) : k.count}</span></button>
+            ))}
+          </div>
           <label className="lb-search">
-            <span className="lb-sr">Search the sections</span>
+            <span className="lb-sr">Search website sections and UI components</span>
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.5" /></svg>
-            <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder={`Search ${sections.length} sections`} autoComplete="off" spellCheck={false} />
+            <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder={`Search all ${sections.length}`} autoComplete="off" spellCheck={false} />
             <kbd aria-hidden="true">/</kbd>
           </label>
         </div>
-        <div className="lb-chips" role="group" aria-label="Show one group">
-          <button type="button" aria-pressed={group === 'all'} onClick={() => setGroup('all')}>All <span>{sections.length}</span></button>
-          {groups.map((g) => (
-            <button key={g.group} type="button" aria-pressed={group === g.group} onClick={() => setGroup(g.group)}>{g.group} <span>{g.count}</span></button>
-          ))}
+        <div className="lb-tools-row lb-tools-sub">
+          {searching ? <p className="lb-chips-note">Searching website sections and UI components together.</p> : (
+            <div className="lb-chips" role="group" aria-label={`Show one group of ${current.label.toLowerCase()}`}>
+              <button type="button" aria-pressed={group === 'all'} onClick={() => setGroup('all')}>All <span>{current.count}</span></button>
+              {groups.filter((g) => g.kind === kind).map((g) => (
+                <button key={g.group} type="button" aria-pressed={group === g.group} onClick={() => setGroup(g.group)}>{g.group} <span>{g.count}</span></button>
+              ))}
+            </div>
+          )}
+          <ThemeTabs label="Brand every preview on this page is fitted to" />
         </div>
       </div>
       <p className="lb-count" role="status">
-        {filtered ? `Showing ${shown} of ${sections.length} sections.` : `All ${sections.length} sections.`}
-        {filtered ? <> <button type="button" onClick={clear}>Show all</button></> : null}
+        {searching
+          ? `${shown.length} of ${sections.length} match: ${kinds.map((k) => `${per(k)} ${k.label.toLowerCase()}`).join(', ')}.`
+          : group !== 'all' ? `Showing ${shown.length} of ${current.count} ${current.label.toLowerCase()}.` : `All ${current.count} ${current.label.toLowerCase()}.`}
+        {searching || group !== 'all' ? <> <button type="button" onClick={clear}>{searching ? 'Clear the search' : 'Show all'}</button></> : null}
       </p>
       <ul className="lb-grid">
-        {sections.map((s) => <Card key={s.slug} section={s} hidden={!matches(s)} />)}
+        {sections.map((s) => <Card key={s.slug} section={s} hidden={!matches(s)} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
       </ul>
-      {shown === 0 ? <p className="lb-empty">No section matches “{q.trim()}”{group !== 'all' ? ` in ${group}` : ''}. Try a shorter word, or <button type="button" onClick={clear}>show all {sections.length}</button>.</p> : null}
+      {shown.length === 0 ? <p className="lb-empty">Nothing matches “{q.trim()}” among the {sections.length} sections and components. Try a shorter word, or <button type="button" onClick={clear}>clear the search</button>.</p> : null}
     </section>
   );
 }
@@ -207,7 +231,7 @@ export function ReadabilityTable({ rows }) {
   return (
     <div className="lb-table-wrap">
       <table className="lb-table">
-        <caption>Lowest contrast ratio found in the rendered section, at 1280px and 360px wide</caption>
+        <caption>Lowest contrast ratio found in the rendered preview, at 1280px and 360px wide</caption>
         <thead>
           <tr><th scope="col">Fitted to</th><th scope="col">Text</th><th scope="col">Large text</th><th scope="col">Buttons</th><th scope="col">Field edge</th><th scope="col">Fits 360px</th><th scope="col">Result</th></tr>
         </thead>

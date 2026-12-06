@@ -51,6 +51,17 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 .lb-chips button:hover { border-color: var(--navy); }
 .lb-chips button[aria-pressed='true'] { background: var(--lime); border-color: var(--navy); color: var(--navy); }
 .lb-chips button[aria-pressed='true'] span { color: var(--navy); }
+.lb-kind { display: flex; }
+.lb-kind button { appearance: none; margin-left: -1px; padding: 10px 18px; border: 1px solid var(--navy); background: var(--surface); font: 700 15.5px var(--ff-sans); color: var(--navy); cursor: pointer; }
+.lb-kind button:first-child { margin-left: 0; }
+.lb-kind button span { margin-left: 6px; font-weight: 500; font-variant-numeric: tabular-nums; opacity: 0.75; }
+.lb-kind button:hover { background: var(--lime-soft); }
+.lb-kind button[aria-pressed='true'] { background: var(--navy); color: #fff; }
+.lb-kind button:focus-visible { position: relative; outline: 3px solid var(--purple-btn); outline-offset: 2px; }
+.lb-tools-sub { margin-top: 12px; }
+.lb-tools-sub .lb-chips { margin-top: 0; flex: 1 1 auto; min-width: 0; }
+.lb-chips-note { margin: 0; padding: 8px 0; font-size: 14.5px; color: var(--fg-3); }
+.lb-tag { margin-left: 8px; padding: 1px 7px; border: 1px solid var(--hairline-2); font-size: 12.5px; font-weight: 600; color: var(--fg-3); vertical-align: 2px; }
 .lb-count { margin: 18px 0 14px; font-size: 14.5px; color: var(--fg-3); }
 .lb-count button, .lb-empty button { appearance: none; padding: 0; border: 0; background: none; font: inherit; color: var(--purple-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .lb-empty { margin: 0; padding: 56px 0; max-width: 60ch; font-size: 17px; color: var(--fg-2); }
@@ -174,3 +185,7 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 .lb-lock { margin-top: 0; color: var(--fg-2); }
 .lb-locked { margin: 0; padding: 40px 28px; max-width: 60ch; color: var(--fg-2); font-size: 16px; line-height: 1.6; }
 .lb-locked a { color: var(--purple-ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  .lb-kind { flex: 1 1 100%; }
+  .lb-kind button { flex: 1; padding: 10px 8px; font-size: 14.5px; }
+}

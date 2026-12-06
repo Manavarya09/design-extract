@@ -1,4 +1,4 @@
-// /library/credits: every third-party source the Website pack and its
+// /library/credits: every third-party source the library and its
 // previews use, with its licence. The list lives in lib/library/credits.js
 // and is also written to registry/CREDITS.md.
 
@@ -8,8 +8,8 @@ import '../../packs/packs.css';
 import '../library.css';
 
 export const metadata = pageMeta({
-  title: 'Credits and licences for the Website pack — designlang',
-  description: 'Every open-source project the designlang Website pack and its previews build on, with its licence and how it is used.',
+  title: 'Credits and licences for the component library — designlang',
+  description: 'Every open-source project the designlang website sections, UI components and their previews build on, with its licence and how it is used.',
   path: '/library/credits',
 });
 
@@ -29,11 +29,11 @@ export default function CreditsPage() {
       </section>
 
       <section aria-labelledby="lb-cr-h">
-        <h2 id="lb-cr-h" className="pk-h">What the pack builds on</h2>
+        <h2 id="lb-cr-h" className="pk-h">What the library builds on</h2>
         <div className="lb-table-wrap">
           <table className="lb-credits">
             <thead>
-              <tr><th scope="col">Source</th><th scope="col">By</th><th scope="col">Licence</th><th scope="col">How it is used</th><th scope="col">In the installed pack?</th></tr>
+              <tr><th scope="col">Source</th><th scope="col">By</th><th scope="col">Licence</th><th scope="col">How it is used</th><th scope="col">In what you install?</th></tr>
             </thead>
             <tbody>
               {CREDITS.map((c) => (

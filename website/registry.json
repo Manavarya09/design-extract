@@ -1348,6 +1348,2314 @@
       ]
     },
     {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Six looks and four sizes, with a loading state that keeps the button's width, icons before or after the label, and an icon-only form.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/button.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/button.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": false
+      }
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Form fields",
+      "description": "A field set: Field gives any control a label, a hint and an error message; Input takes an icon or unit at either end; Textarea, Checkbox, Radio group and Switch complete the set. Errors are shown with an icon, weight and a darker edge rather than colour.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/input.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/input.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": true
+      }
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "A select for picking one option from a list: a trigger, groups with labels, a check on the chosen item and an optional description line under each option. Two sizes.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/select.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/select.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": true
+      }
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "A text input that filters a list as you type and lets you pick one option. Options can carry a description and a leading mark, the matching letters are emphasised, and there is an empty state for no matches.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/combobox.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/combobox.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": true
+      }
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date picker",
+      "description": "A month calendar in a popover that opens from a button showing the chosen date; the calendar is also exported for use inline. Takes the month, value and today as ISO strings, and supports unavailable days and a first and last day.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/date-picker.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/date-picker.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": true
+      }
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File upload",
+      "description": "A drop zone over a real file input, and a list of files with name, size, a progress bar, done and failed states, retry and remove. It does not upload anything itself: you pass the files in and handle the callbacks.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/file-upload.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/file-upload.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": true
+      }
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A centred panel over a dimmed page, with a header and optional icon tile, a body and a footer strip for actions. Three widths (sm, md, lg); the panel can also be rendered on its own as a still picture.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/dialog.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/dialog.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "A sheet that comes in from the right on wide screens and from the bottom on a phone, with a fixed header, a scrolling body and a footer that stays in view.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/drawer.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/drawer.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A menu that opens from a button: items with icons and shortcut hints, labels, separators, checkbox items, a radio group, submenus and a danger item marked by wording and weight rather than colour.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/dropdown-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/dropdown-menu.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:ui",
+      "title": "Command palette",
+      "description": "A search box over a grouped list of commands and records that filters as you type, with shortcut hints, an empty state and a footer of key hints. Opens with Cmd+K or Ctrl+K, or renders inline as a panel.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/command-palette.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/command-palette.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A small label that appears beside a control on hover or focus. A plain variant for a name and a rich variant with a title, a line of explanation and a shortcut; four sides, with an arrow.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/tooltip.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/tooltip.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Short messages that stack in a corner and leave on their own: plain, success and problem kinds told apart by icon and wording, each with an optional action such as Undo and a close button. Fired from anywhere with toast().",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/toast.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/toast.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Tabs in three looks: an underlined row, a segmented control and a vertical list. A tab can carry an icon and a count that inverts when the tab is open.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/tabs.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/tabs.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Navigation",
+        "client": true
+      }
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Sections that open and close, one at a time or several, as a bordered panel or as plain ruled rows. A row can carry a leading icon and a trailing line that sums up what is inside; the height animates unless reduced motion is on.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/accordion.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/accordion.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Navigation",
+        "client": true
+      }
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "A trail of links with drawn chevron or slash separators and the current page marked. A long trail folds its middle into a button that opens a menu of the hidden pages; compose the parts or pass a list to BreadcrumbTrail.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/breadcrumb.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/breadcrumb.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Navigation",
+        "client": true
+      }
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Page links with previous and next in two sizes. Gaps are worked out from the page, the page count and how many neighbours to show; on a narrow screen it becomes \"Page 3 of 12\". PaginationSummary adds the rows shown and a rows-per-page select.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/pagination.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/pagination.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Navigation",
+        "client": false
+      }
+    },
+    {
+      "name": "sidebar-shell",
+      "type": "registry:ui",
+      "title": "Sidebar app shell",
+      "description": "A whole app frame: a sidebar with a brand, grouped links with icons and counts and a user block; a top bar with a title or breadcrumb, search and actions; and a scrolling content area. The sidebar folds to icons on a toggle and becomes an off-canvas panel under 768px.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/sidebar-shell.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/sidebar-shell.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Navigation",
+        "client": true
+      }
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data table",
+      "description": "A real table built from column definitions, generic over the row type: sortable headers, row selection with a header checkbox, a text filter, a status filter, pagination with rows per page, an empty result state, and a bar of bulk actions that appears while rows are selected. On narrow screens it scrolls sideways with the first column kept in view.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/data-table.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/data-table.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Data display",
+        "client": true
+      }
+    },
+    {
+      "name": "stat-cards",
+      "type": "registry:ui",
+      "title": "Stat cards",
+      "description": "Tiles for headline numbers: a label, a value in tabular figures, the change against the last period, and a sparkline drawn in SVG from a series. One tile can be picked out in inverted colours; comfortable and compact densities, as separate tiles or joined into one strip.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/stat-cards.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/stat-cards.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Data display",
+        "client": false
+      }
+    },
+    {
+      "name": "chart-card",
+      "type": "registry:ui",
+      "title": "Chart card",
+      "description": "A card with a title, a period switch, a headline figure, a legend and a chart drawn in SVG and markup from data props: single or grouped bars, a line, or an area, with gridlines, axis labels and a readout of the nearest point.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/chart-card.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/chart-card.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Data display",
+        "client": true
+      }
+    },
+    {
+      "name": "notification-list",
+      "type": "registry:ui",
+      "title": "Notification list",
+      "description": "Notifications grouped by day, each with an icon or initials, a title, a detail line, the time, an unread marker and optional inline actions such as Confirm and Dismiss. Comes with \"Mark all read\", All and Unread tabs with counts, and an empty state.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/notification-list.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/notification-list.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Data display",
+        "client": true
+      }
+    },
+    {
+      "name": "avatar-group",
+      "type": "registry:ui",
+      "title": "Avatar group",
+      "description": "Avatar shows a picture and falls back to initials, in five sizes, round or square, with three tones and a status mark. AvatarGroup overlaps a few avatars and counts the rest as \"+3\".",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/avatar-group.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/avatar-group.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Data display",
+        "client": true
+      }
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A status label in four looks (solid accent, inverted, outline, subtle panel), three sizes and pill or tag corners, with an optional dot or icon. It also comes as a removable chip and as a count that caps at 99+.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/badge.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/badge.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Data display",
+        "client": false
+      }
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A key cap for a single key and a group that sets several as a shortcut, such as Cmd+K. Two sizes, an inverted tone for dark fills, and an optional separator between keys.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/kbd.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/kbd.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Data display",
+        "client": false
+      }
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Placeholder blocks (text line, circle, rectangle) with a gentle pulse, plus ready-made layouts for a card, table rows, a list and a paragraph, and a region wrapper for the part of the page that is loading.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/skeleton.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/skeleton.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Data display",
+        "client": false
+      }
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "A block for when there is nothing to show: a small picture drawn in SVG from the theme's colours, a title, one sentence, and a primary and secondary action. Three kinds: nothing yet, no results for a search, and something went wrong; two sizes, centred or left-aligned.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/empty-state.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/empty-state.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Data display",
+        "client": false
+      }
+    },
+    {
+      "name": "sign-in",
+      "type": "registry:block",
+      "title": "Sign in",
+      "description": "A whole sign-in screen: email, password with show and hide, keep me signed in, a submit button with a loading state and an optional single sign-on button, beside a panel with a drawn day list and one customer quote. The panel can sit on either side; on small screens only the quote stays, below the form.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/sign-in.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/sign-in.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "App screens",
+        "client": true
+      }
+    },
+    {
+      "name": "sign-up",
+      "type": "registry:block",
+      "title": "Sign up",
+      "description": "A whole sign-up screen: name, work email, clinic name, a password with a live strength meter and the rules it checks, a terms box and a submit button with a loading state. Beside the form sit a short list of what happens next and a drawn preview of the booking page, which takes the clinic name as it is typed.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/sign-up.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/sign-up.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "App screens",
+        "client": true
+      }
+    },
+    {
+      "name": "onboarding-steps",
+      "type": "registry:block",
+      "title": "Onboarding steps",
+      "description": "A multi-step set-up screen: a vertical progress rail with done, current and upcoming steps (a compact \"Step 2 of 4\" bar on small screens), a panel holding each step's own form, Back, Continue and an optional Skip, and a summary of the earlier steps with Edit links on the last one. The step can be controlled or uncontrolled; a labelled field and a switch come with it for the forms.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/onboarding-steps.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/onboarding-steps.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "App screens",
+        "client": true
+      }
+    },
+    {
+      "name": "settings-page",
+      "type": "registry:block",
+      "title": "Settings page",
+      "description": "A whole settings screen: section links on the left (a select on small screens) and sections built from the SettingsSection and SettingsRow parts: profile, notification switches, reminder timing with a live preview of the text message, and a danger zone marked by wording, an icon and a heavier border, with a type-to-confirm step. A save bar counts the unsaved changes and shows only while there are some.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/settings-page.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/settings-page.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "App screens",
+        "client": true
+      }
+    },
+    {
+      "name": "billing-card",
+      "type": "registry:block",
+      "title": "Billing and plan",
+      "description": "A whole billing screen: the current plan with its price, renewal date and seats used, usage meters for text reminders and bookings, the payment method, a table of invoices with download links, and plan tiles for switching, with the current plan marked.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/billing-card.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/billing-card.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "App screens",
+        "client": true
+      }
+    },
+    {
       "name": "theme-stripe",
       "type": "registry:theme",
       "title": "Stripe fitting",

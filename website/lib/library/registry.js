@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SECTIONS } from './sections.js';
+import { UI_ITEMS } from './ui.js';
 import { publishedBrands } from '../brands/brands.js';
 import { fitBrand, PICKS } from '../packs/fit.js';
 import { themeFor, themeItem, PACK_TOKENS, PACK_KEYFRAMES } from '../packs/theme.js';
@@ -43,6 +44,32 @@ const sectionItem = (s, web, withContent) => ({
   meta: { group: s.group, client: s.client },
 });
 
+// A UI component or app screen. Same theme tokens as the sections; the ones
+// built on Radix name the package so the CLI installs it.
+const uiItem = (c, web, withContent) => {
+  const src = readFileSync(join(web, c.file), 'utf8');
+  return {
+    $schema: ITEM_SCHEMA,
+    name: c.slug,
+    type: c.group === 'App screens' ? 'registry:block' : 'registry:ui',
+    title: c.name,
+    description: c.summary,
+    author: 'designlang <https://designlang.app>',
+    ...(/from "radix-ui"/.test(src) ? { dependencies: ['radix-ui'] } : {}),
+    registryDependencies: ['utils'],
+    files: [{
+      path: c.file,
+      type: 'registry:component',
+      target: `@components/designlang/${c.slug}.tsx`,
+      ...(withContent ? { content: src } : {}),
+    }],
+    cssVars: { theme: PACK_TOKENS },
+    css: PACK_KEYFRAMES,
+    categories: ['ui'],
+    meta: { group: c.group, client: c.client },
+  };
+};
+
 // url: where the built items are served from, so the pack item can name them.
 export function buildRegistry({ web = process.cwd(), url = REGISTRY_URL } = {}) {
   const sections = SECTIONS.map((s) => sectionItem(s, web, true));
@@ -57,19 +84,21 @@ export function buildRegistry({ web = process.cwd(), url = REGISTRY_URL } = {}) 
     categories: ['website-pack'],
   };
   const themes = fittedThemes().map(themeItem);
-  const items = [...sections, pack, ...themes];
+  const ui = UI_ITEMS.map((c) => uiItem(c, web, true));
+  const items = [...sections, pack, ...ui, ...themes];
   const index = {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
     name: 'designlang',
     homepage: 'https://designlang.app/library',
-    items: [...SECTIONS.map((s) => sectionItem(s, web, false)), pack, ...themes].map(({ $schema, ...item }) => item),
+    items: [...SECTIONS.map((s) => sectionItem(s, web, false)), pack, ...UI_ITEMS.map((c) => uiItem(c, web, false)), ...themes].map(({ $schema, ...item }) => item),
   };
   return { items, index };
 }
 
 // What the public site serves. The full pack is paid, so only these sections
 // (and the brand themes, which hold no section code) are published with their
-// source; the rest are shown as previews. Everything else stays out of public/r.
+// source; the rest, and every UI component, are shown as previews. Everything
+// else stays out of public/r.
 export const FREE_SECTIONS = ['navbar', 'hero-product', 'footer'];
 export const isFree = (slug) => FREE_SECTIONS.includes(slug);
 export const isPublicItem = (item) => isFree(item.name) || item.name.startsWith('theme-');
