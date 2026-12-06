@@ -1,0 +1,73 @@
+{
+  "name": "Side drawer",
+  "component": "SideDrawer",
+  "group": "Sheets and toasts",
+  "no": 63,
+  "summary": "A navigation drawer slides in from the side on a decelerating curve and leaves in two thirds of the time on an accelerating one. CSS only.",
+  "access": "A modal dialog named by its heading. Focus moves into it when a person opens it, Tab stays inside, and Escape, the Close button or the page behind closes it and returns focus to the button that opened it.",
+  "reduced": "The drawer does not slide: it fades in and out in place in 150ms.",
+  "trigger": "click",
+  "overlay": true,
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "its own width off the edge", "authority": "Material 3: a navigation drawer arrives in 250 to 300ms on emphasized decelerate" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": "$exitDuration", "easing": "$exitEasing", "from": "in place", "authority": "Material 3: it leaves in 200ms on emphasized accelerate, two thirds of the entrance" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 100, "max": 800, "step": 10, "default": 300 },
+    { "prop": "easing", "label": "Enter curve", "type": "select", "default": "cubic-bezier(0.05, 0.7, 0.1, 1)", "options": "EASINGS" },
+    { "prop": "exitDuration", "label": "Exit, ms", "type": "range", "min": 50, "max": 800, "step": 10, "default": 200 },
+    { "prop": "exitEasing", "label": "Exit curve", "type": "select", "default": "cubic-bezier(0.3, 0, 0.8, 0.15)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      ".drawer {",
+      "  transition: translate {{duration}}ms {{easing}};",
+      "}",
+      "@starting-style {",
+      "  .drawer { translate: -100% 0; }",
+      "}",
+      "/* Set data-state=\"closed\", then remove it when the transition ends. */",
+      ".drawer[data-state=\"closed\"] {",
+      "  translate: -100% 0;",
+      "  transition: translate {{exitDuration}}ms {{exitEasing}};",
+      "}",
+      ".scrim { transition: opacity {{duration}}ms linear; }",
+      "@starting-style {",
+      "  .scrim { opacity: 0; }",
+      "}",
+      ".scrim[data-state=\"closed\"] { opacity: 0; transition-duration: {{exitDuration}}ms; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .drawer, .drawer[data-state=\"closed\"] { translate: none; transition: opacity 150ms; }",
+      "  @starting-style { .drawer { translate: none; opacity: 0; } }",
+      "  .drawer[data-state=\"closed\"] { opacity: 0; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence>",
+      "  {open && (",
+      "    <motion.div",
+      "      role=\"dialog\"",
+      "      aria-modal=\"true\"",
+      "      initial={{ x: \"-100%\" }}",
+      "      animate={{ x: 0, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "      exit={{ x: \"-100%\", transition: { duration: {{exitDuration|s}}, ease: {{exitEasing|motion}} } }}",
+      "    />",
+      "  )}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0)",
+      "",
+      "// open",
+      "shown.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "// close",
+      "shown.value = withTiming(0, { duration: {{exitDuration}}, easing: {{exitEasing|rn}} })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  transform: [{ translateX: (shown.value - 1) * width }],",
+      "}))"
+    ]
+  }
+}

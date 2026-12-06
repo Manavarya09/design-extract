@@ -1,0 +1,63 @@
+{
+  "name": "Toast stack",
+  "component": "ToastStack",
+  "group": "Sheets and toasts",
+  "no": 67,
+  "summary": "Older toasts shrink and tuck behind the newest, three showing. Point at the pile or focus it and it fans out into a list. Transforms only, on CSS transitions.",
+  "access": "A named region holding a polite live list, so each new toast is announced. Nothing takes focus. Tab reaches each toast's Dismiss button, and focus inside the pile fans it out and pauses the lifetimes, as pointing does. Dismissing from the keyboard moves focus to the next toast.",
+  "reduced": "Toasts take their places at once; arriving, leaving and the tucked toasts' text only fade, in 150ms at most.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Arrive and rearrange", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "its own height below, opacity 0", "authority": "Sonner's stack: 400ms on the CSS ease curve; each step back is 5% smaller and 14px higher, three visible" },
+    { "key": "exit", "label": "Dismiss", "kind": "curve", "duration": 200, "easing": "$easing", "from": "in place, opacity 1", "authority": "Sonner removes a toast 200ms after it is dismissed; the prop is exitDuration" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Move, ms", "type": "range", "min": 100, "max": 1000, "step": 10, "default": 400 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "ease", "options": "EASINGS" },
+    { "prop": "distance", "label": "Step up, px", "type": "range", "min": 4, "max": 28, "step": 1, "default": 14 },
+    { "prop": "shrink", "label": "Step smaller", "type": "range", "min": 0, "max": 0.12, "step": 0.01, "default": 0.05 }
+  ],
+  "code": {
+    "css": [
+      "/* Each toast carries --i, its place counted from the newest (0),",
+      "   and when fanned out --up, the heights and gaps in front of it. */",
+      ".toast {",
+      "  position: absolute;",
+      "  inset: auto 0 0;",
+      "  transform-origin: top;",
+      "  translate: 0 calc(var(--i) * -{{distance}}px);",
+      "  scale: calc(1 - var(--i) * {{shrink}});",
+      "  transition: translate {{duration}}ms {{easing}}, scale {{duration}}ms {{easing}}, opacity {{duration}}ms {{easing}};",
+      "}",
+      ".toast:nth-last-child(n + 4) { opacity: 0; pointer-events: none; }",
+      ".stack:is(:hover, :focus-within) .toast { translate: 0 calc(var(--up) * -1px); scale: 1; }",
+      "@starting-style {",
+      "  .toast { translate: 0 100%; opacity: 0; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .toast { transition: opacity 150ms; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.ol onHoverStart={() => setOpen(true)} onHoverEnd={() => setOpen(false)}>",
+      "  <AnimatePresence>",
+      "    {toasts.map((toast, n) => {",
+      "      const i = toasts.length - 1 - n // 0 is the newest",
+      "      return (",
+      "        <motion.li",
+      "          key={toast.id}",
+      "          style={{ position: \"absolute\", bottom: 0, originY: 0 }}",
+      "          initial={{ y: \"100%\", opacity: 0 }}",
+      "          animate={{ y: open ? -up[i] : -{{distance}} * i, scale: open ? 1 : 1 - {{shrink}} * i, opacity: i < 3 ? 1 : 0 }}",
+      "          exit={{ opacity: 0, transition: { duration: 0.2 } }}",
+      "          transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "        />",
+      "      )",
+      "    })}",
+      "  </AnimatePresence>",
+      "</motion.ol>"
+    ]
+  }
+}

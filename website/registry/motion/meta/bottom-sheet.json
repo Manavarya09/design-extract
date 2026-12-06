@@ -1,0 +1,75 @@
+{
+  "name": "Bottom sheet",
+  "component": "BottomSheet",
+  "group": "Sheets and toasts",
+  "no": 59,
+  "summary": "A sheet rises from the bottom edge on a spring. Drag it by its header: thrown down or pulled past a quarter of its height it leaves, otherwise it springs back.",
+  "access": "A modal dialog named by its heading. Focus moves into it when a person opens it, Tab stays inside, and Escape, the Close button or the page behind closes it and returns focus to the button that opened it. Dragging is never the only way out.",
+  "reduced": "The sheet is in place at once with a 150ms fade, and gone at once. A drag still moves it with the finger.",
+  "trigger": "click",
+  "overlay": true,
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "move", "label": "Sheet", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's smooth spring (no bounce) at 0.3 seconds; it settles in about half a second, the length Vaul gives its sheet. Closing runs the same spring at twice the stiffness, about 70% of the time" },
+    { "key": "release", "label": "Release", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Vaul's thresholds: it closes when thrown down faster than 0.4 px/ms or pulled past 25% of its height, and springs back otherwise, starting at the finger's speed" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 42 }
+  ],
+  "code": {
+    "css": [
+      "/* The spring baked into linear(). It has a fixed length and cannot take",
+      "   a finger's speed; use the component where the sheet is dragged. */",
+      ".sheet {",
+      "  translate: 0 100%;",
+      "  transition: translate {{springMs}}ms {{springLinear}}, display {{springMs}}ms allow-discrete;",
+      "}",
+      ".sheet[data-state=\"open\"] { translate: 0 0; }",
+      "@starting-style {",
+      "  .sheet[data-state=\"open\"] { translate: 0 100%; }",
+      "}",
+      ".sheet[data-state=\"closed\"] { display: none; }",
+      ".sheet[data-dragging] { transition: none; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .sheet { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence>",
+      "  {open && (",
+      "    <motion.div",
+      "      role=\"dialog\"",
+      "      aria-modal=\"true\"",
+      "      initial={{ y: \"100%\" }}",
+      "      animate={{ y: 0 }}",
+      "      exit={{ y: \"100%\" }}",
+      "      transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      "      drag=\"y\"",
+      "      dragConstraints={{ top: 0, bottom: 0 }}",
+      "      dragElastic={{ top: 0.1, bottom: 1 }}",
+      "      onDragEnd={(event, info) => {",
+      "        const height = event.currentTarget instanceof HTMLElement ? event.currentTarget.offsetHeight : 400",
+      "        if (info.velocity.y > 400 || info.offset.y > height * 0.25) setOpen(false)",
+      "      }}",
+      "    />",
+      "  )}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const y = useSharedValue(height)",
+      "const spring = { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1 }",
+      "",
+      "// open: y.value = withSpring(0, spring)",
+      "const drag = Gesture.Pan()",
+      "  .onChange((e) => { y.value = Math.max(0, y.value + e.changeY) })",
+      "  .onEnd((e) => {",
+      "    const close = e.velocityY > 400 || y.value > height * 0.25",
+      "    y.value = withSpring(close ? height : 0, { ...spring, velocity: e.velocityY })",
+      "  })",
+      "",
+      "const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }))"
+    ]
+  }
+}

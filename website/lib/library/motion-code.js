@@ -23,7 +23,7 @@ export const CODE_TARGETS = [
 export const resolveFeel = (feel, values) => (feel || []).map((part) => Object.fromEntries(Object.entries(part).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('$') ? values[v.slice(1)] : v])));
 
 const round = (n) => String(Math.round(n * 1000) / 1000);
-const MOTION_NAMES = { linear: '"linear"', ease: '"easeInOut"', 'ease-in': '"easeIn"', 'ease-out': '"easeOut"', 'ease-in-out': '"easeInOut"' };
+const MOTION_NAMES = { linear: '"linear"', ease: '[0.25, 0.1, 0.25, 1]', 'ease-in': '"easeIn"', 'ease-out': '"easeOut"', 'ease-in-out': '"easeInOut"' };
 const RN_NAMES = { linear: 'Easing.linear', ease: 'Easing.ease', 'ease-in': 'Easing.in(Easing.ease)', 'ease-out': 'Easing.out(Easing.ease)', 'ease-in-out': 'Easing.inOut(Easing.ease)' };
 
 const FILTERS = {
