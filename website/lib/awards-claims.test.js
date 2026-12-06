@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  normalizeHost, instructions, hasMetaTag, checkMeta, verifyOwnership, startClaim, verifyClaim, updateClaim,
+  normalizeHost, instructions, hasMetaTag, proofState, checkMeta, verifyOwnership, startClaim, verifyClaim, updateClaim,
   requestReread, publicState, publicClaim, ClaimError, META_NAME, VISIBILITY, REREAD_EVERY_DAYS,
 } from './awards/claims.js';
 import { memoryStore } from './awards/claim-store.js';
@@ -49,6 +49,14 @@ test('hasMetaTag reads the tag whatever the attribute order or quotes', () => {
   assert.ok(!hasMetaTag('<head><meta data-name="designlang-verify" data-content="tok" name="x" content="y"></head>', 'tok'), 'data- attributes');
   assert.ok(!hasMetaTag('<head><metadata name="designlang-verify" content="tok"></head>', 'tok'), 'another element');
   assert.ok(hasMetaTag(`<html><head><script>1</script><!-- c -->${tag}</head><body></body></html>`, 'tok'), 'a real tag after a script');
+  // Quoted values are read whole, and the first attribute of a name wins.
+  assert.ok(!hasMetaTag('<head><meta title="a > b" x=" name=designlang-verify content=tok "></head>', 'tok'), 'a tag quoted inside a value');
+  assert.ok(!hasMetaTag('<head><link title=">" href="x"><div title="<meta name=designlang-verify content=tok>"></head>', 'tok'), 'markup inside a quoted value');
+  assert.ok(!hasMetaTag('<head><meta name="x" name="designlang-verify" content="tok"></head>', 'tok'), 'a second name attribute');
+  assert.ok(!hasMetaTag('<head><meta name="designlang-verify" content="no" content="tok"></head>', 'tok'), 'a second content attribute');
+  assert.ok(hasMetaTag('<head><meta description="a > b" name="designlang-verify" content="tok"></head>', 'tok'), 'a > inside an earlier value');
+  assert.ok(hasMetaTag('<HEAD><META CONTENT=tok NAME=designlang-verify></HEAD>', 'tok'), 'unquoted, upper case');
+  assert.ok(!hasMetaTag('<head><meta name="designlang-verify" content="tok', 'tok'), 'an unclosed tag');
 });
 
 test('checkMeta fetches the home page over https, with and without www', async () => {
@@ -99,29 +107,58 @@ test('verifying: an owner whose proof is still on the site keeps the host', asyn
   assert.equal(done.verified_via, 'dns');
   assert.equal(publicClaim(done).instructions, null);
   // Both tokens are on the site: Ann was first and her proof still stands.
-  assert.equal(await code(verifyClaim(store, bob, b.id, pass)), 'claimed');
+  assert.equal(await code(verifyClaim(store, bob, b.id, { ...pass, proofState: async () => 'present' })), 'claimed');
+  // Her proof could not be checked (the site is down): she still keeps it.
+  assert.equal(await code(verifyClaim(store, bob, b.id, { ...pass, proofState: async () => 'unknown' })), 'claimed');
+  assert.equal((await store.findById(a.id)).proof_missing_since, null);
   // Bob's token is not on the site at all.
-  assert.equal(await code(verifyClaim(store, bob, b.id, { verify: async (h, t) => ({ ok: t === a.verify_token, via: 'dns' }) })), 'not_verified');
+  assert.equal(await code(verifyClaim(store, bob, b.id, refuse)), 'not_verified');
   // Verifying twice is harmless and does not run the check again.
   assert.equal((await verifyClaim(store, ann, a.id, refuse)).verified_at, done.verified_at);
 });
 
-test('verifying: when the old proof is gone, whoever proves control now takes over', async () => {
+test('verifying: a host moves only after the old proof has been missing for seven days', async () => {
   const store = memoryStore();
+  const t0 = Date.parse('2026-12-01T00:00:00Z');
   const a = await startClaim(store, ann, 'acme.com');
   await verifyClaim(store, ann, a.id, pass);
   await updateClaim(store, ann, a.id, { visibility: 'hidden', kind: 'shop' });
-  // The domain changes hands: only Bob's token is on the site now.
   const b = await startClaim(store, bob, 'acme.com');
-  const onlyBob = { verify: async (h, t) => ({ ok: t === b.verify_token, via: 'meta' }) };
-  const done = await verifyClaim(store, bob, b.id, onlyBob);
+  const gone = { verify: async () => ({ ok: true, via: 'meta' }), proofState: async () => 'absent' };
+  // First sighting of the missing proof: recorded, nothing moves.
+  assert.equal(await code(verifyClaim(store, bob, b.id, { ...gone, now: t0 })), 'contested');
+  assert.equal((await store.findById(a.id)).proof_missing_since, '2026-12-01T00:00:00.000Z');
+  assert.equal(publicClaim(await store.findById(a.id)).proofMissingSince, '2026-12-01T00:00:00.000Z');
+  // Six days on: still Ann's.
+  assert.equal(await code(verifyClaim(store, bob, b.id, { ...gone, now: t0 + 6 * 86400000 })), 'contested');
+  // Ann puts her proof back: the clock is cleared.
+  assert.equal(await code(verifyClaim(store, bob, b.id, { ...gone, proofState: async () => 'present', now: t0 + 6 * 86400000 })), 'claimed');
+  assert.equal((await store.findById(a.id)).proof_missing_since, null);
+  // Gone again, and still gone seven days later: the claim moves to Bob.
+  assert.equal(await code(verifyClaim(store, bob, b.id, { ...gone, now: t0 + 10 * 86400000 })), 'contested');
+  const done = await verifyClaim(store, bob, b.id, { ...gone, now: t0 + 17 * 86400000 });
   assert.equal(done.verified_via, 'meta');
+  // The page stays hidden; it does not come back because the claim moved.
+  assert.equal(done.visibility, 'hidden');
   const old = await store.findById(a.id);
-  assert.deepEqual([old.verified_at, old.verified_via, old.visibility, old.kind], [null, null, 'public', null]);
+  assert.deepEqual([old.verified_at, old.verified_via, old.visibility, old.kind, old.proof_missing_since], [null, null, 'public', null, null]);
   assert.equal((await store.findVerifiedByHost('acme.com')).user_id, bob.id);
-  assert.deepEqual(await publicState(store, 'acme.com'), { host: 'acme.com', claimed: true, visibility: 'public' });
-  // Ann can no longer act on the site.
+  assert.deepEqual(await publicState(store, 'acme.com'), { host: 'acme.com', claimed: true, visibility: 'hidden' });
   assert.equal(await code(updateClaim(store, ann, a.id, { visibility: 'removed' })), 'verify_first');
+});
+
+test('proof state: absent needs a clear answer from both the page and the DNS', async () => {
+  const page = (html) => ({ fetchText: async () => html });
+  const noName = { resolveTxt: async () => { const e = new Error('nx'); e.code = 'ENOTFOUND'; throw e; } };
+  const broken = { resolveTxt: async () => { const e = new Error('timeout'); e.code = 'ETIMEOUT'; throw e; } };
+  const down = { fetchText: async () => { throw new Error('down'); } };
+  const tag = '<head><meta name="designlang-verify" content="tok"></head>';
+  assert.equal(await proofState('acme.com', 'tok', { ...page(tag), ...broken }), 'present');
+  assert.equal(await proofState('acme.com', 'tok', { ...down, resolveTxt: async () => [['designlang-verify=tok']] }), 'present');
+  assert.equal(await proofState('acme.com', 'tok', { ...page('<head></head>'), ...noName }), 'absent');
+  assert.equal(await proofState('acme.com', 'tok', { ...page('<head></head>'), resolveTxt: async () => [['other']] }), 'absent');
+  assert.equal(await proofState('acme.com', 'tok', { ...down, ...noName }), 'unknown');
+  assert.equal(await proofState('acme.com', 'tok', { ...page('<head></head>'), ...broken }), 'unknown');
 });
 
 test('nobody can touch another user\'s claim', async () => {

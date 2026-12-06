@@ -8,6 +8,7 @@
 // ClaimError with the HTTP status and code the routes send back.
 
 import { randomBytes } from 'node:crypto';
+import dns from 'node:dns/promises';
 import { validateTargetUrl } from '../url-safety.js';
 import { checkDns, defaultFetchText, VERIFY_PREFIX } from '../changelog/verify.js';
 import { KIND_IDS } from './categories.js';
@@ -15,6 +16,8 @@ import { KIND_IDS } from './categories.js';
 export const META_NAME = 'designlang-verify';
 export const VISIBILITY = ['public', 'hidden', 'removed'];
 export const REREAD_EVERY_DAYS = 7;
+// How long an owner's proof must be missing before someone else can take the host.
+export const RELEASE_AFTER_DAYS = 7;
 const DAY = 86400000;
 
 export class ClaimError extends Error {
@@ -42,38 +45,96 @@ export function instructions(host, token) {
   };
 }
 
-// The <head> of a page with everything that is not markup taken out:
-// comments, and the text of script, style, noscript, template, textarea and
-// title elements. A tag quoted inside any of those is text, not a tag.
-function headMarkup(html) {
-  const text = String(html || '')
-    .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
-    .replace(/<(script|style|noscript|template|textarea|title)\b[\s\S]*?(?:<\/\1\s*>|$)/gi, '');
-  const end = text.search(/<\/head\s*>|<body\b/i);
-  return end < 0 ? text : text.slice(0, end);
+const RAW_TEXT = new Set(['script', 'style', 'noscript', 'template', 'textarea', 'title', 'iframe', 'noembed', 'noframes', 'xmp']);
+const SPACE = /[\s/]/;
+
+// Every <meta> tag in the <head> of a page, as its attributes. The page is
+// walked once, in order, the way a browser reads it: comments and the text of
+// script, style, noscript, template, textarea and title elements are skipped,
+// quoted attribute values are read whole (a ">" inside quotes does not end a
+// tag), the first of two attributes with one name wins, and reading stops at
+// </head> or <body>.
+export function headMetas(html) {
+  const src = String(html || '');
+  const low = src.toLowerCase();
+  const metas = [];
+  let i = 0;
+  while ((i = src.indexOf('<', i)) >= 0) {
+    if (low.startsWith('<!--', i)) { const end = low.indexOf('-->', i + 4); if (end < 0) break; i = end + 3; continue; }
+    const open = /^<([a-z][a-z0-9-]*)/.exec(low.slice(i, i + 40));
+    if (!open) {
+      if (/^<\/head[\s/>]/.test(low.slice(i, i + 8))) break;
+      const end = src.indexOf('>', i); if (end < 0) break; i = end + 1; continue;
+    }
+    const name = open[1];
+    if (name === 'body') break;
+    const attrs = {};
+    let j = i + open[0].length;
+    let closed = false;
+    while (j < src.length) {
+      while (j < src.length && SPACE.test(src[j])) j += 1;
+      if (j >= src.length) break;
+      if (src[j] === '>') { closed = true; j += 1; break; }
+      let k = j;
+      while (k < src.length && !SPACE.test(src[k]) && src[k] !== '>' && (src[k] !== '=' || k === j)) k += 1;
+      const key = low.slice(j, k);
+      j = k;
+      while (j < src.length && /\s/.test(src[j])) j += 1;
+      let value = '';
+      if (src[j] === '=') {
+        j += 1;
+        while (j < src.length && /\s/.test(src[j])) j += 1;
+        if (src[j] === '"' || src[j] === "'") {
+          const end = src.indexOf(src[j], j + 1);
+          if (end < 0) { j = src.length; break; }
+          value = src.slice(j + 1, end); j = end + 1;
+        } else {
+          k = j;
+          while (k < src.length && !/\s/.test(src[k]) && src[k] !== '>') k += 1;
+          value = src.slice(j, k); j = k;
+        }
+      }
+      if (key && !(key in attrs)) attrs[key] = value;
+    }
+    if (!closed) break;
+    if (name === 'meta') metas.push(attrs);
+    if (RAW_TEXT.has(name)) { const end = low.indexOf(`</${name}`, j); if (end < 0) break; j = end; }
+    i = j;
+  }
+  return metas;
 }
 
 // True when the page's <head> carries <meta name="designlang-verify"
 // content="<token>">. Only the head counts, so text a visitor can post on the
-// page cannot stand in for the owner. Attribute order and quote style vary,
-// so each tag is read on its own; an attribute name must stand alone
-// ("data-name" is not "name").
+// page cannot stand in for the owner.
 export function hasMetaTag(html, token) {
   if (!token) return false;
-  for (const [tag] of headMarkup(html).matchAll(/<meta\s[^>]*>/gi)) {
-    const attr = (name) => (tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i')) || []).slice(1).find((v) => v !== undefined);
-    if (String(attr('name') || '').toLowerCase() === META_NAME && attr('content') === token) return true;
-  }
-  return false;
+  return headMetas(html).some((m) => String(m.name || '').trim().toLowerCase() === META_NAME && m.content === token);
 }
 
-export async function checkMeta(host, token, { fetchText = defaultFetchText } = {}) {
+// 'present' when the tag is on the home page, 'absent' when a page answered
+// and did not carry it, 'unknown' when no page could be read.
+export async function metaState(host, token, { fetchText = defaultFetchText } = {}) {
+  let answered = false;
   for (const name of [host, `www.${host}`]) {
     let html;
     try { html = await fetchText(`https://${name}/`, { maxBytes: 262144, timeoutMs: 8000 }); } catch { continue; }
-    if (typeof html === 'string' && hasMetaTag(html, token)) return true;
+    if (typeof html !== 'string') continue;
+    if (hasMetaTag(html, token)) return 'present';
+    answered = true;
   }
-  return false;
+  return answered ? 'absent' : 'unknown';
+}
+
+export const checkMeta = async (host, token, deps) => (await metaState(host, token, deps)) === 'present';
+
+// The same three answers for the DNS record. Only a clear "no such name" or
+// "no TXT records" from the resolver counts as absent.
+export async function dnsState(host, token, deps = {}) {
+  if (await checkDns(host, token, deps)) return 'present';
+  try { await (deps.resolveTxt || dns.resolveTxt)(`_designlang.${host}`); return 'absent'; } catch (e) {
+    return ['ENOTFOUND', 'ENODATA'].includes(e?.code) ? 'absent' : 'unknown';
+  }
 }
 
 // -> { ok, via?: 'meta' | 'dns' }
@@ -82,6 +143,16 @@ export async function verifyOwnership(host, token, deps = {}) {
   if (await checkMeta(host, token, deps)) return { ok: true, via: 'meta' };
   if (await checkDns(host, token, deps)) return { ok: true, via: 'dns' };
   return { ok: false };
+}
+
+// Whether a verified owner's proof is still up: 'present', 'absent' (both the
+// page and the DNS answered, and neither carries it) or 'unknown'.
+export async function proofState(host, token, deps = {}) {
+  const meta = await metaState(host, token, deps);
+  if (meta === 'present') return 'present';
+  const record = await dnsState(host, token, deps);
+  if (record === 'present') return 'present';
+  return meta === 'absent' && record === 'absent' ? 'absent' : 'unknown';
 }
 
 // What the owner sees. The token is theirs to publish, so it is included.
@@ -95,6 +166,8 @@ export function publicClaim(claim, { lastReread = null, now = Date.now() } = {})
     verifiedVia: claim.verified_via || null,
     visibility: claim.visibility,
     kind: claim.kind || null,
+    // Someone else proved control and this owner's proof was not found.
+    proofMissingSince: claim.proof_missing_since || null,
     instructions: claim.verified_at ? null : instructions(claim.host, claim.verify_token),
     reread: { last: lastReread, allowedAt: next > now ? new Date(next).toISOString() : null },
   };
@@ -117,23 +190,39 @@ async function own(store, user, id) {
 }
 
 // Proof is checked now, not remembered. If someone else holds the host, their
-// proof is checked again: while it is still on the site they keep the claim;
-// once it is gone (the domain changed hands, or the tag was taken down), the
-// person who can prove control today takes over and the old claim is released.
+// proof is checked again and the check fails closed:
+//   still on the site, or the check could not be made: they keep the claim;
+//   confirmed gone: the date is recorded and they still keep the claim;
+//   confirmed gone again RELEASE_AFTER_DAYS or more later: the claim moves
+//   to the person who can prove control today.
+// The new owner inherits the page's visibility, so a hidden or removed page
+// does not come back just because the claim changed hands.
 export async function verifyClaim(store, user, id, deps = {}) {
   const claim = await own(store, user, id);
   if (claim.verified_at) return claim;
+  const now = deps.now ?? Date.now();
   const verify = deps.verify || verifyOwnership;
   const result = await verify(claim.host, claim.verify_token, deps);
   if (!result.ok) throw new ClaimError(422, 'not_verified', `We could not find the meta tag or the DNS record on ${claim.host} yet. DNS changes can take up to an hour to show.`);
   const owner = await store.findVerifiedByHost(claim.host);
+  let visibility = claim.visibility;
   if (owner && owner.id !== claim.id) {
-    if ((await verify(owner.host, owner.verify_token, deps)).ok) {
-      throw new ClaimError(409, 'claimed', `${claim.host} is already claimed, and that owner's proof is still on the site.`);
+    const state = await (deps.proofState || proofState)(owner.host, owner.verify_token, deps);
+    if (state !== 'absent') {
+      if (state === 'present' && owner.proof_missing_since) await store.update(owner.id, { proof_missing_since: null });
+      throw new ClaimError(409, 'claimed', `${claim.host} is already claimed. ${state === 'present' ? "That owner's proof is still on the site." : "We could not check that owner's proof just now, so the claim stays with them. Try again later."}`);
     }
-    await store.update(owner.id, { verified_at: null, verified_via: null, visibility: 'public', kind: null });
+    const since = owner.proof_missing_since ? Date.parse(owner.proof_missing_since) : null;
+    if (since === null || now - since < RELEASE_AFTER_DAYS * DAY) {
+      const from = since ?? now;
+      if (since === null) await store.update(owner.id, { proof_missing_since: new Date(now).toISOString() });
+      const when = new Date(from + RELEASE_AFTER_DAYS * DAY).toISOString().slice(0, 10);
+      throw new ClaimError(409, 'contested', `${claim.host} is claimed by someone else, but their proof is no longer on the site. If it is still missing on ${when}, check again and the claim moves to you.`);
+    }
+    visibility = owner.visibility;
+    await store.update(owner.id, { verified_at: null, verified_via: null, visibility: 'public', kind: null, proof_missing_since: null });
   }
-  return store.update(claim.id, { verified_at: new Date(deps.now ?? Date.now()).toISOString(), verified_via: result.via });
+  return store.update(claim.id, { verified_at: new Date(now).toISOString(), verified_via: result.via, visibility });
 }
 
 function verified(claim) {

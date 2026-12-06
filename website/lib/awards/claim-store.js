@@ -26,7 +26,7 @@ export function memoryStore() {
     findById: async (cid) => claims.find((c) => c.id === cid) || null,
     findVerifiedByHost: async (host) => claims.find((c) => c.host === host && c.verified_at) || null,
     listByUser: async (userId) => claims.filter((c) => c.user_id === userId).reverse(),
-    insert: async (row) => { const c = { id: id(), verified_at: null, verified_via: null, kind: null, created_at: new Date().toISOString(), ...row }; claims.push(c); return c; },
+    insert: async (row) => { const c = { id: id(), verified_at: null, verified_via: null, kind: null, proof_missing_since: null, created_at: new Date().toISOString(), ...row }; claims.push(c); return c; },
     update: async (cid, patch) => Object.assign(claims.find((c) => c.id === cid), patch),
     lastReread: async (claimId) => rereads.filter((r) => r.claim_id === claimId).map((r) => r.requested_at).sort().at(-1) || null,
     insertReread: async (row) => { const r = { id: id(), status: 'queued', ...row }; rereads.push(r); return r; },

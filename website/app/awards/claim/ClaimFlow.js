@@ -118,7 +118,7 @@ export default function ClaimFlow({ known }) {
         <h2 id="st3">Prove you own the domain</h2>
         <div>
           {!claim ? <p>You will get a short code to publish on your site, as a meta tag or a DNS record. Either one is enough.</p>
-            : claim.verified ? <p>Verified on {new Date(claim.verifiedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} by {claim.verifiedVia === 'dns' ? 'DNS record' : 'meta tag'}. Leave the {claim.verifiedVia === 'dns' ? 'record' : 'tag'} in place: it is what keeps the claim yours if someone else tries to claim this domain.</p>
+            : claim.verified ? <p>Verified on {new Date(claim.verifiedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} by {claim.verifiedVia === 'dns' ? 'DNS record' : 'meta tag'}. Leave the {claim.verifiedVia === 'dns' ? 'record' : 'tag'} in place: it is what keeps the claim yours if someone else tries to claim this domain.{claim.proofMissingSince ? <><br /><b>Someone else has proved control of this domain and your {claim.verifiedVia === 'dns' ? 'record' : 'tag'} was not found on {new Date(claim.proofMissingSince).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.</b> Put it back within seven days of that date to keep the claim.</> : null}</p>
               : (
                 <>
                   <p>Publish this code on {claim.host} in one of two ways, then check. The code is safe to leave in public, and it should stay there.</p>

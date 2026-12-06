@@ -26,6 +26,9 @@ create table public.award_claims (
   -- The kind of site, confirmed by the owner (KINDS in website/lib/awards/categories.js).
   kind text check (kind in ('saas', 'devtools', 'ai', 'fintech', 'design', 'consumer', 'agency',
                             'portfolio', 'shop', 'restaurant', 'docs', 'nonprofit', 'media', 'other')),
+  -- Set when someone else proved control of the host and this owner's proof was
+  -- confirmed missing. The claim can move once it has been missing for 7 days.
+  proof_missing_since timestamptz,
   created_at timestamptz not null default now(),
   constraint award_claims_one_per_user unique (user_id, host),
   constraint award_claims_proof check ((verified_at is null) = (verified_via is null)),
@@ -33,7 +36,8 @@ create table public.award_claims (
   constraint award_claims_owner_only check (verified_at is not null or (visibility = 'public' and kind is null))
 );
 -- One verified owner per host. Two people may hold unverified claims at once;
--- the first to prove control wins and the other can no longer verify.
+-- the first to prove control wins. The other can take over only after the
+-- owner's proof has been confirmed missing for 7 days (verifyClaim).
 create unique index award_claims_one_owner on public.award_claims (host) where verified_at is not null;
 create index award_claims_user on public.award_claims (user_id);
 

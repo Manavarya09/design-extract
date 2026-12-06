@@ -9,7 +9,6 @@ import { supabaseStore, memoryStore } from './claim-store.js';
 import { ClaimError } from './claims.js';
 
 const DEV_USER = { id: '00000000-0000-4000-8000-00000000dev0', email: 'dev@localhost' };
-let devStore;
 
 export const devMode = () => !accountsConfigured() && process.env.NODE_ENV !== 'production';
 
@@ -21,7 +20,8 @@ export function fail(status, code, error) {
 // there is nowhere to read claims from; callers then treat every site as public.
 export function claimStore() {
   if (accountsConfigured()) return supabaseStore(adminClient());
-  if (devMode()) return (devStore ||= memoryStore());
+  // Kept on globalThis: the dev server builds each route on its own, and they must share one store.
+  if (devMode()) return (globalThis.__awardsDevStore ||= memoryStore());
   return null;
 }
 
