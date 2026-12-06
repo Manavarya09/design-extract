@@ -97,7 +97,17 @@ try {
     // The app (app.designlang.app) reads Design Index entries from here for
     // its originality check, so they are readable cross-origin from the app.
     const INDEX_CORS = '/index-data/*\n  Access-Control-Allow-Origin: https://app.designlang.app\n  Vary: Origin\n';
-    writeFileSync('out/_headers', ogHeaders('out').join('') + markdownHeaders('out') + INDEX_CORS);
+    // What a browser may keep. Files whose address changes when they do are
+    // kept for a year: Next's own (/_next/static, hashed names), the library
+    // previews' scripts, styles, fonts, photographs and card pictures (hashed
+    // names, or a ?v= made from their contents on every reference; see
+    // build-library.mjs and poster-library.mjs). The site's paintings keep
+    // their names, so they are kept for a day. Pages are not listed: they
+    // stay on Cloudflare's default, checked on every visit.
+    const YEAR = '  Cache-Control: public, max-age=31536000, immutable\n';
+    const CACHE = ['/_next/static/*', '/library-preview/fx/*', '/library-preview/fonts/*', '/library-preview/preview.css', '/library-preview/preview.js', '/library-preview/preview-ui.js', '/library-preview/preview-app.js', '/library-poster/*', '/library-img/*'].map((r) => `${r}\n${YEAR}`).join('')
+      + '/art/*\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800\n';
+    writeFileSync('out/_headers', ogHeaders('out').join('') + markdownHeaders('out') + INDEX_CORS + CACHE);
   }
 } finally {
   for (const dir of placed) rmSync(dir, { recursive: true, force: true });

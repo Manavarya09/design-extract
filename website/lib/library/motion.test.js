@@ -164,7 +164,7 @@ test('motion previews: their own script, a page each, measured in the still stat
   assert.ok(existsSync(join(WEB, 'public/library-preview/fx/preview-motion.mjs')));
   for (const m of MOTION_ITEMS) {
     const html = read(`public/library-preview/${m.slug}.html`);
-    assert.match(html, /data-script="fx\/preview-motion\.mjs"/, m.slug);
+    assert.match(html, /data-script="fx\/preview-motion\.mjs\?v=[0-9a-f]{10}"/, m.slug);
     const rows = readabilityRows(m.slug);
     assert.deepEqual(rows.map((r) => r.key), ['dl', ...THEME_KEYS], m.slug);
     for (const r of rows.filter((x) => x.key !== 'none')) {

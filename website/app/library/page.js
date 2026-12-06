@@ -7,6 +7,7 @@ import { SECTIONS } from '../../lib/library/sections.js';
 import { KINDS, ALL_GROUPS, ALL_ITEMS } from '../../lib/library/catalog.js';
 import { UI_COUNT } from '../../lib/library/ui.js';
 import { FX_COUNT, isNewEffect } from '../../lib/library/effects.js';
+import { posterOf } from '../../lib/library/view.js';
 import { APP_COUNT } from '../../lib/library/mobile.js';
 import { MOTION_COUNT } from '../../lib/library/motion.js';
 import { REGISTRY_URL, FREE_SECTIONS, installCommand } from '../../lib/library/registry.js';
@@ -32,7 +33,7 @@ export default function LibraryPage() {
   // are listed under Components, after the UI components, in their own groups.
   const tab = (kind) => (kind === 'section' ? 'ui' : kind);
   const listed = [...ALL_ITEMS.filter((s) => s.kind !== 'section'), ...ALL_ITEMS.filter((s) => s.kind === 'section')];
-  const items = listed.map((s) => ({ slug: s.slug, name: s.name, summary: s.summary, group: s.group, kind: tab(s.kind), isNew: s.kind === 'app' || s.kind === 'motion' || (s.kind === 'fx' && isNewEffect(s)) }));
+  const items = listed.map((s) => ({ slug: s.slug, name: s.name, summary: s.summary, group: s.group, kind: tab(s.kind), poster: posterOf(s.slug), isNew: s.kind === 'app' || s.kind === 'motion' || (s.kind === 'fx' && isNewEffect(s)) }));
   const groups = [...ALL_GROUPS.filter((g) => g.kind !== 'section'), ...ALL_GROUPS.filter((g) => g.kind === 'section')].filter((g) => g.items.length).map(({ kind, group, items: list }) => ({ kind: tab(kind), group, count: list.length }));
   const kinds = KINDS.filter((k) => k.key !== 'section').map((k) => ({ ...k, ...(k.key === 'ui' ? { label: 'Components', lower: 'components' } : {}), short: SHORT[k.key], count: items.filter((s) => s.kind === k.key).length }));
   return (

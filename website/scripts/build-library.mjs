@@ -16,6 +16,7 @@
 // REGISTRY_URL=http://localhost:4100/r builds the pack item for a local test.
 
 import { mkdirSync, writeFileSync, rmSync, cpSync, readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -45,6 +46,12 @@ writeFileSync(join(WEB, 'registry.json'), `${JSON.stringify(index, null, 2)}\n`)
 writeFileSync(join(WEB, 'registry/CREDITS.md'), creditsMarkdown());
 
 // 2. Preview script and server-rendered HTML.
+// Every file a preview page loads is addressed with a version made from its
+// contents (?v=...), so it can be cached for a year and still change at once.
+const hashOf = (buf) => createHash('sha256').update(buf).digest('hex').slice(0, 10);
+const IMG = join(WEB, 'public/library-img');
+const photoV = hashOf(Buffer.concat(readdirSync(IMG).sort().map((f) => readFileSync(join(IMG, f)))));
+globalThis.__dlPhotoV = photoV;
 rmSync(OUT_P, { recursive: true, force: true });
 mkdirSync(join(OUT_P, 'fonts'), { recursive: true });
 mkdirSync(TMP, { recursive: true });
@@ -101,6 +108,12 @@ const cssIn = join(TMP, 'preview.css');
 writeFileSync(cssIn, css);
 const tw = spawnSync(join(WEB, 'node_modules/.bin/tailwindcss'), ['-i', cssIn, '-o', join(OUT_P, 'preview.css'), '--minify'], { cwd: WEB, stdio: ['ignore', 'inherit', 'inherit'] });
 if (tw.status !== 0) process.exit(tw.status ?? 1);
+const v = (f) => `${f}?v=${hashOf(readFileSync(join(OUT_P, f)))}`;
+{
+  let out = readFileSync(join(OUT_P, 'preview.css'), 'utf8');
+  for (const [, file] of FONT_FILES) out = out.split(`fonts/${file}`).join(`fonts/${v(`fonts/${file}`).slice(6)}`);
+  writeFileSync(join(OUT_P, 'preview.css'), out);
+}
 
 // 4. One page per section. `?static` skips the script (the small previews on
 // /library only need the picture). The theme comes from the hash and from a
@@ -108,17 +121,18 @@ if (tw.status !== 0) process.exit(tw.status ?? 1);
 // height (and reports again whenever it changes) so the frame can fit it.
 const names = Object.fromEntries(ALL_ITEMS.map((s) => [s.slug, s.name]));
 const boot = bootScript;
+const cssHref = v('preview.css');
 for (const slug of slugs) {
   const title = slug === 'all' ? 'The whole Website pack' : names[slug];
   writeFileSync(join(OUT_P, `${slug}.html`), `<!doctype html>
-<html lang="en" data-theme="none" data-slug="${slug}"${scriptOf(slug) ? ` data-script="${scriptOf(slug)}"` : ''}>
+<html lang="en" data-theme="none" data-slug="${slug}" data-script="${v(scriptOf(slug) || 'preview.js')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${title}: preview</title>
-<link rel="stylesheet" href="preview.css">
-<script>${boot}</script>
+<link rel="stylesheet" href="${cssHref}">
+<script>window.__dlPhotoV="${photoV}";${boot}</script>
 </head>
 <body><div id="root">${render(slug)}</div></body>
 </html>

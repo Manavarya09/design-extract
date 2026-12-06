@@ -4,13 +4,14 @@
 // the source.
 
 import { notFound } from 'next/navigation';
+import { preloadModule, preload } from 'react-dom';
 import { pageMeta } from '../../../lib/seo/meta.js';
 import { SECTIONS, getSection } from '../../../lib/library/sections.js';
 import { ALL_ITEMS, ALL_GROUPS, getItem } from '../../../lib/library/catalog.js';
 import { isNewEffect } from '../../../lib/library/effects.js';
 import { REGISTRY_URL, installCommand, isFree, FREE_SECTIONS } from '../../../lib/library/registry.js';
 import { OFFER } from '../../../lib/packs/offer.js';
-import { tabThemes, readabilityRows, sourceOf, themePalettes } from '../../../lib/library/view.js';
+import { tabThemes, readabilityRows, sourceOf, themePalettes, posterOf, preloadsOf } from '../../../lib/library/view.js';
 import CopyCmd from '../../components/CopyCmd';
 import { ThemeProvider, Showcase, Card, FitCommand, ReadabilityTable, SideList } from '../LibraryPreview';
 import '../../packs/packs.css';
@@ -65,6 +66,11 @@ export default async function SectionPage({ params }) {
   const free = !ui && !app && !mo && isFree(s.slug);
   const kindName = app ? 'Mobile app screens' : mo ? 'Motion' : fx ? 'Effects' : 'Components';
   const feel = mo ? resolveFeel(s.feel, Object.fromEntries(s.controls.map((c) => [c.prop, c.default]))) : [];
+  // The stage's own files are asked for with the page, so the frame finds
+  // them already on their way.
+  const pre = preloadsOf(s.slug);
+  if (pre.css) preload(pre.css, { as: 'style' });
+  for (const m of pre.modules) preloadModule(m);
   const code = sourceOf(s);
   const lines = code.split('\n').length - 1;
 
@@ -72,7 +78,7 @@ export default async function SectionPage({ params }) {
   const freeList = FREE_SECTIONS.map((f, i) => <span key={f}>{i ? ', ' : ''}<a href={`/library/${f}`}>{getSection(f).name}</a></span>);
   const inGroup = ALL_ITEMS.filter((x) => x.group === s.group && x.kind === s.kind);
   const here = inGroup.indexOf(s);
-  const others = [...inGroup.slice(here + 1), ...inGroup.slice(0, here)].slice(0, 3).map((x) => ({ slug: x.slug, name: x.name, summary: x.summary, group: x.group, kind: x.kind }));
+  const others = [...inGroup.slice(here + 1), ...inGroup.slice(0, here)].slice(0, 3).map((x) => ({ slug: x.slug, name: x.name, summary: x.summary, group: x.group, kind: x.kind, poster: posterOf(x.slug) }));
 
   const typeOf = (c) => (c.type === 'range' ? 'number' : c.type === 'toggle' ? 'boolean' : c.type === 'select' ? c.options.map((o) => JSON.stringify(o.value)).join(' | ') : 'string');
   const noteOf = (c) => (c.type === 'range' ? `${c.label}. From ${c.min} to ${c.max}.` : c.type === 'colour' ? `${c.label}. Any CSS colour, or one of the theme’s own.` : `${c.label}.`);

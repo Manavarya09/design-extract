@@ -276,7 +276,7 @@ test('effect previews: their own script, a page each, measured in the still stat
   const ui = read('public/library-preview/preview-ui.js');
   for (const e of FX_ITEMS) {
     const html = read(`public/library-preview/${e.slug}.html`);
-    assert.match(html, /data-script="fx\/preview-fx\.mjs"/, e.slug);
+    assert.match(html, /data-script="fx\/preview-fx\.mjs\?v=[0-9a-f]{10}"/, e.slug);
     const rows = readabilityRows(e.slug);
     assert.deepEqual(rows.map((r) => r.key), ['dl', ...THEME_KEYS], e.slug);
     for (const r of rows.filter((x) => x.key !== 'none')) {
@@ -322,7 +322,7 @@ test('mobile previews: a page each in the phone frame, their own script, measure
   assert.ok(existsSync(join(WEB, 'public/library-preview/preview-app.js')));
   for (const s of APP_ITEMS) {
     const html = read(`public/library-preview/${s.slug}.html`);
-    assert.match(html, /data-script="preview-app\.js"/, s.slug);
+    assert.match(html, /data-script="preview-app\.js\?v=[0-9a-f]{10}"/, s.slug);
     assert.match(html, /class="rn-view/, s.slug);
     const rows = readabilityRows(s.slug);
     assert.deepEqual(rows.map((r) => r.key), ['stripe', 'linear', 'posthog', 'dl', 'none'], s.slug);
@@ -369,7 +369,7 @@ test('the switch offers Not fitted first and Your brand, and no other company', 
 
 test('held effects: source kept, absent from the catalogue, the routes, the registry and everything under public/', () => {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
-  const shipped = [...walk('public/library-preview'), ...walk('public/r')];
+  const shipped = [...walk('public/library-preview'), ...walk('public/library-poster'), ...walk('public/r')];
   const routes = indexableRoutes().map((r) => r.path);
   const registry = readFileSync('registry.json', 'utf8');
   const measured = Object.keys(JSON.parse(readFileSync('lib/library/readability.json', 'utf8')).sections);
@@ -381,9 +381,26 @@ test('held effects: source kept, absent from the catalogue, the routes, the regi
     assert.ok(!registry.includes(slug), `${slug} is in registry.json`);
     assert.ok(!measured.includes(slug), `${slug} is in the measurements`);
     assert.ok(!creditsMarkdown().includes(slug), `${slug} is in the credits`);
+    assert.ok(!(slug in JSON.parse(readFileSync('lib/library/posters.json', 'utf8'))), `${slug} has a card picture`);
     for (const f of shipped) {
       assert.ok(!f.includes(slug), `${slug}: ${f} ships`);
       if (/\.(html|json)$/.test(f) || f.endsWith('preview-fx.mjs')) assert.ok(!readFileSync(f, 'utf8').includes(slug), `${slug} is named in ${f}`);
     }
   }
+});
+
+test('card pictures: one for every item, small, and every preview file is addressed with a version', () => {
+  const posters = JSON.parse(readFileSync('lib/library/posters.json', 'utf8'));
+  for (const item of ALL_ITEMS) {
+    assert.ok(posters[item.slug], `${item.slug} has no card picture`);
+    const file = `public/library-poster/${item.slug}.webp`;
+    assert.ok(existsSync(file), `${file} is missing`);
+    assert.ok(readFileSync(file).length < 64 * 1024, `${file} is over 64 KB`);
+    const html = readFileSync(`public/library-preview/${item.slug}.html`, 'utf8');
+    assert.match(html, /href="preview\.css\?v=[0-9a-f]{10}"/, `${item.slug}: the stylesheet has no version`);
+    assert.match(html, /data-script="[\w/.-]+\?v=[0-9a-f]{10}"/, `${item.slug}: the script has no version`);
+  }
+  assert.equal(Object.keys(posters).length, ALL_ITEMS.length, 'a picture with no item');
+  const css = readFileSync('public/library-preview/preview.css', 'utf8');
+  for (const m of css.matchAll(/url\(["']?(fonts\/[^"')]+)/g)) assert.match(m[1], /\?v=[0-9a-f]{10}$/, `${m[1]} has no version`);
 });

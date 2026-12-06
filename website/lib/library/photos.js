@@ -60,7 +60,9 @@ const base = () => globalThis.__dlPhotos || '/library-img/';
 // under about 300px wide.
 export function photo(name, small = false) {
   if (!PHOTOS[name]) throw new Error(`no photograph called ${name}`);
-  return `${base()}${name}${small ? '-s' : ''}.webp`;
+  // On the site the address carries a version, so the file can be cached for good.
+  const v = globalThis.__dlPhotoV;
+  return `${base()}${name}${small ? '-s' : ''}.webp${v ? `?v=${v}` : ''}`;
 }
 
 export const photoAlt = (name) => PHOTOS[name].alt;
