@@ -423,7 +423,7 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
   }, []);
   // The address can open on one kind: /library#ui.
   useEffect(() => {
-    const fromHash = () => { const k = window.location.hash.slice(1); if (kinds.some((x) => x.key === k)) { setKind(k); setGroup('all'); } };
+    const fromHash = () => { const h = window.location.hash.slice(1); const k = h === 'section' ? 'ui' : h; if (kinds.some((x) => x.key === k)) { setKind(k); setGroup('all'); } };
     fromHash();
     window.addEventListener('hashchange', fromHash);
     return () => window.removeEventListener('hashchange', fromHash);
@@ -460,8 +460,7 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
         </nav>
         <nav className="lg-links lg-paid" aria-label="The pack">
           <a href="/packs">Website pack <b>{offer.price}</b></a>
-          <a href="#section" onClick={() => pick('section')}>Website sections</a>
-          <a href="#ui" onClick={() => pick('ui')}>UI components</a>
+          <a href="#ui" onClick={() => pick('ui')}>Components</a>
         </nav>
         <nav className="lg-list" aria-label={`All ${current.lower}`}>
           {mine.map((g) => (

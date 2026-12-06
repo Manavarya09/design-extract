@@ -51,7 +51,7 @@ export default async function SectionPage({ params }) {
   const prev = ALL_ITEMS[at - 1];
   const next = ALL_ITEMS[at + 1];
   const free = !ui && !app && isFree(s.slug);
-  const kindName = app ? 'Mobile app screens' : fx ? 'Effects' : ui ? 'UI components' : 'Website sections';
+  const kindName = app ? 'Mobile app screens' : fx ? 'Effects' : 'Components';
   const code = sourceOf(s);
   const lines = code.split('\n').length - 1;
 
@@ -65,7 +65,7 @@ export default async function SectionPage({ params }) {
         <nav aria-label="Breadcrumb">
           <ol className="lb-crumbs">
             <li><a href="/library">Library</a></li>
-            <li><a href={`/library#${s.kind}`}>{kindName}</a></li>
+            <li><a href={`/library#${s.kind === 'section' ? 'ui' : s.kind}`}>{kindName}</a></li>
             <li>{s.group}</li>
             <li><span aria-current="page">{s.name}</span></li>
           </ol>
