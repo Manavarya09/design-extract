@@ -23,6 +23,7 @@ const MORE = [
     ['/design-systems', 'Design systems', 'Real systems, by style', 'design-systems'],
   ] },
   { title: 'Research', items: [
+    ['/awards', 'Site awards', 'Real sites, ranked on measured design', 'gallery'],
     ['/design-index', 'Design Index', 'A thousand sites, measured', 'index'],
     ['/bench', 'DesignBench', 'How accurate the reads are', 'bench'],
     ['/labs', 'Labs', 'Design evaluations for AI teams', 'labs'],

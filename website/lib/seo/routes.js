@@ -13,6 +13,7 @@ import { GUIDES } from '../marketing/guides.js';
 import { publishedBrands, loadBrands } from '../brands/brands.js';
 import { allEntries } from './design-index.js';
 import { ALL_ITEMS } from '../library/catalog.js';
+import { loadAwards } from '../awards/data.js';
 
 const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(process.cwd(), 'website');
 
@@ -25,6 +26,9 @@ const STATIC = [
   ['/', 'app/page.js', 1.0],
   ['/slop', 'app/slop/page.js', 0.95],
   ['/leaderboard', 'app/leaderboard/page.js', 0.9],
+  ['/awards', 'app/awards/page.js', 0.9],
+  ['/awards/winners', 'app/awards/winners/page.js', 0.8],
+  ['/awards/method', 'app/awards/method/page.js', 0.6],
   ['/design-index', 'app/design-index/page.js', 0.9],
   ['/bench', 'app/bench/page.js', 0.85],
   ['/pricing', 'app/pricing/page.js', 0.85],
@@ -94,6 +98,10 @@ export function indexableRoutes() {
   // Gallery pages, except captures of a bot-check page (those are noindex).
   for (const b of loadBrands(join(WEB, 'public', 'gallery'))) {
     if (!b.blocked) routes.push({ path: `/gallery/${b.slug}`, priority: 0.5, lastModified: b.generatedAt || undefined });
+  }
+  // Awards pages: one per scored site; lastmod is the date of its reading.
+  for (const s of loadAwards(join(WEB, 'public', 'gallery')).sites) {
+    routes.push({ path: `/awards/${s.host}`, priority: 0.6, lastModified: s.readAt ? new Date(`${s.readAt}T00:00:00Z`).toISOString() : undefined });
   }
   return routes;
 }

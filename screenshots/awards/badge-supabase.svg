@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="226" height="20" role="img" aria-label="designlang awards: #1 of 27 · 98.1">
+  <title>designlang awards: #1 of 27 · 98.1</title>
+  <linearGradient id="s" x2="0" y2="100%">
+    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <clipPath id="r"><rect width="226" height="20" rx="3" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="120" height="20" fill="#555"/>
+    <rect x="120" width="106" height="20" fill="#1b1d3a"/>
+    <rect width="226" height="20" fill="url(#s)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text aria-hidden="true" x="600" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="1080">designlang awards</text>
+    <text x="600" y="140" transform="scale(.1)" fill="#fff" textLength="1080">designlang awards</text>
+    <text aria-hidden="true" x="1730" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="940">#1 of 27 · 98.1</text>
+    <text x="1730" y="140" transform="scale(.1)" fill="#fff" textLength="940">#1 of 27 · 98.1</text>
+  </g>
+</svg>

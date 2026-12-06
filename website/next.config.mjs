@@ -9,6 +9,9 @@ const nextConfig = {
   // requests (~20 KB gzipped in all). Lighthouse on slow 4G: LCP on the
   // marketing pages fell by about a second. See docs/inlineCss in Next.
   experimental: { inlineCss: true },
+  // The awards badge and certificate rank sites from the gallery readings at
+  // request time, so those files have to ship with the API functions.
+  ...(!staticSite && { outputFileTracingIncludes: { '/api/awards/**': ['./public/gallery/*/*-design-language.md', './public/gallery/*/*-design-tokens.json'] } }),
   turbopack: {},
   webpack: (config, { isServer }) => {
     if (isServer) {
