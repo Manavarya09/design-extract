@@ -18,6 +18,8 @@ import { ThemeProvider, Gallery, FitCommand } from './LibraryPreview';
 import '../packs/packs.css';
 import './library.css';
 import './motion.css';
+import Starter from './Starter';
+import './starter.css';
 
 export const metadata = pageMeta({
   title: `Component library: ${FX_COUNT} animated effects, ${MOTION_COUNT} interface motions, ${SECTIONS.length + UI_COUNT} components and ${APP_COUNT} mobile app screens — designlang`,
@@ -33,6 +35,7 @@ export default function LibraryPage() {
   const tab = (kind) => (kind === 'section' ? 'ui' : kind);
   const listed = [...ALL_ITEMS.filter((s) => s.kind !== 'section'), ...ALL_ITEMS.filter((s) => s.kind === 'section')];
   const items = listed.map((s) => ({ slug: s.slug, name: s.name, summary: s.summary, group: s.group, kind: tab(s.kind), isNew: s.kind === 'app' || s.kind === 'motion' || (s.kind === 'fx' && isNewEffect(s)) }));
+  const bySlug = new Map(ALL_ITEMS.map((s) => [s.slug, s.component]));
   const groups = [...ALL_GROUPS.filter((g) => g.kind !== 'section'), ...ALL_GROUPS.filter((g) => g.kind === 'section')].filter((g) => g.items.length).map(({ kind, group, items: list }) => ({ kind: tab(kind), group, count: list.length }));
   const kinds = KINDS.filter((k) => k.key !== 'section').map((k) => ({ ...k, ...(k.key === 'ui' ? { label: 'Components', lower: 'components' } : {}), short: SHORT[k.key], count: items.filter((s) => s.kind === k.key).length }));
   return (
@@ -41,6 +44,7 @@ export default function LibraryPage() {
         <header className="lb-hero">
           <h1 className="lb-h1">Component library</h1>
           <p className="lb-lede">{FX_COUNT} effects, {MOTION_COUNT} interface motions and {SECTIONS.length + UI_COUNT} components in React and Tailwind CSS. {APP_COUNT} mobile app screens in React Native.</p>
+          <Starter items={items.map((s) => ({ ...s, component: bySlug.get(s.slug) }))} />
         </header>
 
         <Gallery kinds={kinds} groups={groups} items={items} offer={{ pack: OFFER.pack, price: OFFER.price, count: SECTIONS.length }} sponsors={SPONSORS} />
