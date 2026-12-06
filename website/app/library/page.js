@@ -8,7 +8,7 @@ import { REGISTRY_URL, installCommand, fittedThemes } from '../../lib/library/re
 import { tabThemes, readabilitySummary } from '../../lib/library/view.js';
 import { PAIRS } from '../../lib/packs/theme.js';
 import CopyCmd from '../components/CopyCmd';
-import { ThemeProvider, ThemeTabs, Thumb, FitCommand, FittingValues } from './LibraryPreview';
+import { ThemeProvider, Browser, FitCommand, FittingValues } from './LibraryPreview';
 import '../packs/packs.css';
 import './library.css';
 
@@ -22,51 +22,34 @@ export default function LibraryPage() {
   const themes = tabThemes();
   const sum = readabilitySummary();
   const fittings = fittedThemes().map((t) => ({ key: t.key, name: t.name, host: t.host, shape: t.shape, border: t.colours.border, field: t.colours.input }));
+  const cards = SECTIONS.map((s) => ({ slug: s.slug, name: s.name, summary: s.summary, group: s.group }));
+  const groups = GROUPS.map(({ group, sections }) => ({ group, count: sections.length }));
   return (
-    <main className="pk-page">
+    <main className="pk-page lb-page">
       <ThemeProvider themes={themes}>
-        <section className="pk-top lb-top">
-          <p className="pk-status">Version 1 of the Website pack</p>
-          <h1 className="acct-title">Website sections that <strong>take on a brand</strong></h1>
-          <p className="acct-lede">
-            {SECTIONS.length} sections for a marketing site, written in React and Tailwind CSS to the shadcn/ui conventions.
-            Each one reads its colours, corners, heading type and borders from a theme, so the same code can be fitted to
-            any brand. The previews below show three example fittings from sites designlang has read.
-          </p>
-          <CopyCmd cmd={installCommand('website-pack')} />
-          <p className="lb-note">Installs all {SECTIONS.length} sections into <code>components/website-pack</code>. You need a React project with Tailwind CSS 4 and shadcn/ui set up. Fitting the pack to your own site is what the <a href="/packs">pre-sale</a> is for.</p>
-        </section>
-
-        <section aria-labelledby="lb-all-h">
-          <h2 id="lb-all-h" className="pk-h">All {SECTIONS.length} sections</h2>
-          <div className="lb-sticky">
-            <ThemeTabs label="Brand every preview on this page is fitted to" />
+        <header className="lb-head">
+          <div>
+            <p className="pk-status">Version 1 of the Website pack</p>
+            <h1 className="lb-h1">Website sections that take on a brand</h1>
+            <p className="lb-lede">
+              {SECTIONS.length} sections for a marketing site, in React and Tailwind CSS, written to the shadcn/ui conventions.
+              Each one reads its colours, corners, heading type and borders from a theme, so the same code fits any brand.
+              Pick a brand below to see every preview change.
+            </p>
           </div>
-          {GROUPS.map(({ group, sections }) => (
-            <div key={group} className="lb-group">
-              <div className="lb-group-head">
-                <h3 className="pk-h">{group}</h3>
-                <span>{sections.length} sections</span>
-              </div>
-              <ul className="lb-grid">
-                {sections.map((s) => (
-                  <li key={s.slug} className="lb-card">
-                    <Thumb slug={s.slug} title={s.name} />
-                    <div className="lb-card-text">
-                      <h3><a href={`/library/${s.slug}`}>{s.name}</a></h3>
-                      <p>{s.summary}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <p className="pk-fine">
-            Every value in a fitted preview comes from designlang’s reading of that public site; which colour is the page, the text
-            and the accent was chosen by hand. Stripe, Linear and PostHog are not affiliated with designlang. “Harbor”, its customers
-            and the people quoted are made up.
-          </p>
-        </section>
+          <div className="lb-head-side">
+            <h2>Install all {SECTIONS.length}</h2>
+            <CopyCmd cmd={installCommand('website-pack')} />
+            <p className="lb-note">Writes the sections into <code>components/website-pack</code>. Needs React, Tailwind CSS 4 and shadcn/ui. Fitting the pack to your own site is what the <a href="/packs">pre-sale</a> is for.</p>
+          </div>
+        </header>
+
+        <Browser groups={groups} sections={cards} />
+        <p className="pk-fine">
+          Every value in a fitted preview comes from designlang’s reading of that public site; which colour is the page, the text
+          and the accent was chosen by hand. Stripe, Linear and PostHog are not affiliated with designlang. “Harbor”, its customers
+          and the people quoted are made up.
+        </p>
 
         <section className="lb-cols" aria-labelledby="lb-fit-h">
           <div>

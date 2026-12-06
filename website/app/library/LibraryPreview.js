@@ -32,10 +32,11 @@ export const useTheme = () => useContext(Ctx);
 export function ThemeTabs({ label = 'Brand the previews are fitted to' }) {
   const { theme, setTheme, themes } = useTheme();
   return (
-    <div className="pk-tabs lb-tabs" role="group" aria-label={label}>
+    <div className="lb-brand" role="group" aria-label={label}>
+      <span className="lb-brand-label" aria-hidden="true">Fitted to</span>
       {themes.map((t) => (
-        <button key={t.key} type="button" aria-pressed={t.key === theme} className={t.key === theme ? 'is-on' : ''} onClick={() => setTheme(t.key)}>
-          {t.host ? <><span className="pk-tab-sw" style={{ background: t.accent }} aria-hidden />{t.host}</> : 'Not fitted'}
+        <button key={t.key} type="button" aria-pressed={t.key === theme} onClick={() => setTheme(t.key)}>
+          {t.host ? <><span className="pk-tab-sw" style={{ background: t.accent }} aria-hidden />{t.name}</> : 'Not fitted'}
         </button>
       ))}
     </div>
@@ -53,12 +54,17 @@ function useFrame(slug) {
   return { ref, send, theme, slug };
 }
 
-// The full preview on a section page: fits its content, and can be narrowed
-// to a phone so the section's own breakpoints take effect.
-export function Preview({ slug, title, startHeight = 520 }) {
-  const { ref, send } = useFrame(slug);
+// The big panel on a section page: the live preview and the source behind
+// two tabs, with the brand switch beside them. The preview fits its content
+// and can be narrowed to a phone so the section's own breakpoints take effect.
+export function Showcase({ slug, title, file, lines, startHeight = 520, children }) {
+  const { ref, send, theme } = useFrame(slug);
   const [height, setHeight] = useState(startHeight);
   const [phone, setPhone] = useState(false);
+  const [tab, setTab] = useState('preview');
+  const [copied, setCopied] = useState(false);
+  const codeRef = useRef(null);
+  const tabRefs = { preview: useRef(null), code: useRef(null) };
   useEffect(() => {
     const onMessage = (e) => {
       if (e.origin !== window.location.origin || e.source !== ref.current?.contentWindow) return;
@@ -67,30 +73,118 @@ export function Preview({ slug, title, startHeight = 520 }) {
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [slug, ref]);
+  // Coming back from the code tab, the frame was hidden and may have missed a
+  // brand change, so it is told again.
+  useEffect(() => { if (tab === 'preview') send(); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onKeys = (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const next = e.key === 'Home' ? 'preview' : e.key === 'End' ? 'code' : tab === 'preview' ? 'code' : 'preview';
+    setTab(next);
+    tabRefs[next].current?.focus();
+  };
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(codeRef.current?.textContent || ''); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* clipboard unavailable */ }
+  };
   return (
-    <div className="lb-preview">
-      <div className="lb-bar">
+    <div className="lb-show">
+      <div className="lb-show-bar">
+        <div className="lb-seg" role="tablist" aria-label="Preview or code" onKeyDown={onKeys}>
+          {[['preview', 'Preview'], ['code', 'Code']].map(([key, text]) => (
+            <button key={key} ref={tabRefs[key]} type="button" role="tab" id={`lb-tab-${key}`} aria-controls={`lb-panel-${key}`} aria-selected={tab === key} tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)}>{text}</button>
+          ))}
+        </div>
         <ThemeTabs />
-        <div className="lb-width" role="group" aria-label="Preview width">
-          <button type="button" aria-pressed={!phone} className={!phone ? 'is-on' : ''} onClick={() => setPhone(false)}>Full width</button>
-          <button type="button" aria-pressed={phone} className={phone ? 'is-on' : ''} onClick={() => setPhone(true)}>Phone, 360px</button>
+      </div>
+      <div role="tabpanel" id="lb-panel-preview" aria-labelledby="lb-tab-preview" hidden={tab !== 'preview'}>
+        <div className={`lb-stage${phone ? ' is-phone' : ''}`}>
+          <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#stripe`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
+        </div>
+        <div className="lb-show-foot">
+          <div className="lb-width" role="group" aria-label="Preview width">
+            <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}>Full width</button>
+            <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>Phone, 360px</button>
+          </div>
+          <a href={`/library-preview/${slug}.html#${theme}`} target="_blank" rel="noopener">Open the preview on its own</a>
         </div>
       </div>
-      <div className={`lb-stage${phone ? ' is-phone' : ''}`}>
-        <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#stripe`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
+      <div role="tabpanel" id="lb-panel-code" aria-labelledby="lb-tab-code" hidden={tab !== 'code'} className="lb-code">
+        <div className="lb-code-head">
+          <span>{file} ({lines} lines). The file is the same for every brand; a fitting only changes the theme.</span>
+          <button type="button" className="lb-copy" onClick={copy}><span aria-live="polite">{copied ? 'Copied' : 'Copy the code'}</span></button>
+        </div>
+        <div ref={codeRef}>{children}</div>
       </div>
     </div>
   );
 }
 
-// A small picture of a section for the index: the same page at a quarter
-// size, without its script.
-export function Thumb({ slug, title }) {
-  const { ref, send } = useFrame(slug);
+// One card in a grid: the preview is the card, with the name and one line
+// under it. The picture is the section's own page at a third of its size,
+// without its script.
+export function Card({ section, hidden = false }) {
+  const { ref, send } = useFrame(section.slug);
   return (
-    <span className="lb-thumb" aria-hidden="true">
-      <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html?static#stripe`} title={`${title}: preview`} loading="lazy" tabIndex={-1} scrolling="no" />
-    </span>
+    <li className="lb-card" hidden={hidden}>
+      <span className="lb-thumb" aria-hidden="true">
+        <iframe ref={ref} onLoad={send} src={`/library-preview/${section.slug}.html?static#stripe`} title={`${section.name}: preview`} loading="lazy" tabIndex={-1} scrolling="no" />
+      </span>
+      <h3><a href={`/library/${section.slug}`}>{section.name}</a></h3>
+      <p>{section.summary}</p>
+    </li>
+  );
+}
+
+// The index: brand switch, search box and group filters over one grid of
+// cards. Cards that do not match are hidden, not removed, so their previews
+// are not loaded again.
+export function Browser({ groups, sections }) {
+  const [group, setGroup] = useState('all');
+  const [q, setQ] = useState('');
+  const input = useRef(null);
+  useEffect(() => {
+    const onKey = (e) => {
+      const el = e.target;
+      const typing = el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
+      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); input.current?.focus(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (s) => (group === 'all' || s.group === group) && words.every((w) => `${s.name} ${s.summary} ${s.group}`.toLowerCase().includes(w));
+  const shown = sections.filter(matches).length;
+  const filtered = group !== 'all' || words.length > 0;
+  const clear = () => { setGroup('all'); setQ(''); };
+  return (
+    <section aria-labelledby="lb-all-h" className="lb-browse">
+      <h2 id="lb-all-h" className="lb-sr">Browse the sections</h2>
+      <div className="lb-tools">
+        <div className="lb-tools-row">
+          <ThemeTabs label="Brand every preview on this page is fitted to" />
+          <label className="lb-search">
+            <span className="lb-sr">Search the sections</span>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.5" /></svg>
+            <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && q) { e.preventDefault(); setQ(''); } }} placeholder={`Search ${sections.length} sections`} autoComplete="off" spellCheck={false} />
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+        </div>
+        <div className="lb-chips" role="group" aria-label="Show one group">
+          <button type="button" aria-pressed={group === 'all'} onClick={() => setGroup('all')}>All <span>{sections.length}</span></button>
+          {groups.map((g) => (
+            <button key={g.group} type="button" aria-pressed={group === g.group} onClick={() => setGroup(g.group)}>{g.group} <span>{g.count}</span></button>
+          ))}
+        </div>
+      </div>
+      <p className="lb-count" role="status">
+        {filtered ? `Showing ${shown} of ${sections.length} sections.` : `All ${sections.length} sections.`}
+        {filtered ? <> <button type="button" onClick={clear}>Show all</button></> : null}
+      </p>
+      <ul className="lb-grid">
+        {sections.map((s) => <Card key={s.slug} section={s} hidden={!matches(s)} />)}
+      </ul>
+      {shown === 0 ? <p className="lb-empty">No section matches “{q.trim()}”{group !== 'all' ? ` in ${group}` : ''}. Try a shorter word, or <button type="button" onClick={clear}>show all {sections.length}</button>.</p> : null}
+    </section>
   );
 }
 
@@ -133,17 +227,6 @@ export function ReadabilityTable({ rows }) {
         </tbody>
       </table>
     </div>
-  );
-}
-
-export function CopySource({ code }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button type="button" className="lb-copy" onClick={async () => {
-      try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* clipboard unavailable */ }
-    }}>
-      <span aria-live="polite">{copied ? 'Copied' : 'Copy the source'}</span>
-    </button>
   );
 }
 

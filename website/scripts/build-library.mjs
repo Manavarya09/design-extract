@@ -91,6 +91,9 @@ ${Object.entries(PACK_TOKENS).map(([k, v]) => `  --${k}: ${v};`).join('\n')}
   * { border-color: var(--border); }
   html { scrollbar-gutter: stable; }
   body { background: var(--background); color: var(--foreground); }
+  /* In a card on /library a short section sits in the middle of the picture. */
+  html[data-thumb] { scrollbar-gutter: auto; overflow: hidden; }
+  html[data-thumb] body { min-height: 100vh; display: grid; align-content: center; }
 }
 `;
 const cssIn = join(TMP, 'preview.css');
@@ -103,7 +106,7 @@ if (tw.status !== 0) process.exit(tw.status ?? 1);
 // message posted by the library page; the page answers each message with its
 // height (and reports again whenever it changes) so the frame can fit it.
 const names = Object.fromEntries(SECTIONS.map((s) => [s.slug, s.name]));
-const boot = `(function(){var d=document.documentElement;function set(t){if(/^[a-z]+$/.test(t||''))d.dataset.theme=t}set(location.hash.slice(1));addEventListener('hashchange',function(){set(location.hash.slice(1))});addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.dlTheme){set(e.data.dlTheme);tell()}});function tell(){if(parent!==window)parent.postMessage({dlPreview:d.dataset.slug,height:Math.ceil(document.body.getBoundingClientRect().height)},location.origin)}addEventListener('load',function(){tell();if(window.ResizeObserver)new ResizeObserver(tell).observe(document.body)});if(location.search.indexOf('static')<0){var s=document.createElement('script');s.src='preview.js';s.defer=true;document.head.appendChild(s)}})();`;
+const boot = `(function(){var d=document.documentElement;function set(t){if(/^[a-z]+$/.test(t||''))d.dataset.theme=t}set(location.hash.slice(1));addEventListener('hashchange',function(){set(location.hash.slice(1))});addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.dlTheme){set(e.data.dlTheme);tell()}});function tell(){if(parent!==window)parent.postMessage({dlPreview:d.dataset.slug,height:Math.ceil(document.body.getBoundingClientRect().height)},location.origin)}addEventListener('load',function(){tell();if(window.ResizeObserver)new ResizeObserver(tell).observe(document.body)});if(location.search.indexOf('static')>=0){d.dataset.thumb=''}else{var s=document.createElement('script');s.src='preview.js';s.defer=true;document.head.appendChild(s)}})();`;
 for (const slug of slugs) {
   const title = slug === 'all' ? 'The whole Website pack' : names[slug];
   writeFileSync(join(OUT_P, `${slug}.html`), `<!doctype html>
