@@ -1,0 +1,8 @@
+{
+  "name": "Avatar group",
+  "component": "AvatarGroup",
+  "client": true,
+  "summary": "Avatar shows a picture and falls back to initials, in five sizes, round or square, with three tones and a status mark. AvatarGroup overlaps a few avatars and counts the rest as \"+3\".",
+  "access": "Each avatar is announced as an image with the person's name and, when set, their status; statuses differ by shape as well as fill, so they do not rely on colour. A group is announced with its label and the number of people, and the overflow reads as \"and 3 more\". Nothing takes keyboard focus.",
+  "radix": false
+}

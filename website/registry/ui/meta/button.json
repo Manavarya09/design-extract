@@ -1,0 +1,8 @@
+{
+  "name": "Button",
+  "component": "Button",
+  "client": false,
+  "summary": "Six looks and four sizes, with a loading state that keeps the button's width, icons before or after the label, and an icon-only form.",
+  "access": "A loading button is marked busy and cannot be pressed twice; its label changes to say what is happening. Icon-only buttons need an aria-label. With asChild the styles go on your own link, so a link stays a link.",
+  "radix": true
+}

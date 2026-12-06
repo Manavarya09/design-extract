@@ -1,0 +1,8 @@
+{
+  "name": "Form fields",
+  "component": "Field",
+  "client": true,
+  "summary": "A field set: Field gives any control a label, a hint and an error message; Input takes an icon or unit at either end; Textarea, Checkbox, Radio group and Switch complete the set. Errors are shown with an icon, weight and a darker edge rather than colour.",
+  "access": "Field connects its label with for/id and its hint and error with aria-describedby, and sets aria-invalid when there is an error. Checkbox, radio group and switch are Radix primitives: Space toggles, arrow keys move within a radio group, and each has a visible focus outline. A radio group is named by its Field label.",
+  "radix": true
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Skeleton",
+  "component": "Skeleton",
+  "client": false,
+  "summary": "Placeholder blocks (text line, circle, rectangle) with a gentle pulse, plus ready-made layouts for a card, table rows, a list and a paragraph, and a region wrapper for the part of the page that is loading.",
+  "access": "The blocks are hidden from screen readers. SkeletonRegion marks the loading part with aria-busy and announces one visually hidden \"Loading\" message through a status role; set loading to false when the content arrives. The pulse does not run when reduced motion is asked for.",
+  "radix": false
+}

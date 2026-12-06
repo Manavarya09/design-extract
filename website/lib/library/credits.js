@@ -1,12 +1,14 @@
-// Every third-party source the Website pack and its previews use, with its
+// Every third-party source the library (the Website pack, the UI components)
+// and its previews use, with its
 // licence. The credits page and registry/CREDITS.md are both written from
 // this list. Licences were read from each project's own LICENSE file on
 // 6 December 2026.
 
-export const ORIGINAL = 'All 18 sections were written for this pack. No component code, markup or copy was taken from another library.';
+export const ORIGINAL = 'All 18 website sections and all the UI components were written for this library. No component code, markup or copy was taken from another library. The interactive UI components import Radix UI primitives as a dependency for focus handling, layering and keyboard behaviour; the markup and styling around them are ours.';
 
 export const CREDITS = [
   { name: 'shadcn/ui', by: 'shadcn', licence: 'MIT', url: 'https://github.com/shadcn-ui/ui', used: 'The conventions the sections follow (colour variable names, the registry format) and the cn() helper. The pack does not ship cn(); the shadcn CLI adds the project’s own copy. The “Not fitted” preview uses shadcn/ui’s stock neutral theme values.', shipped: 'Conventions only' },
+  { name: 'Radix UI', by: 'WorkOS', licence: 'MIT', url: 'https://github.com/radix-ui/primitives', used: 'The unstyled primitives under the interactive UI components: dialog, drawer, menus, select, popover, tabs, accordion, tooltip, toast, switch, checkbox, radio group and Slot. Imported from the radix-ui package, not copied; each file that uses it says so in its first lines. The website sections do not use it.', shipped: 'Installed as a dependency of the UI components that use it' },
   { name: 'Tailwind CSS', by: 'Tailwind Labs', licence: 'MIT', url: 'https://github.com/tailwindlabs/tailwindcss', used: 'The sections are styled with Tailwind utility classes. Tailwind’s compiler builds the preview stylesheet on this site.', shipped: 'Required in your project' },
   { name: 'clsx', by: 'Luke Edwards', licence: 'MIT', url: 'https://github.com/lukeed/clsx', used: 'Inside cn(), in the previews.', shipped: 'Installed by the shadcn CLI' },
   { name: 'tailwind-merge', by: 'Dany Castillo', licence: 'MIT', url: 'https://github.com/dcastil/tailwind-merge', used: 'Inside cn(), in the previews.', shipped: 'Installed by the shadcn CLI' },
@@ -15,7 +17,7 @@ export const CREDITS = [
   { name: 'IBM Plex Sans', by: 'IBM Corp.', licence: 'SIL Open Font License 1.1', url: 'https://github.com/IBM/plex', used: 'The typeface in the PostHog preview (files from Fontsource).', shipped: 'Previews only' },
   { name: 'Fontsource', by: 'Ayuhito and contributors', licence: 'MIT', url: 'https://github.com/fontsource/fontsource', used: 'The packaged font files for Inter and IBM Plex Sans that the previews serve.', shipped: 'Previews only' },
   { name: 'esbuild', by: 'Evan Wallace', licence: 'MIT', url: 'https://github.com/evanw/esbuild', used: 'Bundles the script that makes the interactive previews work on this site.', shipped: 'Previews only' },
-  { name: 'WAI-ARIA Authoring Practices', by: 'W3C', licence: 'W3C Software and Document License', url: 'https://www.w3.org/WAI/ARIA/apg/', used: 'The keyboard behaviour of the questions list follows the accordion pattern as described. No example code was copied.', shipped: 'Guidance only' },
+  { name: 'WAI-ARIA Authoring Practices', by: 'W3C', licence: 'W3C Software and Document License', url: 'https://www.w3.org/WAI/ARIA/apg/', used: 'The keyboard behaviour of the questions list follows the accordion pattern as described, and the hand-written combobox, command palette, calendar grid and sortable table follow the combobox, grid and table patterns. No example code was copied.', shipped: 'Guidance only' },
 ];
 
 export const NOT_USED = 'Nothing comes from React Bits, Aceternity UI, Hover.dev, Tailwind Plus or Catalyst, 21st.dev, or any paid tier of any library.';
@@ -24,5 +26,5 @@ export const BRAND_NOTE = 'The fitted previews use values designlang read from t
 
 export function creditsMarkdown() {
   const rows = CREDITS.map((c) => `| [${c.name}](${c.url}) | ${c.by} | ${c.licence} | ${c.used} | ${c.shipped} |`).join('\n');
-  return `# Credits\n\n${ORIGINAL}\n\n${NOT_USED}\n\n| Source | By | Licence | How it is used | In the installed pack? |\n| --- | --- | --- | --- | --- |\n${rows}\n\n${BRAND_NOTE}\n`;
+  return `# Credits\n\n${ORIGINAL}\n\n${NOT_USED}\n\n| Source | By | Licence | How it is used | In what you install? |\n| --- | --- | --- | --- | --- |\n${rows}\n\n${BRAND_NOTE}\n`;
 }

@@ -1,0 +1,8 @@
+{
+  "name": "Chart card",
+  "component": "ChartCard",
+  "client": true,
+  "summary": "A card with a title, a period switch, a headline figure, a legend and a chart drawn in SVG and markup from data props: single or grouped bars, a line, or an area, with gridlines, axis labels and a readout of the nearest point.",
+  "access": "The chart is one tab stop: Left and Right move between the points, Home and End jump to the ends, and each point is a button that reads out its label and every series' value. The period switch is a group of toggle buttons with aria-pressed. The same numbers are also in a visually hidden table with a caption, and series differ by fill and line pattern as well as colour.",
+  "radix": false
+}

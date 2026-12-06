@@ -34,13 +34,15 @@ const split = (
         "Phone bookings sit beside online ones",
         "Changes show for everyone at once",
       ]}
+      figure={{ value: "0", label: "double bookings since the day you switch" }}
       link={{ label: "How shared calendars work", href: "#shared-calendars" }}
+      visual="lanes"
     />
   </>
 )
 
 export const demos: Record<string, React.ReactNode> = {
-  "navbar": <Navbar />,
+  "navbar": <div className="min-h-[24rem] bg-background"><Navbar /></div>,
   "announcement-bar": <AnnouncementBar />,
   "hero-product": <HeroProduct />,
   "hero-signup": <HeroSignup />,

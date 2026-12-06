@@ -41,6 +41,7 @@
     "@tailwindcss/cli": "^4.3.5",
     "clsx": "^2.1.1",
     "esbuild": "^0.28.2",
+    "radix-ui": "^1.8.2",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5"
   }

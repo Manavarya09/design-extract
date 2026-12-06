@@ -110,4 +110,22 @@ export const PACK_TOKENS = {
   'tracking-display': 'var(--heading-tracking, -0.025em)',
   'radius-button': 'var(--button-radius, calc(var(--radius) - 2px))',
   'radius-card': 'var(--card-radius, var(--radius))',
+  // Motion. Sections only ever use these behind motion-safe:, so nothing
+  // moves for people who ask for reduced motion.
+  'animate-pack-rise': 'pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both',
+  'animate-pack-marquee': 'pack-marquee var(--marquee-duration, 40s) linear infinite',
+  'animate-pack-marquee-y': 'pack-marquee-y var(--marquee-duration, 40s) linear infinite',
+  'animate-pack-grow': 'pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both',
 };
+
+// The keyframes those animations name, in the shape shadcn's registry `css`
+// field takes. A marquee track holds its items twice and moves by one copy.
+export const PACK_KEYFRAMES = {
+  '@keyframes pack-rise': { from: { opacity: '0', transform: 'translateY(14px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+  '@keyframes pack-marquee': { to: { transform: 'translateX(calc(-100% - var(--marquee-gap, 2rem)))' } },
+  '@keyframes pack-marquee-y': { to: { transform: 'translateY(calc(-100% - var(--marquee-gap, 1rem)))' } },
+  '@keyframes pack-grow': { from: { transform: 'scaleY(0)' }, to: { transform: 'scaleY(1)' } },
+};
+
+export const keyframesCss = (frames = PACK_KEYFRAMES) =>
+  Object.entries(frames).map(([name, steps]) => `${name} { ${Object.entries(steps).map(([at, props]) => `${at} { ${Object.entries(props).map(([k, v]) => `${k}: ${v};`).join(' ')} }`).join(' ')} }`).join('\n');

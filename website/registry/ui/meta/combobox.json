@@ -1,0 +1,8 @@
+{
+  "name": "Combobox",
+  "component": "Combobox",
+  "client": true,
+  "summary": "A text input that filters a list as you type and lets you pick one option. Options can carry a description and a leading mark, the matching letters are emphasised, and there is an empty state for no matches.",
+  "access": "Follows the WAI-ARIA combobox pattern with a listbox popup: focus stays in the input while Up and Down move the active option (aria-activedescendant), Enter chooses it, Escape closes the list and then clears the input, and Home and End jump to the first and last option. The number of matches is announced.",
+  "radix": false
+}

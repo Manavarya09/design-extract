@@ -1,0 +1,8 @@
+{
+  "name": "Stat cards",
+  "component": "StatCards",
+  "client": false,
+  "summary": "Tiles for headline numbers: a label, a value in tabular figures, the change against the last period, and a sparkline drawn in SVG from a series. One tile can be picked out in inverted colours; comfortable and compact densities, as separate tiles or joined into one strip.",
+  "access": "Each tile is a group named by its label. The change is said in words (\"Up 12% on last week\") with an arrow beside it, so it never depends on colour. The sparkline is decorative to the eye and comes with a visually hidden sentence describing the trend.",
+  "radix": false
+}

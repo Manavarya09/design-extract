@@ -1,6 +1,10 @@
 import { renderToString } from "react-dom/server"
 
 import { demos } from "./demos"
+import { uiDemos } from "./ui-demos"
 
-export const slugs = Object.keys(demos)
-export const render = (slug: string) => renderToString(<>{demos[slug]}</>)
+const pages = { ...demos, ...uiDemos }
+
+export const slugs = Object.keys(pages)
+export const uiSlugs = Object.keys(uiDemos)
+export const render = (slug: string) => renderToString(<>{pages[slug]}</>)

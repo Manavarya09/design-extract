@@ -27,6 +27,8 @@ export type PricingTableProps = {
   description?: string
   yearlyNote?: string
   plans?: PricingPlan[]
+  /** What every plan includes, set under the plans. */
+  included?: string[]
   defaultBilling?: "monthly" | "yearly"
   className?: string
 }
@@ -45,36 +47,34 @@ export function PricingTable({
   description = "Every plan includes unlimited bookings and text reminders.",
   yearlyNote = "2 months free",
   plans = defaultPlans,
+  included = ["Unlimited bookings", "No charge per text", "Cancel in settings, any time"],
   defaultBilling = "monthly",
   className,
 }: PricingTableProps) {
   const [billing, setBilling] = React.useState(defaultBilling)
   const name = React.useId()
+  const yearly = billing === "yearly"
 
   return (
     <section className={cn("bg-background text-foreground", className)}>
       <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-          <div>
-            <h2 className="text-title font-pack-display tracking-display text-balance">
-              {title}
-            </h2>
-            <p className="mt-3 text-body text-muted-foreground">
-              {description}
-            </p>
-          </div>
+        <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+          <h2 className="text-title font-pack-display tracking-display text-balance">
+            {title}
+          </h2>
+          <p className="mt-3 text-body text-muted-foreground">{description}</p>
 
-          <fieldset className="flex rounded-button border border-input p-1 text-sm">
+          <fieldset className="mt-8 grid grid-cols-2 rounded-full border border-input bg-card p-1 text-sm">
             <legend className="sr-only">Billing period</legend>
             {(["monthly", "yearly"] as const).map((option) => (
               <label
                 key={option}
                 className={cn(
-                  "flex h-9 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-button)-2px)] px-3.5 font-medium transition-colors motion-reduce:transition-none",
+                  "relative flex h-9 cursor-pointer items-center justify-center gap-2 rounded-full px-5 font-medium transition-colors duration-300 motion-reduce:transition-none",
                   "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
                   billing === option
                     ? "bg-foreground text-background"
-                    : "text-muted-foreground"
+                    : "text-card-foreground hover:bg-background"
                 )}
               >
                 <input
@@ -86,82 +86,121 @@ export function PricingTable({
                   className="sr-only"
                 />
                 {option === "monthly" ? "Monthly" : "Yearly"}
-                {option === "yearly" && yearlyNote ? (
-                  <span className="font-normal">{yearlyNote}</span>
-                ) : null}
               </label>
             ))}
           </fieldset>
+          {yearlyNote ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Pay yearly and get {yearlyNote}.
+            </p>
+          ) : null}
         </div>
 
-        {/* One frame with dividers, so the plans read as a table of choices. */}
-        <ul className="mt-10 grid overflow-hidden rounded-card border border-border lg:grid-cols-3">
-          {plans.map((plan) => (
-            <li
-              key={plan.name}
-              className={cn(
-                "flex flex-col border-border p-6 max-lg:border-b max-lg:last:border-b-0 sm:p-8 lg:border-r lg:last:border-r-0",
-                plan.featured && "bg-card text-card-foreground"
-              )}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xl font-pack-heading tracking-tight">
-                  {plan.name}
-                </h3>
+        <ul className="mt-12 grid items-stretch gap-4 lg:grid-cols-3 lg:gap-5">
+          {plans.map((plan) => {
+            const saving =
+              (parseFloat(plan.monthly.replace(/[^0-9.]/g, "")) -
+                parseFloat(plan.yearly.replace(/[^0-9.]/g, ""))) *
+              12
+            const currency = plan.monthly.replace(/[0-9.,\s]/g, "")
+            return (
+              <li
+                key={plan.name}
+                className={cn(
+                  "relative flex flex-col rounded-card border p-6 sm:p-8",
+                  plan.featured
+                    ? "border-foreground bg-card text-card-foreground shadow-xl lg:-my-4 lg:py-12"
+                    : "border-border"
+                )}
+              >
                 {plan.badge ? (
-                  <span className="rounded-button bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
+                  <span className="absolute -top-3 left-6 inline-flex h-6 items-center rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground sm:left-8">
                     {plan.badge}
                   </span>
                 ) : null}
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {plan.description}
-              </p>
+                <h3 className="text-xl font-pack-heading tracking-tight">
+                  {plan.name}
+                </h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {plan.description}
+                </p>
 
-              <p className="mt-6 flex items-baseline gap-2" aria-live="polite">
-                <span className="text-display font-pack-display tracking-display">
-                  {billing === "monthly" ? plan.monthly : plan.yearly}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  a month{billing === "yearly" ? ", billed yearly" : ""}
-                </span>
-              </p>
+                <p className="mt-6 flex items-baseline gap-2" aria-live="polite">
+                  <span className="text-display font-pack-display tracking-display tabular-nums">
+                    {yearly ? plan.yearly : plan.monthly}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    a month{yearly ? ", billed yearly" : ""}
+                  </span>
+                </p>
+                <p className="mt-1 h-5 text-sm text-muted-foreground">
+                  {yearly && saving > 0 ? (
+                    <>
+                      <s>{plan.monthly}</s> Saves {currency}
+                      {Math.round(saving)} a year
+                    </>
+                  ) : null}
+                </p>
 
-              <ul className="mt-6 flex-1 space-y-2.5 text-sm">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex gap-3">
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 16 16"
-                      className="mt-0.5 size-4 shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M2.5 8.5 6 12l7.5-8" />
-                    </svg>
-                    {feature}
-                  </li>
-                ))}
-              </ul>
+                <a
+                  href={plan.cta.href}
+                  className={cn(
+                    "mt-6 inline-flex h-11 items-center justify-center rounded-button px-5 text-sm font-medium transition-colors motion-reduce:transition-none",
+                    plan.featured
+                      ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                      : "border border-input hover:bg-card",
+                    focus
+                  )}
+                >
+                  {plan.cta.label}
+                </a>
 
-              <a
-                href={plan.cta.href}
-                className={cn(
-                  "mt-8 inline-flex h-11 items-center justify-center rounded-button px-5 text-sm font-medium transition-colors motion-reduce:transition-none",
-                  plan.featured
-                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                    : "border border-input hover:bg-card",
-                  focus
-                )}
-              >
-                {plan.cta.label}
-              </a>
-            </li>
-          ))}
+                <ul className="mt-7 flex-1 space-y-3 border-t border-border pt-6 text-sm">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex gap-3">
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "mt-px grid size-5 shrink-0 place-items-center rounded-full",
+                          plan.featured
+                            ? "bg-primary text-primary-foreground"
+                            : "border border-input"
+                        )}
+                      >
+                        <svg
+                          viewBox="0 0 12 12"
+                          className="size-2.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="m2.5 6.5 2.5 2.5 4.5-5.5" />
+                        </svg>
+                      </span>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            )
+          })}
         </ul>
+
+        {included.length ? (
+          <ul className="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm text-muted-foreground">
+            {included.map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 rounded-full bg-primary"
+                />
+                {item}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </section>
   )

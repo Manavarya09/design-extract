@@ -4,6 +4,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fittedThemes } from './registry.js';
+import { getItem } from './catalog.js';
 
 const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(process.cwd(), 'website');
 const readability = JSON.parse(readFileSync(join(WEB, 'lib/library/readability.json'), 'utf8'));
@@ -33,8 +34,9 @@ export function readabilityRows(slug) {
   });
 }
 
-export function readabilitySummary() {
-  const pages = Object.entries(readability.sections).filter(([slug]) => slug !== 'all');
+export function readabilitySummary(kind) {
+  // kind: 'section' or 'ui' counts only those pages; left out, all of them.
+  const pages = Object.entries(readability.sections).filter(([slug]) => slug !== 'all' && (!kind || getItem(slug)?.kind === kind));
   const fitted = pages.flatMap(([, themes]) => Object.entries(themes).filter(([k]) => k !== 'none').map(([, m]) => m));
   const stock = pages.map(([, themes]) => themes.none).filter(Boolean);
   return {

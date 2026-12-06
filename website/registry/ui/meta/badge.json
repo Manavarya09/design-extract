@@ -1,0 +1,8 @@
+{
+  "name": "Badge",
+  "component": "Badge",
+  "client": false,
+  "summary": "A status label in four looks (solid accent, inverted, outline, subtle panel), three sizes and pill or tag corners, with an optional dot or icon. It also comes as a removable chip and as a count that caps at 99+.",
+  "access": "A badge is plain text, so it is read in place; dots and icons are hidden from screen readers and no status relies on colour alone. The remove control is a real button named after the label it removes, reachable with Tab and pressed with Enter or Space. A capped count still reads out the real number and what it counts.",
+  "radix": false
+}
