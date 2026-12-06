@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "footer",
+  "type": "registry:block",
+  "title": "Footer with link columns",
+  "description": "Brand and one sentence, four columns of links, and a legal row.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/footer.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/footer.tsx",
+      "content": "// designlang Website pack: footer with link columns.\n// Written for the pack; no third-party code.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type FooterColumn = {\n  title: string\n  links: { label: string; href: string }[]\n}\n\nexport type FooterProps = {\n  brand?: string\n  blurb?: string\n  columns?: FooterColumn[]\n  legal?: { label: string; href: string }[]\n  /** The line after the year, usually the company's legal name. */\n  owner?: string\n  year?: number\n  className?: string\n}\n\nconst defaultColumns: FooterColumn[] = [\n  { title: \"Product\", links: [{ label: \"Online booking\", href: \"#booking\" }, { label: \"Reminders\", href: \"#reminders\" }, { label: \"Waiting list\", href: \"#waiting-list\" }, { label: \"Pricing\", href: \"#pricing\" }] },\n  { title: \"For\", links: [{ label: \"Dental practices\", href: \"#dental\" }, { label: \"Physiotherapy\", href: \"#physio\" }, { label: \"GP surgeries\", href: \"#gp\" }, { label: \"Vets\", href: \"#vets\" }] },\n  { title: \"Help\", links: [{ label: \"Setting up\", href: \"#setup\" }, { label: \"Importing a calendar\", href: \"#import\" }, { label: \"Service status\", href: \"#status\" }, { label: \"Contact\", href: \"#contact\" }] },\n  { title: \"Company\", links: [{ label: \"About\", href: \"#about\" }, { label: \"Customers\", href: \"#customers\" }, { label: \"Careers\", href: \"#careers\" }] },\n]\n\nconst focus =\n  \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n\nexport function Footer({\n  brand = \"Harbor\",\n  blurb = \"Online booking, reminders and a waiting list for clinics of one to fifty rooms.\",\n  columns = defaultColumns,\n  legal = [{ label: \"Privacy\", href: \"#privacy\" }, { label: \"Terms\", href: \"#terms\" }, { label: \"Security\", href: \"#security\" }],\n  owner = \"Harbor Scheduling Ltd\",\n  year = new Date().getFullYear(),\n  className,\n}: FooterProps) {\n  return (\n    <footer\n      className={cn(\n        \"border-t border-border bg-background text-foreground\",\n        className\n      )}\n    >\n      <div className=\"mx-auto w-full max-w-6xl px-5 pb-8 pt-14 sm:px-8\">\n        <div className=\"grid gap-x-10 gap-y-12 lg:grid-cols-12\">\n          <div className=\"lg:col-span-4\">\n            <p className=\"flex items-center gap-2.5 text-lg font-heading tracking-tight\">\n              <span\n                aria-hidden=\"true\"\n                className=\"grid size-7 place-items-center rounded-button bg-primary\"\n              >\n                <span className=\"size-2.5 rounded-full bg-primary-foreground\" />\n              </span>\n              {brand}\n            </p>\n            <p className=\"mt-4 max-w-[34ch] text-sm leading-relaxed text-muted-foreground\">\n              {blurb}\n            </p>\n          </div>\n\n          <div className=\"grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4 lg:col-span-8\">\n            {columns.map((column) => (\n              <nav key={column.title} aria-label={column.title}>\n                <h2 className=\"text-sm font-medium\">{column.title}</h2>\n                <ul className=\"mt-4 space-y-3 text-sm text-muted-foreground\">\n                  {column.links.map((link) => (\n                    <li key={link.label}>\n                      <a\n                        href={link.href}\n                        className={cn(\n                          \"rounded-button transition-colors hover:text-foreground motion-reduce:transition-none\",\n                          focus\n                        )}\n                      >\n                        {link.label}\n                      </a>\n                    </li>\n                  ))}\n                </ul>\n              </nav>\n            ))}\n          </div>\n        </div>\n\n        <div className=\"mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-border pt-6 text-sm text-muted-foreground\">\n          <p>\n            © {year} {owner}\n          </p>\n          <ul className=\"flex flex-wrap gap-x-6 gap-y-2\">\n            {legal.map((link) => (\n              <li key={link.label}>\n                <a\n                  href={link.href}\n                  className={cn(\n                    \"rounded-button transition-colors hover:text-foreground motion-reduce:transition-none\",\n                    focus\n                  )}\n                >\n                  {link.label}\n                </a>\n              </li>\n            ))}\n          </ul>\n        </div>\n      </div>\n    </footer>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-display": "var(--heading-weight, 700)",
+      "font-weight-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))"
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Closing the sale",
+    "client": false
+  }
+}

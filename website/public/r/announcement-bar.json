@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "announcement-bar",
+  "type": "registry:block",
+  "title": "Announcement bar",
+  "description": "One line across the top of the page, with a link and a dismiss button.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/announcement-bar.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/announcement-bar.tsx",
+      "content": "\"use client\"\n\n// designlang Website pack: announcement bar.\n// Written for the pack; no third-party code.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type AnnouncementBarProps = {\n  label?: string\n  message?: string\n  link?: { label: string; href: string }\n  dismissible?: boolean\n  onDismiss?: () => void\n  className?: string\n}\n\nexport function AnnouncementBar({\n  label = \"New\",\n  message = \"Shared calendars are here. One view for every room and every clinician.\",\n  link = { label: \"See how it works\", href: \"#shared-calendars\" },\n  dismissible = true,\n  onDismiss,\n  className,\n}: AnnouncementBarProps) {\n  const [shown, setShown] = React.useState(true)\n  if (!shown) return null\n\n  return (\n    <aside\n      aria-label=\"Announcement\"\n      className={cn(\"bg-foreground text-background\", className)}\n    >\n      <div className=\"mx-auto flex w-full max-w-6xl items-start gap-3 px-5 py-2.5 text-sm sm:items-center sm:px-8\">\n        {label ? (\n          <span className=\"mt-0.5 shrink-0 rounded-button bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground sm:mt-0\">\n            {label}\n          </span>\n        ) : null}\n        <p className=\"min-w-0 flex-1 leading-snug\">\n          {message}{\" \"}\n          {link ? (\n            <a\n              href={link.href}\n              className=\"whitespace-nowrap font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background\"\n            >\n              {link.label}\n            </a>\n          ) : null}\n        </p>\n        {dismissible ? (\n          <button\n            type=\"button\"\n            aria-label=\"Dismiss announcement\"\n            onClick={() => {\n              setShown(false)\n              onDismiss?.()\n            }}\n            className=\"-mr-2 grid size-8 shrink-0 place-items-center rounded-button focus-visible:outline-2 focus-visible:outline-background\"\n          >\n            <svg\n              aria-hidden=\"true\"\n              viewBox=\"0 0 16 16\"\n              className=\"size-3.5\"\n              fill=\"none\"\n              stroke=\"currentColor\"\n              strokeWidth=\"1.5\"\n              strokeLinecap=\"round\"\n            >\n              <path d=\"M3.5 3.5l9 9M12.5 3.5l-9 9\" />\n            </svg>\n          </button>\n        ) : null}\n      </div>\n    </aside>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-display": "var(--heading-weight, 700)",
+      "font-weight-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))"
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Top of the page",
+    "client": true
+  }
+}

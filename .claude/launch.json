@@ -39,6 +39,32 @@
         "8788"
       ],
       "port": 8788
+    },
+    {
+      "name": "library-previews",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4100",
+        "--directory",
+        "website/public"
+      ],
+      "port": 4100
+    },
+    {
+      "name": "library-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "website",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "4200"
+      ],
+      "port": 4200
     }
   ]
 }

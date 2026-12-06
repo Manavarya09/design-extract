@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "feature-grid",
+  "type": "registry:block",
+  "title": "Feature grid",
+  "description": "One feature in a large panel with a picture, four more as ruled text. No icons.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/feature-grid.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/feature-grid.tsx",
+      "content": "// designlang Website pack: feature grid.\n// Written for the pack; no third-party code.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type FeatureGridItem = { title: string; description: string }\n\nexport type FeatureGridProps = {\n  title?: string\n  description?: string\n  /** The one feature given the large cell. */\n  lead?: FeatureGridItem\n  /** Shown at the foot of the large cell. The drawn text message is a stand-in. */\n  leadVisual?: React.ReactNode\n  features?: FeatureGridItem[]\n  className?: string\n}\n\nconst defaultFeatures: FeatureGridItem[] = [\n  { title: \"Online booking\", description: \"Patients choose from the times you open, on any device, without an account.\" },\n  { title: \"Waiting list\", description: \"A cancelled slot is offered to the next person in line, in the order they joined.\" },\n  { title: \"Shared calendars\", description: \"One view for every room and clinician, so nobody is booked twice.\" },\n  { title: \"Intake forms\", description: \"Questions are answered before the visit and arrive attached to the booking.\" },\n]\n\nexport function FeatureGrid({\n  title = \"Everything between “I need an appointment” and the visit\",\n  description = \"Four parts that work together, and one that most clinics switch on first.\",\n  lead = {\n    title: \"Reminders that get answered\",\n    description: \"A text the day before, with one tap to confirm or move. No-shows drop without a phone call.\",\n  },\n  leadVisual,\n  features = defaultFeatures,\n  className,\n}: FeatureGridProps) {\n  return (\n    <section className={cn(\"bg-background text-foreground\", className)}>\n      <div className=\"mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24\">\n        <div className=\"grid gap-x-12 gap-y-4 lg:grid-cols-12 lg:items-end\">\n          <h2 className=\"text-title font-display tracking-display text-balance lg:col-span-7\">\n            {title}\n          </h2>\n          <p className=\"text-body text-muted-foreground lg:col-span-5\">\n            {description}\n          </p>\n        </div>\n\n        <div className=\"mt-12 grid gap-x-10 gap-y-10 lg:grid-cols-12\">\n          <div className=\"flex flex-col justify-between gap-10 rounded-card border border-border bg-card p-6 text-card-foreground sm:p-8 lg:col-span-5\">\n            <div>\n              <h3 className=\"text-xl font-heading tracking-tight\">\n                {lead.title}\n              </h3>\n              <p className=\"mt-2 max-w-[40ch] text-body text-muted-foreground\">\n                {lead.description}\n              </p>\n            </div>\n            {leadVisual ?? <ReminderMessage />}\n          </div>\n\n          <ul className=\"grid content-start gap-x-10 sm:grid-cols-2 lg:col-span-7\">\n            {features.map((feature) => (\n              <li key={feature.title} className=\"border-t border-border py-6\">\n                <h3 className=\"text-lg font-heading tracking-tight\">\n                  {feature.title}\n                </h3>\n                <p className=\"mt-2 text-sm leading-relaxed text-muted-foreground\">\n                  {feature.description}\n                </p>\n              </li>\n            ))}\n          </ul>\n        </div>\n      </div>\n    </section>\n  )\n}\n\nfunction ReminderMessage() {\n  return (\n    <div\n      role=\"img\"\n      aria-label=\"A reminder text with buttons to confirm or move the appointment\"\n      className=\"max-w-xs text-sm\"\n    >\n      <p className=\"mb-2 text-xs text-muted-foreground\">Tuesday, 17:00</p>\n      <div className=\"rounded-card rounded-bl-none border border-border bg-background p-3.5 text-foreground\">\n        Hello Amara, you are booked with Dr Reyes tomorrow at 09:30. Can you\n        still make it?\n      </div>\n      <div className=\"mt-2 flex gap-2\">\n        <span className=\"rounded-button bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground\">\n          Yes, see you then\n        </span>\n        <span className=\"rounded-button border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground\">\n          Move it\n        </span>\n      </div>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-display": "var(--heading-weight, 700)",
+      "font-weight-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))"
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Explaining the product",
+    "client": false
+  }
+}

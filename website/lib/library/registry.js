@@ -1,0 +1,69 @@
+// Builds the shadcn registry for the Website pack: one item per section, one
+// item that pulls in all of them, and one theme item per fitted brand. The
+// schema is shadcn's (https://ui.shadcn.com/schema/registry-item.json).
+// scripts/build-library.mjs writes the result to public/r/.
+
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { SECTIONS } from './sections.js';
+import { publishedBrands } from '../brands/brands.js';
+import { fitBrand, PICKS } from '../packs/fit.js';
+import { themeFor, themeItem, PACK_TOKENS } from '../packs/theme.js';
+
+export const REGISTRY_URL = 'https://designlang.app/r';
+const ITEM_SCHEMA = 'https://ui.shadcn.com/schema/registry-item.json';
+
+export function fittedThemes() {
+  const brands = publishedBrands();
+  return Object.keys(PICKS).map((key) => {
+    const brand = brands.find((b) => b.page === key);
+    return themeFor(fitBrand(brand), brand);
+  });
+}
+
+const sectionItem = (s, web, withContent) => ({
+  $schema: ITEM_SCHEMA,
+  name: s.slug,
+  type: 'registry:block',
+  title: s.name,
+  description: s.summary,
+  author: 'designlang <https://designlang.app>',
+  registryDependencies: ['utils'],
+  files: [{
+    path: s.file,
+    type: 'registry:component',
+    target: `@components/website-pack/${s.slug}.tsx`,
+    ...(withContent ? { content: readFileSync(join(web, s.file), 'utf8') } : {}),
+  }],
+  // The type and corner tokens the section reads. The same on every section,
+  // so installing several writes them once.
+  cssVars: { theme: PACK_TOKENS },
+  categories: ['website-pack'],
+  meta: { group: s.group, client: s.client },
+});
+
+// url: where the built items are served from, so the pack item can name them.
+export function buildRegistry({ web = process.cwd(), url = REGISTRY_URL } = {}) {
+  const sections = SECTIONS.map((s) => sectionItem(s, web, true));
+  const pack = {
+    $schema: ITEM_SCHEMA,
+    name: 'website-pack',
+    type: 'registry:block',
+    title: 'Website pack',
+    description: `All ${SECTIONS.length} website sections in one install.`,
+    author: 'designlang <https://designlang.app>',
+    registryDependencies: SECTIONS.map((s) => `${url}/${s.slug}.json`),
+    categories: ['website-pack'],
+  };
+  const themes = fittedThemes().map(themeItem);
+  const items = [...sections, pack, ...themes];
+  const index = {
+    $schema: 'https://ui.shadcn.com/schema/registry.json',
+    name: 'designlang',
+    homepage: 'https://designlang.app/library',
+    items: [...SECTIONS.map((s) => sectionItem(s, web, false)), pack, ...themes].map(({ $schema, ...item }) => item),
+  };
+  return { items, index };
+}
+
+export const installCommand = (name, url = REGISTRY_URL) => `npx shadcn@latest add ${url}/${name}.json`;

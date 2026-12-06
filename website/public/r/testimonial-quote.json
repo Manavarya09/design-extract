@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "testimonial-quote",
+  "type": "registry:block",
+  "title": "Testimonial quote",
+  "description": "One long quote with its author, and the result it led to beside it.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/testimonial-quote.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/testimonial-quote.tsx",
+      "content": "// designlang Website pack: testimonial quote.\n// Written for the pack; no third-party code. The person and clinic are made up.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type TestimonialQuoteProps = {\n  quote?: string\n  name?: string\n  role?: string\n  /** An image URL. Without it the initials are shown. */\n  avatar?: string\n  result?: { value: string; label: string }\n  className?: string\n}\n\nconst initialsOf = (name: string) =>\n  name\n    .split(/\\s+/)\n    .map((part) => part[0])\n    .slice(0, 2)\n    .join(\"\")\n\nexport function TestimonialQuote({\n  quote = \"We stopped calling people to confirm. The reminders did it for us in the first week, and the waiting list filled the gaps we used to lose.\",\n  name = \"Priya Raman\",\n  role = \"Practice manager, Northgate Dental\",\n  avatar,\n  result = { value: \"14% to 5%\", label: \"No-shows, three months before and after\" },\n  className,\n}: TestimonialQuoteProps) {\n  return (\n    <section className={cn(\"bg-background text-foreground\", className)}>\n      <figure className=\"mx-auto grid w-full max-w-6xl gap-x-16 gap-y-10 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:py-24\">\n        <div className=\"border-l-2 border-primary pl-6 sm:pl-8 lg:col-span-8\">\n          <blockquote className=\"text-title font-display tracking-display text-pretty\">\n            <p>“{quote}”</p>\n          </blockquote>\n          <figcaption className=\"mt-8 flex items-center gap-3.5\">\n            {avatar ? (\n              <img\n                src={avatar}\n                alt=\"\"\n                className=\"size-11 rounded-full object-cover\"\n              />\n            ) : (\n              <span\n                aria-hidden=\"true\"\n                className=\"grid size-11 shrink-0 place-items-center rounded-full bg-primary text-sm font-medium text-primary-foreground\"\n              >\n                {initialsOf(name)}\n              </span>\n            )}\n            <span className=\"text-sm\">\n              <span className=\"block font-medium\">{name}</span>\n              <span className=\"block text-muted-foreground\">{role}</span>\n            </span>\n          </figcaption>\n        </div>\n\n        {result ? (\n          <div className=\"self-end rounded-card border border-border bg-card p-6 text-card-foreground lg:col-span-4\">\n            <p className=\"text-3xl font-display tracking-display\">\n              {result.value}\n            </p>\n            <p className=\"mt-2 text-sm text-muted-foreground\">{result.label}</p>\n          </div>\n        ) : null}\n      </figure>\n    </section>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-display": "var(--heading-weight, 700)",
+      "font-weight-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))"
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Building trust",
+    "client": false
+  }
+}

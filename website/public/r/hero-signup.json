@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hero-signup",
+  "type": "registry:block",
+  "title": "Hero with sign-up form",
+  "description": "A full-width headline, an email form, and three facts set as a list.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/hero-signup.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/hero-signup.tsx",
+      "content": "\"use client\"\n\n// designlang Website pack: hero with sign-up form.\n// Written for the pack; no third-party code.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type HeroSignupProps = {\n  title?: string\n  description?: string\n  fieldLabel?: string\n  placeholder?: string\n  submitLabel?: string\n  note?: string\n  doneMessage?: string\n  facts?: { term: string; detail: string }[]\n  /** Called with the email. Without it the form only shows the done message. */\n  onSubmit?: (email: string) => void | Promise<void>\n  className?: string\n}\n\nconst defaultFacts = [\n  { term: \"14 days free\", detail: \"Every feature, no card.\" },\n  { term: \"Bring your calendar\", detail: \"Import from Google, Outlook or a spreadsheet.\" },\n  { term: \"Leave when you like\", detail: \"Cancel in settings and export your bookings.\" },\n]\n\nexport function HeroSignup({\n  title = \"Open your clinic for online booking this week\",\n  description = \"Enter your work email and we will set up a booking page with your opening hours. You can take the first appointment today.\",\n  fieldLabel = \"Work email\",\n  placeholder = \"you@clinic.com\",\n  submitLabel = \"Create my booking page\",\n  note = \"We send one email to confirm the address. Nothing else unless you ask.\",\n  doneMessage = \"Check your inbox. The confirmation link is on its way.\",\n  facts = defaultFacts,\n  onSubmit,\n  className,\n}: HeroSignupProps) {\n  const [done, setDone] = React.useState(false)\n  const fieldId = React.useId()\n  const noteId = React.useId()\n\n  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    const email = String(new FormData(event.currentTarget).get(\"email\") ?? \"\")\n    await onSubmit?.(email)\n    setDone(true)\n  }\n\n  return (\n    <section className={cn(\"bg-background text-foreground\", className)}>\n      <div className=\"mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24\">\n        <h1 className=\"max-w-[17ch] text-display font-display tracking-display text-balance\">\n          {title}\n        </h1>\n\n        <div className=\"mt-10 grid gap-x-16 gap-y-12 lg:grid-cols-12\">\n          <div className=\"lg:col-span-7\">\n            <p className=\"max-w-[52ch] text-body text-muted-foreground\">\n              {description}\n            </p>\n\n            <form onSubmit={handleSubmit} className=\"mt-8 max-w-xl\">\n              <label htmlFor={fieldId} className=\"text-sm font-medium\">\n                {fieldLabel}\n              </label>\n              <div className=\"mt-2 flex flex-col gap-2.5 sm:flex-row\">\n                <input\n                  id={fieldId}\n                  name=\"email\"\n                  type=\"email\"\n                  required\n                  autoComplete=\"email\"\n                  placeholder={placeholder}\n                  aria-describedby={noteId}\n                  className=\"h-12 w-full min-w-0 rounded-button sm:flex-1 border border-input bg-background px-4 text-base placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n                />\n                <button\n                  type=\"submit\"\n                  className=\"h-12 shrink-0 rounded-button bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none\"\n                >\n                  {submitLabel}\n                </button>\n              </div>\n              <p id={noteId} className=\"mt-3 text-sm text-muted-foreground\">\n                {note}\n              </p>\n              <p role=\"status\" className=\"mt-3 text-sm font-medium\">\n                {done ? doneMessage : null}\n              </p>\n            </form>\n          </div>\n\n          <dl className=\"self-start border-t border-border lg:col-span-5\">\n            {facts.map((fact) => (\n              <div\n                key={fact.term}\n                className=\"grid grid-cols-[10rem_1fr] gap-4 border-b border-border py-4 text-sm max-sm:grid-cols-1 max-sm:gap-1\"\n              >\n                <dt className=\"font-heading\">{fact.term}</dt>\n                <dd className=\"text-muted-foreground\">{fact.detail}</dd>\n              </div>\n            ))}\n          </dl>\n        </div>\n      </div>\n    </section>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-display": "var(--heading-weight, 700)",
+      "font-weight-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))"
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Top of the page",
+    "client": true
+  }
+}

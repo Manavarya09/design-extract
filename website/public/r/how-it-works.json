@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "how-it-works",
+  "type": "registry:block",
+  "title": "How it works steps",
+  "description": "Three numbered steps in a row; a vertical line of steps on a phone.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/how-it-works.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/how-it-works.tsx",
+      "content": "// designlang Website pack: how it works steps.\n// Written for the pack; no third-party code.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type HowItWorksStep = { title: string; description: string; time?: string }\n\nexport type HowItWorksProps = {\n  title?: string\n  steps?: HowItWorksStep[]\n  className?: string\n}\n\nconst defaultSteps: HowItWorksStep[] = [\n  { title: \"Set your hours\", description: \"Tell Harbor when each room and clinician is open. Import an existing calendar if you have one.\", time: \"About 20 minutes\" },\n  { title: \"Share your booking page\", description: \"Put the link on your site, in your email footer and on the door. Patients book without calling.\", time: \"One link\" },\n  { title: \"Let the reminders run\", description: \"Texts go out the day before. Cancellations go to the waiting list. You see it all in one calendar.\", time: \"Nothing to do\" },\n]\n\nexport function HowItWorks({\n  title = \"Running by this afternoon\",\n  steps = defaultSteps,\n  className,\n}: HowItWorksProps) {\n  return (\n    <section className={cn(\"bg-background text-foreground\", className)}>\n      <div className=\"mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24\">\n        <h2 className=\"text-title font-display tracking-display text-balance\">\n          {title}\n        </h2>\n\n        {/* A real sequence, so the steps are an ordered list and are numbered. */}\n        <ol className=\"mt-12 grid md:grid-cols-3\">\n          {steps.map((step, index) => (\n            <li\n              key={step.title}\n              className=\"relative border-l border-border pb-10 pl-6 last:pb-0 md:border-l-0 md:border-t md:pb-0 md:pl-0 md:pr-10 md:pt-8\"\n            >\n              <span\n                aria-hidden=\"true\"\n                className=\"absolute -left-px top-0 h-8 w-px bg-primary md:-top-px md:left-0 md:h-px md:w-12\"\n              />\n              <p\n                aria-hidden=\"true\"\n                className=\"text-display font-display tracking-display text-muted-foreground\"\n              >\n                {index + 1}\n              </p>\n              <h3 className=\"mt-4 text-xl font-heading tracking-tight\">\n                {step.title}\n              </h3>\n              <p className=\"mt-2 max-w-[36ch] text-sm leading-relaxed text-muted-foreground\">\n                {step.description}\n              </p>\n              {step.time ? (\n                <p className=\"mt-4 text-sm font-medium\">{step.time}</p>\n              ) : null}\n            </li>\n          ))}\n        </ol>\n      </div>\n    </section>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-display": "var(--heading-weight, 700)",
+      "font-weight-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))"
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Explaining the product",
+    "client": false
+  }
+}

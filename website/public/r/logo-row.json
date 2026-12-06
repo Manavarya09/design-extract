@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "logo-row",
+  "type": "registry:block",
+  "title": "Logo row",
+  "description": "A short statement and six customer names. Takes image logos when you have them.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/logo-row.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/logo-row.tsx",
+      "content": "// designlang Website pack: logo row.\n// Written for the pack; no third-party code. The names and marks are made up;\n// pass your customers' logos through `logos`.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type LogoRowItem = {\n  name: string\n  /** An image URL. Without it the name is set as a wordmark. */\n  src?: string\n}\n\nexport type LogoRowProps = {\n  statement?: string\n  logos?: LogoRowItem[]\n  className?: string\n}\n\nconst defaultLogos: LogoRowItem[] = [\n  { name: \"Northgate Dental\" },\n  { name: \"Alder Physio\" },\n  { name: \"Kestrel Vets\" },\n  { name: \"Lumen Eye Care\" },\n  { name: \"Brook Street GP\" },\n  { name: \"Tidewater Clinic\" },\n]\n\n// Six plain marks, drawn to stand beside a wordmark until real logos arrive.\nconst marks = [\n  <circle key=\"a\" cx=\"8\" cy=\"8\" r=\"6\" />,\n  <path key=\"b\" d=\"M2 14 8 2l6 12z\" />,\n  <rect key=\"c\" x=\"2.5\" y=\"2.5\" width=\"11\" height=\"11\" rx=\"2.5\" />,\n  <path key=\"d\" d=\"M8 2a6 6 0 1 0 6 6h-6z\" />,\n  <path key=\"e\" d=\"M2 3h5v10H2zM9 3h5v10H9z\" />,\n  <path key=\"f\" d=\"M8 1.5 14.5 8 8 14.5 1.5 8z\" />,\n]\n\nexport function LogoRow({\n  statement = \"1,200 clinics take their bookings through Harbor\",\n  logos = defaultLogos,\n  className,\n}: LogoRowProps) {\n  return (\n    <section\n      className={cn(\n        \"border-y border-border bg-background text-foreground\",\n        className\n      )}\n    >\n      <div className=\"mx-auto grid w-full max-w-6xl items-center gap-x-12 gap-y-6 px-5 py-10 sm:px-8 lg:grid-cols-[14rem_1fr]\">\n        <p className=\"text-sm text-muted-foreground lg:max-w-[22ch]\">\n          {statement}\n        </p>\n        <ul className=\"grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-3\">\n          {logos.map((logo, index) => (\n            <li key={logo.name} className=\"flex items-center gap-2.5\">\n              {logo.src ? (\n                <img src={logo.src} alt={logo.name} className=\"h-7 w-auto\" />\n              ) : (\n                <>\n                  <svg\n                    aria-hidden=\"true\"\n                    viewBox=\"0 0 16 16\"\n                    className=\"size-4 shrink-0 fill-muted-foreground\"\n                  >\n                    {marks[index % marks.length]}\n                  </svg>\n                  <span className=\"truncate text-sm font-heading tracking-tight text-muted-foreground sm:text-base\">\n                    {logo.name}\n                  </span>\n                </>\n              )}\n            </li>\n          ))}\n        </ul>\n      </div>\n    </section>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-display": "var(--heading-weight, 700)",
+      "font-weight-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))"
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Top of the page",
+    "client": false
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "testimonial-wall",
+  "type": "registry:block",
+  "title": "Testimonial wall",
+  "description": "Six quotes of different lengths in columns, one picked out in inverted colours.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/testimonial-wall.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/testimonial-wall.tsx",
+      "content": "// designlang Website pack: testimonial wall.\n// Written for the pack; no third-party code. The people and clinics are made up.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type TestimonialWallItem = {\n  quote: string\n  name: string\n  role: string\n  /** One or two quotes can be picked out with the inverted colours. */\n  featured?: boolean\n}\n\nexport type TestimonialWallProps = {\n  title?: string\n  description?: string\n  testimonials?: TestimonialWallItem[]\n  className?: string\n}\n\nconst defaultTestimonials: TestimonialWallItem[] = [\n  { quote: \"The phone rings half as much. That is the whole review.\", name: \"Marcus Oyelaran\", role: \"Owner, Alder Physio\" },\n  { quote: \"I was sure our older patients would not book online. Two thirds of them did in the first month, mostly in the evening after we had closed. The rest still call, and that is fine, because now we have time to answer.\", name: \"Dr Ingrid Solberg\", role: \"GP partner, Brook Street GP\", featured: true },\n  { quote: \"Setting up took one afternoon, including importing three years of appointments from a spreadsheet.\", name: \"Tomás Rivera\", role: \"Office lead, Lumen Eye Care\" },\n  { quote: \"A cancellation at 7am used to be a hole in the day. Now it is usually filled before I have parked.\", name: \"Aiko Tanabe\", role: \"Veterinary surgeon, Kestrel Vets\" },\n  { quote: \"We run four rooms and eleven clinicians. Having one calendar that everyone trusts ended a daily argument.\", name: \"Femi Adeyemi\", role: \"Operations, Tidewater Clinic\" },\n  { quote: \"Intake forms arrive before the patient does. Appointments start on time.\", name: \"Claire Dubois\", role: \"Nurse practitioner, Northgate Dental\" },\n]\n\nexport function TestimonialWall({\n  title = \"From the people at the front desk\",\n  description = \"Unedited, from clinics that have used Harbor for at least six months.\",\n  testimonials = defaultTestimonials,\n  className,\n}: TestimonialWallProps) {\n  return (\n    <section className={cn(\"bg-background text-foreground\", className)}>\n      <div className=\"mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24\">\n        <h2 className=\"text-title font-display tracking-display text-balance\">\n          {title}\n        </h2>\n        <p className=\"mt-3 max-w-[52ch] text-body text-muted-foreground\">\n          {description}\n        </p>\n\n        {/* CSS columns: quotes keep their own height and read top to bottom. */}\n        <ul className=\"mt-12 columns-1 gap-5 sm:columns-2 lg:columns-3\">\n          {testimonials.map((item) => (\n            <li key={item.name} className=\"mb-5 break-inside-avoid\">\n              <figure\n                className={cn(\n                  \"rounded-card border p-6\",\n                  item.featured\n                    ? \"border-foreground bg-foreground text-background\"\n                    : \"border-border bg-card text-card-foreground\"\n                )}\n              >\n                <blockquote\n                  className={cn(\n                    \"text-pretty\",\n                    item.featured\n                      ? \"text-xl font-heading tracking-tight\"\n                      : \"text-body\"\n                  )}\n                >\n                  <p>“{item.quote}”</p>\n                </blockquote>\n                <figcaption className=\"mt-5 text-sm\">\n                  <span className=\"block font-medium\">{item.name}</span>\n                  <span\n                    className={cn(\n                      \"block\",\n                      !item.featured && \"text-muted-foreground\"\n                    )}\n                  >\n                    {item.role}\n                  </span>\n                </figcaption>\n              </figure>\n            </li>\n          ))}\n        </ul>\n      </div>\n    </section>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-display": "var(--heading-weight, 700)",
+      "font-weight-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))"
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Building trust",
+    "client": false
+  }
+}
