@@ -49,7 +49,7 @@ for (const { slug, kind } of [...ALL_ITEMS, { slug: 'all' }]) {
   out[slug] = {};
   // An effect is also measured on the dark stage, where it opens, and a
   // mobile screen in the same dark colours.
-  for (const theme of kind === 'fx' || kind === 'app' ? ['dl', ...THEME_KEYS] : THEME_KEYS) jobs.push({ slug, theme });
+  for (const theme of kind === 'fx' || kind === 'motion' || kind === 'app' ? ['dl', ...THEME_KEYS] : THEME_KEYS) jobs.push({ slug, theme });
 }
 async function run({ slug, theme }) {
   const all = { text: [], buttons: [], fields: [], images: 0 };

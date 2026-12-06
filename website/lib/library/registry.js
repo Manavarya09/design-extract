@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { SECTIONS } from './sections.js';
 import { UI_ITEMS } from './ui.js';
 import { FX_ITEMS, FX_KIT } from './effects.js';
+import { MOTION_ITEMS, MOTION_KIT } from './motion.js';
 import { publishedBrands } from '../brands/brands.js';
 import { fitBrand, PICKS } from '../packs/fit.js';
 import { themeFor, themeItem, PACK_TOKENS, PACK_KEYFRAMES } from '../packs/theme.js';
@@ -93,6 +94,26 @@ const fxItem = (e, web, withContent) => ({
   meta: { group: e.group, client: true },
 });
 
+// A motion. One file plus the kit, like an effect; it needs no package.
+const motionItem = (m, web, withContent) => ({
+  $schema: ITEM_SCHEMA,
+  name: m.slug,
+  type: 'registry:ui',
+  title: m.name,
+  description: m.summary,
+  author: 'designlang <https://designlang.app>',
+  registryDependencies: ['utils'],
+  files: [m.file, ...(m.kit ? [MOTION_KIT] : [])].map((path) => ({
+    path,
+    type: 'registry:component',
+    target: `@components/motion/${path.replace('registry/motion/', '')}`,
+    ...(withContent ? { content: readFileSync(join(web, path), 'utf8') } : {}),
+  })),
+  cssVars: { theme: PACK_TOKENS },
+  categories: ['motion'],
+  meta: { group: m.group, client: true },
+});
+
 // url: where the built items are served from, so the pack item can name them.
 export function buildRegistry({ web = process.cwd(), url = REGISTRY_URL } = {}) {
   const sections = SECTIONS.map((s) => sectionItem(s, web, true));
@@ -109,12 +130,13 @@ export function buildRegistry({ web = process.cwd(), url = REGISTRY_URL } = {}) 
   const themes = fittedThemes().map(themeItem);
   const ui = UI_ITEMS.map((c) => uiItem(c, web, true));
   const fx = FX_ITEMS.map((e) => fxItem(e, web, true));
-  const items = [...sections, pack, ...ui, ...fx, ...themes];
+  const motion = MOTION_ITEMS.map((m) => motionItem(m, web, true));
+  const items = [...sections, pack, ...ui, ...fx, ...motion, ...themes];
   const index = {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
     name: 'designlang',
     homepage: 'https://designlang.app/library',
-    items: [...SECTIONS.map((s) => sectionItem(s, web, false)), pack, ...UI_ITEMS.map((c) => uiItem(c, web, false)), ...FX_ITEMS.map((e) => fxItem(e, web, false)), ...themes].map(({ $schema, ...item }) => item),
+    items: [...SECTIONS.map((s) => sectionItem(s, web, false)), pack, ...UI_ITEMS.map((c) => uiItem(c, web, false)), ...FX_ITEMS.map((e) => fxItem(e, web, false)), ...MOTION_ITEMS.map((m) => motionItem(m, web, false)), ...themes].map(({ $schema, ...item }) => item),
   };
   return { items, index };
 }
