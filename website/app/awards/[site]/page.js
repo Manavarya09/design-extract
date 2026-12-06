@@ -2,12 +2,12 @@ import { notFound } from 'next/navigation';
 import JsonLd from '../../components/marketing/JsonLd';
 import { breadcrumbLd } from '../../../lib/marketing/schema.js';
 import { pageMeta } from '../../../lib/seo/meta.js';
-import { awardsView, siteView, palette, fmtDate } from '../../../lib/awards/view.js';
+import { awardsView, siteView, paletteUse, fmtDate } from '../../../lib/awards/view.js';
 import { CRAFTS, METHOD_VERSION } from '../../../lib/awards/crafts.js';
 import { kindById, leagueById } from '../../../lib/awards/categories.js';
 import { strengths, fixes, headline } from '../../../lib/awards/copy.js';
 import { improvement } from '../../../lib/awards/rank.js';
-import { AwardsNav, Ribbon, Mark, short } from '../parts.js';
+import { AwardsNav, short } from '../parts.js';
 import OwnerNotice from '../OwnerNotice';
 import '../../marketing.css';
 import '../awards.css';
@@ -43,41 +43,41 @@ export default async function AwardsSitePage({ params }) {
   const good = strengths(site);
   const todo = fixes(site);
   const change = improvement(site);
-  const colors = palette(site, 8);
+  const colors = paletteUse(site, 8);
 
   return (
-    <main>
+    <main className="aw">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [breadcrumbLd([['designlang', '/'], ['Awards', '/awards'], [site.name, `/awards/${site.host}`]])] }} />
-      <section className="aw-hero">
+      <section className="aw-top">
         <div className="wrap">
-          <AwardsNav />
+          <AwardsNav asOf={fmtDate(site.readAt)} />
           <OwnerNotice host={site.host} />
-          <div className="aw-cert" data-awards-page>
-            <span className="aw-cert-band" aria-hidden="true">{colors.map((c) => <i key={c} style={{ background: c }} />)}</span>
-            <div className="aw-cert-top">
-              <span>designlang awards · method {METHOD_VERSION}</span>
-              <span>Read on {fmtDate(site.readAt)} · <a href={site.evidence.reading}>the reading</a></span>
-            </div>
-            <div className="aw-cert-grid">
+          <div data-awards-page>
+            <div className="aw-head">
               <div>
                 <h1>{site.name}</h1>
-                <p className="aw-cert-host"><a href={`https://${site.host}`} rel="nofollow noopener">{site.host}</a> · {kind.label} · {league ? `${league.label} league` : 'no league'}</p>
-                <p className="aw-cert-line">{headline(site, stand)}</p>
-                {honours.length ? (
-                  <div className="aw-ribbons">{honours.map((h) => <Ribbon key={`${h.label}${h.note}`} note={h.note}>{h.label}</Ribbon>)}</div>
-                ) : null}
+                <p className="aw-head-line">{headline(site, stand)} <a href={`https://${site.host}`} rel="nofollow noopener">{site.host}</a>, {kind.label.toLowerCase()}, read on {fmtDate(site.readAt)}.</p>
               </div>
-              <div className="aw-cert-score">
-                <Mark value={r.overall} size={64} />
+              <div className="aw-total">
                 <b>{short(r.overall)}</b>
-                <span>of 100, overall</span>
+                <span>of 100 overall, method {METHOD_VERSION}</span>
               </div>
             </div>
+            <div className="aw-band" role="img" aria-label={`The colours measured on ${site.host}, widest is most used`}>
+              {colors.map((c) => <i key={c.hex} style={{ background: c.hex, flexGrow: Math.sqrt(c.count) }} />)}
+            </div>
+            <ul className="aw-band-key">
+              <li>Measured colours, widest is most used:</li>
+              {colors.map((c) => <li key={c.hex}>{c.hex}{c.role ? ` ${c.role.toLowerCase()}` : ''}</li>)}
+            </ul>
             <dl className="aw-stand">
               <div><dt>Overall</dt><dd>{place(stand.overall)}</dd></div>
               <div><dt>Among {kind.plural}</dt><dd>{place(stand.kind)}</dd></div>
               <div><dt>{league ? `${league.label} league (${league.range})` : 'Size league'}</dt><dd>{place(stand.league)}</dd></div>
             </dl>
+            {honours.length ? (
+              <ul className="aw-honours">{honours.map((h) => <li key={`${h.label}${h.note}`}>{h.label}{h.note ? <small>{h.note}</small> : null}</li>)}</ul>
+            ) : null}
           </div>
         </div>
       </section>
@@ -90,15 +90,15 @@ export default async function AwardsSitePage({ params }) {
               <p className="lede">Its highest craft scores, with the measurements behind them.</p>
             </div>
           </header>
-          <div className="aw-two">
+          <ul className="aw-ledger">
             {good.map((g) => (
-              <article key={g.craft} className={`aw-card tone-lime${good.length < 3 ? ' is-half' : ''}`}>
-                <div className="aw-card-top"><span>{g.label}</span><b>{short(g.score)}</b></div>
-                <p style={{ color: 'var(--fg)' }}>{g.text}</p>
-                <p className="aw-gain" style={{ color: 'var(--fg-2)' }}>Ranked {stand.crafts[g.craft].rank}{stand.crafts[g.craft].tied ? ' (tied)' : ''} of {stand.crafts[g.craft].of} for this craft</p>
-              </article>
+              <li key={g.craft}>
+                <span className="aw-row-label">{g.label}<small>rank {stand.crafts[g.craft].rank}{stand.crafts[g.craft].tied ? ' tied' : ''} of {stand.crafts[g.craft].of}</small></span>
+                <div className="aw-row-text"><p>{g.text}</p></div>
+                <span className="aw-row-fig">{short(g.score)}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
@@ -110,16 +110,14 @@ export default async function AwardsSitePage({ params }) {
               <p className="lede">The changes that would move the score most, in order. Each one names what was measured.</p>
             </div>
           </header>
-          <div className="aw-two">
-            {todo.map((f, i) => (
-              <article key={f.title} className="aw-card">
-                <span className="aw-fix-n">{i + 1}</span>
-                <h3>{f.title}</h3>
-                <p>{f.detail}</p>
-                <p className="aw-gain">{f.label}{f.upTo ? ` · this craft has up to ${f.upTo} points of the overall score left to gain` : ''}</p>
-              </article>
+          <ol className="aw-ledger is-numbered">
+            {todo.map((f) => (
+              <li key={f.title}>
+                <div className="aw-row-text"><h3>{f.title}</h3><p>{f.detail}</p></div>
+                <span className="aw-row-fig">{f.label}{f.upTo ? <><br />up to {f.upTo} points of the overall score</> : null}</span>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
@@ -130,9 +128,8 @@ export default async function AwardsSitePage({ params }) {
               <h2 id="ev-h" className="h2">Every number, and where it came from</h2>
               <p className="lede">Six crafts make the overall score. Each row shows the score, its share of the total, its source and the measurements, with the section of the reading to check them in.</p>
             </div>
-            <span className="count-pill"><a href={site.evidence.reading}>Open the reading file</a></span>
           </header>
-          <div className="aw-sheet">
+          <div className="aw-board">
             {CRAFTS.map((c) => {
               const craft = r.crafts[c.id];
               const s = stand.crafts[c.id];
@@ -158,7 +155,7 @@ export default async function AwardsSitePage({ params }) {
               );
             })}
           </div>
-          <p className="aw-note" style={{ marginTop: 14 }}>
+          <p className="aw-note">
             Overall {short(r.overall)} is the weighted mean of the crafts above. The extractor's own Design System Score for this reading is {r.extractor.overall} (grade {r.extractor.grade}); it does not count motion or genericness, so the two differ.
             {' '}Evidence: <a href={site.evidence.reading}>the reading</a>, <a href={site.evidence.tokens}>the design tokens</a>, <a href={site.evidence.book}>the brand book</a>.
             {site.history.length > 1 && change ? ` This site has ${site.history.length} readings. Between ${fmtDate(change.fromDate)} and ${fmtDate(change.toDate)} its score ${change.delta === 0 ? 'did not change' : `moved by ${change.delta > 0 ? '+' : ''}${change.delta}`}.` : ''}
@@ -168,15 +165,10 @@ export default async function AwardsSitePage({ params }) {
 
       <section className="section" style={{ paddingBottom: 8 }}>
         <div className="wrap">
-          <div className="aw-claim">
-            <div>
-              <h2>Do you run {site.host}?</h2>
-              <p>Claim this page by proving you own the domain. You get a badge with the live rank, a certificate image and a new reading when the design changes. You can also hide the page or remove it. Claiming is free and does not change the score.</p>
-            </div>
-            <div className="aw-claim-side">
-              <a className="aw-btn is-ink" href={`/awards/claim?site=${site.host}`}>Claim this page</a>
-              <a className="aw-link" href="/takedown">Ask for removal without an account</a>
-            </div>
+          <div className="aw-lead">
+            <span>Do you run {site.host}?</span>
+            <p>Claim this page by proving you own the domain. You get a badge with the live rank, a certificate image and a new reading when the design changes. You can also hide the page or remove it. Claiming is free and does not change the score. <a href="/takedown">Ask for removal without an account.</a></p>
+            <a className="aw-btn" href={`/awards/claim?site=${site.host}`}>Claim this page</a>
           </div>
         </div>
       </section>

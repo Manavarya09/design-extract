@@ -29,12 +29,11 @@ export default function MethodPage() {
   const view = awardsView();
   const checks = DETECTORS.filter((d) => GENERIC_CHECKS.includes(d.id));
   return (
-    <main>
+    <main className="aw">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [breadcrumbLd([['designlang', '/'], ['Awards', '/awards'], ['Method', '/awards/method']])] }} />
-      <section className="aw-hero">
+      <section className="aw-top">
         <div className="wrap">
-          <AwardsNav current="/awards/method" />
-          <p className="aw-kicker">Method {METHOD_VERSION} · board as of {fmtDate(view.asOf)}</p>
+          <AwardsNav current="/awards/method" asOf={fmtDate(view.asOf)} />
           <h1 className="h1">How the score <strong>works</strong></h1>
           <div className="aw-prose">
             <p>The awards rank websites on what designlang measures when it reads a page in a real browser. There is no jury and no vote. Nobody can pay for a place or a score. This page explains every number on the board, so anyone can check a score against the reading it came from.</p>
@@ -99,7 +98,7 @@ export default function MethodPage() {
             </ul>
 
             <h2 id="claims">7. Owners</h2>
-            <p>The owner of a site can claim its page by proving control of the domain, with a meta tag on the home page or a DNS TXT record. A claim never changes a score. It gives the owner:</p>
+            <p>The owner of a site can claim its page by proving control of the domain, with a meta tag in the head of the home page or a DNS TXT record. The proof should stay in place: if someone else later proves control of the same domain, the first owner keeps the claim only while their own proof is still there. A claim never changes a score. It gives the owner:</p>
             <ul>
               <li>a badge that shows the live rank, and a certificate image;</li>
               <li>a new reading on request, at most once every seven days;</li>

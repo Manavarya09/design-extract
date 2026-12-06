@@ -22,6 +22,22 @@ export function palette(site, n = 6) {
   return [...new Set(all)].slice(0, n);
 }
 
+// A site's colours with how often each is used, most used first, for the
+// band on its page: widths follow real usage (square root, so a rare accent
+// is still visible).
+export function paletteUse(site, n = 8) {
+  const c = site.reading.colors;
+  const pick = (list) => {
+    const seen = new Map();
+    for (const x of list) if (x.hex && !seen.has(x.hex)) seen.set(x.hex, { hex: x.hex, count: x.count || 1, role: x.role || null });
+    return [...seen.values()];
+  };
+  // The role colours are always shown; the most-used neutrals fill the rest.
+  const roles = pick(c.roles).slice(0, n);
+  const rest = pick(c.neutrals).filter((x) => !roles.some((r) => r.hex === x.hex)).sort((a, b) => b.count - a.count).slice(0, n - roles.length);
+  return [...roles, ...rest].sort((a, b) => b.count - a.count);
+}
+
 export const MIN_FIELD = 3;
 
 let cache = null;

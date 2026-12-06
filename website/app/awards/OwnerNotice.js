@@ -31,6 +31,6 @@ export default function OwnerNotice({ host }) {
   if (state.visibility !== 'public') {
     return <div className="aw-msg" role="status">The owner of {host} has {state.visibility === 'removed' ? 'removed' : 'hidden'} this page. It is no longer part of the board.</div>;
   }
-  if (state.claimed) return <p className="aw-kicker">Claimed by the owner of {host}, who proved control of the domain.</p>;
+  if (state.claimed) return <p className="aw-note" style={{ margin: '0 0 20px' }}>Claimed by the owner of {host}, who proved control of the domain.</p>;
   return null;
 }

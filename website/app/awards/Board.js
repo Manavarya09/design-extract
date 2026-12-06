@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { rank } from '../../lib/awards/rank.js';
 import { CRAFTS } from '../../lib/awards/crafts.js';
 import { KINDS, LEAGUES, kindById, leagueById } from '../../lib/awards/categories.js';
-import { Palette, CraftBars, Ribbon, short } from './parts.js';
+import { Palette, CraftBars, short } from './parts.js';
 
 const read = () => {
   const p = new URLSearchParams(window.location.search);
@@ -78,15 +78,15 @@ export default function Board({ rows }) {
           <div className="aw-empty">
             <h3>No {f.kind ? kindById(f.kind).plural : 'sites'} {f.league ? `in the ${leagueById(f.league).label.toLowerCase()} league ` : ''}have been read yet</h3>
             <p>This league is open. The first site read here leads it, and it stays first until a better score arrives. Reading a site is free.</p>
-            <a className="aw-btn is-ink" href="/#demo">Read a site</a>
+            <a className="aw-btn" href="/#demo">Read a site</a>
           </div>
         ) : ranked.map((r) => (
-          <a key={r.site.host} href={`/awards/${r.site.host}`} role="row" className={`aw-row${r.rank === 1 ? ' is-first' : ''}`}>
+          <a key={r.site.host} href={`/awards/${r.site.host}`} role="row" className="aw-row">
             <span role="cell" className="aw-rank">{r.rank}{r.tied ? <small>=</small> : null}</span>
             <span role="cell" className="aw-site">
-              <span className="aw-site-name"><b>{r.site.name}</b><span>{r.site.host}</span></span>
-              <span className="aw-site-meta">{kindById(r.site.kind).label} · {leagueById(r.site.league)?.label || 'Unsized'} league</span>
-              {r.site.honours.length ? <span className="aw-ribbons">{r.site.honours.slice(0, 3).map((h) => <Ribbon key={h}>{h}</Ribbon>)}</span> : null}
+              <b>{r.site.name}</b>
+              <span className="aw-site-meta">{r.site.host} · {kindById(r.site.kind).label} · {leagueById(r.site.league)?.label || 'Unsized'} league</span>
+              {r.site.honours.length ? <span className="aw-site-won">{r.site.honours.slice(0, 3).join(', ')}</span> : null}
             </span>
             <span role="cell" className="aw-hide-s"><Palette colors={r.site.palette} /></span>
             <span role="cell" className="aw-hide-s"><CraftBars crafts={r.site.result.crafts} active={f.craft} /></span>
