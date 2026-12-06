@@ -115,20 +115,21 @@ export function hasMetaTag(html, token) {
 const PAGE_BYTES = 262144;
 
 // 'present' when the tag is on the home page. 'absent' only when nothing
-// went wrong: no request failed, at least one of the two addresses answered
-// 200 with a whole page that lacks the tag, and the other did the same or
-// answered with something that is not a page (a redirect to the first).
-// Anything else (an error, a timeout, a page cut off at the size limit) is
-// 'unknown'.
+// went wrong: at least one of the two addresses answered 200 with a whole
+// page that lacks the tag, and the other did the same or answered with a
+// redirect (3xx, which is never followed). Anything else is 'unknown': a
+// failed request, a timeout, any other status (a 403, 429 or 5xx page says
+// nothing about the head), or a page cut off at the size limit.
 export async function metaState(host, token, { fetchText = defaultFetchText } = {}) {
   let pages = 0;
   let unsure = false;
   for (const name of [host, `www.${host}`]) {
+    const info = {};
     let html;
-    try { html = await fetchText(`https://${name}/`, { maxBytes: PAGE_BYTES, timeoutMs: 8000 }); } catch { unsure = true; continue; }
-    if (typeof html !== 'string') continue;
+    try { html = await fetchText(`https://${name}/`, { maxBytes: PAGE_BYTES, timeoutMs: 8000, info }); } catch { unsure = true; continue; }
+    if (typeof html !== 'string') { if (!(info.status >= 300 && info.status < 400)) unsure = true; continue; }
     if (hasMetaTag(html, token)) return 'present';
-    if (html.length >= PAGE_BYTES) unsure = true; else pages += 1;
+    if (Buffer.byteLength(html) >= PAGE_BYTES) unsure = true; else pages += 1;
   }
   return !unsure && pages > 0 ? 'absent' : 'unknown';
 }

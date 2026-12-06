@@ -80,7 +80,8 @@ export function pinnedLookup({ address, family }) {
   };
 }
 
-export async function defaultFetchText(url, { timeoutMs = 5000, maxBytes = 2048, lookup } = {}) {
+// `info`, when given, receives the response status as info.status.
+export async function defaultFetchText(url, { timeoutMs = 5000, maxBytes = 2048, lookup, info } = {}) {
   const check = validateTargetUrl(url);
   if (!check.ok) throw new Error(check.reason);
   const target = new URL(check.url);
@@ -99,6 +100,7 @@ export async function defaultFetchText(url, { timeoutMs = 5000, maxBytes = 2048,
         headers: { 'user-agent': 'designlang-verify/1 (+https://designlang.app/bot)', accept: 'text/plain' },
       },
       (res) => {
+        if (info) info.status = res.statusCode;
         // Never follow a redirect: it could point anywhere.
         if (res.statusCode !== 200) {
           res.resume();

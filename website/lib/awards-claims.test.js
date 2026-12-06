@@ -166,8 +166,15 @@ test('proof state: absent needs a clear answer from both the page and the DNS', 
   const half = { fetchText: async (u) => { if (u.includes('www.')) throw new Error('timeout'); return '<head></head>'; } };
   assert.equal(await proofState('acme.com', 'tok', { ...half, ...noName }), 'unknown');
   // The apex redirects (no page) and www answers without the tag: absent.
-  const redirect = { fetchText: async (u) => (u.includes('www.') ? '<head></head>' : null) };
+  const redirect = { fetchText: async (u, o) => { if (u.includes('www.')) return '<head></head>'; o.info.status = 301; return null; } };
   assert.equal(await proofState('acme.com', 'tok', { ...redirect, ...noName }), 'absent');
+  // The apex answers 403 or 503 (a block page, an outage): not sure.
+  for (const status of [403, 429, 503]) {
+    const blocked = { fetchText: async (u, o) => { if (u.includes('www.')) return '<head></head>'; o.info.status = status; return null; } };
+    assert.equal(await proofState('acme.com', 'tok', { ...blocked, ...noName }), 'unknown');
+  }
+  // A page cut off at the byte limit, counted in bytes, not characters.
+  assert.equal(await proofState('acme.com', 'tok', { ...page('é'.repeat(131072)), ...noName }), 'unknown');
   // Neither address serves a page, or the page was cut off: not sure.
   assert.equal(await proofState('acme.com', 'tok', { fetchText: async () => null, ...noName }), 'unknown');
   assert.equal(await proofState('acme.com', 'tok', { ...page('x'.repeat(262144)), ...noName }), 'unknown');
