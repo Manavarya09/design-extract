@@ -1,0 +1,52 @@
+{
+  "name": "Focus ring",
+  "component": "FocusRing",
+  "group": "Press, hover and focus",
+  "no": 34,
+  "summary": "The ring is there on the frame the keyboard reaches a button, then steps 2px out from the edge in a tenth of a second. Only outline-offset moves; the ring is never late.",
+  "access": "A native button. The ring shows for keyboard focus and not for a mouse press, is two pixels wide in the theme's ring colour, and goes at once when focus leaves. Nothing about it is delayed or faded, so a person tabbing quickly always sees where they are.",
+  "reduced": "The ring appears already in its place, with no step.",
+  "trigger": "click",
+  "frequency": "every time",
+  "feel": [
+    { "key": "ring", "label": "Step out", "kind": "curve", "duration": "$duration", "easing": "$easing", "to": "an offset of $distance px", "authority": "Common practice, and the rule in Vercel's interface guidelines that focus is shown at once: the ring is on from the first frame and only its offset moves, in 100ms" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Step, ms", "type": "range", "min": 0, "max": 400, "step": 10, "default": 100 },
+    { "prop": "distance", "label": "Offset, px", "type": "range", "min": 0, "max": 6, "step": 1, "default": 2 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "ease-out" }
+  ],
+  "code": {
+    "css": [
+      "/* No outline at rest. On keyboard focus the ring is drawn at once,",
+      "   against the edge, and only its offset is transitioned. */",
+      ".button {",
+      "  outline-offset: 0;",
+      "  transition: outline-offset {{duration}}ms {{easing}};",
+      "}",
+      ".button:focus-visible {",
+      "  outline: 2px solid var(--ring);",
+      "  outline-offset: {{distance}}px;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .button { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "// CSS does this better: :focus-visible is the browser's to judge.",
+      "// If the ring must be an element, draw it at once and move only its inset.",
+      "<button className=\"button\">",
+      "  Text",
+      "  <motion.span",
+      "    aria-hidden",
+      "    className=\"ring\" // position: absolute; border: 2px solid var(--ring); display: none",
+      "    variants={{ rest: { inset: 0 }, focused: { inset: -{{distance}} - 2 } }}",
+      "    initial=\"rest\"",
+      "    animate={focusVisible ? \"focused\" : \"rest\"}",
+      "    style={{ display: focusVisible ? \"block\" : \"none\" }}",
+      "    transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "  />",
+      "</button>"
+    ]
+  }
+}

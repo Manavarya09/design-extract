@@ -1,0 +1,81 @@
+{
+  "name": "Copy confirmed",
+  "component": "CopyConfirmed",
+  "group": "Press, hover and focus",
+  "no": 43,
+  "summary": "A copy icon swaps to a tick on the same spot when it is pressed, and swaps back about 1.8 seconds later. Each icon shrinks, blurs and fades as it leaves.",
+  "access": "A native button that keeps its name (\"Copy booking link\") while the icon changes. The result is announced politely from a status line beside it, so a screen reader hears \"Booking link copied\" without losing its place. Focus stays on the button.",
+  "reduced": "The icons change at once, with no shrinking and no blur. The tick still stays for the same time.",
+  "trigger": "click",
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Tick in", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, scale $scale, blurred", "authority": "Common practice for swapping two icons in place: about 200ms on an ease-out, from half size with a 2px blur so the two shapes never read as one. The tick stays 1.5 to 2 seconds: long enough to notice on the way to pasting" },
+    { "key": "exit", "label": "Icon back", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "authority": "Back in three quarters of the arrival, as Material's exits are" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Tick in, ms", "type": "range", "min": 60, "max": 800, "step": 10, "default": 200 },
+    { "prop": "exitDuration", "label": "Icon back, ms", "type": "range", "min": 40, "max": 800, "step": 10, "default": 150 },
+    { "prop": "hold", "label": "Tick stays, ms", "type": "range", "min": 600, "max": 4000, "step": 100, "default": 1800 },
+    { "prop": "scale", "label": "Shrinks to", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "ease-out" }
+  ],
+  "code": {
+    "css": [
+      "/* Both icons are in the button, on the same grid cell. A script sets",
+      "   data-copied on press and removes it {{hold}}ms later. */",
+      ".copy { display: grid; place-items: center; }",
+      ".copy svg {",
+      "  grid-area: 1 / 1;",
+      "  transition: opacity {{exitDuration}}ms {{easing}}, scale {{exitDuration}}ms {{easing}}, filter {{exitDuration}}ms {{easing}};",
+      "}",
+      ".copy[data-copied] svg { transition-duration: {{duration}}ms; }",
+      ".copy .tick,",
+      ".copy[data-copied] .icon { opacity: 0; scale: {{scale}}; filter: blur(2px); }",
+      ".copy[data-copied] .tick { opacity: 1; scale: 1; filter: none; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .copy svg { transition: none; scale: 1 !important; filter: none !important; }",
+      "}"
+    ],
+    "motion": [
+      "function copy() {",
+      "  navigator.clipboard?.writeText(value).catch(() => {})",
+      "  setCopied(true)",
+      "  clearTimeout(timer.current)",
+      "  timer.current = setTimeout(() => setCopied(false), {{hold}})",
+      "}",
+      "",
+      "<button onClick={copy} aria-label=\"Copy booking link\">",
+      "  <AnimatePresence mode=\"popLayout\" initial={false}>",
+      "    <motion.span",
+      "      key={copied ? \"tick\" : \"copy\"}",
+      "      initial={{ opacity: 0, scale: {{scale}}, filter: \"blur(2px)\" }}",
+      "      animate={{ opacity: 1, scale: 1, filter: \"blur(0px)\" }}",
+      "      exit={{ opacity: 0, scale: {{scale}}, filter: \"blur(2px)\" }}",
+      "      transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "    >",
+      "      {copied ? <TickIcon /> : <CopyIcon />}",
+      "    </motion.span>",
+      "  </AnimatePresence>",
+      "</button>",
+      "<span role=\"status\" className=\"sr-only\">{copied ? \"Booking link copied\" : \"\"}</span>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0) // 0 the copy icon, 1 the tick",
+      "",
+      "// on press",
+      "shown.value = withSequence(",
+      "  withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} }),",
+      "  withDelay({{hold}}, withTiming(0, { duration: {{exitDuration}}, easing: {{easing|rn}} }))",
+      ")",
+      "",
+      "const tick = useAnimatedStyle(() => ({",
+      "  opacity: shown.value,",
+      "  transform: [{ scale: {{scale}} + (1 - {{scale}}) * shown.value }],",
+      "}))",
+      "const icon = useAnimatedStyle(() => ({",
+      "  opacity: 1 - shown.value,",
+      "  transform: [{ scale: 1 - (1 - {{scale}}) * shown.value }],",
+      "}))"
+    ]
+  }
+}

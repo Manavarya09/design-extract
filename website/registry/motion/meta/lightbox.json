@@ -1,0 +1,64 @@
+{
+  "name": "Lightbox",
+  "component": "Lightbox",
+  "group": "Overlays",
+  "no": 58,
+  "summary": "A thumbnail travels to the middle of the screen and grows to full view on a spring while the page dims behind it, and goes back to its place the same way. Only transforms and opacity move.",
+  "access": "The thumbnail is a button that says it opens the full view. The full view is a native modal dialog named by the picture's title: focus moves to its Close button, Tab stays inside, and Escape, Close or a press on the scrim sends the picture home and returns focus to the thumbnail.",
+  "reduced": "The full view fades in over the page in 150ms and closes at once. Nothing travels.",
+  "trigger": "click",
+  "overlay": true,
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "expand", "label": "Travel", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "A smooth spring (no bounce) at 0.35 seconds: inside the 300 to 400ms Material 3 gives a container transform, and what Motion's layoutId lightboxes use" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 322 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 36 },
+    { "prop": "scrim", "label": "Scrim", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.8 }
+  ],
+  "code": {
+    "css": [
+      "/* The View Transitions API does the travel when the two share a name.",
+      "   Call document.startViewTransition(() => show the full view). */",
+      ".thumbnail, .full-view { view-transition-name: picture; }",
+      "::view-transition-group(picture) {",
+      "  animation-duration: {{springMs}}ms;",
+      "  animation-timing-function: {{springLinear}};",
+      "}",
+      "::view-transition-old(root), ::view-transition-new(root) {",
+      "  animation-duration: 200ms;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  ::view-transition-group(picture) { animation: none; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.button layoutId=\"picture\" onClick={() => setOpen(true)}>",
+      "  <Chart />",
+      "</motion.button>",
+      "<AnimatePresence>",
+      "  {open && (",
+      "    <motion.div",
+      "      className=\"scrim\"",
+      "      initial={{ opacity: 0 }}",
+      "      animate={{ opacity: {{scrim}} }}",
+      "      exit={{ opacity: 0 }}",
+      "      onClick={() => setOpen(false)}",
+      "    />",
+      "  )}",
+      "  {open && (",
+      "    <motion.div",
+      "      layoutId=\"picture\"",
+      "      role=\"dialog\"",
+      "      aria-modal=\"true\"",
+      "      transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      "    >",
+      "      <Chart />",
+      "    </motion.div>",
+      "  )}",
+      "</AnimatePresence>"
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "name": "Spinner",
+  "component": "Spinner",
+  "group": "Numbers and loading",
+  "no": 124,
+  "summary": "A small turning ring for short waits that holds back for 200ms before it fades in, so an answer that arrives quickly shows no spinner at all.",
+  "access": "A status region that is always in the page: once the delay has passed it tells screen readers what is loading, and a fast answer is never announced. The ring is decoration. It takes no focus.",
+  "reduced": "Nothing turns. After the same delay three dots fade in and breathe in opacity, and fade out when the answer arrives.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "appear", "label": "Fade in", "kind": "curve", "duration": "$duration", "easing": "ease-out", "delay": "$delay", "authority": "Common practice: hold back 150 to 300ms, because a wait that short reads as instant and a spinner that blinks on and off makes it feel slower" },
+    { "key": "turn", "label": "One turn", "kind": "curve", "duration": "$spin", "easing": "linear", "authority": "Common practice: 0.6 to 0.8 seconds a turn at a steady rate" }
+  ],
+  "controls": [
+    { "prop": "delay", "label": "Holds back, ms", "type": "range", "min": 0, "max": 1000, "step": 10, "default": 200 },
+    { "prop": "duration", "label": "Fade in, ms", "type": "range", "min": 0, "max": 600, "step": 10, "default": 150 },
+    { "prop": "spin", "label": "One turn, ms", "type": "range", "min": 300, "max": 2000, "step": 50, "default": 700 }
+  ],
+  "code": {
+    "css": [
+      ".spinner {",
+      "  opacity: 0;",
+      "  transition: opacity calc({{duration}}ms * 0.66) ease-out;",
+      "  animation: turn {{spin}}ms linear infinite;",
+      "}",
+      "/* The delay is on the way in only. An answer that arrives inside it",
+      "   turns the transition round before anything was painted. */",
+      ".spinner[data-loading] {",
+      "  opacity: 1;",
+      "  transition: opacity {{duration}}ms ease-out {{delay}}ms;",
+      "}",
+      "@keyframes turn { to { rotate: 1turn; } }",
+      "@keyframes breathe { 50% { opacity: 0.3; } }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .spinner { animation: none; }",
+      "  .spinner[data-loading] { animation: breathe 1200ms ease-in-out infinite {{delay}}ms; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence>",
+      "  {loading && (",
+      "    <motion.span",
+      "      role=\"status\"",
+      "      initial={{ opacity: 0 }}",
+      "      animate={{ opacity: 1, transition: { delay: {{delay|s}}, duration: {{duration|s}}, ease: \"easeOut\" } }}",
+      "      exit={{ opacity: 0, transition: { duration: {{duration|s}} * 0.66 } }}",
+      "    >",
+      "      <motion.svg",
+      "        animate={{ rotate: 360 }}",
+      "        transition={{ duration: {{spin|s}}, ease: \"linear\", repeat: Infinity }}",
+      "      />",
+      "    </motion.span>",
+      "  )}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0)",
+      "const turn = useSharedValue(0)",
+      "",
+      "useEffect(() => {",
+      "  shown.value = loading",
+      "    ? withDelay({{delay}}, withTiming(1, { duration: {{duration}}, easing: Easing.out(Easing.ease) }))",
+      "    : withTiming(0, { duration: {{duration}} * 0.66 })",
+      "  turn.value = loading ? withRepeat(withTiming(360, { duration: {{spin}}, easing: Easing.linear }), -1) : 0",
+      "}, [loading])",
+      "",
+      "const style = useAnimatedStyle(() => ({ opacity: shown.value, transform: [{ rotate: `${turn.value}deg` }] }))"
+    ]
+  }
+}

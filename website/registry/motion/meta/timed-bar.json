@@ -1,0 +1,73 @@
+{
+  "name": "Timed bar",
+  "component": "TimedBar",
+  "group": "Sheets and toasts",
+  "no": 70,
+  "summary": "A thin bar along a toast's foot empties at a steady rate to show the time it has left, and stops while the pointer or focus is on the toast.",
+  "access": "A polite status region that is always in the page, so the toast is announced. It never takes focus. The bar is decoration and hidden from screen readers; what matters is that the time stops while focus or the pointer is on the toast, so there is always time to reach Undo.",
+  "reduced": "The bar does not shrink: it dims at the same steady rate. The toast fades in and out in place.",
+  "exitMayBeSlower": true,
+  "trigger": "click",
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "bar", "label": "Bar", "kind": "curve", "duration": "$lifetime", "easing": "linear", "from": "full width", "authority": "4000ms is Sonner's default lifetime. Linear because the bar is a clock: an eased bar would misreport the time left" },
+    { "key": "enter", "label": "Toast in", "kind": "curve", "duration": 400, "easing": "ease", "from": "its own height below, opacity 0", "authority": "Sonner's toast: 400ms on the CSS ease curve" },
+    { "key": "exit", "label": "Toast out", "kind": "curve", "duration": 200, "easing": "ease", "from": "in place, opacity 1", "authority": "Sonner removes a toast 200ms after it is dismissed" }
+  ],
+  "controls": [
+    { "prop": "lifetime", "label": "Lifetime, ms", "type": "range", "min": 1000, "max": 10000, "step": 250, "default": 4000 },
+    { "prop": "thickness", "label": "Bar, px", "type": "range", "min": 1, "max": 6, "step": 1, "default": 2 }
+  ],
+  "code": {
+    "css": [
+      ".toast-bar {",
+      "  height: {{thickness}}px;",
+      "  transform-origin: left;",
+      "  animation: toast-time {{lifetime}}ms linear forwards;",
+      "}",
+      "/* Dismiss the toast on the bar's animationend event. */",
+      ".toast:is(:hover, :focus-within) .toast-bar { animation-play-state: paused; }",
+      "@keyframes toast-time {",
+      "  to { scale: 0 1; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  @keyframes toast-time {",
+      "    to { opacity: 0.25; }",
+      "  }",
+      "}"
+    ],
+    "motion": [
+      "const [bar, animate] = useAnimate()",
+      "const time = useRef(null)",
+      "",
+      "useEffect(() => {",
+      "  time.current = animate(bar.current, { scaleX: 0 }, { duration: {{lifetime|s}}, ease: \"linear\" })",
+      "  time.current.then(() => setOpen(false))",
+      "  return () => time.current.stop()",
+      "}, [])",
+      "",
+      "<div",
+      "  onPointerEnter={() => time.current.pause()}",
+      "  onPointerLeave={() => time.current.play()}",
+      "  onFocus={() => time.current.pause()}",
+      "  onBlur={() => time.current.play()}",
+      ">",
+      "  <div ref={bar} style={{ height: {{thickness}}, transformOrigin: \"left\" }} />",
+      "</div>"
+    ],
+    "reanimated": [
+      "const left = useSharedValue(1)",
+      "",
+      "// show: count down, then dismiss",
+      "left.value = withTiming(0, { duration: {{lifetime}}, easing: Easing.linear }, (done) => {",
+      "  if (done) runOnJS(dismiss)()",
+      "})",
+      "",
+      "const bar = useAnimatedStyle(() => ({",
+      "  height: {{thickness}},",
+      "  transformOrigin: \"left\",",
+      "  transform: [{ scaleX: left.value }],",
+      "}))"
+    ]
+  }
+}

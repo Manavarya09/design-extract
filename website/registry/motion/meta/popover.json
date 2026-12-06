@@ -1,0 +1,60 @@
+{
+  "name": "Origin-aware popover",
+  "component": "OriginPopover",
+  "group": "Overlays",
+  "no": 47,
+  "summary": "A popover that grows out of the button that opened it: from 95% of its size, anchored on the corner that touches the button, with a fade. It leaves the same way in less time.",
+  "access": "The button says it opens a dialog and whether it is open. Opening it from the button moves focus to the first control in the panel; Escape, or the button again, closes it and focus returns to the button. Tabbing out or pressing the page behind closes it. The panel is named by its heading.",
+  "reduced": "It fades in and out and does not change size.",
+  "trigger": "click",
+  "overlay": true,
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, scale $scale at the trigger corner", "authority": "150ms from 95%, with the origin at the trigger, is how the shadcn/ui popover is set on Radix's transform-origin variable; the curve is Material 3 standard decelerate" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "opacity 1, scale 1", "authority": "Exit in about two thirds of the entrance, as Material's menus and dialogs do" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 60, "max": 800, "step": 10, "default": 150 },
+    { "prop": "exitDuration", "label": "Exit, ms", "type": "range", "min": 40, "max": 800, "step": 10, "default": 100 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0, 0, 0, 1)", "options": "EASINGS" },
+    { "prop": "scale", "label": "Grows from", "type": "range", "min": 0.5, "max": 1, "step": 0.01, "default": 0.95 }
+  ],
+  "code": {
+    "css": [
+      "/* The panel sits under the right edge of its button, so it grows",
+      "   from its top right corner. Change the origin with the placement. */",
+      ".popover {",
+      "  transform-origin: top right;",
+      "  opacity: 1;",
+      "  scale: 1;",
+      "  transition: opacity {{duration}}ms {{easing}}, scale {{duration}}ms {{easing}};",
+      "}",
+      "@starting-style {",
+      "  .popover { opacity: 0; scale: {{scale}}; }",
+      "}",
+      ".popover[data-state=\"closed\"] {",
+      "  opacity: 0;",
+      "  scale: {{scale}};",
+      "  transition-duration: {{exitDuration}}ms;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .popover, .popover[data-state=\"closed\"] { scale: 1; }",
+      "  @starting-style { .popover { scale: 1; } }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence>",
+      "  {open && (",
+      "    <motion.div",
+      "      role=\"dialog\"",
+      "      style={{ transformOrigin: \"top right\" }}",
+      "      initial={{ opacity: 0, scale: {{scale}} }}",
+      "      animate={{ opacity: 1, scale: 1, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "      exit={{ opacity: 0, scale: {{scale}}, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "    />",
+      "  )}",
+      "</AnimatePresence>"
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "name": "Blur in",
+  "component": "BlurIn",
+  "group": "Enter and exit",
+  "no": 20,
+  "summary": "A patient note resolves into focus where it will be read: it fades in over 300ms while 6px of blur clears, and leaves the same way in half the time.",
+  "access": "It wraps whatever you give it and adds no role. In the demo the button says whether the note is open. While the note leaves it is hidden from screen readers. Focus stays on the button.",
+  "reduced": "It fades in and out, in 150ms at most, and is never blurred.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, blur $blur px", "authority": "A fade with a few pixels of blur, 6 here, is Magic UI's Blur Fade; 300ms is the large step of a duration scale, used here because nothing travels and the blur needs time to be seen clearing" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "opacity 1, sharp", "authority": "Common practice: leave in half the time, since nobody watches a note go" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 80, "max": 1000, "step": 10, "default": 300 },
+    { "prop": "exitDuration", "label": "Exit, ms", "type": "range", "min": 50, "max": 1000, "step": 10, "default": 150 },
+    { "prop": "blur", "label": "Blur, px", "type": "range", "min": 0, "max": 20, "step": 1, "default": 6 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "ease-out", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* Show and hide it with the hidden attribute. */",
+      ".note {",
+      "  transition:",
+      "    opacity {{duration}}ms {{easing}},",
+      "    filter {{duration}}ms {{easing}},",
+      "    display {{duration}}ms allow-discrete;",
+      "}",
+      ".note[hidden] {",
+      "  display: none;",
+      "  opacity: 0;",
+      "  filter: blur({{blur}}px);",
+      "  transition-duration: {{exitDuration}}ms;",
+      "}",
+      "@starting-style {",
+      "  .note { opacity: 0; filter: blur({{blur}}px); }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .note, .note[hidden] { filter: none; transition-duration: 150ms; }",
+      "  @starting-style {",
+      "    .note { filter: none; }",
+      "  }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence initial={false}>",
+      "  {show && (",
+      "    <motion.div",
+      "      initial={{ opacity: 0, filter: \"blur({{blur}}px)\" }}",
+      "      animate={{ opacity: 1, filter: \"blur(0px)\", transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "      exit={{ opacity: 0, filter: \"blur({{blur}}px)\", transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "    >",
+      "      {note}",
+      "    </motion.div>",
+      "  )}",
+      "</AnimatePresence>"
+    ]
+  }
+}

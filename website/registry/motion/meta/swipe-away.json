@@ -1,0 +1,74 @@
+{
+  "name": "Swipe away",
+  "component": "SwipeAway",
+  "group": "Sheets and toasts",
+  "no": 69,
+  "summary": "A toast follows a sideways drag, fading as it goes. Past 45px, or flicked, it leaves that way at the speed it was given; otherwise it springs back.",
+  "access": "A polite status region that is always in the page, so the toast is announced. It never takes focus. Swiping is never the only way: the Dismiss button, reached with Tab, sends it off the same way. Vertical scrolling still works over it on a touch screen.",
+  "reduced": "It arrives with a 150ms fade and leaves at once. A drag still moves it with the pointer, and a short one puts it back at once.",
+  "trigger": "drag",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "swipe", "label": "Release", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's snappy spring (bounce 0.15) at 0.3 seconds, started at the pointer's speed. The 45px threshold is Sonner's; the 0.4 px/ms flick is the one Vaul uses for its sheet" },
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": 400, "easing": "ease", "from": "its own height below, opacity 0", "authority": "Sonner's toast: 400ms on the CSS ease curve" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 36 },
+    { "prop": "threshold", "label": "Leaves past, px", "type": "range", "min": 10, "max": 160, "step": 5, "default": 45 }
+  ],
+  "code": {
+    "css": [
+      "/* CSS cannot follow a pointer. Set --x from pointermove while dragging;",
+      "   on release set it to 0, or past the edge, and let the spring run. */",
+      ".toast {",
+      "  touch-action: pan-y;",
+      "  translate: var(--x, 0px) 0;",
+      "  transition: translate {{springMs}}ms {{springLinear}}, opacity 200ms ease-out;",
+      "}",
+      ".toast[data-dragging] { transition: none; }",
+      ".toast[data-state=\"closed\"] { opacity: 0; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .toast { transition: opacity 150ms; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence>",
+      "  {open && (",
+      "    <motion.div",
+      "      drag=\"x\"",
+      "      dragSnapToOrigin",
+      "      dragTransition={{ bounceStiffness: {{stiffness}}, bounceDamping: {{damping}} }}",
+      "      onDragEnd={(_, info) => {",
+      "        const far = Math.abs(info.offset.x) > {{threshold}}",
+      "        const fast = Math.abs(info.velocity.x) > 400",
+      "        if (far || fast) { setWay(Math.sign(fast ? info.velocity.x : info.offset.x)); setOpen(false) }",
+      "      }}",
+      "      initial={{ y: \"100%\", opacity: 0 }}",
+      "      animate={{ y: 0, opacity: 1 }}",
+      "      exit={{ x: way * 400, opacity: 0, transition: { duration: 0.2 } }}",
+      "    />",
+      "  )}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const x = useSharedValue(0)",
+      "const spring = { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1 }",
+      "",
+      "const swipe = Gesture.Pan()",
+      "  .activeOffsetX([-10, 10])",
+      "  .onChange((e) => { x.value += e.changeX })",
+      "  .onEnd((e) => {",
+      "    const leaves = Math.abs(x.value) > {{threshold}} || Math.abs(e.velocityX) > 400",
+      "    const way = Math.sign(Math.abs(e.velocityX) > 400 ? e.velocityX : x.value)",
+      "    x.value = withSpring(leaves ? way * width : 0, { ...spring, velocity: e.velocityX })",
+      "  })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  opacity: 1 - Math.min(Math.abs(x.value) / (width * 0.9), 1),",
+      "  transform: [{ translateX: x.value }],",
+      "}))"
+    ]
+  }
+}

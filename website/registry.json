@@ -7875,6 +7875,4307 @@
       }
     },
     {
+      "name": "motion-ease-out",
+      "type": "registry:ui",
+      "title": "Ease out",
+      "description": "The curve for anything arriving or answering the user: it sets off at full speed and slows to a stop. Shown on a marker and on a toast that rises into place.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/ease-out.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/ease-out.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Curves and springs",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-ease-in-out",
+      "type": "registry:ui",
+      "title": "Ease in-out",
+      "description": "The curve for things that move across the screen and stay: it eases away, crosses, and eases to a stop. Shown on a marker and on a visit card changing column.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/ease-in-out.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/ease-in-out.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Curves and springs",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-emphasized-pair",
+      "type": "registry:ui",
+      "title": "Emphasized pair",
+      "description": "Two curves for the few large arrivals: in on a slow-settling decelerate in 450ms, out on a sharp accelerate in 200ms. Shown on a marker and on a visit summary opening.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/emphasized-pair.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/emphasized-pair.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Curves and springs",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-spring",
+      "type": "registry:ui",
+      "title": "Snappy spring",
+      "description": "The default for pressed, toggled and moved things: a real spring that can be sent somewhere new mid-flight and keeps its speed. Shown on a marker and on a visit changing its hour.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/spring.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/spring.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Curves and springs",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-bouncy-spring",
+      "type": "registry:ui",
+      "title": "Bouncy spring",
+      "description": "A spring that goes about 5% past its end and settles back, for small playful confirmations only. Shown on a marker and on a badge that pops in when a patient is checked in.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/bouncy-spring.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/bouncy-spring.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Curves and springs",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-spring-in-css",
+      "type": "registry:ui",
+      "title": "Spring in CSS",
+      "description": "A spring baked into a CSS linear() easing with a duration to match, so a stylesheet can run it. Set beside the real spring, which keeps its speed when interrupted.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/spring-in-css.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/spring-in-css.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Curves and springs",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-distance-duration",
+      "type": "registry:ui",
+      "title": "Distance-scaled duration",
+      "description": "A longer move takes longer, but not in proportion: 100ms plus 0.3ms for every pixel, held between 150 and 500ms. Shown on a visit moved along the hours of a day.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/distance-duration.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/distance-duration.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Curves and springs",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-exit-faster",
+      "type": "registry:ui",
+      "title": "Exit faster than enter",
+      "description": "The same panel arrives in 200ms and leaves in 150ms. Arriving is watched, so it gets the time; leaving should not hold anyone up. One control sets the exit's share.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/exit-faster.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/exit-faster.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Curves and springs",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-stagger",
+      "type": "registry:ui",
+      "title": "Stagger",
+      "description": "Rows of a list arrive one after another, 40ms apart, with the whole run capped near 300ms. They leave together. CSS only, shown on a waiting list.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/stagger.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/stagger.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Curves and springs",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-fade",
+      "type": "registry:ui",
+      "title": "Fade",
+      "description": "A status chip appears where it stands and later goes, by opacity alone: 150ms in, 100ms out. Reverse it mid-fade and it turns round from where it is.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/fade.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/fade.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Enter and exit",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-fade-up",
+      "type": "registry:ui",
+      "title": "Fade up",
+      "description": "A confirmation card arrives with a small rise: it fades in while travelling up 10px, and leaves by the same path in less time.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/fade-up.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/fade-up.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Enter and exit",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-scale-in",
+      "type": "registry:ui",
+      "title": "Scale in",
+      "description": "A small card grows in from 95% of its size while it fades, from the corner nearest its button, and leaves the same way in less time. Never from nothing.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/scale-in.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/scale-in.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Enter and exit",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-blur-in",
+      "type": "registry:ui",
+      "title": "Blur in",
+      "description": "A patient note resolves into focus where it will be read: it fades in over 300ms while 6px of blur clears, and leaves the same way in half the time.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/blur-in.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/blur-in.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Enter and exit",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-clip-reveal",
+      "type": "registry:ui",
+      "title": "Clip reveal",
+      "description": "A filter panel is wiped open from its top edge with clip-path, and covered again faster. The panel does not move or change size: its contents stay put and are uncovered.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/clip-reveal.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/clip-reveal.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Enter and exit",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-pop",
+      "type": "registry:ui",
+      "title": "Pop",
+      "description": "A count badge appears with some life: it grows from half size on a bouncy spring, passes full size and settles. It leaves quicker, with no bounce.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/pop.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/pop.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Enter and exit",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-collapse-out",
+      "type": "registry:ui",
+      "title": "Collapse out",
+      "description": "A dismissed reminder is cut away from the bottom while it fades, and the rows below travel up to close the gap. No height is animated: only clip-path, opacity and transforms.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/collapse-out.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/collapse-out.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Enter and exit",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-swap-in-place",
+      "type": "registry:ui",
+      "title": "Swap in place",
+      "description": "A button's label is replaced in the same slot: Check in fades out as Checked in fades in over it, both blurred by 2px mid-way so the overlap is never read. Nothing travels.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/swap-in-place.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/swap-in-place.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Enter and exit",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-press-scale",
+      "type": "registry:ui",
+      "title": "Press scale",
+      "description": "A button shrinks to 97% of its size while it is held and springs back when it is let go. A quick tap turns round from wherever the button has got to.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/press-scale.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/press-scale.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Press, hover and focus",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-hover-lift",
+      "type": "registry:ui",
+      "title": "Hover lift",
+      "description": "A card rises 3px under the pointer and a deeper shadow fades in beneath it. Pointer devices only; the shadow is a second layer, so no box-shadow is animated.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/hover-lift.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/hover-lift.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Press, hover and focus",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-moving-highlight",
+      "type": "registry:ui",
+      "title": "Moving hover highlight",
+      "description": "One highlight slides between the rows of a navigation list as the pointer crosses them, on a spring. On the first row it fades in where it is; it never flies in.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/moving-highlight.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/moving-highlight.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Press, hover and focus",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-focus-ring",
+      "type": "registry:ui",
+      "title": "Focus ring",
+      "description": "The ring is there on the frame the keyboard reaches a button, then steps 2px out from the edge in a tenth of a second. Only outline-offset moves; the ring is never late.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/focus-ring.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/focus-ring.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Press, hover and focus",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-ripple",
+      "type": "registry:ui",
+      "title": "Ripple",
+      "description": "Ink spreads across a button from the point where it was pressed and fades once it is let go. A quick tap still shows; presses can overlap.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/ripple.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/ripple.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Press, hover and focus",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-icon-morph",
+      "type": "registry:ui",
+      "title": "Icon morph",
+      "description": "A toggle button's icon turns into a cross while its menu is open: a menu icon's bars meet and cross, or a plus turns 45 degrees. 200ms, and it turns back from wherever it is.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/icon-morph.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/icon-morph.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Press, hover and focus",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-error-shake",
+      "type": "registry:ui",
+      "title": "Error shake",
+      "description": "A field shakes from side to side when its value is rejected: four swings, each smaller than the last, in about a third of a second. The message under it says what is wrong.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/error-shake.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/error-shake.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Press, hover and focus",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-hold-to-confirm",
+      "type": "registry:ui",
+      "title": "Hold to confirm",
+      "description": "A fill sweeps across a button for as long as it is held, and the action happens only when the fill arrives. Let go early and the fill runs back in a fifth of a second.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/hold-to-confirm.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/hold-to-confirm.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Press, hover and focus",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-copy-confirmed",
+      "type": "registry:ui",
+      "title": "Copy confirmed",
+      "description": "A copy icon swaps to a tick on the same spot when it is pressed, and swaps back about 1.8 seconds later. Each icon shrinks, blurs and fades as it leaves.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/copy-confirmed.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/copy-confirmed.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Press, hover and focus",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-dialog",
+      "type": "registry:ui",
+      "title": "Dialog in and out",
+      "description": "A modal that fades in and grows from 95% of its size, and leaves the same way in less time. CSS only, on the browser's own dialog element.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/dialog.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/dialog.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-popover",
+      "type": "registry:ui",
+      "title": "Origin-aware popover",
+      "description": "A popover that grows out of the button that opened it: from 95% of its size, anchored on the corner that touches the button, with a fade. It leaves the same way in less time.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/popover.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/popover.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A menu that opens from the side it is attached to: it slides 6px away from its button and fades in, and goes back the same way in two thirds of the time.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/dropdown-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/dropdown-menu.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A button's name fades in above it after the pointer has rested there. Slide to a neighbouring button and its name is there at once, with no wait and no animation.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/tooltip.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/tooltip.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-command-palette",
+      "type": "registry:ui",
+      "title": "Command palette",
+      "description": "A palette that appears in 150ms from 98% of its size. As you type, the results change at once and the panel's height follows them on a fast spring, using transforms only.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/command-palette.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/command-palette.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-morphing-popover",
+      "type": "registry:ui",
+      "title": "Morphing popover",
+      "description": "The button itself grows into the panel it opens, on a spring, and shrinks back into the button. Its label stays put; the rest of the panel fades in 100ms after the growth starts.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/morphing-popover.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/morphing-popover.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-hover-card",
+      "type": "registry:ui",
+      "title": "Hover card",
+      "description": "A preview card that appears beside a name after the pointer has paused on it for 600ms, and stays 300ms after the pointer leaves, long enough to move into it.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/hover-card.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/hover-card.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-nested-dialog",
+      "type": "registry:ui",
+      "title": "Nested dialog",
+      "description": "When a second dialog opens from inside the first, the first steps back: it shrinks to 96%, moves up 16px and is dimmed. It steps forward again, faster, when the second closes.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/nested-dialog.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/nested-dialog.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-lightbox",
+      "type": "registry:ui",
+      "title": "Lightbox",
+      "description": "A thumbnail travels to the middle of the screen and grows to full view on a spring while the page dims behind it, and goes back to its place the same way. Only transforms and opacity move.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/lightbox.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/lightbox.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Overlays",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-bottom-sheet",
+      "type": "registry:ui",
+      "title": "Bottom sheet",
+      "description": "A sheet rises from the bottom edge on a spring. Drag it by its header: thrown down or pulled past a quarter of its height it leaves, otherwise it springs back.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/bottom-sheet.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/bottom-sheet.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Sheets and toasts",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-side-drawer",
+      "type": "registry:ui",
+      "title": "Side drawer",
+      "description": "A navigation drawer slides in from the side on a decelerating curve and leaves in two thirds of the time on an accelerating one. CSS only.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/side-drawer.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/side-drawer.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Sheets and toasts",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-rubber-band",
+      "type": "registry:ui",
+      "title": "Rubber band",
+      "description": "Drag a list past its first or last row and it follows less and less, then springs back on release at the speed the pointer had. Thrown at an end, it runs over and settles.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/rubber-band.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/rubber-band.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Sheets and toasts",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-toast",
+      "type": "registry:ui",
+      "title": "Toast in",
+      "description": "A toast slides in from its edge, from its own height away, with a fade, and leaves the same way in half the time. CSS only.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/toast.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/toast.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Sheets and toasts",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-toast-stack",
+      "type": "registry:ui",
+      "title": "Toast stack",
+      "description": "Older toasts shrink and tuck behind the newest, three showing. Point at the pile or focus it and it fans out into a list. Transforms only, on CSS transitions.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/toast-stack.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/toast-stack.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Sheets and toasts",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-swipe-away",
+      "type": "registry:ui",
+      "title": "Swipe away",
+      "description": "A toast follows a sideways drag, fading as it goes. Past 45px, or flicked, it leaves that way at the speed it was given; otherwise it springs back.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/swipe-away.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/swipe-away.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Sheets and toasts",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-timed-bar",
+      "type": "registry:ui",
+      "title": "Timed bar",
+      "description": "A thin bar along a toast's foot empties at a steady rate to show the time it has left, and stops while the pointer or focus is on the toast.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/timed-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/timed-bar.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Sheets and toasts",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-banner-push",
+      "type": "registry:ui",
+      "title": "Banner push",
+      "description": "A banner opens above the content and pushes it down, then closes faster. The layout changes at once; the banner and the content travel with transforms only.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/banner-push.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/banner-push.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Sheets and toasts",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-inline-message",
+      "type": "registry:ui",
+      "title": "Inline message",
+      "description": "A form error opens under its field, growing from no height as its words fade in, and closes faster. A changed message swaps in place; nothing shifts as you type.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/inline-message.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/inline-message.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Sheets and toasts",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-layout-shift",
+      "type": "registry:ui",
+      "title": "Layout shift",
+      "description": "When one thing changes size, its siblings glide to their new places on a spring instead of jumping. The layout changes at once; only transforms are animated.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/layout-shift.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/layout-shift.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Layout and shared elements",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-height-auto",
+      "type": "registry:ui",
+      "title": "Height auto",
+      "description": "A card grows or shrinks to fit new content while the old content fades out and the new fades in. No height is animated: the surface is scaled and the content uncovered.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/height-auto.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/height-auto.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Layout and shared elements",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-expand-in-place",
+      "type": "registry:ui",
+      "title": "Expand in place",
+      "description": "A card in a list opens to show its detail and the cards below glide out of the way on a spring. The layout changes at once; only transforms are animated.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/expand-in-place.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/expand-in-place.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Layout and shared elements",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-card-to-page",
+      "type": "registry:ui",
+      "title": "Card to page",
+      "description": "A card in a list grows into the full detail view and returns to its place. The card's own content fades first, the detail after; only clip-path, transform and opacity move.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/card-to-page.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/card-to-page.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Layout and shared elements",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-grid-to-list",
+      "type": "registry:ui",
+      "title": "Grid to list",
+      "description": "Tiles become rows when the view changes: each item travels to its new place and size on a spring, one just after the other, and its contents find their new spots inside it.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/grid-to-list.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/grid-to-list.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Layout and shared elements",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-sidebar-collapse",
+      "type": "registry:ui",
+      "title": "Sidebar collapse",
+      "description": "A sidebar narrows to a rail of icons and the content beside it takes the space. The labels fade out in the first 100ms and the icons stay where they are.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/sidebar-collapse.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/sidebar-collapse.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Layout and shared elements",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-shared-axis",
+      "type": "registry:ui",
+      "title": "Shared axis",
+      "description": "Steps of one flow slide 30px along the same axis: forward, the old step leaves left and the new arrives from the right; back, the reverse. The old fades out before the new fades in.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/shared-axis.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/shared-axis.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Layout and shared elements",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-fade-through",
+      "type": "registry:ui",
+      "title": "Fade through",
+      "description": "For views with no relation to each other: the old view fades out in 90ms, then the new one fades in over 210ms while it grows from 92% to full size. Nothing slides.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/fade-through.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/fade-through.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Layout and shared elements",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-direction-panel",
+      "type": "registry:ui",
+      "title": "Direction-aware panel",
+      "description": "Content slides 30px in from the side the person moved toward and the old content leaves the other way, faster. The direction comes from comparing the new position with the old.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/direction-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/direction-panel.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Layout and shared elements",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-list-insert",
+      "type": "registry:ui",
+      "title": "List insert",
+      "description": "A new row takes its place in a list: the rows below glide down to make room, then the row fades in. No height is animated, only transforms and opacity.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/list-insert.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/list-insert.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Lists",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-list-remove",
+      "type": "registry:ui",
+      "title": "List remove",
+      "description": "A removed row fades where it was while the rows below glide up over it to close the gap. No height is animated, only transforms and opacity.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/list-remove.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/list-remove.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Lists",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-drag-reorder",
+      "type": "registry:ui",
+      "title": "Drag reorder",
+      "description": "Press a row and it lifts, a little larger with a shadow. Drag it and the rows it passes spring out of its way; let go and it settles into its slot at the speed it had.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/drag-reorder.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/drag-reorder.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Lists",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-sort-change",
+      "type": "registry:ui",
+      "title": "Sort change",
+      "description": "Sort a list another way and every row glides from where it was to where it now belongs, all together. The order changes at once; only transforms are animated.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/sort-change.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/sort-change.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Lists",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-swipe-actions",
+      "type": "registry:ui",
+      "title": "Swipe actions",
+      "description": "A row follows a sideways drag to show its actions. Past a quarter of its width it snaps open; past 60% the first action takes over, and letting go does it. A spring does the snap.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/swipe-actions.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/swipe-actions.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Lists",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-pin-to-top",
+      "type": "registry:ui",
+      "title": "Pin to top",
+      "description": "Pin a row and it travels to the top of its list, passing over the others as they shift down. It carries a tint that fades once it has arrived.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/pin-to-top.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/pin-to-top.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Lists",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-optimistic-add",
+      "type": "registry:ui",
+      "title": "Optimistic add",
+      "description": "A new row is in the list at once, dimmed, before the server answers. Confirmed, it firms up. Failed, it shakes its head, fades, and the gap closes.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/optimistic-add.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/optimistic-add.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Lists",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-selection-sweep",
+      "type": "registry:ui",
+      "title": "Selection sweep",
+      "description": "Tick a row and a tint grows across it in a tenth of a second. With the first tick a bar of actions for the selection rises under the list; it leaves, faster, with the last.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/selection-sweep.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/selection-sweep.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Lists",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-tree-expand",
+      "type": "registry:ui",
+      "title": "Tree expand",
+      "description": "A branch of a tree opens under its parent: its rows are wiped in from the top, the rows below glide down and the caret turns a quarter. From the keyboard it is instant.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/tree-expand.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/tree-expand.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Lists",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-segmented-pill",
+      "type": "registry:ui",
+      "title": "Segmented pill",
+      "description": "A segmented control whose thumb slides to the chosen segment on a spring. Choose again mid-flight and it turns from where it is, keeping its speed.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/segmented-pill.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/segmented-pill.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Tabs and form controls",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-tab-content",
+      "type": "registry:ui",
+      "title": "Tab content swap",
+      "description": "The panel changes with the tab: new content slides 12px in from the side you moved toward and fades in, while the old content leaves the other way in less time.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/tab-content.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/tab-content.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Tabs and form controls",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-nav-marker",
+      "type": "registry:ui",
+      "title": "Nav active marker",
+      "description": "A sidebar's marker travels up or down to the current page on a spring with no overshoot. Go somewhere else mid-flight and it turns from where it is, keeping its speed.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/nav-marker.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/nav-marker.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Tabs and form controls",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A switch whose thumb slides across on a fast spring while the track fades to its new colour. Held down, the thumb widens toward the side it is going to.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/switch.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/switch.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Tabs and form controls",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "The box fills in 100ms and the tick draws itself in 150ms, starting 50ms later. Unchecking pulls the tick back and clears the fill together, in about half the time.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/checkbox.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/checkbox.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Tabs and form controls",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-radio",
+      "type": "registry:ui",
+      "title": "Radio",
+      "description": "The chosen radio's dot grows in from half size as its ring fills, and the dot of the one chosen before shrinks away in less time, so the choice is seen to move.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/radio.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/radio.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Tabs and form controls",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-floating-label",
+      "type": "registry:ui",
+      "title": "Floating label",
+      "description": "A field's label rests where the text will go, then moves up and shrinks to three quarters when the field has focus or a value. Only translate and scale change.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/floating-label.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/floating-label.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Tabs and form controls",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-slider-thumb",
+      "type": "registry:ui",
+      "title": "Slider thumb",
+      "description": "A slider's thumb grows on a spring when grabbed and a bubble with the value fades in and rises 4px. The value is never eased: it is under the pointer on the same frame.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/slider-thumb.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/slider-thumb.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Tabs and form controls",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-pagination-dots",
+      "type": "registry:ui",
+      "title": "Pagination dots",
+      "description": "The marker among the page dots stretches toward the next page and draws its tail in behind it, while the dot it lands on slides under it. Two springs, one for each end.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/pagination-dots.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/pagination-dots.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Tabs and form controls",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-step-progress",
+      "type": "registry:ui",
+      "title": "Step progress",
+      "description": "Moving on a step fills the line to the next marker in 300ms, and the marker pops as the line arrives. Going back is quicker: the marker and the line leave together.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/step-progress.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/step-progress.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Tabs and form controls",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-value-flash",
+      "type": "registry:ui",
+      "title": "Value flash",
+      "description": "A cell in a table tints the moment its value changes and the tint fades over 800ms, with a small arrow for up or down. The new value itself is shown at once.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/value-flash.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/value-flash.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Numbers and loading",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "A bar that eases toward each new value instead of jumping. Only a scale along x is animated, a value that arrives mid-flight redirects it, and it never travels backwards.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/progress-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/progress-bar.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Numbers and loading",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-indeterminate-bar",
+      "type": "registry:ui",
+      "title": "Indeterminate bar",
+      "description": "A bar for a wait of unknown length: two segments cross the track in a 1.8 second loop, a long one easing in and out and a short one that follows and slows, so something is always on its way.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/indeterminate-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/indeterminate-bar.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Numbers and loading",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-circular-progress",
+      "type": "registry:ui",
+      "title": "Circular progress",
+      "description": "A ring that fills toward each new value in 300ms. The arc is one stroke-dashoffset transition, so an update that arrives mid-flight redirects it; the number in the middle changes at once.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/circular-progress.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/circular-progress.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Numbers and loading",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A small turning ring for short waits that holds back for 200ms before it fades in, so an answer that arrives quickly shows no spinner at all.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/spinner.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/spinner.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Numbers and loading",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-button-loading",
+      "type": "registry:ui",
+      "title": "Button loading",
+      "description": "While its work is under way a button's label fades out where it stands and a spinner takes its place. The button keeps its width, and the label returns when the work is done.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/button-loading.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/button-loading.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Numbers and loading",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-skeleton-to-content",
+      "type": "registry:ui",
+      "title": "Skeleton to content",
+      "description": "Real content replaces its placeholder with a short crossfade and no jump: both sit in one grid cell. While it waits, one slow sheen crosses all the placeholder's blocks in step.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/skeleton-to-content.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/skeleton-to-content.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Numbers and loading",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-success-state",
+      "type": "registry:ui",
+      "title": "Success state",
+      "description": "A button that says it worked: the fill changes colour, a tick draws itself beside a word, it holds for a second and a half, then returns quicker than it came. The width never changes.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/success-state.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/success-state.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Numbers and loading",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-streaming-text",
+      "type": "registry:ui",
+      "title": "Streaming text",
+      "description": "Generated text shown as it arrives: each new piece, however many words, comes in with one 200ms fade. Nothing is animated letter by letter, and text already there never moves.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/streaming-text.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/streaming-text.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Numbers and loading",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-top-loading-bar",
+      "type": "registry:ui",
+      "title": "Top loading bar",
+      "description": "A thin bar along the top while the next page loads: quickly to about 30%, then creeping ever slower toward 90%. When the page arrives it finishes in 200ms and fades.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/top-loading-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/top-loading-bar.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Numbers and loading",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-throw",
+      "type": "registry:ui",
+      "title": "Throw with momentum",
+      "description": "A floating card keeps the speed it is released at and glides to a stop inside its panel. Past an edge it rubber-bands; a glide that hits an edge springs back to it.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/throw.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/throw.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Drag, gesture and scroll",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-snap-back",
+      "type": "registry:ui",
+      "title": "Snap back",
+      "description": "A visit card follows the pointer, resisting more the further it is pulled, and springs home from the speed it was let go at. It can be caught again mid-flight.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/snap-back.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/snap-back.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Drag, gesture and scroll",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-snap-to-target",
+      "type": "registry:ui",
+      "title": "Snap to target",
+      "description": "A thrown visit card lands in the slot its throw was heading for: the end point is projected from the release speed, then a spring carries the card there.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/snap-to-target.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/snap-to-target.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Drag, gesture and scroll",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-pull-to-refresh",
+      "type": "registry:ui",
+      "title": "Pull to refresh",
+      "description": "A list pulled down from its top follows at half the pointer's distance while a ring fills. Let go past 70px and it waits with the ring turning, then springs back.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/pull-to-refresh.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/pull-to-refresh.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Drag, gesture and scroll",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-long-press",
+      "type": "registry:ui",
+      "title": "Long press",
+      "description": "A row swells to 1.03 and tints while it is held; after 400ms its menu pops beside it. Let go early and it settles back with no menu.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/long-press.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/long-press.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Drag, gesture and scroll",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-interrupt-reverse",
+      "type": "registry:ui",
+      "title": "Interrupt and reverse",
+      "description": "A card sent across turns round mid-flight when it is sent back, carrying its speed into the turn. Beside it: a CSS transition, and keyframes that restart.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/interrupt-reverse.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/interrupt-reverse.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Drag, gesture and scroll",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-scroll-progress",
+      "type": "registry:ui",
+      "title": "Scroll progress bar",
+      "description": "A thin bar along the top of an article panel grows from left to right as the text is scrolled, and is full at the end. It is tied to the scroll position, not to a clock.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/scroll-progress.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/scroll-progress.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Drag, gesture and scroll",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-shrinking-header",
+      "type": "registry:ui",
+      "title": "Shrinking header",
+      "description": "A panel's tall header condenses to a short bar over the first 96px of scroll: the title shrinks into the top row, its second line fades, the bottom edge rises.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/shrinking-header.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/shrinking-header.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Drag, gesture and scroll",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-hide-on-scroll",
+      "type": "registry:ui",
+      "title": "Hide on scroll down",
+      "description": "A panel's header slides away as the list is scrolled down and returns as soon as it is scrolled up, or when focus moves into it.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/hide-on-scroll.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/hide-on-scroll.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Drag, gesture and scroll",
+        "client": true
+      }
+    },
+    {
+      "name": "motion-scroll-edge-fade",
+      "type": "registry:ui",
+      "title": "Scroll edge fade",
+      "description": "A scrolling list fades out at whichever edge has more beyond it: no fade at the top until it is scrolled, none at the bottom once the end is reached.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/motion/scroll-edge-fade.tsx",
+          "type": "registry:component",
+          "target": "@components/motion/scroll-edge-fade.tsx"
+        },
+        {
+          "path": "registry/motion/lib/motion.ts",
+          "type": "registry:component",
+          "target": "@components/motion/lib/motion.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "motion"
+      ],
+      "meta": {
+        "group": "Drag, gesture and scroll",
+        "client": true
+      }
+    },
+    {
       "name": "theme-stripe",
       "type": "registry:theme",
       "title": "Stripe fitting",

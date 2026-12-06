@@ -15,6 +15,9 @@ import CopyCmd from '../../components/CopyCmd';
 import { ThemeProvider, Showcase, Card, FitCommand, ReadabilityTable, SideList } from '../LibraryPreview';
 import '../../packs/packs.css';
 import '../library.css';
+import '../motion.css';
+import { resolveFeel } from '../../../lib/library/motion-code.js';
+import { dampingRatio, springRest, EASINGS } from '../../../lib/library/motion-math.js';
 
 export const dynamicParams = false;
 
@@ -29,6 +32,7 @@ export async function generateMetadata({ params }) {
   const ui = s.kind === 'ui';
   const fx = s.kind === 'fx';
   const app = s.kind === 'app';
+  if (s.kind === 'motion') return pageMeta({ title: `${s.name}: interface motion in React and CSS — designlang library`, description: `${s.summary} Slow it down, change its timing, compare it with no motion, and copy it as CSS or for the motion package.`, path: `/library/${s.slug}` });
   return pageMeta({
     title: app ? `${s.name}: React Native app screen — designlang library` : `${s.name}: React and Tailwind ${fx ? 'effect' : ui ? 'component' : 'section'} — designlang library`,
     description: app
@@ -47,7 +51,8 @@ export default async function SectionPage({ params }) {
   const ui = s.kind === 'ui';
   const fx = s.kind === 'fx';
   const app = s.kind === 'app';
-  const one = app ? 'screen' : fx ? 'effect' : ui ? 'component' : 'section';
+  const mo = s.kind === 'motion';
+  const one = app ? 'screen' : mo ? 'motion' : fx ? 'effect' : ui ? 'component' : 'section';
   // The list beside the page, and previous and next, stay inside one tab of
   // the gallery: components (with the website sections), effects, or mobile.
   const tabOf = (k) => (k === 'section' ? 'ui' : k);
@@ -57,12 +62,13 @@ export default async function SectionPage({ params }) {
   const at = row.findIndex((x) => x.slug === s.slug);
   const prev = row[at - 1];
   const next = row[at + 1];
-  const free = !ui && !app && isFree(s.slug);
-  const kindName = app ? 'Mobile app screens' : fx ? 'Effects' : 'Components';
+  const free = !ui && !app && !mo && isFree(s.slug);
+  const kindName = app ? 'Mobile app screens' : mo ? 'Motion' : fx ? 'Effects' : 'Components';
+  const feel = mo ? resolveFeel(s.feel, Object.fromEntries(s.controls.map((c) => [c.prop, c.default]))) : [];
   const code = sourceOf(s);
   const lines = code.split('\n').length - 1;
 
-  const file = app ? `components/mobile/${s.id}.tsx` : ui ? `components/designlang/${s.slug}.tsx` : s.file.replace('registry/', 'components/');
+  const file = app ? `components/mobile/${s.id}.tsx` : mo ? `components/motion/${s.id}.tsx` : ui ? `components/designlang/${s.slug}.tsx` : s.file.replace('registry/', 'components/');
   const freeList = FREE_SECTIONS.map((f, i) => <span key={f}>{i ? ', ' : ''}<a href={`/library/${f}`}>{getSection(f).name}</a></span>);
   const inGroup = ALL_ITEMS.filter((x) => x.group === s.group && x.kind === s.kind);
   const here = inGroup.indexOf(s);
@@ -70,11 +76,11 @@ export default async function SectionPage({ params }) {
 
   const typeOf = (c) => (c.type === 'range' ? 'number' : c.type === 'toggle' ? 'boolean' : c.type === 'select' ? c.options.map((o) => JSON.stringify(o.value)).join(' | ') : 'string');
   const noteOf = (c) => (c.type === 'range' ? `${c.label}. From ${c.min} to ${c.max}.` : c.type === 'colour' ? `${c.label}. Any CSS colour, or one of the theme’s own.` : `${c.label}.`);
-  const listName = app ? 'Screens' : fx ? 'Effects' : 'Components';
+  const listName = app ? 'Screens' : mo ? 'Motions' : fx ? 'Effects' : 'Components';
 
   return (
     <main className="pk-page lb-page lb-item">
-      <ThemeProvider themes={tabThemes(s.kind)} storageKey={fx ? 'dl-library-fx-theme' : undefined}>
+      <ThemeProvider themes={tabThemes(s.kind)} storageKey={fx || mo ? 'dl-library-fx-theme' : undefined}>
         <div className="lb-doc">
           <SideList groups={side} current={s.slug} label={listName} all={`/library#${tabOf(s.kind)}`} />
           <div className="lb-doc-main">
@@ -90,10 +96,10 @@ export default async function SectionPage({ params }) {
               <p className="lb-lede">{s.summary}</p>
             </header>
 
-            <Showcase slug={s.slug} title={s.name} file={file} lines={lines} app={app} startHeight={app ? 900 : 560} fx={fx ? { name: s.name, component: s.component, controls: s.controls, palette: themePalettes() } : null}>
+            <Showcase slug={s.slug} title={s.name} file={file} lines={lines} app={app} startHeight={app ? 900 : 560} fx={fx || mo ? { name: s.name, component: s.component, controls: s.controls, palette: themePalettes() } : null} motion={mo ? { feel: s.feel, code: s.code, trigger: s.trigger, controls: s.controls } : null}>
               {free
                 ? <pre tabIndex={0} aria-label={`Source of ${s.name}`}><code>{code}</code></pre>
-                : fx || ui || app
+                : fx || ui || app || mo
                   ? <p className="lb-locked">The source ({lines} lines) is not published yet. Free to read: {freeList}.</p>
                   : <p className="lb-locked">The source ({lines} lines) comes with the <a href="/packs">Website pack</a>. Free to read: {freeList}.</p>}
             </Showcase>
@@ -113,6 +119,11 @@ export default async function SectionPage({ params }) {
                     <h2 id="lb-use-h">A preview</h2>
                     <p className="lb-note lb-lock">Press and type in the phone. Not installable yet.</p>
                   </>
+                ) : mo ? (
+                  <>
+                    <h2 id="lb-use-h">A preview</h2>
+                    <p className="lb-note lb-lock">Try it, slow it down and copy its timing here. The component is not installable yet.</p>
+                  </>
                 ) : fx || ui ? (
                   <>
                     <h2 id="lb-use-h">A preview</h2>
@@ -130,7 +141,9 @@ export default async function SectionPage({ params }) {
                 <dl className="lb-facts">
                   <div><dt>Group</dt><dd>{s.group}</dd></div>
                   <div><dt>Runs</dt><dd>{app ? 'On iOS and Android; the preview here runs in your browser' : s.client ? 'In the browser (client component)' : 'On the server; sends no script'}</dd></div>
-                  <div><dt>Needs</dt><dd>{app ? `React Native, NativeWind${s.svg ? ', react-native-svg' : ''}` : <>React, Tailwind CSS 4{fx ? '' : ', shadcn/ui'}{s.radix ? ', radix-ui' : ''}{fx && s.deps.length ? `, ${s.deps.join(', ')}` : ''}</>}</dd></div>
+                  <div><dt>Needs</dt><dd>{app ? `React Native, NativeWind${s.svg ? ', react-native-svg' : ''}` : <>React, Tailwind CSS 4{fx || mo ? '' : ', shadcn/ui'}{s.radix ? ', radix-ui' : ''}{fx && s.deps.length ? `, ${s.deps.join(', ')}` : ''}</>}</dd></div>
+                  {mo ? <div><dt>Set off by</dt><dd>{{ click: 'A press or click', hover: 'Pointing at it, or focus', press: 'Holding it down', drag: 'Dragging', scroll: 'Scrolling', key: 'A key', auto: 'Nothing: it runs while it is shown', load: 'Arriving on the page' }[s.trigger]}</dd></div> : null}
+                  {mo ? <div><dt>How often it should be seen</dt><dd>{{ 'every time': 'Every time', sometimes: 'Sometimes', rare: 'Rarely: a moment worth marking' }[s.frequency]}</dd></div> : null}
                   <div><dt>Source</dt><dd>{lines} lines</dd></div>
                 </dl>
                 <p className="pk-fine">
@@ -144,7 +157,27 @@ export default async function SectionPage({ params }) {
               </div>
             </section>
 
-            {fx ? (
+            {mo ? (
+              <section className="lb-block" aria-labelledby="lb-feel-h">
+                <div className="lb-block-head"><h2 id="lb-feel-h">The feel, in numbers</h2><span>The defaults, and where each comes from</span></div>
+                <div className="lb-table-wrap">
+                  <table className="lb-table lb-props mo-table">
+                    <thead><tr><th scope="col">Part</th><th scope="col">Timing</th><th scope="col">Where the numbers come from</th></tr></thead>
+                    <tbody>
+                      {feel.map((p) => (
+                    <tr key={p.key}>
+                      <th scope="row">{p.label}</th>
+                      <td>{p.kind === 'spring' ? <>Spring: stiffness {p.stiffness}, damping {p.damping} (ratio {dampingRatio(p).toFixed(2)}). Settles in {Math.round(springRest(p) * 1000)}ms.</> : <>{p.unit === 'scroll' ? 'The whole scroll' : p.unit === 'px' ? `The first ${p.duration}px of scroll` : `${p.duration}ms`}, {EASINGS.find((e) => e.value === p.easing)?.label || p.easing}{p.delay ? `, after ${p.delay}ms` : ''}<br /><code>{p.easing}</code></>}</td>
+                      <td>{p.authority}.</td>
+                    </tr>
+                  ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ) : null}
+
+            {fx || mo ? (
               <section className="lb-block" aria-labelledby="lb-props-h">
                 <div className="lb-block-head"><h2 id="lb-props-h">Props</h2><span>{s.controls.length} you can set</span></div>
                 <div className="lb-table-wrap">
@@ -173,6 +206,7 @@ export default async function SectionPage({ params }) {
             <section className="lb-block" aria-labelledby="lb-a11y-h">
               <div className="lb-block-head"><h2 id="lb-a11y-h">{app ? 'Screen readers and touch' : 'Keyboard and screen readers'}</h2></div>
               <p className="lb-prose lb-block-body">{s.access}</p>
+              {mo ? <p className="lb-prose lb-block-body"><b>With reduced motion.</b> {s.reduced}</p> : null}
             </section>
 
             {others.length ? (

@@ -1,0 +1,78 @@
+{
+  "name": "Pin to top",
+  "component": "PinToTop",
+  "group": "Lists",
+  "no": 97,
+  "summary": "Pin a row and it travels to the top of its list, passing over the others as they shift down. It carries a tint that fades once it has arrived.",
+  "access": "An ordered list. Each row's pin is a toggle button that says whether it is pressed; Enter or Space pins and unpins. Focus stays on the button as its row moves, and the change is announced politely.",
+  "reduced": "The rows are in their new order at once. The tint still fades on the pinned row: it is a fade, not movement, and it shows where the row went.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "travel", "label": "Row travels", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "350ms on the Material 3 standard curve: its medium durations (250 to 400ms) are for things that cross a good part of the screen, and a row going to the top of a list does" },
+    { "key": "tint", "label": "Tint fades", "kind": "curve", "duration": "$fadeDuration", "easing": "ease-out", "delay": "$duration", "authority": "Common practice: a highlight that holds for the journey and takes about a second to fade, slow because it is a marker to find, not a movement to follow" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Travel, ms", "type": "range", "min": 100, "max": 1000, "step": 10, "default": 350 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.2, 0, 0, 1)", "options": "EASINGS" },
+    { "prop": "fadeDuration", "label": "Tint fades, ms", "type": "range", "min": 200, "max": 3000, "step": 50, "default": 1000 }
+  ],
+  "code": {
+    "css": [
+      "/* The journey: give each row a name and reorder inside a view transition,",
+      "   document.startViewTransition(() => pin(id)). The tint is plain CSS. */",
+      ".row { view-transition-name: var(--row); /* row-1, row-2, ... */ }",
+      "::view-transition-group(*) {",
+      "  animation-duration: {{duration}}ms;",
+      "  animation-timing-function: {{easing}};",
+      "}",
+      ".row[data-just-pinned]::after {",
+      "  content: \"\";",
+      "  position: absolute;",
+      "  inset: 0;",
+      "  border-radius: inherit;",
+      "  background: color-mix(in oklab, var(--primary) 15%, transparent);",
+      "  animation: tint {{fadeDuration}}ms ease-out {{duration}}ms backwards forwards;",
+      "}",
+      "@keyframes tint { to { opacity: 0; } }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  ::view-transition-group(*),",
+      "  ::view-transition-old(*),",
+      "  ::view-transition-new(*) { animation: none; }",
+      "}"
+    ],
+    "motion": [
+      "{ordered.map((item) => (",
+      "  <motion.li",
+      "    key={item.id}",
+      "    layout=\"position\"",
+      "    transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "    style={{ position: \"relative\", zIndex: item.id === justPinned ? 1 : 0 }}",
+      "  >",
+      "    {item.id === justPinned && (",
+      "      <motion.span",
+      "        className=\"tint\"",
+      "        initial={{ opacity: 1 }}",
+      "        animate={{ opacity: 0 }}",
+      "        transition={{ duration: {{fadeDuration|s}}, delay: {{duration|s}}, ease: \"easeOut\" }}",
+      "      />",
+      "    )}",
+      "    {item.content}",
+      "  </motion.li>",
+      "))}"
+    ],
+    "reanimated": [
+      "const tint = useSharedValue(0)",
+      "",
+      "// on pin",
+      "tint.value = 1",
+      "tint.value = withDelay({{duration}}, withTiming(0, { duration: {{fadeDuration}}, easing: Easing.out(Easing.ease) }))",
+      "",
+      "<Animated.View layout={LinearTransition.duration({{duration}}).easing({{easing|rn}})}>",
+      "  <Animated.View style={[styles.tint, useAnimatedStyle(() => ({ opacity: tint.value }))]} />",
+      "  {/* the row */}",
+      "</Animated.View>"
+    ]
+  }
+}

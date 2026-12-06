@@ -1,0 +1,65 @@
+{
+  "name": "Fade",
+  "component": "Fade",
+  "group": "Enter and exit",
+  "no": 15,
+  "summary": "A status chip appears where it stands and later goes, by opacity alone: 150ms in, 100ms out. Reverse it mid-fade and it turns round from where it is.",
+  "access": "The fade wraps whatever you give it and adds no role. In the demo the chip sits in a status region that is always in the page, so a screen reader says it when it arrives. While it leaves it is hidden from screen readers. Focus is not touched.",
+  "reduced": "The same fade, held to 150ms at most. Nothing moves, so nothing is taken away.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0", "authority": "Common practice: opacity alone covers no distance, so it takes the short step of a duration scale, 150ms, on ease-out" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "opacity 1", "authority": "Exit in about two thirds of the entrance, as Material's paired transitions do" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 50, "max": 600, "step": 10, "default": 150 },
+    { "prop": "exitDuration", "label": "Exit, ms", "type": "range", "min": 50, "max": 600, "step": 10, "default": 100 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "ease-out", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* Show and hide it with the hidden attribute. */",
+      ".chip {",
+      "  transition: opacity {{duration}}ms {{easing}}, display {{duration}}ms allow-discrete;",
+      "}",
+      ".chip[hidden] {",
+      "  display: none;",
+      "  opacity: 0;",
+      "  transition-duration: {{exitDuration}}ms;",
+      "}",
+      "@starting-style {",
+      "  .chip { opacity: 0; }",
+      "}",
+      "/* Nothing moves, so reduced motion keeps the fade and only caps it. */",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .chip { transition-duration: min({{duration}}ms, 150ms); }",
+      "  .chip[hidden] { transition-duration: min({{exitDuration}}ms, 150ms); }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence initial={false}>",
+      "  {show && (",
+      "    <motion.span",
+      "      initial={{ opacity: 0 }}",
+      "      animate={{ opacity: 1, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "      exit={{ opacity: 0, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "    >",
+      "      Arrived 09:36",
+      "    </motion.span>",
+      "  )}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0)",
+      "",
+      "// show",
+      "shown.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "// hide",
+      "shown.value = withTiming(0, { duration: {{exitDuration}}, easing: {{easing|rn}} })",
+      "",
+      "const style = useAnimatedStyle(() => ({ opacity: shown.value }))"
+    ]
+  }
+}

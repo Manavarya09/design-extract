@@ -1,0 +1,61 @@
+{
+  "name": "Press scale",
+  "component": "PressScale",
+  "group": "Press, hover and focus",
+  "no": 29,
+  "summary": "A button shrinks to 97% of its size while it is held and springs back when it is let go. A quick tap turns round from wherever the button has got to.",
+  "access": "A native button. Space and Enter press it the way a pointer does and it keeps its focus ring while it moves. Nothing is announced: the press is feedback, not news.",
+  "reduced": "The button keeps its size. It dims while it is held, at once, and clears at once.",
+  "trigger": "press",
+  "reversible": true,
+  "exitMayBeSlower": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "press", "label": "Press", "kind": "spring", "stiffness": 1400, "damping": 67.3, "to": "scale $scale", "authority": "Material 3's fast spatial spring (1400, ratio 0.9): down in about 120ms, inside the 100 to 150ms common practice gives press feedback. 0.97 is common practice too: felt, but the label does not shift" },
+    { "key": "release", "label": "Release", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's bouncy spring (bounce 0.3) at 0.3 seconds, as stiffness and damping. The way back may take longer than the way down: nobody is waiting on it" }
+  ],
+  "controls": [
+    { "prop": "scale", "label": "Size while held", "type": "range", "min": 0.85, "max": 1, "step": 0.01, "default": 0.97 },
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 29.3 }
+  ],
+  "code": {
+    "css": [
+      "/* The way back is a spring baked into linear(): fixed length, and it",
+      "   forgets its speed on a quick tap. Use the component for the real thing. */",
+      ".button {",
+      "  transition: scale {{springMs}}ms {{springLinear}};",
+      "}",
+      ".button:active {",
+      "  scale: {{scale}};",
+      "  transition: scale 120ms cubic-bezier(0, 0, 0, 1);",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .button, .button:active { scale: 1; transition: none; }",
+      "  .button:active { opacity: 0.75; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.button",
+      "  whileTap={{",
+      "    scale: {{scale}},",
+      "    transition: { type: \"spring\", stiffness: 1400, damping: 67.3 },",
+      "  }}",
+      "  transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      ">",
+      "  Check in",
+      "</motion.button>"
+    ],
+    "reanimated": [
+      "const scale = useSharedValue(1)",
+      "const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }))",
+      "",
+      "<Pressable",
+      "  onPressIn={() => { scale.value = withSpring({{scale}}, { stiffness: 1400, damping: 67.3 }) }}",
+      "  onPressOut={() => { scale.value = withSpring(1, { stiffness: {{stiffness}}, damping: {{damping}} }) }}",
+      ">",
+      "  <Animated.View style={style}>{children}</Animated.View>",
+      "</Pressable>"
+    ]
+  }
+}

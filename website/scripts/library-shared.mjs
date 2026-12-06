@@ -86,13 +86,15 @@ ${keyframesCss()}
 
 // The entry files for the effects' preview pages, written out from the list
 // of effects so that adding one needs no hand-kept import list.
-export function fxEntries({ web, items, split = false }) {
+// The motions use the same entries with their own host (hostFile, hostName)
+// and their own demos folder.
+export function fxEntries({ web, items, split = false, hostFile = 'registry/preview/fx-host.tsx', hostName = 'FxHost', demoOf = (e) => `registry/effects/demos/${e.slug}.tsx` }) {
   const abs = (rel) => JSON.stringify(resolve(web, rel));
-  const demo = (e) => abs(`registry/effects/demos/${e.slug}.tsx`);
+  const demo = (e) => abs(demoOf(e));
   const imports = items.map((e, i) => `import D${i} from ${demo(e)};`).join('\n');
   const controls = `const controls = ${JSON.stringify(Object.fromEntries(items.map((e) => [e.slug, e.controls])))};`;
   const table = `${controls}\nconst demos = { ${items.map((e, i) => `${JSON.stringify(e.slug)}: D${i}`).join(', ')} };`;
-  const host = `import * as React from "react";\nimport { FxHost } from ${abs('registry/preview/fx-host.tsx')};\n`;
+  const host = `import * as React from "react";\nimport { ${hostName} as FxHost } from ${abs(hostFile)};\n`;
   const page = 'const page = (slug, Demo, thumb = false) => <FxHost slug={slug} controls={controls[slug]} Demo={Demo} thumb={thumb} />;\n';
   // On a card the effect is drawn fresh (it shows only the effect, not the
   // whole demo) and at a lower pixel ratio: the frame is shown at half size.

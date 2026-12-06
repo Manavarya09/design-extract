@@ -1,0 +1,80 @@
+{
+  "name": "Ripple",
+  "component": "Ripple",
+  "group": "Press, hover and focus",
+  "no": 35,
+  "summary": "Ink spreads across a button from the point where it was pressed and fades once it is let go. A quick tap still shows; presses can overlap.",
+  "access": "A native button. The ink is decoration and hidden from screen readers. Space and Enter spread it from the centre of the button, and the focus ring is unchanged.",
+  "reduced": "Nothing spreads. The whole button tints at once while it is held and clears at once.",
+  "trigger": "press",
+  "frequency": "every time",
+  "feel": [
+    { "key": "enter", "label": "Spread", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "a fifth of its size, at the pointer", "authority": "Material 3's ripple: it grows for 450ms on the standard curve, from a fifth of its size, and stays at least 225ms so a tap is seen" },
+    { "key": "exit", "label": "Fade", "kind": "curve", "duration": "$exitDuration", "easing": "linear", "authority": "Material fades the ink in a straight line once the press ends; 250ms here, a little over half the spread, so it is gone before the next press" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Spread, ms", "type": "range", "min": 150, "max": 1200, "step": 10, "default": 450 },
+    { "prop": "exitDuration", "label": "Fade, ms", "type": "range", "min": 50, "max": 800, "step": 10, "default": 250 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "cubic-bezier(0.2, 0, 0, 1)" }
+  ],
+  "code": {
+    "css": [
+      "/* A script adds one .ink per press: a circle centred on the pointer,",
+      "   wide enough to reach the farthest corner. It adds .leaving on release",
+      "   and removes the element when the fade ends. */",
+      ".button { position: relative; overflow: hidden; }",
+      ".ink {",
+      "  position: absolute;",
+      "  border-radius: 50%;",
+      "  background: currentColor;",
+      "  opacity: 0.2;",
+      "  pointer-events: none;",
+      "  animation: ink-spread {{duration}}ms {{easing}} forwards;",
+      "}",
+      ".ink.leaving {",
+      "  opacity: 0;",
+      "  transition: opacity {{exitDuration}}ms linear;",
+      "}",
+      "@keyframes ink-spread {",
+      "  from { scale: 0.2; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .ink { inset: 0; border-radius: 0; animation: none; }",
+      "  .ink.leaving { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<button onPointerDown={addInk} onPointerUp={releaseInk} onPointerLeave={releaseInk}>",
+      "  <AnimatePresence>",
+      "    {inks.map((ink) => (",
+      "      <motion.span",
+      "        key={ink.id}",
+      "        className=\"ink\"",
+      "        style={{ left: ink.x - ink.r, top: ink.y - ink.r, width: ink.r * 2, height: ink.r * 2 }}",
+      "        initial={{ scale: 0.2, opacity: 0.2 }}",
+      "        animate={{ scale: 1, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "        exit={{ opacity: 0, transition: { duration: {{exitDuration|s}}, ease: \"linear\" } }}",
+      "      />",
+      "    ))}",
+      "  </AnimatePresence>",
+      "  {children}",
+      "</button>"
+    ],
+    "reanimated": [
+      "const size = useSharedValue(0.2)",
+      "const ink = useSharedValue(0)",
+      "",
+      "// onPressIn: place the circle at the touch, then",
+      "size.value = 0.2",
+      "ink.value = 0.2",
+      "size.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "// onPressOut",
+      "ink.value = withTiming(0, { duration: {{exitDuration}}, easing: Easing.linear })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  opacity: ink.value,",
+      "  transform: [{ scale: size.value }],",
+      "}))"
+    ]
+  }
+}

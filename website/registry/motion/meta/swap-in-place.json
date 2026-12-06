@@ -1,0 +1,59 @@
+{
+  "name": "Swap in place",
+  "component": "SwapInPlace",
+  "group": "Enter and exit",
+  "no": 26,
+  "summary": "A button's label is replaced in the same slot: Check in fades out as Checked in fades in over it, both blurred by 2px mid-way so the overlap is never read. Nothing travels.",
+  "access": "The button keeps its place, size and focus; only its name changes. The content on its way out is hidden from screen readers, so the button is never read with two names. In the demo a status line says the patient is checked in.",
+  "reduced": "The label changes at once, with no fade and no blur.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "enter", "label": "New content", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, blur $blur px", "authority": "Common practice for a swap in one slot: in over 150ms, the short step of a duration scale, with a 2px blur so the two labels are never both sharp at once" },
+    { "key": "exit", "label": "Old content", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "opacity 1, sharp", "authority": "Common practice: out in 100ms, two thirds of the way in, so the old label is gone before the new one is sharp" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "In, ms", "type": "range", "min": 50, "max": 600, "step": 10, "default": 150 },
+    { "prop": "exitDuration", "label": "Out, ms", "type": "range", "min": 50, "max": 600, "step": 10, "default": 100 },
+    { "prop": "blur", "label": "Blur, px", "type": "range", "min": 0, "max": 8, "step": 0.5, "default": 2 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "ease-out", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* Both labels sit in one grid cell; hide the one that is not shown. */",
+      ".slot { display: inline-grid; }",
+      ".slot > * {",
+      "  grid-area: 1 / 1;",
+      "  transition:",
+      "    opacity {{duration}}ms {{easing}},",
+      "    filter {{duration}}ms {{easing}},",
+      "    display {{duration}}ms allow-discrete;",
+      "}",
+      ".slot > [hidden] {",
+      "  display: none;",
+      "  opacity: 0;",
+      "  filter: blur({{blur}}px);",
+      "  transition-duration: {{exitDuration}}ms;",
+      "}",
+      "@starting-style {",
+      "  .slot > * { opacity: 0; filter: blur({{blur}}px); }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .slot > *, .slot > [hidden] { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence mode=\"popLayout\" initial={false}>",
+      "  <motion.span",
+      "    key={checkedIn ? \"in\" : \"out\"}",
+      "    initial={{ opacity: 0, filter: \"blur({{blur}}px)\" }}",
+      "    animate={{ opacity: 1, filter: \"blur(0px)\", transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "    exit={{ opacity: 0, filter: \"blur({{blur}}px)\", transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "  >",
+      "    {checkedIn ? \"Checked in\" : \"Check in\"}",
+      "  </motion.span>",
+      "</AnimatePresence>"
+    ]
+  }
+}

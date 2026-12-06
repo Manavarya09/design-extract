@@ -12,6 +12,7 @@ import { PACK_TOKENS } from '../packs/theme.js';
 import { readabilityRows, readabilitySummary, tabThemes } from './view.js';
 import { UI_GROUPS, UI_ITEMS } from './ui.js';
 import { ALL_ITEMS, KINDS } from './catalog.js';
+import { MOTION_ITEMS } from './motion.js';
 import { lintSource, lintEffect } from './rules.js';
 import { indexableRoutes } from '../seo/routes.js';
 import { APP_GROUPS, APP_GROUP_NAMES, APP_ITEMS, checkScreen } from './mobile.js';
@@ -59,7 +60,7 @@ test('interactive sections respect reduced motion wherever they animate', () => 
 
 test('the registry on disk is what the sources build to', () => {
   const { items, index } = buildRegistry({ web: WEB });
-  assert.equal(items.length, SECTIONS.length + 1 + UI_ITEMS.length + FX_ITEMS.length + 3);
+  assert.equal(items.length, SECTIONS.length + 1 + UI_ITEMS.length + FX_ITEMS.length + MOTION_ITEMS.length + 3);
   const pub = publicRegistry({ web: WEB });
   for (const item of pub.items) assert.deepEqual(JSON.parse(read(`public/r/${item.name}.json`)), item, `${item.name} is stale: run node scripts/build-library.mjs`);
   assert.deepEqual(JSON.parse(read('public/r/registry.json')), pub.index);
@@ -144,7 +145,7 @@ test('the UI half of the library: 31 items in five groups, none sharing a name w
   assert.equal(UI_ITEMS.length, 31);
   assert.deepEqual(UI_GROUPS.map((g) => g.group), ['Buttons and inputs', 'Overlays', 'Navigation', 'Data display', 'App screens']);
   assert.equal(new Set(ALL_ITEMS.map((s) => s.slug)).size, ALL_ITEMS.length);
-  assert.deepEqual(KINDS.map((k) => k.label), ['Website sections', 'UI components', 'Effects', 'Mobile app screens']);
+  assert.deepEqual(KINDS.map((k) => k.label), ['Website sections', 'UI components', 'Effects', 'Motion', 'Mobile app screens']);
   for (const c of UI_ITEMS) {
     assert.ok(c.name && c.summary.length > 30 && c.access.length > 30, `${c.slug} is described`);
     assert.doesNotMatch(`${c.summary} ${c.access}`, /[\u2014\u{1F300}-\u{1FAFF}]/u, `${c.slug} copy`);

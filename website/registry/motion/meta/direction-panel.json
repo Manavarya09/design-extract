@@ -1,0 +1,74 @@
+{
+  "name": "Direction-aware panel",
+  "component": "DirectionPanel",
+  "group": "Layout and shared elements",
+  "no": 88,
+  "summary": "Content slides 30px in from the side the person moved toward and the old content leaves the other way, faster. The direction comes from comparing the new position with the old.",
+  "access": "The buttons that change the day sit outside the panel and keep focus; the date is announced politely when it changes. The content that is leaving is inert and hidden from screen readers.",
+  "reduced": "Nothing slides: the content changes with a fade of 120ms or less.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, $distance px to the side moved toward", "authority": "Common practice for a panel that changes in place, as in the transition panels of Motion Primitives and the direction-aware tabs of Cult UI: 20 to 40px in about 250ms. The curve is Material 3 standard decelerate" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "opacity 1, in place", "authority": "The old content leaves in about two thirds of the arrival, so the two are barely read together" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 50, "max": 800, "step": 10, "default": 250 },
+    { "prop": "exitDuration", "label": "Exit, ms", "type": "range", "min": 0, "max": 800, "step": 10, "default": 170 },
+    { "prop": "distance", "label": "Distance, px", "type": "range", "min": 0, "max": 80, "step": 1, "default": 30 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "cubic-bezier(0, 0, 0, 1)" }
+  ],
+  "code": {
+    "css": [
+      "/* Set --dir on .panels when the position changes: 1 if the new one is later, -1 if it is earlier. */",
+      ".panels { display: grid; }",
+      ".panel {",
+      "  grid-area: 1 / 1;",
+      "  display: none;",
+      "  opacity: 0;",
+      "  translate: calc(var(--dir) * -{{distance}}px) 0;",
+      "  transition: opacity {{exitDuration}}ms {{easing}}, translate {{exitDuration}}ms {{easing}}, display {{exitDuration}}ms allow-discrete;",
+      "}",
+      ".panel.is-current {",
+      "  display: block;",
+      "  opacity: 1;",
+      "  translate: 0 0;",
+      "  transition-duration: {{duration}}ms;",
+      "}",
+      "@starting-style {",
+      "  .panel.is-current { opacity: 0; translate: calc(var(--dir) * {{distance}}px) 0; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .panel, .panel.is-current { translate: none; transition-duration: 120ms; }",
+      "}"
+    ],
+    "motion": [
+      "// dir: 1 when the new position is later than the old one, -1 when it is earlier",
+      "const panel = {",
+      "  enter: (dir: number) => ({ x: dir * {{distance}}, opacity: 0 }),",
+      "  center: { x: 0, opacity: 1, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } },",
+      "  exit: (dir: number) => ({ x: dir * -{{distance}}, opacity: 0, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }),",
+      "}",
+      "",
+      "<AnimatePresence mode=\"popLayout\" initial={false} custom={dir}>",
+      "  <motion.div key={day} custom={dir} variants={panel} initial=\"enter\" animate=\"center\" exit=\"exit\">",
+      "    {content}",
+      "  </motion.div>",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const x = useSharedValue(0)",
+      "const shown = useSharedValue(1)",
+      "const arrive = { duration: {{duration}}, easing: {{easing|rn}} }",
+      "",
+      "// when the position changes; dir is 1 for later, -1 for earlier",
+      "x.value = dir * {{distance}}",
+      "shown.value = 0",
+      "x.value = withTiming(0, arrive)",
+      "shown.value = withTiming(1, arrive)",
+      "",
+      "const style = useAnimatedStyle(() => ({ opacity: shown.value, transform: [{ translateX: x.value }] }))"
+    ]
+  }
+}

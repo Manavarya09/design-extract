@@ -1,0 +1,57 @@
+{
+  "name": "Nav active marker",
+  "component": "NavMarker",
+  "group": "Tabs and form controls",
+  "no": 106,
+  "summary": "A sidebar's marker travels up or down to the current page on a spring with no overshoot. Go somewhere else mid-flight and it turns from where it is, keeping its speed.",
+  "access": "A navigation landmark holding a list of ordinary links: Tab moves through them, Enter follows one, and the current page's link says it is the current page. The marker is decoration and hidden from screen readers.",
+  "reduced": "The marker is on the current row at once; the label colours change with no fade.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "move", "label": "Marker", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's smooth spring (no bounce) at 0.3 seconds, as stiffness and damping: navigation should arrive, not wobble. The plain alternative is 200ms ease-out" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.1, "default": 41.9 }
+  ],
+  "code": {
+    "css": [
+      "/* The spring baked into linear(). It forgets its speed when it is",
+      "   interrupted; use the component for the real thing.",
+      "   Set --row on the list to the current row's number, from 0. */",
+      ".nav { position: relative; }",
+      ".nav .marker {",
+      "  position: absolute; inset: 0 0 auto 0; height: 36px; z-index: -1;",
+      "  translate: 0 calc(var(--row) * 38px);",
+      "  transition: translate {{springMs}}ms {{springLinear}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .nav .marker { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "{pages.map((page) => (",
+      "  <li key={page.id} style={{ position: \"relative\" }}>",
+      "    {page.id === current && (",
+      "      <motion.span",
+      "        layoutId=\"nav-marker\"",
+      "        className=\"marker\"",
+      "        transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      "      />",
+      "    )}",
+      "    <a href={page.href} aria-current={page.id === current ? \"page\" : undefined}>{page.label}</a>",
+      "  </li>",
+      "))}"
+    ],
+    "reanimated": [
+      "const y = useSharedValue(0)",
+      "",
+      "// when the current page changes",
+      "y.value = withSpring(top[index], { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1 })",
+      "",
+      "const marker = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }))"
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "Tree expand",
+  "component": "TreeExpand",
+  "group": "Lists",
+  "no": 102,
+  "summary": "A branch of a tree opens under its parent: its rows are wiped in from the top, the rows below glide down and the caret turns a quarter. From the keyboard it is instant.",
+  "access": "The WAI-ARIA tree: one tab stop; Up and Down move, Right opens a branch or steps into it, Left closes it or goes to its parent, Home and End jump, Enter or Space toggles, a letter finds the next row that starts with it. Each row says its level, place and whether it is open.",
+  "reduced": "A branch opens and closes at once, and the caret turns at once.",
+  "trigger": "click",
+  "key": "ArrowRight",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "open", "label": "Branch opens", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "150 to 200ms is common practice for a disclosure this small; Material's short durations end at 200ms. The curve is Material 3 standard. Opened from the keyboard it does not animate at all: that is done too often to wait for" },
+    { "key": "caret", "label": "Caret turns", "kind": "curve", "duration": 150, "easing": "ease-out", "authority": "Common practice: a quarter turn in 150ms, a little ahead of the rows so it reads as the cause" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Duration, ms", "type": "range", "min": 80, "max": 800, "step": 10, "default": 180 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.2, 0, 0, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* CSS alone has to animate the branch's height. A grid row from 0fr to",
+      "   1fr does it without knowing the height; the component avoids it with FLIP. */",
+      ".branch {",
+      "  display: grid;",
+      "  grid-template-rows: 0fr;",
+      "  transition: grid-template-rows {{duration}}ms {{easing}};",
+      "}",
+      ".branch > * { overflow: hidden; min-height: 0; }",
+      "[aria-expanded=\"true\"] > .branch { grid-template-rows: 1fr; }",
+      ".caret { transition: rotate 150ms ease-out; }",
+      "[aria-expanded=\"true\"] > .row .caret { rotate: 90deg; }",
+      "/* Opened from the keyboard: no motion. Set data-instant from the key handler. */",
+      "[data-instant] .branch, [data-instant] .caret { transition: none; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .branch, .caret { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.svg animate={{ rotate: open ? 90 : 0 }} transition={{ duration: fromKeys ? 0 : 0.15, ease: \"easeOut\" }} />",
+      "<AnimatePresence initial={false}>",
+      "  {open && (",
+      "    <motion.div",
+      "      role=\"group\"",
+      "      initial={{ height: 0, opacity: 0 }}",
+      "      animate={{ height: \"auto\", opacity: 1 }}",
+      "      exit={{ height: 0, opacity: 0 }}",
+      "      transition={{ duration: fromKeys ? 0 : {{duration|s}}, ease: {{easing|motion}} }}",
+      "      style={{ overflow: \"hidden\" }}",
+      "    >",
+      "      {children}",
+      "    </motion.div>",
+      "  )}",
+      "</AnimatePresence>"
+    ]
+  }
+}

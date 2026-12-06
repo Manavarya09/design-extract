@@ -1,0 +1,68 @@
+{
+  "name": "Icon morph",
+  "component": "IconMorph",
+  "group": "Press, hover and focus",
+  "no": 37,
+  "summary": "A toggle button's icon turns into a cross while its menu is open: a menu icon's bars meet and cross, or a plus turns 45 degrees. 200ms, and it turns back from wherever it is.",
+  "access": "A native button that keeps one name (\"Menu\") and says whether it is expanded, so a screen reader hears the state and not the picture. Enter and Space toggle it. The icon is hidden from screen readers.",
+  "reduced": "The icon changes to the cross, and back, at once.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "morph", "label": "Turn", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "Common practice: 200ms on an ease-in-out, the same both ways. It eases at both ends because the icon turns on the spot: nothing arrives or leaves" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Length, ms", "type": "range", "min": 60, "max": 800, "step": 10, "default": 200 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "ease-in-out" },
+    { "prop": "icon", "label": "Icon", "type": "select", "options": [{ "value": "menu", "label": "Menu" }, { "value": "plus", "label": "Plus" }], "default": "menu" }
+  ],
+  "code": {
+    "css": [
+      "/* Three bars stacked in the middle of a 16px box; the outer two start",
+      "   4.5px above and below it. */",
+      ".bar {",
+      "  transition: translate {{duration}}ms {{easing}}, rotate {{duration}}ms {{easing}},",
+      "    opacity {{duration}}ms {{easing}}, scale {{duration}}ms {{easing}};",
+      "}",
+      ".bar:nth-child(1) { translate: 0 -4.5px; }",
+      ".bar:nth-child(3) { translate: 0 4.5px; }",
+      "[aria-expanded=\"true\"] .bar:nth-child(1) { translate: 0; rotate: 45deg; }",
+      "[aria-expanded=\"true\"] .bar:nth-child(2) { opacity: 0; scale: 0 1; }",
+      "[aria-expanded=\"true\"] .bar:nth-child(3) { translate: 0; rotate: -45deg; }",
+      "/* A plus: two bars, one turned 90deg; open adds 45deg to each. */",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .bar { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "const turn = { duration: {{duration|s}}, ease: {{easing|motion}} }",
+      "",
+      "<button aria-label=\"Menu\" aria-expanded={open} onClick={() => setOpen(!open)}>",
+      "  <motion.span className=\"bar\" initial={false} transition={turn}",
+      "    animate={open ? { y: 0, rotate: 45 } : { y: -4.5, rotate: 0 }} />",
+      "  <motion.span className=\"bar\" initial={false} transition={turn}",
+      "    animate={open ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }} />",
+      "  <motion.span className=\"bar\" initial={false} transition={turn}",
+      "    animate={open ? { y: 0, rotate: -45 } : { y: 4.5, rotate: 0 }} />",
+      "</button>"
+    ],
+    "reanimated": [
+      "const turned = useSharedValue(0)",
+      "",
+      "// on toggle",
+      "turned.value = withTiming(open ? 1 : 0, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "",
+      "const top = useAnimatedStyle(() => ({",
+      "  transform: [{ translateY: -4.5 * (1 - turned.value) }, { rotate: `${45 * turned.value}deg` }],",
+      "}))",
+      "const middle = useAnimatedStyle(() => ({",
+      "  opacity: 1 - turned.value,",
+      "  transform: [{ scaleX: 1 - turned.value }],",
+      "}))",
+      "const bottom = useAnimatedStyle(() => ({",
+      "  transform: [{ translateY: 4.5 * (1 - turned.value) }, { rotate: `${-45 * turned.value}deg` }],",
+      "}))"
+    ]
+  }
+}

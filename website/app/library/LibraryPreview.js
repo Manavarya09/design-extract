@@ -11,6 +11,7 @@ import CopyCmd from '../components/CopyCmd';
 import { parseBrand } from '../../lib/brands/parse.js';
 import { liveTheme, hostOf, slugOf } from '../../lib/library/yours.js';
 import { apiFetch, paywallFrom, LIVE_API } from '../../lib/api.js';
+import { MotionPanel, MotionCode } from './MotionPanel';
 
 const Ctx = createContext({ theme: 'none', setTheme: () => {}, themes: [], brand: null, setBrand: () => {} });
 const KEY = 'dl-library-theme';
@@ -184,7 +185,7 @@ function useFrame(slug, fixed = null) {
 // The big panel on a section page: the live preview and the source behind
 // two tabs, with the brand switch beside them. The preview fits its content
 // and can be narrowed to a phone so the section's own breakpoints take effect.
-export function Showcase({ slug, title, file, lines, startHeight = 520, fx = null, app = false, children }) {
+export function Showcase({ slug, title, file, lines, startHeight = 520, fx = null, motion = null, app = false, children }) {
   const { ref, send: sendTheme, theme } = useFrame(slug);
   // An effect's page: the values of its controls, sent to the frame as they change.
   const defaults = fx ? Object.fromEntries(fx.controls.map((c) => [c.prop, c.default])) : null;
@@ -192,7 +193,9 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
   const post = (data) => {
     try { ref.current?.contentWindow?.postMessage({ dlFx: slug, ...data }, window.location.origin); } catch { /* frame not ready */ }
   };
-  const set = (prop, value) => { const next = { ...values, [prop]: value }; setValues(next); post({ values: next }); };
+  // A motion plays again once a changed control has come to rest (show).
+  const setMany = (patch) => { const next = { ...values, ...patch }; setValues(next); post({ values: next, show: Boolean(motion) }); };
+  const set = (prop, value) => setMany({ [prop]: value });
   const replay = () => post({ replay: true });
   const reset = () => { setValues(defaults); post({ values: defaults, replay: true }); };
   const send = () => { sendTheme(); if (fx) post({ values }); };
@@ -263,7 +266,9 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
           <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#${fx ? 'dl' : 'none'}`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
           {fx ? <button type="button" className="lb-replay" onClick={replay} aria-label="Play it again" title="Play it again">{replayIcon}</button> : null}
         </div>
+        {motion ? <div className="mo-under"><MotionPanel motion={motion} slug={slug} api={{ values, set, setMany, post, frame: ref }} /></div> : null}
         {fx ? <Controls fx={fx} values={values} defaults={defaults} set={set} reset={reset} theme={theme} /> : null}
+        {motion ? <MotionCode motion={motion} values={values} /> : null}
       </div>
       <div role="tabpanel" id="lb-panel-code" aria-labelledby="lb-tab-code" hidden={tab !== 'code'} className="lb-code">
         <div className="lb-code-head">
@@ -310,6 +315,7 @@ function Controls({ fx, values, defaults, set, reset, theme }) {
             <div key={c.prop} className={`lb-k lb-k-select${off}`}>
               <label htmlFor={id}>{c.label}</label>
               <select id={id} value={String(v)} onChange={(e) => set(c.prop, c.options.find((o) => String(o.value) === e.target.value).value)}>
+                {c.options.some((o) => String(o.value) === String(v)) ? null : <option value={String(v)}>From the site: {String(v)}</option>}
                 {c.options.map((o) => <option key={String(o.value)} value={String(o.value)}>{o.label}</option>)}
               </select>
             </div>
@@ -396,7 +402,7 @@ export function SideList({ groups, current, label, all }) {
 // when the card is pointed at, and is told where the pointer is, so hover
 // effects answer inside the card. Effects are always shown on the dark stage.
 export function Card({ section, hidden = false, tag = null, isNew = false, plain = false }) {
-  const live = section.kind === 'fx';
+  const live = section.kind === 'fx' || section.kind === 'motion';
   const { ref, send } = useFrame(section.slug, live ? 'dl' : null);
   const thumb = useRef(null);
   const queued = useRef(0);
@@ -443,6 +449,16 @@ const GROUP_ICONS = {
   Messaging: <path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z" />,
   'Profile and settings': <path d="M8 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 13.5a5 5 0 0 1 10 0" />,
   States: <path d="M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM8 5.5v3M8 10.5h.01" />,
+  'Curves and springs': <path d="M2 13C6 13 5 3 14 3" />,
+  'Enter and exit': <path d="M2 8h8M7 5l3 3-3 3M13 3v10" />,
+  'Press, hover and focus': <path d="M4 4h8v8H4zM2 2l1.5 1.5M14 2l-1.5 1.5M2 14l1.5-1.5M14 14l-1.5-1.5" />,
+  Overlays: <path d="M2 2h9v9H2zM5 5h9v9H5z" />,
+  'Sheets and toasts': <path d="M2 2h12v12H2zM2 9h12M6 11.5h4" />,
+  'Layout and shared elements': <path d="M2 2h5v5H2zM9 9h5v5H9zM7 7l2 2" />,
+  Lists: <path d="M2 4h12M2 8h12M2 12h12" />,
+  'Tabs and form controls': <path d="M1.5 5h13v6h-13zM11 8a1 1 0 1 0 0 .01" />,
+  'Numbers and loading': <path d="M8 2a6 6 0 1 0 6 6M8 5v3l2 2" />,
+  'Drag, gesture and scroll': <path d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3" />,
 };
 const icon = (key) => <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{GROUP_ICONS[key] || <circle cx="8" cy="8" r="4.5" />}</svg>;
 
@@ -543,7 +559,7 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
             </label>
           </div>
         </div>
-        {kind !== 'fx' && !searching ? <><ThemeTabs /><BrandConnect /></> : null}
+        {kind !== 'fx' && kind !== 'motion' && !searching ? <><ThemeTabs /><BrandConnect /></> : null}
         <ul className="lb-grid lg-grid">
           {order.map((s) => <Card key={s.slug} section={s} hidden={!matches(s)} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
         </ul>

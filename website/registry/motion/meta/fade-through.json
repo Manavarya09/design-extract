@@ -1,0 +1,117 @@
+{
+  "name": "Fade through",
+  "component": "FadeThrough",
+  "group": "Layout and shared elements",
+  "no": 86,
+  "summary": "For views with no relation to each other: the old view fades out in 90ms, then the new one fades in over 210ms while it grows from 92% to full size. Nothing slides.",
+  "access": "The destinations are tabs: one tab stop, Left and Right arrows move and choose, and each says whether it is selected. The view is the tab panel, named by the chosen tab; the view that is leaving is inert and hidden from screen readers.",
+  "reduced": "The views do not change size: the old one fades out and the new one fades in, in under 150ms.",
+  "trigger": "click",
+  "key": "ArrowRight",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    {
+      "key": "enter",
+      "label": "New view",
+      "kind": "curve",
+      "duration": "$duration",
+      "easing": "cubic-bezier(0, 0, 0, 1)",
+      "delay": "$exitDuration",
+      "from": "opacity 0, scale $scale",
+      "authority": "Material 3 fade through: the incoming view fades in over 210ms on standard decelerate, growing from 92%, after the outgoing one has gone"
+    },
+    {
+      "key": "exit",
+      "label": "Old view",
+      "kind": "curve",
+      "duration": "$exitDuration",
+      "easing": "cubic-bezier(0.3, 0, 1, 1)",
+      "from": "opacity 1",
+      "authority": "Material 3 fade through: the outgoing view fades out in 90ms on standard accelerate and does not change size"
+    }
+  ],
+  "controls": [
+    {
+      "prop": "duration",
+      "label": "In, ms",
+      "type": "range",
+      "min": 50,
+      "max": 800,
+      "step": 10,
+      "default": 210
+    },
+    {
+      "prop": "exitDuration",
+      "label": "Out, ms",
+      "type": "range",
+      "min": 0,
+      "max": 400,
+      "step": 10,
+      "default": 90
+    },
+    {
+      "prop": "scale",
+      "label": "Grows from",
+      "type": "range",
+      "min": 0.7,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.92
+    }
+  ],
+  "code": {
+    "css": [
+      ".views { display: grid; }",
+      ".view {",
+      "  grid-area: 1 / 1;",
+      "  display: none;",
+      "  opacity: 0;",
+      "  transition:",
+      "    opacity {{exitDuration}}ms cubic-bezier(0.3, 0, 1, 1),",
+      "    display {{exitDuration}}ms allow-discrete;",
+      "}",
+      ".view.is-current {",
+      "  display: block;",
+      "  opacity: 1;",
+      "  scale: 1;",
+      "  transition:",
+      "    opacity {{duration}}ms cubic-bezier(0, 0, 0, 1) {{exitDuration}}ms,",
+      "    scale {{duration}}ms cubic-bezier(0, 0, 0, 1) {{exitDuration}}ms;",
+      "}",
+      "@starting-style {",
+      "  .view.is-current { opacity: 0; scale: {{scale}}; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .view.is-current { transition-property: opacity; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence mode=\"wait\" initial={false}>",
+      "  <motion.div",
+      "    key={view}",
+      "    initial={{ opacity: 0, scale: {{scale}} }}",
+      "    animate={{ opacity: 1, scale: 1, transition: { duration: {{duration|s}}, ease: [0, 0, 0, 1] } }}",
+      "    exit={{ opacity: 0, transition: { duration: {{exitDuration|s}}, ease: [0.3, 0, 1, 1] } }}",
+      "  >",
+      "    {content}",
+      "  </motion.div>",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const opacity = useSharedValue(1)",
+      "const scale = useSharedValue(1)",
+      "const arrive = { duration: {{duration}}, easing: Easing.bezier(0, 0, 0, 1) }",
+      "",
+      "// when the view changes: out, swap the content, then in from {{scale}}",
+      "opacity.value = withTiming(0, { duration: {{exitDuration}}, easing: Easing.bezier(0.3, 0, 1, 1) }, () => {",
+      "  runOnJS(swap)()",
+      "  scale.value = {{scale}}",
+      "  scale.value = withTiming(1, arrive)",
+      "  opacity.value = withTiming(1, arrive)",
+      "})",
+      "",
+      "const style = useAnimatedStyle(() => ({ opacity: opacity.value, transform: [{ scale: scale.value }] }))"
+    ]
+  }
+}
