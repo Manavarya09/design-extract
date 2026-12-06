@@ -188,7 +188,7 @@ export function Browser({ kinds, groups, sections }) {
         </div>
         <div className="lb-tools-row lb-tools-sub">
           {searching ? <p className="lb-chips-note">Searching website sections and UI components together.</p> : (
-            <div className="lb-chips" role="group" aria-label={`Show one group of ${current.label.toLowerCase()}`}>
+            <div className="lb-chips" role="group" aria-label={`Show one group of ${current.lower}`}>
               <button type="button" aria-pressed={group === 'all'} onClick={() => setGroup('all')}>All <span>{current.count}</span></button>
               {groups.filter((g) => g.kind === kind).map((g) => (
                 <button key={g.group} type="button" aria-pressed={group === g.group} onClick={() => setGroup(g.group)}>{g.group} <span>{g.count}</span></button>
@@ -200,8 +200,8 @@ export function Browser({ kinds, groups, sections }) {
       </div>
       <p className="lb-count" role="status">
         {searching
-          ? `${shown.length} of ${sections.length} match: ${kinds.map((k) => `${per(k)} ${k.label.toLowerCase()}`).join(', ')}.`
-          : group !== 'all' ? `Showing ${shown.length} of ${current.count} ${current.label.toLowerCase()}.` : `All ${current.count} ${current.label.toLowerCase()}.`}
+          ? `${shown.length} of ${sections.length} match: ${kinds.map((k) => `${per(k)} ${k.lower}`).join(', ')}.`
+          : group !== 'all' ? `Showing ${shown.length} of ${current.count} ${current.lower}.` : `All ${current.count} ${current.lower}.`}
         {searching || group !== 'all' ? <> <button type="button" onClick={clear}>{searching ? 'Clear the search' : 'Show all'}</button></> : null}
       </p>
       <ul className="lb-grid">
