@@ -1,0 +1,15 @@
+{
+  "name": "Trading round",
+  "component": "TradingRound",
+  "group": "Page showpieces",
+  "own": true,
+  "summary": "A short playable round with made-up money: four made-up companies, a feed of news and rumours that may be denied, buy and sell buttons that move the price, live ink charts, a countdown and a result.",
+  "access": "Start, Buy, Sell and Play again are real buttons with full names, reached with Tab and pressed with Enter or Space; when the screen changes, focus moves to its heading. A polite live region reads each story, each of your trades with the new cash balance, the time and your total every 15 seconds, and the result, never every price change. Rises and falls carry an arrow, a sign and a spoken word, and a denied rumour is struck through and labelled. The charts are decoration and the result chart has a text summary. The clock stops while the game is off screen or the tab is hidden. With reduced motion the round still plays: the charts are stepped lines that redraw once every two seconds, the ink holds still and nothing slides.",
+  "controls": [
+    { "prop": "seed", "label": "Round", "type": "range", "min": 1, "max": 12, "step": 1, "default": 1 },
+    { "prop": "seconds", "label": "Length, seconds", "type": "range", "min": 20, "max": 90, "step": 5, "default": 45 },
+    { "prop": "autoStart", "label": "Start by itself", "type": "toggle", "default": false },
+    { "prop": "roughness", "label": "Ink roughness", "type": "range", "min": 0, "max": 5, "step": 0.5, "default": 2 },
+    { "prop": "accent", "label": "Chart colour", "type": "colour", "default": "var(--primary)" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Tucking bar",
+  "component": "TuckingBar",
+  "group": "Animated components",
+  "own": true,
+  "summary": "A floating top bar that tucks into a narrower pill once the page scrolls, with a menu button that crosses into an X and opens a blurred sheet of links on narrow screens.",
+  "access": "The bar is a labelled navigation of ordinary links. The menu button says whether the sheet is open and names what it controls; the sheet's links cannot be reached while it is closed, Escape closes it and returns focus to the button, and tabbing on past it closes it too. With reduced motion the bar and the sheet change state at once, with nothing sliding.",
+  "controls": [
+    { "prop": "tuckAfter", "label": "Tucks after scrolling, px", "type": "range", "min": 0, "max": 200, "step": 10, "default": 40 },
+    { "prop": "tuck", "label": "Width kept when tucked", "type": "range", "min": 0.7, "max": 1, "step": 0.02, "default": 0.78 },
+    { "prop": "duration", "label": "Tuck, seconds", "type": "range", "min": 0.2, "max": 1.2, "step": 0.05, "default": 0.5 },
+    { "prop": "layout", "label": "Links", "type": "select", "default": "auto", "options": [
+      { "value": "auto", "label": "In the bar when they fit" }, { "value": "links", "label": "Always in the bar" }, { "value": "menu", "label": "Always behind the menu button" } ] },
+    { "prop": "glass", "label": "Blur what is behind", "type": "toggle", "default": true }
+  ]
+}
