@@ -22,7 +22,7 @@ import { spawnSync } from 'node:child_process';
 import { build } from 'esbuild';
 import { buildRegistry, publicRegistry, fittedThemes, REGISTRY_URL } from '../lib/library/registry.js';
 import { SECTIONS } from '../lib/library/sections.js';
-import { themeCss, PACK_TOKENS } from '../lib/packs/theme.js';
+import { themeCss, PACK_TOKENS, keyframesCss } from '../lib/packs/theme.js';
 import { creditsMarkdown } from '../lib/library/credits.js';
 
 const WEB = process.cwd();
@@ -88,6 +88,7 @@ ${COLOURS.map((c) => `  --color-${c}: var(--${c});`).join('\n')}
   --radius-xl: calc(var(--radius) + 4px);
 ${Object.entries(PACK_TOKENS).map(([k, v]) => `  --${k}: ${v};`).join('\n')}
 }
+${keyframesCss()}
 @layer base {
   * { border-color: var(--border); }
   html { scrollbar-gutter: stable; }

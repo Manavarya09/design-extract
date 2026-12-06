@@ -45,6 +45,8 @@ test('interactive sections respect reduced motion wherever they animate', () => 
   for (const s of SECTIONS) {
     for (const line of read(s.file).split('\n')) {
       if (/\btransition-/.test(line)) assert.match(line, /motion-reduce:transition-none/, `${s.slug}: ${line.trim().slice(0, 60)}`);
+      // Keyframe animations only ever run behind motion-safe:.
+      for (const m of line.matchAll(/(\S*)animate-[a-z-]+/g)) assert.match(m[1], /motion-safe:$/, `${s.slug}: ${m[0]}`);
     }
   }
 });

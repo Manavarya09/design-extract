@@ -7,7 +7,7 @@
       "name": "navbar",
       "type": "registry:block",
       "title": "Navigation bar with mobile menu",
-      "description": "Brand, links, sign-in and one button. Below 768px the links move into a menu.",
+      "description": "Brand, a product menu that opens a panel of links, sign-in and one button. Below 768px everything moves into a menu.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -31,7 +31,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -46,7 +80,7 @@
       "name": "announcement-bar",
       "type": "registry:block",
       "title": "Announcement bar",
-      "description": "One line across the top of the page, with a link and a dismiss button.",
+      "description": "One line across the top of the page with a link and a dismiss button, in three tones.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -70,7 +104,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -85,7 +153,7 @@
       "name": "hero-product",
       "type": "registry:block",
       "title": "Hero with product shot",
-      "description": "Headline and two buttons on the left; the product on the right, running off the edge on wide screens.",
+      "description": "Headline, two buttons and a line of proof beside a drawn app window with two notices laid over it. Split or centred.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -109,7 +177,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -124,7 +226,7 @@
       "name": "hero-signup",
       "type": "registry:block",
       "title": "Hero with sign-up form",
-      "description": "A full-width headline, an email form, and three facts set as a list.",
+      "description": "A headline and an email form beside a working sample of the booking page: pick a day and a time.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -148,7 +250,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -163,7 +299,7 @@
       "name": "logo-row",
       "type": "registry:block",
       "title": "Logo row",
-      "description": "A short statement and six customer names. Takes image logos when you have them.",
+      "description": "Customer names drifting sideways as a marquee that pauses under the pointer. Takes image logos when you have them.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -187,7 +323,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -202,7 +372,7 @@
       "name": "feature-grid",
       "type": "registry:block",
       "title": "Feature grid",
-      "description": "One feature in a large panel with a picture, four more as ruled text. No icons.",
+      "description": "A bento of five cells in different widths, each with a small drawing of the feature: a text thread, a queue, lanes, a form, a chart.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -226,7 +396,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -241,7 +445,7 @@
       "name": "feature-split",
       "type": "registry:block",
       "title": "Feature with screenshot, left and right",
-      "description": "Text and points on one side, a screenshot on the other. side sets which.",
+      "description": "Text, points and one figure on one side; a drawn screen on a tilted sheet on the other. side sets which.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -265,7 +469,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -280,7 +518,7 @@
       "name": "how-it-works",
       "type": "registry:block",
       "title": "How it works steps",
-      "description": "Three numbered steps in a row; a vertical line of steps on a phone.",
+      "description": "Three numbered steps on a line, each with a small drawing of what you do in it. The line runs down the side on a phone.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -304,7 +542,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -319,7 +591,7 @@
       "name": "stats-row",
       "type": "registry:block",
       "title": "Stats row",
-      "description": "A heading with its source, and three large figures on a panel.",
+      "description": "Three large figures, each with a chart drawn from the numbers you pass: a trend line, bars, and a ratio.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -343,7 +615,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -358,7 +664,7 @@
       "name": "comparison-table",
       "type": "registry:block",
       "title": "Comparison table",
-      "description": "Your product against two alternatives, row by row, with your column picked out.",
+      "description": "Your product against two alternatives, row by row. Your column is filled and raised, with a button at its foot.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -382,7 +688,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -397,7 +737,7 @@
       "name": "testimonial-quote",
       "type": "registry:block",
       "title": "Testimonial quote",
-      "description": "One long quote with its author, and the result it led to beside it.",
+      "description": "One long quote with its author, and the result it led to drawn beside it as before and after.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -421,7 +761,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -436,7 +810,7 @@
       "name": "testimonial-wall",
       "type": "registry:block",
       "title": "Testimonial wall",
-      "description": "Six quotes of different lengths in columns, one picked out in inverted colours.",
+      "description": "Three columns of quotes drifting upwards at different speeds, pausing under the pointer, with one quote in inverted colours.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -460,7 +834,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -475,7 +883,7 @@
       "name": "customer-story",
       "type": "registry:block",
       "title": "Customer story card",
-      "description": "A two-part card: the headline number on the brand colour, the story and facts beside it.",
+      "description": "A two-part card: the headline number on the brand colour, and the story, a quote and the facts beside it.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -499,7 +907,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -514,7 +956,7 @@
       "name": "faq",
       "type": "registry:block",
       "title": "Frequently asked questions",
-      "description": "Heading and contact on the left, questions that open in place on the right.",
+      "description": "Heading and a contact card on the left; on the right, questions that open in place, filtered by topic.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -538,7 +980,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -553,7 +1029,7 @@
       "name": "pricing-table",
       "type": "registry:block",
       "title": "Pricing table with monthly and yearly",
-      "description": "Three plans in one frame with a monthly and yearly switch.",
+      "description": "Three plans with a monthly and yearly switch, the saving worked out, and one plan raised.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -577,7 +1053,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -592,7 +1102,7 @@
       "name": "cta-band",
       "type": "registry:block",
       "title": "Call to action band",
-      "description": "A band in the brand colour with a headline, one button and one link.",
+      "description": "A band in the brand colour with a headline, one button, one link and a card from the product leaning out of it.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -616,7 +1126,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -631,7 +1175,7 @@
       "name": "newsletter",
       "type": "registry:block",
       "title": "Newsletter sign-up",
-      "description": "What the newsletter is on the left, the form on the right, on a panel.",
+      "description": "A panel with the sign-up form on the left and the three most recent issues as links on the right.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -655,7 +1199,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [
@@ -670,7 +1248,7 @@
       "name": "footer",
       "type": "registry:block",
       "title": "Footer with link columns",
-      "description": "Brand and one sentence, four columns of links, and a legal row.",
+      "description": "Brand, a status line, four columns of links, a legal row, and the brand name set very large as an outline.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -694,7 +1272,41 @@
           "font-weight-pack-heading": "var(--subheading-weight, 600)",
           "tracking-display": "var(--heading-tracking, -0.025em)",
           "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
-          "radius-card": "var(--card-radius, var(--radius))"
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
         }
       },
       "categories": [

@@ -1,5 +1,7 @@
 // designlang Website pack: comparison table.
-// Written for the pack; no third-party code.
+// Written for the pack; no third-party code. A real table: your column is
+// raised and filled, the others are plain. On a narrow screen the table
+// scrolls sideways and the feature names stay in view.
 
 import * as React from "react"
 
@@ -10,14 +12,24 @@ export type ComparisonCell = boolean | string
 
 export type ComparisonRow = { feature: string; cells: ComparisonCell[] }
 
+export type ComparisonColumn = { name: string; note?: string }
+
 export type ComparisonTableProps = {
   title?: string
   description?: string
-  /** Column names. The first one is yours and is the one picked out. */
-  columns?: string[]
+  /** The first column is yours and is the one picked out. */
+  columns?: ComparisonColumn[]
   rows?: ComparisonRow[]
+  /** A button at the foot of your column. */
+  cta?: { label: string; href: string }
   className?: string
 }
+
+const defaultColumns: ComparisonColumn[] = [
+  { name: "Harbor", note: "From $19 a month" },
+  { name: "Phone and paper", note: "A receptionist's morning" },
+  { name: "A general calendar app", note: "Free to $12 a seat" },
+]
 
 const defaultRows: ComparisonRow[] = [
   { feature: "Patients book online, any hour", cells: [true, false, true] },
@@ -31,8 +43,9 @@ const defaultRows: ComparisonRow[] = [
 export function ComparisonTable({
   title = "Harbor beside what clinics use now",
   description = "The same six jobs, done three ways.",
-  columns = ["Harbor", "Phone and paper", "A general calendar app"],
+  columns = defaultColumns,
   rows = defaultRows,
+  cta = { label: "Start free", href: "#start" },
   className,
 }: ComparisonTableProps) {
   const captionId = React.useId()
@@ -53,51 +66,92 @@ export function ComparisonTable({
           role="region"
           aria-labelledby={captionId}
           tabIndex={0}
-          className="relative mt-10 overflow-x-auto rounded-card border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="relative mt-10 overflow-x-auto rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
+          <table className="w-full min-w-[44rem] border-separate border-spacing-0 text-left text-sm">
             <thead>
               <tr>
-                <th scope="col" className="w-[34%] px-5 py-4 font-normal">
+                <th
+                  scope="col"
+                  className="sticky left-0 z-10 w-[32%] bg-background px-5 py-5 align-bottom font-normal"
+                >
                   <span className="sr-only">Feature</span>
                 </th>
                 {columns.map((column, index) => (
                   <th
-                    key={column}
+                    key={column.name}
                     scope="col"
                     className={cn(
-                      "px-5 py-4 text-base font-pack-heading tracking-tight",
+                      "px-5 py-5 align-bottom font-normal",
                       index === 0 &&
-                        "border-t-2 border-t-primary bg-card text-card-foreground"
+                        "rounded-t-card bg-primary text-primary-foreground"
                     )}
                   >
-                    {column}
+                    <span className="block text-lg font-pack-heading tracking-tight">
+                      {column.name}
+                    </span>
+                    {column.note ? (
+                      <span
+                        className={cn(
+                          "mt-0.5 block text-xs",
+                          index > 0 && "text-muted-foreground"
+                        )}
+                      >
+                        {column.note}
+                      </span>
+                    ) : null}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.feature} className="border-t border-border">
-                  <th scope="row" className="px-5 py-4 font-medium">
+                <tr key={row.feature} className="group">
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 border-t border-border bg-background px-5 py-4 font-medium"
+                  >
                     {row.feature}
                   </th>
                   {row.cells.map((cell, index) => (
                     <td
                       key={index}
                       className={cn(
-                        "px-5 py-4",
+                        "border-t border-border px-5 py-4 transition-colors motion-reduce:transition-none",
                         index === 0
-                          ? "bg-card font-medium text-card-foreground"
-                          : "text-muted-foreground"
+                          ? "border-x bg-card font-medium text-card-foreground"
+                          : "text-muted-foreground group-hover:text-foreground"
                       )}
                     >
-                      <Cell value={cell} />
+                      <Cell value={cell} own={index === 0} />
                     </td>
                   ))}
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr>
+                <td className="sticky left-0 z-10 border-t border-border bg-background" />
+                {columns.map((column, index) => (
+                  <td
+                    key={column.name}
+                    className={cn(
+                      "border-t border-border px-5 py-5",
+                      index === 0 && "rounded-b-card border-x border-b bg-card"
+                    )}
+                  >
+                    {index === 0 && cta ? (
+                      <a
+                        href={cta.href}
+                        className="inline-flex h-10 items-center rounded-button bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+                      >
+                        {cta.label}
+                      </a>
+                    ) : null}
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
           </table>
         </div>
       </div>
@@ -105,22 +159,30 @@ export function ComparisonTable({
   )
 }
 
-function Cell({ value }: { value: ComparisonCell }) {
+function Cell({ value, own }: { value: ComparisonCell; own: boolean }) {
   if (typeof value === "string") return <>{value}</>
   return (
     <>
-      <svg
+      <span
         aria-hidden="true"
-        viewBox="0 0 16 16"
-        className="size-4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        className={cn(
+          "grid size-6 place-items-center rounded-full",
+          value && own && "bg-primary text-primary-foreground",
+          value && !own && "border border-input text-foreground"
+        )}
       >
-        {value ? <path d="M2.5 8.5 6 12l7.5-8" /> : <path d="M4 8h8" />}
-      </svg>
+        <svg
+          viewBox="0 0 16 16"
+          className="size-3.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {value ? <path d="M3.5 8.5 6.5 11.5l6-7" /> : <path d="M4.5 8h7" />}
+        </svg>
+      </span>
       <span className="sr-only">{value ? "Yes" : "No"}</span>
     </>
   )

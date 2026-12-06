@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { SECTIONS } from './sections.js';
 import { publishedBrands } from '../brands/brands.js';
 import { fitBrand, PICKS } from '../packs/fit.js';
-import { themeFor, themeItem, PACK_TOKENS } from '../packs/theme.js';
+import { themeFor, themeItem, PACK_TOKENS, PACK_KEYFRAMES } from '../packs/theme.js';
 
 export const REGISTRY_URL = 'https://designlang.app/r';
 const ITEM_SCHEMA = 'https://ui.shadcn.com/schema/registry-item.json';
@@ -38,6 +38,7 @@ const sectionItem = (s, web, withContent) => ({
   // The type and corner tokens the section reads. The same on every section,
   // so installing several writes them once.
   cssVars: { theme: PACK_TOKENS },
+  css: PACK_KEYFRAMES,
   categories: ['website-pack'],
   meta: { group: s.group, client: s.client },
 });
