@@ -80,9 +80,15 @@ const item = (slug, group) => {
   };
 };
 
+// Effects held back from everything that ships until the right to publish
+// them is confirmed. Their source stays in the repo; the catalogue, pages,
+// previews, registry and counts all leave them out. To release one, remove
+// its slug here and rebuild the library.
+export const HELD_EFFECTS = ['worked-answer-board', 'twin-window-hero', 'parting-headline', 'sea-floor', 'signal-switchboard'];
+
 // FX_ONLY=a,b limits the list while effects are being written (never set in a real build).
 const only = process.env.FX_ONLY ? process.env.FX_ONLY.split(',') : null;
-const ready = (slug) => (!only || only.includes(slug)) && existsSync(join(WEB, `registry/effects/meta/${slug}.json`)) && existsSync(join(WEB, `registry/effects/${slug}.tsx`)) && existsSync(join(WEB, `registry/effects/demos/${slug}.tsx`));
+const ready = (slug) => !HELD_EFFECTS.includes(slug) && (!only || only.includes(slug)) && existsSync(join(WEB, `registry/effects/meta/${slug}.json`)) && existsSync(join(WEB, `registry/effects/${slug}.tsx`)) && existsSync(join(WEB, `registry/effects/demos/${slug}.tsx`));
 
 export const FX_PLANNED = ORDER.flatMap(([, slugs]) => slugs);
 // An effect adapted from another library is not in the list above: its meta
