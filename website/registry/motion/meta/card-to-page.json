@@ -1,0 +1,67 @@
+{
+  "name": "Card to page",
+  "component": "CardToPage",
+  "group": "Layout and shared elements",
+  "no": 77,
+  "summary": "A card in a list grows into the full detail view and returns to its place. The card's own content fades first, the detail after; only clip-path, transform and opacity move.",
+  "access": "Each card is a button. Opening one moves focus to the Back button of the page, which is a region named by its heading; the list behind it is inert. Back or Escape closes it and focus returns to the card.",
+  "reduced": "The page fades in over the list and fades out again, in 120ms, with no travel.",
+  "trigger": "click",
+  "overlay": true,
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Card to page", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "Material 3 container transform: 300 to 500ms on the standard curve, toward the short end because the page here is a panel and not a whole screen" },
+    { "key": "exit", "label": "Page to card", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "authority": "Material's container transform returns in about three quarters of the way in" },
+    { "key": "swap", "label": "Outgoing content", "kind": "curve", "duration": "$swap", "easing": "cubic-bezier(0.3, 0, 1, 1)", "authority": "Material 3 fade through inside a container transform: what is leaving fades in the first 90ms and what is arriving fades in after it" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Open, ms", "type": "range", "min": 120, "max": 1000, "step": 10, "default": 350 },
+    { "prop": "exitDuration", "label": "Close, ms", "type": "range", "min": 80, "max": 1000, "step": 10, "default": 260 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "cubic-bezier(0.2, 0, 0, 1)" },
+    { "prop": "swap", "label": "Content swap, ms", "type": "range", "min": 0, "max": 300, "step": 10, "default": 90 }
+  ],
+  "code": {
+    "css": [
+      "/* The View Transitions API: the card and the page share one name, and the",
+      "   browser grows one into the other. Change the page inside",
+      "   document.startViewTransition(() => show(page)). */",
+      ".card.is-opening, .page { view-transition-name: visit; }",
+      "::view-transition-group(visit) {",
+      "  animation-duration: {{duration}}ms;",
+      "  animation-timing-function: {{easing}};",
+      "}",
+      "::view-transition-old(visit) { animation: {{swap}}ms cubic-bezier(0.3, 0, 1, 1) both fade-out; }",
+      "::view-transition-new(visit) { animation: calc({{duration}}ms - {{swap}}ms) cubic-bezier(0, 0, 0, 1) {{swap}}ms both fade-in; }",
+      "@keyframes fade-out { to { opacity: 0; } }",
+      "@keyframes fade-in { from { opacity: 0; } }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  ::view-transition-group(visit) { animation: none; }",
+      "}"
+    ],
+    "motion": [
+      "{visits.map((v) => (",
+      "  <motion.button key={v.id} layoutId={`visit-${v.id}`} onClick={() => setOpen(v.id)}>",
+      "    <motion.span layout=\"position\">{v.name}</motion.span>",
+      "  </motion.button>",
+      "))}",
+      "<AnimatePresence>",
+      "  {open && (",
+      "    <motion.section",
+      "      layoutId={`visit-${open}`}",
+      "      transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "    >",
+      "      <motion.h3 layout=\"position\">{visit.name}</motion.h3>",
+      "      <motion.div",
+      "        initial={{ opacity: 0 }}",
+      "        animate={{ opacity: 1, transition: { delay: {{swap|s}}, duration: {{duration|s}} - {{swap|s}} } }}",
+      "        exit={{ opacity: 0, transition: { duration: {{swap|s}} } }}",
+      "      >",
+      "        {detail}",
+      "      </motion.div>",
+      "    </motion.section>",
+      "  )}",
+      "</AnimatePresence>"
+    ]
+  }
+}

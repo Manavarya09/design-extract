@@ -1,0 +1,65 @@
+{
+  "name": "Grid to list",
+  "component": "GridToList",
+  "group": "Layout and shared elements",
+  "no": 80,
+  "summary": "Tiles become rows when the view changes: each item travels to its new place and size on a spring, one just after the other, and its contents find their new spots inside it.",
+  "access": "The items are a list in the same order in both views, so nothing changes for a screen reader. The view switch is a radio group: the arrow keys choose, and focus stays on it while the items move.",
+  "reduced": "The view changes at once.",
+  "trigger": "click",
+  "key": "ArrowRight",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "move", "label": "Each item", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "stagger": "$stagger", "authority": "A 0.35 second spring with a bounce of 0.1, the layout spring used for cards that change size (Material would use its default spatial spring: 700, ratio 0.9). The step between items is common practice: 15 to 20ms reads as an order without making the last item late, and the whole run is capped at 240ms" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 322 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 32 },
+    { "prop": "stagger", "label": "Stagger, ms", "type": "range", "min": 0, "max": 80, "step": 1, "default": 18 }
+  ],
+  "code": {
+    "css": [
+      "/* CSS cannot carry an item from one layout to another by itself. The View",
+      "   Transitions API can: name each item, then switch the class inside",
+      "   document.startViewTransition(() => list.classList.toggle(\"is-list\")). */",
+      ".item { view-transition-name: var(--name); /* a name of its own, set inline */ }",
+      "::view-transition-group(*) {",
+      "  animation-duration: {{springMs}}ms;",
+      "  animation-timing-function: {{springLinear}};",
+      "  /* --i is the item's position, set on the item and read here */",
+      "  animation-delay: calc(var(--i, 0) * {{stagger}}ms);",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  ::view-transition-group(*),",
+      "  ::view-transition-old(*),",
+      "  ::view-transition-new(*) { animation: none !important; }",
+      "}"
+    ],
+    "motion": [
+      "<ul style={{ display: \"grid\", gridTemplateColumns: view === \"grid\" ? \"1fr 1fr\" : \"1fr\" }}>",
+      "  {visits.map((v, i) => (",
+      "    <motion.li",
+      "      key={v.id}",
+      "      layout",
+      "      transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}}, delay: i * {{stagger|s}} }}",
+      "    >",
+      "      {/* layout=\"position\": the pieces travel and are not stretched */}",
+      "      <motion.span layout=\"position\">{v.name}</motion.span>",
+      "      <motion.span layout=\"position\">{v.time}</motion.span>",
+      "    </motion.li>",
+      "  ))}",
+      "</ul>"
+    ],
+    "reanimated": [
+      "{visits.map((v, i) => (",
+      "  <Animated.View",
+      "    key={v.id}",
+      "    layout={LinearTransition.springify().stiffness({{stiffness}}).damping({{damping}}).delay(i * {{stagger}})}",
+      "  >",
+      "    {/* the row or the tile */}",
+      "  </Animated.View>",
+      "))}"
+    ]
+  }
+}

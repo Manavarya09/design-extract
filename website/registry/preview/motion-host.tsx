@@ -174,7 +174,19 @@ export function MotionHost({ slug, controls, Demo, thumb = false }: { slug: stri
       else if (told) { tell(null); told = false }
     }
     raf = requestAnimationFrame(frame)
+    // A transition is slowed the moment it starts, not a frame later: at a
+    // tenth of the speed one full-speed frame would show as a jump.
+    const slow = () => { if (speed !== 1 && typeof document.getAnimations === "function") for (const a of document.getAnimations()) if (timed(a) && a.playbackRate !== speed) a.playbackRate = speed }
+    // Asking for the animations right after the page changes makes the browser
+    // start the transitions that change causes, so they are slowed before a frame is drawn.
+    const watcher = speed !== 1 && typeof MutationObserver !== "undefined" ? new MutationObserver(slow) : null
+    watcher?.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "open", "hidden", "aria-expanded", "aria-checked", "aria-selected", "aria-pressed", "aria-current", "data-state", "data-open", "data-pressed", "data-hovered"] })
+    document.addEventListener("transitionrun", slow, true)
+    document.addEventListener("animationstart", slow, true)
     return () => {
+      watcher?.disconnect()
+      document.removeEventListener("transitionrun", slow, true)
+      document.removeEventListener("animationstart", slow, true)
       cancelAnimationFrame(raf)
       sheet.remove()
       clock.speed = 1
