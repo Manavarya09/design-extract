@@ -100,10 +100,10 @@ if (tw.status !== 0) process.exit(tw.status ?? 1);
 
 // 4. One page per section. `?static` skips the script (the small previews on
 // /library only need the picture). The theme comes from the hash and from a
-// message posted by the library page; the page reports its height back so
-// the frame can fit it.
+// message posted by the library page; the page answers each message with its
+// height (and reports again whenever it changes) so the frame can fit it.
 const names = Object.fromEntries(SECTIONS.map((s) => [s.slug, s.name]));
-const boot = `(function(){var d=document.documentElement;function set(t){if(/^[a-z]+$/.test(t||''))d.dataset.theme=t}set(location.hash.slice(1));addEventListener('hashchange',function(){set(location.hash.slice(1))});addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.dlTheme)set(e.data.dlTheme)});function tell(){if(parent!==window)parent.postMessage({dlPreview:d.dataset.slug,height:Math.ceil(document.body.getBoundingClientRect().height)},location.origin)}addEventListener('load',function(){tell();if(window.ResizeObserver)new ResizeObserver(tell).observe(document.body)});if(location.search.indexOf('static')<0){var s=document.createElement('script');s.src='preview.js';s.defer=true;document.head.appendChild(s)}})();`;
+const boot = `(function(){var d=document.documentElement;function set(t){if(/^[a-z]+$/.test(t||''))d.dataset.theme=t}set(location.hash.slice(1));addEventListener('hashchange',function(){set(location.hash.slice(1))});addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.dlTheme){set(e.data.dlTheme);tell()}});function tell(){if(parent!==window)parent.postMessage({dlPreview:d.dataset.slug,height:Math.ceil(document.body.getBoundingClientRect().height)},location.origin)}addEventListener('load',function(){tell();if(window.ResizeObserver)new ResizeObserver(tell).observe(document.body)});if(location.search.indexOf('static')<0){var s=document.createElement('script');s.src='preview.js';s.defer=true;document.head.appendChild(s)}})();`;
 for (const slug of slugs) {
   const title = slug === 'all' ? 'The whole Website pack' : names[slug];
   writeFileSync(join(OUT_P, `${slug}.html`), `<!doctype html>

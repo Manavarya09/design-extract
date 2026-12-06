@@ -13,6 +13,8 @@ export const CREDITS = [
   { name: 'React', by: 'Meta Platforms', licence: 'MIT', url: 'https://github.com/facebook/react', used: 'The sections are React components.', shipped: 'Required in your project' },
   { name: 'Inter', by: 'The Inter Project Authors', licence: 'SIL Open Font License 1.1', url: 'https://github.com/rsms/inter', used: 'The typeface in the Stripe and Linear previews (files from Fontsource).', shipped: 'Previews only' },
   { name: 'IBM Plex Sans', by: 'IBM Corp.', licence: 'SIL Open Font License 1.1', url: 'https://github.com/IBM/plex', used: 'The typeface in the PostHog preview (files from Fontsource).', shipped: 'Previews only' },
+  { name: 'Fontsource', by: 'Ayuhito and contributors', licence: 'MIT', url: 'https://github.com/fontsource/fontsource', used: 'The packaged font files for Inter and IBM Plex Sans that the previews serve.', shipped: 'Previews only' },
+  { name: 'esbuild', by: 'Evan Wallace', licence: 'MIT', url: 'https://github.com/evanw/esbuild', used: 'Bundles the script that makes the interactive previews work on this site.', shipped: 'Previews only' },
   { name: 'WAI-ARIA Authoring Practices', by: 'W3C', licence: 'W3C Software and Document License', url: 'https://www.w3.org/WAI/ARIA/apg/', used: 'The keyboard behaviour of the questions list follows the accordion pattern as described. No example code was copied.', shipped: 'Guidance only' },
 ];
 

@@ -111,3 +111,7 @@
 @media (prefers-reduced-motion: reduce) { .lb-card, .lb-stage iframe { transition: none; } }
 .lb-sw { display: inline-block; margin-right: 8px; vertical-align: -2px; }
 .lb-pager { margin-top: 40px; }
+/* Grid children must be allowed to shrink, or a wide table or code block
+   pushes the whole page sideways on a phone. */
+.lb-cols > *, .lb-steps > li { min-width: 0; }
+.lb-top, .pk-page > section { min-width: 0; }
