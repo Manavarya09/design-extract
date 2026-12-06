@@ -1,0 +1,60 @@
+{
+  "name": "Streaming text",
+  "component": "StreamingText",
+  "group": "Numbers and loading",
+  "no": 132,
+  "summary": "Generated text shown as it arrives: each new piece, however many words, comes in with one 200ms fade. Nothing is animated letter by letter, and text already there never moves.",
+  "access": "The visible text is hidden from screen readers while it grows, so they are not read every piece. A status region is given the whole text once, when it is finished, and the block is marked aria-busy until then. Focus stays on the button.",
+  "reduced": "Each piece is there at once, or with a fade of 150ms or less. Nothing moves in either case.",
+  "trigger": "click",
+  "frequency": "every time",
+  "feel": [
+    { "key": "piece", "label": "Each piece", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0", "authority": "Common practice in chat interfaces: fade each chunk in over 150 to 300ms, never each character, so the text reads as arriving and not as typing" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Fade, ms", "type": "range", "min": 0, "max": 800, "step": 10, "default": 200 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "ease-out", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* Append each chunk as its own <span class=\"piece\">. */",
+      ".piece {",
+      "  opacity: 1;",
+      "  transition: opacity {{duration}}ms {{easing}};",
+      "}",
+      "@starting-style {",
+      "  .piece { opacity: 0; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .piece { transition-duration: min({{duration}}ms, 150ms); }",
+      "}"
+    ],
+    "motion": [
+      "// chunks: the pieces of text in the order they arrived",
+      "<p aria-hidden=\"true\">",
+      "  {chunks.map((chunk, i) => (",
+      "    <motion.span",
+      "      key={i}",
+      "      initial={{ opacity: 0 }}",
+      "      animate={{ opacity: 1 }}",
+      "      transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "    >",
+      "      {chunk}",
+      "    </motion.span>",
+      "  ))}",
+      "</p>",
+      "<p role=\"status\" className=\"sr-only\">{done ? chunks.join(\"\") : \"\"}</p>"
+    ],
+    "reanimated": [
+      "// One per chunk, mounted when the chunk arrives.",
+      "function Piece({ children }) {",
+      "  const shown = useSharedValue(0)",
+      "  useEffect(() => {",
+      "    shown.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "  }, [])",
+      "  const style = useAnimatedStyle(() => ({ opacity: shown.value }))",
+      "  return <Animated.Text style={style}>{children}</Animated.Text>",
+      "}"
+    ]
+  }
+}

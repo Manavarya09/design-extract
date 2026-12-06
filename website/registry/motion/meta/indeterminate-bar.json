@@ -1,0 +1,55 @@
+{
+  "name": "Indeterminate bar",
+  "component": "IndeterminateBar",
+  "group": "Numbers and loading",
+  "no": 122,
+  "summary": "A bar for a wait of unknown length: two segments cross the track in a 1.8 second loop, a long one easing in and out and a short one that follows and slows, so something is always on its way.",
+  "access": "A progressbar with a name and no value, which is how screen readers are told that work is under way but its length is not known. It is hidden from them once the wait is over. It takes no focus.",
+  "reduced": "Nothing travels. The whole track is filled and breathes slowly in opacity.",
+  "trigger": "auto",
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "long", "label": "Long segment", "kind": "curve", "duration": "$duration", "easing": "cubic-bezier(0.65, 0, 0.35, 1)", "from": "40% of the track, growing to 60%, crossing in the first 60% of the loop", "authority": "The idea is Material 3's linear progress indicator: two segments on different curves in a loop of 1.5 to 2 seconds. The keyframes and curves are written for the library" },
+    { "key": "short", "label": "Short segment", "kind": "curve", "duration": "$duration", "easing": "cubic-bezier(0.2, 0.6, 0.3, 1)", "from": "25% of the track, shrinking to 10%, crossing in the last 55% of the loop", "authority": "It sets off before the long segment has left and slows as it goes, so the two overlap and the loop has no empty moment" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "One loop, ms", "type": "range", "min": 800, "max": 4000, "step": 100, "default": 1800 },
+    { "prop": "thickness", "label": "Height, px", "type": "range", "min": 2, "max": 8, "step": 1, "default": 4 }
+  ],
+  "code": {
+    "css": [
+      ".bar { position: relative; height: {{thickness}}px; overflow: hidden; border-radius: 999px; }",
+      ".bar > span { position: absolute; inset: 0; transform-origin: left; border-radius: inherit; background: var(--primary); }",
+      ".bar > .long { animation: long {{duration}}ms linear infinite; }",
+      ".bar > .short { animation: short {{duration}}ms linear infinite; }",
+      "/* translate is the left edge, scale the length, both as parts of the track. */",
+      "@keyframes long {",
+      "  0% { translate: -40% 0; scale: 0.4 1; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }",
+      "  60%, 100% { translate: 100% 0; scale: 0.6 1; }",
+      "}",
+      "@keyframes short {",
+      "  0%, 45% { translate: -25% 0; scale: 0.25 1; animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1); }",
+      "  100% { translate: 100% 0; scale: 0.1 1; }",
+      "}",
+      "@keyframes breathe { 50% { opacity: 0.35; } }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .bar > .short { display: none; }",
+      "  .bar > .long { translate: none; scale: none; animation: breathe 1600ms ease-in-out infinite; }",
+      "}"
+    ],
+    "motion": [
+      "<div role=\"progressbar\" aria-label=\"Finding the next free time\" style={{ position: \"relative\", height: {{thickness}}, overflow: \"hidden\" }}>",
+      "  <motion.span",
+      "    style={{ position: \"absolute\", inset: 0, originX: 0 }}",
+      "    animate={{ x: [\"-40%\", \"100%\", \"100%\"], scaleX: [0.4, 0.6, 0.6] }}",
+      "    transition={{ duration: {{duration|s}}, times: [0, 0.6, 1], ease: [[0.65, 0, 0.35, 1], \"linear\"], repeat: Infinity }}",
+      "  />",
+      "  <motion.span",
+      "    style={{ position: \"absolute\", inset: 0, originX: 0 }}",
+      "    animate={{ x: [\"-25%\", \"-25%\", \"100%\"], scaleX: [0.25, 0.25, 0.1] }}",
+      "    transition={{ duration: {{duration|s}}, times: [0, 0.45, 1], ease: [\"linear\", [0.2, 0.6, 0.3, 1]], repeat: Infinity }}",
+      "  />",
+      "</div>"
+    ]
+  }
+}

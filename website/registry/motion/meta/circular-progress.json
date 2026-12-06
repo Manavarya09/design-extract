@@ -1,0 +1,60 @@
+{
+  "name": "Circular progress",
+  "component": "CircularProgress",
+  "group": "Numbers and loading",
+  "no": 123,
+  "summary": "A ring that fills toward each new value in 300ms. The arc is one stroke-dashoffset transition, so an update that arrives mid-flight redirects it; the number in the middle changes at once.",
+  "access": "A progressbar with a name, a minimum, a maximum and the value now, plus the value in words. The drawing is hidden from screen readers and the count in the middle is plain text. It takes no focus.",
+  "reduced": "The arc is at each new value at once.",
+  "trigger": "click",
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "fill", "label": "Each update", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "Common practice, as in Material 3's circular progress indicator: about 300ms for each update, on the Material 3 standard curve" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Each update, ms", "type": "range", "min": 0, "max": 1200, "step": 10, "default": 300 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.2, 0, 0, 1)", "options": "EASINGS" },
+    { "prop": "thickness", "label": "Stroke, px", "type": "range", "min": 2, "max": 14, "step": 1, "default": 8 }
+  ],
+  "code": {
+    "css": [
+      "/* <circle class=\"arc\" pathLength=\"1\" style=\"--progress: 0.4\"> inside an svg */",
+      "svg { rotate: -90deg; } /* start at the top */",
+      ".arc {",
+      "  fill: none;",
+      "  stroke-width: {{thickness}}px;",
+      "  stroke-linecap: round;",
+      "  stroke-dasharray: 1;",
+      "  stroke-dashoffset: calc(1 - var(--progress));",
+      "  transition: stroke-dashoffset {{duration}}ms {{easing}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .arc { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<div role=\"progressbar\" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>",
+      "  <svg viewBox=\"0 0 88 88\" style={{ rotate: \"-90deg\" }}>",
+      "    <motion.circle",
+      "      cx={44} cy={44} r={40} fill=\"none\" strokeWidth={ {{thickness}} } strokeLinecap=\"round\"",
+      "      initial={false}",
+      "      animate={{ pathLength: value / max }}",
+      "      transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "    />",
+      "  </svg>",
+      "</div>"
+    ],
+    "reanimated": [
+      "const AnimatedCircle = Animated.createAnimatedComponent(Circle) // react-native-svg",
+      "const progress = useSharedValue(0)",
+      "const around = 2 * Math.PI * r",
+      "",
+      "useEffect(() => {",
+      "  progress.value = withTiming(value / max, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "}, [value, max])",
+      "",
+      "const arc = useAnimatedProps(() => ({ strokeDashoffset: around * (1 - progress.value) }))",
+      "// <AnimatedCircle strokeDasharray={around} animatedProps={arc} strokeLinecap=\"round\" />"
+    ]
+  }
+}
