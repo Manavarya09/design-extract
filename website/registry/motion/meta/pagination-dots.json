@@ -1,0 +1,54 @@
+{
+  "name": "Pagination dots",
+  "component": "PageDots",
+  "group": "Tabs and form controls",
+  "no": 115,
+  "summary": "The marker among the page dots stretches toward the next page and draws its tail in behind it, while the dot it lands on slides under it. Two springs, one for each end.",
+  "access": "A named group of buttons, one for each page, each saying which page it is and whether it is the current one. Every dot has a place to press larger than itself. The marker is decoration and hidden from screen readers.",
+  "reduced": "The marker and the dots are in their new places at once, with no stretch.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "move", "label": "Leading edge", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Material 3's fast spatial spring, the one for small components (1400, ratio 0.9). The trailing edge is the same spring made softer, which is what makes the stretch; the idea is the iOS page control" },
+    { "key": "dots", "label": "Dots make room", "kind": "curve", "duration": 250, "easing": "ease-out", "authority": "Common practice for page dots: 250ms ease-out, a marker 18px long among dots of 6px" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 2000, "step": 1, "default": 1400 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 100, "step": 0.1, "default": 67.3 },
+    { "prop": "trail", "label": "Tail stiffness, share", "type": "range", "min": 0.1, "max": 1, "step": 0.05, "default": 0.4 }
+  ],
+  "code": {
+    "css": [
+      "/* CSS moves the marker but cannot give its two ends different springs,",
+      "   so this one does not stretch; use the component for that.",
+      "   Set --page on .dots to the current page, from 0, and data-after on the dots after it. */",
+      ".dots { position: relative; height: 6px; }",
+      ".dots .dot { position: absolute; width: 6px; height: 6px; border-radius: 3px; transition: translate 250ms ease-out; }",
+      ".dots .dot[data-after] { translate: 12px 0; }",
+      ".dots .marker {",
+      "  position: absolute; left: 0; width: 18px; height: 6px; border-radius: 3px;",
+      "  translate: calc(var(--page) * 12px) 0;",
+      "  transition: translate {{springMs}}ms {{springLinear}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .dots .dot, .dots .marker { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<div className=\"dots\" style={{ display: \"flex\", gap: 6 }}>",
+      "  {pages.map((_, i) => (",
+      "    <motion.button",
+      "      key={i}",
+      "      layout",
+      "      aria-label={`Page ${i + 1} of ${pages.length}`}",
+      "      aria-current={i === page ? \"true\" : undefined}",
+      "      onClick={() => setPage(i)}",
+      "      style={{ width: i === page ? 18 : 6, height: 6, borderRadius: 3 }}",
+      "      transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      "    />",
+      "  ))}",
+      "</div>"
+    ]
+  }
+}

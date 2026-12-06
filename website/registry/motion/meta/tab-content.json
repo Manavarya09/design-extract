@@ -1,0 +1,75 @@
+{
+  "name": "Tab content swap",
+  "component": "TabSwap",
+  "group": "Tabs and form controls",
+  "no": 105,
+  "summary": "The panel changes with the tab: new content slides 12px in from the side you moved toward and fades in, while the old content leaves the other way in less time.",
+  "access": "The tabs pattern: one tab stop, Left and Right arrows move and choose, Home and End jump to the ends, each tab says whether it is selected and names its panel. Panels not shown are out of the page for everyone.",
+  "reduced": "The panel changes at once, with no slide and no fade.",
+  "trigger": "click",
+  "key": "ArrowRight",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, $distance px to the side", "authority": "Common practice for a panel inside a page: 8 to 16px in 150 to 200ms, short because tabs are used all day; the curve is Material 3 standard decelerate" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "opacity 1, in place", "authority": "The old panel is gone in a little over half the entrance, so the two are never read together" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 50, "max": 800, "step": 10, "default": 180 },
+    { "prop": "exitDuration", "label": "Exit, ms", "type": "range", "min": 0, "max": 800, "step": 10, "default": 100 },
+    { "prop": "distance", "label": "Distance, px", "type": "range", "min": 0, "max": 32, "step": 1, "default": 12 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "cubic-bezier(0, 0, 0, 1)" }
+  ],
+  "code": {
+    "css": [
+      "/* Set --dir on .panels to 1 when the new tab is to the right, -1 when it is to the left. */",
+      ".panels { display: grid; }",
+      ".panel {",
+      "  grid-area: 1 / 1;",
+      "  display: none;",
+      "  opacity: 0;",
+      "  translate: calc(var(--dir) * -{{distance}}px) 0;",
+      "  transition: opacity {{exitDuration}}ms {{easing}}, translate {{exitDuration}}ms {{easing}}, display {{exitDuration}}ms allow-discrete;",
+      "}",
+      ".panel[data-state=\"active\"] {",
+      "  display: block;",
+      "  opacity: 1;",
+      "  translate: 0 0;",
+      "  transition-duration: {{duration}}ms;",
+      "}",
+      "@starting-style {",
+      "  .panel[data-state=\"active\"] { opacity: 0; translate: calc(var(--dir) * {{distance}}px) 0; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .panel { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "// direction is 1 when the new tab is to the right, -1 when it is to the left",
+      "<AnimatePresence mode=\"popLayout\" initial={false} custom={direction}>",
+      "  <motion.div",
+      "    key={tab}",
+      "    role=\"tabpanel\"",
+      "    custom={direction}",
+      "    variants={{",
+      "      enter: (d) => ({ opacity: 0, x: d * {{distance}} }),",
+      "      rest: { opacity: 1, x: 0, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } },",
+      "      exit: (d) => ({ opacity: 0, x: d * -{{distance}}, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }),",
+      "    }}",
+      "    initial=\"enter\"",
+      "    animate=\"rest\"",
+      "    exit=\"exit\"",
+      "  />",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "// direction is 1 when the new tab is to the right, -1 when it is to the left",
+      "const entering = new Keyframe({",
+      "  0: { opacity: 0, transform: [{ translateX: direction * {{distance}} }] },",
+      "  100: { opacity: 1, transform: [{ translateX: 0 }], easing: {{easing|rn}} },",
+      "}).duration({{duration}})",
+      "",
+      "<Animated.View key={tab} entering={entering} exiting={FadeOut.duration({{exitDuration}})} />"
+    ]
+  }
+}

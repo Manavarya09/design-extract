@@ -1,0 +1,71 @@
+{
+  "name": "Checkbox",
+  "component": "MotionCheckbox",
+  "group": "Tabs and form controls",
+  "no": 108,
+  "summary": "The box fills in 100ms and the tick draws itself in 150ms, starting 50ms later. Unchecking pulls the tick back and clears the fill together, in about half the time.",
+  "access": "The browser's own checkbox with its look replaced: Space toggles it, it says whether it is checked, it works in a form and with a label around it or pointing at it. The tick is decoration and hidden from screen readers.",
+  "reduced": "The box fills and the tick is there at once; nothing is drawn.",
+  "trigger": "click",
+  "key": " ",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "fill", "label": "Fill", "kind": "curve", "duration": "$duration", "easing": "ease-out", "authority": "Common practice: 100ms, the shortest change still seen as a change, so the box answers on the press and the tick has something to land on" },
+    { "key": "enter", "label": "Tick", "kind": "curve", "duration": "$tickDuration", "easing": "$easing", "delay": "$delay", "authority": "Common practice: a 150ms ease-out stroke that starts 50ms after the fill, so the whole check is over in 200ms, Material's short range" },
+    { "key": "exit", "label": "Uncheck", "kind": "curve", "duration": "$exitDuration", "easing": "ease-out", "authority": "Leaving is quicker than arriving: about half the tick's time, with no wait" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Fill, ms", "type": "range", "min": 0, "max": 500, "step": 10, "default": 100 },
+    { "prop": "tickDuration", "label": "Tick, ms", "type": "range", "min": 50, "max": 800, "step": 10, "default": 150 },
+    { "prop": "delay", "label": "Tick waits, ms", "type": "range", "min": 0, "max": 400, "step": 10, "default": 50 },
+    { "prop": "exitDuration", "label": "Uncheck, ms", "type": "range", "min": 0, "max": 500, "step": 10, "default": 80 },
+    { "prop": "easing", "label": "Tick curve", "type": "select", "options": "EASINGS", "default": "ease-out" }
+  ],
+  "code": {
+    "css": [
+      "input[type=\"checkbox\"] {",
+      "  appearance: none; width: 20px; height: 20px; border-radius: 6px;",
+      "  border: 1px solid var(--input); background: var(--background);",
+      "  transition: background-color {{exitDuration}}ms ease-out;",
+      "}",
+      "input[type=\"checkbox\"]:checked {",
+      "  background: var(--primary);",
+      "  transition-duration: {{duration}}ms;",
+      "}",
+      "/* <svg viewBox=\"0 0 20 20\"><path d=\"M5.5 10.4l3 3.1 6-7\" pathLength=\"1\" /></svg> after the input */",
+      "input[type=\"checkbox\"] + svg path {",
+      "  fill: none; stroke: var(--primary-foreground); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;",
+      "  stroke-dasharray: 1 1.1; stroke-dashoffset: 1.02;",
+      "  transition: stroke-dashoffset {{exitDuration}}ms {{easing}};",
+      "}",
+      "input[type=\"checkbox\"]:checked + svg path {",
+      "  stroke-dashoffset: 0;",
+      "  transition: stroke-dashoffset {{tickDuration}}ms {{easing}} {{delay}}ms;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  input[type=\"checkbox\"], input[type=\"checkbox\"] + svg path { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<label>",
+      "  <input type=\"checkbox\" className=\"sr-only\" checked={on} onChange={(e) => setOn(e.target.checked)} />",
+      "  <motion.span",
+      "    className=\"box\"",
+      "    initial={false}",
+      "    animate={{ backgroundColor: on ? \"var(--primary)\" : \"var(--background)\" }}",
+      "    transition={{ duration: on ? {{duration|s}} : {{exitDuration|s}}, ease: \"easeOut\" }}",
+      "  >",
+      "    <svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\">",
+      "      <motion.path",
+      "        d=\"M5.5 10.4l3 3.1 6-7\"",
+      "        initial={false}",
+      "        animate={{ pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }}",
+      "        transition={on ? { duration: {{tickDuration|s}}, delay: {{delay|s}}, ease: {{easing|motion}} } : { duration: {{exitDuration|s}} }}",
+      "      />",
+      "    </svg>",
+      "  </motion.span>",
+      "</label>"
+    ]
+  }
+}
