@@ -60,7 +60,7 @@ async function run({ slug, theme }) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForFunction(() => document.querySelector('script[src*="preview"]') && document.readyState === 'complete');
     // An effect's own chunk arrives after the shared script.
-    if (await page.evaluate(() => /\.mjs$/.test(document.documentElement.dataset.script || ''))) await page.waitForLoadState('networkidle');
+    if (await page.evaluate(() => /\.mjs(\?|$)/.test(document.documentElement.dataset.script || ''))) await page.waitForLoadState('networkidle');
     const m = await page.evaluate(measure);
     all.text.push(...m.text); all.buttons.push(...m.buttons); all.fields.push(...m.fields); all.images += m.images;
     if (width === 360) overflow360 = m.overflow;

@@ -458,3 +458,11 @@ div.lb-yours p { grid-column: auto; }
 
 .lb-item .lb-buy { background: var(--cta); color: var(--on-cta); }
 .lb-item .lb-buy:hover { background: var(--cta-hover); color: var(--on-cta); }
+
+/* A card's picture, with the live frame laid over it when there is one. */
+.lb-thumb img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.lb-thumb iframe { transition: opacity .18s linear; }
+.lb-play { position: absolute; right: 8px; bottom: 8px; z-index: 2; appearance: none; padding: 6px 12px; border: 1px solid var(--navy-line); background: var(--lime); font: 700 13px var(--ff-sans); color: var(--on-lime); cursor: pointer; }
+.lb-play:focus-visible { outline: 3px solid var(--purple-btn); outline-offset: 2px; }
+.lg-more-cards { height: 1px; }
+@media (prefers-reduced-motion: reduce) { .lb-thumb iframe { transition: none; } }

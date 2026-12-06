@@ -71,3 +71,15 @@ export function themePalettes() {
   const DL = { primary: '#e02424', 'primary-foreground': '#ffffff', foreground: '#f5f5f4', background: '#000000', card: '#111113', 'muted-foreground': '#a8a8b3', border: '#26262b', input: '#6b6b78', ring: '#f5efe6' };
   return { ...Object.fromEntries(fittedThemes().map((t) => [t.key, asVars(t.colours)])), none: asVars(STOCK), dl: asVars(DL) };
 }
+
+// The picture a card shows: its version (for the address) and size.
+const POSTERS = JSON.parse(readFileSync(join(WEB, 'lib/library/posters.json'), 'utf8'));
+export const posterOf = (slug) => (POSTERS[slug] ? { v: POSTERS[slug].v, w: POSTERS[slug].w, h: POSTERS[slug].h } : null);
+
+// What an item's stage loads first: the stylesheet, and for an effect or a
+// motion its script files, as addresses on the site.
+export function preloadsOf(slug) {
+  const html = existsSync(join(WEB, `public/library-preview/${slug}.html`)) ? readFileSync(join(WEB, `public/library-preview/${slug}.html`), 'utf8') : '';
+  const css = html.match(/href="(preview\.css\?v=[0-9a-f]+)"/);
+  return { css: css ? `/library-preview/${css[1]}` : null, modules: (POSTERS[slug]?.modules || []).map((m) => `/library-preview/${m}`) };
+}

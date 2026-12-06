@@ -393,25 +393,65 @@ export function SideList({ groups, current, label, all }) {
   );
 }
 
-// One card in a grid: the preview is the card, with the name and one line
-// under it. The picture is the item's own page at a third of its size,
-// without its script. `tag` names the kind when both kinds are listed together.
-// One card: the preview is the card. An effect's picture runs its script, so
-// it moves: it is only alive while it is on screen (the frame mounts the
-// effect when the card is in view and drops it when it leaves), starts again
-// when the card is pointed at, and is told where the pointer is, so hover
-// effects answer inside the card. Effects are always shown on the dark stage.
-export function Card({ section, hidden = false, tag = null, isNew = false, plain = false }) {
-  const live = section.kind === 'fx' || section.kind === 'motion';
-  const { ref, send } = useFrame(section.slug, live ? 'dl' : null);
+// One card in a grid. It shows a picture of the preview (taken when the
+// library is built), so a page of cards loads no frames at all. A moving item
+// (an effect or a motion) goes live while it is pointed at or its link has
+// focus; on a touch screen, while it is near the middle of the screen. At
+// most three are live at once, and a card that stops being live drops its
+// frame and shows the picture again. With reduced motion nothing starts by
+// itself: the card has a Play button. A still item only needs a frame when
+// the previews are fitted to something other than the stock theme.
+const MAX_LIVE = 3;
+const liveNow = [];
+function claim(entry) {
+  const at = liveNow.findIndex((x) => x.id === entry.id);
+  if (at >= 0) liveNow.splice(at, 1);
+  liveNow.push(entry);
+  while (liveNow.length > MAX_LIVE) liveNow.shift().stop();
+}
+function release(id) {
+  const at = liveNow.findIndex((x) => x.id === id);
+  if (at >= 0) liveNow.splice(at, 1);
+}
+const media = (q) => typeof window !== 'undefined' && window.matchMedia(q).matches;
+
+export function Card({ section, tag = null, isNew = false, plain = false }) {
+  const moving = section.kind === 'fx' || section.kind === 'motion';
+  const { theme, brand } = useTheme();
+  const fitted = !moving && theme !== 'none' && !(theme === 'yours' && !brand);
+  const { ref, send } = useFrame(section.slug, moving ? 'dl' : null);
   const thumb = useRef(null);
   const queued = useRef(0);
+  const [live, setLive] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const [calm, setCalm] = useState(false);
+  const [ready, setReady] = useState(false);
+  const id = section.slug;
+  const start = () => { claim({ id, stop: () => setLive(false) }); setLive(true); };
+  const stop = () => { release(id); setLive(false); };
+  useEffect(() => { setCalm(media('(prefers-reduced-motion: reduce)')); return () => release(id); }, [id]);
+  // Touch screens have no hover: the cards nearest the middle of the screen play.
+  useEffect(() => {
+    if (!moving || !thumb.current || media('(hover: hover)') || media('(prefers-reduced-motion: reduce)')) return undefined;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { rootMargin: '-38% 0px -38% 0px' });
+    io.observe(thumb.current);
+    return () => io.disconnect();
+  }, [moving]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A fitted still card loads its frame only while it is on screen.
+  useEffect(() => {
+    if (!fitted || !thumb.current) { setSeen(false); return undefined; }
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { rootMargin: '200px 0px' });
+    io.observe(thumb.current);
+    return () => io.disconnect();
+  }, [fitted]);
+  const framed = moving ? live : fitted && seen;
+  useEffect(() => { if (!framed) setReady(false); }, [framed]);
   const post = (data) => {
     try { ref.current?.contentWindow?.postMessage({ dlFx: section.slug, ...data }, window.location.origin); } catch { /* frame not ready */ }
   };
   const onMove = (e) => {
     const { clientX, clientY } = e;
-    if (queued.current) return;
+    if (!live || queued.current) return;
     queued.current = requestAnimationFrame(() => {
       queued.current = 0;
       const box = thumb.current?.getBoundingClientRect();
@@ -421,11 +461,15 @@ export function Card({ section, hidden = false, tag = null, isNew = false, plain
       post({ pointer: x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x, y } : null });
     });
   };
-  const hover = live ? { onPointerMove: onMove, onPointerLeave: () => post({ pointer: null }) } : {};
+  const auto = moving && !calm;
+  const hover = auto ? { onPointerEnter: (e) => { if (e.pointerType === 'mouse') start(); }, onPointerMove: onMove, onPointerLeave: (e) => { if (e.pointerType === 'mouse') stop(); }, onFocus: start, onBlur: stop } : {};
+  const poster = section.poster;
   return (
-    <li className="lb-card" hidden={hidden} {...hover}>
-      <span className={live ? 'lb-thumb lb-thumb-live' : section.kind === 'app' ? 'lb-thumb lb-thumb-app' : 'lb-thumb'} aria-hidden="true" ref={thumb}>
-        <iframe ref={ref} onLoad={live ? undefined : send} src={`/library-preview/${section.slug}.html?${live ? 'thumb#dl' : 'static#none'}`} title={`${section.name}: preview`} loading="lazy" tabIndex={-1} scrolling="no" inert={live ? true : undefined} />
+    <li className="lb-card" {...hover}>
+      <span className={moving ? 'lb-thumb lb-thumb-live' : section.kind === 'app' ? 'lb-thumb lb-thumb-app' : 'lb-thumb'} ref={thumb}>
+        {poster ? <img src={`/library-poster/${section.slug}.webp?v=${poster.v}`} width={poster.w} height={poster.h} alt="" loading="lazy" decoding="async" style={ready && !moving ? { visibility: 'hidden' } : undefined} /> : null}
+        {framed ? <iframe ref={ref} onLoad={() => { if (!moving) send(); setReady(true); }} src={`/library-preview/${section.slug}.html?${moving ? 'thumb#dl' : 'static#none'}`} title={`${section.name}: preview`} tabIndex={-1} scrolling="no" aria-hidden="true" inert={moving ? true : undefined} style={ready ? undefined : { opacity: 0 }} /> : null}
+        {moving && calm ? <button type="button" className="lb-play" aria-pressed={live} onClick={() => (live ? stop() : start())}>{live ? 'Stop' : 'Play'}<span className="lb-sr"> {section.name}</span></button> : null}
       </span>
       <h3><a href={`/library/${section.slug}`}>{section.name}</a>{isNew ? <span className="lb-new">New</span> : null}{tag ? <span className="lb-tag">{tag}</span> : null}</h3>
       {plain ? <p>{section.group}</p> : <p>{section.summary}</p>}
@@ -494,6 +538,22 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
   const mine = groups.filter((g) => g.kind === kind);
   const matches = (s) => (searching ? words.every((w) => `${s.name} ${s.group} ${s.summary}`.toLowerCase().includes(w)) : s.kind === kind && (group === 'all' || s.group === group));
   const shown = items.filter(matches);
+  // Only the cards being shown exist, and a long list arrives a screen at a time.
+  const STEP = 12;
+  const [limit, setLimit] = useState(STEP);
+  const more = useRef(null);
+  useEffect(() => { setLimit(STEP); }, [kind, group, q, sort]);
+  // More arrive when the end of the list is near, or already behind (a jump
+  // to the bottom of the page must not leave the list short).
+  useEffect(() => {
+    let queued = 0;
+    const check = () => { queued = 0; if (more.current && more.current.getBoundingClientRect().top < window.innerHeight + 600) setLimit((n) => n + STEP); };
+    const onScroll = () => { if (!queued) queued = requestAnimationFrame(check); };
+    check();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => { cancelAnimationFrame(queued); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+  });
   const order = sort === 'az' ? [...items].sort((a, b) => a.name.localeCompare(b.name)) : [...items].sort((a, b) => Number(b.isNew) - Number(a.isNew));
   const pick = (k) => { setKind(k); setGroup('all'); setQ(''); };
   const clear = () => { setGroup('all'); setQ(''); };
@@ -561,8 +621,9 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
         </div>
         {kind !== 'fx' && kind !== 'motion' && !searching ? <><ThemeTabs /><BrandConnect /></> : null}
         <ul className="lb-grid lg-grid">
-          {order.map((s) => <Card key={s.slug} section={s} hidden={!matches(s)} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
+          {order.filter(matches).slice(0, limit).map((s) => <Card key={s.slug} section={s} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
         </ul>
+        {shown.length > limit ? <div ref={more} className="lg-more-cards" aria-hidden="true" /> : null}
         {shown.length === 0 ? <p className="lb-empty">Nothing matches “{q.trim()}”. <button type="button" onClick={clear}>Clear</button></p> : null}
       </div>
 
