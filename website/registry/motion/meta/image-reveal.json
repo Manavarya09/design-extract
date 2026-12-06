@@ -1,0 +1,66 @@
+{
+  "name": "Image reveal",
+  "component": "ImageReveal",
+  "group": "Reveals",
+  "no": 202,
+  "summary": "A picture is uncovered by a slow wipe from one edge while it eases back from a larger size. It is covered again faster.",
+  "access": "It wraps whatever you give it and adds no role. Give the picture its own alternative text, or none if the text beside it already says what it shows. Nothing takes focus.",
+  "reduced": "The picture fades in and out in 150ms at its own size. Nothing is wiped or scaled.",
+  "trigger": "load",
+  "frequency": "rare",
+  "exitMayBeSlower": true,
+  "feel": [
+    { "key": "enter", "label": "Wipe", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "cut away to one edge; the picture enlarged, settling over 1.3 times as long", "authority": "Common practice for a first picture on shop and editorial pages: over a second on an exponential ease-out, with the picture still settling as the wipe ends" },
+    { "key": "exit", "label": "Cover", "kind": "curve", "duration": "$exitDuration", "easing": "cubic-bezier(0.7, 0, 0.84, 0)", "from": "fully shown", "authority": "Under half the arrival, gathering speed, as leaving should" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Wipe, ms", "type": "range", "min": 400, "max": 3000, "step": 50, "default": 1400 },
+    { "prop": "exitDuration", "label": "Cover, ms", "type": "range", "min": 150, "max": 1500, "step": 50, "default": 600 },
+    { "prop": "zoom", "label": "Starts at, times", "type": "range", "min": 1, "max": 1.6, "step": 0.01, "default": 1.25 },
+    { "prop": "edge", "label": "Opens from", "type": "select", "default": "bottom", "options": [{ "value": "bottom", "label": "The bottom" }, { "value": "top", "label": "The top" }, { "value": "left", "label": "The left" }, { "value": "right", "label": "The right" }] },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.16, 1, 0.3, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      ".frame {",
+      "  overflow: hidden;",
+      "  clip-path: inset(100% 0 0 0); /* opens from the bottom */",
+      "  transition: clip-path {{exitDuration}}ms cubic-bezier(0.7, 0, 0.84, 0);",
+      "}",
+      ".frame img {",
+      "  scale: {{zoom}};",
+      "  transition: scale {{exitDuration}}ms linear;",
+      "}",
+      ".frame.shown {",
+      "  clip-path: inset(0);",
+      "  transition: clip-path {{duration}}ms {{easing}};",
+      "}",
+      ".frame.shown img {",
+      "  scale: 1;",
+      "  transition: scale calc({{duration}}ms * 1.3) {{easing}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .frame, .frame.shown { clip-path: none; transition: opacity 150ms linear; }",
+      "  .frame { opacity: 0; }",
+      "  .frame.shown { opacity: 1; }",
+      "  .frame img { scale: 1; transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.div",
+      "  style={{ overflow: \"hidden\" }}",
+      "  initial={{ clipPath: \"inset(100% 0% 0% 0%)\" }}",
+      "  animate={{ clipPath: \"inset(0% 0% 0% 0%)\" }}",
+      "  transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      ">",
+      "  <motion.img",
+      "    src={src}",
+      "    alt=\"\"",
+      "    initial={{ scale: {{zoom}} }}",
+      "    animate={{ scale: 1 }}",
+      "    transition={{ duration: {{duration|s}} * 1.3, ease: {{easing|motion}} }}",
+      "  />",
+      "</motion.div>"
+    ]
+  }
+}

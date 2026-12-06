@@ -1,0 +1,62 @@
+{
+  "name": "Gallery wipe",
+  "component": "GallerySwap",
+  "group": "Page transitions",
+  "no": 233,
+  "summary": "A gallery's main picture changes by a slow wipe with depth: the next one is uncovered from the side you are heading toward while the one it replaces slides the other way underneath.",
+  "access": "It adds no role and holds no controls: give it the index and it shows that slide. In the demo Previous and Next are real buttons that stay in place and keep focus, and the caption beside them is announced politely when it changes. The outgoing picture is hidden from screen readers.",
+  "reduced": "The pictures swap with a 150ms fade. Nothing is wiped or slides.",
+  "trigger": "click",
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "The wipe", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "the next picture cut away to one side and set off by the drift; the old one slides the same distance the other way", "authority": "Common practice for a product or journal gallery on award-style sites: a little over a second on a quartic ease-in-out, with a small counter-slide so the two pictures read as two planes" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Wipe, ms", "type": "range", "min": 300, "max": 2400, "step": 50, "default": 1100 },
+    { "prop": "drift", "label": "Slide, % of width", "type": "range", "min": 0, "max": 40, "step": 1, "default": 14 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.76, 0, 0.24, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* Put the next picture over the current one and give it .in (or .in.back). */",
+      ".gallery { position: relative; overflow: hidden; }",
+      ".gallery img { position: absolute; inset: 0; }",
+      ".gallery img.in { animation: wipe {{duration}}ms {{easing}} both; }",
+      ".gallery img.out { animation: slide-away {{duration}}ms {{easing}} both; }",
+      "@keyframes wipe {",
+      "  from { clip-path: inset(0 0 0 100%); object-position: calc(50% + {{drift}}%) 50%; }",
+      "  to { clip-path: inset(0); object-position: 50% 50%; }",
+      "}",
+      "@keyframes slide-away {",
+      "  to { translate: -{{drift}}% 0; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .gallery img.in { animation: fade 150ms linear both; }",
+      "  .gallery img.out { animation: none; }",
+      "  @keyframes fade { from { opacity: 0; } }",
+      "}"
+    ],
+    "motion": [
+      "<div style={{ position: \"relative\", overflow: \"hidden\" }}>",
+      "  <AnimatePresence initial={false} custom={forward}>",
+      "    <motion.img",
+      "      key={index}",
+      "      src={slides[index]}",
+      "      alt=\"\"",
+      "      custom={forward}",
+      "      style={{ position: \"absolute\", inset: 0 }}",
+      "      variants={{",
+      "        enter: (f) => ({ clipPath: f ? \"inset(0% 0% 0% 100%)\" : \"inset(0% 100% 0% 0%)\", zIndex: 1 }),",
+      "        shown: { clipPath: \"inset(0% 0% 0% 0%)\", x: \"0%\" },",
+      "        exit: (f) => ({ x: f ? \"-{{drift}}%\" : \"{{drift}}%\", zIndex: 0 }),",
+      "      }}",
+      "      initial=\"enter\"",
+      "      animate=\"shown\"",
+      "      exit=\"exit\"",
+      "      transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "    />",
+      "  </AnimatePresence>",
+      "</div>"
+    ]
+  }
+}

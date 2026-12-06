@@ -1,0 +1,57 @@
+{
+  "name": "Stacked page change",
+  "component": "StackTransition",
+  "group": "Page transitions",
+  "no": 232,
+  "summary": "A new view slides up over the old one like a card laid on a pile, its top corners squaring off as it lands, while the old view sinks back smaller and dimmer. Going back lifts it off again.",
+  "access": "It adds no role. The outgoing view is inert and hidden from screen readers while it leaves, then removed. It does not move focus: when a view change removes the focused control, move focus to the new view's heading yourself.",
+  "reduced": "The new view fades in over 150ms. Nothing slides, shrinks or dims.",
+  "trigger": "click",
+  "frequency": "sometimes",
+  "keeps": [],
+  "feel": [
+    { "key": "enter", "label": "The change", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "the new view below the bottom edge with rounded top corners; the old one sinks back, smaller, at 45% opacity", "authority": "Common practice for moving between a list and a detail page on award-style shop sites: a second on a quartic ease-in-out, both views moving for the whole of it so neither is seen waiting" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Change, ms", "type": "range", "min": 300, "max": 2000, "step": 50, "default": 1000 },
+    { "prop": "depth", "label": "Sinks to, times", "type": "range", "min": 0.7, "max": 1, "step": 0.01, "default": 0.92 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.76, 0, 0.24, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* With cross-document or same-document view transitions. */",
+      "@media (prefers-reduced-motion: no-preference) {",
+      "  ::view-transition-old(root) {",
+      "    animation: sink {{duration}}ms {{easing}} both;",
+      "  }",
+      "  ::view-transition-new(root) {",
+      "    animation: lay {{duration}}ms {{easing}} both;",
+      "  }",
+      "}",
+      "@keyframes sink {",
+      "  to { scale: {{depth}}; opacity: 0.45; translate: 0 -2%; }",
+      "}",
+      "@keyframes lay {",
+      "  from { translate: 0 100%; border-radius: 1.5rem 1.5rem 0 0; }",
+      "  to { translate: 0 0; border-radius: 0; }",
+      "}",
+      "/* Start it with document.startViewTransition(() => showTheNewView()). */"
+    ],
+    "motion": [
+      "<div style={{ position: \"relative\", overflow: \"hidden\" }}>",
+      "  <AnimatePresence initial={false}>",
+      "    <motion.div",
+      "      key={view}",
+      "      style={{ position: \"absolute\", inset: 0 }}",
+      "      initial={{ y: \"100%\", borderRadius: \"24px 24px 0 0\", zIndex: 1 }}",
+      "      animate={{ y: 0, borderRadius: \"0px 0px 0 0\", scale: 1, opacity: 1 }}",
+      "      exit={{ scale: {{depth}}, opacity: 0.45, y: \"-2%\", zIndex: 0 }}",
+      "      transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "    >",
+      "      {children}",
+      "    </motion.div>",
+      "  </AnimatePresence>",
+      "</div>"
+    ]
+  }
+}

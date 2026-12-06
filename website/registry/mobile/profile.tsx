@@ -158,7 +158,7 @@ export function Profile({
   bio = "Walks, small buildings and the sea. Posting one picture a day from Port Avery.",
   stats = [
     { label: "Posts", value: "128" },
-    { label: "Followers", value: "2,410" },
+    { label: "Followers", value: "2.4k" },
     { label: "Following", value: "312" },
   ],
   posts = POSTS,
@@ -174,104 +174,115 @@ export function Profile({
   const [tab, setTab] = React.useState<"posts" | "saved">("posts")
   const tiles = tab === "posts" ? posts : saved
 
-  // Rows of three; the last row is padded so its tiles keep their width.
-  const rows: (ProfileTile | null)[][] = []
-  for (let i = 0; i < tiles.length; i += 3) {
-    const row: (ProfileTile | null)[] = tiles.slice(i, i + 3)
-    while (row.length < 3) row.push(null)
-    rows.push(row)
-  }
+  const Tile = ({ tile, className }: { tile: ProfileTile; className: string }) => (
+    <Pressable accessibilityRole="imagebutton" accessibilityLabel={tile.label} onPress={() => onOpenTile?.(tile)} className={`overflow-hidden rounded-2xl bg-muted active:opacity-70 ${className}`}>
+      {/* The button already carries the description, so the picture itself stays silent. */}
+      {tile.image ? <Image source={{ uri: tile.image }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="h-full w-full" /> : <Art art={tile.art ?? "sun"} />}
+    </Pressable>
+  )
+  // A mosaic: the first post large beside two small ones, then rows of three.
+  const [lead, second, third, ...rest] = tiles
+  const rows: ProfileTile[][] = []
+  for (let k = 0; k < rest.length; k += 3) rows.push(rest.slice(k, k + 3))
 
   return (
     <View className="flex-1 bg-background">
-      <View className="h-12 flex-row items-center justify-between pl-5 pr-2">
-        <Text className="text-[17px] font-semibold text-foreground">Profile</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={onSettings} className="size-11 items-center justify-center rounded-full active:bg-muted">
-          <Icon name="settings" className="size-6 text-foreground" />
-        </Pressable>
-      </View>
-
-      <ScrollView className="flex-1" contentContainerClassName="px-5 pb-6 pt-2">
-        <View className="flex-row items-center gap-4">
-          <View accessibilityRole="image" accessibilityLabel={`${name}'s picture`} className="size-[88px] items-center justify-center rounded-full bg-secondary">
-            <Text className="text-[32px] font-bold text-secondary-foreground">{initialsOf(name)}</Text>
-          </View>
-          <View className="flex-1">
-            <Text accessibilityRole="header" numberOfLines={1} className="text-[28px] font-bold leading-8 text-foreground">{name}</Text>
-            <Text numberOfLines={1} className="mt-1 text-base text-muted-foreground">{handle}</Text>
+      <ScrollView className="flex-1" contentContainerClassName="pb-6">
+        <View className="mx-3 mt-1 h-[132px] overflow-hidden rounded-[28px] bg-primary">
+          <Svg viewBox="0 0 360 132" preserveAspectRatio="xMidYMid slice" fill="none" className="absolute inset-0 h-full w-full">
+            {[40, 70, 100, 130, 160].map((r) => (
+              <Circle key={r} cx={320} cy={150} r={r} strokeWidth={1.5} className="stroke-primary-foreground" opacity={0.18} />
+            ))}
+          </Svg>
+          <View className="flex-row justify-end gap-2 p-3">
+            <Pressable accessibilityRole="button" accessibilityLabel="Share profile" onPress={onShare} className="size-11 items-center justify-center rounded-full bg-background active:opacity-80">
+              <Icon name="share" className="size-5 text-foreground" />
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={onSettings} className="size-11 items-center justify-center rounded-full bg-background active:opacity-80">
+              <Icon name="settings" className="size-5 text-foreground" />
+            </Pressable>
           </View>
         </View>
 
-        <Text className="mt-4 text-[15px] leading-[22px] text-foreground">{bio}</Text>
-
-        <View className="mt-5 flex-row rounded-2xl bg-muted py-3">
-          {stats.map((stat, index) => (
-            <View key={stat.label} accessible accessibilityLabel={`${stat.value} ${stat.label}`} className={index > 0 ? "flex-1 items-center border-l border-border" : "flex-1 items-center"}>
-              <Text className="text-xl font-bold text-foreground">{stat.value}</Text>
-              <Text className="mt-0.5 text-[13px] text-muted-foreground">{stat.label}</Text>
+        <View className="px-5">
+          <View className="-mt-12 flex-row items-end justify-between">
+            <View accessibilityRole="image" accessibilityLabel={`${name}'s picture`} className="size-[100px] items-center justify-center rounded-full border-[5px] border-background bg-foreground">
+              <Text className="text-[34px] font-bold tracking-tight text-background">{initialsOf(name)}</Text>
             </View>
-          ))}
-        </View>
-
-        <View className="mt-4 flex-row gap-3">
-          <Pressable accessibilityRole="button" onPress={onEdit} className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-primary active:opacity-80">
-            <Icon name="edit" className="size-[18px] text-primary-foreground" />
-            <Text className="text-base font-semibold text-primary-foreground">Edit profile</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Share profile" onPress={onShare} className="size-12 items-center justify-center rounded-2xl border border-border bg-card active:bg-muted">
-            <Icon name="share" className="size-5 text-foreground" />
-          </Pressable>
-        </View>
-
-        <View accessibilityRole="tablist" className="mt-6 flex-row rounded-2xl bg-muted p-1">
-          {(["posts", "saved"] as const).map((id) => {
-            const on = tab === id
-            return (
-              <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setTab(id)} className={on ? "h-11 flex-1 flex-row items-center justify-center gap-2 rounded-[14px] border border-border bg-card" : "h-11 flex-1 flex-row items-center justify-center gap-2 rounded-[14px] border border-muted active:opacity-70"}>
-                <Icon name={id === "posts" ? "image" : "bookmark"} className={on ? "size-[18px] text-foreground" : "size-[18px] text-muted-foreground"} />
-                <Text className={on ? "text-[15px] font-semibold text-foreground" : "text-[15px] font-medium text-muted-foreground"}>{id === "posts" ? "Posts" : "Saved"}</Text>
-              </Pressable>
-            )
-          })}
-        </View>
-
-        {rows.length === 0 ? (
-          <View className="mt-3 items-center rounded-2xl border border-border bg-card px-6 py-10">
-            <Icon name={tab === "posts" ? "image" : "bookmark"} className="size-7 text-muted-foreground" />
-            <Text className="mt-3 text-base font-semibold text-foreground">{tab === "posts" ? "No posts yet" : "Nothing saved yet"}</Text>
-            <Text className="mt-1 text-center text-sm leading-5 text-muted-foreground">{tab === "posts" ? "Pictures you post will show up here." : "Tap the bookmark on a post to keep it here."}</Text>
+            <Pressable accessibilityRole="button" onPress={onEdit} className="mb-1 h-11 flex-row items-center justify-center gap-2 rounded-full border border-border px-4 active:bg-muted">
+              <Icon name="edit" className="size-4 text-foreground" />
+              <Text className="text-sm font-semibold text-foreground">Edit profile</Text>
+            </Pressable>
           </View>
-        ) : (
-          <View className="mt-3 gap-2">
-            {rows.map((row, index) => (
-              <View key={index} className="flex-row items-start gap-2">
-                {row.map((tile, col) =>
-                  tile ? (
-                    <Pressable key={tile.id} accessibilityRole="imagebutton" accessibilityLabel={tile.label} onPress={() => onOpenTile?.(tile)} className="aspect-square flex-1 overflow-hidden rounded-2xl bg-muted active:opacity-70">
-                      {/* The button already carries the description, so the picture itself stays silent. */}
-                      {tile.image ? (
-                        <Image source={{ uri: tile.image }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="h-full w-full rounded-2xl" />
-                      ) : (
-                        <Art art={tile.art ?? "sun"} />
-                      )}
-                    </Pressable>
-                  ) : (
-                    <View key={`gap-${col}`} className="flex-1" />
-                  ),
-                )}
+
+          <Text accessibilityRole="header" numberOfLines={1} className="mt-3 text-[30px] font-bold leading-9 tracking-tight text-foreground">{name}</Text>
+          <Text numberOfLines={1} className="text-[15px] text-muted-foreground">{handle}</Text>
+          <Text className="mt-3 text-[15px] leading-[22px] text-foreground">{bio}</Text>
+
+          <View className="mt-5 flex-row">
+            {stats.map((stat, index) => (
+              <View key={stat.label} accessible accessibilityLabel={`${stat.value} ${stat.label}`} className={index > 0 ? "flex-1 border-l border-border pl-4" : "flex-1"}>
+                <Text className="text-[26px] font-bold leading-8 tracking-tight text-foreground">{stat.value}</Text>
+                <Text className="text-[13px] text-muted-foreground">{stat.label}</Text>
               </View>
             ))}
           </View>
-        )}
+
+          <View accessibilityRole="tablist" className="mt-6 flex-row border-b border-border">
+            {(["posts", "saved"] as const).map((id) => {
+              const on = tab === id
+              return (
+                <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setTab(id)} className="h-12 flex-1 flex-row items-center justify-center gap-2 active:opacity-70">
+                  <Icon name={id === "posts" ? "image" : "bookmark"} className={on ? "size-[18px] text-foreground" : "size-[18px] text-muted-foreground"} />
+                  <Text className={on ? "text-[15px] font-semibold text-foreground" : "text-[15px] font-medium text-muted-foreground"}>{id === "posts" ? `Posts` : "Saved"}</Text>
+                  {on ? <View className="absolute bottom-[-1px] left-6 right-6 h-0.5 rounded-full bg-foreground" /> : null}
+                </Pressable>
+              )
+            })}
+          </View>
+
+          {!lead ? (
+            <View className="mt-3 items-center rounded-3xl border border-border bg-card px-6 py-10">
+              <Icon name={tab === "posts" ? "image" : "bookmark"} className="size-7 text-muted-foreground" />
+              <Text className="mt-3 text-base font-semibold text-card-foreground">{tab === "posts" ? "No posts yet" : "Nothing saved yet"}</Text>
+              <Text className="mt-1 text-center text-sm leading-5 text-muted-foreground">{tab === "posts" ? "Pictures you post will show up here." : "Press the bookmark on a post to keep it here."}</Text>
+            </View>
+          ) : (
+            <View className="mt-3 gap-1.5">
+              <View className="flex-row gap-1.5">
+                <Tile tile={lead} className="aspect-square flex-[2]" />
+                {second ? (
+                  <View className="flex-1 gap-1.5">
+                    <Tile tile={second} className="flex-1" />
+                    {third ? <Tile tile={third} className="flex-1" /> : <View className="flex-1" />}
+                  </View>
+                ) : (
+                  <View className="flex-1" />
+                )}
+              </View>
+              {rows.map((row, r) => (
+                <View key={r} className="flex-row gap-1.5">
+                  {[0, 1, 2].map((c) => (row[c] ? <Tile key={row[c].id} tile={row[c]} className="aspect-square flex-1" /> : <View key={c} className="flex-1" />))}
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
       </ScrollView>
 
-      <View accessibilityRole="tablist" className="flex-row border-t border-border bg-background px-2 pb-1 pt-1.5">
+      <View accessibilityRole="tablist" className="flex-row border-t border-border bg-background px-2 pt-1">
         {navItems.map((item) => {
           const on = item.id === activeNav
           return (
-            <Pressable key={item.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onNavigate?.(item.id)} className="min-h-12 flex-1 items-center justify-center gap-1 active:opacity-70">
-              <Icon name={item.icon} strokeWidth={on ? 2.25 : 1.75} className={on ? "size-6 text-primary" : "size-6 text-muted-foreground"} />
-              <Text className={on ? "text-[11px] font-semibold text-foreground" : "text-[11px] font-medium text-muted-foreground"}>{item.label}</Text>
+            <Pressable key={item.id} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={item.label} onPress={() => onNavigate?.(item.id)} className="min-h-14 flex-1 items-center justify-center active:opacity-70">
+              {item.id === "new" ? (
+                <View className="h-9 w-12 items-center justify-center rounded-2xl bg-foreground">
+                  <Icon name="plus" strokeWidth={2.25} className="size-5 text-background" />
+                </View>
+              ) : (
+                <Icon name={item.icon} strokeWidth={on ? 2.25 : 1.75} className={on ? "size-6 text-foreground" : "size-6 text-muted-foreground"} />
+              )}
+              {on ? <View className="mt-1 size-1 rounded-full bg-foreground" /> : <View className="mt-1 size-1" />}
             </Pressable>
           )
         })}

@@ -22,7 +22,7 @@ const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(proces
 const DIR = join(WEB, 'registry/motion');
 
 export const MOTION_KIT = 'registry/motion/lib/motion.ts';
-export const MOTION_GROUP_NAMES = ['Curves and springs', 'Enter and exit', 'Press, hover and focus', 'Overlays', 'Sheets and toasts', 'Layout and shared elements', 'Lists', 'Tabs and form controls', 'Numbers and loading', 'Drag, gesture and scroll'];
+export const MOTION_GROUP_NAMES = ['Reveals', 'Scroll scenes', 'Hover', 'Page transitions', 'Curves and springs', 'Enter and exit', 'Press, hover and focus', 'Overlays', 'Sheets and toasts', 'Layout and shared elements', 'Lists', 'Tabs and form controls', 'Numbers and loading', 'Drag, gesture and scroll'];
 
 // How a motion is set off, which is also how the check script sets it off.
 export const MOTION_TRIGGERS = ['click', 'hover', 'press', 'drag', 'scroll', 'key', 'auto', 'load'];

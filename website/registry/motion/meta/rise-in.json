@@ -1,0 +1,57 @@
+{
+  "name": "Staggered rise",
+  "component": "RiseIn",
+  "group": "Reveals",
+  "no": 203,
+  "summary": "A row of cards arrives in turn: each rises into place and fades in a beat after the one before, on a long ease-out. They leave together, quickly.",
+  "access": "It wraps each child and adds no role. While the children are away they are inert, so nothing unseen can be reached. Nothing takes focus.",
+  "reduced": "The children fade in and out together in 150ms and do not move.",
+  "trigger": "load",
+  "frequency": "rare",
+  "exitMayBeSlower": true,
+  "feel": [
+    { "key": "enter", "label": "Each one rises", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "below its place and clear; the fade is over in half the time", "authority": "Common practice for the first row of a shop page: about a second on an exponential ease-out, a tenth of a second apart, so the eye is led across the row" },
+    { "key": "exit", "label": "They leave", "kind": "curve", "duration": "$exitDuration", "easing": "cubic-bezier(0.5, 0, 0.9, 0.3)", "from": "at rest", "authority": "A third of the arrival, all together: leaving is not a show" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Rise, ms", "type": "range", "min": 300, "max": 2400, "step": 50, "default": 1000 },
+    { "prop": "exitDuration", "label": "Leave, ms", "type": "range", "min": 100, "max": 1000, "step": 50, "default": 350 },
+    { "prop": "stagger", "label": "Between cards, ms", "type": "range", "min": 0, "max": 400, "step": 10, "default": 110 },
+    { "prop": "distance", "label": "Rises, px", "type": "range", "min": 0, "max": 160, "step": 4, "default": 48 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.16, 1, 0.3, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* Each card: style=\"--i: 0\", \"--i: 1\", ... */",
+      ".card {",
+      "  translate: 0 {{distance}}px;",
+      "  opacity: 0;",
+      "  transition: translate {{exitDuration}}ms cubic-bezier(0.5, 0, 0.9, 0.3), opacity {{exitDuration}}ms linear;",
+      "}",
+      ".shown .card {",
+      "  translate: 0 0;",
+      "  opacity: 1;",
+      "  transition: translate {{duration}}ms {{easing}}, opacity calc({{duration}}ms / 2) linear;",
+      "  transition-delay: calc(var(--i) * {{stagger}}ms);",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .card, .shown .card { translate: none; transition: opacity 150ms linear; transition-delay: 0s; }",
+      "}"
+    ],
+    "motion": [
+      "{cards.map((card, i) => (",
+      "  <motion.div",
+      "    key={card.id}",
+      "    initial={{ y: {{distance}}, opacity: 0 }}",
+      "    animate={{ y: 0, opacity: 1 }}",
+      "    transition={{",
+      "      y: { duration: {{duration|s}}, ease: {{easing|motion}}, delay: i * {{stagger|s}} },",
+      "      opacity: { duration: {{duration|s}} / 2, ease: \"linear\", delay: i * {{stagger|s}} },",
+      "    }}",
+      "  >",
+      "    {card.content}",
+      "  </motion.div>",
+      "))}"
+    ]
+  }
+}

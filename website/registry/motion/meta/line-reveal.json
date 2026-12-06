@@ -1,0 +1,56 @@
+{
+  "name": "Line reveal",
+  "component": "LineReveal",
+  "group": "Reveals",
+  "no": 201,
+  "summary": "A headline rises one line at a time out of a mask, each a beat after the last, on a long ease-out. It leaves faster, from the last line up.",
+  "access": "The lines are spans inside one heading, so a screen reader reads the headline as one sentence whether or not it is on screen yet. Nothing takes focus. The Replay button in the demo is a real button.",
+  "reduced": "The lines fade in and out in 150ms, all together, and do not move.",
+  "trigger": "load",
+  "frequency": "rare",
+  "exitMayBeSlower": true,
+  "feel": [
+    { "key": "enter", "label": "Each line rises", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "125% of its height below, behind the mask", "authority": "Common practice on editorial and shop home pages: about a second on an exponential ease-out, long enough to be watched, which a page shows once" },
+    { "key": "exit", "label": "Each line leaves", "kind": "curve", "duration": "$exitDuration", "easing": "cubic-bezier(0.7, 0, 0.84, 0)", "from": "at rest", "authority": "Leaving takes under half the arrival and gathers speed, so it is out of the way of what comes next" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Rise, ms", "type": "range", "min": 300, "max": 2400, "step": 50, "default": 1100 },
+    { "prop": "exitDuration", "label": "Leave, ms", "type": "range", "min": 150, "max": 1200, "step": 50, "default": 500 },
+    { "prop": "stagger", "label": "Between lines, ms", "type": "range", "min": 0, "max": 300, "step": 10, "default": 90 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.16, 1, 0.3, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* <h1><span class=\"mask\"><span class=\"line\" style=\"--i: 0\">Objects made slowly,</span></span> ... */",
+      ".mask { display: block; overflow: hidden; padding-bottom: 0.16em; margin-bottom: -0.16em; }",
+      ".line {",
+      "  display: block;",
+      "  translate: 0 125%;",
+      "  transition: translate {{exitDuration}}ms cubic-bezier(0.7, 0, 0.84, 0);",
+      "}",
+      ".shown .line {",
+      "  translate: 0 0;",
+      "  transition: translate {{duration}}ms {{easing}};",
+      "  transition-delay: calc(var(--i) * {{stagger}}ms);",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .line { translate: none; opacity: 0; transition: opacity 150ms linear; }",
+      "  .shown .line { opacity: 1; transition: opacity 150ms linear; }",
+      "}"
+    ],
+    "motion": [
+      "{lines.map((line, i) => (",
+      "  <span key={i} style={{ display: \"block\", overflow: \"hidden\" }}>",
+      "    <motion.span",
+      "      style={{ display: \"block\" }}",
+      "      initial={{ y: \"125%\" }}",
+      "      animate={{ y: 0 }}",
+      "      transition={{ duration: {{duration|s}}, ease: {{easing|motion}}, delay: i * {{stagger|s}} }}",
+      "    >",
+      "      {line}",
+      "    </motion.span>",
+      "  </span>",
+      "))}"
+    ]
+  }
+}

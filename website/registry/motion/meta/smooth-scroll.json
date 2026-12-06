@@ -1,0 +1,53 @@
+{
+  "name": "Smooth wheel scroll",
+  "component": "SmoothScroll",
+  "group": "Scroll scenes",
+  "no": 214,
+  "summary": "A panel whose mouse wheel is eased: each notch sets where the panel is heading and it glides there, starting at once and landing softly. Touch, keyboard and scrollbar are untouched.",
+  "access": "The panel is a named region with a tab stop, so the arrow keys, Page Down, Space and End scroll it as usual; any key, press or touch stops the glide at once. At either end the wheel is handed back so the page outside scrolls. Nothing takes or moves focus.",
+  "reduced": "The wheel is not touched: the panel scrolls exactly as the browser scrolls it.",
+  "trigger": "scroll",
+  "frequency": "every time",
+  "feel": [
+    { "key": "glide", "label": "Glide to the target", "kind": "curve", "unit": "px", "duration": "$smoothing", "easing": "cubic-bezier(0.16, 1, 0.3, 1)", "from": "where it is; it closes about two thirds of the distance left in this time, and so on", "authority": "The usual smoothing on award-style sites: an exponential approach, which starts at full speed and never overshoots. About 200ms keeps the page in step with the hand; much more and it feels as if it is on a string" }
+  ],
+  "controls": [
+    { "prop": "smoothing", "label": "Smoothing, ms", "type": "range", "min": 40, "max": 800, "step": 10, "default": 220 },
+    { "prop": "reach", "label": "Reach, times", "type": "range", "min": 0.5, "max": 3, "step": 0.1, "default": 1 }
+  ],
+  "code": {
+    "css": [
+      "/* CSS cannot ease a wheel. The nearest thing in CSS eases only jumps",
+      "   made by links and scripts, not the wheel itself: */",
+      ".panel {",
+      "  overflow-y: auto;",
+      "}",
+      "@media (prefers-reduced-motion: no-preference) {",
+      "  .panel { scroll-behavior: smooth; }",
+      "}",
+      "/* For the glide, on each wheel event add deltaY * {{reach}} to a target,",
+      "   and every frame move scrollTop toward it by",
+      "   (target - scrollTop) * (1 - exp(-dt / {{smoothing}})), dt in ms. */"
+    ],
+    "motion": [
+      "const panel = useRef(null)",
+      "const target = useMotionValue(0)",
+      "",
+      "useEffect(() => {",
+      "  const el = panel.current",
+      "  const wheel = (e) => {",
+      "    e.preventDefault()",
+      "    const max = el.scrollHeight - el.clientHeight",
+      "    target.set(Math.min(Math.max(target.get() + e.deltaY * {{reach}}, 0), max))",
+      "  }",
+      "  el.addEventListener(\"wheel\", wheel, { passive: false })",
+      "  return () => el.removeEventListener(\"wheel\", wheel)",
+      "}, [])",
+      "",
+      "useAnimationFrame((_, dt) => {",
+      "  const el = panel.current",
+      "  el.scrollTop += (target.get() - el.scrollTop) * (1 - Math.exp(-dt / {{smoothing}}))",
+      "})"
+    ]
+  }
+}
