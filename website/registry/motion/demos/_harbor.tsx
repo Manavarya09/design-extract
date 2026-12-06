@@ -33,13 +33,16 @@ export function Initials({ children, className }: { children: string; className?
 /**
  * The page around a demo. On a motion's own page: the Harbor line, a title,
  * one line saying what to do, then the furniture. On a card on /library
- * (thumb): the furniture alone, enlarged to fill the card.
+ * (thumb): the furniture alone, enlarged to fill the card. It is enlarged by
+ * raising the page's root font size, not with a transform: a motion that
+ * measures where things are would be thrown off by a scaled parent.
  */
 export function Stage({ thumb, title, hint, children, zoom = 1.5, className }: { thumb?: boolean; title: string; hint: string; children: React.ReactNode; zoom?: number; className?: string }) {
   if (thumb) {
     return (
       <div className="grid h-screen place-items-center overflow-hidden">
-        <div className={cn("w-[26rem]", className)} style={{ scale: String(zoom) }}>
+        <style>{`html{font-size:${Math.round(zoom * 100)}%}`}</style>
+        <div className={cn("w-[26rem]", className)}>
           {children}
         </div>
       </div>

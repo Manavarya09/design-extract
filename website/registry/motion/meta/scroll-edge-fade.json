@@ -1,0 +1,61 @@
+{
+  "name": "Scroll edge fade",
+  "component": "ScrollEdgeFade",
+  "group": "Drag, gesture and scroll",
+  "no": 149,
+  "summary": "A scrolling list fades out at whichever edge has more beyond it: no fade at the top until it is scrolled, none at the bottom once the end is reached.",
+  "access": "The panel is a named region with a tab stop, so the keyboard scrolls it. The fades are decoration, hidden from screen readers, and let clicks through to the rows under them. Nothing takes or moves focus.",
+  "reduced": "The same: each fade is a change of opacity tied to the person's own scroll, and nothing travels.",
+  "trigger": "scroll",
+  "frequency": "every time",
+  "feel": [
+    { "key": "fade", "label": "Opacity against scroll", "kind": "curve", "unit": "px", "duration": "$distance", "easing": "linear", "from": "opacity 0 at the very top or very end", "authority": "Common practice: a fade that arrives over the first 8 to 16px of scroll, the same stretch a sticky bar's shadow takes, so it is there by the time a row is cut. It is tied to the scroll, so the length shown here is pixels scrolled, not milliseconds" }
+  ],
+  "controls": [
+    { "prop": "distance", "label": "Arrives over, px", "type": "range", "min": 1, "max": 96, "step": 1, "default": 16 },
+    { "prop": "size", "label": "Fade height, px", "type": "range", "min": 8, "max": 96, "step": 4, "default": 32 }
+  ],
+  "code": {
+    "css": [
+      ".fade-top, .fade-bottom {",
+      "  position: sticky;",
+      "  height: {{size}}px;",
+      "  pointer-events: none;",
+      "  opacity: 0;",
+      "  animation: linear both;",
+      "  animation-timeline: scroll(nearest block);",
+      "}",
+      ".fade-top {",
+      "  top: 0;",
+      "  margin-bottom: -{{size}}px;",
+      "  background: linear-gradient(var(--card), transparent);",
+      "  animation-name: fade-in;",
+      "  animation-range: 0px {{distance}}px;",
+      "}",
+      ".fade-bottom {",
+      "  bottom: 0;",
+      "  margin-top: -{{size}}px;",
+      "  background: linear-gradient(transparent, var(--card));",
+      "  animation-name: fade-out;",
+      "  animation-range: calc(100% - {{distance}}px) 100%;",
+      "}",
+      "@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }",
+      "@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }"
+    ],
+    "motion": [
+      "const panel = useRef(null)",
+      "const { scrollY, scrollYProgress } = useScroll({ container: panel })",
+      "const top = useTransform(scrollY, [0, {{distance}}], [0, 1], { clamp: true })",
+      "const bottom = useTransform(() => {",
+      "  const range = panel.current ? panel.current.scrollHeight - panel.current.clientHeight : 0",
+      "  return range ? Math.min((1 - scrollYProgress.get()) * range / {{distance}}, 1) : 0",
+      "})",
+      "",
+      "<div ref={panel} style={{ overflowY: \"auto\" }}>",
+      "  <motion.div className=\"fade-top\" style={{ opacity: top, height: {{size}} }} />",
+      "  {children}",
+      "  <motion.div className=\"fade-bottom\" style={{ opacity: bottom, height: {{size}} }} />",
+      "</div>"
+    ]
+  }
+}

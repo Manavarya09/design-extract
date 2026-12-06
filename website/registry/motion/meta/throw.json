@@ -1,0 +1,71 @@
+{
+  "name": "Throw with momentum",
+  "component": "Throw",
+  "group": "Drag, gesture and scroll",
+  "no": 135,
+  "summary": "A floating card keeps the speed it is released at and glides to a stop inside its panel. Past an edge it rubber-bands; a glide that hits an edge springs back to it.",
+  "access": "The card is one tab stop, named after what it shows, with a description of how it moves. Each arrow key throws it that way at a fixed speed, so the keyboard reaches every place the pointer can. Focus stays on the card. Moving it changes nothing in the diary, so nothing is announced.",
+  "reduced": "It follows the pointer, which is the person's own movement, and on release is at once where the throw would have ended, inside the panel.",
+  "trigger": "drag",
+  "key": "ArrowRight",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "edge", "label": "Edge spring", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Motion's drag boundary spring, stiffness 500, with its damping raised from 10 to 40 so the card meets the edge once and stays. The glide before it is not a spring: speed falls by a fixed share each millisecond, 0.998 being the normal deceleration rate of iOS scroll views; Motion's inertia default (power 0.8, time constant 700ms) glides further" }
+  ],
+  "controls": [
+    { "prop": "deceleration", "label": "Speed kept each ms", "type": "range", "min": 0.99, "max": 0.999, "step": 0.001, "default": 0.998 },
+    { "prop": "stiffness", "label": "Edge stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 500 },
+    { "prop": "damping", "label": "Edge damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 40 }
+  ],
+  "code": {
+    "css": [
+      "/* CSS cannot follow a pointer or read its speed. On release, work out",
+      "   where the throw ends in script and let a curve shaped like a glide",
+      "   take it there:",
+      "     end = now + (velocity / 1000) * rate / (1 - rate), kept inside the panel",
+      "   A glide at 0.998 is over in about 3 seconds. */",
+      ".card {",
+      "  touch-action: none;",
+      "  translate: var(--x, 0px) var(--y, 0px);",
+      "  transition: translate 3s cubic-bezier(0.19, 1, 0.22, 1);",
+      "}",
+      ".card[data-dragging] { transition: none; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .card { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "// 0.998 a millisecond is power 0.5 with a time constant of 500ms.",
+      "<div ref={panel}>",
+      "  <motion.div",
+      "    drag",
+      "    dragConstraints={panel}",
+      "    dragElastic={0.55}",
+      "    dragTransition={{",
+      "      power: 0.5,",
+      "      timeConstant: 500,",
+      "      bounceStiffness: {{stiffness}},",
+      "      bounceDamping: {{damping}},",
+      "    }}",
+      "  />",
+      "</div>"
+    ],
+    "reanimated": [
+      "const x = useSharedValue(0)",
+      "const y = useSharedValue(0)",
+      "const glide = { deceleration: {{deceleration}}, rubberBandEffect: true }",
+      "",
+      "const drag = Gesture.Pan()",
+      "  .onChange((e) => { x.value += e.changeX; y.value += e.changeY })",
+      "  .onEnd((e) => {",
+      "    x.value = withDecay({ ...glide, velocity: e.velocityX, clamp: [0, maxX] })",
+      "    y.value = withDecay({ ...glide, velocity: e.velocityY, clamp: [0, maxY] })",
+      "  })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  transform: [{ translateX: x.value }, { translateY: y.value }],",
+      "}))"
+    ]
+  }
+}

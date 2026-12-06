@@ -160,7 +160,7 @@ export default async function SectionPage({ params }) {
                   {feel.map((p) => (
                     <tr key={p.key}>
                       <th scope="row">{p.label}</th>
-                      <td>{p.kind === 'spring' ? <>Spring: stiffness {p.stiffness}, damping {p.damping} (ratio {dampingRatio(p).toFixed(2)}). Settles in {Math.round(springRest(p) * 1000)}ms.</> : <>{p.duration}ms, {EASINGS.find((e) => e.value === p.easing)?.label || p.easing}{p.delay ? `, after ${p.delay}ms` : ''}<br /><code>{p.easing}</code></>}</td>
+                      <td>{p.kind === 'spring' ? <>Spring: stiffness {p.stiffness}, damping {p.damping} (ratio {dampingRatio(p).toFixed(2)}). Settles in {Math.round(springRest(p) * 1000)}ms.</> : <>{p.unit === 'scroll' ? 'The whole scroll' : p.unit === 'px' ? `The first ${p.duration}px of scroll` : `${p.duration}ms`}, {EASINGS.find((e) => e.value === p.easing)?.label || p.easing}{p.delay ? `, after ${p.delay}ms` : ''}<br /><code>{p.easing}</code></>}</td>
                       <td>{p.authority}.</td>
                     </tr>
                   ))}

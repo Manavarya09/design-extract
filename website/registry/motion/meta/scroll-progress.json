@@ -1,0 +1,73 @@
+{
+  "name": "Scroll progress bar",
+  "component": "ScrollProgress",
+  "group": "Drag, gesture and scroll",
+  "no": 145,
+  "summary": "A thin bar along the top of an article panel grows from left to right as the text is scrolled, and is full at the end. It is tied to the scroll position, not to a clock.",
+  "access": "The panel is a named region with a tab stop, so the arrow keys, Page Down, Space and End scroll it. The bar repeats what the scroll position already says, so it is hidden from screen readers. Nothing takes or moves focus.",
+  "reduced": "The bar stays, since it moves only as far and as fast as the person scrolls, but its length always follows the scroll in a straight line, whatever mapping is set.",
+  "trigger": "scroll",
+  "frequency": "every time",
+  "feel": [
+    { "key": "grow", "label": "Length against scroll", "kind": "curve", "unit": "scroll", "duration": 1000, "easing": "$easing", "from": "scale 0 at the top, 1 at the end", "authority": "Common practice: linear, so half the text read is half a bar. It is a CSS scroll-driven animation, so the length shown here stands for the whole scroll, top to bottom, not for a time" }
+  ],
+  "controls": [
+    { "prop": "easing", "label": "Mapping", "type": "select", "options": "EASINGS", "default": "linear" },
+    { "prop": "thickness", "label": "Thickness, px", "type": "range", "min": 1, "max": 8, "step": 1, "default": 3 }
+  ],
+  "code": {
+    "css": [
+      ".panel { overflow-y: auto; }",
+      ".bar {",
+      "  position: sticky;",
+      "  top: 0;",
+      "  height: {{thickness}}px;",
+      "  transform-origin: left;",
+      "  scale: 0 1;",
+      "}",
+      "@supports (animation-timeline: scroll()) {",
+      "  .bar {",
+      "    animation: grow {{easing}} both;",
+      "    animation-timeline: scroll(nearest block);",
+      "  }",
+      "}",
+      "@keyframes grow { to { scale: 1 1; } }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .bar { animation-timing-function: linear; }",
+      "}",
+      "/* Without scroll timelines, set scale from scrollTop on the scroll event. */"
+    ],
+    "motion": [
+      "const panel = useRef(null)",
+      "const { scrollYProgress } = useScroll({ container: panel })",
+      "",
+      "<div ref={panel} style={{ overflowY: \"auto\" }}>",
+      "  <motion.div",
+      "    style={{",
+      "      scaleX: scrollYProgress,",
+      "      transformOrigin: \"left\",",
+      "      position: \"sticky\",",
+      "      top: 0,",
+      "      height: {{thickness}},",
+      "    }}",
+      "  />",
+      "  {children}",
+      "</div>"
+    ],
+    "reanimated": [
+      "const y = useSharedValue(0)",
+      "const range = useSharedValue(1)",
+      "",
+      "const onScroll = useAnimatedScrollHandler((e) => {",
+      "  y.value = e.contentOffset.y",
+      "  range.value = Math.max(e.contentSize.height - e.layoutMeasurement.height, 1)",
+      "})",
+      "",
+      "const bar = useAnimatedStyle(() => ({",
+      "  height: {{thickness}},",
+      "  transformOrigin: \"left\",",
+      "  transform: [{ scaleX: Math.min(Math.max(y.value / range.value, 0), 1) }],",
+      "}))"
+    ]
+  }
+}

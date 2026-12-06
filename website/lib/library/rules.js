@@ -53,7 +53,7 @@ export function lintMotion(src, { demo = false, kit = false } = {}) {
     if (!adapted && !/no third-party code/.test(head)) problems.push('the header comment must say "no third-party code", or "Adapted from <library>" with its notice');
     if (adapted && !(/Copyright/.test(head) && (/Permission is hereby granted, free of charge/.test(head) || /Licensed under the Apache License/.test(head)))) problems.push('an adapted file must keep the copyright line and the licence notice in its header');
     if (adapted && !/Changes:/.test(head)) problems.push('an adapted file must say what was changed ("Changes: ...")');
-    if (!kit && !/useReducedMotion|prefersReducedMotion|motion-reduce:|prefers-reduced-motion|usePresence|useFlip|useSpring|createSpring|\bflip\(/.test(src)) problems.push('does nothing about reduced motion');
+    if (!kit && !/useReducedMotion|prefersReducedMotion|motion-reduce:|prefers-reduced-motion|animation-timeline|usePresence|useFlip|useSpring|createSpring|\bflip\(/.test(src)) problems.push('does nothing about reduced motion');
   }
   if (/react-?bits|aceternity|hover\.dev|21st\.dev|tailwind ?plus|catalyst|animate-ui|gsap|animate\.css|easings\.net/i.test(src)) problems.push('mentions a library nothing may be taken from');
   if (/\b(?:rgb|hsl|oklch|oklab)a?\(\s*[\d.]/.test(src)) problems.push('has a literal colour function; take colours from the theme');

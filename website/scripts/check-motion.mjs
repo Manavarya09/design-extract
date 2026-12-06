@@ -186,7 +186,7 @@ for (const id of ids) {
         if (m.overflow > 0) { overflow = Math.max(overflow, m.overflow); problems.push(`reduced motion, ${theme}, ${label}: ${m.overflow}px wider than a ${width}px screen`); }
       };
       await add('at rest');
-      const idle = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity).length);
+      const idle = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().iterations !== Infinity).length);
       if (idle && !auto) problems.push(`reduced motion, ${theme} ${width}: ${idle} animation(s) running at rest`);
       if (width !== 360) await page.screenshot({ path: join(out, `reduced-${theme}-${width}.png`), fullPage: true });
       if (width === 1280) {
@@ -229,7 +229,9 @@ for (const id of ids) {
     enterMs = there.ms;
     await page.screenshot({ path: join(out, 'motion-there.png'), fullPage: true });
     const rangeFrames = await page.evaluate((start) => window.__m.frames.slice(start).map((f) => f.v).filter(Boolean), from);
-    if (!there.ms && !there.loops && !auto) problems.push('the action animates nothing (no CSS transition, animation or kit spring ran)');
+    // A scroll-linked animation is not on the clock: for one, the action must scroll.
+    if (!there.ms && !there.loops && !auto && !(meta.trigger === 'scroll' && there.scrolls)) problems.push('the action animates nothing (no CSS transition, animation or kit spring ran)');
+    if (meta.trigger === 'scroll' && !there.scrolls) problems.push('the trigger is scroll, but playing it scrolled nothing');
     if (there.timedOut && !there.loops) notes.push('the motion was still running after 6 seconds');
     // Back.
     from = await mark(page);

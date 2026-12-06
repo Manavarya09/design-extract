@@ -1,0 +1,75 @@
+{
+  "name": "Swipe actions",
+  "component": "SwipeActions",
+  "group": "Lists",
+  "no": 95,
+  "summary": "A row follows a sideways drag to show its actions. Past a quarter of its width it snaps open; past 60% the first action takes over, and letting go does it. A spring does the snap.",
+  "access": "Swiping is never the only way. The actions are ordinary buttons in a named group, always in the page: Tab to one and the row opens at once with no motion, Enter or Space does the action, and the row closes when focus leaves. Vertical scrolling still works over the row on touch.",
+  "reduced": "The row still follows the pointer, since that is the person's own movement. Let go and it is open or closed at once, with no spring.",
+  "trigger": "drag",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "snap", "label": "Snap", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's snappy spring (bounce 0.15) at 0.3 seconds, started at the pointer's speed. Showing the actions at a quarter and doing the first on a full swipe is the iOS Mail pattern; the action waits for release so it can be taken back" },
+    { "key": "arm", "label": "First action takes over", "kind": "curve", "duration": 100, "easing": "ease-out", "authority": "Common practice: a 100ms change the moment the drag passes the commit point, quick enough to read as the row answering the finger" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.1, "default": 35.6 },
+    { "prop": "commit", "label": "Commits past", "type": "range", "min": 0.4, "max": 0.9, "step": 0.05, "default": 0.6 }
+  ],
+  "code": {
+    "css": [
+      "/* CSS cannot follow a pointer. Set --x from pointermove while dragging;",
+      "   on release set it to 0 or to minus the actions' width and let the spring run. */",
+      ".row-front {",
+      "  touch-action: pan-y;",
+      "  translate: var(--x, 0px) 0;",
+      "  transition: translate {{springMs}}ms {{springLinear}};",
+      "}",
+      ".row-front[data-dragging] { transition: none; }",
+      ".row-actions { position: absolute; inset-block: 0; right: 0; display: flex; }",
+      ".row[data-armed] .row-actions > :not(:first-child) { opacity: 0; transition: opacity 100ms ease-out; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .row-front, .row-actions > * { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "const x = useMotionValue(0)",
+      "const snap = { type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }",
+      "",
+      "<motion.div",
+      "  drag=\"x\"",
+      "  style={{ x, touchAction: \"pan-y\" }}",
+      "  dragConstraints={{ left: -rowWidth, right: 0 }}",
+      "  dragElastic={{ right: 0.1, left: 0 }}",
+      "  dragMomentum={false}",
+      "  onDragEnd={(_, info) => {",
+      "    const far = -x.get()",
+      "    const flick = info.velocity.x < -500",
+      "    if (far > rowWidth * {{commit}} || (flick && far > actionsWidth)) { doFirstAction(); animate(x, 0, snap) }",
+      "    else if (flick || (info.velocity.x < 500 && far > rowWidth * 0.25)) animate(x, -actionsWidth, { ...snap, velocity: info.velocity.x })",
+      "    else animate(x, 0, { ...snap, velocity: info.velocity.x })",
+      "  }}",
+      "/>"
+    ],
+    "reanimated": [
+      "const x = useSharedValue(0)",
+      "const snap = { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1 }",
+      "",
+      "const swipe = Gesture.Pan()",
+      "  .activeOffsetX([-10, 10])",
+      "  .onChange((e) => { x.value = Math.min(Math.max(x.value + e.changeX, -rowWidth), 0) })",
+      "  .onEnd((e) => {",
+      "    const far = -x.value",
+      "    const flick = e.velocityX < -500",
+      "    const commits = far > rowWidth * {{commit}} || (flick && far > actionsWidth)",
+      "    if (commits) runOnJS(doFirstAction)()",
+      "    const opens = !commits && (flick || (e.velocityX < 500 && far > rowWidth * 0.25))",
+      "    x.value = withSpring(opens ? -actionsWidth : 0, { ...snap, velocity: e.velocityX })",
+      "  })",
+      "",
+      "const front = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))"
+    ]
+  }
+}

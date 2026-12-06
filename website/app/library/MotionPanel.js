@@ -69,7 +69,7 @@ function Graph({ parts, slug }) {
       <line className="mo-axis mo-axis-end" x1={PAD.l} x2={W - PAD.r} y1={y(1)} y2={y(1)} />
       {samples.map((pts, i) => <path key={shapes[i].key} className={`mo-curve mo-curve-${i}`} d={pts.map(([t, v], k) => `${k ? 'L' : 'M'}${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join('')} />)}
       <text className="mo-tick" x={PAD.l} y={H - 4}>0</text>
-      <text className="mo-tick" x={W - PAD.r} y={H - 4} textAnchor="end">{ms(span)}</text>
+      <text className="mo-tick" x={W - PAD.r} y={H - 4} textAnchor="end">{shapes[0]?.unit === 'scroll' ? 'end' : shapes[0]?.unit === 'px' ? `${Math.round(span)}px` : ms(span)}</text>
       <circle ref={dot} className="mo-dot" r="5" cx={x(0)} cy={y(0)} style={{ opacity: 0 }} />
     </svg>
   );
@@ -199,7 +199,7 @@ export function MotionPanel({ motion, api, slug }) {
         {parts.map((p, i) => (
           <li key={p.key}>
             <i className={`mo-key mo-key-${i}`} aria-hidden="true" />
-            <span><b>{p.label}</b> {p.kind === 'spring' ? `spring ${p.stiffness} / ${p.damping}, ratio ${dampingRatio(p).toFixed(2)}, settles in ${ms(springRest(p) * 1000)}` : `${ms(p.duration)}, ${easingName(p.easing)}${p.delay ? `, after ${ms(p.delay)}` : ''}`}</span>
+            <span><b>{p.label}</b> {p.kind === 'spring' ? `spring ${p.stiffness} / ${p.damping}, ratio ${dampingRatio(p).toFixed(2)}, settles in ${ms(springRest(p) * 1000)}` : `${p.unit === 'scroll' ? 'the whole scroll' : p.unit === 'px' ? `the first ${Math.round(p.duration)}px of scroll` : ms(p.duration)}, ${easingName(p.easing)}${p.delay ? `, after ${ms(p.delay)}` : ''}`}</span>
           </li>
         ))}
       </ul>

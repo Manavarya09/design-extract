@@ -1,0 +1,59 @@
+{
+  "name": "Sort change",
+  "component": "SortChange",
+  "group": "Lists",
+  "no": 94,
+  "summary": "Sort a list another way and every row glides from where it was to where it now belongs, all together. The order changes at once; only transforms are animated.",
+  "access": "An ordered list, named, so a screen reader says each row's place. Focus stays on the sort button, which says whether it is pressed and which way it sorts. The new order is announced politely in the demo.",
+  "reduced": "The rows are in their new order at once.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "sort", "label": "Rows travel", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "300ms on the Material 3 standard curve, its medium duration for things that cross part of the screen and stay. No stagger: Material keeps stagger for first appearance, and a sort is one change" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Duration, ms", "type": "range", "min": 80, "max": 1000, "step": 10, "default": 300 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.2, 0, 0, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* Give each row its own name and change the order inside a view",
+      "   transition: document.startViewTransition(() => sort()).",
+      "   Rows cannot be turned round mid-flight this way; FLIP can. */",
+      ".row { view-transition-name: var(--row); /* row-1, row-2, ... */ }",
+      "::view-transition-group(*) {",
+      "  animation-duration: {{duration}}ms;",
+      "  animation-timing-function: {{easing}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  ::view-transition-group(*),",
+      "  ::view-transition-old(*),",
+      "  ::view-transition-new(*) { animation: none; }",
+      "}"
+    ],
+    "motion": [
+      "<ol>",
+      "  {sorted.map((item) => (",
+      "    <motion.li",
+      "      key={item.id}",
+      "      layout=\"position\"",
+      "      transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "    >",
+      "      {item.content}",
+      "    </motion.li>",
+      "  ))}",
+      "</ol>"
+    ],
+    "reanimated": [
+      "{sorted.map((item) => (",
+      "  <Animated.View",
+      "    key={item.id}",
+      "    layout={LinearTransition.duration({{duration}}).easing({{easing|rn}})}",
+      "  >",
+      "    {/* the row */}",
+      "  </Animated.View>",
+      "))}"
+    ]
+  }
+}
