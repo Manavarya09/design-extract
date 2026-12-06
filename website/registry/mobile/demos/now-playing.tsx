@@ -1,13 +1,17 @@
 import * as React from "react"
 
+import { photo, photoAlt } from "../../preview/photos"
 import { NowPlaying } from "../now-playing"
 import type { Track } from "../now-playing"
 
+// Every cover is shown under 300 points wide, so the small copies do.
+const cover = (name: string) => ({ image: photo(name, true), imageLabel: photoAlt(name) })
+
 const TRACKS: Track[] = [
-  { id: "low-tide", title: "Low Tide Radio", artist: "Marlo Venn", duration: 228, cover: 0 },
-  { id: "paper-moons", title: "Paper Moons", artist: "The Halvards", duration: 201, cover: 1 },
-  { id: "north-window", title: "North Window", artist: "Sunna Oye", duration: 254, cover: 2 },
-  { id: "slow-engine", title: "Slow Engine", artist: "Marlo Venn", duration: 187, cover: 3 },
+  { id: "low-tide", title: "Low Tide Radio", artist: "Marlo Venn", duration: 228, ...cover("surf-rocks") },
+  { id: "city-lights", title: "City Lights, Blurred", artist: "The Halvards", duration: 201, ...cover("bokeh") },
+  { id: "north-window", title: "North Window", artist: "Sunna Oye", duration: 254, ...cover("fog-forest") },
+  { id: "side-b", title: "Side B", artist: "Marlo Venn", duration: 187, ...cover("turntable") },
 ]
 
 export default function NowPlayingDemo() {

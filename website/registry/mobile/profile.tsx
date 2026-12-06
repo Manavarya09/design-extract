@@ -1,9 +1,10 @@
 // designlang mobile: Profile.
 // A React Native screen styled with NativeWind class names.
 // Needs react-native-svg, for the icons and drawn tiles in ./lib/icons.
+// A tile shows a photograph when it is given one, and a drawing when not.
 
 import * as React from "react"
-import { Pressable, ScrollView, Text, View } from "react-native"
+import { Image, Pressable, ScrollView, Text, View } from "react-native"
 
 import { Circle, Icon, Path, Rect, Svg, type IconName } from "./lib/icons"
 
@@ -12,7 +13,10 @@ export type ProfileArt = "sun" | "hills" | "arch" | "bands" | "dots" | "waves" |
 
 export type ProfileTile = {
   id: string
-  art: ProfileArt
+  /** The address of the post's photograph. Left out, the tile shows its drawing. */
+  image?: string
+  /** The drawing shown when there is no photograph. */
+  art?: ProfileArt
   /** What the tile shows, for screen readers. */
   label: string
 }
@@ -244,7 +248,12 @@ export function Profile({
                 {row.map((tile, col) =>
                   tile ? (
                     <Pressable key={tile.id} accessibilityRole="imagebutton" accessibilityLabel={tile.label} onPress={() => onOpenTile?.(tile)} className="aspect-square flex-1 overflow-hidden rounded-2xl bg-muted active:opacity-70">
-                      <Art art={tile.art} />
+                      {/* The button already carries the description, so the picture itself stays silent. */}
+                      {tile.image ? (
+                        <Image source={{ uri: tile.image }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="h-full w-full rounded-2xl" />
+                      ) : (
+                        <Art art={tile.art ?? "sun"} />
+                      )}
                     </Pressable>
                   ) : (
                     <View key={`gap-${col}`} className="flex-1" />

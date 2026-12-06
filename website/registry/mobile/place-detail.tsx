@@ -3,7 +3,7 @@
 // Needs react-native-svg, for the icons in ./lib/icons and the drawn map.
 
 import * as React from "react"
-import { Pressable, ScrollView, Text, View } from "react-native"
+import { Image, Pressable, ScrollView, Text, View } from "react-native"
 
 import { Circle, Icon, Path, Rect, Svg } from "./lib/icons"
 import type { IconName } from "./lib/icons"
@@ -20,8 +20,18 @@ export type PlaceReview = {
   text: string
 }
 
+export type PlacePhoto = {
+  /** The address of the photograph. */
+  image: string
+  /** What it shows, for screen readers. */
+  label: string
+}
+
 export type PlaceDetailProps = {
   name?: string
+  /** Photographs of the place, shown as a strip that scrolls sideways. Left out, there is no strip. */
+  photos?: PlacePhoto[]
+  onOpenPhoto?: (index: number) => void
   /** What kind of place it is, and how far away. */
   kind?: string
   address?: string
@@ -106,6 +116,8 @@ export function PlaceDetail({
   hours = HOURS,
   today = "Thursday",
   reviews = REVIEWS,
+  photos = [],
+  onOpenPhoto,
   defaultSaved = false,
   defaultHoursOpen = false,
   onSavedChange,
@@ -170,6 +182,16 @@ export function PlaceDetail({
               </Pressable>
             ))}
           </View>
+
+          {photos.length > 0 ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6 mt-5" contentContainerClassName="gap-2 px-6">
+              {photos.map((p, i) => (
+                <Pressable key={p.image} accessibilityRole="imagebutton" accessibilityLabel={`Photo ${i + 1} of ${photos.length}: ${p.label}`} onPress={() => onOpenPhoto?.(i)} className="active:opacity-70">
+                  <Image source={{ uri: p.image }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={i === 0 ? "h-[132px] w-[196px] rounded-2xl" : "h-[132px] w-[132px] rounded-2xl"} />
+                </Pressable>
+              ))}
+            </ScrollView>
+          ) : null}
 
           <View className="mt-5 rounded-2xl border border-border bg-card">
             <View className="flex-row items-center gap-3 px-4 py-3">

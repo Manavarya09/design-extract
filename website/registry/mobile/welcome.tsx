@@ -3,7 +3,7 @@
 // Needs react-native-svg, for the icons in ./lib/icons.
 
 import * as React from "react"
-import { Pressable, Text, View } from "react-native"
+import { Image, Pressable, Text, View } from "react-native"
 
 import { Icon } from "./lib/icons"
 
@@ -12,6 +12,10 @@ export type WelcomePage = {
   body: string
   /** Which drawn picture goes with this page. */
   art: "schedule" | "reminders" | "chart"
+  /** The address of a photograph to show in place of the drawing. */
+  image?: string
+  /** What the photograph shows, for screen readers. Left out, the photograph is treated as decoration, as the drawing is. */
+  imageLabel?: string
 }
 
 export type WelcomeProps = {
@@ -167,9 +171,11 @@ export function Welcome({
         <Text className="text-lg font-semibold text-foreground">{appName}</Text>
       </View>
 
-      {/* The picture is decoration: the words under it say the same thing. */}
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="mt-4 flex-1 items-center justify-center overflow-hidden rounded-3xl bg-muted">
-        {current.art === "schedule" ? <ScheduleArt /> : current.art === "reminders" ? <RemindersArt /> : <ChartArt />}
+      {/* The picture is decoration unless a photograph comes with a description: the words under it say the same thing. */}
+      <View accessibilityElementsHidden={!(current.image && current.imageLabel)} importantForAccessibility={current.image && current.imageLabel ? "auto" : "no-hide-descendants"} className="mt-4 flex-1 items-center justify-center overflow-hidden rounded-3xl bg-muted">
+        {current.image ? (
+          <Image key={current.image} source={{ uri: current.image }} accessibilityLabel={current.imageLabel} className="h-full w-full rounded-3xl" />
+        ) : current.art === "schedule" ? <ScheduleArt /> : current.art === "reminders" ? <RemindersArt /> : <ChartArt />}
       </View>
 
       <View accessibilityLiveRegion="polite" className="mt-6 min-h-[92px]">

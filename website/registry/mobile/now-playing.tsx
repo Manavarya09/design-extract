@@ -3,7 +3,7 @@
 // Needs react-native-svg, for the icons in ./lib/icons and the drawn covers.
 
 import * as React from "react"
-import { Pressable, ScrollView, Text, View } from "react-native"
+import { Image, Pressable, ScrollView, Text, View } from "react-native"
 
 import { Circle, Icon, Path, Rect, Svg } from "./lib/icons"
 
@@ -13,7 +13,11 @@ export type Track = {
   artist: string
   /** Length in seconds. */
   duration: number
-  /** Which of the four drawn covers to show. */
+  /** The address of the cover photograph. With none, a drawn cover is shown. */
+  image?: string
+  /** What the cover shows, for screen readers. "Cover of" and the title when left out. */
+  imageLabel?: string
+  /** Which of the four drawn covers to show when there is no photograph. */
   cover?: 0 | 1 | 2 | 3
 }
 
@@ -139,9 +143,13 @@ export function NowPlaying({
       </View>
 
       <ScrollView className="flex-1" contentContainerClassName="px-6 pb-6 pt-2">
-        <View accessibilityRole="image" accessibilityLabel={`Cover of ${track.title}`} className="size-[252px] self-center overflow-hidden rounded-3xl border border-border bg-muted">
-          <Cover kind={track.cover} />
-        </View>
+        {track.image ? (
+          <Image source={{ uri: track.image }} accessibilityLabel={track.imageLabel ? `Cover of ${track.title}: ${track.imageLabel}` : `Cover of ${track.title}`} className="size-[252px] self-center rounded-3xl border border-border bg-muted" />
+        ) : (
+          <View accessibilityRole="image" accessibilityLabel={`Cover of ${track.title}`} className="size-[252px] self-center overflow-hidden rounded-3xl border border-border bg-muted">
+            <Cover kind={track.cover} />
+          </View>
+        )}
 
         <View className="mt-5 flex-row items-center gap-3">
           <View className="flex-1">
@@ -188,9 +196,14 @@ export function NowPlaying({
         <View className="mt-1">
           {upNext.slice(0, 3).map((t) => (
             <Pressable key={t.id} accessibilityRole="button" accessibilityLabel={`Play ${t.title} by ${t.artist}, ${clock(t.duration)}`} onPress={() => onPickTrack?.(t.id)} className="min-h-[60px] flex-row items-center gap-3 active:opacity-70">
-              <View className="size-11 overflow-hidden rounded-lg border border-border bg-muted">
-                <Cover kind={t.cover} />
-              </View>
+              {t.image ? (
+                // Decoration here: the row's own name says the title and artist.
+                <Image source={{ uri: t.image }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="size-12 rounded-lg border border-border bg-muted" />
+              ) : (
+                <View className="size-12 overflow-hidden rounded-lg border border-border bg-muted">
+                  <Cover kind={t.cover} />
+                </View>
+              )}
               <View className="flex-1">
                 <Text numberOfLines={1} className="text-[15px] font-semibold leading-5 text-foreground">{t.title}</Text>
                 <Text numberOfLines={1} className="text-[13px] leading-5 text-muted-foreground">{t.artist}</Text>

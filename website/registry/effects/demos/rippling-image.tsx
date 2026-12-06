@@ -1,8 +1,35 @@
 import * as React from "react"
 
 import { RipplingImage, type RipplingImageProps } from "../rippling-image"
+import { photo, photoAlt } from "../../preview/photos"
 
-export default function Demo({ thumb, ...props }: RipplingImageProps & { thumb?: boolean }) {
+// The photograph, once it has loaded and the browser lets a canvas read it
+// (a page opened from disk does not). Until then the effect paints its own scene.
+function usePhoto(name: string, small: boolean) {
+  const [picture, setPicture] = React.useState<HTMLImageElement | undefined>()
+  React.useEffect(() => {
+    const image = new Image()
+    image.onload = () => {
+      try {
+        const probe = document.createElement("canvas")
+        probe.width = probe.height = 1
+        const ctx = probe.getContext("2d")
+        ctx?.drawImage(image, 0, 0, 1, 1)
+        ctx?.getImageData(0, 0, 1, 1)
+        setPicture(image)
+      } catch {
+        // Not readable here: keep the painted scene.
+      }
+    }
+    image.src = photo(name, small)
+    return () => { image.onload = null }
+  }, [name, small])
+  return picture
+}
+
+export default function Demo({ thumb, ...rest }: RipplingImageProps & { thumb?: boolean }) {
+  const picture = usePhoto("misty-lake", Boolean(thumb))
+  const props = { ...rest, src: picture, alt: picture ? photoAlt("misty-lake") : rest.alt }
   if (thumb) return <RipplingImage {...props} ghost className="h-screen w-full" />
   return (
     <div className="grid place-items-center px-6 py-14">

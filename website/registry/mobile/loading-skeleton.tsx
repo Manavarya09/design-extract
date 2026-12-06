@@ -3,7 +3,7 @@
 // Needs react-native-svg, for the icons in ./lib/icons.
 
 import * as React from "react"
-import { Pressable, ScrollView, Text, View } from "react-native"
+import { Image, Pressable, ScrollView, Text, View } from "react-native"
 
 import { Icon } from "./lib/icons"
 
@@ -19,7 +19,11 @@ export type LoadingSkeletonPost = {
   body: string
   likes: number
   comments: number
-  /** Which drawn picture the card carries. */
+  /** The address of the card's photograph. Left out, the card shows its drawing. */
+  image?: string
+  /** What the photograph shows, for screen readers. Left out, the photograph is treated as decoration. */
+  imageLabel?: string
+  /** Which drawn picture the card carries when it has no photograph. */
   art?: "hills" | "city"
 }
 
@@ -176,7 +180,13 @@ export function LoadingSkeleton({
                   </View>
                 </View>
 
-                <View className="mt-3">{loaded ? <Art kind={post.art ?? "hills"} /> : <View className="h-36 rounded-2xl bg-border" />}</View>
+                <View className="mt-3">{!loaded ? (
+                    <View className="h-36 rounded-2xl bg-border" />
+                  ) : post.image ? (
+                    <Image source={{ uri: post.image }} accessibilityLabel={post.imageLabel} accessibilityElementsHidden={!post.imageLabel} importantForAccessibility={post.imageLabel ? "yes" : "no-hide-descendants"} className="h-36 w-full rounded-2xl" />
+                  ) : (
+                    <Art kind={post.art ?? "hills"} />
+                  )}</View>
 
                 <View className="mt-3 h-6 justify-center">
                   {loaded ? <Text accessibilityRole="header" numberOfLines={1} className="text-[17px] font-semibold leading-6 text-foreground">{post.title}</Text> : <Bar className="h-4 w-48" />}

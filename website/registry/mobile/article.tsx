@@ -3,7 +3,7 @@
 // Needs react-native-svg, for the icons in ./lib/icons and the drawn picture.
 
 import * as React from "react"
-import { Pressable, ScrollView, Text, View } from "react-native"
+import { Image, Pressable, ScrollView, Text, View } from "react-native"
 
 import { Circle, Icon, Path, Rect, Svg } from "./lib/icons"
 
@@ -15,7 +15,11 @@ export type ArticleProps = {
   initials?: string
   date?: string
   readTime?: string
-  /** Replaces the drawn lead picture. */
+  /** The address of the lead photograph. With none, the drawn picture is shown. */
+  image?: string
+  /** What the photograph shows, for screen readers. The caption is used when left out. */
+  imageLabel?: string
+  /** Any other content for the lead picture's box, when there is no photograph. */
   picture?: React.ReactNode
   caption?: string
   paragraphs?: string[]
@@ -83,6 +87,8 @@ export function Article({
   initials,
   date = "4 December",
   readTime = "6 min read",
+  image,
+  imageLabel,
   picture,
   caption = "The northbound sleeper on the Aldry viaduct.",
   paragraphs = PARAGRAPHS,
@@ -144,9 +150,13 @@ export function Article({
           </View>
         </View>
 
-        <View accessibilityRole="image" accessibilityLabel={caption} className="mt-6 h-[196px] overflow-hidden rounded-3xl bg-muted">
-          {picture ?? <NightTrain />}
-        </View>
+        {image ? (
+          <Image source={{ uri: image }} accessibilityLabel={imageLabel ?? caption} className="mt-6 h-[216px] w-full rounded-3xl bg-muted" />
+        ) : (
+          <View accessibilityRole="image" accessibilityLabel={caption} className="mt-6 h-[196px] overflow-hidden rounded-3xl bg-muted">
+            {picture ?? <NightTrain />}
+          </View>
+        )}
         <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">{caption}</Text>
 
         <View className="mt-6 gap-5">

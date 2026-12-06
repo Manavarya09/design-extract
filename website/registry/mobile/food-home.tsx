@@ -1,9 +1,9 @@
 // designlang mobile: Food home.
 // A React Native screen styled with NativeWind class names.
-// Needs react-native-svg, for the drawn food and the icons in ./lib/icons.
+// Needs react-native-svg, for the icons in ./lib/icons and the food drawn where there is no photograph.
 
 import * as React from "react"
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native"
+import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native"
 
 import { Circle, Icon, Path, Rect, Svg, type IconName } from "./lib/icons"
 
@@ -19,7 +19,10 @@ export type FoodOffer = {
   title: string
   /** What pressing the card does, as words: "Order now". */
   action: string
-  art: FoodArtKind
+  /** The address of a photograph for the card. With none, the drawing is shown. */
+  image?: string
+  /** The drawing shown when there is no photograph. A bowl when left out. */
+  art?: FoodArtKind
   /** Which pair of theme colours the card wears. */
   look?: "primary" | "secondary" | "accent"
 }
@@ -35,7 +38,10 @@ export type FoodRestaurant = {
   time: string
   /** Already formatted: "$1.99 delivery" or "Free delivery". */
   fee: string
-  art: FoodArtKind
+  /** The address of a photograph of the place or its food. With none, the drawing is shown. */
+  image?: string
+  /** The drawing shown when there is no photograph. A bowl when left out. */
+  art?: FoodArtKind
   saved?: boolean
 }
 
@@ -256,8 +262,8 @@ export function FoodHome({
             {offers.map((offer) => {
               const look = LOOKS[offer.look ?? "primary"]
               return (
-                <Pressable key={offer.id} accessibilityRole="button" accessibilityLabel={`${offer.kicker}. ${offer.title}. ${offer.action}`} onPress={() => onOfferPress?.(offer.id)} className={`h-[156px] w-[284px] flex-row overflow-hidden rounded-3xl pl-5 active:opacity-80 ${look.card}`}>
-                  <View className="flex-1 justify-between py-5">
+                <Pressable key={offer.id} accessibilityRole="button" accessibilityLabel={`${offer.kicker}. ${offer.title}. ${offer.action}`} onPress={() => onOfferPress?.(offer.id)} className={`h-[156px] w-[300px] flex-row overflow-hidden rounded-3xl pl-5 active:opacity-80 ${look.card}`}>
+                  <View className="flex-1 justify-between py-5 pr-3">
                     <View>
                       <Text numberOfLines={1} className={`text-xs font-semibold uppercase leading-4 tracking-wider ${look.text}`}>{offer.kicker}</Text>
                       <Text numberOfLines={3} className={`mt-1 text-[19px] font-bold leading-6 ${look.text}`}>{offer.title}</Text>
@@ -266,9 +272,14 @@ export function FoodHome({
                       <Text className={`text-sm font-semibold underline ${look.text}`}>{offer.action}</Text>
                     </View>
                   </View>
-                  <View className="w-[112px] items-end justify-end">
-                    <FoodArt kind={offer.art} look={look} className="mb-4 mr-4 size-24" />
-                  </View>
+                  {offer.image ? (
+                    // Decoration: the card's name already says what the offer is.
+                    <Image source={{ uri: offer.image }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="m-2 h-[140px] w-[116px] rounded-2xl bg-muted" />
+                  ) : (
+                    <View className="w-[112px] items-end justify-end">
+                      <FoodArt kind={offer.art ?? "bowl"} look={look} className="mb-4 mr-4 size-24" />
+                    </View>
+                  )}
                 </Pressable>
               )
             })}
@@ -295,9 +306,14 @@ export function FoodHome({
                 onPress={() => onRestaurantPress?.(place.id)}
                 className="flex-1 flex-row items-center gap-3 py-3 active:opacity-70"
               >
-                <View className="size-[68px] items-center justify-center rounded-2xl bg-muted">
-                  <FoodArt kind={place.art} look={LOOKS.muted} className="size-12" />
-                </View>
+                {place.image ? (
+                  // Decoration: the row's name already says which place this is.
+                  <Image source={{ uri: place.image }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="size-[76px] rounded-2xl bg-muted" />
+                ) : (
+                  <View className="size-[76px] items-center justify-center rounded-2xl bg-muted">
+                    <FoodArt kind={place.art ?? "bowl"} look={LOOKS.muted} className="size-12" />
+                  </View>
+                )}
                 <View className="flex-1">
                   <Text numberOfLines={1} className="text-base font-semibold leading-[22px] text-foreground">{place.name}</Text>
                   <Text numberOfLines={1} className="text-[13px] leading-[18px] text-muted-foreground">{place.detail}</Text>
