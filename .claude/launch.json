@@ -65,6 +65,20 @@
         "4200"
       ],
       "port": 4200
+    },
+    {
+      "name": "awards-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "website",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "4300"
+      ],
+      "port": 4300
     }
   ]
 }
