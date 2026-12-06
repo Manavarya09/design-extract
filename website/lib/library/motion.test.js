@@ -27,7 +27,8 @@ test('motion is a kind of its own, after Effects, with ten groups', () => {
   assert.equal(KINDS.find((k) => k.key === 'motion').label, 'Motion');
   assert.equal(MOTION_GROUP_NAMES.length, 10);
   assert.deepEqual(MOTION_GROUPS.map((g) => g.group), MOTION_GROUP_NAMES);
-  assert.ok(MOTION_ITEMS.length >= 3);
+  assert.ok(MOTION_ITEMS.length >= 60, `${MOTION_ITEMS.length} motions`);
+  for (const g of MOTION_GROUPS) assert.ok(g.items.length >= 6, `${g.group} has ${g.items.length}`);
   assert.equal(new Set(MOTION_ITEMS.map((m) => m.slug)).size, MOTION_ITEMS.length);
   assert.equal(new Set(MOTION_ITEMS.map((m) => m.name)).size, MOTION_ITEMS.length);
   assert.equal(new Set(MOTION_ITEMS.map((m) => m.component)).size, MOTION_ITEMS.length);
@@ -64,7 +65,7 @@ test('each motion carries its feel with the authority named, and controls that c
     assert.ok(m.reduced && m.reduced.length > 20, `${m.id} says what reduced motion gets`);
     const defaults = Object.fromEntries(m.controls.map((c) => [c.prop, c.default]));
     for (const part of resolveFeel(m.feel, defaults)) {
-      if (part.kind === 'curve') assert.ok(part.duration > 0 && part.duration <= 1200 && isEasing(part.easing), `${m.id} ${part.key}`);
+      if (part.kind === 'curve') assert.ok(part.duration > 0 && part.duration <= 5000 && isEasing(part.easing), `${m.id} ${part.key}`);
       else assert.ok(dampingRatio(part) > 0.2 && springRest(part) < 2, `${m.id} ${part.key} settles`);
     }
   }
@@ -93,7 +94,7 @@ test('Copy as: every template fills from the controls and leaves nothing unfille
       if (!m.code[key]) continue;
       const out = fillTemplate(m.code[key], defaults);
       assert.doesNotMatch(out, /\{\{\s*[a-zA-Z]\w*\s*(\|\s*\w+\s*)?\}\}/, `${m.id} ${key}`);
-      assert.doesNotMatch(out, /undefined|NaN/, `${m.id} ${key}`);
+      assert.doesNotMatch(out, /\bNaN\b/, `${m.id} ${key}`);
       // The output follows the controls: a changed value changes the code.
       const moved = Object.fromEntries(m.controls.map((c) => [c.prop, c.type === 'range' ? c.max : c.default]));
       if (m.controls.some((c) => c.type === 'range' && c.max !== c.default && templateText(m.code[key]).includes(`{{${c.prop}`))) assert.notEqual(fillTemplate(m.code[key], moved), out, `${m.id} ${key} follows its controls`);

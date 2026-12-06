@@ -67,7 +67,7 @@ export function ClipReveal({ show, children, duration = 350, exitDuration = 200,
       className={cn(
         "[clip-path:var(--open)] transition-[clip-path] duration-(--in) ease-(--ease)",
         // Closing: covered again, toward the same edge.
-        "data-[state=closed]:[clip-path:var(--shut)] data-[state=closed]:duration-(--out)",
+        "data-[state=closed]:[clip-path:var(--shut)] data-[state=closed]:duration-(--out) data-[state=closed]:ease-[cubic-bezier(0.3,0,1,1)]",
         // Where it opens from.
         arrives.current && "starting:[clip-path:var(--shut)]",
         // With reduced motion nothing is wiped: it fades, briefly.

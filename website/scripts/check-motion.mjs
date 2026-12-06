@@ -353,7 +353,7 @@ for (const id of ids) {
         const from = await mark(page);
         const key = meta.key || (meta.trigger === 'hover' ? null : meta.trigger === 'scroll' ? 'PageDown' : 'Enter');
         if (key) await page.keyboard.press(key);
-        else { await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); }
+        else { await page.keyboard.press('Shift+Tab'); await page.waitForTimeout(400); await page.keyboard.press('Tab'); }
         const seen = await settle(page, from, 4000);
         if (!seen.ms && !seen.changes && !seen.scrolls && !seen.loops) problems.push(`nothing happens from the keyboard (${key ? `pressed ${key} on the trigger` : 'focused the trigger'})`);
         await page.screenshot({ path: join(out, 'keyboard.png'), fullPage: true });

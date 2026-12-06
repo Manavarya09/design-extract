@@ -11,7 +11,7 @@
   "frequency": "sometimes",
   "feel": [
     { "key": "enter", "label": "Open", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "clipped to its top edge", "authority": "Material 3 emphasized decelerate; 350ms sits in Material's medium durations, which a wipe needs because the eye follows the edge the whole way" },
-    { "key": "exit", "label": "Close", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "fully shown", "authority": "Material's emphasized pair closes in 200ms, a little over half the opening" }
+    { "key": "exit", "label": "Close", "kind": "curve", "duration": "$exitDuration", "easing": "cubic-bezier(0.3, 0, 1, 1)", "from": "fully shown", "authority": "Material's emphasized pair closes in 200ms, a little over half the opening, on its standard accelerate curve: leaving starts gently and gathers speed" }
   ],
   "controls": [
     { "prop": "duration", "label": "Open, ms", "type": "range", "min": 100, "max": 1000, "step": 10, "default": 350 },
@@ -29,6 +29,7 @@
       "  display: none;",
       "  clip-path: inset(0 0 100% 0); /* opens from the top edge */",
       "  transition-duration: {{exitDuration}}ms;",
+      "  transition-timing-function: cubic-bezier(0.3, 0, 1, 1);",
       "}",
       "@starting-style {",
       "  .panel { clip-path: inset(0 0 100% 0); }",
@@ -47,7 +48,7 @@
       "    <motion.div",
       "      initial={{ clipPath: \"inset(0% 0% 100% 0%)\" }}",
       "      animate={{ clipPath: \"inset(0% 0% 0% 0%)\", transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
-      "      exit={{ clipPath: \"inset(0% 0% 100% 0%)\", transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "      exit={{ clipPath: \"inset(0% 0% 100% 0%)\", transition: { duration: {{exitDuration|s}}, ease: [0.3, 0, 1, 1] } }}",
       "    >",
       "      {filters}",
       "    </motion.div>",
