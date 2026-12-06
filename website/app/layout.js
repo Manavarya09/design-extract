@@ -200,6 +200,7 @@ function Footer() {
             <a href="/design-systems">Design systems</a>
             <a href="/compare">Compare</a>
             <a href="/pricing">Pricing</a>
+            <a href="/library">Component library</a>
             <a href="/packs">Website pack</a>
             <a href="/sponsors">Sponsor</a>
           </div>

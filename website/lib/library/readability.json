@@ -1,0 +1,1613 @@
+{
+  "method": "WCAG 2 contrast ratio of rendered text against its painted background, lowest value found at 1280px and 360px wide",
+  "thresholds": {
+    "text": 4.5,
+    "largeText": 3,
+    "button": 4.5,
+    "field": 3
+  },
+  "sections": {
+    "navbar": {
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "Product"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Start free"
+        },
+        "field": null,
+        "pieces": 9,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Start free"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Start free"
+        },
+        "field": null,
+        "pieces": 9,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Product"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Start free"
+        },
+        "field": null,
+        "pieces": 9,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Product"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Start free"
+        },
+        "field": null,
+        "pieces": 9,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "announcement-bar": {
+      "stripe": {
+        "text": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "New"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 6,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "New"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 6,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "New"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 6,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "New"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 6,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "hero-product": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Room 2"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Bookings your front desk never has to chase"
+        },
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Start free"
+        },
+        "field": null,
+        "pieces": 44,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Start free"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Bookings your front desk never has to chase"
+        },
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Start free"
+        },
+        "field": null,
+        "pieces": 44,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Harbor lets patients pick a time, reminds them t"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Bookings your front desk never has to chase"
+        },
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Start free"
+        },
+        "field": null,
+        "pieces": 44,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Harbor lets patients pick a time, reminds them t"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Bookings your front desk never has to chase"
+        },
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Start free"
+        },
+        "field": null,
+        "pieces": 44,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "hero-signup": {
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "Enter your work email and we will set up a booki"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Open your clinic for online booking this week"
+        },
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Create my booking page"
+        },
+        "field": {
+          "ratio": 3.44,
+          "fg": "#7d8ba4",
+          "bg": "#ffffff",
+          "sample": "field edge"
+        },
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Create my booking page"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Open your clinic for online booking this week"
+        },
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Create my booking page"
+        },
+        "field": {
+          "ratio": 3.45,
+          "fg": "#62666d",
+          "bg": "#08090a",
+          "sample": "field edge"
+        },
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Enter your work email and we will set up a booki"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Open your clinic for online booking this week"
+        },
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Create my booking page"
+        },
+        "field": {
+          "ratio": 3.75,
+          "fg": "#73756b",
+          "bg": "#e5e7e0",
+          "sample": "field edge"
+        },
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Enter your work email and we will set up a booki"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Open your clinic for online booking this week"
+        },
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Create my booking page"
+        },
+        "field": {
+          "ratio": 1.25,
+          "fg": "#e5e5e5",
+          "bg": "#ffffff",
+          "sample": "field edge"
+        },
+        "pieces": 24,
+        "fits360": true,
+        "pass": false
+      }
+    },
+    "logo-row": {
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "1,200 clinics take their bookings through Harbor"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 14,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "1,200 clinics take their bookings through Harbor"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 14,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "1,200 clinics take their bookings through Harbor"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 14,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "1,200 clinics take their bookings through Harbor"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 14,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "feature-grid": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "A text the day before, with one tap to confirm o"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Everything between “I need an appointment” and t"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 32,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Yes, see you then"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Everything between “I need an appointment” and t"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 32,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Four parts that work together, and one that most"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Everything between “I need an appointment” and t"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 32,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Four parts that work together, and one that most"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Everything between “I need an appointment” and t"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 32,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "feature-split": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "4 people"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "A cancelled slot fills itself"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 80,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "DM"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "A cancelled slot fills itself"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 80,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "When someone cancels, Harbor offers the time to "
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "A cancelled slot fills itself"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 80,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "When someone cancels, Harbor offers the time to "
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "A cancelled slot fills itself"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 80,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "how-it-works": {
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "Tell Harbor when each room and clinician is open"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Running by this afternoon"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 20,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "Tell Harbor when each room and clinician is open"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Running by this afternoon"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 20,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Tell Harbor when each room and clinician is open"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Running by this afternoon"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 20,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Tell Harbor when each room and clinician is open"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Running by this afternoon"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 20,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "stats-row": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Median across 310 clinics that joined in 2025, m"
+        },
+        "largeText": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "What changes after a clinic switches"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 16,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "Median across 310 clinics that joined in 2025, m"
+        },
+        "largeText": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "What changes after a clinic switches"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 16,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.96,
+          "fg": "#65675e",
+          "bg": "#eeefe9",
+          "sample": "Median across 310 clinics that joined in 2025, m"
+        },
+        "largeText": {
+          "ratio": 13.41,
+          "fg": "#23251d",
+          "bg": "#eeefe9",
+          "sample": "What changes after a clinic switches"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 16,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Median across 310 clinics that joined in 2025, m"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "What changes after a clinic switches"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 16,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "comparison-table": {
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "The same six jobs, done three ways."
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Harbor beside what clinics use now"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 36,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "The same six jobs, done three ways."
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Harbor beside what clinics use now"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 36,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "The same six jobs, done three ways."
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Harbor beside what clinics use now"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 36,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "The same six jobs, done three ways."
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Harbor beside what clinics use now"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 36,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "testimonial-quote": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "No-shows, three months before and after"
+        },
+        "largeText": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "14% to 5%"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "No-shows, three months before and after"
+        },
+        "largeText": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "14% to 5%"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Practice manager, Northgate Dental"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "“ We stopped calling people to confirm. The remi"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Practice manager, Northgate Dental"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "“ We stopped calling people to confirm. The remi"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "testimonial-wall": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Owner, Alder Physio"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "From the people at the front desk"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 40,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "Owner, Alder Physio"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "From the people at the front desk"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 40,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Unedited, from clinics that have used Harbor for"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "From the people at the front desk"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 40,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Unedited, from clinics that have used Harbor for"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "From the people at the front desk"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 40,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "customer-story": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Customer story"
+        },
+        "largeText": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "9 hours"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 26,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Tidewater Clinic"
+        },
+        "largeText": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "9 hours"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 26,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.96,
+          "fg": "#65675e",
+          "bg": "#eeefe9",
+          "sample": "Customer story"
+        },
+        "largeText": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "9 hours"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 26,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Customer story"
+        },
+        "largeText": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "9 hours"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 26,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "faq": {
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "If yours is not here, write to us and a person w"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Questions clinics ask first"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 18,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "If yours is not here, write to us and a person w"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Questions clinics ask first"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 18,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "If yours is not here, write to us and a person w"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Questions clinics ask first"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 18,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "If yours is not here, write to us and a person w"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Questions clinics ask first"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 18,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "pricing-table": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Up to twelve clinicians sharing rooms."
+        },
+        "largeText": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "$49"
+        },
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Start with Clinic"
+        },
+        "field": null,
+        "pieces": 64,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Most clinics choose this"
+        },
+        "largeText": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "$49"
+        },
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Start with Clinic"
+        },
+        "field": null,
+        "pieces": 64,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Every plan includes unlimited bookings and text "
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "One price per clinic, not per patient"
+        },
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Start with Clinic"
+        },
+        "field": null,
+        "pieces": 64,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Every plan includes unlimited bookings and text "
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "One price per clinic, not per patient"
+        },
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Start with Clinic"
+        },
+        "field": null,
+        "pieces": 64,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "cta-band": {
+      "stripe": {
+        "text": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Set your hours, share the link, and let the remi"
+        },
+        "largeText": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Take your first online booking today"
+        },
+        "button": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Start free"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Set your hours, share the link, and let the remi"
+        },
+        "largeText": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Take your first online booking today"
+        },
+        "button": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Start free"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Set your hours, share the link, and let the remi"
+        },
+        "largeText": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Take your first online booking today"
+        },
+        "button": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Start free"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Set your hours, share the link, and let the remi"
+        },
+        "largeText": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Take your first online booking today"
+        },
+        "button": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Start free"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "newsletter": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "One short email on running a calmer clinic: what"
+        },
+        "largeText": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "Front-desk notes, once a month"
+        },
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Subscribe"
+        },
+        "field": {
+          "ratio": 3.29,
+          "fg": "#7d8ba4",
+          "bg": "#f8fafd",
+          "sample": "field edge"
+        },
+        "pieces": 14,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Subscribe"
+        },
+        "largeText": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "Front-desk notes, once a month"
+        },
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Subscribe"
+        },
+        "field": {
+          "ratio": 3.27,
+          "fg": "#62666d",
+          "bg": "#101112",
+          "sample": "field edge"
+        },
+        "pieces": 14,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "placeholder: you@clinic.com"
+        },
+        "largeText": {
+          "ratio": 13.41,
+          "fg": "#23251d",
+          "bg": "#eeefe9",
+          "sample": "Front-desk notes, once a month"
+        },
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Subscribe"
+        },
+        "field": {
+          "ratio": 4.04,
+          "fg": "#73756b",
+          "bg": "#eeefe9",
+          "sample": "field edge"
+        },
+        "pieces": 14,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "One short email on running a calmer clinic: what"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Front-desk notes, once a month"
+        },
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Subscribe"
+        },
+        "field": {
+          "ratio": 1.25,
+          "fg": "#e5e5e5",
+          "bg": "#ffffff",
+          "sample": "field edge"
+        },
+        "pieces": 14,
+        "fits360": true,
+        "pass": false
+      }
+    },
+    "footer": {
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "Online booking, reminders and a waiting list for"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 50,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "Online booking, reminders and a waiting list for"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 50,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Online booking, reminders and a waiting list for"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 50,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Online booking, reminders and a waiting list for"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 50,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "all": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Room 2"
+        },
+        "largeText": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "9 hours"
+        },
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Start free"
+        },
+        "field": {
+          "ratio": 3.29,
+          "fg": "#7d8ba4",
+          "bg": "#f8fafd",
+          "sample": "field edge"
+        },
+        "pieces": 487,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "New"
+        },
+        "largeText": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "9 hours"
+        },
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Start free"
+        },
+        "field": {
+          "ratio": 3.27,
+          "fg": "#62666d",
+          "bg": "#101112",
+          "sample": "field edge"
+        },
+        "pieces": 487,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Product"
+        },
+        "largeText": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "9 hours"
+        },
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Start free"
+        },
+        "field": {
+          "ratio": 4.04,
+          "fg": "#73756b",
+          "bg": "#eeefe9",
+          "sample": "field edge"
+        },
+        "pieces": 487,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Product"
+        },
+        "largeText": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "9 hours"
+        },
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Start free"
+        },
+        "field": {
+          "ratio": 1.25,
+          "fg": "#e5e5e5",
+          "bg": "#ffffff",
+          "sample": "field edge"
+        },
+        "pieces": 487,
+        "fits360": true,
+        "pass": false
+      }
+    }
+  }
+}

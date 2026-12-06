@@ -45,6 +45,25 @@ export function readColours(brand) {
   return new Set([...(c.roles || []).map((r) => r.hex), ...(c.neutrals || []).map((n) => n.hex), ...(c.backgrounds || []), ...(c.text || [])].map((h) => String(h).toLowerCase()));
 }
 
+// The weight the site gives its small headings: the 18 to 24px step it sets on
+// an h3 or h4, else the display weight.
+export function pickSubheading(typeScale = [], fallback = 600) {
+  const step = typeScale.find((t) => t.px >= 18 && t.px <= 24 && /\bh[34]\b/.test(String(t.usedOn || '')));
+  return step ? { px: step.px, weight: Number(step.weight) || fallback } : { px: 20, weight: fallback };
+}
+
+// The colour from `seen` that clears `min` against every surface by the
+// smallest margin: enough to do the job, no louder. `first` wins if it already
+// clears. When nothing clears, the strongest one is returned and the caller
+// reports the ratio it reached.
+export function pickAgainst(seen, surfaces, min, first) {
+  const low = (h) => Math.min(...surfaces.map((s) => contrast(h, s)));
+  if (first && low(first) >= min) return first;
+  const ranked = [...seen].map((h) => [h, low(h)]).sort((a, b) => a[1] - b[1]);
+  const ok = ranked.find(([, r]) => r >= min);
+  return (ok || ranked.at(-1) || [first])[0];
+}
+
 export function fitBrand(brand, pick = PICKS[brand.page]) {
   if (!pick) throw new Error(`No picks for ${brand.page}`);
   const seen = readColours(brand);
@@ -52,7 +71,24 @@ export function fitBrand(brand, pick = PICKS[brand.page]) {
     if (!seen.has(pick[part].toLowerCase())) throw new Error(`${brand.page}: ${part} ${pick[part]} is not in the reading`);
   }
   const body = (brand.typeScale || []).find((t) => t.px <= 18 && t.px >= 14);
+  const surfaces = [pick.page, pick.panel];
+  // Edges are drawn in the site's greys, never in one of its signal colours.
+  const greys = new Set((brand.colors?.neutrals || []).map((n) => String(n.hex).toLowerCase()));
+  const ink = inkOn(pick.accent);
+  const heading = pickHeading(brand.typeScale);
+  // Parts the sections need beyond the six picked ones, each taken from the
+  // reading: a divider that shows on both surfaces, a form-field edge that
+  // meets 3:1, small text that meets 4.5:1 on both surfaces, a focus ring
+  // that meets 3:1, and the ink on the accent.
+  const more = {
+    border: pickAgainst(greys, surfaces, 1.12, pick.line),
+    field: pickAgainst(greys, surfaces, 3, null),
+    mutedText: pickAgainst(seen, surfaces, 4.5, pick.muted),
+    ring: contrast(pick.accent, pick.page) >= 3 ? pick.accent : pick.text,
+    onAccentRead: seen.has(ink) ? ink : pickAgainst(seen, [pick.accent], 21, null),
+  };
   return {
+    parts: more, subheading: pickSubheading(brand.typeScale, heading.weight),
     key: brand.page, name: brand.name, host: brand.host, readAt: brand.generatedAt || null,
     siteFont: brand.fonts?.[0]?.family || null, font: pick.font, fontNote: pick.fontNote,
     colours: { page: pick.page, panel: pick.panel, line: pick.line, text: pick.text, muted: pick.muted, accent: pick.accent, onAccent: inkOn(pick.accent) },

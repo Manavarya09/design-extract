@@ -1,0 +1,137 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-stripe",
+  "type": "registry:theme",
+  "title": "Stripe fitting",
+  "description": "Website pack theme read from stripe.com: colours, corners, heading and body type, borders.",
+  "cssVars": {
+    "theme": {
+      "font-sans": "'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif"
+    },
+    "light": {
+      "background": "#ffffff",
+      "foreground": "#061b31",
+      "card": "#f8fafd",
+      "card-foreground": "#061b31",
+      "popover": "#f8fafd",
+      "popover-foreground": "#061b31",
+      "primary": "#533afd",
+      "primary-foreground": "#ffffff",
+      "secondary": "#f8fafd",
+      "secondary-foreground": "#061b31",
+      "muted": "#f8fafd",
+      "muted-foreground": "#64748d",
+      "accent": "#f8fafd",
+      "accent-foreground": "#061b31",
+      "border": "#e5edf5",
+      "input": "#7d8ba4",
+      "ring": "#533afd",
+      "radius": "0.5rem",
+      "button-radius": "4px",
+      "card-radius": "8px",
+      "heading-size": "3.5rem",
+      "heading-weight": "300",
+      "heading-tracking": "-0.025em",
+      "subheading-weight": "300",
+      "body-size": "1.0625rem"
+    },
+    "dark": {
+      "background": "#ffffff",
+      "foreground": "#061b31",
+      "card": "#f8fafd",
+      "card-foreground": "#061b31",
+      "popover": "#f8fafd",
+      "popover-foreground": "#061b31",
+      "primary": "#533afd",
+      "primary-foreground": "#ffffff",
+      "secondary": "#f8fafd",
+      "secondary-foreground": "#061b31",
+      "muted": "#f8fafd",
+      "muted-foreground": "#64748d",
+      "accent": "#f8fafd",
+      "accent-foreground": "#061b31",
+      "border": "#e5edf5",
+      "input": "#7d8ba4",
+      "ring": "#533afd",
+      "radius": "0.5rem",
+      "button-radius": "4px",
+      "card-radius": "8px",
+      "heading-size": "3.5rem",
+      "heading-weight": "300",
+      "heading-tracking": "-0.025em",
+      "subheading-weight": "300",
+      "body-size": "1.0625rem"
+    }
+  },
+  "docs": "Fitted to stripe.com. Font: Sohne is licensed, so Inter stands in. Load it yourself, for example with next/font or @fontsource-variable/inter.",
+  "meta": {
+    "host": "stripe.com",
+    "readAt": "2026-05-21T11:46:59.799Z",
+    "checks": [
+      {
+        "label": "Text on the page",
+        "fg": "#061b31",
+        "bg": "#ffffff",
+        "ratio": 17.37,
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "label": "Text on a panel",
+        "fg": "#061b31",
+        "bg": "#f8fafd",
+        "ratio": 16.61,
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "label": "Small text on the page",
+        "fg": "#64748d",
+        "bg": "#ffffff",
+        "ratio": 4.75,
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "label": "Small text on a panel",
+        "fg": "#64748d",
+        "bg": "#f8fafd",
+        "ratio": 4.54,
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "label": "Button label",
+        "fg": "#ffffff",
+        "bg": "#533afd",
+        "ratio": 6.19,
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "label": "Text on an inverted band",
+        "fg": "#ffffff",
+        "bg": "#061b31",
+        "ratio": 17.37,
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "label": "Form field edge",
+        "fg": "#7d8ba4",
+        "bg": "#ffffff",
+        "ratio": 3.44,
+        "min": 3,
+        "pass": true
+      },
+      {
+        "label": "Focus ring",
+        "fg": "#533afd",
+        "bg": "#ffffff",
+        "ratio": 6.19,
+        "min": 3,
+        "pass": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hero-product",
+  "type": "registry:block",
+  "title": "Hero with product shot",
+  "description": "Headline and two buttons on the left; the product on the right, running off the edge on wide screens.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/hero-product.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/hero-product.tsx",
+      "content": "// designlang Website pack: hero with product shot.\n// Written for the pack; no third-party code.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type HeroProductProps = {\n  title?: string\n  description?: string\n  primary?: { label: string; href: string }\n  secondary?: { label: string; href: string }\n  note?: string\n  /** Your own screenshot or image. The drawn schedule is a stand-in. */\n  shot?: React.ReactNode\n  className?: string\n}\n\nconst focus =\n  \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n\nexport function HeroProduct({\n  title = \"Bookings your front desk never has to chase\",\n  description = \"Harbor lets patients pick a time, reminds them the day before, and fills cancelled slots from your waiting list.\",\n  primary = { label: \"Start free\", href: \"#start\" },\n  secondary = { label: \"See a clinic use it\", href: \"#story\" },\n  note = \"Free for 14 days. No card needed.\",\n  shot,\n  className,\n}: HeroProductProps) {\n  return (\n    <section\n      className={cn(\n        \"overflow-hidden bg-background text-foreground\",\n        className\n      )}\n    >\n      <div className=\"mx-auto grid w-full max-w-6xl gap-x-10 gap-y-12 px-5 pt-14 sm:px-8 lg:grid-cols-12 lg:pt-20\">\n        <div className=\"pb-2 lg:col-span-5 lg:pb-24\">\n          <h1 className=\"text-display font-pack-display tracking-display text-balance\">\n            {title}\n          </h1>\n          <p className=\"mt-5 max-w-[38ch] text-body text-muted-foreground\">\n            {description}\n          </p>\n          <div className=\"mt-8 flex flex-wrap items-center gap-3\">\n            <a\n              href={primary.href}\n              className={cn(\n                \"inline-flex h-11 items-center rounded-button bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 motion-reduce:transition-none\",\n                focus\n              )}\n            >\n              {primary.label}\n            </a>\n            <a\n              href={secondary.href}\n              className={cn(\n                \"inline-flex h-11 items-center rounded-button border border-input px-5 text-sm font-medium transition-colors hover:bg-card motion-reduce:transition-none\",\n                focus\n              )}\n            >\n              {secondary.label}\n            </a>\n          </div>\n          {note ? (\n            <p className=\"mt-4 text-sm text-muted-foreground\">{note}</p>\n          ) : null}\n        </div>\n\n        {/* The shot sits low and runs off the right edge on wide screens. */}\n        <div className=\"lg:col-span-7 lg:-mr-24 lg:self-end\">\n          {shot ?? <ScheduleShot />}\n        </div>\n      </div>\n    </section>\n  )\n}\n\nconst days = [\"Mon 12\", \"Tue 13\", \"Wed 14\", \"Thu 15\"]\n\n// Each booking: day column, first row, rows tall, patient, visit, filled?\nconst bookings: [number, number, number, string, string, boolean][] = [\n  [1, 1, 2, \"A. Okafor\", \"Check-up\", true],\n  [1, 4, 1, \"J. Lindqvist\", \"Follow-up\", false],\n  [2, 2, 2, \"M. Castillo\", \"New patient\", false],\n  [2, 5, 1, \"From waiting list\", \"Filled 08:12\", true],\n  [3, 1, 1, \"R. Banerjee\", \"Follow-up\", false],\n  [3, 3, 2, \"S. Whitlock\", \"Check-up\", true],\n  [4, 2, 1, \"T. Nakamura\", \"Review\", false],\n  [4, 4, 2, \"E. Fontaine\", \"New patient\", false],\n]\n\nfunction ScheduleShot() {\n  return (\n    <div\n      role=\"img\"\n      aria-label=\"A week of clinic bookings in Harbor, with one slot filled from the waiting list\"\n      className=\"rounded-t-card border border-b-0 border-border bg-card\"\n    >\n      <div className=\"flex items-center justify-between border-b border-border px-4 py-3 text-sm\">\n        <span className=\"font-pack-heading\">Week of 12 May</span>\n        <span className=\"text-muted-foreground\">Room 2</span>\n      </div>\n      <div className=\"grid grid-cols-2 sm:grid-cols-4\">\n        {days.map((day, column) => (\n          <div\n            key={day}\n            className={cn(\n              \"border-border px-2.5 pb-3 pt-2.5\",\n              column > 0 && \"border-l\",\n              column > 1 && \"hidden sm:block\"\n            )}\n          >\n            <p className=\"mb-2 text-xs text-muted-foreground\">{day}</p>\n            <div className=\"grid grid-rows-[repeat(5,2.75rem)] gap-1.5\">\n              {bookings\n                .filter((booking) => booking[0] === column + 1)\n                .map(([, row, span, who, what, filled]) => (\n                  <div\n                    key={who}\n                    style={{ gridRow: `${row} / span ${span}` }}\n                    className={cn(\n                      \"overflow-hidden rounded-button px-2 py-1.5 text-xs leading-tight\",\n                      filled\n                        ? \"bg-primary text-primary-foreground\"\n                        : \"border border-border bg-background\"\n                    )}\n                  >\n                    <p className=\"truncate font-medium\">{who}</p>\n                    <p\n                      className={cn(\n                        \"truncate\",\n                        !filled && \"text-muted-foreground\"\n                      )}\n                    >\n                      {what}\n                    </p>\n                  </div>\n                ))}\n            </div>\n          </div>\n        ))}\n      </div>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))"
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Top of the page",
+    "client": false
+  }
+}

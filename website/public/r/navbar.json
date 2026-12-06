@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "navbar",
+  "type": "registry:block",
+  "title": "Navigation bar with mobile menu",
+  "description": "Brand, links, sign-in and one button. Below 768px the links move into a menu.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/navbar.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/navbar.tsx",
+      "content": "\"use client\"\n\n// designlang Website pack: navigation bar with mobile menu.\n// Written for the pack; no third-party code.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type NavbarLink = { label: string; href: string }\n\nexport type NavbarProps = {\n  brand?: string\n  homeHref?: string\n  links?: NavbarLink[]\n  signIn?: NavbarLink\n  cta?: NavbarLink\n  className?: string\n}\n\nconst defaultLinks: NavbarLink[] = [\n  { label: \"Product\", href: \"#product\" },\n  { label: \"Customers\", href: \"#customers\" },\n  { label: \"Pricing\", href: \"#pricing\" },\n  { label: \"Help\", href: \"#help\" },\n]\n\nconst focus =\n  \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n\nexport function Navbar({\n  brand = \"Harbor\",\n  homeHref = \"/\",\n  links = defaultLinks,\n  signIn = { label: \"Sign in\", href: \"#sign-in\" },\n  cta = { label: \"Start free\", href: \"#start\" },\n  className,\n}: NavbarProps) {\n  const [open, setOpen] = React.useState(false)\n  const menuId = React.useId()\n  const toggleRef = React.useRef<HTMLButtonElement>(null)\n\n  // Escape closes the menu and hands focus back to the button that opened it.\n  React.useEffect(() => {\n    if (!open) return\n    const onKey = (event: KeyboardEvent) => {\n      if (event.key === \"Escape\") {\n        setOpen(false)\n        toggleRef.current?.focus()\n      }\n    }\n    document.addEventListener(\"keydown\", onKey)\n    return () => document.removeEventListener(\"keydown\", onKey)\n  }, [open])\n\n  return (\n    <header\n      className={cn(\n        \"border-b border-border bg-background text-foreground\",\n        className\n      )}\n    >\n      <div className=\"mx-auto flex h-16 w-full max-w-6xl items-center gap-8 px-5 sm:px-8\">\n        <a\n          href={homeHref}\n          className={cn(\n            \"flex items-center gap-2.5 rounded-button text-lg font-pack-heading tracking-tight\",\n            focus\n          )}\n        >\n          <span\n            aria-hidden=\"true\"\n            className=\"grid size-7 place-items-center rounded-button bg-primary\"\n          >\n            <span className=\"size-2.5 rounded-full bg-primary-foreground\" />\n          </span>\n          {brand}\n        </a>\n\n        <nav aria-label=\"Main\" className=\"hidden md:block\">\n          <ul className=\"flex items-center gap-7 text-sm text-muted-foreground\">\n            {links.map((link) => (\n              <li key={link.href}>\n                <a\n                  href={link.href}\n                  className={cn(\n                    \"rounded-button py-2 transition-colors hover:text-foreground motion-reduce:transition-none\",\n                    focus\n                  )}\n                >\n                  {link.label}\n                </a>\n              </li>\n            ))}\n          </ul>\n        </nav>\n\n        <div className=\"ml-auto hidden items-center gap-5 md:flex\">\n          <a\n            href={signIn.href}\n            className={cn(\"rounded-button text-sm font-medium\", focus)}\n          >\n            {signIn.label}\n          </a>\n          <a\n            href={cta.href}\n            className={cn(\n              \"inline-flex h-9 items-center rounded-button bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 motion-reduce:transition-none\",\n              focus\n            )}\n          >\n            {cta.label}\n          </a>\n        </div>\n\n        <button\n          ref={toggleRef}\n          type=\"button\"\n          aria-expanded={open}\n          aria-controls={menuId}\n          onClick={() => setOpen((value) => !value)}\n          className={cn(\n            \"ml-auto inline-flex h-10 items-center gap-2 rounded-button border border-input px-3 text-sm font-medium md:hidden\",\n            focus\n          )}\n        >\n          <svg\n            aria-hidden=\"true\"\n            viewBox=\"0 0 16 16\"\n            className=\"size-4\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            strokeWidth=\"1.5\"\n            strokeLinecap=\"round\"\n          >\n            {open ? (\n              <path d=\"M3.5 3.5l9 9M12.5 3.5l-9 9\" />\n            ) : (\n              <path d=\"M2 4.5h12M2 8h12M2 11.5h12\" />\n            )}\n          </svg>\n          {open ? \"Close\" : \"Menu\"}\n        </button>\n      </div>\n\n      <div id={menuId} hidden={!open} className=\"border-t border-border md:hidden\">\n        <nav aria-label=\"Main, mobile\" className=\"mx-auto max-w-6xl px-5 pb-6 sm:px-8\">\n          <ul className=\"divide-y divide-border\">\n            {[...links, signIn].map((link) => (\n              <li key={link.href}>\n                <a\n                  href={link.href}\n                  onClick={() => setOpen(false)}\n                  className={cn(\n                    \"flex items-center justify-between py-4 text-lg font-pack-heading tracking-tight\",\n                    focus\n                  )}\n                >\n                  {link.label}\n                </a>\n              </li>\n            ))}\n          </ul>\n          <a\n            href={cta.href}\n            onClick={() => setOpen(false)}\n            className={cn(\n              \"mt-4 flex h-12 items-center justify-center rounded-button bg-primary text-base font-medium text-primary-foreground\",\n              focus\n            )}\n          >\n            {cta.label}\n          </a>\n        </nav>\n      </div>\n    </header>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))"
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Top of the page",
+    "client": true
+  }
+}

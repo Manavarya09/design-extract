@@ -39,7 +39,7 @@ function Order({ id }) {
 }
 
 const FAQ = [
-  ['Is the pack built yet?', `No. This is a pre-sale. If ${OFFER.goal} people pre-order by ${OFFER.closes}, the pack gets built and delivered by ${OFFER.ships}. If fewer do, everyone is refunded in full and nothing is built.`],
+  ['Is the pack built yet?', `Not finished. A first version of the sections exists and you can see it in the library, with three of them free to install. Fitting the pack to your own site, and the command that installs it, are not built. This is a pre-sale. If ${OFFER.goal} people pre-order by ${OFFER.closes}, the pack gets built and delivered by ${OFFER.ships}. If fewer do, everyone is refunded in full and nothing is built.`],
   ['Can I get my money back?', `Yes. Ask for a refund at any time before the pack is delivered and you get all of it back, no reason needed. Write to ${OFFER.contact}.`],
   ['What does “fitted to my brand” mean beyond colours?', 'Colours are the easy part; any shadcn/ui theme does those. The pack also sets heading sizes, weights and letter spacing, body size, button and card corners, borders and spacing from what your own site uses, across every section at once, and checks that text and buttons stay readable.'],
   ['What do I need to use it?', 'A React project with Tailwind CSS. The sections follow the shadcn/ui conventions, so they sit beside components you already have. You own the code once it is installed.'],
@@ -54,7 +54,7 @@ export default function PacksPage() {
     <main className={`pk-page ${inter.variable} ${plex.variable}`}>
       <section className="pk-top">
         <div>
-          <p className="pk-status">Pre-sale. Not built yet.</p>
+          <p className="pk-status">Pre-sale. Not released yet.</p>
           <h1 className="acct-title">Website sections that arrive <strong>in your brand</strong></h1>
           <p className="acct-lede">
             Give designlang your site’s address. It reads your colours, type and corners, then installs {SECTION_COUNT} website
@@ -82,6 +82,7 @@ export default function PacksPage() {
           Every value shown comes from designlang’s reading of that public site. Which colour is the page, the text and the
           accent was chosen by hand for this preview. Stripe, Linear and PostHog are not affiliated with designlang; “Harbor” is a made-up product.
         </p>
+        <p className="pk-fine"><a href="/library">See the first version of all {SECTION_COUNT} sections in the library; three are free to install.</a></p>
       </section>
 
       <section className="pk-cols" aria-labelledby="pk-in-h">
