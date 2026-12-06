@@ -42,7 +42,7 @@ export function ComparisonTable({
       <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
         <h2
           id={captionId}
-          className="text-title font-display tracking-display text-balance"
+          className="text-title font-pack-display tracking-display text-balance"
         >
           {title}
         </h2>
@@ -66,7 +66,7 @@ export function ComparisonTable({
                     key={column}
                     scope="col"
                     className={cn(
-                      "px-5 py-4 text-base font-heading tracking-tight",
+                      "px-5 py-4 text-base font-pack-heading tracking-tight",
                       index === 0 &&
                         "border-t-2 border-t-primary bg-card text-card-foreground"
                     )}

@@ -53,7 +53,7 @@ export function Newsletter({
     >
       <div className="mx-auto grid w-full max-w-6xl gap-x-16 gap-y-8 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:py-16">
         <div>
-          <h2 className="text-2xl font-heading tracking-tight text-balance">
+          <h2 className="text-2xl font-pack-heading tracking-tight text-balance">
             {title}
           </h2>
           <p className="mt-3 max-w-[46ch] text-body text-muted-foreground">

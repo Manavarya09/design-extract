@@ -53,7 +53,7 @@ export function HeroSignup({
   return (
     <section className={cn("bg-background text-foreground", className)}>
       <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
-        <h1 className="max-w-[17ch] text-display font-display tracking-display text-balance">
+        <h1 className="max-w-[17ch] text-display font-pack-display tracking-display text-balance">
           {title}
         </h1>
 
@@ -100,7 +100,7 @@ export function HeroSignup({
                 key={fact.term}
                 className="grid grid-cols-[10rem_1fr] gap-4 border-b border-border py-4 text-sm max-sm:grid-cols-1 max-sm:gap-1"
               >
-                <dt className="font-heading">{fact.term}</dt>
+                <dt className="font-pack-heading">{fact.term}</dt>
                 <dd className="text-muted-foreground">{fact.detail}</dd>
               </div>
             ))}

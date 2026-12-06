@@ -64,7 +64,7 @@ export function Navbar({
         <a
           href={homeHref}
           className={cn(
-            "flex items-center gap-2.5 rounded-button text-lg font-heading tracking-tight",
+            "flex items-center gap-2.5 rounded-button text-lg font-pack-heading tracking-tight",
             focus
           )}
         >
@@ -152,7 +152,7 @@ export function Navbar({
                   href={link.href}
                   onClick={() => setOpen(false)}
                   className={cn(
-                    "flex items-center justify-between py-4 text-lg font-heading tracking-tight",
+                    "flex items-center justify-between py-4 text-lg font-pack-heading tracking-tight",
                     focus
                   )}
                 >

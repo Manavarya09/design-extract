@@ -37,7 +37,7 @@ export function HeroProduct({
     >
       <div className="mx-auto grid w-full max-w-6xl gap-x-10 gap-y-12 px-5 pt-14 sm:px-8 lg:grid-cols-12 lg:pt-20">
         <div className="pb-2 lg:col-span-5 lg:pb-24">
-          <h1 className="text-display font-display tracking-display text-balance">
+          <h1 className="text-display font-pack-display tracking-display text-balance">
             {title}
           </h1>
           <p className="mt-5 max-w-[38ch] text-body text-muted-foreground">
@@ -99,7 +99,7 @@ function ScheduleShot() {
       className="rounded-t-card border border-b-0 border-border bg-card"
     >
       <div className="flex items-center justify-between border-b border-border px-4 py-3 text-sm">
-        <span className="font-heading">Week of 12 May</span>
+        <span className="font-pack-heading">Week of 12 May</span>
         <span className="text-muted-foreground">Room 2</span>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4">

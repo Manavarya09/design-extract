@@ -37,9 +37,9 @@ export function CustomerStory({
       <div className="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8 lg:py-20">
         <article className="grid overflow-hidden rounded-card border border-border md:grid-cols-5">
           <div className="flex flex-col justify-between gap-12 bg-primary p-6 text-primary-foreground sm:p-8 md:col-span-2">
-            <p className="text-lg font-heading tracking-tight">{customer}</p>
+            <p className="text-lg font-pack-heading tracking-tight">{customer}</p>
             <p>
-              <span className="block text-display font-display tracking-display">
+              <span className="block text-display font-pack-display tracking-display">
                 {metric.value}
               </span>
               <span className="mt-2 block max-w-[24ch] text-sm leading-snug">
@@ -50,7 +50,7 @@ export function CustomerStory({
 
           <div className="bg-card p-6 text-card-foreground sm:p-8 md:col-span-3">
             <p className="text-sm text-muted-foreground">{kicker}</p>
-            <h2 className="mt-2 max-w-[22ch] text-2xl font-heading tracking-tight text-balance">
+            <h2 className="mt-2 max-w-[22ch] text-2xl font-pack-heading tracking-tight text-balance">
               {title}
             </h2>
             <p className="mt-3 max-w-[54ch] text-body text-muted-foreground">

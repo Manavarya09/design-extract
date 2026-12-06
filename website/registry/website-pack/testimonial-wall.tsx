@@ -38,7 +38,7 @@ export function TestimonialWall({
   return (
     <section className={cn("bg-background text-foreground", className)}>
       <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
-        <h2 className="text-title font-display tracking-display text-balance">
+        <h2 className="text-title font-pack-display tracking-display text-balance">
           {title}
         </h2>
         <p className="mt-3 max-w-[52ch] text-body text-muted-foreground">
@@ -61,7 +61,7 @@ export function TestimonialWall({
                   className={cn(
                     "text-pretty",
                     item.featured
-                      ? "text-xl font-heading tracking-tight"
+                      ? "text-xl font-pack-heading tracking-tight"
                       : "text-body"
                   )}
                 >

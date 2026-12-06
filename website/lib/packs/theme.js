@@ -93,6 +93,9 @@ export function themeCss(theme, selector = ':root') {
 }
 
 // The type and corner tokens every section uses, as Tailwind theme variables.
+// The two weights carry "pack" in their names because shadcn/ui's own theme
+// already defines --font-heading as a font family, and font-heading would
+// resolve to that instead.
 // Each falls back to the stock shadcn look, so a section installed without a
 // fitting still renders; a fitting only sets the variables on the right.
 export const PACK_TOKENS = {
@@ -102,8 +105,8 @@ export const PACK_TOKENS = {
   'text-title--line-height': '1.12',
   'text-body': 'var(--body-size, 1rem)',
   'text-body--line-height': '1.6',
-  'font-weight-display': 'var(--heading-weight, 700)',
-  'font-weight-heading': 'var(--subheading-weight, 600)',
+  'font-weight-pack-display': 'var(--heading-weight, 700)',
+  'font-weight-pack-heading': 'var(--subheading-weight, 600)',
   'tracking-display': 'var(--heading-tracking, -0.025em)',
   'radius-button': 'var(--button-radius, calc(var(--radius) - 2px))',
   'radius-card': 'var(--card-radius, var(--radius))',

@@ -36,7 +36,7 @@ export function FeatureSplit({
     <section className={cn("bg-background text-foreground", className)}>
       <div className="mx-auto grid w-full max-w-6xl items-center gap-x-16 gap-y-10 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:py-20">
         <div className={cn(side === "left" && "lg:order-2")}>
-          <h2 className="max-w-[18ch] text-title font-display tracking-display text-balance">
+          <h2 className="max-w-[18ch] text-title font-pack-display tracking-display text-balance">
             {title}
           </h2>
           <p className="mt-4 max-w-[46ch] text-body text-muted-foreground">
@@ -94,7 +94,7 @@ function WaitingListShot() {
       className="rounded-card border border-border bg-card p-2 text-card-foreground"
     >
       <div className="flex items-center justify-between px-3 py-2.5 text-sm">
-        <span className="font-heading">Waiting list</span>
+        <span className="font-pack-heading">Waiting list</span>
         <span className="text-muted-foreground">4 people</span>
       </div>
       <ul className="space-y-1.5">

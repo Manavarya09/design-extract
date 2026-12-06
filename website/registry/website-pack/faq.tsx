@@ -69,7 +69,7 @@ export function Faq({
     <section className={cn("bg-background text-foreground", className)}>
       <div className="mx-auto grid w-full max-w-6xl gap-x-16 gap-y-10 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:py-24">
         <div className="lg:col-span-4">
-          <h2 className="text-title font-display tracking-display text-balance">
+          <h2 className="text-title font-pack-display tracking-display text-balance">
             {title}
           </h2>
           <p className="mt-4 text-body text-muted-foreground">{description}</p>
@@ -101,7 +101,7 @@ export function Faq({
                     aria-controls={panelId}
                     onClick={() => toggle(index)}
                     onKeyDown={(event) => onKeyDown(event, index)}
-                    className="flex w-full items-center justify-between gap-6 py-5 text-left text-lg font-heading tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="flex w-full items-center justify-between gap-6 py-5 text-left text-lg font-pack-heading tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     {item.question}
                     <svg

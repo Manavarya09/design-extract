@@ -24,7 +24,7 @@ export function CtaBand({
     <section className={cn("bg-background text-foreground", className)}>
       <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 lg:py-16">
         <div className="grid items-end gap-x-12 gap-y-8 rounded-card bg-primary px-6 py-10 text-primary-foreground sm:px-10 sm:py-14 lg:grid-cols-12">
-          <h2 className="text-title font-display tracking-display text-balance lg:col-span-7">
+          <h2 className="text-title font-pack-display tracking-display text-balance lg:col-span-7">
             {title}
           </h2>
           <div className="lg:col-span-5">

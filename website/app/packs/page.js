@@ -69,6 +69,7 @@ export default function PacksPage() {
           Every value shown comes from designlang’s reading of that public site. Which colour is the page, the text and the
           accent was chosen by hand for this preview. Stripe, Linear and PostHog are not affiliated with designlang; “Harbor” is a made-up product.
         </p>
+        <p className="pk-fine"><a href="/library">See the first build of all {SECTION_COUNT} sections in the library.</a></p>
       </section>
 
       <section className="pk-cols" aria-labelledby="pk-in-h">

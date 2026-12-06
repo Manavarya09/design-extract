@@ -35,7 +35,7 @@ export function StatsRow({
     >
       <div className="mx-auto grid w-full max-w-6xl gap-x-12 gap-y-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-4">
-          <h2 className="text-2xl font-heading tracking-tight text-balance">
+          <h2 className="text-2xl font-pack-heading tracking-tight text-balance">
             {title}
           </h2>
           {source ? (
@@ -54,7 +54,7 @@ export function StatsRow({
               <dt className="max-w-[22ch] text-sm leading-snug text-muted-foreground">
                 {stat.label}
               </dt>
-              <dd className="text-display font-display tracking-display">
+              <dd className="text-display font-pack-display tracking-display">
                 {stat.value}
               </dd>
             </div>

@@ -67,7 +67,7 @@ export function LogoRow({
                   >
                     {marks[index % marks.length]}
                   </svg>
-                  <span className="truncate text-sm font-heading tracking-tight text-muted-foreground sm:text-base">
+                  <span className="truncate text-sm font-pack-heading tracking-tight text-muted-foreground sm:text-base">
                     {logo.name}
                   </span>
                 </>

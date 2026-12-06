@@ -12,6 +12,7 @@ import { DOCS } from '../marketing/docs.js';
 import { GUIDES } from '../marketing/guides.js';
 import { publishedBrands, loadBrands } from '../brands/brands.js';
 import { allEntries } from './design-index.js';
+import { SECTIONS } from '../library/sections.js';
 
 const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(process.cwd(), 'website');
 
@@ -44,6 +45,8 @@ const STATIC = [
   ['/vs/design-extractor', 'app/vs/design-extractor/page.js', 0.7],
   // The public /watch page; app/watch is the server-only version.
   ['/watch', 'static-overrides/watch/page.js', 0.7],
+  ['/library', 'app/library/page.js', 0.8],
+  ['/library/credits', 'app/library/credits/page.js', 0.3],
   ['/changelog', 'app/changelog/page.js', 0.6],
   ['/blog/mcp-launch', 'app/blog/mcp-launch/page.js', 0.5],
   ['/privacy', 'app/privacy/page.js', 0.2],
@@ -76,6 +79,8 @@ export function indexableRoutes() {
   const cmpDate = lastCommit('lib/marketing/compare.js');
   for (const slug of COMPARE_ORDER) routes.push({ path: `/compare/${slug}`, priority: 0.6, lastModified: cmpDate });
   for (const g of GUIDES) routes.push({ path: `/guides/${g.slug}`, priority: 0.8, lastModified: new Date(`${g.updated}T00:00:00Z`).toISOString() });
+  // Component library sections: lastmod is the last change to the section's source.
+  for (const s of SECTIONS) routes.push({ path: `/library/${s.slug}`, priority: 0.6, lastModified: lastCommit(s.file) });
   // Design Index entries: only sites still in the index (opt-outs leave on the next build).
   // lastmod is the date the site was read.
   for (const e of allEntries()) {

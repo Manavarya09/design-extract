@@ -34,7 +34,7 @@ export function TestimonialQuote({
     <section className={cn("bg-background text-foreground", className)}>
       <figure className="mx-auto grid w-full max-w-6xl gap-x-16 gap-y-10 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:py-24">
         <div className="border-l-2 border-primary pl-6 sm:pl-8 lg:col-span-8">
-          <blockquote className="text-title font-display tracking-display text-pretty">
+          <blockquote className="text-title font-pack-display tracking-display text-pretty">
             <p>“{quote}”</p>
           </blockquote>
           <figcaption className="mt-8 flex items-center gap-3.5">
@@ -61,7 +61,7 @@ export function TestimonialQuote({
 
         {result ? (
           <div className="self-end rounded-card border border-border bg-card p-6 text-card-foreground lg:col-span-4">
-            <p className="text-3xl font-display tracking-display">
+            <p className="text-3xl font-pack-display tracking-display">
               {result.value}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">{result.label}</p>

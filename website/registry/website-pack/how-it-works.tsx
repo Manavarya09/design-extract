@@ -27,7 +27,7 @@ export function HowItWorks({
   return (
     <section className={cn("bg-background text-foreground", className)}>
       <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
-        <h2 className="text-title font-display tracking-display text-balance">
+        <h2 className="text-title font-pack-display tracking-display text-balance">
           {title}
         </h2>
 
@@ -44,11 +44,11 @@ export function HowItWorks({
               />
               <p
                 aria-hidden="true"
-                className="text-display font-display tracking-display text-muted-foreground"
+                className="text-display font-pack-display tracking-display text-muted-foreground"
               >
                 {index + 1}
               </p>
-              <h3 className="mt-4 text-xl font-heading tracking-tight">
+              <h3 className="mt-4 text-xl font-pack-heading tracking-tight">
                 {step.title}
               </h3>
               <p className="mt-2 max-w-[36ch] text-sm leading-relaxed text-muted-foreground">

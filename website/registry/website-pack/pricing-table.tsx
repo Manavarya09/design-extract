@@ -56,7 +56,7 @@ export function PricingTable({
       <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
           <div>
-            <h2 className="text-title font-display tracking-display text-balance">
+            <h2 className="text-title font-pack-display tracking-display text-balance">
               {title}
             </h2>
             <p className="mt-3 text-body text-muted-foreground">
@@ -105,7 +105,7 @@ export function PricingTable({
               )}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xl font-heading tracking-tight">
+                <h3 className="text-xl font-pack-heading tracking-tight">
                   {plan.name}
                 </h3>
                 {plan.badge ? (
@@ -119,7 +119,7 @@ export function PricingTable({
               </p>
 
               <p className="mt-6 flex items-baseline gap-2" aria-live="polite">
-                <span className="text-display font-display tracking-display">
+                <span className="text-display font-pack-display tracking-display">
                   {billing === "monthly" ? plan.monthly : plan.yearly}
                 </span>
                 <span className="text-sm text-muted-foreground">

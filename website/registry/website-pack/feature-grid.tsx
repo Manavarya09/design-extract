@@ -40,7 +40,7 @@ export function FeatureGrid({
     <section className={cn("bg-background text-foreground", className)}>
       <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
         <div className="grid gap-x-12 gap-y-4 lg:grid-cols-12 lg:items-end">
-          <h2 className="text-title font-display tracking-display text-balance lg:col-span-7">
+          <h2 className="text-title font-pack-display tracking-display text-balance lg:col-span-7">
             {title}
           </h2>
           <p className="text-body text-muted-foreground lg:col-span-5">
@@ -51,7 +51,7 @@ export function FeatureGrid({
         <div className="mt-12 grid gap-x-10 gap-y-10 lg:grid-cols-12">
           <div className="flex flex-col justify-between gap-10 rounded-card border border-border bg-card p-6 text-card-foreground sm:p-8 lg:col-span-5">
             <div>
-              <h3 className="text-xl font-heading tracking-tight">
+              <h3 className="text-xl font-pack-heading tracking-tight">
                 {lead.title}
               </h3>
               <p className="mt-2 max-w-[40ch] text-body text-muted-foreground">
@@ -64,7 +64,7 @@ export function FeatureGrid({
           <ul className="grid content-start gap-x-10 sm:grid-cols-2 lg:col-span-7">
             {features.map((feature) => (
               <li key={feature.title} className="border-t border-border py-6">
-                <h3 className="text-lg font-heading tracking-tight">
+                <h3 className="text-lg font-pack-heading tracking-tight">
                   {feature.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

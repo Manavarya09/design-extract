@@ -17,6 +17,8 @@ export type FooterProps = {
   legal?: { label: string; href: string }[]
   /** The line after the year, usually the company's legal name. */
   owner?: string
+  /** Pass the year yourself. Reading the clock here would stop the page
+   *  from being prerendered. Left out, the line shows no year. */
   year?: number
   className?: string
 }
@@ -37,7 +39,7 @@ export function Footer({
   columns = defaultColumns,
   legal = [{ label: "Privacy", href: "#privacy" }, { label: "Terms", href: "#terms" }, { label: "Security", href: "#security" }],
   owner = "Harbor Scheduling Ltd",
-  year = new Date().getFullYear(),
+  year,
   className,
 }: FooterProps) {
   return (
@@ -50,7 +52,7 @@ export function Footer({
       <div className="mx-auto w-full max-w-6xl px-5 pb-8 pt-14 sm:px-8">
         <div className="grid gap-x-10 gap-y-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="flex items-center gap-2.5 text-lg font-heading tracking-tight">
+            <p className="flex items-center gap-2.5 text-lg font-pack-heading tracking-tight">
               <span
                 aria-hidden="true"
                 className="grid size-7 place-items-center rounded-button bg-primary"
@@ -90,7 +92,8 @@ export function Footer({
 
         <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-border pt-6 text-sm text-muted-foreground">
           <p>
-            © {year} {owner}
+            © {year ? `${year} ` : ""}
+            {owner}
           </p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {legal.map((link) => (
