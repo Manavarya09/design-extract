@@ -13708,6 +13708,1489 @@
         "pass": true
       }
     },
+    "motion-line-reveal": {
+      "dl": {
+        "text": {
+          "ratio": 8.91,
+          "fg": "#a8a8b3",
+          "bg": "#000000",
+          "sample": "Halden, autumn collection"
+        },
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Objects made slowly,"
+        },
+        "button": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "Halden, autumn collection"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Objects made slowly,"
+        },
+        "button": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "Halden, autumn collection"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Objects made slowly,"
+        },
+        "button": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Halden, autumn collection"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Objects made slowly,"
+        },
+        "button": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Halden, autumn collection"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Objects made slowly,"
+        },
+        "button": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-image-reveal": {
+      "dl": {
+        "text": {
+          "ratio": 8.91,
+          "fg": "#a8a8b3",
+          "bg": "#000000",
+          "sample": "No. 03"
+        },
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Stoneware cup"
+        },
+        "button": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "No. 03"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Stoneware cup"
+        },
+        "button": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "No. 03"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Stoneware cup"
+        },
+        "button": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "No. 03"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Stoneware cup"
+        },
+        "button": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "No. 03"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Stoneware cup"
+        },
+        "button": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-rise-in": {
+      "dl": {
+        "text": {
+          "ratio": 8.91,
+          "fg": "#a8a8b3",
+          "bg": "#000000",
+          "sample": "Halden, new this week"
+        },
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Three for the table"
+        },
+        "button": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "Halden, new this week"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Three for the table"
+        },
+        "button": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "Halden, new this week"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Three for the table"
+        },
+        "button": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Halden, new this week"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Three for the table"
+        },
+        "button": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Halden, new this week"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Three for the table"
+        },
+        "button": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-slow-settle": {
+      "dl": {
+        "text": {
+          "ratio": 8.91,
+          "fg": "#a8a8b3",
+          "bg": "#000000",
+          "sample": "Halden journal, no. 08"
+        },
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "The fjord road"
+        },
+        "button": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "Halden journal, no. 08"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "The fjord road"
+        },
+        "button": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "Halden journal, no. 08"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "The fjord road"
+        },
+        "button": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Halden journal, no. 08"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "The fjord road"
+        },
+        "button": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Halden journal, no. 08"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "The fjord road"
+        },
+        "button": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Replay"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-parallax": {
+      "dl": {
+        "text": {
+          "ratio": 8,
+          "fg": "#a8a8b3",
+          "bg": "#111113",
+          "sample": "Halden journal, no. 08"
+        },
+        "largeText": {
+          "ratio": 17.28,
+          "fg": "#f5f5f4",
+          "bg": "#111113",
+          "sample": "The fjord road, slowly"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Halden journal, no. 08"
+        },
+        "largeText": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "The fjord road, slowly"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "Halden journal, no. 08"
+        },
+        "largeText": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "The fjord road, slowly"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.96,
+          "fg": "#65675e",
+          "bg": "#eeefe9",
+          "sample": "Halden journal, no. 08"
+        },
+        "largeText": {
+          "ratio": 13.41,
+          "fg": "#23251d",
+          "bg": "#eeefe9",
+          "sample": "The fjord road, slowly"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Halden journal, no. 08"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "The fjord road, slowly"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-scroll-grow": {
+      "dl": {
+        "text": {
+          "ratio": 8,
+          "fg": "#a8a8b3",
+          "bg": "#111113",
+          "sample": "Halden, the workshop"
+        },
+        "largeText": {
+          "ratio": 17.28,
+          "fg": "#f5f5f4",
+          "bg": "#111113",
+          "sample": "Eleven makers, one long table"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 14,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Halden, the workshop"
+        },
+        "largeText": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "Eleven makers, one long table"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 14,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "Halden, the workshop"
+        },
+        "largeText": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "Eleven makers, one long table"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 14,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.96,
+          "fg": "#65675e",
+          "bg": "#eeefe9",
+          "sample": "Halden, the workshop"
+        },
+        "largeText": {
+          "ratio": 13.41,
+          "fg": "#23251d",
+          "bg": "#eeefe9",
+          "sample": "Eleven makers, one long table"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 14,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Halden, the workshop"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Eleven makers, one long table"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 14,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-pinned-chapters": {
+      "dl": {
+        "text": {
+          "ratio": 8,
+          "fg": "#a8a8b3",
+          "bg": "#111113",
+          "sample": "01 / 03"
+        },
+        "largeText": {
+          "ratio": 17.28,
+          "fg": "#f5f5f4",
+          "bg": "#111113",
+          "sample": "Roasted on Tuesdays"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "01 / 03"
+        },
+        "largeText": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "Roasted on Tuesdays"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "01 / 03"
+        },
+        "largeText": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "Roasted on Tuesdays"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.96,
+          "fg": "#65675e",
+          "bg": "#eeefe9",
+          "sample": "01 / 03"
+        },
+        "largeText": {
+          "ratio": 13.41,
+          "fg": "#23251d",
+          "bg": "#eeefe9",
+          "sample": "Roasted on Tuesdays"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "01 / 03"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Roasted on Tuesdays"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-smooth-scroll": {
+      "dl": {
+        "text": {
+          "ratio": 8,
+          "fg": "#a8a8b3",
+          "bg": "#111113",
+          "sample": "Halden, the shop"
+        },
+        "largeText": {
+          "ratio": 17.28,
+          "fg": "#f5f5f4",
+          "bg": "#111113",
+          "sample": "Turn the wheel, and it glides"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 46,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Halden, the shop"
+        },
+        "largeText": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "Turn the wheel, and it glides"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 46,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "Halden, the shop"
+        },
+        "largeText": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "Turn the wheel, and it glides"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 46,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.96,
+          "fg": "#65675e",
+          "bg": "#eeefe9",
+          "sample": "Halden, the shop"
+        },
+        "largeText": {
+          "ratio": 13.41,
+          "fg": "#23251d",
+          "bg": "#eeefe9",
+          "sample": "Turn the wheel, and it glides"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 46,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Halden, the shop"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Turn the wheel, and it glides"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 46,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-roll-link": {
+      "dl": {
+        "text": {
+          "ratio": 8.91,
+          "fg": "#a8a8b3",
+          "bg": "#000000",
+          "sample": "Halden"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "Halden"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "Halden"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Halden"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Halden"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 12,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-zoom-card": {
+      "dl": {
+        "text": {
+          "ratio": 8.91,
+          "fg": "#a8a8b3",
+          "bg": "#000000",
+          "sample": "Point at a card, or reach it with Tab"
+        },
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "For the table"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 22,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "Point at a card, or reach it with Tab"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "For the table"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 22,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "Point at a card, or reach it with Tab"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "For the table"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 22,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Point at a card, or reach it with Tab"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "For the table"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 22,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Point at a card, or reach it with Tab"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "For the table"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 22,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-fill-button": {
+      "dl": {
+        "text": {
+          "ratio": 8.91,
+          "fg": "#a8a8b3",
+          "bg": "#000000",
+          "sample": "Made to order, six weeks"
+        },
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Walnut turntable"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "Made to order, six weeks"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Walnut turntable"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "Made to order, six weeks"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Walnut turntable"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Made to order, six weeks"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Walnut turntable"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Made to order, six weeks"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Walnut turntable"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-menu-overlay": {
+      "dl": {
+        "text": {
+          "ratio": 4.72,
+          "fg": "#ffffff",
+          "bg": "#e02424",
+          "sample": "Menu"
+        },
+        "largeText": {
+          "ratio": 17.28,
+          "fg": "#f5f5f4",
+          "bg": "#111113",
+          "sample": "Goods for slow mornings"
+        },
+        "button": {
+          "ratio": 4.72,
+          "fg": "#ffffff",
+          "bg": "#e02424",
+          "sample": "Menu"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Open the menu. Press the button again, or Escape"
+        },
+        "largeText": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "Goods for slow mornings"
+        },
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Menu"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Menu"
+        },
+        "largeText": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "Goods for slow mornings"
+        },
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Menu"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.96,
+          "fg": "#65675e",
+          "bg": "#eeefe9",
+          "sample": "Open the menu. Press the button again, or Escape"
+        },
+        "largeText": {
+          "ratio": 13.41,
+          "fg": "#23251d",
+          "bg": "#eeefe9",
+          "sample": "Goods for slow mornings"
+        },
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Menu"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Open the menu. Press the button again, or Escape"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Goods for slow mornings"
+        },
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Menu"
+        },
+        "field": null,
+        "pieces": 8,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-stack-transition": {
+      "dl": {
+        "text": {
+          "ratio": 8,
+          "fg": "#a8a8b3",
+          "bg": "#111113",
+          "sample": "Halden, the shop"
+        },
+        "largeText": {
+          "ratio": 17.28,
+          "fg": "#f5f5f4",
+          "bg": "#111113",
+          "sample": "Choose a piece"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 20,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Halden, the shop"
+        },
+        "largeText": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "Choose a piece"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 20,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "Halden, the shop"
+        },
+        "largeText": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "Choose a piece"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 20,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.96,
+          "fg": "#65675e",
+          "bg": "#eeefe9",
+          "sample": "Halden, the shop"
+        },
+        "largeText": {
+          "ratio": 13.41,
+          "fg": "#23251d",
+          "bg": "#eeefe9",
+          "sample": "Choose a piece"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 20,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Halden, the shop"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Choose a piece"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 20,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "motion-gallery-swap": {
+      "dl": {
+        "text": {
+          "ratio": 8.91,
+          "fg": "#a8a8b3",
+          "bg": "#000000",
+          "sample": "01 / 04"
+        },
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "The fjord road"
+        },
+        "button": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Previous"
+        },
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "01 / 04"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "The fjord road"
+        },
+        "button": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Previous"
+        },
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "01 / 04"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "The fjord road"
+        },
+        "button": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Previous"
+        },
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "01 / 04"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "The fjord road"
+        },
+        "button": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Previous"
+        },
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "01 / 04"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "The fjord road"
+        },
+        "button": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Previous"
+        },
+        "field": null,
+        "pieces": 10,
+        "fits360": true,
+        "pass": true
+      }
+    },
     "motion-ease-out": {
       "dl": {
         "text": {
@@ -24851,7 +26334,7 @@
           "ratio": 4.72,
           "fg": "#ffffff",
           "bg": "#e02424",
-          "sample": "Get started"
+          "sample": "Harbor"
         },
         "largeText": {
           "ratio": 19.24,
@@ -24860,13 +26343,13 @@
           "sample": "Every booking in one place"
         },
         "button": {
-          "ratio": 4.72,
-          "fg": "#ffffff",
-          "bg": "#e02424",
-          "sample": "Get started"
+          "ratio": 19.24,
+          "fg": "#000000",
+          "bg": "#f5f5f4",
+          "sample": "Next"
         },
         "field": null,
-        "pieces": 10,
+        "pieces": 14,
         "fits360": true,
         "pass": true
       },
@@ -24884,13 +26367,13 @@
           "sample": "Every booking in one place"
         },
         "button": {
-          "ratio": 6.19,
+          "ratio": 17.37,
           "fg": "#ffffff",
-          "bg": "#533afd",
-          "sample": "Get started"
+          "bg": "#061b31",
+          "sample": "Next"
         },
         "field": null,
-        "pieces": 10,
+        "pieces": 14,
         "fits360": true,
         "pass": true
       },
@@ -24899,7 +26382,7 @@
           "ratio": 4.69,
           "fg": "#ffffff",
           "bg": "#5e6ad2",
-          "sample": "Get started"
+          "sample": "Harbor"
         },
         "largeText": {
           "ratio": 18.72,
@@ -24908,13 +26391,13 @@
           "sample": "Every booking in one place"
         },
         "button": {
-          "ratio": 4.69,
-          "fg": "#ffffff",
-          "bg": "#5e6ad2",
-          "sample": "Get started"
+          "ratio": 18.72,
+          "fg": "#08090a",
+          "bg": "#f7f8f8",
+          "sample": "Next"
         },
         "field": null,
-        "pieces": 10,
+        "pieces": 14,
         "fits360": true,
         "pass": true
       },
@@ -24932,13 +26415,13 @@
           "sample": "Every booking in one place"
         },
         "button": {
-          "ratio": 9.38,
-          "fg": "#000000",
-          "bg": "#eb9d2a",
-          "sample": "Get started"
+          "ratio": 12.43,
+          "fg": "#e5e7e0",
+          "bg": "#23251d",
+          "sample": "Next"
         },
         "field": null,
-        "pieces": 10,
+        "pieces": 14,
         "fits360": true,
         "pass": true
       },
@@ -24956,13 +26439,13 @@
           "sample": "Every booking in one place"
         },
         "button": {
-          "ratio": 17.17,
-          "fg": "#fafafa",
-          "bg": "#171717",
-          "sample": "Get started"
+          "ratio": 19.79,
+          "fg": "#ffffff",
+          "bg": "#0a0a0a",
+          "sample": "Next"
         },
         "field": null,
-        "pieces": 10,
+        "pieces": 14,
         "fits360": true,
         "pass": true
       }
@@ -24973,22 +26456,22 @@
           "ratio": 4.72,
           "fg": "#ffffff",
           "bg": "#e02424",
-          "sample": "Start"
+          "sample": "Start a workout"
         },
         "largeText": {
           "ratio": 17.28,
           "fg": "#f5f5f4",
           "bg": "#111113",
-          "sample": "420"
+          "sample": "64"
         },
         "button": {
           "ratio": 4.72,
           "fg": "#ffffff",
           "bg": "#e02424",
-          "sample": "Start"
+          "sample": "Start a workout"
         },
         "field": null,
-        "pieces": 68,
+        "pieces": 78,
         "fits360": true,
         "pass": true
       },
@@ -24997,22 +26480,22 @@
           "ratio": 4.53,
           "fg": "#64748d",
           "bg": "#f8fafd",
-          "sample": "Move"
+          "sample": "kcal per hour"
         },
         "largeText": {
           "ratio": 16.61,
           "fg": "#061b31",
           "bg": "#f8fafd",
-          "sample": "420"
+          "sample": "64"
         },
         "button": {
           "ratio": 6.19,
           "fg": "#ffffff",
           "bg": "#533afd",
-          "sample": "Start"
+          "sample": "Start a workout"
         },
         "field": null,
-        "pieces": 68,
+        "pieces": 78,
         "fits360": true,
         "pass": true
       },
@@ -25021,22 +26504,22 @@
           "ratio": 4.69,
           "fg": "#ffffff",
           "bg": "#5e6ad2",
-          "sample": "Start"
+          "sample": "Start a workout"
         },
         "largeText": {
           "ratio": 17.76,
           "fg": "#f7f8f8",
           "bg": "#101112",
-          "sample": "420"
+          "sample": "64"
         },
         "button": {
           "ratio": 4.69,
           "fg": "#ffffff",
           "bg": "#5e6ad2",
-          "sample": "Start"
+          "sample": "Start a workout"
         },
         "field": null,
-        "pieces": 68,
+        "pieces": 78,
         "fits360": true,
         "pass": true
       },
@@ -25045,7 +26528,7 @@
           "ratio": 4.6,
           "fg": "#65675e",
           "bg": "#e5e7e0",
-          "sample": "Sunday 6 December"
+          "sample": "Sunday, 6 December"
         },
         "largeText": {
           "ratio": 12.43,
@@ -25057,10 +26540,10 @@
           "ratio": 9.38,
           "fg": "#000000",
           "bg": "#eb9d2a",
-          "sample": "Start"
+          "sample": "Start a workout"
         },
         "field": null,
-        "pieces": 68,
+        "pieces": 78,
         "fits360": true,
         "pass": true
       },
@@ -25069,7 +26552,7 @@
           "ratio": 4.74,
           "fg": "#737373",
           "bg": "#ffffff",
-          "sample": "Sunday 6 December"
+          "sample": "Sunday, 6 December"
         },
         "largeText": {
           "ratio": 19.79,
@@ -25078,13 +26561,13 @@
           "sample": "Today"
         },
         "button": {
-          "ratio": 16.44,
-          "fg": "#171717",
-          "bg": "#f5f5f5",
-          "sample": "RN"
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Start a workout"
         },
         "field": null,
-        "pieces": 68,
+        "pieces": 78,
         "fits360": true,
         "pass": true
       }
@@ -25236,28 +26719,28 @@
         "pass": false
       }
     },
-    "mobile-money-home": {
+    "mobile-habit-tracker": {
       "dl": {
         "text": {
-          "ratio": 4.72,
-          "fg": "#ffffff",
-          "bg": "#e02424",
-          "sample": "Main account"
+          "ratio": 8,
+          "fg": "#a8a8b3",
+          "bg": "#111113",
+          "sample": "23 days"
         },
         "largeText": {
-          "ratio": 4.72,
-          "fg": "#ffffff",
-          "bg": "#e02424",
-          "sample": "$8,420.55"
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Habits"
         },
         "button": {
           "ratio": 17.28,
           "fg": "#f5f5f4",
           "bg": "#111113",
-          "sample": "MO"
+          "sample": "Read23 days"
         },
         "field": null,
-        "pieces": 64,
+        "pieces": 54,
         "fits360": true,
         "pass": true
       },
@@ -25266,22 +26749,144 @@
           "ratio": 4.53,
           "fg": "#64748d",
           "bg": "#f8fafd",
-          "sample": "Groceries · Today, 9:12"
+          "sample": "23 days"
         },
         "largeText": {
-          "ratio": 6.19,
-          "fg": "#ffffff",
-          "bg": "#533afd",
-          "sample": "$8,420.55"
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Habits"
         },
         "button": {
           "ratio": 16.61,
           "fg": "#061b31",
           "bg": "#f8fafd",
-          "sample": "MO"
+          "sample": "Read23 days"
         },
         "field": null,
-        "pieces": 64,
+        "pieces": 54,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "23 days"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Habits"
+        },
+        "button": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "Read23 days"
+        },
+        "field": null,
+        "pieces": 54,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Sunday, 6 December"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Habits"
+        },
+        "button": {
+          "ratio": 13.41,
+          "fg": "#23251d",
+          "bg": "#eeefe9",
+          "sample": "Read23 days"
+        },
+        "field": null,
+        "pieces": 54,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Sunday, 6 December"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Habits"
+        },
+        "button": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Read23 days"
+        },
+        "field": null,
+        "pieces": 54,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "mobile-money-home": {
+      "dl": {
+        "text": {
+          "ratio": 4.72,
+          "fg": "#ffffff",
+          "bg": "#e02424",
+          "sample": "Send"
+        },
+        "largeText": {
+          "ratio": 8.91,
+          "fg": "#a8a8b3",
+          "bg": "#000000",
+          "sample": ". 55"
+        },
+        "button": {
+          "ratio": 4.72,
+          "fg": "#ffffff",
+          "bg": "#e02424",
+          "sample": "Send"
+        },
+        "field": null,
+        "pieces": 86,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Spent in December"
+        },
+        "largeText": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": ". 55"
+        },
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Send"
+        },
+        "field": null,
+        "pieces": 86,
         "fits360": true,
         "pass": true
       },
@@ -25290,22 +26895,22 @@
           "ratio": 4.69,
           "fg": "#ffffff",
           "bg": "#5e6ad2",
-          "sample": "Main account"
+          "sample": "Send"
         },
         "largeText": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": ". 55"
+        },
+        "button": {
           "ratio": 4.69,
           "fg": "#ffffff",
           "bg": "#5e6ad2",
-          "sample": "$8,420.55"
-        },
-        "button": {
-          "ratio": 17.76,
-          "fg": "#f7f8f8",
-          "bg": "#101112",
-          "sample": "MO"
+          "sample": "Send"
         },
         "field": null,
-        "pieces": 64,
+        "pieces": 86,
         "fits360": true,
         "pass": true
       },
@@ -25317,19 +26922,19 @@
           "sample": "Good morning"
         },
         "largeText": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": ". 55"
+        },
+        "button": {
           "ratio": 9.38,
           "fg": "#000000",
           "bg": "#eb9d2a",
-          "sample": "$8,420.55"
-        },
-        "button": {
-          "ratio": 13.41,
-          "fg": "#23251d",
-          "bg": "#eeefe9",
-          "sample": "MO"
+          "sample": "Send"
         },
         "field": null,
-        "pieces": 64,
+        "pieces": 86,
         "fits360": true,
         "pass": true
       },
@@ -25341,45 +26946,45 @@
           "sample": "Good morning"
         },
         "largeText": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": ". 55"
+        },
+        "button": {
           "ratio": 17.17,
           "fg": "#fafafa",
           "bg": "#171717",
-          "sample": "$8,420.55"
-        },
-        "button": {
-          "ratio": 16.44,
-          "fg": "#171717",
-          "bg": "#f5f5f5",
-          "sample": "MO"
+          "sample": "Send"
         },
         "field": null,
-        "pieces": 64,
+        "pieces": 86,
         "fits360": true,
         "pass": true
       }
     },
-    "mobile-smart-home": {
+    "mobile-reading-home": {
       "dl": {
         "text": {
           "ratio": 4.72,
           "fg": "#ffffff",
           "bg": "#e02424",
-          "sample": "Living room"
+          "sample": "North of Quiet"
         },
         "largeText": {
           "ratio": 17.28,
           "fg": "#f5f5f4",
           "bg": "#111113",
-          "sample": "21°"
+          "sample": "The Tide Clock"
         },
         "button": {
-          "ratio": 4.72,
-          "fg": "#ffffff",
-          "bg": "#e02424",
-          "sample": "Living room"
+          "ratio": 19.24,
+          "fg": "#000000",
+          "bg": "#f5f5f4",
+          "sample": "MC"
         },
         "field": null,
-        "pieces": 50,
+        "pieces": 86,
         "fits360": true,
         "pass": true
       },
@@ -25388,22 +26993,22 @@
           "ratio": 4.53,
           "fg": "#64748d",
           "bg": "#f8fafd",
-          "sample": "60% bright"
+          "sample": "Now reading"
         },
         "largeText": {
           "ratio": 16.61,
           "fg": "#061b31",
           "bg": "#f8fafd",
-          "sample": "21°"
+          "sample": "The Tide Clock"
         },
         "button": {
-          "ratio": 6.19,
+          "ratio": 17.37,
           "fg": "#ffffff",
-          "bg": "#533afd",
-          "sample": "Living room"
+          "bg": "#061b31",
+          "sample": "MC"
         },
         "field": null,
-        "pieces": 50,
+        "pieces": 86,
         "fits360": true,
         "pass": true
       },
@@ -25412,22 +27017,144 @@
           "ratio": 4.69,
           "fg": "#ffffff",
           "bg": "#5e6ad2",
-          "sample": "Living room"
+          "sample": "North of Quiet"
         },
         "largeText": {
           "ratio": 17.76,
           "fg": "#f7f8f8",
           "bg": "#101112",
-          "sample": "21°"
+          "sample": "The Tide Clock"
         },
         "button": {
-          "ratio": 4.69,
-          "fg": "#ffffff",
-          "bg": "#5e6ad2",
-          "sample": "Living room"
+          "ratio": 18.72,
+          "fg": "#08090a",
+          "bg": "#f7f8f8",
+          "sample": "MC"
         },
         "field": null,
-        "pieces": 50,
+        "pieces": 86,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "6 to go"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Reading"
+        },
+        "button": {
+          "ratio": 12.43,
+          "fg": "#e5e7e0",
+          "bg": "#23251d",
+          "sample": "MC"
+        },
+        "field": null,
+        "pieces": 86,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Now reading"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Reading"
+        },
+        "button": {
+          "ratio": 19.79,
+          "fg": "#ffffff",
+          "bg": "#0a0a0a",
+          "sample": "MC"
+        },
+        "field": null,
+        "pieces": 86,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "mobile-smart-home": {
+      "dl": {
+        "text": {
+          "ratio": 8,
+          "fg": "#a8a8b3",
+          "bg": "#111113",
+          "sample": "Off"
+        },
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Juniper Lane"
+        },
+        "button": {
+          "ratio": 17.28,
+          "fg": "#f5f5f4",
+          "bg": "#111113",
+          "sample": "SpeakerOff"
+        },
+        "field": null,
+        "pieces": 44,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Off"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Juniper Lane"
+        },
+        "button": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "SpeakerOff"
+        },
+        "field": null,
+        "pieces": 44,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "Off"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Juniper Lane"
+        },
+        "button": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "SpeakerOff"
+        },
+        "field": null,
+        "pieces": 44,
         "fits360": true,
         "pass": true
       },
@@ -25445,13 +27172,13 @@
           "sample": "Juniper Lane"
         },
         "button": {
-          "ratio": 9.38,
-          "fg": "#000000",
-          "bg": "#eb9d2a",
+          "ratio": 12.43,
+          "fg": "#e5e7e0",
+          "bg": "#23251d",
           "sample": "Living room"
         },
         "field": null,
-        "pieces": 50,
+        "pieces": 44,
         "fits360": true,
         "pass": true
       },
@@ -25469,13 +27196,13 @@
           "sample": "Juniper Lane"
         },
         "button": {
-          "ratio": 17.17,
-          "fg": "#fafafa",
-          "bg": "#171717",
+          "ratio": 19.79,
+          "fg": "#ffffff",
+          "bg": "#0a0a0a",
           "sample": "Living room"
         },
         "field": null,
-        "pieces": 50,
+        "pieces": 44,
         "fits360": true,
         "pass": true
       }
@@ -25486,46 +27213,46 @@
           "ratio": 4.72,
           "fg": "#ffffff",
           "bg": "#e02424",
-          "sample": "9"
+          "sample": "Design review"
         },
         "largeText": {
           "ratio": 19.24,
           "fg": "#f5f5f4",
           "bg": "#000000",
-          "sample": "Wednesday 9"
+          "sample": "9"
         },
         "button": {
           "ratio": 4.72,
           "fg": "#ffffff",
           "bg": "#e02424",
-          "sample": "Design review10:00 to 11:30  ·  Studio, second f"
+          "sample": "Design review10:00 to 11:30, Studio, second floo"
         },
         "field": null,
-        "pieces": 76,
+        "pieces": 88,
         "fits360": true,
         "pass": true
       },
       "stripe": {
         "text": {
-          "ratio": 4.74,
+          "ratio": 4.53,
           "fg": "#64748d",
-          "bg": "#ffffff",
-          "sample": "December 2026"
+          "bg": "#f8fafd",
+          "sample": "9:00"
         },
         "largeText": {
           "ratio": 17.37,
           "fg": "#061b31",
           "bg": "#ffffff",
-          "sample": "Wednesday 9"
+          "sample": "9"
         },
         "button": {
           "ratio": 6.19,
           "fg": "#ffffff",
           "bg": "#533afd",
-          "sample": "Design review10:00 to 11:30  ·  Studio, second f"
+          "sample": "Design review10:00 to 11:30, Studio, second floo"
         },
         "field": null,
-        "pieces": 76,
+        "pieces": 88,
         "fits360": true,
         "pass": true
       },
@@ -25534,22 +27261,22 @@
           "ratio": 4.69,
           "fg": "#ffffff",
           "bg": "#5e6ad2",
-          "sample": "9"
+          "sample": "Design review"
         },
         "largeText": {
           "ratio": 18.72,
           "fg": "#f7f8f8",
           "bg": "#08090a",
-          "sample": "Wednesday 9"
+          "sample": "9"
         },
         "button": {
           "ratio": 4.69,
           "fg": "#ffffff",
           "bg": "#5e6ad2",
-          "sample": "Design review10:00 to 11:30  ·  Studio, second f"
+          "sample": "Design review10:00 to 11:30, Studio, second floo"
         },
         "field": null,
-        "pieces": 76,
+        "pieces": 88,
         "fits360": true,
         "pass": true
       },
@@ -25564,16 +27291,16 @@
           "ratio": 12.43,
           "fg": "#23251d",
           "bg": "#e5e7e0",
-          "sample": "Wednesday 9"
+          "sample": "9"
         },
         "button": {
           "ratio": 9.38,
           "fg": "#000000",
           "bg": "#eb9d2a",
-          "sample": "Design review10:00 to 11:30  ·  Studio, second f"
+          "sample": "Design review10:00 to 11:30, Studio, second floo"
         },
         "field": null,
-        "pieces": 76,
+        "pieces": 88,
         "fits360": true,
         "pass": true
       },
@@ -25588,16 +27315,16 @@
           "ratio": 19.79,
           "fg": "#0a0a0a",
           "bg": "#ffffff",
-          "sample": "Wednesday 9"
+          "sample": "9"
         },
         "button": {
-          "ratio": 16.44,
-          "fg": "#171717",
-          "bg": "#f5f5f5",
-          "sample": "Team stand-up9:00 to 9:45"
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Design review10:00 to 11:30, Studio, second floo"
         },
         "field": null,
-        "pieces": 76,
+        "pieces": 88,
         "fits360": true,
         "pass": true
       }
@@ -26071,22 +27798,22 @@
           "ratio": 4.72,
           "fg": "#ffffff",
           "bg": "#e02424",
-          "sample": "Add to wallet"
+          "sample": "Northwind Air"
         },
         "largeText": {
-          "ratio": 17.28,
-          "fg": "#f5f5f4",
-          "bg": "#111113",
-          "sample": "LIS"
-        },
-        "button": {
           "ratio": 4.72,
           "fg": "#ffffff",
           "bg": "#e02424",
-          "sample": "Add to wallet"
+          "sample": "LIS"
+        },
+        "button": {
+          "ratio": 17.28,
+          "fg": "#f5f5f4",
+          "bg": "#111113",
+          "sample": "OSL to LISFri 22 May"
         },
         "field": null,
-        "pieces": 54,
+        "pieces": 62,
         "fits360": true,
         "pass": true
       },
@@ -26095,22 +27822,22 @@
           "ratio": 4.53,
           "fg": "#64748d",
           "bg": "#f8fafd",
-          "sample": "Economy"
+          "sample": "Fri 22 May"
         },
         "largeText": {
-          "ratio": 16.61,
-          "fg": "#061b31",
-          "bg": "#f8fafd",
-          "sample": "LIS"
-        },
-        "button": {
           "ratio": 6.19,
           "fg": "#ffffff",
           "bg": "#533afd",
-          "sample": "Add to wallet"
+          "sample": "LIS"
+        },
+        "button": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "OSL to LISFri 22 May"
         },
         "field": null,
-        "pieces": 54,
+        "pieces": 62,
         "fits360": true,
         "pass": true
       },
@@ -26119,22 +27846,22 @@
           "ratio": 4.69,
           "fg": "#ffffff",
           "bg": "#5e6ad2",
-          "sample": "Add to wallet"
+          "sample": "Northwind Air"
         },
         "largeText": {
-          "ratio": 17.76,
-          "fg": "#f7f8f8",
-          "bg": "#101112",
-          "sample": "LIS"
-        },
-        "button": {
           "ratio": 4.69,
           "fg": "#ffffff",
           "bg": "#5e6ad2",
-          "sample": "Add to wallet"
+          "sample": "LIS"
+        },
+        "button": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "OSL to LISFri 22 May"
         },
         "field": null,
-        "pieces": 54,
+        "pieces": 62,
         "fits360": true,
         "pass": true
       },
@@ -26143,22 +27870,22 @@
           "ratio": 4.6,
           "fg": "#65675e",
           "bg": "#e5e7e0",
-          "sample": "Boarding"
+          "sample": "Check in"
         },
         "largeText": {
-          "ratio": 13.41,
-          "fg": "#23251d",
-          "bg": "#eeefe9",
-          "sample": "LIS"
-        },
-        "button": {
           "ratio": 9.38,
           "fg": "#000000",
           "bg": "#eb9d2a",
+          "sample": "LIS"
+        },
+        "button": {
+          "ratio": 12.43,
+          "fg": "#e5e7e0",
+          "bg": "#23251d",
           "sample": "Add to wallet"
         },
         "field": null,
-        "pieces": 54,
+        "pieces": 62,
         "fits360": true,
         "pass": true
       },
@@ -26167,22 +27894,144 @@
           "ratio": 4.74,
           "fg": "#737373",
           "bg": "#ffffff",
-          "sample": "Economy"
+          "sample": "Fri 22 May"
+        },
+        "largeText": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "LIS"
+        },
+        "button": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "OSL to LISFri 22 May"
+        },
+        "field": null,
+        "pieces": 62,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "mobile-meal-detail": {
+      "dl": {
+        "text": {
+          "ratio": 8,
+          "fg": "#a8a8b3",
+          "bg": "#111113",
+          "sample": "90 g of macros"
+        },
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#f5f5f4",
+          "bg": "#000000",
+          "sample": "Green harvest bowl"
+        },
+        "button": {
+          "ratio": 19.24,
+          "fg": "#000000",
+          "bg": "#f5f5f4",
+          "sample": "Avocado$2.00"
+        },
+        "field": null,
+        "pieces": 74,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "90 g of macros"
+        },
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Green harvest bowl"
+        },
+        "button": {
+          "ratio": 17.37,
+          "fg": "#ffffff",
+          "bg": "#061b31",
+          "sample": "Avocado$2.00"
+        },
+        "field": null,
+        "pieces": 74,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "90 g of macros"
+        },
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Green harvest bowl"
+        },
+        "button": {
+          "ratio": 18.72,
+          "fg": "#08090a",
+          "bg": "#f7f8f8",
+          "sample": "Avocado$2.00"
+        },
+        "field": null,
+        "pieces": 74,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Tallgrass Bowls"
+        },
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#23251d",
+          "bg": "#e5e7e0",
+          "sample": "Green harvest bowl"
+        },
+        "button": {
+          "ratio": 12.43,
+          "fg": "#e5e7e0",
+          "bg": "#23251d",
+          "sample": "Avocado$2.00"
+        },
+        "field": null,
+        "pieces": 74,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Tallgrass Bowls"
         },
         "largeText": {
           "ratio": 19.79,
           "fg": "#0a0a0a",
           "bg": "#ffffff",
-          "sample": "LIS"
+          "sample": "Green harvest bowl"
         },
         "button": {
-          "ratio": 17.17,
-          "fg": "#fafafa",
-          "bg": "#171717",
-          "sample": "Add to wallet"
+          "ratio": 19.79,
+          "fg": "#ffffff",
+          "bg": "#0a0a0a",
+          "sample": "Avocado$2.00"
         },
         "field": null,
-        "pieces": 54,
+        "pieces": 74,
         "fits360": true,
         "pass": true
       }
@@ -26201,9 +28050,14 @@
           "bg": "#000000",
           "sample": "Low Tide Radio"
         },
-        "button": null,
+        "button": {
+          "ratio": 17.28,
+          "fg": "#f5f5f4",
+          "bg": "#111113",
+          "sample": "Kitchen speaker"
+        },
         "field": null,
-        "pieces": 32,
+        "pieces": 18,
         "fits360": true,
         "pass": true
       },
@@ -26220,9 +28074,14 @@
           "bg": "#ffffff",
           "sample": "Low Tide Radio"
         },
-        "button": null,
+        "button": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "Kitchen speaker"
+        },
         "field": null,
-        "pieces": 32,
+        "pieces": 18,
         "fits360": true,
         "pass": true
       },
@@ -26239,9 +28098,14 @@
           "bg": "#08090a",
           "sample": "Low Tide Radio"
         },
-        "button": null,
+        "button": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "Kitchen speaker"
+        },
         "field": null,
-        "pieces": 32,
+        "pieces": 18,
         "fits360": true,
         "pass": true
       },
@@ -26258,9 +28122,14 @@
           "bg": "#e5e7e0",
           "sample": "Low Tide Radio"
         },
-        "button": null,
+        "button": {
+          "ratio": 13.41,
+          "fg": "#23251d",
+          "bg": "#eeefe9",
+          "sample": "Kitchen speaker"
+        },
         "field": null,
-        "pieces": 32,
+        "pieces": 18,
         "fits360": true,
         "pass": true
       },
@@ -26277,9 +28146,14 @@
           "bg": "#ffffff",
           "sample": "Low Tide Radio"
         },
-        "button": null,
+        "button": {
+          "ratio": 18.15,
+          "fg": "#0a0a0a",
+          "bg": "#f5f5f5",
+          "sample": "Kitchen speaker"
+        },
         "field": null,
-        "pieces": 32,
+        "pieces": 18,
         "fits360": true,
         "pass": true
       }
@@ -26621,6 +28495,103 @@
         },
         "field": null,
         "pieces": 38,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "mobile-sleep-report": {
+      "dl": {
+        "text": {
+          "ratio": 8,
+          "fg": "#a8a8b3",
+          "bg": "#111113",
+          "sample": "Awake"
+        },
+        "largeText": {
+          "ratio": 8.91,
+          "fg": "#a8a8b3",
+          "bg": "#000000",
+          "sample": "h"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 78,
+        "fits360": true,
+        "pass": true
+      },
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Awake"
+        },
+        "largeText": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "h"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 78,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "Awake"
+        },
+        "largeText": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "h"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 78,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Last night"
+        },
+        "largeText": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "h"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 78,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Last night"
+        },
+        "largeText": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "h"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 78,
         "fits360": true,
         "pass": true
       }
@@ -27416,43 +29387,43 @@
           "sample": "Everyday"
         },
         "largeText": {
-          "ratio": 17.28,
+          "ratio": 19.24,
           "fg": "#f5f5f4",
-          "bg": "#111113",
-          "sample": "$1,240.50"
+          "bg": "#000000",
+          "sample": "Wallet"
         },
         "button": {
-          "ratio": 4.72,
-          "fg": "#ffffff",
-          "bg": "#e02424",
-          "sample": "EverydayDebit•••• •••• •••• 4821Maya LindqvistEx"
+          "ratio": 16.56,
+          "fg": "#f5f5f4",
+          "bg": "#2a0d0d",
+          "sample": "Travel•••• 0937"
         },
         "field": null,
-        "pieces": 74,
+        "pieces": 62,
         "fits360": true,
         "pass": true
       },
       "stripe": {
         "text": {
-          "ratio": 4.53,
+          "ratio": 4.74,
           "fg": "#64748d",
-          "bg": "#f8fafd",
-          "sample": "Debit · •••• 4821"
+          "bg": "#ffffff",
+          "sample": "Spent this month"
         },
         "largeText": {
+          "ratio": 17.37,
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "sample": "Wallet"
+        },
+        "button": {
           "ratio": 16.61,
           "fg": "#061b31",
           "bg": "#f8fafd",
-          "sample": "$1,240.50"
-        },
-        "button": {
-          "ratio": 6.19,
-          "fg": "#ffffff",
-          "bg": "#533afd",
-          "sample": "EverydayDebit•••• •••• •••• 4821Maya LindqvistEx"
+          "sample": "Travel•••• 0937"
         },
         "field": null,
-        "pieces": 74,
+        "pieces": 62,
         "fits360": true,
         "pass": true
       },
@@ -27464,19 +29435,19 @@
           "sample": "Everyday"
         },
         "largeText": {
+          "ratio": 18.72,
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "sample": "Wallet"
+        },
+        "button": {
           "ratio": 17.76,
           "fg": "#f7f8f8",
           "bg": "#101112",
-          "sample": "$1,240.50"
-        },
-        "button": {
-          "ratio": 4.69,
-          "fg": "#ffffff",
-          "bg": "#5e6ad2",
-          "sample": "EverydayDebit•••• •••• •••• 4821Maya LindqvistEx"
+          "sample": "Travel•••• 0937"
         },
         "field": null,
-        "pieces": 74,
+        "pieces": 62,
         "fits360": true,
         "pass": true
       },
@@ -27485,7 +29456,7 @@
           "ratio": 4.6,
           "fg": "#65675e",
           "bg": "#e5e7e0",
-          "sample": "Today, 8:12 am"
+          "sample": "Spent this month"
         },
         "largeText": {
           "ratio": 12.43,
@@ -27494,13 +29465,13 @@
           "sample": "Wallet"
         },
         "button": {
-          "ratio": 9.38,
-          "fg": "#000000",
-          "bg": "#eb9d2a",
-          "sample": "EverydayDebit•••• •••• •••• 4821Maya LindqvistEx"
+          "ratio": 12.43,
+          "fg": "#e5e7e0",
+          "bg": "#23251d",
+          "sample": "Online•••• 6610"
         },
         "field": null,
-        "pieces": 74,
+        "pieces": 62,
         "fits360": true,
         "pass": true
       },
@@ -27509,7 +29480,7 @@
           "ratio": 4.74,
           "fg": "#737373",
           "bg": "#ffffff",
-          "sample": "Debit · •••• 4821"
+          "sample": "Spent this month"
         },
         "largeText": {
           "ratio": 19.79,
@@ -27521,10 +29492,10 @@
           "ratio": 16.44,
           "fg": "#171717",
           "bg": "#f5f5f5",
-          "sample": "Travel•••• 0937•••• •••• •••• 0937Maya Lindqvist"
+          "sample": "Travel•••• 0937"
         },
         "field": null,
-        "pieces": 74,
+        "pieces": 62,
         "fits360": true,
         "pass": true
       }
@@ -27657,17 +29628,27 @@
           "ratio": 4.72,
           "fg": "#ffffff",
           "bg": "#e02424",
-          "sample": "Nice, bring it along."
+          "sample": "Yes. It stays dry until four."
         },
-        "largeText": null,
-        "button": null,
+        "largeText": {
+          "ratio": 19.24,
+          "fg": "#000000",
+          "bg": "#f5f5f4",
+          "sample": "Ridge walk"
+        },
+        "button": {
+          "ratio": 17.28,
+          "fg": "#f5f5f4",
+          "bg": "#111113",
+          "sample": "Hollow Pine car parkStart of the ridge path, 1.2"
+        },
         "field": {
           "ratio": 3.99,
           "fg": "#6b6b78",
           "bg": "#000000",
           "sample": "field edge"
         },
-        "pieces": 38,
+        "pieces": 50,
         "fits360": true,
         "pass": true
       },
@@ -27676,17 +29657,27 @@
           "ratio": 4.53,
           "fg": "#64748d",
           "bg": "#f8fafd",
-          "sample": "placeholder: Message"
+          "sample": "Start of the ridge path, 1.2 km"
         },
-        "largeText": null,
-        "button": null,
+        "largeText": {
+          "ratio": 17.37,
+          "fg": "#ffffff",
+          "bg": "#061b31",
+          "sample": "Ridge walk"
+        },
+        "button": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "Hollow Pine car parkStart of the ridge path, 1.2"
+        },
         "field": {
           "ratio": 3.44,
           "fg": "#7d8ba4",
           "bg": "#ffffff",
           "sample": "field edge"
         },
-        "pieces": 38,
+        "pieces": 50,
         "fits360": true,
         "pass": true
       },
@@ -27695,17 +29686,27 @@
           "ratio": 4.69,
           "fg": "#ffffff",
           "bg": "#5e6ad2",
-          "sample": "Nice, bring it along."
+          "sample": "Yes. It stays dry until four."
         },
-        "largeText": null,
-        "button": null,
+        "largeText": {
+          "ratio": 18.72,
+          "fg": "#08090a",
+          "bg": "#f7f8f8",
+          "sample": "Ridge walk"
+        },
+        "button": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "Hollow Pine car parkStart of the ridge path, 1.2"
+        },
         "field": {
           "ratio": 3.45,
           "fg": "#62666d",
           "bg": "#08090a",
           "sample": "field edge"
         },
-        "pieces": 38,
+        "pieces": 50,
         "fits360": true,
         "pass": true
       },
@@ -27716,15 +29717,25 @@
           "bg": "#e5e7e0",
           "sample": "Active now"
         },
-        "largeText": null,
-        "button": null,
+        "largeText": {
+          "ratio": 12.43,
+          "fg": "#e5e7e0",
+          "bg": "#23251d",
+          "sample": "Ridge walk"
+        },
+        "button": {
+          "ratio": 13.41,
+          "fg": "#23251d",
+          "bg": "#eeefe9",
+          "sample": "Hollow Pine car parkStart of the ridge path, 1.2"
+        },
         "field": {
           "ratio": 3.75,
           "fg": "#73756b",
           "bg": "#e5e7e0",
           "sample": "field edge"
         },
-        "pieces": 38,
+        "pieces": 50,
         "fits360": true,
         "pass": true
       },
@@ -27735,15 +29746,25 @@
           "bg": "#ffffff",
           "sample": "Active now"
         },
-        "largeText": null,
-        "button": null,
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#ffffff",
+          "bg": "#0a0a0a",
+          "sample": "Ridge walk"
+        },
+        "button": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "Hollow Pine car parkStart of the ridge path, 1.2"
+        },
         "field": {
           "ratio": 1.25,
           "fg": "#e5e5e5",
           "bg": "#ffffff",
           "sample": "field edge"
         },
-        "pieces": 38,
+        "pieces": 50,
         "fits360": true,
         "pass": false
       }
@@ -27898,73 +29919,58 @@
     "mobile-profile": {
       "dl": {
         "text": {
-          "ratio": 4.72,
-          "fg": "#ffffff",
-          "bg": "#e02424",
-          "sample": "Edit profile"
+          "ratio": 8.91,
+          "fg": "#a8a8b3",
+          "bg": "#000000",
+          "sample": "@noor.hale"
         },
         "largeText": {
-          "ratio": 17.28,
-          "fg": "#f5f5f4",
-          "bg": "#111113",
+          "ratio": 19.24,
+          "fg": "#000000",
+          "bg": "#f5f5f4",
           "sample": "NH"
         },
-        "button": {
-          "ratio": 4.72,
-          "fg": "#ffffff",
-          "bg": "#e02424",
-          "sample": "Edit profile"
-        },
+        "button": null,
         "field": null,
-        "pieces": 38,
+        "pieces": 26,
         "fits360": true,
         "pass": true
       },
       "stripe": {
         "text": {
-          "ratio": 4.53,
+          "ratio": 4.74,
           "fg": "#64748d",
-          "bg": "#f8fafd",
-          "sample": "Posts"
+          "bg": "#ffffff",
+          "sample": "@noor.hale"
         },
         "largeText": {
-          "ratio": 16.61,
-          "fg": "#061b31",
-          "bg": "#f8fafd",
+          "ratio": 17.37,
+          "fg": "#ffffff",
+          "bg": "#061b31",
           "sample": "NH"
         },
-        "button": {
-          "ratio": 6.19,
-          "fg": "#ffffff",
-          "bg": "#533afd",
-          "sample": "Edit profile"
-        },
+        "button": null,
         "field": null,
-        "pieces": 38,
+        "pieces": 26,
         "fits360": true,
         "pass": true
       },
       "linear": {
         "text": {
-          "ratio": 4.69,
-          "fg": "#ffffff",
-          "bg": "#5e6ad2",
-          "sample": "Edit profile"
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "@noor.hale"
         },
         "largeText": {
-          "ratio": 17.76,
-          "fg": "#f7f8f8",
-          "bg": "#101112",
+          "ratio": 18.72,
+          "fg": "#08090a",
+          "bg": "#f7f8f8",
           "sample": "NH"
         },
-        "button": {
-          "ratio": 4.69,
-          "fg": "#ffffff",
-          "bg": "#5e6ad2",
-          "sample": "Edit profile"
-        },
+        "button": null,
         "field": null,
-        "pieces": 38,
+        "pieces": 26,
         "fits360": true,
         "pass": true
       },
@@ -27977,44 +29983,34 @@
         },
         "largeText": {
           "ratio": 12.43,
-          "fg": "#23251d",
-          "bg": "#e5e7e0",
-          "sample": "Noor Hale"
+          "fg": "#e5e7e0",
+          "bg": "#23251d",
+          "sample": "NH"
         },
-        "button": {
-          "ratio": 9.38,
-          "fg": "#000000",
-          "bg": "#eb9d2a",
-          "sample": "Edit profile"
-        },
+        "button": null,
         "field": null,
-        "pieces": 38,
+        "pieces": 26,
         "fits360": true,
         "pass": true
       },
       "none": {
         "text": {
-          "ratio": 4.34,
+          "ratio": 4.74,
           "fg": "#737373",
-          "bg": "#f5f5f5",
-          "sample": "Posts"
+          "bg": "#ffffff",
+          "sample": "@noor.hale"
         },
         "largeText": {
-          "ratio": 16.44,
-          "fg": "#171717",
-          "bg": "#f5f5f5",
+          "ratio": 19.79,
+          "fg": "#ffffff",
+          "bg": "#0a0a0a",
           "sample": "NH"
         },
-        "button": {
-          "ratio": 17.17,
-          "fg": "#fafafa",
-          "bg": "#171717",
-          "sample": "Edit profile"
-        },
+        "button": null,
         "field": null,
-        "pieces": 38,
+        "pieces": 26,
         "fits360": true,
-        "pass": false
+        "pass": true
       }
     },
     "mobile-settings": {

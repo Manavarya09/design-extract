@@ -51,6 +51,8 @@ export function Scene({ thumb, children, className }: { thumb?: boolean; childre
   }
   return (
     <div className="grid min-h-[36rem] content-center px-6 py-12">
+      {/* On a narrow screen the scene keeps its proportions and gets smaller, rather than being squeezed. */}
+      <style>{`@media (max-width:43rem){html{font-size:calc(100vw / 43)}}`}</style>
       <div className={cn("mx-auto w-full max-w-[40rem] min-w-0", className)}>{children}</div>
     </div>
   )
