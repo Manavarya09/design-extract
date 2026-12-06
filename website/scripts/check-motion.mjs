@@ -38,10 +38,12 @@ import { build } from 'esbuild';
 import { previewCss, fxEntries } from './library-shared.mjs';
 import { launch, measure, verdict } from './library-measure-core.mjs';
 import { lintMotion } from '../lib/library/rules.js';
-import { MOTION_ITEMS, checkMotionMeta } from '../lib/library/motion.js';
+const ids = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+// Only the motions being checked are read, so one being written elsewhere cannot break this run.
+process.env.MOTION_ONLY = ids.join(',');
+const { MOTION_ITEMS, checkMotionMeta } = await import('../lib/library/motion.js');
 
 const WEB = process.cwd();
-const ids = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!ids.length) { console.log('usage: node scripts/check-motion.mjs <id> [<id> ...]'); process.exit(1); }
 const browser = await launch();
 let failed = false;
