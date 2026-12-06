@@ -5,7 +5,7 @@
 // motion. Each card shows the sponsor's own icon, taken from their site.
 // Every link is a paid placement, so each carries rel="sponsored".
 
-const SPONSORS = [
+export const SPONSORS = [
   {
     name: 'Byteful',
     logo: '/sponsors/byteful.png',
@@ -56,7 +56,7 @@ export default function SponsorFlow() {
     <div className="spf" aria-labelledby="spf-label">
       <p className="spf-label" id="spf-label">
         Sponsored by
-        <span>They keep the CLI free and open source.</span>
+        <span>They keep the CLI free and open source. <a href="/sponsors">Become a sponsor</a></span>
       </p>
       <div className="spf-view">
         <div className="spf-track">

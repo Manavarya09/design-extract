@@ -447,6 +447,7 @@
    by half its width plus half a gap, so the loop has no seam. */
 .spf { display: flex; align-items: center; gap: 18px 32px; margin-top: 18px; }
 .spf-label { margin: 0; flex: 0 0 auto; max-width: calc(15ch + 36px); padding-left: 36px; font-size: 14px; font-weight: 700; color: var(--fg); line-height: 1.35; } /* lines up with the logo strip's label */
+.spf-label a { color: var(--purple-ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .spf-label span { display: block; margin-top: 4px; font-weight: 500; font-size: 13px; color: #6b6f88; }
 .spf-view { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 .spf-track { display: flex; gap: 12px; width: max-content; animation: spf-flow 42s linear infinite; }

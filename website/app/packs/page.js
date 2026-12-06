@@ -33,7 +33,7 @@ function Order({ id }) {
       {open
         ? <a className="pk-buy" href={OFFER.checkoutUrl}>Pre-order for {OFFER.price}</a>
         : <span className="pk-buy is-off" aria-disabled="true">Pre-orders open soon</span>}
-      <p>One payment, no subscription. {open ? `Refunded in full if the pack is not built.` : `Nothing is charged until pre-orders open.`}</p>
+      <p>One payment, no subscription. {open ? `Tax is added at checkout where it applies. Refunded in full if the pack is not built.` : `Nothing is charged until pre-orders open.`}</p>
     </div>
   );
 }
@@ -53,13 +53,26 @@ export default function PacksPage() {
   return (
     <main className={`pk-page ${inter.variable} ${plex.variable}`}>
       <section className="pk-top">
-        <p className="pk-status">Pre-sale. Not built yet.</p>
-        <h1 className="acct-title">Website sections that arrive <strong>in your brand</strong></h1>
-        <p className="acct-lede">
-          Give designlang your site’s address. It reads your colours, type and corners, then installs {SECTION_COUNT} website
-          sections already fitted to them, with one command. Below is the same set of sections fitted to three sites it has read.
-        </p>
-        <Order id="order-top" />
+        <div>
+          <p className="pk-status">Pre-sale. Not built yet.</p>
+          <h1 className="acct-title">Website sections that arrive <strong>in your brand</strong></h1>
+          <p className="acct-lede">
+            Give designlang your site’s address. It reads your colours, type and corners, then installs {SECTION_COUNT} website
+            sections already fitted to them, with one command. Below is the same set of sections fitted to three sites it has read.
+          </p>
+          <a className="pk-jump" href="#pk-demo-h">See it in three brands</a>
+        </div>
+        <aside className="pk-offer" aria-label="The pre-sale offer">
+          <p className="pk-offer-price">{OFFER.price}<span> once</span></p>
+          <p className="pk-offer-was">{OFFER.laterPrice} after launch</p>
+          <ul>
+            <li>{SECTION_COUNT} sections, fitted to your site</li>
+            <li>A year of updates</li>
+            <li>Built if {OFFER.goal} people pre-order by {OFFER.closes}</li>
+            <li>Full refund if it is not, or if you ask before delivery</li>
+          </ul>
+          <Order id="order-top" />
+        </aside>
       </section>
 
       <section aria-labelledby="pk-demo-h">

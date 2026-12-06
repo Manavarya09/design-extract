@@ -96,6 +96,7 @@ export default function PackDemo({ themes }) {
       <div className="pk-stage">
         {/* The site squares every corner; the preview keeps the brand's own. */}
         <div className="pk-frame" data-keep-radius style={vars(t)} role="tabpanel" aria-label={t.host ? `The pack fitted to ${t.host}` : 'The pack with nothing fitted'}>
+          <div className="pk-bar" aria-hidden><i /><i /><i /><span>harbor.example</span></div>
           <Sections />
         </div>
         <aside className="pk-side">

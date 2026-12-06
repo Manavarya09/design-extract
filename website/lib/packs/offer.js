@@ -10,7 +10,7 @@ export const OFFER = {
   ships: '28 February 2027',      // delivery date if the goal is met
   // The Dodo Payments checkout link for the one-time pre-order. While this is
   // empty the page says pre-orders are not open yet and takes no money.
-  checkoutUrl: '',
+  checkoutUrl: 'https://checkout.dodopayments.com/buy/pdt_0NtUFCyU0iSHFnhSP0FE6?quantity=1',
   contact: 'manav@designlang.app',
 };
 

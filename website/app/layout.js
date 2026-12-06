@@ -200,6 +200,8 @@ function Footer() {
             <a href="/design-systems">Design systems</a>
             <a href="/compare">Compare</a>
             <a href="/pricing">Pricing</a>
+            <a href="/packs">Website pack</a>
+            <a href="/sponsors">Sponsor</a>
           </div>
           <div className="ftr-col">
             <span className="ftr-title">Free tools</span>
