@@ -42,11 +42,26 @@ export function instructions(host, token) {
   };
 }
 
-// True when the page's HTML carries the meta tag with this token. Attribute
-// order and quote style vary, so each <meta> tag is read on its own.
+// The <head> of a page with everything that is not markup taken out:
+// comments, and the text of script, style, noscript, template, textarea and
+// title elements. A tag quoted inside any of those is text, not a tag.
+function headMarkup(html) {
+  const text = String(html || '')
+    .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+    .replace(/<(script|style|noscript|template|textarea|title)\b[\s\S]*?(?:<\/\1\s*>|$)/gi, '');
+  const end = text.search(/<\/head\s*>|<body\b/i);
+  return end < 0 ? text : text.slice(0, end);
+}
+
+// True when the page's <head> carries <meta name="designlang-verify"
+// content="<token>">. Only the head counts, so text a visitor can post on the
+// page cannot stand in for the owner. Attribute order and quote style vary,
+// so each tag is read on its own; an attribute name must stand alone
+// ("data-name" is not "name").
 export function hasMetaTag(html, token) {
-  for (const [tag] of String(html || '').matchAll(/<meta\b[^>]*>/gi)) {
-    const attr = (name) => (tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i')) || []).slice(1).find((v) => v !== undefined);
+  if (!token) return false;
+  for (const [tag] of headMarkup(html).matchAll(/<meta\s[^>]*>/gi)) {
+    const attr = (name) => (tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i')) || []).slice(1).find((v) => v !== undefined);
     if (String(attr('name') || '').toLowerCase() === META_NAME && attr('content') === token) return true;
   }
   return false;
@@ -85,14 +100,13 @@ export function publicClaim(claim, { lastReread = null, now = Date.now() } = {})
   };
 }
 
-// Start a claim, or return the one this user already has for the host.
+// Start a claim, or return the one this user already has for the host. A
+// host that someone else holds can still be claimed: see verifyClaim.
 export async function startClaim(store, user, input) {
   const host = normalizeHost(input);
   if (!host) throw new ClaimError(400, 'bad_host', 'Enter the public address of a website, for example example.com.');
   const mine = await store.findByUserHost(user.id, host);
   if (mine) return mine;
-  const owner = await store.findVerifiedByHost(host);
-  if (owner) throw new ClaimError(409, 'claimed', `${host} has already been claimed by its owner.`);
   return store.insert({ user_id: user.id, host, verify_token: newClaimToken(), visibility: 'public' });
 }
 
@@ -102,13 +116,23 @@ async function own(store, user, id) {
   return claim;
 }
 
+// Proof is checked now, not remembered. If someone else holds the host, their
+// proof is checked again: while it is still on the site they keep the claim;
+// once it is gone (the domain changed hands, or the tag was taken down), the
+// person who can prove control today takes over and the old claim is released.
 export async function verifyClaim(store, user, id, deps = {}) {
   const claim = await own(store, user, id);
   if (claim.verified_at) return claim;
-  const owner = await store.findVerifiedByHost(claim.host);
-  if (owner) throw new ClaimError(409, 'claimed', `${claim.host} has already been claimed by its owner.`);
-  const result = await (deps.verify || verifyOwnership)(claim.host, claim.verify_token, deps);
+  const verify = deps.verify || verifyOwnership;
+  const result = await verify(claim.host, claim.verify_token, deps);
   if (!result.ok) throw new ClaimError(422, 'not_verified', `We could not find the meta tag or the DNS record on ${claim.host} yet. DNS changes can take up to an hour to show.`);
+  const owner = await store.findVerifiedByHost(claim.host);
+  if (owner && owner.id !== claim.id) {
+    if ((await verify(owner.host, owner.verify_token, deps)).ok) {
+      throw new ClaimError(409, 'claimed', `${claim.host} is already claimed, and that owner's proof is still on the site.`);
+    }
+    await store.update(owner.id, { verified_at: null, verified_via: null, visibility: 'public', kind: null });
+  }
   return store.update(claim.id, { verified_at: new Date(deps.now ?? Date.now()).toISOString(), verified_via: result.via });
 }
 

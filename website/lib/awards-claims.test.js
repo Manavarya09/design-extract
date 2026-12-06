@@ -38,6 +38,17 @@ test('hasMetaTag reads the tag whatever the attribute order or quotes', () => {
   assert.ok(!hasMetaTag('<meta name="description" content="tok">', 'tok'));
   assert.ok(!hasMetaTag('<p>designlang-verify tok</p>', 'tok'));
   assert.ok(!hasMetaTag(null, 'tok'));
+  assert.ok(!hasMetaTag('<meta name="designlang-verify" content="">', ''));
+  // Only real markup in the head counts.
+  const tag = '<meta name="designlang-verify" content="tok">';
+  assert.ok(!hasMetaTag(`<head><title>x</title></head><body><div>${tag}</div></body>`, 'tok'), 'in the body');
+  assert.ok(!hasMetaTag(`<head><!-- ${tag} --></head>`, 'tok'), 'in a comment');
+  assert.ok(!hasMetaTag(`<head><script>var s = '${tag}';</script></head>`, 'tok'), 'in a script');
+  assert.ok(!hasMetaTag(`<head><noscript>${tag}</noscript><title>${tag}</title></head>`, 'tok'), 'in noscript or title');
+  assert.ok(!hasMetaTag(`<head><script>${tag}`, 'tok'), 'in an unclosed script');
+  assert.ok(!hasMetaTag('<head><meta data-name="designlang-verify" data-content="tok" name="x" content="y"></head>', 'tok'), 'data- attributes');
+  assert.ok(!hasMetaTag('<head><metadata name="designlang-verify" content="tok"></head>', 'tok'), 'another element');
+  assert.ok(hasMetaTag(`<html><head><script>1</script><!-- c -->${tag}</head><body></body></html>`, 'tok'), 'a real tag after a script');
 });
 
 test('checkMeta fetches the home page over https, with and without www', async () => {
@@ -78,7 +89,7 @@ test('an unverified claim can do nothing', async () => {
   assert.ok(publicClaim(c).instructions.meta.tag.includes(c.verify_token));
 });
 
-test('verifying: the first to prove control owns the host', async () => {
+test('verifying: an owner whose proof is still on the site keeps the host', async () => {
   const store = memoryStore();
   const a = await startClaim(store, ann, 'acme.com');
   const b = await startClaim(store, bob, 'acme.com');
@@ -87,10 +98,30 @@ test('verifying: the first to prove control owns the host', async () => {
   assert.equal(done.verified_at, '2026-12-06T10:00:00.000Z');
   assert.equal(done.verified_via, 'dns');
   assert.equal(publicClaim(done).instructions, null);
+  // Both tokens are on the site: Ann was first and her proof still stands.
   assert.equal(await code(verifyClaim(store, bob, b.id, pass)), 'claimed');
-  assert.equal(await code(startClaim(store, { id: 'user-cy' }, 'acme.com')), 'claimed');
+  // Bob's token is not on the site at all.
+  assert.equal(await code(verifyClaim(store, bob, b.id, { verify: async (h, t) => ({ ok: t === a.verify_token, via: 'dns' }) })), 'not_verified');
   // Verifying twice is harmless and does not run the check again.
   assert.equal((await verifyClaim(store, ann, a.id, refuse)).verified_at, done.verified_at);
+});
+
+test('verifying: when the old proof is gone, whoever proves control now takes over', async () => {
+  const store = memoryStore();
+  const a = await startClaim(store, ann, 'acme.com');
+  await verifyClaim(store, ann, a.id, pass);
+  await updateClaim(store, ann, a.id, { visibility: 'hidden', kind: 'shop' });
+  // The domain changes hands: only Bob's token is on the site now.
+  const b = await startClaim(store, bob, 'acme.com');
+  const onlyBob = { verify: async (h, t) => ({ ok: t === b.verify_token, via: 'meta' }) };
+  const done = await verifyClaim(store, bob, b.id, onlyBob);
+  assert.equal(done.verified_via, 'meta');
+  const old = await store.findById(a.id);
+  assert.deepEqual([old.verified_at, old.verified_via, old.visibility, old.kind], [null, null, 'public', null]);
+  assert.equal((await store.findVerifiedByHost('acme.com')).user_id, bob.id);
+  assert.deepEqual(await publicState(store, 'acme.com'), { host: 'acme.com', claimed: true, visibility: 'public' });
+  // Ann can no longer act on the site.
+  assert.equal(await code(updateClaim(store, ann, a.id, { visibility: 'removed' })), 'verify_first');
 });
 
 test('nobody can touch another user\'s claim', async () => {
