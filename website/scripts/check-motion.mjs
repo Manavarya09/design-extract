@@ -44,6 +44,8 @@ process.env.MOTION_ONLY = ids.join(',');
 const { MOTION_ITEMS, checkMotionMeta } = await import('../lib/library/motion.js');
 
 const WEB = process.cwd();
+// The demos' photographs, for the server's render too.
+globalThis.__dlPhotos = `${pathToFileURL(join(WEB, 'public/library-img')).href}/`;
 if (!ids.length) { console.log('usage: node scripts/check-motion.mjs <id> [<id> ...]'); process.exit(1); }
 const browser = await launch();
 let failed = false;
@@ -97,7 +99,7 @@ for (const id of ids) {
   if (!new RegExp(`export function ${meta.component}\\(`).test(src)) problems.push(`${file} does not export function ${meta.component}`);
   if (!/^\/\/ designlang motion: /m.test(src.split('\n').slice(0, 4).join('\n'))) problems.push(`${file}: the first comment line is "// designlang motion: <Name>."`);
   if (!/export default function Demo\(/.test(demoSrc)) problems.push(`${demo} must export default function Demo`);
-  if (!/usePlay\(/.test(demoSrc)) problems.push(`${demo} must answer play (usePlay from ../../preview/motion-host)`);
+  if (!/usePlay\(|useReplay\(|usePlayScroll\(/.test(demoSrc)) problems.push(`${demo} must answer play (usePlay from ../../preview/motion-host)`);
   if (!/\bthumb\b/.test(demoSrc)) problems.push(`${demo} must take thumb (pass it to Stage)`);
   if (!/data-motion-trigger/.test(demoSrc + src)) problems.push('nothing is marked data-motion-trigger');
   if (!/data-motion-track/.test(demoSrc + src)) problems.push('nothing is marked data-motion-track (the element whose motion is the subject)');
@@ -122,10 +124,10 @@ for (const id of ids) {
     continue;
   }
   const kb = Math.round(readFileSync(join(out, 'preview.js')).length / 1024);
-  writeFileSync(join(out, 'in.css'), previewCss({ web: WEB, sources: [file, demo, 'registry/motion/demos/_harbor.tsx', 'registry/preview/motion-host.tsx'], fonts: pathToFileURL(join(WEB, 'public/library-preview/fonts')).href }));
+  writeFileSync(join(out, 'in.css'), previewCss({ web: WEB, sources: [file, demo, 'registry/motion/demos/_harbor.tsx', 'registry/motion/demos/_house.tsx', 'registry/preview/motion-host.tsx'], fonts: pathToFileURL(join(WEB, 'public/library-preview/fonts')).href }));
   const tw = spawnSync(join(WEB, 'node_modules/.bin/tailwindcss'), ['-i', join(out, 'in.css'), '-o', join(out, 'preview.css')], { cwd: WEB, stdio: ['ignore', 'ignore', 'inherit'] });
   if (tw.status !== 0) { console.log(`${id}: the stylesheet does not build`); failed = true; continue; }
-  writeFileSync(join(out, 'index.html'), `<!doctype html><html lang="en" data-theme="none" data-slug="${slug}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="preview.css"><script>(function(){var d=document.documentElement;function set(){d.dataset.theme=location.hash.slice(1)||'none'}set();addEventListener('hashchange',set);if(location.search.indexOf('thumb')>=0)d.dataset.thumb=''})()</script></head><body><div id="root">${html}</div><script src="preview.js"></script></body></html>`);
+  writeFileSync(join(out, 'index.html'), `<!doctype html><html lang="en" data-theme="none" data-slug="${slug}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="preview.css"><script>globalThis.__dlPhotos=${JSON.stringify(`${pathToFileURL(join(WEB, 'public/library-img')).href}/`)};(function(){var d=document.documentElement;function set(){d.dataset.theme=location.hash.slice(1)||'none'}set();addEventListener('hashchange',set);if(location.search.indexOf('thumb')>=0)d.dataset.thumb=''})()</script></head><body><div id="root">${html}</div><script src="preview.js"></script></body></html>`);
   const url = pathToFileURL(join(out, 'index.html')).href;
 
   const errors = [];

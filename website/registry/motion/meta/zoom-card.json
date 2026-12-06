@@ -1,0 +1,53 @@
+{
+  "name": "Slow zoom card",
+  "component": "ZoomCard",
+  "group": "Hover",
+  "no": 222,
+  "summary": "On hover or focus a card's picture grows a little inside its frame, slowly, and a View label slides in beside the title. It sinks back a little faster.",
+  "access": "The whole card is one link, named by its title, its note and the action. Keyboard focus does what hover does and shows a focus ring. The frame does not change size, so nothing around it moves. Nothing takes focus.",
+  "reduced": "The picture keeps its size. The View label appears at once on hover and focus.",
+  "trigger": "hover",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Picture grows", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "its own size", "authority": "Common practice on shop grids: a small growth, under a tenth, over more than a second on a soft quintic ease-out, so it never finishes before the pointer has moved on" },
+    { "key": "exit", "label": "Picture sinks back", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "grown", "authority": "About two thirds of the growth, on the same curve" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Grows, ms", "type": "range", "min": 200, "max": 3000, "step": 50, "default": 1400 },
+    { "prop": "exitDuration", "label": "Sinks back, ms", "type": "range", "min": 150, "max": 3000, "step": 50, "default": 900 },
+    { "prop": "zoom", "label": "Grows to, times", "type": "range", "min": 1, "max": 1.3, "step": 0.01, "default": 1.08 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.22, 1, 0.36, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      ".card .frame { overflow: hidden; }",
+      ".card img {",
+      "  transition: scale {{exitDuration}}ms {{easing}};",
+      "}",
+      ".card:hover img,",
+      ".card:focus-visible img {",
+      "  scale: {{zoom}};",
+      "  transition-duration: {{duration}}ms;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .card img { transition: none; scale: 1 !important; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.a href={href} initial=\"rest\" whileHover=\"over\" whileFocus=\"over\">",
+      "  <div style={{ overflow: \"hidden\" }}>",
+      "    <motion.img",
+      "      src={src}",
+      "      alt=\"\"",
+      "      variants={{",
+      "        rest: { scale: 1, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } },",
+      "        over: { scale: {{zoom}}, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } },",
+      "      }}",
+      "    />",
+      "  </div>",
+      "  {title}",
+      "</motion.a>"
+    ]
+  }
+}

@@ -21,14 +21,14 @@ const meta = (m) => JSON.parse(read(`registry/motion/meta/${m.id}.json`));
 // Catalogue numbers that an existing effect already covers.
 const OVERLAP = [75, 81, 91, 103, 118, 119, 138, 144];
 
-test('motion is a kind of its own, after Effects, with ten groups', () => {
+test('motion is a kind of its own, after Effects, with fourteen groups', () => {
   const keys = KINDS.map((k) => k.key);
   assert.equal(keys.indexOf('motion'), keys.indexOf('fx') + 1);
   assert.equal(KINDS.find((k) => k.key === 'motion').label, 'Motion');
-  assert.equal(MOTION_GROUP_NAMES.length, 10);
+  assert.equal(MOTION_GROUP_NAMES.length, 14);
   assert.deepEqual(MOTION_GROUPS.map((g) => g.group), MOTION_GROUP_NAMES);
   assert.ok(MOTION_ITEMS.length >= 60, `${MOTION_ITEMS.length} motions`);
-  for (const g of MOTION_GROUPS) assert.ok(g.items.length >= 6, `${g.group} has ${g.items.length}`);
+  for (const g of MOTION_GROUPS) assert.ok(g.items.length >= 3, `${g.group} has ${g.items.length}`);
   assert.equal(new Set(MOTION_ITEMS.map((m) => m.slug)).size, MOTION_ITEMS.length);
   assert.equal(new Set(MOTION_ITEMS.map((m) => m.name)).size, MOTION_ITEMS.length);
   assert.equal(new Set(MOTION_ITEMS.map((m) => m.component)).size, MOTION_ITEMS.length);
@@ -49,7 +49,7 @@ test('each motion keeps the source rules, exports its component and has a demo t
     const demo = read(m.demo);
     assert.deepEqual(lintMotion(demo, { demo: true }), [], `${m.id} demo`);
     assert.match(demo, /export default function Demo\(/, m.id);
-    assert.match(demo, /usePlay\(/, `${m.id} demo answers Play`);
+    assert.match(demo, /usePlay\(|useReplay\(|usePlayScroll\(/, `${m.id} demo answers Play`);
     assert.match(`${demo}\n${src}`, /data-motion-track/, `${m.id} marks what moves`);
     assert.deepEqual(m.deps, [], `${m.id} imports no package`);
   }

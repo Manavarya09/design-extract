@@ -1,0 +1,61 @@
+{
+  "name": "Pinned chapters",
+  "component": "PinnedChapters",
+  "group": "Scroll scenes",
+  "no": 213,
+  "summary": "A picture stays pinned beside the text. As each chapter reaches the middle of the screen the picture dissolves slowly into that chapter's, easing back from a larger size.",
+  "access": "The chapters are ordinary sections, read in order. Only the current picture is exposed to screen readers. In the demo the panel is a named region with a tab stop, so the keyboard scrolls it. Nothing takes or moves focus.",
+  "reduced": "The pictures swap with a 150ms fade and do not change size.",
+  "trigger": "scroll",
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Dissolve", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "clear, a little larger than its own size; it goes on settling for 1.8 times as long", "authority": "Common practice for a pinned picture on a product story page: close to a second, long enough to read as a dissolve; the old picture stays underneath until the new one covers it, so the page's colour never shows through" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Dissolve, ms", "type": "range", "min": 200, "max": 2400, "step": 50, "default": 900 },
+    { "prop": "zoom", "label": "Arrives at, times", "type": "range", "min": 1, "max": 1.3, "step": 0.01, "default": 1.08 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.22, 1, 0.36, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* Stack the pictures in a sticky frame; give the current one .current. */",
+      ".pinned { position: sticky; top: 2rem; overflow: hidden; }",
+      ".pinned img {",
+      "  position: absolute;",
+      "  inset: 0;",
+      "  opacity: 0;",
+      "  scale: {{zoom}};",
+      "  /* Leaving: wait under the next one, then go. */",
+      "  transition: opacity {{duration}}ms linear {{duration}}ms, scale 0s linear calc({{duration}}ms * 2);",
+      "}",
+      ".pinned img.current {",
+      "  z-index: 1;",
+      "  opacity: 1;",
+      "  scale: 1;",
+      "  transition: opacity {{duration}}ms {{easing}}, scale calc({{duration}}ms * 1.8) {{easing}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .pinned img, .pinned img.current { scale: 1; transition: opacity 150ms linear; }",
+      "}"
+    ],
+    "motion": [
+      "<div style={{ position: \"sticky\", top: \"2rem\", overflow: \"hidden\" }}>",
+      "  <AnimatePresence initial={false}>",
+      "    <motion.img",
+      "      key={current.id}",
+      "      src={current.src}",
+      "      alt=\"\"",
+      "      style={{ position: \"absolute\", inset: 0 }}",
+      "      initial={{ opacity: 0, scale: {{zoom}} }}",
+      "      animate={{ opacity: 1, scale: 1 }}",
+      "      exit={{ opacity: 0, transition: { duration: {{duration|s}}, delay: {{duration|s}}, ease: \"linear\" } }}",
+      "      transition={{",
+      "        opacity: { duration: {{duration|s}}, ease: {{easing|motion}} },",
+      "        scale: { duration: {{duration|s}} * 1.8, ease: {{easing|motion}} },",
+      "      }}",
+      "    />",
+      "  </AnimatePresence>",
+      "</div>"
+    ]
+  }
+}

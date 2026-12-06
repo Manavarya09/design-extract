@@ -58,7 +58,7 @@ export function lintMotion(src, { demo = false, kit = false } = {}) {
   if (/react-?bits|aceternity|hover\.dev|21st\.dev|tailwind ?plus|catalyst|animate-ui|gsap|animate\.css|easings\.net/i.test(src)) problems.push('mentions a library nothing may be taken from');
   if (/\b(?:rgb|hsl|oklch|oklab)a?\(\s*[\d.]/.test(src)) problems.push('has a literal colour function; take colours from the theme');
   if (/\u2014/.test(src)) problems.push('has an em dash');
-  const allowed = demo ? /^(?:react|@\/lib\/utils|\.\.\/[\w-]+|\.\/_harbor|\.\.\/lib\/motion|\.\.\/\.\.\/preview\/motion-host)$/ : /^(?:react|@\/lib\/utils|\.\/lib\/motion)$/;
+  const allowed = demo ? /^(?:react|@\/lib\/utils|\.\.\/[\w-]+|\.\/_\w+|\.\.\/\.\.\/preview\/photos|\.\.\/lib\/motion|\.\.\/\.\.\/preview\/motion-host)$/ : /^(?:react|@\/lib\/utils|\.\/lib\/motion)$/;
   for (const m of src.matchAll(/from "([^"]+)"/g)) if (!(kit ? m[1] === 'react' : allowed.test(m[1]))) problems.push(`imports ${m[1]}; a motion uses only react, @/lib/utils and ./lib/motion`);
   if (/\btransition-all\b|transition:\s*all\b/.test(src)) problems.push('transitions every property (transition-all); name the ones that move');
   if (!kit) {
