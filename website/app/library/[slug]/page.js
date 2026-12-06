@@ -14,6 +14,9 @@ import CopyCmd from '../../components/CopyCmd';
 import { ThemeProvider, Showcase, Card, FitCommand, ReadabilityTable } from '../LibraryPreview';
 import '../../packs/packs.css';
 import '../library.css';
+import '../motion.css';
+import { resolveFeel } from '../../../lib/library/motion-code.js';
+import { dampingRatio, springRest, EASINGS } from '../../../lib/library/motion-math.js';
 
 export const dynamicParams = false;
 
@@ -28,6 +31,7 @@ export async function generateMetadata({ params }) {
   const ui = s.kind === 'ui';
   const fx = s.kind === 'fx';
   const app = s.kind === 'app';
+  if (s.kind === 'motion') return pageMeta({ title: `${s.name}: interface motion in React and CSS — designlang library`, description: `${s.summary} Slow it down, change its timing, compare it with no motion, and copy it as CSS or for the motion package.`, path: `/library/${s.slug}` });
   return pageMeta({
     title: app ? `${s.name}: React Native app screen — designlang library` : `${s.name}: React and Tailwind ${fx ? 'effect' : ui ? 'component' : 'section'} — designlang library`,
     description: app
@@ -46,22 +50,24 @@ export default async function SectionPage({ params }) {
   const ui = s.kind === 'ui';
   const fx = s.kind === 'fx';
   const app = s.kind === 'app';
-  const one = app ? 'screen' : fx ? 'effect' : ui ? 'component' : 'section';
+  const mo = s.kind === 'motion';
+  const one = app ? 'screen' : mo ? 'motion' : fx ? 'effect' : ui ? 'component' : 'section';
   const at = ALL_ITEMS.indexOf(s);
   const prev = ALL_ITEMS[at - 1];
   const next = ALL_ITEMS[at + 1];
-  const free = !ui && !app && isFree(s.slug);
-  const kindName = app ? 'Mobile app screens' : fx ? 'Effects' : 'Components';
+  const free = !ui && !app && !mo && isFree(s.slug);
+  const kindName = app ? 'Mobile app screens' : mo ? 'Motion' : fx ? 'Effects' : 'Components';
+  const feel = mo ? resolveFeel(s.feel, Object.fromEntries(s.controls.map((c) => [c.prop, c.default]))) : [];
   const code = sourceOf(s);
   const lines = code.split('\n').length - 1;
 
-  const file = app ? `components/mobile/${s.id}.tsx` : ui ? `components/designlang/${s.slug}.tsx` : s.file.replace('registry/', 'components/');
+  const file = app ? `components/mobile/${s.id}.tsx` : mo ? `components/motion/${s.id}.tsx` : ui ? `components/designlang/${s.slug}.tsx` : s.file.replace('registry/', 'components/');
   const freeList = FREE_SECTIONS.map((f, i) => <span key={f}>{i ? ', ' : ''}<a href={`/library/${f}`}>{getSection(f).name}</a></span>);
   const others = ALL_ITEMS.filter((x) => x.group === s.group && x !== s).map((x) => ({ slug: x.slug, name: x.name, summary: x.summary, group: x.group, kind: x.kind }));
 
   return (
     <main className="pk-page lb-page">
-      <ThemeProvider themes={tabThemes(s.kind)} storageKey={fx ? 'dl-library-fx-theme' : undefined}>
+      <ThemeProvider themes={tabThemes(s.kind)} storageKey={fx || mo ? 'dl-library-fx-theme' : undefined}>
         <nav aria-label="Breadcrumb">
           <ol className="lb-crumbs">
             <li><a href="/library">Library</a></li>
@@ -89,6 +95,11 @@ export default async function SectionPage({ params }) {
                 <h2>A preview</h2>
                 <p className="lb-note lb-lock">Press and type in the phone. Not installable yet.</p>
               </>
+            ) : mo ? (
+              <>
+                <h2>A preview</h2>
+                <p className="lb-note lb-lock">Try it, slow it down and copy its timing here. The component is not installable yet.</p>
+              </>
             ) : fx ? (
               <>
                 <h2>A preview</h2>
@@ -109,16 +120,19 @@ export default async function SectionPage({ params }) {
             <dl className="lb-facts">
               <div><dt>Group</dt><dd>{s.group}</dd></div>
               <div><dt>Runs</dt><dd>{app ? 'On iOS and Android; the preview here runs in your browser' : s.client ? 'In the browser (client component)' : 'On the server; sends no script'}</dd></div>
-              <div><dt>Needs</dt><dd>{app ? `React Native, NativeWind${s.svg ? ', react-native-svg' : ''}` : <>React, Tailwind CSS 4{fx ? '' : ', shadcn/ui'}{s.radix ? ', radix-ui' : ''}{fx && s.deps.length ? `, ${s.deps.join(', ')}` : ''}</>}</dd></div>
+              <div><dt>Needs</dt><dd>{app ? `React Native, NativeWind${s.svg ? ', react-native-svg' : ''}` : <>React, Tailwind CSS 4{fx || mo ? '' : ', shadcn/ui'}{s.radix ? ', radix-ui' : ''}{fx && s.deps.length ? `, ${s.deps.join(', ')}` : ''}</>}</dd></div>
               {fx ? <div><dt>Controls</dt><dd>{s.controls.length}</dd></div> : null}
+              {mo ? <div><dt>Controls</dt><dd>{s.controls.length}</dd></div> : null}
+              {mo ? <div><dt>Set off by</dt><dd>{{ click: 'A press or click', hover: 'Pointing at it, or focus', press: 'Holding it down', drag: 'Dragging', scroll: 'Scrolling', key: 'A key', auto: 'Nothing: it runs while it is shown', load: 'Arriving on the page' }[s.trigger]}</dd></div> : null}
+              {mo ? <div><dt>How often it should be seen</dt><dd>{{ 'every time': 'Every time', sometimes: 'Sometimes', rare: 'Rarely: a moment worth marking' }[s.frequency]}</dd></div> : null}
               <div><dt>Licence of sources</dt><dd><a href="/library/credits">Credits</a></dd></div>
             </dl>
           </div>
           <div className="lb-main">
-            <Showcase slug={s.slug} title={s.name} file={file} lines={lines} app={app} startHeight={app ? 900 : 520} fx={fx ? { name: s.name, component: s.component, controls: s.controls, palette: themePalettes() } : null}>
+            <Showcase slug={s.slug} title={s.name} file={file} lines={lines} app={app} startHeight={app ? 900 : 520} fx={fx || mo ? { name: s.name, component: s.component, controls: s.controls, palette: themePalettes() } : null} motion={mo ? { feel: s.feel, code: s.code, trigger: s.trigger } : null}>
               {free
                 ? <pre tabIndex={0} aria-label={`Source of ${s.name}`}><code>{code}</code></pre>
-                : fx || ui || app
+                : fx || ui || app || mo
                   ? <p className="lb-locked">The source ({lines} lines) is not published yet. Free to read: {freeList}.</p>
                   : <p className="lb-locked">The source ({lines} lines) comes with the <a href="/packs">Website pack</a>. Free to read: {freeList}.</p>}
             </Showcase>
@@ -133,10 +147,33 @@ export default async function SectionPage({ params }) {
           </div>
         </div>
 
+        {mo ? (
+          <section className="lb-cols" aria-labelledby="lb-feel-h">
+            <div>
+              <h2 id="lb-feel-h" className="pk-h">The feel, in numbers</h2>
+              <p className="pk-p">The defaults, and where each comes from. The controls beside the preview change them.</p>
+            </div>
+            <div className="lb-table-wrap">
+              <table className="mo-table">
+                <thead><tr><th scope="col">Part</th><th scope="col">Timing</th><th scope="col">Where the numbers come from</th></tr></thead>
+                <tbody>
+                  {feel.map((p) => (
+                    <tr key={p.key}>
+                      <th scope="row">{p.label}</th>
+                      <td>{p.kind === 'spring' ? <>Spring: stiffness {p.stiffness}, damping {p.damping} (ratio {dampingRatio(p).toFixed(2)}). Settles in {Math.round(springRest(p) * 1000)}ms.</> : <>{p.duration}ms, {EASINGS.find((e) => e.value === p.easing)?.label || p.easing}{p.delay ? `, after ${p.delay}ms` : ''}<br /><code>{p.easing}</code></>}</td>
+                      <td>{p.authority}.</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : null}
+
         <section className="lb-cols" aria-labelledby="lb-read-h">
           <div>
             <h2 id="lb-read-h" className="pk-h">Readability, measured</h2>
-            <p className="pk-p">Measured in a browser{fx ? ', in the still state' : app ? ', in the preview' : ''}. Text needs 4.5:1; large text and edges 3:1.</p>
+            <p className="pk-p">Measured in a browser{fx || mo ? ', in the still state' : app ? ', in the preview' : ''}. Text needs 4.5:1; large text and edges 3:1.</p>
           </div>
           <div>
             <ReadabilityTable rows={readabilityRows(s.slug)} />
@@ -150,6 +187,7 @@ export default async function SectionPage({ params }) {
           </div>
           <div>
             <p className="lb-prose">{s.access}</p>
+            {mo ? <p className="lb-prose"><b>With reduced motion.</b> {s.reduced}</p> : null}
 
           </div>
         </section>
