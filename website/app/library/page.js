@@ -1,6 +1,6 @@
 // /library: the gallery. Website sections, UI components, effects and mobile
 // app screens, each as a live preview. The effects open on designlang's dark stage; sections
-// and components are shown fitted to a brand.
+// and components are shown unfitted until a visitor fits them to their own site.
 
 import { pageMeta } from '../../lib/seo/meta.js';
 import { SECTIONS } from '../../lib/library/sections.js';
@@ -43,7 +43,7 @@ export default function LibraryPage() {
           <h2 id="lb-intro-h" className="pk-h">Introduction</h2>
           <ul className="lb-points">
             <li>Every preview is the real component, running.</li>
-            <li>Colours, corners and type come from one theme, so everything takes on your brand.</li>
+            <li>Colours, corners and type come from one theme. Choose “Your brand”, enter your site, and every preview takes it on.</li>
             <li>Motion stops for people who ask for less of it.</li>
             <li>Contrast is measured for every item. <a href="/library/credits">Credits and licences</a>.</li>
           </ul>
@@ -57,7 +57,7 @@ export default function LibraryPage() {
             <FitCommand base={REGISTRY_URL} />
           </div>
         </section>
-        <p className="pk-fine">Stripe, Linear and PostHog are not affiliated with designlang. “Harbor” and the people in the previews are made up.</p>
+        <p className="pk-fine">“Harbor” and the people in the previews are made up.</p>
       </ThemeProvider>
     </main>
   );

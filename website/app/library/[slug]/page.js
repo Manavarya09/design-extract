@@ -31,10 +31,10 @@ export async function generateMetadata({ params }) {
   return pageMeta({
     title: app ? `${s.name}: React Native app screen — designlang library` : `${s.name}: React and Tailwind ${fx ? 'effect' : ui ? 'component' : 'section'} — designlang library`,
     description: app
-      ? `${s.summary} A React Native screen styled with NativeWind, shown in a phone and fitted to three brands.`
+      ? `${s.summary} A React Native screen styled with NativeWind, shown in a phone you can press, and fitted to your own site’s colours.`
       : fx
-      ? `${s.summary} Change its speed, colour and other settings live, and see it take on three brands.`
-      : `${s.summary} ${ui ? 'Written to the shadcn/ui conventions.' : 'Installs with the shadcn CLI.'} Live preview fitted to three brands, with measured contrast.`,
+      ? `${s.summary} Change its speed, colour and other settings live, and see it in your own site’s colours.`
+      : `${s.summary} ${ui ? 'Written to the shadcn/ui conventions.' : 'Installs with the shadcn CLI.'} Live preview you can fit to your own site, with measured contrast.`,
     path: `/library/${s.slug}`,
   });
 }

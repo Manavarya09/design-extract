@@ -9,7 +9,7 @@ import { FX_GROUPS, FX_ITEMS, FX_PLANNED, FX_KIT, FX_SOURCES, checkControls } fr
 import { readdirSync } from 'node:fs';
 import { creditsMarkdown, CREDITS } from './credits.js';
 import { PACK_TOKENS } from '../packs/theme.js';
-import { readabilityRows, readabilitySummary } from './view.js';
+import { readabilityRows, readabilitySummary, tabThemes } from './view.js';
 import { UI_GROUPS, UI_ITEMS } from './ui.js';
 import { ALL_ITEMS, KINDS } from './catalog.js';
 import { lintSource, lintEffect } from './rules.js';
@@ -333,4 +333,35 @@ test('mobile previews: a page each in the phone frame, their own script, measure
   }
   // The other scripts did not take React Native's stand-ins in.
   for (const f of ['preview.js', 'preview-ui.js']) assert.ok(!read(`public/library-preview/${f}`).includes('rn-view'), f);
+});
+
+test('your brand: every reading on file gets a theme whose pairs meet their ratios', async () => {
+  const { parseBrand } = await import('../brands/parse.js');
+  const { liveTheme, hostOf, slugOf } = await import('./yours.js');
+  const { readdirSync } = await import('node:fs');
+  const dir = join(WEB, 'public/gallery');
+  const slugs = readdirSync(dir).filter((d) => !d.startsWith('_') && !d.includes('.'));
+  assert.ok(slugs.length >= 30);
+  for (const slug of slugs) {
+    const md = read(`public/gallery/${slug}/${slug}-design-language.md`);
+    let tokens = null;
+    try { tokens = JSON.parse(read(`public/gallery/${slug}/${slug}-design-tokens.json`)); } catch { /* optional */ }
+    const t = liveTheme(parseBrand(slug, md, tokens));
+    assert.ok(t.pass, `${slug}: ${JSON.stringify(t.checks.filter((k) => !k.pass))}`);
+    // Only names and values the preview's boot script will accept.
+    for (const [k, v] of Object.entries(t.vars)) { assert.match(k, /^--[a-z-]+$/, slug); assert.match(v, /^[#\w\s.,()%'-]+$/, `${slug} ${k}`); }
+    assert.notEqual(t.colours.primary, '#0000ee', `${slug}: the browser's link blue is not a brand colour`);
+  }
+  // A reading with almost nothing in it still gets a readable theme.
+  const bare = liveTheme({ host: 'x.test', colors: { roles: [], neutrals: [], backgrounds: [], text: [] }, typeScale: [], radii: [], fonts: [] });
+  assert.ok(bare.pass);
+  assert.equal(hostOf('https://www.Stripe.com/pricing'), 'stripe.com');
+  assert.equal(hostOf('not a site'), null);
+  assert.equal(slugOf('stripe.com'), 'stripe-com');
+});
+
+test('the switch offers Not fitted first and Your brand, and no other company', () => {
+  assert.deepEqual(tabThemes('section').map((t) => t.key), ['none', 'yours']);
+  assert.deepEqual(tabThemes('fx').map((t) => t.key), ['dl', 'none', 'yours']);
+  assert.deepEqual(tabThemes('app').map((t) => t.key), ['none', 'dl', 'yours']);
 });

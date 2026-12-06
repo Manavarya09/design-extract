@@ -8,51 +8,176 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import CopyCmd from '../components/CopyCmd';
+import { parseBrand } from '../../lib/brands/parse.js';
+import { liveTheme, hostOf, slugOf } from '../../lib/library/yours.js';
+import { apiFetch, paywallFrom, LIVE_API } from '../../lib/api.js';
 
-const Ctx = createContext({ theme: 'stripe', setTheme: () => {}, themes: [] });
+const Ctx = createContext({ theme: 'none', setTheme: () => {}, themes: [], brand: null, setBrand: () => {} });
 const KEY = 'dl-library-theme';
+const BRAND_KEY = 'dl-library-brand';
 
 export function ThemeProvider({ themes, storageKey = KEY, children }) {
   const [theme, setThemeState] = useState(themes[0].key);
+  // The visitor's own site, once fitted: kept in the browser so every page of
+  // the library wears it.
+  const [brand, setBrandState] = useState(null);
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(storageKey);
       if (saved && themes.some((t) => t.key === saved)) setThemeState(saved);
+      const kept = JSON.parse(window.localStorage.getItem(BRAND_KEY) || 'null');
+      if (kept && kept.vars && kept.host) setBrandState(kept);
     } catch { /* storage is optional */ }
   }, [themes, storageKey]);
+  const setBrand = (b) => {
+    setBrandState(b);
+    try { if (b) window.localStorage.setItem(BRAND_KEY, JSON.stringify(b)); else window.localStorage.removeItem(BRAND_KEY); } catch { /* storage is optional */ }
+  };
   const setTheme = (key) => {
     setThemeState(key);
     try { window.localStorage.setItem(storageKey, key); } catch { /* storage is optional */ }
   };
-  return <Ctx.Provider value={{ theme, setTheme, themes }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ theme, setTheme, themes, brand, setBrand }}>{children}</Ctx.Provider>;
 }
 
 export const useTheme = () => useContext(Ctx);
 
-export function ThemeTabs({ label = 'Brand the previews are fitted to' }) {
-  const { theme, setTheme, themes } = useTheme();
+export function ThemeTabs({ label = 'What the previews are fitted to' }) {
+  const { theme, setTheme, themes, brand } = useTheme();
   return (
     <div className="lb-brand" role="group" aria-label={label}>
       <span className="lb-brand-label" aria-hidden="true">Fitted to</span>
       {themes.map((t) => (
         <button key={t.key} type="button" aria-pressed={t.key === theme} onClick={() => setTheme(t.key)}>
-          {t.host ? <><span className="pk-tab-sw" style={{ background: t.accent }} aria-hidden />{t.name}</> : 'Not fitted'}
+          {t.key === 'yours' && brand ? <span className="pk-tab-sw" style={{ background: brand.colours.primary }} aria-hidden /> : t.accent ? <span className="pk-tab-sw" style={{ background: t.accent }} aria-hidden /> : null}
+          {t.key === 'yours' && brand ? brand.host : t.name}
         </button>
       ))}
     </div>
   );
 }
 
+// Reads the two files of a designlang reading into a brand, or null.
+function brandOf(slug, md, tokensText) {
+  let tokens = null;
+  try { tokens = tokensText ? JSON.parse(tokensText) : null; } catch { tokens = null; }
+  try {
+    const b = parseBrand(slug, md, tokens);
+    return b && (b.colors.roles.length || b.colors.neutrals.length) ? b : null;
+  } catch { return null; }
+}
+
+// A reading designlang already has on file (the gallery's), fetched as static files.
+async function readOnFile(slug) {
+  try {
+    const md = await fetch(`/gallery/${slug}/${slug}-design-language.md`);
+    if (!md.ok || !(md.headers.get('content-type') || '').includes('markdown')) return null;
+    const tokens = await fetch(`/gallery/${slug}/${slug}-design-tokens.json`);
+    return brandOf(slug, await md.text(), tokens.ok ? await tokens.text() : null);
+  } catch { return null; }
+}
+
+// A fresh reading from the API server: the same call the homepage makes.
+async function readLive(host, onStage) {
+  const url = `https://${host}`;
+  const res = await apiFetch('/api/extract', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
+  if (!res.ok) {
+    const gated = await paywallFrom(res, url);
+    if (gated) throw new Error(gated.error);
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.error || 'That site could not be read. Check the address and try again.');
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+  let files = null;
+  const take = (line) => {
+    try {
+      const e = JSON.parse(line);
+      if (e.type === 'stage' && e.name) onStage(e.name);
+      if (e.type === 'files' && e.files) files = e.files;
+      if (e.type === 'error') throw Object.assign(new Error(e.error || 'That site could not be read.'), { shown: true });
+    } catch (err) { if (err.shown) throw err; }
+  };
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += value;
+    let nl;
+    while ((nl = buffer.indexOf('\n')) !== -1) { const line = buffer.slice(0, nl).trim(); buffer = buffer.slice(nl + 1); if (line) take(line); }
+  }
+  if (buffer.trim()) take(buffer.trim());
+  const key = Object.keys(files || {}).find((k) => k.endsWith('-design-language.md'));
+  if (!key) return null;
+  const tokens = Object.keys(files).find((k) => k.endsWith('-design-tokens.json'));
+  return brandOf(slugOf(host), files[key], tokens ? files[tokens] : null);
+}
+
+// Under the switch when "Your brand" is chosen: a field for the visitor's
+// site, then what was read from it. The fitting is worked out in the browser
+// from the reading (lib/library/yours.js) and sent to every preview.
+export function BrandConnect() {
+  const { theme, brand, setBrand } = useTheme();
+  const [value, setValue] = useState('');
+  const [state, setState] = useState({ busy: false, note: '', error: '' });
+  if (theme !== 'yours') return null;
+  const submit = async (e) => {
+    e.preventDefault();
+    if (state.busy) return;
+    const host = hostOf(value);
+    if (!host) { setState({ busy: false, note: '', error: 'Enter your site’s address, for example yoursite.com.' }); return; }
+    setState({ busy: true, note: `Reading ${host}`, error: '' });
+    try {
+      let b = await readOnFile(slugOf(host));
+      if (!b) {
+        if (!LIVE_API) throw new Error(`Live reads are not switched on in this build. Run it in your terminal: npx designlang ${host}`);
+        b = await readLive(host, (stage) => setState({ busy: true, note: `Reading ${host}: ${stage}`, error: '' }));
+      }
+      if (!b) throw new Error('The reading came back too thin to fit. Try your home page address.');
+      const t = liveTheme(b);
+      setBrand({ host: t.host || host, vars: t.vars, colours: t.colours, shape: t.shape, fontNote: t.fontNote, adjusted: t.adjusted, checks: t.checks, readAt: t.readAt });
+      setState({ busy: false, note: '', error: '' });
+      setValue('');
+    } catch (err) {
+      setState({ busy: false, note: '', error: err.message || 'That site could not be read.' });
+    }
+  };
+  if (brand) {
+    const c = brand.colours;
+    const lowest = Math.min(...brand.checks.map((k) => k.ratio / k.min));
+    return (
+      <div className="lb-yours" role="status">
+        <span className="lb-yours-sw" aria-hidden="true">{[c.background, c.card, c.foreground, c['muted-foreground'], c.primary].map((h, i) => <i key={i} style={{ background: h }} />)}</span>
+        <p>
+          <b>Fitted to {brand.host}.</b> Colours, corners and heading type come from a reading of the site. {brand.fontNote}.{' '}
+          {brand.adjusted.length ? `Adjusted to stay readable: ${brand.adjusted.join(', ')}.` : 'Every colour is the site’s own.'}{' '}
+          {lowest >= 1 ? 'All eight colour pairs meet their contrast ratios.' : 'Some colour pairs fall short of their contrast ratios.'}
+        </p>
+        <button type="button" onClick={() => setBrand(null)}>Use another site</button>
+      </div>
+    );
+  }
+  return (
+    <form className="lb-yours" onSubmit={submit}>
+      <label htmlFor="lb-yours-site">Your site’s address</label>
+      <input id="lb-yours-site" type="text" inputMode="url" value={value} onChange={(e) => setValue(e.target.value)} placeholder="yoursite.com" autoComplete="url" autoCapitalize="none" spellCheck={false} disabled={state.busy} aria-describedby="lb-yours-note" />
+      <button type="submit" disabled={state.busy}>{state.busy ? 'Reading' : 'Fit the previews'}</button>
+      <p id="lb-yours-note" role="status" className={state.error ? 'is-error' : undefined}>{state.error || state.note || 'designlang reads your site’s colours, type and corners, then every preview takes them on.'}</p>
+    </form>
+  );
+}
+
 // Keeps one iframe on the current theme.
 // `fixed` pins the frame to one theme whatever the brand switch says.
 function useFrame(slug, fixed = null) {
-  const chosen = useTheme().theme;
+  const { theme: chosen, brand } = useTheme();
   const theme = fixed || chosen;
   const ref = useRef(null);
+  // "Your brand" is the stock theme with the visitor's values set over it.
   const send = () => {
-    try { ref.current?.contentWindow?.postMessage({ dlTheme: theme }, window.location.origin); } catch { /* frame not ready */ }
+    const data = theme === 'yours' ? { dlTheme: 'none', dlVars: brand ? brand.vars : null } : { dlTheme: theme, dlVars: null };
+    try { ref.current?.contentWindow?.postMessage(data, window.location.origin); } catch { /* frame not ready */ }
   };
-  useEffect(send, [theme]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(send, [theme, brand]); // eslint-disable-line react-hooks/exhaustive-deps
   return { ref, send, theme, slug };
 }
 
@@ -116,10 +241,11 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
         </div>
         <ThemeTabs />
       </div>
+      <BrandConnect />
       <div role="tabpanel" id="lb-panel-preview" aria-labelledby="lb-tab-preview" hidden={tab !== 'preview'}>
         <div className={fx ? 'lb-fx' : undefined}>
           <div className={`lb-stage${phone ? ' is-phone' : ''}${app ? ' is-app' : ''}`}>
-            <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#${fx ? 'dl' : 'stripe'}`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
+            <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#${fx ? 'dl' : 'none'}`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
           </div>
           {fx ? <Controls fx={fx} values={values} defaults={defaults} set={set} replay={replay} reset={reset} theme={theme} /> : null}
         </div>
@@ -130,7 +256,7 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
               <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>Phone, 360px</button>
             </div>
           )}
-          <a href={`/library-preview/${slug}.html#${theme}`} target="_blank" rel="noopener">Open the preview on its own</a>
+          <a href={`/library-preview/${slug}.html#${theme === 'yours' ? 'none' : theme}`} target="_blank" rel="noopener">Open the preview on its own</a>
         </div>
       </div>
       <div role="tabpanel" id="lb-panel-code" aria-labelledby="lb-tab-code" hidden={tab !== 'code'} className="lb-code">
@@ -249,7 +375,7 @@ export function Card({ section, hidden = false, tag = null, isNew = false, plain
   return (
     <li className="lb-card" hidden={hidden} {...hover}>
       <span className={live ? 'lb-thumb lb-thumb-live' : section.kind === 'app' ? 'lb-thumb lb-thumb-app' : 'lb-thumb'} aria-hidden="true" ref={thumb}>
-        <iframe ref={ref} onLoad={live ? undefined : send} src={`/library-preview/${section.slug}.html?${live ? 'thumb#dl' : 'static#stripe'}`} title={`${section.name}: preview`} loading="lazy" tabIndex={-1} scrolling="no" inert={live ? true : undefined} />
+        <iframe ref={ref} onLoad={live ? undefined : send} src={`/library-preview/${section.slug}.html?${live ? 'thumb#dl' : 'static#none'}`} title={`${section.name}: preview`} loading="lazy" tabIndex={-1} scrolling="no" inert={live ? true : undefined} />
       </span>
       <h3><a href={`/library/${section.slug}`}>{section.name}</a>{isNew ? <span className="lb-new">New</span> : null}{tag ? <span className="lb-tag">{tag}</span> : null}</h3>
       {plain ? <p>{section.group}</p> : <p>{section.summary}</p>}
@@ -374,7 +500,7 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
             </label>
           </div>
         </div>
-        {kind !== 'fx' && !searching ? <ThemeTabs label="Brand these previews are fitted to" /> : null}
+        {kind !== 'fx' && !searching ? <><ThemeTabs /><BrandConnect /></> : null}
         <ul className="lb-grid lg-grid">
           {order.map((s) => <Card key={s.slug} section={s} hidden={!matches(s)} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
         </ul>
@@ -409,14 +535,23 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
 
 // The command that applies the chosen brand's fitting.
 export function FitCommand({ base }) {
-  const { theme, themes } = useTheme();
+  const { theme, themes, brand } = useTheme();
   const t = themes.find((x) => x.key === theme);
   if (t && t.key === 'dl') return <p className="lb-note">The dark stage is designlang’s own. Pick a brand to see its fitting.</p>;
-  if (!t || !t.host) return <p className="lb-note">“Not fitted” is the stock shadcn/ui theme. There is nothing to install for it.</p>;
+  if (t && t.key === 'yours') {
+    if (!brand) return <p className="lb-note">Enter your site’s address above the previews to see its fitting here.</p>;
+    const css = `:root {\n${Object.entries(brand.vars).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}`;
+    return (
+      <>
+        <pre className="lb-yours-css" tabIndex={0} aria-label={`The fitting for ${brand.host}, as CSS`}><code>{css}</code></pre>
+        <p className="lb-note">The fitting for {brand.host}: paste it into your stylesheet after the shadcn/ui theme. {brand.fontNote}.</p>
+      </>
+    );
+  }
   return (
     <>
-      <CopyCmd cmd={`npx shadcn@latest add ${base}/theme-${t.key}.json`} />
-      <p className="lb-note">Applies the {t.name} example fitting: colours, corners, heading and body type, and borders, as CSS variables in your stylesheet. {t.fontNote}.</p>
+      <p className="lb-note">“Not fitted” is the stock shadcn/ui theme. There is nothing to install for it. An example fitting, read from stripe.com:</p>
+      <CopyCmd cmd={`npx shadcn@latest add ${base}/theme-stripe.json`} />
     </>
   );
 }
