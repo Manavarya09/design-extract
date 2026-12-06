@@ -24,7 +24,7 @@ export const BTN_QUIET = "inline-flex h-10 cursor-pointer items-center justify-c
 /** Initials in a circle: the demos have no photographs of people. */
 export function Initials({ children, className }: { children: string; className?: string }) {
   return (
-    <span aria-hidden="true" className={cn("grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground", className)}>
+    <span aria-hidden="true" className={cn("grid size-9 shrink-0 place-items-center rounded-full border border-border bg-secondary text-xs font-semibold text-secondary-foreground", className)}>
       {children}
     </span>
   )

@@ -1,0 +1,69 @@
+{
+  "name": "Hold to confirm",
+  "component": "HoldToConfirm",
+  "group": "Press, hover and focus",
+  "no": 42,
+  "summary": "A fill sweeps across a button for as long as it is held, and the action happens only when the fill arrives. Let go early and the fill runs back in a fifth of a second.",
+  "access": "A native button. Holding Space or Enter fills it as holding the pointer does, and letting go early cancels. It is described by a line saying how long to hold. A screen reader's click, which cannot be held, starts the fill by itself and a second click stops it. Say the result in a status line, as the demo does.",
+  "reduced": "The fill still sweeps, in a straight line, because it is the only thing that shows how long is left to hold. The way back after an early release is instant.",
+  "trigger": "press",
+  "reversible": true,
+  "keeps": ["clipPath"],
+  "frequency": "rare",
+  "feel": [
+    { "key": "hold", "label": "Fill", "kind": "curve", "duration": "$duration", "easing": "linear", "authority": "Common practice: a straight-line fill over 1 to 2 seconds. It is a clock, so it is not eased, and 1.5 seconds is long enough to be meant and short enough to bear" },
+    { "key": "release", "label": "Way back", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "authority": "Common practice: back in 200ms on an ease-out, so letting go answers at once" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Hold, ms", "type": "range", "min": 500, "max": 3000, "step": 50, "default": 1500 },
+    { "prop": "exitDuration", "label": "Way back, ms", "type": "range", "min": 50, "max": 600, "step": 10, "default": 200 },
+    { "prop": "easing", "label": "Way back curve", "type": "select", "options": "EASINGS", "default": "ease-out" }
+  ],
+  "code": {
+    "css": [
+      "/* .fill is a second copy of the label in the filled colours, laid over the",
+      "   button. Set data-held while the pointer, Space or Enter is down, and act",
+      "   on the fill's transitionend if it is still held. */",
+      ".hold { position: relative; touch-action: none; user-select: none; }",
+      ".hold .fill {",
+      "  position: absolute;",
+      "  inset: 0;",
+      "  clip-path: inset(0 100% 0 0);",
+      "  transition: clip-path {{exitDuration}}ms {{easing}};",
+      "}",
+      ".hold[data-held] .fill {",
+      "  clip-path: inset(0 0 0 0);",
+      "  transition: clip-path {{duration}}ms linear;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  /* The fill is the progress, so it stays. The way back is instant. */",
+      "  .hold:not([data-held]) .fill { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "const [held, setHeld] = useState(false)",
+      "",
+      "<button",
+      "  onPointerDown={() => setHeld(true)}",
+      "  onPointerUp={() => setHeld(false)}",
+      "  onPointerLeave={() => setHeld(false)}",
+      "  onKeyDown={(e) => { if ((e.key === \" \" || e.key === \"Enter\") && !e.repeat) setHeld(true) }}",
+      "  onKeyUp={() => setHeld(false)}",
+      ">",
+      "  Hold to cancel",
+      "  <motion.span",
+      "    aria-hidden",
+      "    className=\"fill\"",
+      "    initial={false}",
+      "    animate={{ clipPath: held ? \"inset(0% 0% 0% 0%)\" : \"inset(0% 100% 0% 0%)\" }}",
+      "    transition={held",
+      "      ? { duration: {{duration|s}}, ease: \"linear\" }",
+      "      : { duration: {{exitDuration|s}}, ease: {{easing|motion}} }}",
+      "    onAnimationComplete={() => { if (held) onConfirm() }}",
+      "  >",
+      "    Hold to cancel",
+      "  </motion.span>",
+      "</button>"
+    ]
+  }
+}
