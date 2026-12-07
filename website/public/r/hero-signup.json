@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hero-signup",
+  "type": "registry:block",
+  "title": "Hero with sign-up form",
+  "description": "A headline and an email form beside a working sample of the booking page: pick a day and a time.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/hero-signup.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/hero-signup.tsx",
+      "content": "\"use client\"\n\n// designlang Website pack: hero with sign-up form.\n// Written for the pack; no third-party code. The phone beside the form is a\n// working sample of the page a patient would see: the day and time can be\n// picked with a pointer or the keyboard.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type HeroSignupProps = {\n  title?: string\n  description?: string\n  fieldLabel?: string\n  placeholder?: string\n  submitLabel?: string\n  note?: string\n  doneMessage?: string\n  facts?: { term: string; detail: string }[]\n  /** Called with the email. Without it the form only shows the done message. */\n  onSubmit?: (email: string) => void | Promise<void>\n  /** Replaces the sample booking page. */\n  aside?: React.ReactNode\n  className?: string\n}\n\nconst defaultFacts = [\n  { term: \"14 days free\", detail: \"Every feature, no card.\" },\n  { term: \"Bring your calendar\", detail: \"Import from Google, Outlook or a spreadsheet.\" },\n  { term: \"Leave when you like\", detail: \"Cancel in settings and export your bookings.\" },\n]\n\nconst focus =\n  \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n\nexport function HeroSignup({\n  title = \"Open your clinic for online booking this week\",\n  description = \"Enter your work email and we will set up a booking page with your opening hours. You can take the first appointment today.\",\n  fieldLabel = \"Work email\",\n  placeholder = \"you@clinic.com\",\n  submitLabel = \"Create my booking page\",\n  note = \"We send one email to confirm the address. Nothing else unless you ask.\",\n  doneMessage = \"Check your inbox. The confirmation link is on its way.\",\n  facts = defaultFacts,\n  onSubmit,\n  aside,\n  className,\n}: HeroSignupProps) {\n  const [done, setDone] = React.useState(false)\n  const fieldId = React.useId()\n  const noteId = React.useId()\n\n  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    const email = String(new FormData(event.currentTarget).get(\"email\") ?? \"\")\n    await onSubmit?.(email)\n    setDone(true)\n  }\n\n  return (\n    <section\n      className={cn(\"overflow-hidden bg-background text-foreground\", className)}\n    >\n      <div className=\"mx-auto grid w-full max-w-6xl items-center gap-x-12 gap-y-14 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:py-24\">\n        <div className=\"motion-safe:animate-pack-rise lg:col-span-7\">\n          <h1 className=\"max-w-[16ch] text-display font-pack-display tracking-display text-balance\">\n            {title}\n          </h1>\n          <p className=\"mt-5 max-w-[50ch] text-body text-muted-foreground text-pretty\">\n            {description}\n          </p>\n\n          <form onSubmit={handleSubmit} className=\"mt-8 max-w-xl\">\n            <label htmlFor={fieldId} className=\"text-sm font-medium\">\n              {fieldLabel}\n            </label>\n            <div className=\"mt-2 flex flex-col gap-2 rounded-card border border-border bg-card p-1.5 transition-shadow focus-within:shadow-md motion-reduce:transition-none sm:flex-row\">\n              <input\n                id={fieldId}\n                name=\"email\"\n                type=\"email\"\n                required\n                autoComplete=\"email\"\n                placeholder={placeholder}\n                aria-describedby={noteId}\n                className={cn(\n                  \"h-11 w-full min-w-0 rounded-button border border-input bg-background px-3 text-base text-foreground placeholder:text-muted-foreground sm:flex-1\",\n                  focus\n                )}\n              />\n              <button\n                type=\"submit\"\n                className={cn(\n                  \"group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-button bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 motion-reduce:transition-none\",\n                  focus\n                )}\n              >\n                {submitLabel}\n                <svg\n                  aria-hidden=\"true\"\n                  viewBox=\"0 0 12 12\"\n                  className=\"size-3 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none\"\n                  fill=\"none\"\n                  stroke=\"currentColor\"\n                  strokeWidth=\"1.5\"\n                  strokeLinecap=\"round\"\n                  strokeLinejoin=\"round\"\n                >\n                  <path d=\"M2 6h8M6.5 2.5 10 6l-3.5 3.5\" />\n                </svg>\n              </button>\n            </div>\n            <p id={noteId} className=\"mt-3 text-sm text-muted-foreground\">\n              {note}\n            </p>\n            <p role=\"status\" className=\"mt-2 text-sm font-medium\">\n              {done ? doneMessage : null}\n            </p>\n          </form>\n\n          <dl className=\"mt-8 grid gap-x-8 gap-y-5 border-t border-border pt-6 sm:grid-cols-3\">\n            {facts.map((fact) => (\n              <div key={fact.term} className=\"text-sm\">\n                <dt className=\"font-pack-heading\">{fact.term}</dt>\n                <dd className=\"mt-1 text-muted-foreground\">{fact.detail}</dd>\n              </div>\n            ))}\n          </dl>\n        </div>\n\n        <div className=\"motion-safe:animate-pack-rise motion-safe:[animation-delay:150ms] lg:col-span-5\">\n          {aside ?? <BookingSample />}\n        </div>\n      </div>\n    </section>\n  )\n}\n\nconst sampleDays = [\n  { day: \"Mon\", date: \"12\", slots: [\"09:00\", \"09:30\", \"11:00\", \"14:30\"] },\n  { day: \"Tue\", date: \"13\", slots: [\"08:30\", \"10:00\", \"10:30\", \"13:00\", \"15:30\", \"16:00\"] },\n  { day: \"Wed\", date: \"14\", slots: [\"09:30\", \"12:00\", \"16:30\"] },\n  { day: \"Thu\", date: \"15\", slots: [\"08:00\", \"08:30\", \"11:30\", \"14:00\", \"15:00\"] },\n]\n\nfunction BookingSample() {\n  const [day, setDay] = React.useState(1)\n  const [slot, setSlot] = React.useState(\"10:30\")\n  const current = sampleDays[day]\n\n  return (\n    <div className=\"relative mx-auto w-full max-w-[21rem]\">\n      {/* A second sheet behind the phone gives the stack some depth. */}\n      <div\n        aria-hidden=\"true\"\n        className=\"absolute inset-x-6 -bottom-3 top-6 rounded-[2rem] border border-border bg-card\"\n      />\n      <div\n        role=\"group\"\n        aria-label=\"Sample of the booking page your patients would see\"\n        className=\"relative rounded-[2rem] border border-border bg-background p-2 shadow-2xl\"\n      >\n        <div className=\"overflow-hidden rounded-[1.5rem] border border-border bg-card text-card-foreground\">\n          <div className=\"flex items-center gap-3 border-b border-border px-5 py-4\">\n            <span\n              aria-hidden=\"true\"\n              className=\"grid size-10 place-items-center rounded-full bg-primary text-sm font-medium text-primary-foreground\"\n            >\n              ND\n            </span>\n            <div>\n              <p className=\"font-pack-heading leading-tight\">Northgate Dental</p>\n              <p className=\"text-xs text-muted-foreground\">\n                Check-up, 30 minutes\n              </p>\n            </div>\n          </div>\n\n          <div className=\"px-5 pb-5 pt-4\">\n            <p className=\"text-xs text-muted-foreground\">May</p>\n            <div className=\"mt-2 grid grid-cols-4 gap-1.5\">\n              {sampleDays.map((item, index) => (\n                <button\n                  key={item.date}\n                  type=\"button\"\n                  aria-pressed={index === day}\n                  aria-label={`${item.day} ${item.date} May, ${item.slots.length} times free`}\n                  onClick={() => {\n                    setDay(index)\n                    setSlot(item.slots[0])\n                  }}\n                  className={cn(\n                    \"flex flex-col items-center rounded-button border border-border bg-background py-2 text-foreground transition-colors hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background motion-reduce:transition-none\",\n                    focus\n                  )}\n                >\n                  <span className=\"text-[0.6875rem]\">{item.day}</span>\n                  <span className=\"text-base font-medium leading-tight\">\n                    {item.date}\n                  </span>\n                </button>\n              ))}\n            </div>\n\n            <div className=\"mt-4 grid min-h-[6.25rem] grid-cols-3 content-start gap-1.5\">\n              {current.slots.map((time) => (\n                <button\n                  key={time}\n                  type=\"button\"\n                  aria-pressed={time === slot}\n                  onClick={() => setSlot(time)}\n                  className={cn(\n                    \"h-9 rounded-button border border-border bg-background text-sm tabular-nums text-foreground transition-colors hover:border-foreground aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:font-medium aria-pressed:text-primary-foreground motion-reduce:transition-none\",\n                    focus\n                  )}\n                >\n                  {time}\n                </button>\n              ))}\n            </div>\n\n            <div className=\"mt-4 flex items-center justify-between gap-3 rounded-button border border-border bg-background px-3 py-2.5\">\n              <p aria-live=\"polite\" className=\"text-sm text-foreground\">\n                <span className=\"block text-xs text-muted-foreground\">\n                  Your visit\n                </span>\n                {current.day} {current.date} May, {slot}\n              </p>\n              <span className=\"inline-flex h-8 items-center rounded-button bg-foreground px-3 text-xs font-medium text-background\">\n                Confirm\n              </span>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Top of the page",
+    "client": true
+  }
+}

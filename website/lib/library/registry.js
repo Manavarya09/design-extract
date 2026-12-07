@@ -1,5 +1,6 @@
-// Builds the shadcn registry for the Website pack: one item per section, one
-// item that pulls in all of them, and one theme item per fitted brand. The
+// Builds the shadcn registry for the whole library: one item per website
+// section, UI component, effect, motion and mobile screen, one item that pulls
+// in all the sections, and one theme item per fitted brand. The
 // schema is shadcn's (https://ui.shadcn.com/schema/registry-item.json).
 // scripts/build-library.mjs writes the result to public/r/.
 
@@ -7,7 +8,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SECTIONS } from './sections.js';
 import { UI_ITEMS } from './ui.js';
-import { FX_ITEMS, FX_KIT } from './effects.js';
+import { FX_ITEMS, FX_KIT, HELD_EFFECTS } from './effects.js';
+import { APP_ITEMS, APP_KIT } from './mobile.js';
 import { MOTION_ITEMS, MOTION_KIT } from './motion.js';
 import { publishedBrands } from '../brands/brands.js';
 import { fitBrand, PICKS } from '../packs/fit.js';
@@ -114,6 +116,26 @@ const motionItem = (m, web, withContent) => ({
   meta: { group: m.group, client: true },
 });
 
+// A mobile app screen: one React Native file, plus the icon file the screens
+// share. It goes into a React Native project that uses NativeWind.
+const appItem = (a, web, withContent) => ({
+  $schema: ITEM_SCHEMA,
+  name: a.slug,
+  type: 'registry:ui',
+  title: a.name,
+  description: a.summary,
+  author: 'designlang <https://designlang.app>',
+  dependencies: ['nativewind', ...(a.svg ? ['react-native-svg'] : [])],
+  files: [a.file, ...(a.kit ? [APP_KIT] : [])].map((path) => ({
+    path,
+    type: 'registry:component',
+    target: `@components/mobile/${path.replace('registry/mobile/', '')}`,
+    ...(withContent ? { content: readFileSync(join(web, path), 'utf8') } : {}),
+  })),
+  categories: ['mobile'],
+  meta: { group: a.group, client: true },
+});
+
 // url: where the built items are served from, so the pack item can name them.
 export function buildRegistry({ web = process.cwd(), url = REGISTRY_URL } = {}) {
   const sections = SECTIONS.map((s) => sectionItem(s, web, true));
@@ -131,27 +153,23 @@ export function buildRegistry({ web = process.cwd(), url = REGISTRY_URL } = {}) 
   const ui = UI_ITEMS.map((c) => uiItem(c, web, true));
   const fx = FX_ITEMS.map((e) => fxItem(e, web, true));
   const motion = MOTION_ITEMS.map((m) => motionItem(m, web, true));
-  const items = [...sections, pack, ...ui, ...fx, ...motion, ...themes];
+  const apps = APP_ITEMS.map((a) => appItem(a, web, true));
+  const items = [...sections, pack, ...ui, ...fx, ...motion, ...apps, ...themes];
   const index = {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
     name: 'designlang',
     homepage: 'https://designlang.app/library',
-    items: [...SECTIONS.map((s) => sectionItem(s, web, false)), pack, ...UI_ITEMS.map((c) => uiItem(c, web, false)), ...FX_ITEMS.map((e) => fxItem(e, web, false)), ...MOTION_ITEMS.map((m) => motionItem(m, web, false)), ...themes].map(({ $schema, ...item }) => item),
+    items: [...SECTIONS.map((s) => sectionItem(s, web, false)), pack, ...UI_ITEMS.map((c) => uiItem(c, web, false)), ...FX_ITEMS.map((e) => fxItem(e, web, false)), ...MOTION_ITEMS.map((m) => motionItem(m, web, false)), ...APP_ITEMS.map((a) => appItem(a, web, false)), ...themes].map(({ $schema, ...item }) => item),
   };
   return { items, index };
 }
 
-// What the public site serves. The full pack is paid, so only these sections
-// (and the brand themes, which hold no section code) are published with their
-// source; the rest, and every UI component, are shown as previews. Everything
-// else stays out of public/r.
-export const FREE_SECTIONS = ['navbar', 'hero-product', 'footer'];
-// Effects published with their source. None yet: every effect is a preview.
-// To publish one, add its slug here and run `npm run build:library`; its page
-// then shows the install command and the source, and public/r serves it.
-export const FREE_EFFECTS = [];
-export const isFree = (slug) => FREE_SECTIONS.includes(slug) || FREE_EFFECTS.includes(slug);
-export const isPublicItem = (item) => isFree(item.name) || item.name.startsWith('theme-');
+// What the public site serves: everything, with its source. One rule decides:
+// an item is published unless it is held. A held effect is not in the
+// catalogue at all (HELD_EFFECTS in effects.js), so it never reaches here;
+// the filter below is a second lock on the same door.
+export const isPublished = (slug) => !HELD_EFFECTS.includes(slug);
+export const isPublicItem = (item) => isPublished(item.name);
 export function publicRegistry(opts) {
   const { items, index } = buildRegistry(opts);
   return { items: items.filter(isPublicItem), index: { ...index, items: index.items.filter(isPublicItem) } };

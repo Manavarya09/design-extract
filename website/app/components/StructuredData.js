@@ -14,8 +14,8 @@ function cliVersion() {
   return undefined;
 }
 
-// Site-wide JSON-LD: Organization, Person, WebSite and SoftwareApplication with
-// the real plan prices. Page graphs (breadcrumbs, FAQ, HowTo, articles) are
+// Site-wide JSON-LD: Organization, Person, WebSite and SoftwareApplication.
+// Page graphs (breadcrumbs, FAQ, HowTo, articles) are
 // rendered by each page. All content is server-literal; "<" is escaped so the
 // string cannot close the script tag.
 export default function StructuredData() {

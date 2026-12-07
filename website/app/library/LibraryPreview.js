@@ -510,7 +510,7 @@ const icon = (key) => <svg viewBox="0 0 16 16" width="16" height="16" fill="none
 // every item by name), a grid of large live cards, and a rail with the pack
 // and the sponsors. A search looks through every kind at once. Cards that do
 // not match are hidden, not removed, so their previews are not loaded again.
-export function Gallery({ kinds, groups, items, offer, sponsors }) {
+export function Gallery({ kinds, groups, items, sponsors }) {
   const [kind, setKind] = useState((kinds.find((k) => k.key === 'fx') || kinds[kinds.length - 1]).key);
   const [group, setGroup] = useState('all');
   const [sort, setSort] = useState('new');
@@ -593,7 +593,7 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
           <a href="/library/credits">Credits</a>
         </nav>
         <nav className="lg-links lg-paid" aria-label="The pack">
-          <a href="/packs">Website pack <b>{offer.price}</b></a>
+          <a href="/packs">Website pack</a>
           <a href="#ui" onClick={() => pick('ui')}>Components</a>
         </nav>
         <nav className="lg-list" aria-label={`All ${current.lower}`}>
@@ -641,12 +641,11 @@ export function Gallery({ kinds, groups, items, offer, sponsors }) {
         {shown.length === 0 ? <p className="lb-empty">Nothing close to “{q.trim()}”. Say what it does, in any words: {['slides up from the bottom', 'numbers that count up', 'wiggle when the password is wrong'].map((x, i) => <span key={x}>{i ? ', ' : ''}<button type="button" onClick={() => setQ(x)}>{x}</button></span>)}. <button type="button" onClick={clear}>Clear</button></p> : null}
       </div>
 
-      <aside className="lg-rail" aria-label="The Website pack and sponsors">
+      <aside className="lg-rail" aria-label="About the library and its sponsors">
         <div className="lg-promo">
-          <h2>{offer.pack}</h2>
-          <p>{offer.count} website sections, fitted to your own site’s colours, type and corners.</p>
-          <p className="lg-price"><b>{offer.price}</b> pre-order</p>
-          <a className="lg-btn" href="/packs">See the pack</a>
+          <h2>All of it is free</h2>
+          <p>Every item comes with its source and one command that installs it. If it saves you time, a star helps other people find it.</p>
+          <a className="lg-btn" href="https://github.com/Manavarya09/design-extract" target="_blank" rel="noreferrer">Star on GitHub</a>
         </div>
         <div className="lg-sponsors">
           <h2>Sponsors</h2>

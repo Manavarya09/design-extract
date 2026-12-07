@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { CONTENTS, SECTION_COUNT } from '../packs/offer.js';
+import { CONTENTS, SECTION_COUNT } from '../packs/contents.js';
 import { GROUPS, SECTIONS, THEME_KEYS } from './sections.js';
-import { buildRegistry, publicRegistry, isPublicItem, isFree, FREE_SECTIONS, FREE_EFFECTS, REGISTRY_URL, installCommand } from './registry.js';
+import { buildRegistry, publicRegistry, isPublicItem, isPublished, REGISTRY_URL, installCommand } from './registry.js';
 import { FX_GROUPS, FX_ITEMS, FX_PLANNED, FX_KIT, FX_SOURCES, HELD_EFFECTS, checkControls } from './effects.js';
 import { readdirSync } from 'node:fs';
 import { creditsMarkdown, CREDITS } from './credits.js';
@@ -61,16 +61,26 @@ test('interactive sections respect reduced motion wherever they animate', () => 
 
 test('the registry on disk is what the sources build to', () => {
   const { items, index } = buildRegistry({ web: WEB });
-  assert.equal(items.length, SECTIONS.length + 1 + UI_ITEMS.length + FX_ITEMS.length + MOTION_ITEMS.length + 3);
+  assert.equal(items.length, SECTIONS.length + 1 + UI_ITEMS.length + FX_ITEMS.length + MOTION_ITEMS.length + APP_ITEMS.length + 3);
   const pub = publicRegistry({ web: WEB });
   for (const item of pub.items) assert.deepEqual(JSON.parse(read(`public/r/${item.name}.json`)), item, `${item.name} is stale: run node scripts/build-library.mjs`);
   assert.deepEqual(JSON.parse(read('public/r/registry.json')), pub.index);
   assert.deepEqual(JSON.parse(read('registry.json')), index);
 });
 
-test('only the free sections and the themes are published with source', () => {
+test('everything is published with source, except what is held', () => {
   const served = readdirSync(new URL('../../public/r/', import.meta.url)).filter((f) => f !== 'registry.json').map((f) => f.replace('.json', '')).sort();
-  assert.deepEqual(served, [...FREE_SECTIONS, ...FREE_EFFECTS, 'theme-linear', 'theme-posthog', 'theme-stripe'].sort());
+  const all = [...ALL_ITEMS.map((x) => x.slug), 'website-pack', 'theme-linear', 'theme-posthog', 'theme-stripe'].sort();
+  assert.deepEqual(served, all);
+  for (const slug of HELD_EFFECTS) {
+    assert.equal(isPublished(slug), false, slug);
+    assert.ok(!served.includes(slug), `${slug} is held and must not be in public/r`);
+  }
+  for (const x of ALL_ITEMS) {
+    const shipped = JSON.parse(read(`public/r/${x.slug}.json`));
+    assert.equal(shipped.files[0].content, read(x.file), `${x.slug}: the shipped file is not the source`);
+    for (const f of shipped.files) assert.ok(f.content && f.content.length > 40, `${x.slug}: ${f.path} ships empty`);
+  }
   const { items } = buildRegistry({ web: WEB });
   for (const item of items.filter(isPublicItem)) {
     for (const dep of item.registryDependencies || []) {
@@ -168,14 +178,14 @@ test('each UI file exports its component, follows the colour and motion rules, a
   }
 });
 
-test('UI components are in the registry index but none is published', () => {
+test('UI components are in the registry and published', () => {
   const { items } = buildRegistry({ web: WEB });
   for (const c of UI_ITEMS) {
     const item = items.find((i) => i.name === c.slug);
     assert.equal(item.files[0].target, `@components/designlang/${c.slug}.tsx`);
     assert.deepEqual(item.dependencies, c.radix ? ['radix-ui'] : undefined);
-    assert.equal(isPublicItem(item), false, c.slug);
-    assert.equal(existsSync(join(WEB, `public/r/${c.slug}.json`)), false, `${c.slug} must not be in public/r`);
+    assert.equal(isPublicItem(item), true, c.slug);
+    assert.equal(existsSync(join(WEB, `public/r/${c.slug}.json`)), true, `${c.slug} must be in public/r`);
   }
 });
 
@@ -218,6 +228,9 @@ test('an adapted effect names an allowed source, keeps its notice, and is credit
       assert.ok(FX_SOURCES[meta.source.library], `${e.slug}: ${meta.source.library} is not an allowed source`);
       assert.ok(src.includes(FX_SOURCES[meta.source.library].copyright), `${e.slug} keeps the copyright line`);
       assert.match(src, /Permission is hereby granted, free of charge/, e.slug);
+      // The notice travels with the file that is served for installing.
+      const shipped = JSON.parse(read(`public/r/${e.slug}.json`)).files[0].content;
+      assert.ok(shipped.includes(FX_SOURCES[meta.source.library].copyright) && /Permission is hereby granted, free of charge/.test(shipped), `${e.slug}: the shipped file lost its notice`);
       assert.ok(CREDITS.some((c) => c.name === meta.source.library && c.used.includes(e.name)), `${e.slug} is in the credits`);
     } else {
       assert.match(src.split('\n').slice(0, 40).join('\n'), /no third-party code/, e.slug);
@@ -248,7 +261,7 @@ test('each effect has controls that name real props, with defaults inside their 
   }
 });
 
-test('effects are previews: listed in the registry index, never served with source', () => {
+test('effects: in the registry index without source, and served with it', () => {
   const { items, index } = buildRegistry({ web: WEB });
   const pub = publicRegistry({ web: WEB });
   for (const e of FX_ITEMS) {
@@ -258,12 +271,10 @@ test('effects are previews: listed in the registry index, never served with sour
     assert.equal(item.files[0].content, read(e.file));
     assert.equal(item.files.length, e.kit ? 2 : 1, `${e.slug} brings the kit when it uses it`);
     assert.ok(index.items.find((i) => i.name === e.slug && !i.files[0].content), `${e.slug} is in the index without source`);
-    const free = FREE_EFFECTS.includes(e.slug);
-    assert.equal(isFree(e.slug), free);
-    assert.equal(Boolean(pub.items.find((i) => i.name === e.slug)), free, `${e.slug} published only if listed in FREE_EFFECTS`);
-    assert.equal(existsSync(join(WEB, `public/r/${e.slug}.json`)), free, `${e.slug} in public/r only if listed in FREE_EFFECTS`);
+    assert.equal(isPublished(e.slug), true);
+    assert.ok(pub.items.find((i) => i.name === e.slug), `${e.slug} is not published`);
+    assert.ok(existsSync(join(WEB, `public/r/${e.slug}.json`)), `${e.slug} is not in public/r`);
   }
-  for (const slug of FREE_EFFECTS) assert.ok(FX_ITEMS.some((e) => e.slug === slug), `${slug} is not an effect`);
   assert.ok(!existsSync(join(WEB, 'public/r/fx.json')));
 });
 
@@ -310,10 +321,11 @@ test('mobile screens: complete, in a known group, runnable in React Native, prev
     assert.match(src, /^\/\/ designlang mobile: /, s.slug);
     for (const key of ['name', 'summary', 'access']) assert.ok(s[key], `${s.slug} needs ${key}`);
     assert.doesNotMatch(`${s.summary} ${s.access} ${src}`, /[\u2014\u{1F300}-\u{1FAFF}]/u, `${s.slug} copy`);
-    // Not in the shadcn registry (that is for web projects), and not published.
-    assert.ok(!index.items.some((i) => i.name === s.slug), s.slug);
-    assert.ok(!isFree(s.slug));
-    assert.ok(!existsSync(join(WEB, `public/r/${s.slug}.json`)));
+    // Published like everything else, as one React Native file and the icons.
+    const item = index.items.find((i) => i.name === s.slug);
+    assert.ok(item, s.slug);
+    assert.equal(item.files[0].target, `@components/mobile/${s.id}.tsx`);
+    assert.ok(existsSync(join(WEB, `public/r/${s.slug}.json`)));
   }
   // The stand-ins are only for the previews: nothing installable imports them.
   for (const s of APP_ITEMS) assert.ok(!/preview\/shims/.test(read(s.file)));

@@ -67,7 +67,7 @@ export default function SlopTool() {
     setTarget(host(value)); setStage('queued');
     if (!API_BASE) { setStage(null); setError({ message: `Live scoring isn't switched on in this build. Run it in your terminal: npx designlang slop ${value}` }); return; }
     try {
-      // Signed in on a paid plan, the same call returns the full report.
+      // Signed in, the same call can return the full report.
       const token = await accessToken().catch(() => null);
       const headers = { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) };
       const res = await fetch(`${API_BASE}/api/slop`, { method: 'POST', headers, body: JSON.stringify({ url: value }) });

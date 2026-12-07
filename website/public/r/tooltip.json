@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "A small label that appears beside a control on hover or focus. A plain variant for a name and a rich variant with a title, a line of explanation and a shortcut; four sides, with an arrow.",
+  "author": "designlang <https://designlang.app>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/tooltip.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/tooltip.tsx",
+      "content": "\"use client\"\n\n// designlang UI: tooltip.\n// Built on Radix Tooltip (MIT); styling and composition written for the library.\n// A small inverted label beside a control. Plain for a name; rich for a title,\n// a line of explanation and a shortcut. Four sides, with an arrow.\n// `TooltipBubble` is the label alone, as a still picture.\n\nimport * as React from \"react\"\nimport { Tooltip as TooltipPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype Side = \"top\" | \"right\" | \"bottom\" | \"left\"\n\nexport type TooltipText = {\n  /** The label. With nothing else set the tooltip is the plain kind. */\n  title: React.ReactNode\n  /** A line of explanation. Setting this, or `shortcut`, makes the rich kind. */\n  description?: React.ReactNode\n  /** Keys shown as caps, one entry per key. A hint only: bind them yourself. */\n  shortcut?: string[]\n}\n\nconst bubble =\n  \"relative w-max rounded-md bg-foreground text-background shadow-md select-none\"\n\nfunction Text({ title, description, shortcut }: TooltipText) {\n  const keys = shortcut?.length ? (\n    <span className=\"flex shrink-0 gap-1\">\n      {shortcut.map((key) => (\n        <kbd\n          key={key}\n          className=\"inline-grid h-5 min-w-5 place-items-center rounded-[5px] border border-background/40 px-1 font-sans text-[0.6875rem] font-medium\"\n        >\n          {key}\n        </kbd>\n      ))}\n    </span>\n  ) : null\n  if (!description) {\n    return (\n      <span className=\"flex items-center gap-2.5 px-2.5 py-1.5 text-[0.8125rem] font-medium leading-5\">\n        {title}\n        {keys}\n      </span>\n    )\n  }\n  return (\n    <span className=\"grid max-w-64 gap-1 px-3 py-2.5 text-[0.8125rem] leading-snug\">\n      <span className=\"flex items-center justify-between gap-4\">\n        <span className=\"font-semibold\">{title}</span>\n        {keys}\n      </span>\n      <span className=\"text-pretty\">{description}</span>\n    </span>\n  )\n}\n\n/** Wrap the app, or any part of it that has tooltips, once. Sets the delay they share. */\nexport function TooltipProvider({\n  delayDuration = 300,\n  skipDelayDuration = 200,\n  ...props\n}: React.ComponentProps<typeof TooltipPrimitive.Provider>) {\n  return (\n    <TooltipPrimitive.Provider\n      delayDuration={delayDuration}\n      skipDelayDuration={skipDelayDuration}\n      {...props}\n    />\n  )\n}\n\nexport type TooltipProps = TooltipText & {\n  side?: Side\n  align?: \"start\" | \"center\" | \"end\"\n  open?: boolean\n  defaultOpen?: boolean\n  onOpenChange?: (open: boolean) => void\n  className?: string\n  /** The control the tooltip describes: one element that can take focus. */\n  children: React.ReactElement\n}\n\n/** Needs a <TooltipProvider> above it. */\nexport function Tooltip({\n  title,\n  description,\n  shortcut,\n  side = \"top\",\n  align = \"center\",\n  open,\n  defaultOpen,\n  onOpenChange,\n  className,\n  children,\n}: TooltipProps) {\n  return (\n    <TooltipPrimitive.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>\n      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>\n      <TooltipPrimitive.Portal>\n        <TooltipPrimitive.Content\n          data-slot=\"tooltip\"\n          side={side}\n          align={align}\n          sideOffset={6}\n          collisionPadding={8}\n          className={cn(\n            bubble,\n            \"z-50 data-[state=delayed-open]:motion-safe:animate-pack-rise [animation-duration:160ms]\",\n            className\n          )}\n        >\n          <Text title={title} description={description} shortcut={shortcut} />\n          <TooltipPrimitive.Arrow width={12} height={6} className=\"fill-foreground\" />\n        </TooltipPrimitive.Content>\n      </TooltipPrimitive.Portal>\n    </TooltipPrimitive.Root>\n  )\n}\n\n// Where the arrow sits on a still bubble: on the edge facing the control.\nconst arrows: Record<Side, string> = {\n  top: \"left-1/2 top-full -translate-x-1/2 -translate-y-1/2\",\n  bottom: \"bottom-full left-1/2 -translate-x-1/2 translate-y-1/2\",\n  left: \"left-full top-1/2 -translate-x-1/2 -translate-y-1/2\",\n  right: \"right-full top-1/2 translate-x-1/2 -translate-y-1/2\",\n}\n\nexport type TooltipBubbleProps = Omit<React.ComponentProps<\"div\">, \"title\"> &\n  TooltipText & {\n    /** The side of the control the bubble would sit on; the arrow points back at it. */\n    side?: Side\n  }\n\n/** The label alone, as plain markup: for a picture of the tooltip, not for use as one. */\nexport function TooltipBubble({\n  title,\n  description,\n  shortcut,\n  side = \"top\",\n  className,\n  ...props\n}: TooltipBubbleProps) {\n  return (\n    <div data-slot=\"tooltip-bubble\" data-side={side} className={cn(bubble, className)} {...props}>\n      <span aria-hidden=\"true\" className={cn(\"absolute size-2 rotate-45 bg-foreground\", arrows[side])} />\n      <Text title={title} description={description} shortcut={shortcut} />\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Overlays",
+    "client": true
+  }
+}

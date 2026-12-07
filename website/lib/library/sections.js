@@ -1,9 +1,9 @@
 // The Website pack, section by section: the name each has on /packs
-// (lib/packs/offer.js CONTENTS), its file in registry/website-pack, and what
+// (lib/packs/contents.js CONTENTS), its file in registry/website-pack, and what
 // the library page says about it. The registry, the previews and the pages
 // are all built from this list.
 
-import { CONTENTS } from '../packs/offer.js';
+import { CONTENTS } from '../packs/contents.js';
 
 // name on /packs → [slug, exported component, runs in the browser?, one line, keyboard and screen-reader notes]
 const DETAIL = {

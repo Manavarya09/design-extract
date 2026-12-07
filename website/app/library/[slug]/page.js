@@ -9,8 +9,7 @@ import { pageMeta } from '../../../lib/seo/meta.js';
 import { SECTIONS, getSection } from '../../../lib/library/sections.js';
 import { ALL_ITEMS, ALL_GROUPS, getItem } from '../../../lib/library/catalog.js';
 import { isNewEffect } from '../../../lib/library/effects.js';
-import { REGISTRY_URL, installCommand, isFree, FREE_SECTIONS } from '../../../lib/library/registry.js';
-import { OFFER } from '../../../lib/packs/offer.js';
+import { REGISTRY_URL, installCommand } from '../../../lib/library/registry.js';
 import { tabThemes, readabilityRows, sourceOf, themePalettes, posterOf, preloadsOf } from '../../../lib/library/view.js';
 import CopyCmd from '../../components/CopyCmd';
 import { ThemeProvider, Showcase, Card, FitCommand, ReadabilityTable, SideList } from '../LibraryPreview';
@@ -66,7 +65,6 @@ export default async function SectionPage({ params }) {
   const at = row.findIndex((x) => x.slug === s.slug);
   const prev = row[at - 1];
   const next = row[at + 1];
-  const free = !ui && !app && !mo && isFree(s.slug);
   const kindName = app ? 'Mobile app screens' : mo ? 'Motion' : fx ? 'Effects' : 'Components';
   const feel = mo ? resolveFeel(s.feel, Object.fromEntries(s.controls.map((c) => [c.prop, c.default]))) : [];
   // The stage's own files are asked for with the page, so the frame finds
@@ -79,7 +77,6 @@ export default async function SectionPage({ params }) {
   const prompt = promptFor(s, code);
 
   const file = app ? `components/mobile/${s.id}.tsx` : mo ? `components/motion/${s.id}.tsx` : ui ? `components/designlang/${s.slug}.tsx` : s.file.replace('registry/', 'components/');
-  const freeList = FREE_SECTIONS.map((f, i) => <span key={f}>{i ? ', ' : ''}<a href={`/library/${f}`}>{getSection(f).name}</a></span>);
   const inGroup = ALL_ITEMS.filter((x) => x.group === s.group && x.kind === s.kind);
   const here = inGroup.indexOf(s);
   const others = [...inGroup.slice(here + 1), ...inGroup.slice(0, here)].slice(0, 3).map((x) => ({ slug: x.slug, name: x.name, summary: x.summary, group: x.group, kind: x.kind, poster: posterOf(x.slug) }));
@@ -107,45 +104,22 @@ export default async function SectionPage({ params }) {
             </header>
 
             <Showcase slug={s.slug} title={s.name} file={file} lines={lines} app={app} startHeight={app ? 900 : 560} fx={fx || mo ? { name: s.name, component: s.component, controls: s.controls, palette: themePalettes() } : null} motion={mo ? { feel: s.feel, code: s.code, trigger: s.trigger, controls: s.controls } : null}>
-              {free
-                ? <pre tabIndex={0} aria-label={`Source of ${s.name}`}><code>{code}</code></pre>
-                : fx || ui || app || mo
-                  ? <p className="lb-locked">The source ({lines} lines) is not published yet. Free to read: {freeList}.</p>
-                  : <p className="lb-locked">The source ({lines} lines) comes with the <a href="/packs">Website pack</a>. Free to read: {freeList}.</p>}
+              <pre tabIndex={0} aria-label={`Source of ${s.name}`}><code>{code}</code></pre>
             </Showcase>
 
             <div className="lb-ask"><CopyPrompt prompt={prompt} name={s.name} textHref={`/library-prompt/${s.slug}.md`} /></div>
 
             <section className="lb-use" aria-labelledby="lb-use-h">
               <div className="lb-use-get">
-                {free ? (
-                  <>
-                    <h2 id="lb-use-h">Install, free</h2>
-                    <CopyCmd cmd={installCommand(s.slug)} />
-                    <p className="lb-note">Writes <code>{file}</code>{s.kit ? <> and the small kit the effects share (<code>components/effects/lib/fx.ts</code>)</> : null}, and adds the library’s type and corner tokens to your stylesheet. Then <code>import {'{ '}{s.component}{' }'} from "@/{file.replace('.tsx', '')}"</code>.</p>
-                    <h2>Fit it to a brand</h2>
-                    <FitCommand base={REGISTRY_URL} />
-                  </>
-                ) : app ? (
-                  <>
-                    <h2 id="lb-use-h">A preview</h2>
-                    <p className="lb-note lb-lock">Press and type in the phone. Not installable yet.</p>
-                  </>
-                ) : mo ? (
-                  <>
-                    <h2 id="lb-use-h">A preview</h2>
-                    <p className="lb-note lb-lock">Try it, slow it down and copy its timing here. The component is not installable yet.</p>
-                  </>
-                ) : fx || ui ? (
-                  <>
-                    <h2 id="lb-use-h">A preview</h2>
-                    <p className="lb-note lb-lock">Try it here. Not installable yet.</p>
-                  </>
+                <h2 id="lb-use-h">Install, free</h2>
+                <CopyCmd cmd={installCommand(s.slug)} />
+                {app ? (
+                  <p className="lb-note">Writes <code>{file}</code>{s.kit ? <> and the icon file the screens share (<code>components/mobile/lib/icons.tsx</code>)</> : null} into a React Native project that uses NativeWind and has a <code>components.json</code>. Or copy the file from the Code tab. Then <code>import {'{ '}{s.component}{' }'} from "@/{file.replace('.tsx', '')}"</code>.</p>
                 ) : (
                   <>
-                    <h2 id="lb-use-h">In the Website pack</h2>
-                    <p className="lb-note lb-lock">All {SECTIONS.length} sections, fitted to your site, {OFFER.price}.</p>
-                    <a className="lb-buy" href="/packs">Pre-order the pack</a>
+                    <p className="lb-note">Writes <code>{file}</code>{s.kit ? <> and the small kit {mo ? 'the motions' : 'the effects'} share (<code>{mo ? 'components/motion/lib/motion.ts' : 'components/effects/lib/fx.ts'}</code>)</> : null}, and adds the library’s type and corner tokens to your stylesheet. Then <code>import {'{ '}{s.component}{' }'} from "@/{file.replace('.tsx', '')}"</code>.</p>
+                    <h2>Fit it to a brand</h2>
+                    <FitCommand base={REGISTRY_URL} />
                   </>
                 )}
               </div>

@@ -13,12 +13,12 @@ const MENU = [
   ['/read', 'Read a site'],
   ['/projects', 'Projects'],
   ['/brand', 'Your brand'],
-  ['/account/usage', 'Usage & billing'],
+  ['/account/usage', 'Usage'],
   ['/account', 'Settings'],
 ];
 
 export default function AccountButton() {
-  const { enabled, loading, user, credits } = useAccount();
+  const { enabled, loading, user } = useAccount();
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   useEffect(() => {
@@ -33,7 +33,6 @@ export default function AccountButton() {
     return <button type="button" className="nav-account" onClick={() => openPaywall('sign_in')}>Sign in</button>;
   }
   const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email || '';
-  const left = credits && typeof credits.credits_limit === 'number' ? Math.max(0, credits.credits_limit - (credits.credits_used || 0)) : null;
   return (
     <>
     <a className="nav-account pub-dash" href={appHref('/dashboard')}>Dashboard</a>
@@ -44,7 +43,6 @@ export default function AccountButton() {
       {open && (
         <div className="pub-acct-menu" role="menu">
           <p className="pub-acct-name">{name}</p>
-          {left != null && <p className="pub-acct-left">{left} of {credits.credits_limit} credits left</p>}
           {MENU.map(([path, label]) => <a key={path} role="menuitem" href={appHref(path)}>{label}</a>)}
           <button type="button" role="menuitem" onClick={async () => { await signOut(); window.location.reload(); }}>Sign out</button>
         </div>

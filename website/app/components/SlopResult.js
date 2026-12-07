@@ -1,6 +1,7 @@
 // A Slop Score report. The page that was scored sits in a browser frame on the
 // left, the score on the right, and the tells below: every one with evidence
-// and its fix on a paid plan, otherwise a count and a pointer to the free scan,
+// and its fix when the report carries them, otherwise a count and a pointer to
+// the free scan,
 // which names them all with where they are and their fix. No hooks, so the
 // server-rendered share page and the live tool on /slop both use it.
 

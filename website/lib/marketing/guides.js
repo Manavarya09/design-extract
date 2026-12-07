@@ -1,5 +1,4 @@
 import { publicBlocks, publicFaq, isPublicText } from './public-filter.js';
-import { PLANS } from '../plan.js';
 // How-to guides for high-intent searches, rendered by app/guides/[slug]/page.js.
 // Blocks use the same tuples as lib/marketing/docs.js. Every command here is a
 // real designlang CLI command, and every output block was captured by running
@@ -123,7 +122,7 @@ const ALL_GUIDES = [
       ]],
       ['h2', 'Give the tokens to your AI'],
       ['p', 'Tokens in a folder do not change what your AI editor writes. Add `--emit-agent-rules` to write `.cursor/rules/designlang.mdc`, a Claude Code skill and an `agents.md`, or connect the MCP server so the editor can look tokens up while it writes code. The [MCP guide](/guides/cursor-claude-design-system-mcp) covers both.'],
-      ['callout', `The CLI is free and unlimited. designlang Cloud adds saved projects, history, monitoring and a hosted API on top of the same engine, from ${PLANS.pro.price} a month on [Pro](/pricing).`, 'note'],
+      ['callout', 'The CLI is free and open source. The hosted tools on designlang.app add saved projects, history and monitoring on top of the same engine. They are free with a Google account, with a daily limit.', 'note'],
     ],
     faq: [
       ['Is it legal to extract design tokens from someone else’s website?', 'designlang reads the same computed styles any browser shows in DevTools. Colours and spacing values are not usually protected, but logos, brand names and copy are. Use another brand’s tokens to study or prototype, and ship your own brand.'],
@@ -564,10 +563,10 @@ node -e "
       ]],
       ['p', 'Colours are compared in a perceptual colour space, so a shift you cannot see is not reported as a change.'],
       ['h2', 'The hosted version'],
-      ['p', 'Running watchers yourself works for one or two sites. designlang Cloud does the scheduling for you:'],
+      ['p', 'Running watchers yourself works for one or two sites. designlang Cloud does the scheduling for you, free with a Google account, with a daily limit:'],
       ['ul', [
-        `[Monitoring](/monitors) rechecks a URL daily, every 3 days or weekly. When something looks different it reads the page again and only alerts if both reads agree. Pro is ${PLANS.pro.price} a month with ${PLANS.pro.monitors} monitors.`,
-        '[Competitor Watch](/compete) holds your site and up to four competitors, keeps a weekly snapshot of each, shows them side by side and emails a weekly digest of who changed what. It is included in Pro.',
+        `[Monitoring](/monitors) rechecks a URL daily, every 3 days or weekly. When something looks different it reads the page again and only alerts if both reads agree.`,
+        '[Competitor Watch](/compete) holds your site and up to four competitors, keeps a weekly snapshot of each, shows them side by side and emails a weekly digest of who changed what.',
         '[Design intelligence](/intel) turns those readings into a written brief on a competitor’s design system and how it is moving.',
       ]],
     ],

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "The box fills in 100ms and the tick draws itself in 150ms, starting 50ms later. Unchecking pulls the tick back and clears the fill together, in about half the time.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/motion/checkbox.tsx",
+      "type": "registry:component",
+      "target": "@components/motion/checkbox.tsx",
+      "content": "\"use client\"\n\n// designlang motion: Checkbox.\n// Written for the library; no third-party code.\n// A checkbox that fills first and then draws its tick: the box takes its\n// colour in 100ms and the tick is drawn from its short stroke to its long one,\n// starting a moment later, so the two read as one quick gesture. Unchecking\n// is quicker: the tick is pulled back and the fill goes together. It is the\n// browser's own checkbox with its look replaced, so the keyboard, forms and\n// screen readers get the real thing, and the motion is CSS only. With reduced\n// motion the box and the tick change at once.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type MotionCheckboxProps = Omit<React.ComponentProps<\"input\">, \"type\"> & {\n  /** Milliseconds the box takes to fill. */\n  duration?: number\n  /** Milliseconds the tick takes to draw. */\n  tickDuration?: number\n  /** Milliseconds the tick waits after the fill starts. */\n  delay?: number\n  /** Milliseconds to uncheck. Keep it under the others. */\n  exitDuration?: number\n  /** The tick's curve, as CSS. An ease-out: it should start fast. */\n  easing?: string\n}\n\nexport function MotionCheckbox({ duration = 100, tickDuration = 150, delay = 50, exitDuration = 80, easing = \"ease-out\", className, style, ...props }: MotionCheckboxProps) {\n  return (\n    <span\n      style={{ \"--fill\": `${duration}ms`, \"--tick\": `${tickDuration}ms`, \"--wait\": `${delay}ms`, \"--out\": `${exitDuration}ms`, \"--ease\": easing, ...style } as React.CSSProperties}\n      className={cn(\"relative inline-grid size-5 shrink-0\", className)}\n    >\n      <input\n        {...props}\n        type=\"checkbox\"\n        className={cn(\n          \"peer m-0 size-5 cursor-pointer appearance-none rounded-[min(var(--radius-button),0.375rem)] border border-input bg-background\",\n          // Unchecked: how long leaving takes. Checked: how long the fill takes. The edge\n          // keeps its colour, so the box is found even where the accent is pale.\n          \"transition-[background-color] duration-(--out) ease-out checked:bg-primary checked:duration-(--fill) motion-reduce:transition-none\",\n          \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50\"\n        )}\n      />\n      {/* The tick is one stroke of length 1; the offset says how much of it is still to draw. */}\n      <svg\n        viewBox=\"0 0 20 20\"\n        aria-hidden=\"true\"\n        data-motion-track=\"\"\n        className={cn(\n          \"pointer-events-none absolute inset-0 size-full text-primary-foreground [stroke-dasharray:1_1.1] [stroke-dashoffset:1.02]\",\n          \"transition-[stroke-dashoffset] duration-(--out) ease-(--ease) motion-reduce:transition-none\",\n          \"peer-checked:[stroke-dashoffset:0] peer-checked:delay-(--wait) peer-checked:duration-(--tick)\"\n        )}\n      >\n        <path d=\"M5.5 10.4l3 3.1 6-7\" pathLength={1} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n      </svg>\n    </span>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "categories": [
+    "motion"
+  ],
+  "meta": {
+    "group": "Tabs and form controls",
+    "client": true
+  }
+}

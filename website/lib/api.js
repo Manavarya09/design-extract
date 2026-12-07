@@ -1,9 +1,7 @@
-// The public site's API client. Browser reads go to the API server: one free
-// read without an account, FREE_RUNS more once signed in. When those are used the
-// site points to the free CLI. Checkout starts here; everything else paid
-// lives in the app (app.designlang.app).
+// The public site's API client. Browser reads go to the API server, which
+// sets how many a person gets in a day; past that the site points to the free
+// CLI.
 import { supabase } from './supabase-browser.js';
-import { FREE_RUNS } from './plan.js';
 
 export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE || '').replace(/\/$/, '');
 export const LIVE_API = !!API_BASE;
@@ -24,11 +22,10 @@ export async function apiFetch(path, init = {}) {
 
 export const PAYWALL_EVENT = 'designlang:paywall';
 
-// Why the public site's sign-in dialog was opened: 'sign_in' (more free
-// reads), 'subscribe' (to buy a plan), 'claim' (the founding offer) or 'prompt'
-// (to copy a library brief). The last three return to the same page after
-// sign-in so the person carries on where they were.
-export const SIGN_IN_REASONS = Object.freeze(['sign_in', 'subscribe', 'claim', 'prompt']);
+// Why the public site's sign-in dialog was opened: 'sign_in' (to use the
+// hosted tools) or 'prompt' (to copy a library brief), which returns to the
+// same page after sign-in so the person carries on where they were.
+export const SIGN_IN_REASONS = Object.freeze(['sign_in', 'prompt']);
 
 // Opens the sign-in dialog. Other reasons (the app's walls) do nothing here.
 export function openPaywall(reason = 'sign_in', { plan } = {}) {
@@ -48,10 +45,10 @@ export async function paywallFrom(res, url = '') {
   const cli = `npx designlang ${hostOf(url)}`;
   if (code === 'anon_limit' || code === 'sign_in') {
     openPaywall('sign_in');
-    return { error: `Sign in for ${FREE_RUNS} more free reads, or run it in your terminal: ${cli}` };
+    return { error: `Sign in to keep going. It is free. Or run it in your terminal: ${cli}` };
   }
   if (['subscribe', 'quota', 'pro_only', 'pro_required'].includes(code)) {
-    return { error: `You’ve used your free browser reads. Every site is free in your terminal: ${cli}` };
+    return { error: `You have reached today’s limit for the hosted tools. It resets tomorrow, and every site is free in your terminal: ${cli}` };
   }
   return null;
 }

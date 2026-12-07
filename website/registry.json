@@ -12808,6 +12808,1146 @@
       }
     },
     {
+      "name": "mobile-create-account",
+      "type": "registry:ui",
+      "title": "Create account",
+      "description": "Name, email and password fields with a four-bar strength meter and a checklist that ticks as you type, a terms checkbox, and a Create account button that stays off until everything passes.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/create-account.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/create-account.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Onboarding and sign in",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-permission-prompt",
+      "type": "registry:ui",
+      "title": "Permission prompt",
+      "description": "A screen shown before the phone's own notification prompt: a drawn phone with an example notification, three reasons with icons, an Allow notifications button and Not now. Once allowed it shows a confirmation and a Continue button.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/permission-prompt.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/permission-prompt.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Onboarding and sign in",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-sign-in",
+      "type": "registry:ui",
+      "title": "Sign in",
+      "description": "Email and password with show and hide, checks on both fields, a waiting state, a place for the server's message, and an optional Face ID button.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/sign-in.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/sign-in.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Onboarding and sign in",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-verify-code",
+      "type": "registry:ui",
+      "title": "Verify code",
+      "description": "Six boxes for a code sent by email or text, filled from the screen's own number keys, with a Verify button, a resend line that counts down, and a message when the code is wrong.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/verify-code.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/verify-code.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Onboarding and sign in",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-welcome",
+      "type": "registry:ui",
+      "title": "Welcome",
+      "description": "A first-run tour: a tall accent panel holding a drawing for each page made of layered cards with tilt and shadow (a day of bookings, two reminder texts and a reply, a week's chart with a floating figure), a skip button, page dots that stretch for the open page, a large heading and body, back and next buttons that turn into Get started, and a sign-in link. A photograph can take the drawing's place.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/welcome.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/welcome.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Onboarding and sign in",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-fitness-today",
+      "type": "registry:ui",
+      "title": "Fitness today",
+      "description": "A day of activity: a week strip of small rings to pick a day, three large concentric rings with the move total in the middle, the three numbers in columns, calories by the hour as a bar chart with the busiest hour picked out, heart rate and steps tiles, and a start button.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/fitness-today.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/fitness-today.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-food-home",
+      "type": "registry:ui",
+      "title": "Food home",
+      "description": "A food delivery home screen: the delivery address and bag, a search field, category chips, a sideways row of offer cards, each with a photograph beside its words, a list of restaurants with a photograph, rating, time and fee (drawn food stands in where no photograph is given), and a tab bar.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/food-home.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/food-home.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-habit-tracker",
+      "type": "registry:ui",
+      "title": "Habit tracker",
+      "description": "A habit tracker: the current streak set very large on an inverted panel with a ring of today's progress, seventeen weeks of days as a shaded heat grid with month labels and a key, and today's habits as rows that tick off, each with its last seven days drawn as a strip.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/habit-tracker.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/habit-tracker.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-money-home",
+      "type": "registry:ui",
+      "title": "Money home",
+      "description": "A banking home built around the balance: the amount set large with its cents dropped back, the change over the picked range, a smooth balance chart with a marked end point, a range control, three actions, the month's spending as one segmented bar against the budget, and recent payments.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/money-home.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/money-home.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-reading-home",
+      "type": "registry:ui",
+      "title": "Reading home",
+      "description": "A reading app's home: the current book as a drawn cover tilted over a second one, with the share read set large, a progress bar, the time left and a Continue button; the year's goal as a row of book spines that fill as books are finished; minutes read each day this week; and a shelf of drawn covers to start next.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/reading-home.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/reading-home.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-smart-home",
+      "type": "registry:ui",
+      "title": "Smart home",
+      "description": "A smart home screen built around one dial: a room picker, a 270 degree thermostat with tick marks, the set temperature set large in the middle, a marker for the room's temperature and large minus and plus buttons, the room's devices as tiles that turn dark when switched on, and a row of scenes.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/smart-home.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/smart-home.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-calendar-day",
+      "type": "registry:ui",
+      "title": "Calendar day",
+      "description": "A day in a calendar: the date set large beside the weekday and how much of the day is booked, a week strip with the open day as a tall dark pill and dots on busy days, and an hour timeline with events drawn to their length in three weights, the people going as overlapping initials, a labelled line for the time now, and a floating add button.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/calendar-day.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/calendar-day.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Lists and search",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-inbox",
+      "type": "registry:ui",
+      "title": "Inbox",
+      "description": "A mail inbox with a large title, an All, Unread and Flagged switch that filters the list, and rows showing the sender's initials, subject, one line of the message, the time, an unread dot and a flag button. A Compose button stays at the bottom right.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/inbox.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/inbox.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Lists and search",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-notifications",
+      "type": "registry:ui",
+      "title": "Notifications",
+      "description": "Notifications under Today and Earlier headings, each with an icon tile, a title, a line of detail, the time and an unread dot. Mark all as read clears the dots, and an invitation row has Accept and Decline buttons.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/notifications.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/notifications.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Lists and search",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-search",
+      "type": "registry:ui",
+      "title": "Search",
+      "description": "A search field with a clear button, category chips, recent searches that can be removed, and a list of books that narrows as you type. When nothing matches it says so and offers to clear the search.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/search.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/search.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Lists and search",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-article",
+      "type": "registry:ui",
+      "title": "Article",
+      "description": "A reading screen: a header with back, a text size control, bookmark and share, then the category, title, author row, a lead photograph (a drawn picture when none is given) and body paragraphs with one pull quote. The text size control moves the body between three sizes.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/article.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/article.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-boarding-pass",
+      "type": "registry:ui",
+      "title": "Boarding pass",
+      "description": "A boarding pass at the front of a stack of trips: the airport codes set large either side of a dashed route with a plane, a perforated tear line with cut-out notches, the seat picked out beside the passenger, date, gate, boarding time and group, a drawn bar code with the booking reference, and the next two trips peeking out behind, which can be pressed to bring them forward.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/boarding-pass.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/boarding-pass.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-meal-detail",
+      "type": "registry:ui",
+      "title": "Meal detail",
+      "description": "A dish in a food ordering app: a round photograph of the bowl lifted off an accent panel with a shadow, the name set large with its price, rating, calories and time in one strip, a size choice, extras as pills that tick on, the macros as one segmented bar, and a bottom bar with a quantity stepper and an Add to bag button that carries the running total.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/meal-detail.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/meal-detail.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-now-playing",
+      "type": "registry:ui",
+      "title": "Now playing",
+      "description": "A music player built around the cover: a large photograph with the next two covers stacked behind it, the title set large with a like button, a waveform that fills as the track plays, shuffle, previous, a large play button, next and repeat, and a foot with the speaker in use and the next track.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/now-playing.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/now-playing.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-order-tracking",
+      "type": "registry:ui",
+      "title": "Order tracking",
+      "description": "A delivery in progress: a drawn map with the route and the courier, an arrival card, a four-step timeline, an order summary that opens, and the courier with call and message buttons fixed at the bottom.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/order-tracking.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/order-tracking.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-place-detail",
+      "type": "registry:ui",
+      "title": "Place detail",
+      "description": "A page for a cafe: a drawn map tile with a pin, the name, rating and open-now line, a row of Directions, Call, Save and Share, a strip of photographs that scrolls sideways, the address, opening hours that expand, and two reviews.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/place-detail.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/place-detail.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-product-detail",
+      "type": "registry:ui",
+      "title": "Product detail",
+      "description": "A shop product page: a drawn lamp that takes the picked colour, name, price and rating, colour and size pickers, a short description, and a bottom bar with a quantity stepper and Add to bag.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/product-detail.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/product-detail.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-sleep-report",
+      "type": "registry:ui",
+      "title": "Sleep report",
+      "description": "A night of sleep: the hours set very large beside a score ring, a stage chart that steps between awake, REM, light and deep sleep across the night with a time axis, the four stages as tiles with their share, and the week's bedtimes as floating bars from bed to wake that pick a night.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/sleep-report.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/sleep-report.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-trip-summary",
+      "type": "registry:ui",
+      "title": "Trip summary",
+      "description": "A ride receipt: a drawn route map with start and end markers, the date, distance and duration, the fare lines with a total, the driver with a five-star rating, and a tip chooser with three amounts and Other.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/trip-summary.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/trip-summary.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-cart",
+      "type": "registry:ui",
+      "title": "Cart",
+      "description": "A shopping bag: items with drawn product art, a quantity stepper and a remove button, a promo code field, a summary of subtotal, delivery and total, and a check out button that stays at the bottom. Shows an empty state when the last item is removed.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/cart.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/cart.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Shopping and payments",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-checkout",
+      "type": "registry:ui",
+      "title": "Checkout",
+      "description": "A one-screen checkout: the delivery address with a change link, delivery speeds and saved cards to pick from, an order summary that follows the chosen speed, and a pay button with the total that stays at the bottom and shows a waiting state.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/checkout.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/checkout.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Shopping and payments",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-payment-success",
+      "type": "registry:ui",
+      "title": "Payment success",
+      "description": "A payment confirmation: a drawn check mark badge, the amount and who it went to, a receipt card with labelled rows, a dashed tear line and a breakdown that opens, and Share receipt and Done buttons.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/payment-success.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/payment-success.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Shopping and payments",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-plans",
+      "type": "registry:ui",
+      "title": "Plans",
+      "description": "A subscription screen with a close button, a short heading, three benefits and a choice of yearly or monthly, where yearly shows its saving. Under the Start free trial button are the price for the picked plan, how it renews in plain words, and Restore purchase.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/plans.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/plans.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Shopping and payments",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-send-money",
+      "type": "registry:ui",
+      "title": "Send money",
+      "description": "Pick a person from a row of initials avatars, type an amount on the screen's own number keypad, add a note and send. The balance line warns when the amount is more than the balance, and the Send button is off at zero.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/send-money.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/send-money.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Shopping and payments",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-wallet-cards",
+      "type": "registry:ui",
+      "title": "Wallet cards",
+      "description": "A wallet of payment cards filed in a stack: the cards behind show their top edge and come forward when pressed, the front card is drawn at real card proportions with its chip, contactless mark and a frozen badge, then the month's spending against the limit, freeze, details and limits tiles, and the card's recent payments.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/wallet-cards.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/wallet-cards.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Shopping and payments",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-chat-list",
+      "type": "registry:ui",
+      "title": "Chat list",
+      "description": "A list of conversations: a large title with a new message button, a search field that filters by name, a row of people who are active now, a pinned section, and rows with the last message, the time and an unread count.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/chat-list.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/chat-list.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Messaging",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-chat-thread",
+      "type": "registry:ui",
+      "title": "Chat thread",
+      "description": "A conversation with rich messages: grouped bubbles with tails, a reaction, two photographs side by side, a shared place drawn as a small map with a route and pin, a plan card with initials of who is going and Going or Can't buttons, a voice note with a waveform, a read receipt, a typing indicator, and a composer whose mic turns into send.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/chat-thread.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/chat-thread.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Messaging",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-edit-profile",
+      "type": "registry:ui",
+      "title": "Edit profile",
+      "description": "Cancel and Save in the header, with Save off until something changes. Below are the picture with Change photo, fields for name, username and bio, and a link row; the username says whether it is available and the bio counts its characters against a limit.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/edit-profile.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/edit-profile.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Profile and settings",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-profile",
+      "type": "registry:ui",
+      "title": "Profile",
+      "description": "A profile page: an accent cover with share and settings buttons, a large initials avatar that overlaps it, the name set large with the handle and bio, three figures in columns, Posts and Saved tabs with an underline, a mosaic of pictures that opens with one large tile beside two small ones, and a bottom bar with a raised new-post button.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/profile.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/profile.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Profile and settings",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-settings",
+      "type": "registry:ui",
+      "title": "Settings",
+      "description": "An account row with initials, then groups for notifications, appearance, privacy and about. Rows open a screen and show the current value, or carry a switch, and Sign out sits in its own card at the end.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/settings.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/settings.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Profile and settings",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "A first-use screen inside an app shell with a title header and a bottom tab bar: a drawn picture, a heading, one sentence, a main button and a second link. Props choose the icon, the words and the actions.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/empty-state.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/empty-state.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "States",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-loading-skeleton",
+      "type": "registry:ui",
+      "title": "Loading skeleton",
+      "description": "A feed in its loading state, built from muted blocks: a header, a row of stories and two cards. A loaded prop fills the same boxes with the real content, each card with a photograph or a drawing when it has none, so nothing moves when it arrives. Nothing is animated.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/loading-skeleton.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/loading-skeleton.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "States",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-no-connection",
+      "type": "registry:ui",
+      "title": "No connection",
+      "description": "An offline screen: a drawn wifi sign with a line through it, what happened and what still works, a Try again button with a waiting state, and two things saved on the phone that can still be opened.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/no-connection.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/no-connection.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "States",
+        "client": true
+      }
+    },
+    {
       "name": "theme-stripe",
       "type": "registry:theme",
       "title": "Stripe fitting",

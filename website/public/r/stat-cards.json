@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stat-cards",
+  "type": "registry:ui",
+  "title": "Stat cards",
+  "description": "Tiles for headline numbers: a label, a value in tabular figures, the change against the last period, and a sparkline drawn in SVG from a series. One tile can be picked out in inverted colours; comfortable and compact densities, as separate tiles or joined into one strip.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/stat-cards.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/stat-cards.tsx",
+      "content": "// designlang UI: stat cards.\n// Written for the library; no third-party code. Tiles for headline numbers:\n// a label, a value in tabular figures, the change against the last period\n// said in words with an arrow, and a sparkline drawn in SVG from a series.\n// One tile can be picked out in inverted colours; two densities.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type StatChange = {\n  direction: \"up\" | \"down\" | \"flat\"\n  /** How much, without the direction: \"12%\", \"3\". Leave out when flat. */\n  value?: string\n  /** What it is compared with: \"on last week\". */\n  label?: string\n}\n\nexport type StatCardProps = Omit<React.ComponentProps<\"div\">, \"children\"> & {\n  label: string\n  value: string\n  /** A small unit after the value: \"days\", \"%\". */\n  unit?: string\n  change?: StatChange\n  /** Numbers for the sparkline, oldest first. */\n  series?: number[]\n  /** What the sparkline shows, for screen readers. A plain summary is written if left out. */\n  seriesLabel?: string\n  /** Inverted colours, for the one tile that matters most. */\n  emphasis?: boolean\n  density?: \"comfortable\" | \"compact\"\n}\n\nconst words = { up: \"Up\", down: \"Down\", flat: \"No change\" }\n\nconst arrows = {\n  up: \"M3.5 8.5 8.5 3.5M4.5 3.5h4v4\",\n  down: \"M3.5 3.5 8.5 8.5M4.5 8.5h4v-4\",\n  flat: \"M2.5 6h7\",\n}\n\nexport function StatCard({\n  label,\n  value,\n  unit,\n  change,\n  series,\n  seriesLabel,\n  emphasis = false,\n  density = \"comfortable\",\n  className,\n  ...props\n}: StatCardProps) {\n  const id = React.useId()\n  const compact = density === \"compact\"\n  const quiet = emphasis ? \"\" : \"text-muted-foreground\"\n\n  const changeLine = change ? (\n    <p data-slot=\"stat-change\" className={cn(\"flex items-center gap-1.5\", compact ? \"text-xs\" : \"text-sm\")}>\n      <span\n        aria-hidden=\"true\"\n        className={cn(\n          \"grid shrink-0 place-items-center rounded-full border\",\n          compact ? \"size-4\" : \"size-5\",\n          emphasis ? \"border-background/40\" : \"border-input\"\n        )}\n      >\n        <svg viewBox=\"0 0 12 12\" className={compact ? \"size-2.5\" : \"size-3\"} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n          <path d={arrows[change.direction]} />\n        </svg>\n      </span>\n      <span className=\"min-w-0\">\n        <span className=\"font-medium tabular-nums\">\n          {words[change.direction]}\n          {change.value ? ` ${change.value}` : \"\"}\n        </span>\n        {change.label ? <span className={quiet}> {change.label}</span> : null}\n      </span>\n    </p>\n  ) : null\n\n  const spark = series && series.length > 1 ? (\n    <Sparkline\n      series={series}\n      label={seriesLabel}\n      emphasis={emphasis}\n      className={compact ? \"h-9 w-24 shrink-0\" : \"mt-auto h-12\"}\n    />\n  ) : null\n\n  return (\n    <div\n      role=\"group\"\n      aria-labelledby={id}\n      data-slot=\"stat-card\"\n      data-emphasis={emphasis || undefined}\n      className={cn(\n        \"relative flex min-w-0 flex-col rounded-card border\",\n        compact ? \"p-4\" : \"p-5\",\n        emphasis\n          ? \"border-foreground bg-foreground text-background\"\n          : \"border-border bg-card text-card-foreground\",\n        className\n      )}\n      {...props}\n    >\n      <div className={cn(\"flex min-w-0 justify-between gap-4\", compact ? \"items-end\" : \"flex-col\")}>\n        <div className=\"min-w-0\">\n          <p id={id} data-slot=\"stat-label\" className={cn(\"text-sm\", quiet, emphasis && \"font-medium\")}>\n            {label}\n          </p>\n          <p\n            data-slot=\"stat-value\"\n            className={cn(\n              \"flex items-baseline gap-1.5 font-pack-display tracking-display tabular-nums\",\n              compact ? \"mt-1.5 text-2xl leading-none\" : \"mt-3 text-4xl leading-none\"\n            )}\n          >\n            {value}\n            {unit ? (\n              <span className={cn(\"text-sm font-normal tracking-normal\", quiet)}>{unit}</span>\n            ) : null}\n          </p>\n        </div>\n        {compact ? spark : null}\n      </div>\n      {changeLine ? <div className=\"mt-3\">{changeLine}</div> : null}\n      {compact || !spark ? null : <div className=\"flex flex-1 flex-col pt-5\">{spark}</div>}\n    </div>\n  )\n}\n\nexport type SparklineProps = Omit<React.ComponentProps<\"div\">, \"children\"> & {\n  series: number[]\n  /** What the line shows, for screen readers. */\n  label?: string\n  /** Set when it sits on the inverted fill. */\n  emphasis?: boolean\n}\n\n/** A small trend line with a soft fill under it and a dot on the latest value. */\nexport function Sparkline({ series, label, emphasis = false, className, ...props }: SparklineProps) {\n  const min = Math.min(...series)\n  const max = Math.max(...series)\n  const span = max - min || 1\n  // The drawing is 100 wide and 32 tall and is stretched to its box; the\n  // line keeps its thickness. 4 units are kept clear above and below.\n  const points = series.map((v, i) => [\n    (i / (series.length - 1)) * 100,\n    28 - ((v - min) / span) * 24,\n  ])\n  const line = points.map(([x, y], i) => `${i ? \"L\" : \"M\"}${x.toFixed(2)} ${y.toFixed(2)}`).join(\"\")\n  const last = points[points.length - 1]\n  const first = series[0]\n  const latest = series[series.length - 1]\n  const summary =\n    label ??\n    `Trend over ${series.length} periods: ${latest > first ? \"rising\" : latest < first ? \"falling\" : \"level\"}, from ${first} to ${latest}.`\n\n  return (\n    <div data-slot=\"sparkline\" className={cn(\"relative pr-1.5\", className)} {...props}>\n      <span className=\"sr-only\">{summary}</span>\n      <div aria-hidden=\"true\" className=\"relative size-full\">\n        <svg viewBox=\"0 0 100 32\" preserveAspectRatio=\"none\" className=\"block size-full overflow-visible\" fill=\"none\">\n          <path d={`${line}L100 32L0 32Z`} className=\"fill-current opacity-10\" />\n          <path d={line} stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" vectorEffect=\"non-scaling-stroke\" />\n        </svg>\n        <span\n          className={cn(\n            \"absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-primary\",\n            emphasis ? \"border-foreground\" : \"border-card\"\n          )}\n          style={{ left: `${last[0]}%`, top: `${(last[1] / 32) * 100}%` }}\n        />\n      </div>\n    </div>\n  )\n}\n\nexport type StatCardsProps = Omit<React.ComponentProps<\"div\">, \"children\"> & {\n  items?: StatCardProps[]\n  density?: \"comfortable\" | \"compact\"\n  /** One panel with hairlines between the tiles, instead of separate tiles. */\n  joined?: boolean\n  /** Tiles in a row on a wide screen. */\n  columns?: 2 | 3 | 4\n  children?: React.ReactNode\n}\n\nconst cols = {\n  2: \"sm:grid-cols-2\",\n  3: \"sm:grid-cols-2 lg:grid-cols-3\",\n  4: \"sm:grid-cols-2 lg:grid-cols-4\",\n}\n\n/** A responsive grid of tiles. Pass `items`, or put your own `StatCard`s inside. */\nexport function StatCards({\n  items,\n  density = \"comfortable\",\n  joined = false,\n  columns = 4,\n  className,\n  children,\n  ...props\n}: StatCardsProps) {\n  return (\n    <div\n      data-slot=\"stat-cards\"\n      className={cn(\n        \"grid grid-cols-1\",\n        cols[columns],\n        joined\n          ? \"gap-px overflow-hidden rounded-card border border-border bg-border\"\n          : density === \"compact\"\n            ? \"gap-3\"\n            : \"gap-4\",\n        className\n      )}\n      {...props}\n    >\n      {items?.map((item) => (\n        <StatCard\n          key={item.label}\n          density={density}\n          {...item}\n          className={cn(joined && \"rounded-none border-0\", item.className)}\n        />\n      ))}\n      {children}\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Data display",
+    "client": false
+  }
+}

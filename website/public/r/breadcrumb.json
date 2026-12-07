@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "breadcrumb",
+  "type": "registry:ui",
+  "title": "Breadcrumb",
+  "description": "A trail of links with drawn chevron or slash separators and the current page marked. A long trail folds its middle into a button that opens a menu of the hidden pages; compose the parts or pass a list to BreadcrumbTrail.",
+  "author": "designlang <https://designlang.app>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/breadcrumb.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/breadcrumb.tsx",
+      "content": "\"use client\"\n\n// designlang UI: breadcrumb.\n// Built on Radix DropdownMenu and Slot (MIT); styling and composition written for the library.\n// A trail of links in an ordered list with drawn separators and the current\n// page marked. A long trail folds its middle into a \"more\" button that opens\n// a menu of the hidden pages. Compose the parts, or hand `BreadcrumbTrail` a\n// list and let it fold the middle for you.\n\nimport * as React from \"react\"\nimport { DropdownMenu, Slot } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst focus =\n  \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n\nexport function Breadcrumb({\n  \"aria-label\": label = \"Breadcrumb\",\n  className,\n  ...props\n}: React.ComponentProps<\"nav\">) {\n  return (\n    <nav\n      data-slot=\"breadcrumb\"\n      aria-label={label}\n      className={cn(\"min-w-0\", className)}\n      {...props}\n    />\n  )\n}\n\nexport function BreadcrumbList({ className, ...props }: React.ComponentProps<\"ol\">) {\n  return (\n    <ol\n      data-slot=\"breadcrumb-list\"\n      className={cn(\n        \"flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport function BreadcrumbItem({ className, ...props }: React.ComponentProps<\"li\">) {\n  return (\n    <li\n      data-slot=\"breadcrumb-item\"\n      className={cn(\"inline-flex min-w-0 items-center gap-1.5\", className)}\n      {...props}\n    />\n  )\n}\n\nexport type BreadcrumbLinkProps = React.ComponentProps<\"a\"> & {\n  /** Renders the child (a router link, say) with the link's look. */\n  asChild?: boolean\n}\n\nexport function BreadcrumbLink({ asChild, className, ...props }: BreadcrumbLinkProps) {\n  const Comp = asChild ? Slot.Root : \"a\"\n  return (\n    <Comp\n      data-slot=\"breadcrumb-link\"\n      className={cn(\n        \"inline-flex min-w-0 items-center gap-1.5 rounded-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0\",\n        focus,\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport function BreadcrumbPage({ className, ...props }: React.ComponentProps<\"span\">) {\n  return (\n    <span\n      data-slot=\"breadcrumb-page\"\n      aria-current=\"page\"\n      className={cn(\"truncate font-medium text-foreground\", className)}\n      {...props}\n    />\n  )\n}\n\nexport type BreadcrumbSeparatorProps = React.ComponentProps<\"li\"> & {\n  mark?: \"chevron\" | \"slash\"\n}\n\nexport function BreadcrumbSeparator({\n  mark = \"chevron\",\n  className,\n  children,\n  ...props\n}: BreadcrumbSeparatorProps) {\n  return (\n    <li\n      data-slot=\"breadcrumb-separator\"\n      role=\"presentation\"\n      aria-hidden=\"true\"\n      className={cn(\"inline-flex text-muted-foreground\", className)}\n      {...props}\n    >\n      {children ?? (\n        <svg\n          viewBox=\"0 0 16 16\"\n          className=\"size-3.5\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"1.5\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n        >\n          <path d={mark === \"slash\" ? \"M10 2.5 6 13.5\" : \"m6 3.5 4.5 4.5L6 12.5\"} />\n        </svg>\n      )}\n    </li>\n  )\n}\n\nexport type BreadcrumbCrumb = {\n  label: string\n  href: string\n  icon?: React.ReactNode\n}\n\nconst rowLook =\n  \"flex h-8 cursor-pointer items-center gap-2 rounded-button px-2.5 text-sm text-popover-foreground outline-none select-none\"\n\n/** The menu's surface on its own, so it can also be shown as a still picture. */\nexport function BreadcrumbMenuPanel({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"breadcrumb-menu\"\n      className={cn(\n        \"min-w-44 rounded-card border border-border bg-popover p-1 text-popover-foreground shadow-xl\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\n/** One row of the menu as plain markup, for a still picture of the open menu. */\nexport function BreadcrumbMenuRow({\n  highlighted,\n  className,\n  ...props\n}: React.ComponentProps<\"div\"> & { highlighted?: boolean }) {\n  return (\n    <div\n      className={cn(rowLook, highlighted && \"bg-foreground text-background\", className)}\n      {...props}\n    />\n  )\n}\n\nexport type BreadcrumbCollapsedProps = {\n  /** The pages folded away, nearest the root first. */\n  items: BreadcrumbCrumb[]\n  /** What the button is called. */\n  label?: string\n  className?: string\n}\n\n/** The folded middle of a long trail: a button that opens a menu of links. */\nexport function BreadcrumbCollapsed({\n  items,\n  label,\n  className,\n}: BreadcrumbCollapsedProps) {\n  return (\n    <DropdownMenu.Root>\n      <DropdownMenu.Trigger\n        data-slot=\"breadcrumb-collapsed\"\n        aria-label={label ?? `Show ${items.length} more pages`}\n        className={cn(\n          \"inline-flex h-6 w-8 cursor-pointer items-center justify-center rounded-button border border-input bg-background text-foreground hover:bg-card data-[state=open]:border-foreground data-[state=open]:bg-foreground data-[state=open]:text-background\",\n          focus,\n          className\n        )}\n      >\n        <Dots />\n      </DropdownMenu.Trigger>\n      <DropdownMenu.Portal>\n        <DropdownMenu.Content align=\"start\" sideOffset={6} asChild>\n          <BreadcrumbMenuPanel className=\"z-50 data-[state=open]:motion-safe:animate-pack-rise\">\n            {items.map((item) => (\n              <DropdownMenu.Item key={item.href} asChild>\n                <a\n                  href={item.href}\n                  className={cn(\n                    rowLook,\n                    \"data-[highlighted]:bg-foreground data-[highlighted]:text-background [&_svg]:size-4\"\n                  )}\n                >\n                  {item.icon}\n                  {item.label}\n                </a>\n              </DropdownMenu.Item>\n            ))}\n          </BreadcrumbMenuPanel>\n        </DropdownMenu.Content>\n      </DropdownMenu.Portal>\n    </DropdownMenu.Root>\n  )\n}\n\nfunction Dots() {\n  return (\n    <svg aria-hidden=\"true\" viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"currentColor\">\n      <circle cx=\"3.5\" cy=\"8\" r=\"1.15\" />\n      <circle cx=\"8\" cy=\"8\" r=\"1.15\" />\n      <circle cx=\"12.5\" cy=\"8\" r=\"1.15\" />\n    </svg>\n  )\n}\n\nexport type BreadcrumbTrailProps = Omit<React.ComponentProps<\"nav\">, \"children\"> & {\n  /** Root first; the last one is the current page. */\n  items: BreadcrumbCrumb[]\n  /** The most crumbs to show before the middle folds. At least 2. */\n  max?: number\n  mark?: \"chevron\" | \"slash\"\n}\n\n/** A whole trail from a list. Past `max` crumbs, the middle becomes a menu. */\nexport function BreadcrumbTrail({\n  items,\n  max = 4,\n  mark,\n  ...props\n}: BreadcrumbTrailProps) {\n  const fold = items.length > Math.max(2, max)\n  const tail = Math.max(2, max) - 1\n  const hidden = fold ? items.slice(1, items.length - tail) : []\n  const shown = fold ? [items[0], ...items.slice(items.length - tail)] : items\n  return (\n    <Breadcrumb {...props}>\n      <BreadcrumbList>\n        {shown.map((item, index) => {\n          const last = index === shown.length - 1\n          return (\n            <React.Fragment key={item.href}>\n              <BreadcrumbItem>\n                {last ? (\n                  <BreadcrumbPage>{item.label}</BreadcrumbPage>\n                ) : (\n                  <BreadcrumbLink href={item.href}>\n                    {item.icon}\n                    <span className=\"truncate\">{item.label}</span>\n                  </BreadcrumbLink>\n                )}\n              </BreadcrumbItem>\n              {last ? null : <BreadcrumbSeparator mark={mark} />}\n              {fold && index === 0 ? (\n                <>\n                  <BreadcrumbItem>\n                    <BreadcrumbCollapsed items={hidden} />\n                  </BreadcrumbItem>\n                  <BreadcrumbSeparator mark={mark} />\n                </>\n              ) : null}\n            </React.Fragment>\n          )\n        })}\n      </BreadcrumbList>\n    </Breadcrumb>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Navigation",
+    "client": true
+  }
+}

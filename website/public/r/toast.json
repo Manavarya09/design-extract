@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "Short messages that stack in a corner and leave on their own: plain, success and problem kinds told apart by icon and wording, each with an optional action such as Undo and a close button. Fired from anywhere with toast().",
+  "author": "designlang <https://designlang.app>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/toast.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/toast.tsx",
+      "content": "\"use client\"\n\n// designlang UI: toast.\n// Built on Radix Toast (MIT); styling and composition written for the library.\n// Short messages that stack in a corner and leave on their own. Put one\n// <Toaster /> in the app and call toast() from anywhere. Three kinds, told\n// apart by icon and wording rather than colour: plain, success and problem.\n// `ToastCard` is one message as plain markup, for a still picture.\n\nimport * as React from \"react\"\nimport { Toast as ToastPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type ToastVariant = \"plain\" | \"success\" | \"problem\"\n\nexport type ToastOptions = {\n  title: React.ReactNode\n  description?: React.ReactNode\n  variant?: ToastVariant\n  /** One button, such as Undo. `altText` says how else to do it, for screen readers. */\n  action?: { label: string; onClick: () => void; altText?: string }\n  /** Milliseconds on screen. Problems stay twice as long unless you set this. */\n  duration?: number\n}\n\ntype ToastEntry = ToastOptions & { id: string }\n\n// A small store outside React, so toast() works from event handlers,\n// effects and plain modules alike.\nconst LIMIT = 4\nlet entries: ToastEntry[] = []\nlet count = 0\nconst listeners = new Set<() => void>()\nconst emit = (next: ToastEntry[]) => {\n  entries = next\n  listeners.forEach((listener) => listener())\n}\nconst subscribe = (listener: () => void) => {\n  listeners.add(listener)\n  return () => {\n    listeners.delete(listener)\n  }\n}\nconst none: ToastEntry[] = []\n\n/** Show a message. Returns its id, which `toast.dismiss` takes. */\nexport function toast(options: ToastOptions) {\n  count += 1\n  const id = `toast-${count}`\n  emit([...entries, { ...options, id }].slice(-LIMIT))\n  return id\n}\n/** Close one message, or all of them. */\ntoast.dismiss = (id?: string) => {\n  emit(id === undefined ? [] : entries.filter((entry) => entry.id !== id))\n}\n\n/** The current messages plus `toast` and `dismiss`, for components that want to read the stack. */\nexport function useToast() {\n  const toasts = React.useSyncExternalStore(subscribe, () => entries, () => none)\n  return { toasts, toast, dismiss: toast.dismiss }\n}\n\nconst focus =\n  \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n\nconst surface =\n  \"relative flex w-full items-start gap-3 rounded-card border bg-popover py-3.5 pl-4 pr-11 text-popover-foreground shadow-xl\"\nconst edges = {\n  plain: \"border-border\",\n  success: \"border-border\",\n  problem: \"border-foreground\",\n}\nconst actionClass = cn(\n  \"mt-2.5 inline-flex h-8 items-center rounded-button border border-input bg-background px-3 text-[0.8125rem] font-medium text-foreground hover:border-foreground\",\n  focus\n)\nconst closeClass = cn(\n  \"absolute right-2 top-2 grid size-8 place-items-center rounded-button text-muted-foreground hover:bg-background hover:text-foreground\",\n  focus\n)\n\nconst svg = {\n  \"aria-hidden\": true,\n  viewBox: \"0 0 16 16\",\n  fill: \"none\",\n  stroke: \"currentColor\",\n  strokeWidth: 1.75,\n  strokeLinecap: \"round\",\n  strokeLinejoin: \"round\",\n} as const\n\nfunction Mark({ variant }: { variant: ToastVariant }) {\n  if (variant === \"success\") {\n    return (\n      <span data-slot=\"toast-icon\" className=\"mt-px grid size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground\">\n        <svg {...svg} className=\"size-3\">\n          <path d=\"M3.5 8.5l3 3 6-7\" />\n        </svg>\n      </span>\n    )\n  }\n  if (variant === \"problem\") {\n    return (\n      <span data-slot=\"toast-icon\" className=\"mt-px grid size-5 shrink-0 place-items-center rounded-full bg-foreground text-background\">\n        <svg {...svg} className=\"size-3\">\n          <path d=\"M8 3.5v5.5M8 12.25v.25\" />\n        </svg>\n      </span>\n    )\n  }\n  return (\n    <span data-slot=\"toast-icon\" className=\"mt-px grid size-5 shrink-0 place-items-center rounded-full border border-input text-foreground\">\n      <svg {...svg} className=\"size-3\">\n        <path d=\"M8 7.5v4.5M8 4v.25\" />\n      </svg>\n    </span>\n  )\n}\n\nconst cross = (\n  <svg {...svg} strokeWidth={1.5} className=\"size-4\">\n    <path d=\"M4 4l8 8M12 4l-8 8\" />\n  </svg>\n)\n\nexport type ToastCardProps = Omit<React.ComponentProps<\"div\">, \"title\"> &\n  Pick<ToastOptions, \"title\" | \"description\" | \"variant\"> & {\n    /** The label of the action button, if there is one. */\n    actionLabel?: string\n    closeLabel?: string\n  }\n\n/** One message as plain markup: a picture of a toast. Nothing here announces itself or times out. */\nexport function ToastCard({\n  title,\n  description,\n  variant = \"plain\",\n  actionLabel,\n  closeLabel = \"Dismiss\",\n  className,\n  ...props\n}: ToastCardProps) {\n  return (\n    <div data-slot=\"toast\" data-variant={variant} className={cn(surface, edges[variant], className)} {...props}>\n      <Mark variant={variant} />\n      <div className=\"min-w-0 flex-1 text-sm\">\n        <p className={variant === \"problem\" ? \"font-semibold\" : \"font-medium\"}>{title}</p>\n        {description ? <p className=\"mt-0.5 leading-relaxed text-muted-foreground text-pretty\">{description}</p> : null}\n        {actionLabel ? (\n          <button type=\"button\" className={actionClass}>\n            {actionLabel}\n          </button>\n        ) : null}\n      </div>\n      <button type=\"button\" aria-label={closeLabel} className={closeClass}>\n        {cross}\n      </button>\n    </div>\n  )\n}\n\nexport type ToasterProps = {\n  /** What screen readers call each message and the stack. */\n  label?: string\n  closeLabel?: string\n  /** Default time on screen, in milliseconds. */\n  duration?: number\n  className?: string\n}\n\n/** Renders the stack, bottom right from `sm` up and along the bottom of a phone. One per app. */\nexport function Toaster({\n  label = \"Notification\",\n  closeLabel = \"Dismiss\",\n  duration = 5000,\n  className,\n}: ToasterProps) {\n  const { toasts } = useToast()\n  return (\n    <ToastPrimitive.Provider label={label} duration={duration} swipeDirection=\"right\">\n      {toasts.map(({ id, title, description, variant = \"plain\", action, duration: own }) => (\n        <ToastPrimitive.Root\n          key={id}\n          // A problem interrupts a screen reader; the others wait their turn.\n          type={variant === \"problem\" ? \"foreground\" : \"background\"}\n          duration={own ?? (variant === \"problem\" ? duration * 2 : duration)}\n          onOpenChange={(next) => {\n            if (!next) toast.dismiss(id)\n          }}\n          data-slot=\"toast\"\n          data-variant={variant}\n          className={cn(\n            surface,\n            edges[variant],\n            \"pointer-events-auto data-[state=open]:motion-safe:animate-pack-rise [animation-duration:260ms] data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)\"\n          )}\n        >\n          <Mark variant={variant} />\n          <div className=\"min-w-0 flex-1 text-sm\">\n            <ToastPrimitive.Title className={variant === \"problem\" ? \"font-semibold\" : \"font-medium\"}>\n              {title}\n            </ToastPrimitive.Title>\n            {description ? (\n              <ToastPrimitive.Description className=\"mt-0.5 leading-relaxed text-muted-foreground text-pretty\">\n                {description}\n              </ToastPrimitive.Description>\n            ) : null}\n            {action ? (\n              <ToastPrimitive.Action\n                altText={action.altText ?? action.label}\n                onClick={action.onClick}\n                className={actionClass}\n              >\n                {action.label}\n              </ToastPrimitive.Action>\n            ) : null}\n          </div>\n          <ToastPrimitive.Close aria-label={closeLabel} className={closeClass}>\n            {cross}\n          </ToastPrimitive.Close>\n        </ToastPrimitive.Root>\n      ))}\n      <ToastPrimitive.Viewport\n        data-slot=\"toast-viewport\"\n        // Closing a message with the mouse leaves focus on the stack, which\n        // holds the other timers. Let them run again once the pointer leaves.\n        onPointerLeave={(event) => {\n          if (document.activeElement === event.currentTarget) event.currentTarget.blur()\n        }}\n        className={cn(\n          \"pointer-events-none fixed inset-x-0 bottom-0 z-[60] m-0 flex list-none flex-col gap-2.5 p-4 outline-none sm:left-auto sm:w-[25rem] sm:p-6\",\n          className\n        )}\n      />\n    </ToastPrimitive.Provider>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Overlays",
+    "client": true
+  }
+}

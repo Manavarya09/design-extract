@@ -1,7 +1,6 @@
 // Builds /llms.txt from the same data the site renders, so the product facts
 // an AI answer engine quotes match the pages. Every claim comes from a file
-// in the repo: the plan copy and allowances (lib/plan.js PLANS, JOB_LIMITS),
-// the paid jobs (lib/marketing/jobs.js), the benchmark (lib/marketing/
+// in the repo: the benchmark (lib/marketing/
 // compare.js BENCH), the guides, docs, features and the measured brands.
 // Run by scripts/gen-seo-files.mjs.
 
@@ -15,11 +14,6 @@ export const FALLBACK_JOBS = [
 ];
 
 const n = (v) => Number(v).toLocaleString('en-US');
-
-// The monthly allowances of the three jobs, as one phrase.
-export function allowance(l) {
-  return `each month ${n(l.rethemes)} re-theme pull requests, ${n(l.prChecks)} pull request checks and ${n(l.competitors)} competitors watched`;
-}
 
 const INSTALL = [
   '```bash',
@@ -41,7 +35,7 @@ const DIFFERS = [
 // The free measuring tools on designlang.app, in the words of their pages.
 export function toolLines({ indexCount } = {}) {
   return [
-    `- [Slop Score](${SITE}/slop): paste any URL and a real browser checks the page for the measured tells of AI-made design, from indigo gradients to hero-then-three-cards. The score is free; the full report with fixes is part of Pro. CLI: \`npx designlang slop <url>\`.`,
+    `- [Slop Score](${SITE}/slop): paste any URL and a real browser checks the page for the measured tells of AI-made design, from indigo gradients to hero-then-three-cards. The score needs no account, and the full report with every tell and its fix is a free scan at https://app.designlang.app/scan. CLI: \`npx designlang slop <url>\`.`,
     `- [The Design Index](${SITE}/design-index): the measured colours, fonts, type scale, spacing and corners of ${indexCount ? `${n(indexCount)} public sites` : 'over a thousand public sites'}, each read in a real browser. One page per site at ${SITE}/design-index/<domain>, raw measurements at ${SITE}/index-data/<domain>.json. Sites can opt out: ${SITE}/takedown`,
     `- [AI Design Leaderboard](${SITE}/leaderboard): AI models build the same screens for the same fictional brands; designlang measures how on-brand and how generic each page is. Every run is listed, failures included.`,
     `- [DesignBench](${SITE}/bench): an open benchmark of design extraction against hand-sourced ground truth (brand colours on the page, the font that renders body text), misses included.`,
@@ -49,19 +43,14 @@ export function toolLines({ indexCount } = {}) {
   ];
 }
 
-// The paid plans, from lib/plan.js PLANS (the same copy as /pricing).
-export function planLines(plans) {
-  if (!plans) return [];
-  const out = [];
-  for (const key of ['pro', 'team', 'agency']) {
-    const p = plans[key];
-    if (!p) continue;
-    out.push(`- ${p.name}: ${p.from ? 'from ' : ''}${p.price} a month${p.perks?.length ? `. ${p.perks.slice(0, 3).join('; ')}.` : '.'}`);
-  }
-  return out;
-}
+// What it costs: nothing. The same three facts the site states.
+export const COST = [
+  '- The CLI is free and open source (MIT). It runs on your machine and needs no account.',
+  `- The browser tools on designlang.app and the hosted app at https://app.designlang.app are free with a Google account, with a daily limit.`,
+  `- The component library is free: every item has its source and an install command. ${SITE}/library`,
+];
 
-export function buildLlms({ version, definition, plans, freeRuns, jobs, jobLimits, guides, docs, features, brands, comparisons, bench, indexCount }) {
+export function buildLlms({ version, definition, guides, docs, features, brands, comparisons, bench, indexCount }) {
   const L = [];
   const featureName = Object.fromEntries(features.map((f) => [f.slug, f.name]));
   L.push('# designlang', '');
@@ -105,12 +94,7 @@ export function buildLlms({ version, definition, plans, freeRuns, jobs, jobLimit
   for (const c of comparisons || []) L.push(`- [${c.title}](${SITE}/compare/${c.slug})`);
   L.push('');
 
-  const paid = planLines(plans);
-  if (paid.length) {
-    L.push('## Plans', '');
-    L.push(`The CLI, its MCP server and every measuring tool on the site are free. The hosted app at https://app.designlang.app checks AI-built screens against a confirmed brand. Details: ${SITE}/pricing`, '');
-    L.push(...paid, '');
-  }
+  L.push('## Cost', '', ...COST, '');
 
   L.push('## More', '');
   L.push(`- Blog: [designlang MCP launch](${SITE}/blog/mcp-launch)`);

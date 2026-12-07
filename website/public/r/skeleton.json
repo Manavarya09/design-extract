@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton",
+  "type": "registry:ui",
+  "title": "Skeleton",
+  "description": "Placeholder blocks (text line, circle, rectangle) with a gentle pulse, plus ready-made layouts for a card, table rows, a list and a paragraph, and a region wrapper for the part of the page that is loading.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/skeleton.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/skeleton.tsx",
+      "content": "// designlang UI: skeleton.\n// Written for the library; no third-party code. Placeholder blocks (a text\n// line, a circle, a rectangle) with a gentle pulse that stops under reduced\n// motion, a region that tells screen readers it is loading, and three\n// ready-made layouts: a card, table rows and a list.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst shapes = {\n  line: \"h-3 w-full rounded-full\",\n  circle: \"size-9 rounded-full\",\n  rect: \"h-24 w-full rounded-[min(var(--radius-card),0.75rem)]\",\n}\n\nexport type SkeletonProps = React.ComponentProps<\"span\"> & {\n  shape?: keyof typeof shapes\n}\n\n/** One placeholder block. Set its size with `className` (`w-2/3`, `size-12`, `h-40`). */\nexport function Skeleton({ shape = \"line\", className, ...props }: SkeletonProps) {\n  return (\n    <span\n      aria-hidden=\"true\"\n      data-slot=\"skeleton\"\n      className={cn(\n        \"block shrink-0 bg-foreground/10 motion-safe:animate-pulse\",\n        shapes[shape],\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport type SkeletonRegionProps = React.ComponentProps<\"div\"> & {\n  /** What a screen reader hears in place of the blocks. */\n  label?: string\n  /** Set to false once the content has arrived to drop the busy state. */\n  loading?: boolean\n}\n\n/**\n * Wraps a loading part of the page: marks it busy and says \"Loading\" once,\n * instead of reading out a pile of empty blocks.\n */\nexport function SkeletonRegion({\n  label = \"Loading\",\n  loading = true,\n  className,\n  children,\n  ...props\n}: SkeletonRegionProps) {\n  return (\n    <div\n      data-slot=\"skeleton-region\"\n      aria-busy={loading}\n      className={className}\n      {...props}\n    >\n      {loading ? (\n        <span role=\"status\" className=\"sr-only\">\n          {label}\n        </span>\n      ) : null}\n      {children}\n    </div>\n  )\n}\n\n// Fixed widths, so the blocks look like ragged text without anything random\n// that would differ between the server and the browser.\nconst ragged = [\"w-11/12\", \"w-4/5\", \"w-full\", \"w-3/4\", \"w-5/6\", \"w-2/3\"]\nconst short = [\"w-24\", \"w-32\", \"w-20\", \"w-28\", \"w-36\", \"w-24\"]\nconst mid = [\"w-40\", \"w-32\", \"w-44\", \"w-36\", \"w-28\", \"w-40\"]\n\nexport type SkeletonTextProps = React.ComponentProps<\"div\"> & { lines?: number }\n\n/** A paragraph: several lines, the last one short. */\nexport function SkeletonText({ lines = 3, className, ...props }: SkeletonTextProps) {\n  return (\n    <div data-slot=\"skeleton-text\" aria-hidden=\"true\" className={cn(\"grid gap-2.5\", className)} {...props}>\n      {Array.from({ length: lines }, (_, i) => (\n        <Skeleton key={i} className={i === lines - 1 && lines > 1 ? \"w-1/2\" : ragged[i % ragged.length]} />\n      ))}\n    </div>\n  )\n}\n\nexport type SkeletonListProps = React.ComponentProps<\"div\"> & {\n  items?: number\n  /** A circle before each row, for lists of people. */\n  avatar?: boolean\n  /** A short block at the end of each row, where a time or a badge will be. */\n  trailing?: boolean\n}\n\n/** Rows of a list: an optional circle, two lines, and a short block at the end. */\nexport function SkeletonList({\n  items = 4,\n  avatar = true,\n  trailing = true,\n  className,\n  ...props\n}: SkeletonListProps) {\n  return (\n    <div data-slot=\"skeleton-list\" aria-hidden=\"true\" className={cn(\"divide-y divide-border\", className)} {...props}>\n      {Array.from({ length: items }, (_, i) => (\n        <div key={i} className=\"flex items-center gap-3 py-3\">\n          {avatar ? <Skeleton shape=\"circle\" /> : null}\n          <div className=\"flex min-w-0 flex-1 flex-col gap-2\">\n            <Skeleton className={cn(\"max-w-full\", mid[i % mid.length])} />\n            <Skeleton className={cn(\"h-2.5 max-w-full\", short[(i + 2) % short.length])} />\n          </div>\n          {trailing ? <Skeleton className=\"h-6 w-16\" /> : null}\n        </div>\n      ))}\n    </div>\n  )\n}\n\nexport type SkeletonTableProps = React.ComponentProps<\"div\"> & {\n  rows?: number\n  columns?: number\n}\n\n/** A header row and body rows, set out on the same grid a table would use. */\nexport function SkeletonTable({ rows = 5, columns = 4, className, style, ...props }: SkeletonTableProps) {\n  const grid = {\n    gridTemplateColumns: `minmax(0,1.6fr) repeat(${Math.max(columns - 1, 1)}, minmax(0,1fr))`,\n  }\n  return (\n    <div data-slot=\"skeleton-table\" aria-hidden=\"true\" className={cn(\"text-sm\", className)} style={style} {...props}>\n      <div className=\"grid items-center gap-4 border-b border-border px-5 py-3\" style={grid}>\n        {Array.from({ length: columns }, (_, c) => (\n          <Skeleton key={c} className={cn(\"h-2.5\", c === 0 ? \"w-16\" : \"w-12\")} />\n        ))}\n      </div>\n      {Array.from({ length: rows }, (_, r) => (\n        <div\n          key={r}\n          className=\"grid items-center gap-4 border-b border-border px-5 py-3.5 last:border-b-0\"\n          style={grid}\n        >\n          {Array.from({ length: columns }, (_, c) =>\n            c === 0 ? (\n              <div key={c} className=\"flex min-w-0 flex-col gap-2.5\">\n                <Skeleton className={cn(\"h-3.5 max-w-full\", mid[(r + 1) % mid.length])} />\n                <Skeleton className={cn(\"max-w-full\", short[r % short.length])} />\n              </div>\n            ) : c === columns - 1 ? (\n              <Skeleton key={c} className=\"h-6 w-20 max-w-full\" />\n            ) : (\n              <Skeleton key={c} className={cn(\"max-w-full\", short[(r + c) % short.length])} />\n            )\n          )}\n        </div>\n      ))}\n    </div>\n  )\n}\n\nexport type SkeletonCardProps = React.ComponentProps<\"div\"> & {\n  /** Rows in the body of the card. */\n  rows?: number\n  /** Two button-sized blocks under the rows. */\n  footer?: boolean\n}\n\n/** A panel with a heading, a list of rows and, if wanted, a row of buttons. */\nexport function SkeletonCard({ rows = 4, footer = true, className, ...props }: SkeletonCardProps) {\n  return (\n    <div\n      data-slot=\"skeleton-card\"\n      aria-hidden=\"true\"\n      className={cn(\"rounded-card border border-border bg-card\", className)}\n      {...props}\n    >\n      <div className=\"flex items-center justify-between gap-4 px-5 pb-1 pt-5\">\n        <div className=\"grid gap-2\">\n          <Skeleton className=\"h-5 w-36\" />\n          <Skeleton className=\"w-24\" />\n        </div>\n        <Skeleton className=\"h-8 w-20 rounded-button\" />\n      </div>\n      <SkeletonList items={rows} className=\"px-5\" />\n      {footer ? (\n        <div className=\"flex gap-2 border-t border-border px-5 py-4\">\n          <Skeleton className=\"h-9 w-28 rounded-button\" />\n          <Skeleton className=\"h-9 w-20 rounded-button\" />\n        </div>\n      ) : null}\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Data display",
+    "client": false
+  }
+}

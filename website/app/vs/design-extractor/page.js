@@ -29,7 +29,7 @@ export const metadata = pageMeta({
 const ROWS = [
   ['DESIGN.md (single-file, 8-section, YAML front matter)',     true,  true,  'They invented this format. We emit it too.'],
   ['Account / email signup required',                            false, true,  'They gate behind email.'],
-  ['Public pricing',                                              true,  false, '$0 vs. undisclosed.'],
+  ['Published price',                                             true,  false, 'Free vs. undisclosed.'],
   ['CLI',                                                         true,  false, 'npx designlang <url> — no signup, scriptable.'],
   ['MCP server (Claude Code / Cursor / Windsurf)',                true,  false, 'Editor reads the extraction as a live resource.'],
   ['DTCG W3C tokens',                                             true,  false, 'Industry-standard token spec.'],

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "testimonial-quote",
+  "type": "registry:block",
+  "title": "Testimonial quote",
+  "description": "One long quote with its author, and the result it led to drawn beside it as before and after.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/testimonial-quote.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/testimonial-quote.tsx",
+      "content": "// designlang Website pack: testimonial quote.\n// Written for the pack; no third-party code. One long quote, with the result\n// it led to drawn beside it as a before and after.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type TestimonialQuoteProps = {\n  quote?: string\n  name?: string\n  role?: string\n  company?: string\n  /** An image URL. Without it the initials are shown. */\n  avatar?: string\n  /** The measured change. `before` and `after` are numbers on the same scale. */\n  result?: {\n    label: string\n    before: { value: number; text: string; caption: string }\n    after: { value: number; text: string; caption: string }\n  }\n  link?: { label: string; href: string }\n  className?: string\n}\n\nconst initialsOf = (name: string) =>\n  name\n    .split(/\\s+/)\n    .map((part) => part[0])\n    .slice(0, 2)\n    .join(\"\")\n\nexport function TestimonialQuote({\n  quote = \"We stopped calling people to confirm. The reminders did it for us in the first week, and the waiting list filled the gaps we used to lose.\",\n  name = \"Priya Raman\",\n  role = \"Practice manager\",\n  company = \"Northgate Dental\",\n  avatar,\n  result = {\n    label: \"Appointments missed\",\n    before: { value: 14, text: \"14%\", caption: \"Three months before\" },\n    after: { value: 5, text: \"5%\", caption: \"Three months after\" },\n  },\n  link = { label: \"Read how Northgate did it\", href: \"#story\" },\n  className,\n}: TestimonialQuoteProps) {\n  const scale = result ? Math.max(result.before.value, result.after.value) : 1\n  return (\n    <section className={cn(\"bg-background text-foreground\", className)}>\n      <figure className=\"mx-auto grid w-full max-w-6xl items-end gap-x-16 gap-y-12 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:py-24\">\n        <div className=\"lg:col-span-8\">\n          <svg\n            aria-hidden=\"true\"\n            viewBox=\"0 0 40 30\"\n            className=\"h-8 w-auto fill-primary\"\n          >\n            <path d=\"M0 30V17.5C0 7.5 5.5 1.5 15 0l1.5 4.5C11 6 8.5 9 8.5 13H16v17zm23 0V17.5C23 7.5 28.5 1.5 38 0l1.5 4.5C34 6 31.5 9 31.5 13H39v17z\" />\n          </svg>\n          <blockquote className=\"mt-6 text-title font-pack-display tracking-display text-pretty\">\n            <p>{quote}</p>\n          </blockquote>\n          <figcaption className=\"mt-9 flex flex-wrap items-center gap-x-5 gap-y-4\">\n            <span className=\"flex items-center gap-3.5\">\n              {avatar ? (\n                <img\n                  src={avatar}\n                  alt=\"\"\n                  className=\"size-12 rounded-full object-cover\"\n                />\n              ) : (\n                <span\n                  aria-hidden=\"true\"\n                  className=\"grid size-12 place-items-center rounded-full bg-foreground text-sm font-medium text-background\"\n                >\n                  {initialsOf(name)}\n                </span>\n              )}\n              <span>\n                <span className=\"block font-pack-heading\">{name}</span>\n                <span className=\"block text-sm text-muted-foreground\">\n                  {role}, {company}\n                </span>\n              </span>\n            </span>\n            {link ? (\n              <a\n                href={link.href}\n                className=\"group inline-flex items-center gap-1.5 rounded-button text-sm font-medium underline decoration-input underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:ml-auto\"\n              >\n                {link.label}\n                <svg\n                  aria-hidden=\"true\"\n                  viewBox=\"0 0 12 12\"\n                  className=\"size-3 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none\"\n                  fill=\"none\"\n                  stroke=\"currentColor\"\n                  strokeWidth=\"1.5\"\n                  strokeLinecap=\"round\"\n                  strokeLinejoin=\"round\"\n                >\n                  <path d=\"M2 6h8M6.5 2.5 10 6l-3.5 3.5\" />\n                </svg>\n              </a>\n            ) : null}\n          </figcaption>\n        </div>\n\n        {result ? (\n          <div className=\"rounded-card border border-border bg-card p-6 text-card-foreground lg:col-span-4\">\n            <p className=\"text-sm font-medium\">{result.label}</p>\n            <dl className=\"mt-5 grid gap-4\">\n              {[result.before, result.after].map((side, index) => (\n                <div key={side.caption}>\n                  <div className=\"flex items-baseline justify-between gap-3\">\n                    <dt className=\"text-sm text-muted-foreground\">\n                      {side.caption}\n                    </dt>\n                    <dd className=\"text-2xl font-pack-display tracking-display tabular-nums\">\n                      {side.text}\n                    </dd>\n                  </div>\n                  <span\n                    aria-hidden=\"true\"\n                    className=\"mt-2 flex h-2.5 overflow-hidden rounded-full bg-background\"\n                  >\n                    <span\n                      style={{ width: `${(side.value / scale) * 100}%` }}\n                      className={cn(\n                        \"rounded-full\",\n                        index === 1 ? \"bg-primary\" : \"bg-muted-foreground\"\n                      )}\n                    />\n                  </span>\n                </div>\n              ))}\n            </dl>\n          </div>\n        ) : null}\n      </figure>\n    </section>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Building trust",
+    "client": false
+  }
+}

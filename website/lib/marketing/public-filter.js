@@ -1,6 +1,7 @@
-// The public site talks about the free CLI only. These helpers drop any
+// The public site talks about the open-source CLI only. These helpers drop any
 // paragraph, list item, table row or FAQ that mentions the hosted product,
-// and any heading left with nothing under it.
+// and any heading left with nothing under it. Everything is free; the name
+// PAID is historical and means "hosted".
 
 export const PAID = /designlang Cloud|\bCloud\b|\bPro\b|\bTeam plan|\bAgency\b|pricing|\bcredits?\b|\$\d|\bmonitor|Brand Guard|[Rr]e-theme|\b[Rr]etheme|sign in|signed in|sign-in|\baccounts?\b|dlk_|dla_|dlx_|\bVault\b|Time Machine|Deep Crawl|Competitor Watch|Competitor intel|\/watch|\/connect|\/intel|(?<!app\.designlang\.app)\/guard|(?<!app\.designlang\.app)\/projects|\/dashboard|designlang\.app\/(api|account)/;
 

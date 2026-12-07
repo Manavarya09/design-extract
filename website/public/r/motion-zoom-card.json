@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-zoom-card",
+  "type": "registry:ui",
+  "title": "Slow zoom card",
+  "description": "On hover or focus a card's picture grows a little inside its frame, slowly, and a View label slides in beside the title. It sinks back a little faster.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/motion/zoom-card.tsx",
+      "type": "registry:component",
+      "target": "@components/motion/zoom-card.tsx",
+      "content": "\"use client\"\n\n// designlang motion: Slow zoom card.\n// Written for the library; no third-party code.\n// A card whose picture breathes: on hover or keyboard focus the picture\n// grows a little inside its frame, slowly, on a long soft ease-out, and a\n// \"View\" label slides in beside the title. Moving away lets it sink back,\n// a little faster. The frame does not change size, so the grid around it is\n// still. Only scale, translate and opacity are animated, in CSS transitions,\n// so it turns round from wherever it has got to. With reduced motion the\n// picture stays its size and the label simply appears.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type ZoomCardProps = {\n  href: string\n  /** The card's name. */\n  title: string\n  /** A second line under the name. */\n  note?: string\n  /** The words that slide in on hover. */\n  action?: string\n  /** The picture. It should fill its frame. */\n  media: React.ReactNode\n  /** Milliseconds the picture takes to grow. */\n  duration?: number\n  /** Milliseconds it takes to sink back. */\n  exitDuration?: number\n  /** The size it grows to, where 1 is its own size. */\n  zoom?: number\n  /** The curve, as CSS. A long, soft ease-out. */\n  easing?: string\n  className?: string\n}\n\nexport function ZoomCard({ href, title, note, action = \"View\", media, duration = 1400, exitDuration = 900, zoom = 1.08, easing = \"cubic-bezier(0.22, 1, 0.36, 1)\", className }: ZoomCardProps) {\n  return (\n    <a\n      href={href}\n      style={{ \"--in\": `${duration}ms`, \"--out\": `${exitDuration}ms`, \"--ease\": easing, \"--zoom\": String(zoom) } as React.CSSProperties}\n      className={cn(\"group/zoom block rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring\", className)}\n    >\n      <span className=\"block aspect-[4/5] overflow-hidden rounded-card bg-muted\">\n        <span\n          data-motion-track=\"\"\n          className=\"block size-full transition-[scale] duration-(--out) ease-(--ease) will-change-transform group-hover/zoom:scale-(--zoom) group-hover/zoom:duration-(--in) group-focus-visible/zoom:scale-(--zoom) group-focus-visible/zoom:duration-(--in) motion-reduce:transition-none motion-reduce:group-hover/zoom:scale-100 motion-reduce:group-focus-visible/zoom:scale-100\"\n        >\n          {media}\n        </span>\n      </span>\n      <span className=\"mt-3 flex items-baseline justify-between gap-4 overflow-hidden\">\n        <span className=\"min-w-0 truncate text-sm font-medium\">{title}</span>\n        <span className=\"flex shrink-0 -translate-x-2 items-center gap-1.5 text-sm opacity-0 transition-[translate,opacity] duration-300 ease-(--ease) group-hover/zoom:translate-x-0 group-hover/zoom:opacity-100 group-hover/zoom:duration-500 group-focus-visible/zoom:translate-x-0 group-focus-visible/zoom:opacity-100 group-focus-visible/zoom:duration-500 motion-reduce:translate-x-0 motion-reduce:transition-none\">\n          {action}\n          <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" className=\"size-3.5\">\n            <path d=\"M3 8h9.5M8.5 4l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n          </svg>\n        </span>\n      </span>\n      {note ? <span className=\"mt-0.5 block truncate text-sm text-muted-foreground\">{note}</span> : null}\n    </a>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "categories": [
+    "motion"
+  ],
+  "meta": {
+    "group": "Hover",
+    "client": true
+  }
+}

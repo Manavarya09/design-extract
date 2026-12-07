@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion",
+  "type": "registry:ui",
+  "title": "Accordion",
+  "description": "Sections that open and close, one at a time or several, as a bordered panel or as plain ruled rows. A row can carry a leading icon and a trailing line that sums up what is inside; the height animates unless reduced motion is on.",
+  "author": "designlang <https://designlang.app>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/accordion.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/accordion.tsx",
+      "content": "\"use client\"\n\n// designlang UI: accordion.\n// Built on Radix Accordion (MIT); styling and composition written for the library.\n// One section open at a time or several. A row can carry a leading icon and\n// a trailing line that sums up what is inside. The height animates with CSS\n// grid rows, and not at all under reduced motion.\n\nimport * as React from \"react\"\nimport { Accordion as AccordionPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst looks = {\n  /** A bordered panel with a hairline between rows. */\n  panel:\n    \"divide-y divide-border overflow-hidden rounded-card border border-border bg-card text-card-foreground [--accordion-pad:1.25rem]\",\n  /** Rows only, ruled above and below, for use inside a page or a card. */\n  plain: \"divide-y divide-border border-y border-border [--accordion-pad:0rem]\",\n}\n\nexport type AccordionProps = React.ComponentProps<\n  typeof AccordionPrimitive.Root\n> & {\n  look?: keyof typeof looks\n}\n\nexport function Accordion({ look = \"panel\", className, ...props }: AccordionProps) {\n  return (\n    <AccordionPrimitive.Root\n      data-slot=\"accordion\"\n      className={cn(looks[look], className)}\n      {...props}\n    />\n  )\n}\n\nexport function AccordionItem({\n  className,\n  ...props\n}: React.ComponentProps<typeof AccordionPrimitive.Item>) {\n  return (\n    <AccordionPrimitive.Item\n      data-slot=\"accordion-item\"\n      className={cn(\"group/item\", className)}\n      {...props}\n    />\n  )\n}\n\nexport type AccordionTriggerProps = React.ComponentProps<\n  typeof AccordionPrimitive.Trigger\n> & {\n  /** Drawn in a small tile before the title. */\n  icon?: React.ReactNode\n  /** A short line after the title, such as the current setting. */\n  meta?: React.ReactNode\n  /** The heading level the row sits at in the page. */\n  level?: 2 | 3 | 4 | 5\n}\n\nexport function AccordionTrigger({\n  icon,\n  meta,\n  level = 3,\n  className,\n  children,\n  ...props\n}: AccordionTriggerProps) {\n  return (\n    <AccordionPrimitive.Header asChild>\n      {React.createElement(\n        `h${level}`,\n        { className: \"flex\" },\n        <AccordionPrimitive.Trigger\n          data-slot=\"accordion-trigger\"\n          className={cn(\n            \"group/trigger flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 px-(--accordion-pad) py-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50\",\n            className\n          )}\n          {...props}\n        >\n          {icon ? (\n            <span\n              aria-hidden=\"true\"\n              className=\"grid size-9 shrink-0 place-items-center rounded-button border border-border bg-background text-foreground group-data-[state=open]/trigger:border-foreground group-data-[state=open]/trigger:bg-foreground group-data-[state=open]/trigger:text-background [&_svg]:size-4\"\n            >\n              {icon}\n            </span>\n          ) : null}\n          <span className=\"flex min-w-0 flex-1 flex-col gap-x-4 gap-y-0.5 sm:flex-row sm:items-baseline sm:justify-between\">\n            <span className=\"text-[0.9375rem] font-pack-heading tracking-tight text-foreground\">\n              {children}\n            </span>\n            {meta ? (\n              <span\n                data-slot=\"accordion-meta\"\n                className=\"truncate text-sm font-normal text-muted-foreground\"\n              >\n                {meta}\n              </span>\n            ) : null}\n          </span>\n          <svg\n            aria-hidden=\"true\"\n            viewBox=\"0 0 16 16\"\n            className=\"size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]/trigger:rotate-180 motion-reduce:transition-none\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            strokeWidth=\"1.5\"\n            strokeLinecap=\"round\"\n            strokeLinejoin=\"round\"\n          >\n            <path d=\"m4 6 4 4 4-4\" />\n          </svg>\n        </AccordionPrimitive.Trigger>\n      )}\n    </AccordionPrimitive.Header>\n  )\n}\n\nexport type AccordionContentProps = Omit<\n  React.ComponentProps<typeof AccordionPrimitive.Content>,\n  \"forceMount\"\n> & {\n  /** Lines the content up with the title when the rows have icons. */\n  inset?: boolean\n}\n\n// The content stays mounted so the row can animate between 0fr and 1fr. The\n// animated grid is an inner element, because Radix stops its own element\n// from animating while it measures. Closed content is `invisible`, which\n// takes it out of the tab order and away from screen readers.\nexport function AccordionContent({\n  inset = false,\n  className,\n  children,\n  ...props\n}: AccordionContentProps) {\n  return (\n    <AccordionPrimitive.Content\n      forceMount\n      data-slot=\"accordion-content\"\n      className=\"group/content\"\n      {...props}\n    >\n      <div className=\"grid transition-[grid-template-rows,visibility] duration-300 ease-out group-data-[state=closed]/content:invisible group-data-[state=closed]/content:grid-rows-[0fr] group-data-[state=open]/content:grid-rows-[1fr] motion-reduce:transition-none\">\n        <div className=\"min-h-0 overflow-hidden\">\n          <div\n            className={cn(\n              \"px-(--accordion-pad) pb-5 text-sm text-foreground\",\n              inset && \"sm:pl-[calc(var(--accordion-pad)+3.125rem)]\",\n              className\n            )}\n          >\n            {children}\n          </div>\n        </div>\n      </div>\n    </AccordionPrimitive.Content>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Navigation",
+    "client": true
+  }
+}

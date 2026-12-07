@@ -25,7 +25,6 @@ test('the eight flagship features exist, with every section', () => {
 test('planned features say so in their copy and never claim to be available', () => {
   for (const f of featureList().filter((x) => x.status === 'planned')) {
     assert.match(f.lede, /planned/i, f.slug);
-    assert.match(f.plan, /planned/i, f.slug);
     assert.doesNotMatch(f.h1.join(''), /now available|launch/i, f.slug);
   }
   // Design Debt and Verified Clone shipped; nothing flagship is planned now.
@@ -66,7 +65,7 @@ test('comparison rows have a verdict and a source for each rival', () => {
 test('docs: unique slugs, known groups, and the required guides', () => {
   const slugs = DOCS.map((d) => d.slug);
   assert.equal(new Set(slugs).size, slugs.length);
-  for (const need of ['getting-started', 'cli-reference', 'mcp', 'github-action', 'figma-plugin', 'chrome-extension', 'billing', 'cloud-vault', 'cloud-monitoring', 'cloud-time-machine', 'cloud-deep-crawl', 'cloud-competitor-watch', 'cloud-agency']) {
+  for (const need of ['getting-started', 'cli-reference', 'mcp', 'github-action', 'figma-plugin', 'chrome-extension', 'cloud-vault', 'cloud-monitoring', 'cloud-time-machine', 'cloud-deep-crawl', 'cloud-competitor-watch', 'cloud-agency']) {
     assert.ok(slugs.includes(need), need);
   }
   assert.equal(docsByGroup().reduce((n, g) => n + g.docs.length, 0), DOCS.length);
@@ -74,7 +73,7 @@ test('docs: unique slugs, known groups, and the required guides', () => {
 });
 
 test('internal links in docs point at pages that exist', () => {
-  const known = new Set(['/watch', '/pricing', '/monitors', '/history', '/compete', '/intel', '/agency', '/workspace', '/integrations', '/extension', '/projects/deep', '/docs/api']);
+  const known = new Set(['/watch', '/monitors', '/history', '/compete', '/intel', '/agency', '/workspace', '/integrations', '/extension', '/projects/deep', '/docs/api']);
   for (const d of DOCS) known.add(`/docs/${d.slug}`);
   const bad = [];
   for (const d of DOCS) {
@@ -86,7 +85,9 @@ test('internal links in docs point at pages that exist', () => {
 const index = buildIndex({ docs: DOCS, features: featureList(), comparisons: Object.values(COMPARISONS), cli, external: EXTERNAL_DOCS });
 
 test('search finds guides, commands, features and comparisons', () => {
-  assert.equal(search(index, 'billing credits')[0].href, '/docs/billing');
+  // Nothing is sold, so there is no billing page to find.
+  assert.ok(!index.some((e) => e.href === '/docs/billing'));
+  assert.deepEqual(search(index, 'billing credits'), []);
   assert.ok(search(index, 'verify').some((r) => r.href === '/docs/cli-reference#verify'));
   assert.equal(search(index, 'time machine')[0].href, '/features/time-machine');
   assert.ok(search(index, 'dembrandt').some((r) => r.href === '/compare/dembrandt'));
@@ -99,6 +100,12 @@ test('search needs every word, ignores case and returns nothing for gibberish', 
   assert.deepEqual(search(index, 'MCP ZZZZQQQQ'), []);
   assert.equal(search(index, 'MCP').length > 0, true);
   assert.ok(search(index, 'mcp', 3).length <= 3);
+});
+
+test('nothing is sold: no plan names, prices, credits or pricing links in our own copy', () => {
+  // Rivals’ prices stay in the comparison rows, so only our column, the docs and the features are checked.
+  const ours = JSON.stringify([FEATURES, DOCS, Object.values(COMPARISONS).map((c) => [c.rows.map((r) => r[1]), c.verdict?.us])]);
+  assert.doesNotMatch(ours, /\/pricing|\$\d|\bcredits?\b|\bPro\b|Team plan|Agency plan|upgrade|subscri|refund/i);
 });
 
 test('JSON-LD builders produce valid shapes', () => {

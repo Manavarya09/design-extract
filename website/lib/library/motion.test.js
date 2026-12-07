@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { THEME_KEYS } from './sections.js';
-import { buildRegistry, publicRegistry, isFree } from './registry.js';
+import { buildRegistry, publicRegistry, isPublished } from './registry.js';
 import { MOTION_GROUPS, MOTION_GROUP_NAMES, MOTION_ITEMS, MOTION_KIT, MOTION_SOURCES, checkMotionMeta, expandControls } from './motion.js';
 import { fillTemplate, templateText, resolveFeel, CODE_TARGETS } from './motion-code.js';
 import { bezier, easingFn, isEasing, springAt, springRest, springEasing, springFrom, overshoot, dampingRatio, EASINGS, SPRINGS } from './motion-math.js';
@@ -146,7 +146,7 @@ test('the kit solves the same spring as the page draws', async () => {
   }
 });
 
-test('motions are previews: in the registry index, never served with source', () => {
+test('motions: in the registry index without source, and served with it', () => {
   const { items, index } = buildRegistry({ web: WEB });
   const pub = publicRegistry({ web: WEB });
   for (const m of MOTION_ITEMS) {
@@ -154,9 +154,9 @@ test('motions are previews: in the registry index, never served with source', ()
     assert.deepEqual(item.categories, ['motion']);
     assert.equal(item.files[0].content, read(m.file));
     assert.ok(index.items.find((i) => i.name === m.slug && !i.files[0].content), m.slug);
-    assert.equal(isFree(m.slug), false);
-    assert.ok(!pub.items.some((i) => i.name === m.slug));
-    assert.ok(!existsSync(join(WEB, `public/r/${m.slug}.json`)));
+    assert.equal(isPublished(m.slug), true);
+    assert.ok(pub.items.some((i) => i.name === m.slug));
+    assert.ok(existsSync(join(WEB, `public/r/${m.slug}.json`)));
   }
 });
 

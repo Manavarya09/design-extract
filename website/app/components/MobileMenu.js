@@ -57,7 +57,6 @@ export default function MobileMenu({ stars }) {
               <a href="/gallery" onClick={() => setOpen(false)}>Gallery</a>
               <a href="/slop" onClick={() => setOpen(false)}>Slop Score</a>
               <a href="/leaderboard" onClick={() => setOpen(false)}>Leaderboard</a>
-              <a href="/pricing" onClick={() => setOpen(false)}>Pricing</a>
               <a href="/studio" onClick={() => setOpen(false)}>Studio</a>
               <a href="/motion" onClick={() => setOpen(false)}>Motion</a>
               <a href="/design-systems" onClick={() => setOpen(false)}>Design systems</a>

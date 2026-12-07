@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-roll-link",
+  "type": "registry:ui",
+  "title": "Rolling link",
+  "description": "On hover or focus each letter of a link slides up out of a mask as a second copy rises into its place, one letter after another, so a wave runs along the word.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/motion/roll-link.tsx",
+      "type": "registry:component",
+      "target": "@components/motion/roll-link.tsx",
+      "content": "\"use client\"\n\n// designlang motion: Rolling link.\n// Written for the library; no third-party code.\n// A link whose letters roll: on hover or keyboard focus each letter slides\n// up out of a mask while a second copy of it rises into its place from\n// below, one letter a moment after the last, so a wave runs along the word.\n// Moving away rolls it back the same way. Only translate moves, in CSS\n// transitions, so it turns round mid-roll from where each letter is. Screen\n// readers get the word once, as plain text. With reduced motion the letters\n// stay still and the link is underlined instead.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type RollLinkProps = {\n  /** The link's text. */\n  children: string\n  href: string\n  /** Milliseconds each letter takes to roll. */\n  duration?: number\n  /** Milliseconds between one letter setting off and the next. */\n  stagger?: number\n  /** The curve, as CSS. */\n  easing?: string\n  className?: string\n} & Omit<React.ComponentProps<\"a\">, \"children\" | \"href\">\n\nexport function RollLink({ children, href, duration = 600, stagger = 18, easing = \"cubic-bezier(0.16, 1, 0.3, 1)\", className, ...rest }: RollLinkProps) {\n  const letters = [...children]\n  return (\n    <a\n      {...rest}\n      href={href}\n      style={{ \"--in\": `${duration}ms`, \"--ease\": easing, ...rest.style } as React.CSSProperties}\n      className={cn(\"group/roll inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:hover:underline motion-reduce:focus-visible:underline motion-reduce:underline-offset-4\", className)}\n    >\n      <span className=\"sr-only\">{children}</span>\n      {/* The mask: one line high, with a little room for descenders. */}\n      <span aria-hidden=\"true\" className=\"-my-[0.1em] inline-flex overflow-hidden py-[0.1em] leading-[1.15]\">\n        {letters.map((letter, i) => (\n          <span\n            key={i}\n            data-motion-track={i === 0 ? \"\" : undefined}\n            style={{ transitionDelay: `${i * stagger}ms` }}\n            className=\"relative inline-block whitespace-pre transition-[translate] duration-(--in) ease-(--ease) will-change-transform group-hover/roll:-translate-y-[1.35em] group-focus-visible/roll:-translate-y-[1.35em] motion-reduce:transition-none motion-reduce:group-hover/roll:translate-y-0 motion-reduce:group-focus-visible/roll:translate-y-0\"\n          >\n            {letter}\n            <span className=\"absolute top-[1.35em] left-0\">{letter}</span>\n          </span>\n        ))}\n      </span>\n    </a>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "categories": [
+    "motion"
+  ],
+  "meta": {
+    "group": "Hover",
+    "client": true
+  }
+}

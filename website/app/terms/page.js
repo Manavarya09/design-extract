@@ -28,8 +28,8 @@ export default function TermsPage() {
       <h2>Your brand files</h2>
       <p>When you create a brand file you confirm that you own the brand or are licensed to use it. You are responsible for what you confirm, and for the code you, your editor or designlang&apos;s suggestions produce from it. Review every change before you ship it.</p>
 
-      <h2>Paid plans</h2>
-      <p>Subscriptions are sold by Dodo Payments, our merchant of record, and renew until you cancel. You keep a plan until the end of the period you paid for. Plan allowances are described on the <a href="/pricing">pricing page</a> and may change with notice; the founding price stays for as long as that subscription runs.</p>
+      <h2>What it costs</h2>
+      <p>designlang is free to use. The command-line tool is open source. The hosted tools need a Google account and have a daily limit, which may change. Anything bought from designlang through Dodo Payments, our merchant of record, stays under the terms shown at the time of purchase.</p>
 
       <h2>Indemnity</h2>
       <p>If you use designlang to break the acceptable use policy or someone else&apos;s rights, you agree to cover the costs of any claim that results against designlang.</p>

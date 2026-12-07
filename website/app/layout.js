@@ -203,7 +203,6 @@ function Footer() {
             <a href="/studio">Studio</a>
             <a href="/motion">Motion</a>
             <a href="/design-systems">Design systems</a>
-            <a href="/pricing">Pricing</a>
           </div>
           <div className="ftr-col">
             <span className="ftr-title">Library</span>

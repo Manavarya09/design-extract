@@ -4,8 +4,11 @@
 // with the four-colour G (per its sign-in branding guidelines) and GitHub's
 // dark button with the Octocat mark.
 
-import { useState } from 'react';
-import { signIn } from '../../../lib/supabase-browser.js';
+import { useEffect, useRef, useState } from 'react';
+import { signIn, supabase } from '../../../lib/supabase-browser.js';
+import {
+  GOOGLE_CLIENT_ID, afterSignIn, buttonTheme, buttonWidth, loadGoogleIdentity, makeNonce,
+} from '../../../lib/google-identity.js';
 
 function GoogleMark() {
   return (
@@ -45,4 +48,75 @@ export default function ProviderButton({ provider, stay = false }) {
       <span>{going ? 'Opening sign-in…' : label}</span>
     </button>
   );
+}
+
+// Google's own sign-in button (Google Identity Services), for the sign-in
+// dialog. It gives the page an ID token and Supabase makes the session from
+// it, so Google's consent screen names this site. Google's script is loaded
+// only while `active` (the dialog is open), with a new nonce each time.
+//
+// Without NEXT_PUBLIC_GOOGLE_CLIENT_ID, or when Google's script cannot load,
+// or when a sign-in fails, this is the ordinary Google button above.
+//   onSignedIn: called when the person is signed in and stays on this page.
+//   onError: called with a plain sentence to show, or '' to clear it.
+export function GoogleIdentityButton({ stay = false, active = false, onSignedIn, onError }) {
+  const slot = useRef(null);
+  const latest = useRef({});
+  const [fallback, setFallback] = useState(!GOOGLE_CLIENT_ID);
+  useEffect(() => { latest.current = { stay, onSignedIn, onError }; });
+
+  useEffect(() => {
+    if (!active || fallback) return undefined;
+    const sb = supabase();
+    if (!sb) { setFallback(true); return undefined; }
+    let cancelled = false;
+    (async () => {
+      try {
+        const [gis, nonce] = await Promise.all([loadGoogleIdentity(), makeNonce()]);
+        if (cancelled || !slot.current) return;
+        gis.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          nonce: nonce.hashed,
+          use_fedcm_for_prompt: true,
+          callback: async (response) => {
+            if (cancelled) return;
+            latest.current.onError?.('');
+            let failed = !response?.credential;
+            if (!failed) {
+              try {
+                const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token: response.credential, nonce: nonce.raw });
+                failed = Boolean(error);
+              } catch { failed = true; }
+            }
+            if (cancelled) return;
+            if (failed) {
+              // The nonce is spent, so hand over to the redirect sign-in.
+              latest.current.onError?.('Google sign-in did not finish. Try the button again, or use GitHub.');
+              setFallback(true);
+              return;
+            }
+            const next = afterSignIn(window.location.href, { stay: latest.current.stay });
+            if (next.action === 'stay') latest.current.onSignedIn?.();
+            else window.location.assign(next.url);
+          },
+        });
+        slot.current.replaceChildren();
+        gis.renderButton(slot.current, {
+          type: 'standard',
+          theme: buttonTheme(document.documentElement.dataset.site),
+          size: 'large',
+          text: 'continue_with',
+          shape: 'rectangular',
+          logo_alignment: 'left',
+          width: String(buttonWidth(slot.current.clientWidth)),
+        });
+      } catch {
+        if (!cancelled) setFallback(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [active, fallback]);
+
+  if (fallback) return <ProviderButton provider="google" stay={stay} />;
+  return <div ref={slot} className="signin-google" />;
 }

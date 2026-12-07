@@ -2055,6 +2055,11 @@ table.cmp tbody tr:hover th, table.cmp tbody tr:hover td { background: rgba(28,3
 .paywall.signin .oauth-btn { border-radius: 0; height: 48px; }
 .paywall.signin .oauth-btn-github { border-color: var(--hairline-2); }
 @media (max-width: 480px) { .paywall.signin { padding: 0 20px 20px; } .signin-top { margin: 0 -20px 22px; padding-left: 20px; } }
+/* Google's own button (an iframe Google draws). The slot keeps its height
+   while the script loads; color-scheme: light stops the iframe getting a white
+   backing in the dark look. */
+.paywall.signin .signin-google { display: flex; justify-content: center; align-items: center; min-height: 44px; overflow: hidden; color-scheme: light; }
+.paywall.signin .paywall-actions .paywall-error { margin: 0 !important; }
 .paywall-btn-navy:hover { background: var(--navy-fill-2); }
 .paywall-perks { margin: 0 0 24px; padding: 18px 20px; border-radius: 18px; background: var(--purple-tint); list-style: none; display: grid; gap: 10px; color: var(--fg); font-size: 15px; }
 .paywall-perks li, .price-card li { display: flex; gap: 10px; align-items: baseline; }

@@ -7,7 +7,7 @@ import { pageMeta } from '../../lib/seo/meta.js';
 
 export const metadata = pageMeta({
   title: 'Contact — designlang',
-  description: 'Talk to the person who builds designlang: questions, plans and billing, Labs evaluations, press, removal requests and bugs.',
+  description: 'Talk to the person who builds designlang: questions, Labs evaluations, press, removal requests and bugs.',
   path: '/contact',
 });
 
@@ -15,7 +15,7 @@ const EMAIL = 'manav@designlang.app';
 const mail = (subject) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`;
 
 const WAYS = [
-  { title: 'Questions, plans and billing', body: 'Anything about designlang, Pro, Team or Agency, extra Team seats, or an invoice.', href: mail('designlang: a question'), cta: 'Email me' },
+  { title: 'Questions', body: 'Anything about designlang: the CLI, the hosted tools or the component library.', href: mail('designlang: a question'), cta: 'Email me' },
   { title: 'Labs and partnerships', body: 'Private design evaluations for your model or app builder, or building something together.', href: mail('designlang Labs'), cta: 'Email about Labs' },
   { title: 'Remove a site or fix a number', body: 'Take your site out of the Design Index and the Slop Score, or tell me a measurement is wrong.', href: '/takedown', cta: 'How removal works' },
   { title: 'Bugs and feature requests', body: 'Something broke, or the CLI should do something it doesn’t yet. Public and searchable.', href: 'https://github.com/Manavarya09/design-extract/issues', cta: 'Open an issue' },

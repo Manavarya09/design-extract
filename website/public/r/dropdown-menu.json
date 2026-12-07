@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dropdown-menu",
+  "type": "registry:ui",
+  "title": "Dropdown menu",
+  "description": "A menu that opens from a button: items with icons and shortcut hints, labels, separators, checkbox items, a radio group, submenus and a danger item marked by wording and weight rather than colour.",
+  "author": "designlang <https://designlang.app>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/dropdown-menu.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/dropdown-menu.tsx",
+      "content": "\"use client\"\n\n// designlang UI: dropdown menu.\n// Built on Radix DropdownMenu (MIT); styling and composition written for the library.\n// Items with icons and shortcut hints, labels, separators, checkbox items, a\n// radio group, submenus and a danger item marked by weight, not colour. The\n// active item is inverted. Inside `DropdownMenuPanel` the same parts render\n// as plain markup: a still picture of the open menu.\n\nimport * as React from \"react\"\nimport { DropdownMenu as MenuPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\n// True inside a live menu (<DropdownMenuContent> or a sub-content).\nconst InMenu = React.createContext(false)\n// The chosen value of a radio group drawn in a still panel.\nconst StillRadio = React.createContext<string | undefined>(undefined)\n\nconst surface =\n  \"min-w-56 rounded-card border border-border bg-popover p-1.5 text-popover-foreground shadow-xl outline-none\"\n\nconst row =\n  \"group/item relative flex min-h-8 cursor-default select-none items-center gap-2.5 rounded-button px-2.5 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-foreground data-[highlighted]:text-background [&_svg]:size-4 [&_svg]:shrink-0\"\n\nconst rise = \"data-[state=open]:motion-safe:animate-pack-rise [animation-duration:180ms]\"\n\nconst check = (\n  <svg aria-hidden=\"true\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.75\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n    <path d=\"M3.5 8.5l3 3 6-7\" />\n  </svg>\n)\nconst chevron = (\n  <svg aria-hidden=\"true\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" className=\"ml-auto\">\n    <path d=\"M6 3.5L10.5 8 6 12.5\" />\n  </svg>\n)\n\nexport const DropdownMenu = MenuPrimitive.Root\nexport const DropdownMenuTrigger = MenuPrimitive.Trigger\nexport const DropdownMenuGroup = MenuPrimitive.Group\n\nexport function DropdownMenuContent({\n  className,\n  sideOffset = 6,\n  align = \"start\",\n  collisionPadding = 8,\n  children,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.Content>) {\n  return (\n    <MenuPrimitive.Portal>\n      <MenuPrimitive.Content\n        data-slot=\"dropdown-menu-content\"\n        sideOffset={sideOffset}\n        align={align}\n        collisionPadding={collisionPadding}\n        className={cn(\n          surface,\n          \"z-50 max-h-(--radix-dropdown-menu-content-available-height) max-w-[calc(100vw-1rem)] overflow-y-auto\",\n          rise,\n          className\n        )}\n        {...props}\n      >\n        <InMenu.Provider value={true}>{children}</InMenu.Provider>\n      </MenuPrimitive.Content>\n    </MenuPrimitive.Portal>\n  )\n}\n\n/** The menu's surface as plain markup. Put the same parts inside it to draw an open menu that does nothing. */\nexport function DropdownMenuPanel({ className, children, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div data-slot=\"dropdown-menu-panel\" className={cn(surface, className)} {...props}>\n      <InMenu.Provider value={false}>{children}</InMenu.Provider>\n    </div>\n  )\n}\n\ntype RowExtras = {\n  /** A 16px drawing before the label. */\n  icon?: React.ReactNode\n  /** Keys shown at the right, such as \"⌘K\". A hint only: bind the key yourself. */\n  shortcut?: string\n  /** In a still panel, draw this row as the active one. */\n  highlighted?: boolean\n}\n\nfunction Shortcut({ children }: { children: React.ReactNode }) {\n  return (\n    <span\n      data-slot=\"dropdown-menu-shortcut\"\n      className=\"ml-auto pl-6 text-xs font-normal tracking-wide tabular-nums text-muted-foreground group-data-[highlighted]/item:text-background\"\n    >\n      {children}\n    </span>\n  )\n}\n\nexport type DropdownMenuItemProps = React.ComponentProps<typeof MenuPrimitive.Item> &\n  RowExtras & {\n    /** For actions that cannot be undone. Set heavier, with a rule above it; word it plainly. */\n    danger?: boolean\n  }\n\nexport function DropdownMenuItem({\n  icon,\n  shortcut,\n  danger = false,\n  highlighted,\n  className,\n  children,\n  ...props\n}: DropdownMenuItemProps) {\n  const live = React.useContext(InMenu)\n  const classes = cn(row, danger && \"font-semibold\", className)\n  const inner = (\n    <>\n      {icon}\n      <span className=\"min-w-0 flex-1 truncate\">{children}</span>\n      {shortcut ? <Shortcut>{shortcut}</Shortcut> : null}\n    </>\n  )\n  if (!live) {\n    return (\n      <div\n        data-slot=\"dropdown-menu-item\"\n        data-danger={danger || undefined}\n        data-highlighted={highlighted ? \"\" : undefined}\n        className={classes}\n      >\n        {inner}\n      </div>\n    )\n  }\n  return (\n    <MenuPrimitive.Item\n      data-slot=\"dropdown-menu-item\"\n      data-danger={danger || undefined}\n      className={classes}\n      {...props}\n    >\n      {inner}\n    </MenuPrimitive.Item>\n  )\n}\n\nexport type DropdownMenuCheckboxItemProps = React.ComponentProps<typeof MenuPrimitive.CheckboxItem> &\n  Omit<RowExtras, \"icon\">\n\nexport function DropdownMenuCheckboxItem({\n  shortcut,\n  highlighted,\n  checked,\n  className,\n  children,\n  ...props\n}: DropdownMenuCheckboxItemProps) {\n  const live = React.useContext(InMenu)\n  const inner = (\n    <>\n      <span className=\"min-w-0 flex-1 truncate\">{children}</span>\n      {shortcut ? <Shortcut>{shortcut}</Shortcut> : null}\n    </>\n  )\n  if (!live) {\n    return (\n      <div\n        data-slot=\"dropdown-menu-checkbox-item\"\n        data-highlighted={highlighted ? \"\" : undefined}\n        className={cn(row, className)}\n      >\n        <span className=\"grid size-4 shrink-0 place-items-center\">{checked === true ? check : null}</span>\n        {inner}\n      </div>\n    )\n  }\n  return (\n    <MenuPrimitive.CheckboxItem\n      data-slot=\"dropdown-menu-checkbox-item\"\n      checked={checked}\n      className={cn(row, className)}\n      {...props}\n    >\n      <span className=\"grid size-4 shrink-0 place-items-center\">\n        <MenuPrimitive.ItemIndicator className=\"grid place-items-center\">{check}</MenuPrimitive.ItemIndicator>\n      </span>\n      {inner}\n    </MenuPrimitive.CheckboxItem>\n  )\n}\n\nexport function DropdownMenuRadioGroup({\n  value,\n  children,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.RadioGroup>) {\n  const live = React.useContext(InMenu)\n  if (!live) {\n    return (\n      <div data-slot=\"dropdown-menu-radio-group\">\n        <StillRadio.Provider value={value}>{children}</StillRadio.Provider>\n      </div>\n    )\n  }\n  return (\n    <MenuPrimitive.RadioGroup data-slot=\"dropdown-menu-radio-group\" value={value} {...props}>\n      {children}\n    </MenuPrimitive.RadioGroup>\n  )\n}\n\nexport type DropdownMenuRadioItemProps = React.ComponentProps<typeof MenuPrimitive.RadioItem> &\n  Omit<RowExtras, \"icon\">\n\nexport function DropdownMenuRadioItem({\n  shortcut,\n  highlighted,\n  value,\n  className,\n  children,\n  ...props\n}: DropdownMenuRadioItemProps) {\n  const live = React.useContext(InMenu)\n  const chosen = React.useContext(StillRadio)\n  const dot = <span className=\"size-1.5 rounded-full bg-current\" />\n  const inner = (\n    <>\n      <span className=\"min-w-0 flex-1 truncate\">{children}</span>\n      {shortcut ? <Shortcut>{shortcut}</Shortcut> : null}\n    </>\n  )\n  if (!live) {\n    return (\n      <div\n        data-slot=\"dropdown-menu-radio-item\"\n        data-highlighted={highlighted ? \"\" : undefined}\n        className={cn(row, className)}\n      >\n        <span className=\"grid size-4 shrink-0 place-items-center\">{chosen === value ? dot : null}</span>\n        {inner}\n      </div>\n    )\n  }\n  return (\n    <MenuPrimitive.RadioItem\n      data-slot=\"dropdown-menu-radio-item\"\n      value={value}\n      className={cn(row, className)}\n      {...props}\n    >\n      <span className=\"grid size-4 shrink-0 place-items-center\">\n        <MenuPrimitive.ItemIndicator className=\"grid place-items-center\">{dot}</MenuPrimitive.ItemIndicator>\n      </span>\n      {inner}\n    </MenuPrimitive.RadioItem>\n  )\n}\n\nexport function DropdownMenuLabel({ className, ...props }: React.ComponentProps<\"div\">) {\n  const live = React.useContext(InMenu)\n  const Comp = live ? MenuPrimitive.Label : \"div\"\n  return (\n    <Comp\n      data-slot=\"dropdown-menu-label\"\n      className={cn(\"px-2.5 pb-1 pt-1.5 text-xs font-medium text-muted-foreground\", className)}\n      {...props}\n    />\n  )\n}\n\nexport function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<\"div\">) {\n  const live = React.useContext(InMenu)\n  const Comp = live ? MenuPrimitive.Separator : \"div\"\n  return (\n    <Comp\n      data-slot=\"dropdown-menu-separator\"\n      className={cn(\"-mx-1.5 my-1.5 h-px bg-border\", className)}\n      {...props}\n    />\n  )\n}\n\n/** A submenu. In a still panel only its trigger row is drawn. */\nexport function DropdownMenuSub({ children, ...props }: React.ComponentProps<typeof MenuPrimitive.Sub>) {\n  const live = React.useContext(InMenu)\n  if (!live) return <>{children}</>\n  return <MenuPrimitive.Sub {...props}>{children}</MenuPrimitive.Sub>\n}\n\nexport type DropdownMenuSubTriggerProps = React.ComponentProps<typeof MenuPrimitive.SubTrigger> &\n  Pick<RowExtras, \"icon\" | \"highlighted\">\n\nexport function DropdownMenuSubTrigger({\n  icon,\n  highlighted,\n  className,\n  children,\n  ...props\n}: DropdownMenuSubTriggerProps) {\n  const live = React.useContext(InMenu)\n  const inner = (\n    <>\n      {icon}\n      <span className=\"min-w-0 flex-1 truncate\">{children}</span>\n      {chevron}\n    </>\n  )\n  if (!live) {\n    return (\n      <div\n        data-slot=\"dropdown-menu-sub-trigger\"\n        data-highlighted={highlighted ? \"\" : undefined}\n        className={cn(row, className)}\n      >\n        {inner}\n      </div>\n    )\n  }\n  return (\n    <MenuPrimitive.SubTrigger\n      data-slot=\"dropdown-menu-sub-trigger\"\n      className={cn(row, \"data-[state=open]:bg-foreground data-[state=open]:text-background\", className)}\n      {...props}\n    >\n      {inner}\n    </MenuPrimitive.SubTrigger>\n  )\n}\n\nexport function DropdownMenuSubContent({\n  className,\n  sideOffset = 8,\n  alignOffset = -6,\n  collisionPadding = 8,\n  children,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.SubContent>) {\n  const live = React.useContext(InMenu)\n  if (!live) return null\n  return (\n    <MenuPrimitive.Portal>\n      <MenuPrimitive.SubContent\n        data-slot=\"dropdown-menu-sub-content\"\n        sideOffset={sideOffset}\n        alignOffset={alignOffset}\n        collisionPadding={collisionPadding}\n        className={cn(surface, \"z-50 min-w-44\", rise, className)}\n        {...props}\n      >\n        {children}\n      </MenuPrimitive.SubContent>\n    </MenuPrimitive.Portal>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Overlays",
+    "client": true
+  }
+}

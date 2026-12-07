@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-hover-lift",
+  "type": "registry:ui",
+  "title": "Hover lift",
+  "description": "A card rises 3px under the pointer and a deeper shadow fades in beneath it. Pointer devices only; the shadow is a second layer, so no box-shadow is animated.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/motion/hover-lift.tsx",
+      "type": "registry:component",
+      "target": "@components/motion/hover-lift.tsx",
+      "content": "\"use client\"\n\n// designlang motion: Hover lift.\n// Written for the library; no third-party code.\n// A card that rises a few pixels under the pointer. CSS only. The button is\n// the part that listens and it never moves, so the card cannot slide out from\n// under a pointer resting on its bottom edge and flicker; the face inside it\n// is what rises. The deeper shadow is a second layer that is always drawn and\n// only fades in, so no box-shadow is animated. It answers hover on devices\n// that have a pointer that hovers, and keyboard focus everywhere. With\n// reduced motion the card stays where it is and the edge and shadow appear at\n// once.\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type HoverLiftProps = Omit<React.ComponentProps<\"button\">, \"ref\"> & {\n  /** Pixels the card rises. */\n  distance?: number\n  /** Milliseconds to rise. */\n  duration?: number\n  /** Milliseconds to settle back. Keep it under the rise. */\n  exitDuration?: number\n  /** The curve, as CSS. An ease-out: it should start fast. */\n  easing?: string\n  /** Show it lifted, whatever the pointer is doing. */\n  hovered?: boolean\n}\n\nexport function HoverLift({ distance = 3, duration = 180, exitDuration = 130, easing = \"ease-out\", hovered, className, style, children, ...props }: HoverLiftProps) {\n  return (\n    <button\n      type=\"button\"\n      {...props}\n      data-hovered={hovered ? \"\" : undefined}\n      style={{ \"--lift\": `${-distance}px`, \"--in\": `${duration}ms`, \"--out\": `${exitDuration}ms`, \"--ease\": easing, ...style } as React.CSSProperties}\n      className=\"group block w-full cursor-pointer rounded-card text-left outline-none\"\n    >\n      <span\n        data-motion-track=\"\"\n        className={cn(\n          \"relative block rounded-card border border-border bg-card text-card-foreground\",\n          // At rest: how long settling back takes.\n          \"transition-[translate] duration-(--out) ease-(--ease) motion-reduce:transition-none\",\n          // Lifted: by the pointer, by the keyboard, or because it was asked to be.\n          \"group-hover:duration-(--in) group-focus-visible:duration-(--in) group-data-hovered:duration-(--in)\",\n          \"motion-safe:group-hover:translate-y-(--lift) motion-safe:group-focus-visible:translate-y-(--lift) motion-safe:group-data-hovered:translate-y-(--lift)\",\n          \"group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ring\",\n          className\n        )}\n      >\n        <span\n          aria-hidden=\"true\"\n          className={cn(\n            \"pointer-events-none absolute -inset-px rounded-card opacity-0 shadow-lg ring-1 ring-foreground/25\",\n            \"transition-opacity duration-(--out) ease-(--ease) motion-reduce:transition-none\",\n            \"group-hover:opacity-100 group-hover:duration-(--in) group-focus-visible:opacity-100 group-focus-visible:duration-(--in) group-data-hovered:opacity-100 group-data-hovered:duration-(--in)\"\n          )}\n        />\n        <span className=\"relative block\">{children}</span>\n      </span>\n    </button>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "categories": [
+    "motion"
+  ],
+  "meta": {
+    "group": "Press, hover and focus",
+    "client": true
+  }
+}

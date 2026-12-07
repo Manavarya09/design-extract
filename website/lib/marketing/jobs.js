@@ -1,5 +1,5 @@
-// The three paid jobs designlang.app sells. Plain data, read by the homepage,
-// /features, pricing, onboarding, the dashboard, the nav, the footer and
+// The three jobs designlang.app does. Plain data, read by the homepage,
+// /features, onboarding, the dashboard, the nav, the footer and
 // llms.txt, so the names and routes never drift apart.
 //
 // Each job lists its supporting depth: the existing /features/<slug> pages

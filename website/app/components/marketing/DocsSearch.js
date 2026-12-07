@@ -22,7 +22,7 @@ export default function DocsSearch({ index, autoFocus = false }) {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Try “monitor”, “--dark” or “credits”"
+          placeholder="Try “mcp”, “--dark” or “figma”"
           autoComplete="off"
           spellCheck={false}
           autoFocus={autoFocus}

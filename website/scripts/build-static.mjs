@@ -34,6 +34,7 @@ const REDIRECTS = `/badge/* /badge.svg 200
 /design-system /design-systems 301
 /x/* /gallery 302
 /drift / 301
+/pricing /library 301
 /build / 301
 `;
 

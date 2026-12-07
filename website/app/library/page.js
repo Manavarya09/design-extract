@@ -10,8 +10,7 @@ import { FX_COUNT, isNewEffect } from '../../lib/library/effects.js';
 import { posterOf } from '../../lib/library/view.js';
 import { APP_COUNT } from '../../lib/library/mobile.js';
 import { MOTION_COUNT } from '../../lib/library/motion.js';
-import { REGISTRY_URL, FREE_SECTIONS, installCommand } from '../../lib/library/registry.js';
-import { OFFER } from '../../lib/packs/offer.js';
+import { REGISTRY_URL, installCommand } from '../../lib/library/registry.js';
 import { tabThemes } from '../../lib/library/view.js';
 import { SPONSORS } from '../components/SponsorFlow';
 import CopyCmd from '../components/CopyCmd';
@@ -47,7 +46,7 @@ export default function LibraryPage() {
           <StarterButton items={items} />
         </header>
 
-        <Gallery kinds={kinds} groups={groups} items={items} offer={{ pack: OFFER.pack, price: OFFER.price, count: SECTIONS.length }} sponsors={SPONSORS} />
+        <Gallery kinds={kinds} groups={groups} items={items} sponsors={SPONSORS} />
 
         <section className="lb-cols" id="lb-intro" aria-labelledby="lb-intro-h">
           <h2 id="lb-intro-h" className="pk-h">Introduction</h2>
@@ -63,8 +62,8 @@ export default function LibraryPage() {
         <section className="lb-cols" id="lb-install" aria-labelledby="lb-install-h">
           <h2 id="lb-install-h" className="pk-h">Installation</h2>
           <div>
-            <p className="lb-note">Free now: {FREE_SECTIONS.map((f, i) => <span key={f}>{i ? ', ' : ''}<a href={`/library/${f}`}>{f === 'hero-product' ? 'Hero' : f[0].toUpperCase() + f.slice(1)}</a></span>)}. Everything else is a preview.</p>
-            <CopyCmd cmd={installCommand(FREE_SECTIONS[0])} />
+            <p className="lb-note">Everything is free to install. Each item’s page has its own command; this one adds all {SECTIONS.length} website sections at once.</p>
+            <CopyCmd cmd={installCommand('website-pack')} />
             <FitCommand base={REGISTRY_URL} />
           </div>
         </section>

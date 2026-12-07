@@ -22,10 +22,9 @@ const { GUIDES } = await imp('lib/marketing/guides.js');
 const { DOCS } = await imp('lib/marketing/docs.js');
 const { featureList } = await imp('lib/marketing/features.js');
 const { compareList, BENCH } = await imp('lib/marketing/compare.js');
-const plan = await imp('lib/plan.js');
 const { DEFINITION } = await imp('app/seo-config.js');
 
-// The paid jobs copy lives in lib/marketing/jobs.js once that work lands.
+// The jobs copy lives in lib/marketing/jobs.js.
 let jobs = FALLBACK_JOBS;
 if (existsSync(join(WEB, 'lib/marketing/jobs.js'))) {
   const j = await imp('lib/marketing/jobs.js');
@@ -39,10 +38,6 @@ const brands = publishedBrands(join(WEB, 'public', 'gallery'));
 const llms = buildLlms({
   version,
   definition: DEFINITION,
-  plans: plan.PLANS,
-  freeRuns: plan.FREE_RUNS,
-  jobs: [],
-  jobLimits: plan.JOB_LIMITS,
   guides: GUIDES,
   docs: DOCS.filter((d) => d.blocks.length || d.special),
   features: [],

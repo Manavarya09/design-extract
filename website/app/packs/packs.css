@@ -118,3 +118,10 @@ a.pk-buy:focus-visible { outline: 3px solid var(--purple-btn); outline-offset: 3
   .pk-tabs button { padding: 10px 12px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .pk-frame, .pk-buy { transition: none; } }
+
+/* The install card at the top of /packs. */
+.pk-get h2 { margin: 0 0 14px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--fg); }
+.pk-get ul { margin-bottom: 0; }
+.pk-get a, .pk-contents a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.pk-contents a:hover, .pk-get a:hover { color: var(--fg); }
+.pk-steps code { overflow-wrap: anywhere; }

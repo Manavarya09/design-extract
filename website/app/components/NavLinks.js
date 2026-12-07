@@ -11,7 +11,6 @@ const LINKS = [
   ['/gallery', 'Gallery'],
   ['/slop', 'Slop Score'],
   ['/leaderboard', 'Leaderboard'],
-  ['/pricing', 'Pricing'],
   ['/docs', 'Docs'],
 ];
 

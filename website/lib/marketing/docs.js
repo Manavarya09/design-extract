@@ -1,10 +1,7 @@
 import { publicBlocks } from './public-filter.js';
 import { APP_ORIGIN } from '../app-routes.js';
-import { PLANS, PLAN, FREE_RUNS } from '../plan.js';
 // The CLI version, from the reference generated from the CLI source.
 import cliReference from '../docs/cli-reference.json' with { type: 'json' };
-
-const n = (v) => v.toLocaleString('en-US');
 
 const PROJECTS = `${APP_ORIGIN}/projects`;
 const BRAND = `${APP_ORIGIN}/brand`;
@@ -18,7 +15,7 @@ const VERIFY_MCP_JSON = JSON.stringify({
 //   ['p', text]  ['h2', text]  ['h3', text]  ['ul', [text...]]  ['ol', [text...]]
 //   ['code', text]  ['callout', text, 'note'?]  ['table', [header...], [[cell...]...]]
 // Inline text may hold `code` and [label](href). Facts come from the shipped
-// code and docs/plans; credit numbers match website/lib/plan.js.
+// code and docs/plans.
 
 export const DOC_GROUPS = [
   'Start here',
@@ -82,14 +79,8 @@ const ALL_DOCS = [
       ['p', 'Open a project, pick two snapshots and open the compare view. The diff groups changes by role (colours, type, spacing, radii and shadows, motion, components), gives each a severity and sums them into a 0 to 100 drift score. Colours are compared in OKLab, so a shift you cannot see is not reported.'],
       ['h2', 'Share'],
       ['p', 'Copy a share link to a snapshot or a comparison. The link shows that page, not your account.'],
-      ['h2', 'Limits'],
-      ['table', ['Plan', 'Projects', 'Monitors'], [
-        ['Free', '1', '0'],
-        ['Pro', '10', '10'],
-        ['Team', '50', '25'],
-        ['Agency', '200', '100'],
-      ]],
-      ['p', 'When you downgrade, nothing is deleted. Projects over the new limit become read-only.'],
+      ['h2', 'Cost'],
+      ['p', 'The Vault is free with a Google account, with a daily limit.'],
     ],
   },
 
@@ -103,18 +94,18 @@ const ALL_DOCS = [
       ['h2', 'Add a monitor'],
       ['ol', [
         'Open [Monitors](/monitors), or the Monitoring tab of a project.',
-        'Enter the URL, pick a project and a cadence: daily, every 3 days or weekly. Your plan sets the shortest interval.',
+        'Enter the URL, pick a project and a cadence: daily, every 3 days or weekly.',
         'Save. The first check sets the baseline.',
       ]],
       ['h2', 'How alerts stay quiet'],
       ['ul', [
         'Differences below a visibility threshold are ignored.',
-        'When something looks different, the worker reads the page again. The change is stored and alerted only if the second read agrees. The confirm re-run is free.',
+        'When something looks different, the worker reads the page again. The change is stored and alerted only if the second read agrees.',
         'An unchanged page stores nothing.',
         'After three failed checks in a row, the monitor shows “Can’t reach” and you get one email. After 14 days of failure it pauses.',
       ]],
-      ['h2', 'Credits'],
-      ['p', 'Each check costs 1 credit. If credits run out, monitors pause and you get one email. They resume when credits return on the 1st (UTC). See [pricing](/pricing).'],
+      ['h2', 'Cost'],
+      ['p', 'Monitoring is free with a Google account, with a daily limit.'],
       ['h2', 'Public changelog'],
       ['p', 'A project can publish its confirmed changes as a public page with an RSS feed, for clients or your own team. Each entry links to the compare view.'],
       ['h2', 'Slack and GitHub'],
@@ -133,15 +124,14 @@ const ALL_DOCS = [
       ['ol', [
         'Open [History](/history) and enter a page address.',
         'Choose how many captures (2 to 20), a cadence (quarter, half-year or year) and optionally a year range.',
-        'Review the plan. It lists the captures and the credit cost. Nothing is charged until you start.',
+        'Review the list of captures before you start.',
         'Start. The job runs in the background and the timeline fills in as captures are read.',
       ]],
       ['h2', 'Read the result'],
       ['p', 'Captures are saved in a project called “<host> history” as snapshots with the source “archive”. The timeline shows palette and type charts, the difference to the previous capture, and rebrand verdicts where a change is large. Open the compare view on any two points.'],
       ['h2', 'Cost and limits'],
       ['ul', [
-        '1 credit per capture, claimed up front. Captures that could not be read are refunded when the job ends.',
-        'Pro and above.',
+        'Free with a Google account, with a daily limit.',
         'Old captures can be missing styles the archive did not keep, so an early capture may show less than the site did.',
       ]],
     ],
@@ -157,7 +147,7 @@ const ALL_DOCS = [
       ['h2', 'Start a crawl'],
       ['ol', [
         'Open [Deep Crawl](/projects/deep) and enter the site.',
-        'Choose 50 to 200 pages. The credit cost is shown before you start.',
+        'Choose 50 to 200 pages.',
         'Start. The job runs in the background and you can leave the page.',
       ]],
       ['h2', 'What you get'],
@@ -170,12 +160,12 @@ const ALL_DOCS = [
       ['h2', 'Cost and caps'],
       ['table', ['Setting', 'Value'], [
         ['Pages', '50 to 200'],
-        ['Credits', '1 per 10 pages, rounded up (50 pages is 5)'],
+        ['Cost', 'Free with a Google account, with a daily limit'],
         ['Pages sampled per template', '3'],
         ['Pages read at once', '3'],
         ['Whole job', '40 minutes'],
       ]],
-      ['p', 'A job stops cleanly at the first cap it reaches and delivers what it has. Deep Crawl reads public pages only. For pages behind a login, see [pricing](/pricing) for the Agency plan.'],
+      ['p', 'A job stops cleanly at the first cap it reaches and delivers what it has. Deep Crawl reads public pages only.'],
     ],
   },
 
@@ -183,9 +173,9 @@ const ALL_DOCS = [
     slug: 'cloud-competitor-watch',
     group: 'designlang Cloud',
     title: 'Competitor Watch',
-    summary: 'Watch competitors daily (5 on Pro, 20 on Team, 100 on Agency) and compare your site with up to four of them side by side.',
+    summary: 'Watch competitors daily and compare your site with up to four of them side by side.',
     blocks: [
-      ['p', 'Market Intel at [/intel](/intel) watches 5 competitors on Pro, 20 on Team and 100 on Agency, checked daily, with instant alerts and a Monday brief. A side-by-side watch group at /compete holds your site and up to four of them.'],
+      ['p', 'Market Intel at [/intel](/intel) watches your competitors every day, with instant alerts and a Monday brief. A side-by-side watch group at /compete holds your site and up to four of them.'],
       ['h2', 'Make a group'],
       ['ol', [
         'Open [Competitor Watch](/compete) and name the group.',
@@ -194,8 +184,8 @@ const ALL_DOCS = [
       ]],
       ['h2', 'Good to know'],
       ['ul', [
-        'You can keep 3 groups. Each uses one project slot and each site uses a weekly monitor, so your plan’s limits apply.',
-        'Each weekly check costs 1 credit. The confirm re-run is free.',
+        'You can keep 3 groups. Each group is a project, and each site in it is checked weekly.',
+        'It is free with a Google account, with a daily limit.',
         'A weekly email digest says who changed what, and trend charts show direction over time.',
         'Deleting a group deletes its project.',
       ]],
@@ -208,15 +198,15 @@ const ALL_DOCS = [
     title: 'Agency tools and the API',
     summary: 'White-label reports, bulk runs, authenticated reads and the HTTP API.',
     blocks: [
-      ['p', 'These are on the Agency plan, except the API, which starts on Pro. Open [Agency](/agency) once you are on a workspace plan.'],
+      ['p', 'These tools are free with a Google account, with a daily limit. Open [Agency](/agency) to use them.'],
       ['h2', 'White-label reports'],
       ['p', 'Turn a project into a report that carries your name instead of designlang’s. Share it by link. Add a password and the client types it once to open the report. Clients do not need an account.'],
       ['h2', 'Bulk extraction'],
-      ['p', 'Paste or upload up to 100 URLs. The job reads each one, spends 1 credit per page and returns results as a CSV.'],
+      ['p', 'Paste or upload up to 100 URLs. The job reads each one and returns the results as a CSV.'],
       ['h2', 'Reading behind a login'],
       ['p', 'Attach one credential to a project: HTTP basic auth, a cookie string or one request header. It is stored encrypted, bound to the project and its host, and sent only to that host. It never appears in logs, errors or API responses. Only read sites you are allowed to read.'],
       ['h2', 'The API'],
-      ['p', 'Make a key in Settings and send it as a bearer token. `POST /api/v1/extract` reads one page for 1 credit and returns a result. Rate limits per key are 10 requests a minute on Pro, 30 on Team and 120 on Agency. A failed read returns the credit. The endpoints, errors and an OpenAPI file are on the [API reference](/docs/api).'],
+      ['p', 'Make a key in Settings and send it as a bearer token. `POST /api/v1/extract` reads one page and returns a result. Each key has a rate limit. The endpoints, errors and an OpenAPI file are on the [API reference](/docs/api).'],
       ['code', 'curl https://api.designlang.app/api/v1/extract \\\n  -H "Authorization: Bearer dla_..." \\\n  -H "Content-Type: application/json" \\\n  -d \'{"url":"https://example.com"}\''],
     ],
   },
@@ -225,18 +215,17 @@ const ALL_DOCS = [
     slug: 'cloud-teams',
     group: 'designlang Cloud',
     title: 'Workspaces and roles',
-    summary: 'Share projects, credits and comments with your team.',
+    summary: 'Share projects and comments with your team.',
     blocks: [
-      ['p', 'Team and Agency belong to a workspace, not to one person. Everyone in a workspace draws on one pool of credits.'],
+      ['p', 'A workspace belongs to a team, not to one person. Everyone in it works on the same projects. Workspaces are free with a Google account.'],
       ['table', ['Role', 'Can'], [
         ['Viewer', 'Read projects, snapshots and comments.'],
         ['Editor', 'Also save snapshots, run sites, manage monitors, comment and set baselines.'],
         ['Admin', 'Also invite people, publish changelogs and manage Brand Context tokens.'],
-        ['Owner', 'Also handle billing and hand the workspace to someone else.'],
+        ['Owner', 'Also hand the workspace to someone else.'],
       ]],
       ['ul', [
-        `Team has ${PLANS.team.seats} seats and ${n(PLANS.team.credits)} shared credits a month. Agency has ${PLANS.agency.seats} seats and ${n(PLANS.agency.credits)}.`,
-        'An open invite holds a seat until it is accepted or revoked.',
+        'An invite stays open until it is accepted or revoked.',
         'Anyone can leave. Comments support @mentions on snapshots, tokens and components.',
       ]],
       ['p', 'Manage people on the [workspace page](/workspace).'],
@@ -325,7 +314,7 @@ const ALL_DOCS = [
         ['`preview-url`', '', 'The preview deploy to read.'],
         ['`baseline`', '', 'Path to a committed DTCG tokens file. Wins over the key.'],
         ['`designlang-key`', '', 'A `dlk_` token. Fetches the project’s latest snapshot as the baseline.'],
-        ['`extract`', 'local', '`local` reads the preview in the runner for free. `hosted` uses the API for 1 credit.'],
+        ['`extract`', 'local', '`local` reads the preview in the runner. `hosted` reads it through the API.'],
         ['`fail-on`', 'none', 'Fail at this token-drift severity: none, patch, minor or major.'],
         ['`fail-on-a11y`', 'false', 'Fail when a contrast pair that passed AA now fails.'],
         ['`fail-on-brand`', 'none', 'Fail on Brand Check findings: none, error or warn.'],
@@ -356,7 +345,7 @@ const ALL_DOCS = [
         'Run the plugin, paste the key and press Add project.',
         'Pick a snapshot and press Sync to Figma.',
       ]],
-      ['callout', 'Keys on Pro can follow the latest snapshot and let you pick snapshots. Free keys are pinned to one. The key stays in your Figma install and is sent only to api.designlang.app.', 'note'],
+      ['callout', 'A key can follow the latest snapshot or stay on one you pick. The key stays in your Figma install and is sent only to api.designlang.app.', 'note'],
       ['p', 'The plugin is loaded from the repository today. It is not on the Figma Community yet.'],
     ],
   },
@@ -370,7 +359,7 @@ const ALL_DOCS = [
       ['p', 'The extension shows a site’s palette, fonts and a few tokens from the toolbar, then saves it to your projects with one click.'],
       ['ul', [
         'The preview runs in your browser and sends nothing out.',
-        'Save sends the address to designlang, which reads the page with the full engine, spends 1 credit and adds a snapshot. A failed read or an unchanged page costs nothing.',
+        'Save sends the address to designlang, which reads the page with the full engine and adds a snapshot. An unchanged page adds nothing.',
         'Permissions are minimal: the active tab when you open the popup, local storage for your key, and api.designlang.app.',
       ]],
       ['h2', 'Install'],
@@ -383,48 +372,10 @@ const ALL_DOCS = [
       ['p', 'A Chrome Web Store listing is coming. Until then it loads unpacked. It works in Chrome, Edge, Brave and Arc.'],
     ],
   },
-
-  {
-    slug: 'billing',
-    group: 'Account',
-    title: 'Billing and credits FAQ',
-    summary: 'What a credit buys, what the plans include, and how cancelling works.',
-    blocks: [
-      ['h2', 'Plans'],
-      ['table', ['Plan', 'Price', 'Credits a month', 'Seats'], [
-        ['Free', PLANS.free.price, `${FREE_RUNS} runs in total`, '1'],
-        ...['pro', 'team', 'agency'].map((k) => {
-          const p = PLANS[k];
-          return [p.name, `${p.from ? 'From ' : ''}${p.price} a month or ${p.yearlyPrice} a year, plus tax`, `${n(p.credits)}${p.seats > 1 ? ', shared' : ''}`, String(p.seats)];
-        }),
-        ['Enterprise', 'On request', 'Custom', 'Custom'],
-      ]],
-      ['p', 'The CLI is free on every plan, with every feature, on your own machine. The [pricing page](/pricing) is the source of truth if these numbers change.'],
-      ['h2', 'What costs a credit?'],
-      ['table', ['Action', 'Credits'], [
-        ['A website extraction, motion or studio run', '1'],
-        ['A monitor check', '1 (the confirm re-run is free)'],
-        ['A Time Machine capture', '1 each'],
-        ['A Deep Crawl', '1 per 10 pages, rounded up'],
-        ['A bulk, API or Chrome extension read', '1 per page'],
-        ['Downloading or sharing a result you already have', 'Free'],
-      ]],
-      ['h2', 'When do credits reset?'],
-      ['p', 'On the 1st of each month (UTC). Unused credits do not roll over. A run that fails to deliver a result returns its credit.'],
-      ['h2', 'What happens at zero?'],
-      ['p', 'Monitors pause and you get one email. Manual runs are refused until the next reset or an upgrade. Nothing is deleted.'],
-      ['h2', 'Can I cancel?'],
-      ['p', 'Any time. Pro from your account page, Team and Agency from the workspace page. You keep the plan until the end of the period you paid for. After that, projects over the free limit become read-only and monitors pause. Data is never deleted on downgrade.'],
-      ['h2', 'Who takes payment?'],
-      ['p', 'Dodo Payments, the merchant of record. They take the payment, handle sales tax and GST, and send the receipt. designlang never sees your card details.'],
-      ['h2', 'Yearly billing'],
-      ['p', `Yearly costs less than twelve months: Pro is ${PLAN.yearlyPrice} a year (${PLAN.yearlyNote}).`],
-    ],
-  },
 ];
 
 // The public site documents the free CLI and its integrations only.
-const HIDDEN_GROUPS = new Set(['designlang Cloud', 'Account']);
+const HIDDEN_GROUPS = new Set(['designlang Cloud']);
 const HIDDEN_SLUGS = new Set(['chrome-extension']);
 export const DOCS = ALL_DOCS
   .filter((d) => !HIDDEN_GROUPS.has(d.group) && !HIDDEN_SLUGS.has(d.slug))

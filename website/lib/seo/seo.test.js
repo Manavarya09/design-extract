@@ -13,9 +13,8 @@ import { publishedBrands, loadBrands } from '../brands/brands.js';
 import { brandMeta, brandFaq, brandMarkdown } from '../brands/copy.js';
 import { GUIDES } from '../marketing/guides.js';
 import { DOCS } from '../marketing/docs.js';
-import { siteLd, brandLd, guideLd, planOffers } from '../marketing/schema.js';
-import { buildLlms, FALLBACK_JOBS } from './llms.js';
-import { PLANS, FREE_RUNS, JOB_LIMITS } from '../plan.js';
+import { siteLd, brandLd, guideLd } from '../marketing/schema.js';
+import { buildLlms } from './llms.js';
 import { featureList } from '../marketing/features.js';
 import { routeRequest } from '../app-routes.js';
 import { allEntries, entryMeta, relatedEntries, entrySummary } from './design-index.js';
@@ -120,7 +119,7 @@ test('metadata: guides and docs titles and descriptions are unique', () => {
   assert.equal(new Set(descs).size, descs.length);
 });
 
-test('JSON-LD: real plan prices, no ratings or reviews, valid page graphs', () => {
+test('JSON-LD: no offers or prices, no ratings or reviews, valid page graphs', () => {
   const site = siteLd({ description: 'd', definition: 'x', version: '1.0.0', keywords: ['a'] });
   const json = JSON.stringify(site);
   assert.doesNotMatch(json, /aggregateRating|"review"|ratingValue/);
@@ -129,8 +128,9 @@ test('JSON-LD: real plan prices, no ratings or reviews, valid page graphs', () =
   const org = site['@graph'].find((n) => n['@type'] === 'Organization');
   assert.ok(org.logo.url.endsWith('.png'));
   assert.ok(org.sameAs.some((u) => u.includes('github.com')) && org.sameAs.some((u) => u.includes('npmjs.com')) && org.sameAs.some((u) => u.includes('linkedin.com/company/designlang')));
-  // The SoftwareApplication is the free CLI; its one offer is free.
-  assert.deepEqual(planOffers().map((o) => o.price), ['0']);
+  // Nothing is sold: the software is marked free and carries no offers.
+  assert.doesNotMatch(json, /"offers"|Offer|"price|priceCurrency/);
+  assert.equal(site['@graph'].find((n) => n['@type'] === 'SoftwareApplication').isAccessibleForFree, true);
   const b = publishedBrands()[0];
   const ld = brandLd(b, brandMeta(b));
   assert.deepEqual(ld['@graph'].map((n) => n['@type']), ['WebPage', 'Dataset', 'BreadcrumbList']);
@@ -142,20 +142,19 @@ test('JSON-LD: real plan prices, no ratings or reviews, valid page graphs', () =
   }
 });
 
-test('llms.txt states the plan prices from lib/plan.js and lists the free tools', () => {
+test('llms.txt says what is free, names no price or plan, and lists the free tools', () => {
   const txt = buildLlms({
-    version: '1.0.0', definition: 'designlang is a tool.', plans: PLANS, freeRuns: FREE_RUNS, jobs: FALLBACK_JOBS, jobLimits: JOB_LIMITS,
+    version: '1.0.0', definition: 'designlang is a tool.',
     guides: GUIDES, docs: DOCS, features: featureList(), brands: publishedBrands(), comparisons: [], indexCount: 1000,
   });
-  for (const key of ['pro', 'team', 'agency']) {
-    const p = PLANS[key];
-    assert.ok(txt.includes(`${p.name}: ${p.from ? 'from ' : ''}${p.price} a month`), key);
-  }
-  for (const href of ['/slop', '/design-index', '/leaderboard', '/bench', '/pricing']) assert.ok(txt.includes(`${SITE}${href}`), href);
+  assert.ok(txt.includes('free and open source (MIT)'));
+  assert.ok(txt.includes('free with a Google account, with a daily limit'));
+  assert.doesNotMatch(txt, /\/pricing|\$\d|\bcredits?\b|\bPro (?:plan|is)\b|(?:of|on) Pro\b|a month|## Plans/);
+  for (const href of ['/slop', '/design-index', '/leaderboard', '/bench', '/library']) assert.ok(txt.includes(`${SITE}${href}`), href);
   assert.ok(txt.includes('1,000 public sites'));
   // The committed file is generated from the same data.
   const committed = readFileSync(join(process.cwd(), 'public', 'llms.txt'), 'utf8');
-  assert.ok(committed.includes(`${PLANS.pro.name}: ${PLANS.pro.price} a month`), 'public/llms.txt is stale: run node scripts/gen-seo-files.mjs');
+  assert.ok(!committed.includes('/pricing') && committed.includes('## Cost'), 'public/llms.txt is stale: run node scripts/gen-seo-files.mjs');
 });
 
 test('Design Index entries: search-length titles and descriptions, data-only summaries, linked to each other', () => {

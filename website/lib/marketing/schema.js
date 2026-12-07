@@ -1,6 +1,5 @@
 // JSON-LD builders for the marketing pages. Pure, so they are tested.
 import { SITE_URL } from '../../app/seo-config.js';
-import { PLANS } from '../plan.js';
 
 export function breadcrumbLd(items) {
   return {
@@ -78,42 +77,14 @@ export function articleLd({ path, headline, description, published, modified, cr
 }
 
 // ---------- site-wide graph ----------
-// Organization, Person, WebSite and SoftwareApplication with the real plan
-// prices. No ratings or reviews: there are none to cite. The homepage FAQ's
+// Organization, Person, WebSite and SoftwareApplication. The software is free
+// (isAccessibleForFree), so there are no offers. No ratings or reviews: there
+// are none to cite. The homepage FAQ's
 // FAQPage is built by homeLd() and belongs on the homepage only.
 
 const ORG_ID = `${SITE_URL}/#org`;
 const APP_ID = `${SITE_URL}/#software`;
 const PERSON_ID = `${SITE_URL}/#person`;
-const PRICE_VALID = '2027-12-31';
-const dollars = (p) => p.replace('$', '');
-
-export function planOffers() {
-  const monthly = (key, description) => {
-    const p = PLANS[key];
-    return {
-      '@type': 'Offer',
-      name: `designlang ${p.name}`,
-      description,
-      price: dollars(p.price),
-      priceCurrency: 'USD',
-      priceValidUntil: PRICE_VALID,
-      availability: 'https://schema.org/InStock',
-      url: `${SITE_URL}/pricing`,
-      priceSpecification: {
-        '@type': 'UnitPriceSpecification',
-        price: dollars(p.price),
-        priceCurrency: 'USD',
-        billingDuration: 'P1M',
-        unitText: 'month',
-      },
-    };
-  };
-  const n = (v) => v.toLocaleString('en-US');
-  return [
-    { '@type': 'Offer', name: 'designlang CLI (open source)', description: 'The MIT-licensed command-line tool, unlimited, on your own machine.', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: 'https://www.npmjs.com/package/designlang' },
-  ];
-}
 
 export function siteLd({ description, definition, version, keywords }) {
   return {
@@ -165,7 +136,6 @@ export function siteLd({ description, definition, version, keywords }) {
         license: 'https://opensource.org/licenses/MIT',
         isAccessibleForFree: true,
         keywords: keywords.join(', '),
-        offers: planOffers(),
         publisher: { '@id': ORG_ID },
         author: { '@id': PERSON_ID },
       },

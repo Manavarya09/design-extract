@@ -9,7 +9,6 @@ import { homeLd } from '../lib/marketing/schema.js';
 import './home.css';
 import Art from './components/Art';
 import { launchData } from '../lib/launch-data.js';
-import { FREE_READS_COPY } from '../lib/plan.js';
 import { DETECTORS } from '../../src/slop/detectors.js';
 
 function Arrow() {
@@ -53,7 +52,7 @@ function Hero() {
               <a href="#demo" className="btn-pill">Read a site<span className="btn-pill-arrow"><Arrow /></span></a>
               <CopyCmd cmd="npx designlang stripe.com" />
             </div>
-            <p className="hero-note">{FREE_READS_COPY} The CLI is free and open source.</p>
+            <p className="hero-note">Free with a Google account, with a daily limit. The CLI is free and open source.</p>
             </div>
           </div>
 
@@ -239,7 +238,7 @@ function VerifySection() {
             </p>
             <figure className="vf-report" aria-label="Example verify_ui result">
               <div className="vf-head">
-                <code>verify_ui localhost:3000/pricing</code>
+                <code>verify_ui localhost:3000/signup</code>
                 <span className="vf-badge">Fail</span>
               </div>
               <div className="vf-scores">
@@ -266,10 +265,10 @@ function VerifySection() {
               <figcaption className="vf-fix"><b>Fix</b> Replace <code>#6366f1</code> with <code>var(--color-primary)</code></figcaption>
             </figure>
             <div className="hero-cta">
-              <a href="/pricing" className="btn-pill">See plans<span className="btn-pill-arrow"><Arrow /></span></a>
+              <a href="/docs/verify" className="btn-pill">Set it up<span className="btn-pill-arrow"><Arrow /></span></a>
               <CopyCmd cmd="npx designlang verify-ui localhost:3000 --brand DESIGN.md" />
             </div>
-            <p className="hero-note"><a href="/docs/verify">Set up Verify &amp; Fix in Claude Code or Cursor</a></p>
+            <p className="hero-note">Works in Claude Code and Cursor. Free.</p>
           </div>
         </div>
       </div>

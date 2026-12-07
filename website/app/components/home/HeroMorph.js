@@ -19,23 +19,23 @@ function Card({ variant }) {
     <div className={`hm-ui hm-ui-${variant}`}>
       <div className="hm-ui-top">
         <span className="hm-ui-logo" />
-        <span className="hm-ui-crumb">Billing</span>
+        <span className="hm-ui-crumb">Team</span>
         <span className="hm-ui-avatar" />
       </div>
-      <p className="hm-ui-h">Upgrade your workspace</p>
-      <p className="hm-ui-p">More projects, more seats and priority support for your team.</p>
+      <p className="hm-ui-h">Invite your team</p>
+      <p className="hm-ui-p">Bring in the people you build with, and choose what each of them can change.</p>
       <div className="hm-ui-plans">
-        <div className="hm-ui-plan"><b>Starter</b><span>$12 a month</span></div>
-        <div className="hm-ui-plan is-on"><b>Growth</b><span>$29 a month</span></div>
+        <div className="hm-ui-plan"><b>Viewer</b><span>Can comment</span></div>
+        <div className="hm-ui-plan is-on"><b>Editor</b><span>Can change projects</span></div>
       </div>
       <ul className="hm-ui-list">
-        <li>Up to 25 seats</li>
-        <li>Unlimited projects</li>
-        <li>Priority support, answered in a day</li>
+        <li>Opens every project</li>
+        <li>Edits tokens and components</li>
+        <li>Cannot remove other people</li>
       </ul>
       <div className="hm-ui-actions">
-        <span className="hm-ui-btn">Upgrade to Growth</span>
-        <span className="hm-ui-ghost">Compare plans</span>
+        <span className="hm-ui-btn">Send invites</span>
+        <span className="hm-ui-ghost">Copy link</span>
       </div>
     </div>
   );
@@ -47,7 +47,7 @@ export default function HeroMorph() {
       className="hm"
       data-play
       role="img"
-      aria-label="Example: a generic AI-built billing card, with a blue button on white, is re-themed to linear.app's design: near-black background, indigo #5e6ad2 button, Inter Variable and a 6px radius. Four token changes are listed and the brand-match score rises from 38 to 94. The result is opened as pull request #142."
+      aria-label="Example: a generic AI-built team invite card, with a blue button on white, is re-themed to linear.app's design: near-black background, indigo #5e6ad2 button, Inter Variable and a 6px radius. Four token changes are listed and the brand-match score rises from 38 to 94. The result is opened as pull request #142."
     >
       <div className="hm-stage" aria-hidden="true">
         <div className="hm-frame">
