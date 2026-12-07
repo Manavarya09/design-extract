@@ -7,8 +7,8 @@
 // each pixel walks a short way along the field in both directions and
 // averages a grain as it goes, which smears the grain into strokes. The
 // strokes run from one colour in the weak field to another near the poles,
-// and each pole has a soft bloom. Falls back to a still CSS gradient without
-// WebGL.
+// and each pole is a small bright point. Falls back to still CSS hatching
+// without WebGL.
 
 import * as React from "react"
 
@@ -25,8 +25,6 @@ export type FieldLinesProps = {
   fineness?: number
   /** How fast the poles orbit. 1 is slow; 0 holds them still. */
   speed?: number
-  /** Strength of the bloom at each pole, 0 to 1.5. */
-  glow?: number
   /** Colour of the streaks in the weak field. Any CSS colour. */
   color?: string
   /** Colour near the poles. */
@@ -50,7 +48,6 @@ uniform vec2 u_size;
 uniform float u_time;
 uniform float u_reach;
 uniform float u_grain;
-uniform float u_glow;
 uniform float u_third;
 uniform float u_calm;
 uniform vec2 u_a;
@@ -129,8 +126,6 @@ void main() {
   float ra = dot(da, da);
   float rb = dot(db, db);
   float rc = dot(dc, dc);
-  float bloom = exp(-ra * 170.0) + exp(-rb * 170.0) + u_third * exp(-rc * 170.0);
-  float haze = 0.012 / (ra + 0.02) + 0.012 / (rb + 0.02) + u_third * 0.012 / (rc + 0.02);
   float core = exp(-ra * 2600.0) + exp(-rb * 2600.0) + u_third * exp(-rc * 2600.0);
 
   float lum = dot(u_page, vec3(0.2126, 0.7152, 0.0722));
@@ -143,12 +138,10 @@ void main() {
   float amount = stroke * (0.4 + 0.75 * tone) * quiet * edge;
 
   vec3 lit = u_page + tint * amount * 0.95;
-  lit += u_low * haze * 0.35 * u_glow * quiet;
-  lit += u_high * bloom * 0.4 * u_glow;
-  lit += u_ink * core * 0.6 * min(u_glow, 1.0);
+  lit += u_ink * core * 0.6;
 
   vec3 inked = mix(u_page, tint, clamp(amount * 0.9, 0.0, 1.0));
-  inked = mix(inked, u_high, clamp((bloom * 0.7 + core) * u_glow, 0.0, 1.0));
+  inked = mix(inked, u_high, clamp(core, 0.0, 1.0));
 
   vec3 col = mix(inked, lit, dark);
   col += (hash(frag + 17.0) - 0.5) / 160.0;
@@ -161,7 +154,6 @@ export function FieldLines({
   streak = 34,
   fineness = 0.6,
   speed = 1,
-  glow = 1,
   color = "var(--primary)",
   poleColor = "var(--ring)",
   pointerPole = true,
@@ -243,7 +235,6 @@ export function FieldLines({
         return {
           u_reach: (clamp(streak, 6, 90) * dpr) / 2,
           u_grain: (3.6 - 2.4 * fine) * dpr,
-          u_glow: clamp(glow, 0, 1.5),
           u_third: poles === 3 ? 1 : 0,
           u_calm: clamp(calm),
           u_a: [(ax + (s.x - ax) * ease) * width, (ay + (s.y - ay) * ease) * height],
@@ -256,17 +247,12 @@ export function FieldLines({
         }
       },
     },
-    [poles, streak, fineness, speed, glow, color, poleColor, pointerPole, calm]
+    [poles, streak, fineness, speed, color, poleColor, pointerPole, calm]
   )
 
-  // Without WebGL: a still bloom where two poles would be.
-  const strength = Math.round(clamp(glow, 0, 1.5) * 34)
+  // Without WebGL: still hatching in the streak colour.
   const fallback = {
-    backgroundImage: [
-      `radial-gradient(30% 38% at 26% 34%, color-mix(in oklab, ${poleColor} ${strength}%, transparent), transparent 70%)`,
-      `radial-gradient(30% 38% at 74% 66%, color-mix(in oklab, ${poleColor} ${strength}%, transparent), transparent 70%)`,
-      `repeating-linear-gradient(118deg, color-mix(in oklab, ${color} 26%, transparent) 0 1px, transparent 1px 7px)`,
-    ].join(", "),
+    backgroundImage: `repeating-linear-gradient(118deg, color-mix(in oklab, ${color} 26%, transparent) 0 1px, transparent 1px 7px)`,
   }
 
   return (

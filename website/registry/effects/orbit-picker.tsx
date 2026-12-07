@@ -194,7 +194,6 @@ export function OrbitPicker({
       }}
     >
       <div ref={root} role="group" aria-label={label} className="@container relative isolate aspect-square w-full">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-[8%] -z-10 rounded-full" style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${color} 26%, transparent), transparent)` }} />
         {Array.from({ length: rings }, (_, ring) => (
           <span
             key={ring}
@@ -211,7 +210,7 @@ export function OrbitPicker({
 
         <div
           className="absolute top-1/2 left-1/2 grid w-[17%] -translate-1/2 place-items-center rounded-full bg-primary text-[3.6cqw] font-pack-heading text-primary-foreground aspect-square"
-          style={{ boxShadow: `0 0 0 0.9cqw color-mix(in oklab, ${color} 22%, transparent), 0 0 9cqw color-mix(in oklab, ${color} 70%, transparent)` }}
+          style={{ boxShadow: `0 0 0 0.9cqw color-mix(in oklab, ${color} 22%, transparent)` }}
         >
           {center}
         </div>
@@ -240,7 +239,6 @@ export function OrbitPicker({
                 fontSize: `${round(size * 0.25)}cqw`,
                 border: `2px solid ${tone}`,
                 backgroundImage: `radial-gradient(circle at 32% 26%, color-mix(in oklab, ${tone} ${on ? 78 : 50}%, transparent), color-mix(in oklab, ${tone} ${on ? 30 : 12}%, transparent) 80%)`,
-                boxShadow: `0 0 ${on ? 6 : 3.6}cqw color-mix(in oklab, ${tone} ${on ? 80 : 50}%, transparent), inset 0 0 1.6cqw color-mix(in oklab, ${tone} 45%, transparent)`,
               }}
             >
               {[0, 1, 2].map((halo) => (
@@ -274,7 +272,7 @@ export function OrbitPicker({
               role="status"
               aria-live={touched ? "polite" : "off"}
               className={cn("rounded-card border border-border bg-card p-3.5 text-left text-card-foreground", above ? "origin-bottom" : "origin-top")}
-              style={{ boxShadow: `0 0 0 1px color-mix(in oklab, ${current.tone} 40%, transparent), 0 18px 40px -12px color-mix(in oklab, ${current.tone} 55%, transparent)` }}
+              style={{ boxShadow: `0 0 0 1px color-mix(in oklab, ${current.tone} 40%, transparent)` }}
             >
               <p className="flex items-center justify-between gap-3 text-sm font-pack-heading">
                 {current.item.label}

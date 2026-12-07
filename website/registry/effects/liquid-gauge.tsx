@@ -24,8 +24,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 //
-// Changes: colours from theme variables (no warning red: near full the rim
-// glows instead), sizes in em so it scales, the kit's frame loop (pauses off
+// Changes: colours from theme variables (no warning red: near full the
+// status line says so instead), sizes in em so it scales, the kit's frame loop (pauses off
 // screen), reduced motion moves the level at once with a flat surface.
 
 import * as React from "react"
@@ -49,7 +49,7 @@ export type LiquidGaugeProps = {
   total?: number
   /** Unit for the capacity. */
   unit?: string
-  /** From this fill on, the gauge says it is almost full and the rim glows. */
+  /** From this fill on, the gauge says it is almost full. */
   warnAt?: number
   /** How lively the surface is: 0 is flat, 1 is water, 2 is choppy. */
   slosh?: number
@@ -424,13 +424,12 @@ export function LiquidGauge({
       aria-valuetext={`${Math.round(value)}%, ${used} of ${total} ${unit} used`}
       className={cn(
         "relative h-[22.5em] w-[18em] max-w-full touch-none overflow-hidden rounded-card border border-border bg-card text-foreground select-none",
-        "transition-shadow duration-500 motion-reduce:transition-none",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         !readOnly && (dragging ? "cursor-grabbing" : "cursor-ns-resize"),
         className
       )}
       style={{
-        boxShadow: `0 1.5em 4em -1.5em color-mix(in oklab, ${warn ? rimColor : color} ${warn ? 60 : 55}%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent)`,
+        boxShadow: "inset 0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent)",
       }}
       onKeyDown={onKeyDown}
       onLostPointerCapture={onPointerUp}

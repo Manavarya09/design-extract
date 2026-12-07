@@ -4,7 +4,7 @@ Read this whole brief before writing code. It describes the result precisely; wh
 
 ## What it is
 
-Things laid out as glowing planets on turning rings round a hub. Pick one and rings spread from it and a note opens beside it; chips dim the rest.
+Things laid out as planets on turning rings round a hub. Pick one and rings spread from it and a note opens beside it; chips dim the rest.
 
 ## How it works
 

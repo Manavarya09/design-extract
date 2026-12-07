@@ -8,7 +8,7 @@ A line chart that looks inked by hand: the line draws itself over a hatched fill
 
 ## How it works
 
-Written by the designlang author; no third-party code. Reworked from one of our own sites. A line chart that reads as ink on paper. The line draws itself from left to right over a hatched fill, a lit dot rides its end with the running figure, and the whole drawing is roughened by a noise filter whose pattern changes a few times a second, so the line trembles like a drawing made frame by frame.
+Written by the designlang author; no third-party code. Reworked from one of our own sites. A line chart that reads as ink on paper. The line draws itself from left to right over a hatched fill, a dot rides its end with the running figure, and the whole drawing is roughened by a noise filter whose pattern changes a few times a second, so the line trembles like a drawing made frame by frame.
 
 ## Stack and conventions
 
@@ -42,7 +42,7 @@ export type HandDrawnChartProps = {
   color?: string
   /** Colour of the fill under the line. Any CSS colour. */
   fillColor?: string
-  /** Colour of the dot at the end of the line, and of its glow. Any CSS colour. */
+  /** Colour of the dot at the end of the line. Any CSS colour. */
   dotColor?: string
   /** Draw it again after a pause. Off, it draws once and stays. */
   loop?: boolean

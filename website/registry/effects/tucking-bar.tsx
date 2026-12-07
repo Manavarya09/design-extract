@@ -168,7 +168,6 @@ export function TuckingBar({
     background: surface(slim ? 78 : 88),
     backdropFilter: glass ? "blur(18px) saturate(1.4)" : undefined,
     WebkitBackdropFilter: glass ? "blur(18px) saturate(1.4)" : undefined,
-    boxShadow: "0 16px 36px -20px color-mix(in oklab, var(--primary) 60%, transparent)",
   })
   const rise = (i: number): React.CSSProperties => ({
     transitionDuration: time,
@@ -290,7 +289,6 @@ export function TuckingBar({
               background: surface(92),
               backdropFilter: glass ? "blur(28px) saturate(1.4)" : undefined,
               WebkitBackdropFilter: glass ? "blur(28px) saturate(1.4)" : undefined,
-              boxShadow: "0 30px 80px -34px color-mix(in oklab, var(--primary) 70%, transparent)",
             }}
           >
             <ul className="px-2 pt-1">

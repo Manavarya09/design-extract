@@ -2,12 +2,11 @@ import * as React from "react"
 
 import { PointerTrail, type PointerTrailProps } from "../pointer-trail"
 
-// A faint ruled sheet with a soft light in the middle, drawn in CSS, so the
-// trail has something to cross.
+// A faint ruled sheet, drawn in CSS, so the trail has something to cross.
 const sheet = {
   backgroundImage:
-    "radial-gradient(60% 55% at 50% 45%, color-mix(in oklab, var(--primary) 22%, transparent), transparent), linear-gradient(to right, color-mix(in oklab, var(--border) 55%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in oklab, var(--border) 55%, transparent) 1px, transparent 1px)",
-  backgroundSize: "100% 100%, 56px 56px, 56px 56px",
+    "linear-gradient(to right, color-mix(in oklab, var(--border) 55%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in oklab, var(--border) 55%, transparent) 1px, transparent 1px)",
+  backgroundSize: "56px 56px, 56px 56px",
   backgroundPosition: "center",
 }
 

@@ -4,11 +4,11 @@ Read this whole brief before writing code. It describes the result precisely; wh
 
 ## What it is
 
-Two spiral coils in perspective with loops of field running through both, sparks riding the loops, and an upper coil that follows the pointer and glows as it picks up power.
+Two spiral coils in perspective with loops of field running through both, sparks riding the loops, and an upper coil that follows the pointer and brightens as it picks up power.
 
 ## How it works
 
-Written by the designlang author; no third-party code. Reworked from one of our own sites. Two flat spiral coils seen from above and to one side, one over the other, with loops of field passing through both. Dashes run along the loops, bright sparks ride them from the lower coil to the upper one, current runs round each winding and the upper coil glows as it picks the field up. The upper coil follows the pointer sideways; the further off-centre it goes, the weaker the link. Drawn on a 2D canvas with its own small projection.
+Written by the designlang author; no third-party code. Reworked from one of our own sites. Two flat spiral coils seen from above and to one side, one over the other, with loops of field passing through both. Dashes run along the loops, bright sparks ride them from the lower coil to the upper one, current runs round each winding, brighter on the upper coil as it picks the field up. The upper coil follows the pointer sideways; the further off-centre it goes, the weaker the link. Drawn on a 2D canvas with its own small projection.
 
 ## Stack and conventions
 

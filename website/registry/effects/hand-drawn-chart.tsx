@@ -3,7 +3,7 @@
 // designlang effects: Hand-drawn chart.
 // Written by the designlang author; no third-party code. Reworked from one of our own sites.
 // A line chart that reads as ink on paper. The line draws itself from left to
-// right over a hatched fill, a lit dot rides its end with the running figure,
+// right over a hatched fill, a dot rides its end with the running figure,
 // and the whole drawing is roughened by a noise filter whose pattern changes a
 // few times a second, so the line trembles like a drawing made frame by frame.
 
@@ -56,7 +56,7 @@ export type HandDrawnChartProps = {
   color?: string
   /** Colour of the fill under the line. Any CSS colour. */
   fillColor?: string
-  /** Colour of the dot at the end of the line, and of its glow. Any CSS colour. */
+  /** Colour of the dot at the end of the line. Any CSS colour. */
   dotColor?: string
   /** Draw it again after a pause. Off, it draws once and stays. */
   loop?: boolean
@@ -182,7 +182,6 @@ export function HandDrawnChart({
   )
 
   const pen = at(progress.current)
-  const glow = `drop-shadow(0 0 10px color-mix(in oklab, ${dotColor} 55%, transparent))`
   const lines = [0.25, 0.5, 0.75].map((k) => TOP + k * (H - TOP - BOTTOM))
 
   return (
@@ -224,20 +223,18 @@ export function HandDrawnChart({
               {fill === "none" ? null : <path d={series.area} fill={`url(#${id("wash")})`} />}
               {fill === "hatch" ? <path d={series.area} fill={`url(#${id("hatch")})`} opacity="0.85" /> : null}
             </g>
-            <g style={{ filter: glow }}>
-              <path
-                filter={`url(#${id("rough")})`}
-                d={series.line}
-                stroke={color}
-                strokeWidth={thickness}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </g>
+            <path
+              filter={`url(#${id("rough")})`}
+              d={series.line}
+              stroke={color}
+              strokeWidth={thickness}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </g>
           <g ref={dot} transform={`translate(${pen.x.toFixed(1)} ${pen.y.toFixed(1)})`}>
             <circle r={thickness * 4.2} fill={dotColor} opacity="0.16" />
-            <circle r={thickness * 1.9} fill={dotColor} stroke="var(--background)" strokeWidth="3" style={{ filter: glow }} />
+            <circle r={thickness * 1.9} fill={dotColor} stroke="var(--background)" strokeWidth="3" />
             {showValue ? (
               <text
                 ref={figure}

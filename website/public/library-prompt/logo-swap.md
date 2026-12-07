@@ -45,7 +45,7 @@ export type LogoSwapProps = {
   style?: "flip" | "slide" | "blur"
   /** Hold still while the pointer is over the grid. */
   pauseOnHover?: boolean
-  /** Colour of the light on a cell that has just changed. Any CSS colour. */
+  /** Colour of the outline on a cell that has just changed. Any CSS colour. */
   glow?: string
   /** A number that fixes the order of changes. */
   seed?: number

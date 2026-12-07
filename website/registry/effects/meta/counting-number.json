@@ -1,7 +1,7 @@
 {
   "name": "Counting number",
   "component": "CountingNumber",
-  "summary": "A figure that runs up or down to its value when it comes on screen and slows into the final number, glowing as it runs, with steady digit widths.",
+  "summary": "A figure that runs up or down to its value when it comes on screen and slows into the final number, with steady digit widths.",
   "access": "Screen readers get the final figure only, with its prefix and suffix; the running digits are hidden from them. Nothing here takes focus. With reduced motion the final figure is shown at once.",
   "controls": [
     {
@@ -63,12 +63,6 @@
       "max": 2,
       "step": 1,
       "default": 0
-    },
-    {
-      "prop": "glow",
-      "label": "Glow colour",
-      "type": "colour",
-      "default": "var(--primary)"
     },
     {
       "prop": "suffix",

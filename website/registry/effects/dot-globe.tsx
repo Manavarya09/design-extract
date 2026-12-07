@@ -155,13 +155,7 @@ export function DotGlobe({
 
         ctx.clearRect(0, 0, width, height)
 
-        // Light behind the ball, then the ball itself.
-        const halo = ctx.createRadialGradient(cx, cy, radius * 0.86, cx, cy, radius * 1.25)
-        halo.addColorStop(0, rgba(from, 0.42))
-        halo.addColorStop(0.45, rgba(from, 0.12))
-        halo.addColorStop(1, rgba(from, 0))
-        ctx.fillStyle = halo
-        ctx.fillRect(0, 0, width, height)
+        // The ball itself.
         const body = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.45, radius * 0.05, cx, cy, radius)
         body.addColorStop(0, rgba(card, 1))
         body.addColorStop(0.7, rgba(page, 1))
@@ -262,11 +256,6 @@ export function DotGlobe({
             ctx.lineTo(hx, hy)
             ctx.stroke()
             const head = Math.max(2.5, radius * 0.022)
-            const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, head * 4.5)
-            glow.addColorStop(0, rgba(to, 0.55))
-            glow.addColorStop(1, rgba(to, 0))
-            ctx.fillStyle = glow
-            ctx.fillRect(hx - head * 5, hy - head * 5, head * 10, head * 10)
             ctx.fillStyle = rgba(to)
             ctx.beginPath()
             ctx.arc(hx, hy, head, 0, Math.PI * 2)

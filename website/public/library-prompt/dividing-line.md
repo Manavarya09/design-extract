@@ -49,7 +49,7 @@ export type DividingLineProps = {
   gap?: number
   /** How far every second card is dropped, in pixels. */
   stagger?: number
-  /** Colour of the line and its glow. Any CSS colour. */
+  /** Colour of the line. Any CSS colour. */
   lineColor?: string
   /** The word on the left of the line. */
   leftLabel?: string

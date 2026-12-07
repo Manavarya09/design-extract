@@ -7,10 +7,7 @@ export default function Demo(props: CharacterRainProps & { thumb?: boolean }) {
   if (thumb) return <CharacterRain {...rest} size={(rest.size ?? 18) * 1.5} density={(rest.density ?? 1) * 1.4} className="size-full" />
   return (
     <CharacterRain {...rest} className="grid place-items-center px-6 py-20">
-      <div
-        className="w-full max-w-md rounded-card border border-border bg-card p-7 text-center"
-        style={{ boxShadow: "0 0 80px -20px color-mix(in oklab, var(--primary) 60%, transparent)" }}
-      >
+      <div className="w-full max-w-md rounded-card border border-border bg-card p-7 text-center">
         <p className="text-sm text-muted-foreground">Harbor for developers</p>
         <h2 className="mt-3 text-title font-pack-display tracking-display text-balance">
           Every booking is an event you can read

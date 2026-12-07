@@ -20,8 +20,6 @@ export type PointerTrailProps = {
   color?: string
   /** Colour the trail turns as it ages; the same as `color` keeps it one colour. */
   colorTo?: string
-  /** A soft light around the trail, from 0 (none) to 1. */
-  glow?: number
   /** Dot size, or the ribbon's width at the pointer, in pixels. */
   size?: number
   /** How long a mark lasts, in seconds; a longer life is a longer trail. */
@@ -40,7 +38,6 @@ export function PointerTrail({
   shape = "ribbon",
   color = "var(--primary)",
   colorTo = "var(--ring)",
-  glow = 0.6,
   size = 14,
   length = 0.8,
   grid = 28,
@@ -117,8 +114,6 @@ export function PointerTrail({
           const k = Math.min(Math.max(age, 0), 1)
           return `rgba(${Math.round(ink[0] + (old[0] - ink[0]) * k)},${Math.round(ink[1] + (old[1] - ink[1]) * k)},${Math.round(ink[2] + (old[2] - ink[2]) * k)},${alpha})`
         }
-        ctx.shadowBlur = glow > 0 ? Math.max(size, 8) * 1.4 * glow : 0
-        ctx.shadowColor = rgba(ink, Math.min(glow, 1))
 
         if (shape === "squares") {
           const cell = Math.max(grid, 6)
@@ -131,7 +126,6 @@ export function PointerTrail({
               continue
             }
             const fade = (1 - age) * (1 - age)
-            ctx.shadowColor = tint(age, Math.min(glow, 1) * fade)
             ctx.fillStyle = tint(age, 0.9 * fade)
             ctx.beginPath()
             ctx.roundRect(c.col * cell + inset, c.row * cell + inset, cell - inset * 2, cell - inset * 2, radius)
@@ -154,7 +148,6 @@ export function PointerTrail({
         if (shape === "dots") {
           for (const mark of list) {
             const left = 1 - (now - mark.born) / life
-            ctx.shadowColor = tint(1 - left, Math.min(glow, 1) * left)
             ctx.fillStyle = tint(1 - left, 0.95 * left)
             ctx.beginPath()
             ctx.arc(mark.x, mark.y, Math.max((size / 2) * left, 0.2), 0, Math.PI * 2)
@@ -186,7 +179,6 @@ export function PointerTrail({
           ctx.lineWidth = widthAt(point)
           const age = (now - point.born) / life
           ctx.strokeStyle = tint(age, 1)
-          ctx.shadowColor = tint(age, Math.min(glow, 1))
           ctx.beginPath()
           ctx.moveTo(fromX, fromY)
           ctx.quadraticCurveTo(point.x, point.y, toX, toY)
@@ -196,7 +188,7 @@ export function PointerTrail({
         }
       },
     },
-    [shape, color, colorTo, glow, size, life, grid, idling, record]
+    [shape, color, colorTo, size, life, grid, idling, record]
   )
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {

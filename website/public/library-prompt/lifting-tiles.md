@@ -42,7 +42,7 @@ export type LiftingTilesProps = {
   run?: number
   /** Show each tile's name under it. */
   labels?: boolean
-  /** Colour of the glow under the lifted tile. Any CSS colour. */
+  /** Colour of the lifted tile's border and of the second travelling light. Any CSS colour. */
   color?: string
   /** Colour of the travelling light and the lamp on the lifted tile. */
   signalColor?: string
@@ -60,7 +60,7 @@ Each of these is a prop, with this range and default:
 - `tilt` (Tilt, degrees): a number from 0 to 30 in steps of 1. Default 12.
 - `run` (Light's lap, seconds): a number from 1 to 8 in steps of 0.1. Default 3.5.
 - `labels` (Show names): true or false. Default true.
-- `color` (Glow colour): a CSS colour, by default a theme variable. Default "var(--primary)".
+- `color` (Colour): a CSS colour, by default a theme variable. Default "var(--primary)".
 
 ## Motion rules
 

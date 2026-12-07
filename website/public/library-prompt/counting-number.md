@@ -4,11 +4,11 @@ Read this whole brief before writing code. It describes the result precisely; wh
 
 ## What it is
 
-A figure that runs up or down to its value when it comes on screen and slows into the final number, glowing as it runs, with steady digit widths.
+A figure that runs up or down to its value when it comes on screen and slows into the final number, with steady digit widths.
 
 ## How it works
 
-A figure that runs up or down to its value when it comes on screen and slows into the final number. Digits keep equal widths and the room for the finished figure is held from the start, so nothing beside it shifts. The digits glow while they run and keep a faint halo once they have settled.
+A figure that runs up or down to its value when it comes on screen and slows into the final number. Digits keep equal widths and the room for the finished figure is held from the start, so nothing beside it shifts.
 
 ## Stack and conventions
 
@@ -38,8 +38,6 @@ export type CountingNumberProps = {
   suffix?: string
   /** How it slows into the final figure. */
   easing?: keyof typeof EASINGS
-  /** The colour of the glow around the digits. Any CSS colour. */
-  glow?: string
   /** Seconds the final figure stays before the count runs again. 0 runs it once. */
   repeat?: number
   /** Group thousands with the locale's separator. */
@@ -61,7 +59,6 @@ Each of these is a prop, with this range and default:
 - `duration` (Duration, seconds): a number from 0.4 to 5 in steps of 0.1. Default 1.8.
 - `easing` (Slows down): one of "settle", "glide", "overshoot", "steady". Default "settle".
 - `decimals` (Decimal places): a number from 0 to 2 in steps of 1. Default 0.
-- `glow` (Glow colour): a CSS colour, by default a theme variable. Default "var(--primary)".
 - `suffix` (After the figure): text. Default "".
 
 ## Motion rules

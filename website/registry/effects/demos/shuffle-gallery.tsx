@@ -26,7 +26,7 @@ function tiles(big: boolean) {
     category,
     ratio,
     content: (
-      <figure className="relative size-full overflow-hidden rounded-card border border-input bg-card shadow-[0_18px_40px_-24px_color-mix(in_oklab,var(--primary)_80%,transparent)]">
+      <figure className="relative size-full overflow-hidden rounded-card border border-input bg-card">
         <img src={photo(picture, true)} alt={photoAlt(picture)} className="absolute inset-0 size-full object-cover" loading="lazy" decoding="async" draggable={false} />
         <figcaption className={big ? "absolute bottom-2.5 left-2.5 max-w-[calc(100%-1.25rem)] truncate rounded-button bg-background px-2.5 py-1.5 text-sm font-medium text-foreground" : "absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-button bg-background px-2 py-1 text-xs font-medium text-foreground"}>
           {name}

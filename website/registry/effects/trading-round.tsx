@@ -368,7 +368,7 @@ function Sketch({ data, slots, level, pre, stepped, rough, accent, w, h, dot = t
         <span
           ref={pen}
           className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card"
-          style={{ left: `${((g.end.x / w) * 100).toFixed(2)}%`, top: `${((g.end.y / h) * 100).toFixed(2)}%`, background: accent, boxShadow: `0 0 10px color-mix(in oklab, ${accent} 70%, transparent)` }}
+          style={{ left: `${((g.end.x / w) * 100).toFixed(2)}%`, top: `${((g.end.y / h) * 100).toFixed(2)}%`, background: accent }}
         />
       ) : null}
     </div>

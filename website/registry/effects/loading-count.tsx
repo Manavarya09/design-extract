@@ -297,7 +297,7 @@ export function LoadingCount({
                 <span
                   ref={line}
                   className="absolute inset-x-0 -top-px h-[3px] origin-left rounded-full will-change-transform"
-                  style={{ transform: "scaleX(0)", backgroundColor: ink, boxShadow: `0 0 14px color-mix(in oklab, ${ink} 70%, transparent)` }}
+                  style={{ transform: "scaleX(0)", backgroundColor: ink }}
                 />
               </div>
             </div>

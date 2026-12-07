@@ -63,7 +63,7 @@ Each of these is a prop, with this range and default:
 - `parallax` (Picture drift, px): a number from 0 to 120 in steps of 5. Default 40.
 - `smoothing` (Catches up in, seconds): a number from 0 to 0.6 in steps of 0.02. Default 0.12.
 - `ease` (Start and finish): one of "none", "soft". Default "none".
-- `color` (Progress and glow colour): a CSS colour, by default a theme variable. Default "var(--primary)".
+- `color` (Progress colour): a CSS colour, by default a theme variable. Default "var(--primary)".
 
 ## Motion rules
 

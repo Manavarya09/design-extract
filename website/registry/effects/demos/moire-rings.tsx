@@ -7,7 +7,7 @@ export default function Demo(props: MoireRingsProps & { thumb?: boolean }) {
   if (thumb) return <MoireRings {...rest} className="size-full" />
   return (
     <MoireRings {...rest} className="grid place-items-center px-6 py-20">
-      <section className="w-full max-w-2xl rounded-card border border-border bg-card p-7 shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_18%,transparent),0_30px_90px_-30px_color-mix(in_oklab,var(--primary)_70%,transparent)] sm:p-10">
+      <section className="w-full max-w-2xl rounded-card border border-border bg-card p-7 shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_18%,transparent)] sm:p-10">
         <h2 className="text-title font-pack-heading text-balance text-foreground">
           Get the Harbor notes each month
         </h2>

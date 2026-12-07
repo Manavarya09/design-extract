@@ -340,7 +340,7 @@ export function HoverImageList({
         className="pointer-events-none absolute top-0 left-0 z-0 aspect-[4/5] overflow-hidden rounded-card opacity-0 will-change-transform"
         style={{
           width: `min(${imageSize}px, 46cqw)`,
-          boxShadow: `0 30px 80px -20px color-mix(in oklab, ${color} 55%, transparent), 0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent)`,
+          boxShadow: "0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent)",
         }}
       >
         {items.map((item, i) => (

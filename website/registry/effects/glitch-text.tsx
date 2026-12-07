@@ -126,7 +126,6 @@ export function GlitchText({
         style={{
           color,
           transform: `translate(calc(var(--fx-x) * var(--fx-rest) * -1), 0)`,
-          textShadow: `-0.1em 0 0.4em color-mix(in oklab, ${color} 65%, transparent)`,
         }}
       >
         {text}
@@ -137,7 +136,6 @@ export function GlitchText({
         style={{
           color: secondColor,
           transform: `translate(calc(var(--fx-x) * var(--fx-rest)), 0)`,
-          textShadow: `0.1em 0 0.4em color-mix(in oklab, ${secondColor} 40%, transparent)`,
         }}
       >
         {text}

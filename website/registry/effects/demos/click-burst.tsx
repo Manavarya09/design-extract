@@ -3,7 +3,7 @@ import * as React from "react"
 import { ClickBurst, type ClickBurstHandle, type ClickBurstProps } from "../click-burst"
 
 const ring = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-const glow = "shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_60%,var(--foreground)),0_14px_44px_-10px_color-mix(in_oklab,var(--primary)_85%,transparent)]"
+const edge = "shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_60%,var(--foreground))]"
 const heart = "M10 16.5s-6-3.6-6-8a3.4 3.4 0 0 1 6-2.1 3.4 3.4 0 0 1 6 2.1c0 4.4-6 8-6 8z"
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
@@ -42,12 +42,12 @@ function Card(props: ClickBurstProps) {
       count={(props.count ?? 14) + 6}
       distance={(props.distance ?? 90) * 1.7}
       size={(props.size ?? 6) * 2}
-      className="grid h-[630px] place-items-center bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--primary)_22%,transparent),transparent)]"
+      className="grid h-[630px] place-items-center"
     >
       <span
         ref={button}
         aria-hidden="true"
-        className="grid size-48 place-items-center rounded-full border-2 border-input bg-card shadow-[0_24px_80px_-16px_color-mix(in_oklab,var(--primary)_80%,transparent)]"
+        className="grid size-48 place-items-center rounded-full border-2 border-input bg-card"
       >
         <svg viewBox="0 0 20 20" className="size-24" strokeWidth="1.3" strokeLinejoin="round" style={{ fill: liked ? "var(--primary)" : "none", stroke: liked ? "var(--primary)" : "var(--foreground)" }}>
           <path d={heart} />
@@ -92,7 +92,7 @@ export default function Demo({ thumb, ...props }: ClickBurstProps & { thumb?: bo
         <h2 className="mt-3 text-title font-pack-heading text-balance">One tap and the visit is yours</h2>
         <p className="mx-auto mt-4 max-w-[40ch] text-body text-muted-foreground">Click anywhere, or press a button.</p>
         <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-          <button ref={confirm} type="button" className={`inline-flex h-12 items-center rounded-button bg-primary px-6 text-sm font-medium text-primary-foreground ${glow} ${ring}`}>
+          <button ref={confirm} type="button" className={`inline-flex h-12 items-center rounded-button bg-primary px-6 text-sm font-medium text-primary-foreground ${edge} ${ring}`}>
             Confirm booking
           </button>
           <button

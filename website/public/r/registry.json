@@ -3755,7 +3755,7 @@
       "name": "typed-line",
       "type": "registry:ui",
       "title": "Typed line",
-      "description": "Types a phrase, holds it, deletes it and types the next, with a lit caret, letters that glow as they land and a human rhythm. The layout never jumps.",
+      "description": "Types a phrase, holds it, deletes it and types the next, with a caret, letters that take its colour as they land and a human rhythm. The layout never jumps.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -3803,7 +3803,7 @@
       "name": "counting-number",
       "type": "registry:ui",
       "title": "Counting number",
-      "description": "A figure that runs up or down to its value when it comes on screen and slows into the final number, glowing as it runs, with steady digit widths.",
+      "description": "A figure that runs up or down to its value when it comes on screen and slows into the final number, with steady digit widths.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -4758,7 +4758,7 @@
       "name": "pointer-trail",
       "type": "registry:ui",
       "title": "Pointer trail",
-      "description": "Inside its area the pointer leaves a glowing trail: dots that shrink and fade, a ribbon that tapers away, or grid squares that light up and go out.",
+      "description": "Inside its area the pointer leaves a trail: dots that shrink and fade, a ribbon that tapers away, or grid squares that light up and go out.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -5286,7 +5286,7 @@
       "name": "contour-map",
       "type": "registry:ui",
       "title": "Contour map",
-      "description": "Glowing map contours over a slowly shifting landscape, every fifth line heavier and in a second colour, with a small hill rising under the pointer.",
+      "description": "Map contours over a slowly shifting landscape, every fifth line heavier and in a second colour, with a small hill rising under the pointer.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -5574,7 +5574,7 @@
       "name": "field-lines",
       "type": "registry:ui",
       "title": "Field lines",
-      "description": "Fine streaks lined up with a field, like iron filings around magnets, as two or three glowing poles orbit slowly and one follows the pointer.",
+      "description": "Fine streaks lined up with a field, like iron filings around magnets, as two or three poles orbit slowly and one follows the pointer.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -6486,7 +6486,7 @@
       "name": "coupled-coils",
       "type": "registry:ui",
       "title": "Coupled coils",
-      "description": "Two spiral coils in perspective with loops of field running through both, sparks riding the loops, and an upper coil that follows the pointer and glows as it picks up power.",
+      "description": "Two spiral coils in perspective with loops of field running through both, sparks riding the loops, and an upper coil that follows the pointer and brightens as it picks up power.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -6534,7 +6534,7 @@
       "name": "diorama-hero",
       "type": "registry:ui",
       "title": "Diorama hero",
-      "description": "A hero built like a paper theatre: sky, clouds, a town, hills and a phone rising out of swaying leaves, each layer sliding at its own depth as you scroll or point.",
+      "description": "A hero built like a paper theatre out of real pictures: a dusk sky, drifting clouds, a town, hills and a phone standing in meadow grass, each layer sliding at its own depth as you scroll or point.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -7590,7 +7590,7 @@
       "name": "orbit-picker",
       "type": "registry:ui",
       "title": "Orbit picker",
-      "description": "Things laid out as glowing planets on turning rings round a hub. Pick one and rings spread from it and a note opens beside it; chips dim the rest.",
+      "description": "Things laid out as planets on turning rings round a hub. Pick one and rings spread from it and a note opens beside it; chips dim the rest.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"
@@ -7830,7 +7830,7 @@
       "name": "waiting-rings",
       "type": "registry:ui",
       "title": "Waiting rings",
-      "description": "A waiting state for holding a phone near a reader: four rings spread in turn from a floating mark over a soft glow, then settle as a row of dots fills one by one.",
+      "description": "A waiting state for holding a phone near a reader: four rings spread in turn from a floating mark, then settle as a row of dots fills one by one.",
       "author": "designlang <https://designlang.app>",
       "registryDependencies": [
         "utils"

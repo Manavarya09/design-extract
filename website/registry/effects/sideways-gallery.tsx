@@ -332,7 +332,7 @@ export function SidewaysGallery({
             >
               <div
                 className="relative min-h-0 flex-1 overflow-hidden rounded-card"
-                style={{ boxShadow: `0 24px 60px -28px color-mix(in oklab, ${color} 60%, transparent), 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent)` }}
+                style={{ boxShadow: `0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent)` }}
               >
                 <div data-drift className="absolute inset-y-0 will-change-transform [&>*]:size-full [&>img]:object-cover" style={{ left: -parallax, right: -parallax }}>
                   {panel.image ?? <Drawn kind={i} />}
@@ -354,7 +354,7 @@ export function SidewaysGallery({
             <span
               ref={bar}
               className="absolute inset-x-0 -top-px h-[3px] origin-left rounded-full will-change-transform"
-              style={{ transform: "scaleX(0)", backgroundImage: `linear-gradient(90deg, ${color}, var(--ring))`, boxShadow: `0 0 12px color-mix(in oklab, var(--ring) 60%, transparent)` }}
+              style={{ transform: "scaleX(0)", backgroundImage: `linear-gradient(90deg, ${color}, var(--ring))` }}
             />
           </span>
           <span>{total}</span>

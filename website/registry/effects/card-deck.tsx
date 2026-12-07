@@ -346,7 +346,7 @@ export function CardDeck({
                 els.current[i] = el
               }}
               className={cn(
-                "col-start-1 row-start-1 min-w-0 touch-pan-y rounded-card relative border border-input bg-card text-foreground shadow-[0_26px_60px_-34px_color-mix(in_oklab,var(--primary)_75%,transparent),inset_0_1px_0_color-mix(in_oklab,var(--foreground)_12%,transparent)] select-none",
+                "col-start-1 row-start-1 min-w-0 touch-pan-y rounded-card relative border border-input bg-card text-foreground shadow-[inset_0_1px_0_color-mix(in_oklab,var(--foreground)_12%,transparent)] select-none",
                 isTop ? (count > 1 ? "cursor-grab active:cursor-grabbing" : "") : peeks ? "cursor-pointer" : "pointer-events-none"
               )}
               style={{ transform: p.transform, opacity: p.opacity, zIndex: p.zIndex, transformOrigin: stack === "corner" ? "0% 100%" : undefined }}

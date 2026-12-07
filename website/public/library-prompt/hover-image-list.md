@@ -61,7 +61,7 @@ Each of these is a prop, with this range and default:
 - `imageSize` (Picture width, px): a number from 160 to 480 in steps of 10. Default 320.
 - `lag` (Trails the pointer by, seconds): a number from 0 to 0.5 in steps of 0.02. Default 0.14.
 - `tilt` (Lean, degrees): a number from 0 to 24 in steps of 1. Default 10.
-- `color` (Glow and line colour): a CSS colour, by default a theme variable. Default "var(--primary)".
+- `color` (Line colour): a CSS colour, by default a theme variable. Default "var(--primary)".
 
 ## Motion rules
 

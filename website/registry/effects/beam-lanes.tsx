@@ -130,23 +130,13 @@ export function BeamLanes({
         ctx.lineCap = "round"
         ctx.lineJoin = "round"
 
-        // Light pooled where the lanes meet, and along the beam.
-        const pool = ctx.createRadialGradient(meet, middle, 0, meet, middle, height * 0.5)
-        pool.addColorStop(0, rgba(lane, dark ? 0.34 : 0.2))
-        pool.addColorStop(1, rgba(lane, 0))
-        ctx.fillStyle = pool
-        ctx.fillRect(0, 0, width, height)
-        ctx.shadowColor = rgba(lane, 0.9)
-        ctx.shadowBlur = 26
+        // The single beam the lanes run into.
         ctx.strokeStyle = rgba(lane, dark ? 0.7 : 0.5)
         ctx.lineWidth = 2
-        for (let pass = 0; pass < 2; pass++) {
-          ctx.beginPath()
-          ctx.moveTo(meet, middle)
-          ctx.lineTo(width + 40, middle)
-          ctx.stroke()
-        }
-        ctx.shadowBlur = 0
+        ctx.beginPath()
+        ctx.moveTo(meet, middle)
+        ctx.lineTo(width + 40, middle)
+        ctx.stroke()
 
         ctx.lineWidth = 1
         ctx.strokeStyle = rgba(lane, dark ? 0.34 : 0.3)
@@ -193,13 +183,10 @@ export function BeamLanes({
           }
           if (pulse.at >= 0 && pulse.at <= 1) {
             place(forward ? pulse.at : 1 - pulse.at, index, point)
-            ctx.shadowColor = rgba(shade, 0.95)
-            ctx.shadowBlur = 14
             ctx.fillStyle = rgba(shade, 1)
             ctx.beginPath()
             ctx.arc(point.x, point.y, 1.9, 0, Math.PI * 2)
             ctx.fill()
-            ctx.shadowBlur = 0
           }
         }
         ctx.globalCompositeOperation = "source-over"

@@ -24,7 +24,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 //
-// Changes: colours from theme variables, a lit rail and a glow on each knock,
+// Changes: colours from theme variables, a two-colour rail,
 // a repeat interval, swing time as a prop, the kit's frame loop (pauses off
 // screen), reduced motion hangs still, type scales to the length of the line.
 
@@ -49,7 +49,7 @@ export type LetterCradleProps = {
   color?: string
   /** Colour of the rail, the threads and their pins. */
   railColor?: string
-  /** Colour a letter flashes when it is knocked. */
+  /** Colour at the middle of the rail and the top of each thread. */
   glowColor?: string
   className?: string
 }
@@ -83,7 +83,6 @@ type Bob = {
   phi: number
   omega: number
   held: boolean
-  glow: number
 }
 
 const easeOut = (t: number) => 1 - (1 - t) ** 4
@@ -105,8 +104,8 @@ export function LetterCradle({
   const tick = React.useRef<((dt: number) => void) | null>(null)
   const reduced = useReducedMotion()
   const chars = Array.from(text)
-  const live = React.useRef({ bounce, period, intro, repeat, glowColor })
-  live.current = { bounce, period, intro, repeat, glowColor }
+  const live = React.useRef({ bounce, period, intro, repeat })
+  live.current = { bounce, period, intro, repeat }
 
   React.useEffect(() => {
     const stage = stageRef.current
@@ -151,7 +150,7 @@ export function LetterCradle({
         thread.style.left = `${center - boxLeft - 0.5}px`
         thread.style.top = `${railY - (box.top - stageBox.top)}px`
         thread.style.height = `${Math.max(top - railY - em * 0.04, 0)}px`
-        return { el, left, right, center, top, bottom: baseline + m.actualBoundingBoxDescent, boxLeft, boxTop: box.top - stageBox.top, gap: 0, phi: 0, omega: 0, held: false, glow: 0 }
+        return { el, left, right, center, top, bottom: baseline + m.actualBoundingBoxDescent, boxLeft, boxTop: box.top - stageBox.top, gap: 0, phi: 0, omega: 0, held: false }
       })
       for (let i = 0; i + 1 < bobs.length; i++) bobs[i].gap = Math.max(bobs[i + 1].left - bobs[i].right, 0)
       pull = null
@@ -160,10 +159,6 @@ export function LetterCradle({
 
     const draw = () => {
       for (const bob of bobs) {
-        const lit = bob.glow > 0.02
-        bob.el.style.textShadow = lit
-          ? `0 0 ${(0.08 + bob.glow * 0.3).toFixed(3)}em color-mix(in oklab, ${live.current.glowColor} ${Math.round(clamp(bob.glow) * 90)}%, transparent)`
-          : ""
         if (bob.phi === 0) {
           bob.el.style.transform = ""
           continue
@@ -197,10 +192,6 @@ export function LetterCradle({
       const impulse = ((1 + clamp(live.current.bounce)) * closing) / (wa + wb)
       a.omega = (va - wa * impulse) / (radius * ca)
       b.omega = (vb + wb * impulse) / (radius * cb)
-      // A knock lights both letters, harder knocks more.
-      const flash = clamp(closing / (radius * w0() * 0.35))
-      a.glow = Math.max(a.glow, flash)
-      b.glow = Math.max(b.glow, flash)
     }
 
     const step = (dt: number) => {
@@ -263,7 +254,6 @@ export function LetterCradle({
           lift()
         }
       }
-      for (const bob of bobs) bob.glow *= Math.exp(-dt * 5)
       draw()
     }
 
@@ -314,7 +304,6 @@ export function LetterCradle({
         const dt = Math.max(event.timeStamp - sweep.t, 8) / 1000
         const vx = clamp((p.x - sweep.x) / dt, -MAX_SWEEP, MAX_SWEEP)
         over.omega += (SWEEP_PUSH * vx) / radius
-        over.glow = Math.max(over.glow, 0.5)
         pull = null
       }
       sweep = { x: p.x, t: event.timeStamp, over }
@@ -370,10 +359,7 @@ export function LetterCradle({
       stage.removeEventListener("pointerup", onUp)
       stage.removeEventListener("pointercancel", onUp)
       stage.removeEventListener("pointerleave", onLeave)
-      for (const el of spans) {
-        el.style.transform = ""
-        el.style.textShadow = ""
-      }
+      for (const el of spans) el.style.transform = ""
     }
   }, [text, reduced])
 
@@ -395,7 +381,6 @@ export function LetterCradle({
           className="pointer-events-none absolute inset-x-0 top-[0.3em] h-[2px] rounded-full"
           style={{
             background: `linear-gradient(90deg, transparent, ${railColor} 12%, ${glowColor} 50%, ${railColor} 88%, transparent)`,
-            boxShadow: `0 0 0.35em color-mix(in oklab, ${railColor} 70%, transparent)`,
           }}
         />
         <span ref={lettersRef} aria-hidden="true" className="relative block whitespace-pre">

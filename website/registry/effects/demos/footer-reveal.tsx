@@ -34,7 +34,7 @@ function StudioFooter({ large = false }: { large?: boolean }) {
         <p className="text-muted-foreground">New projects</p>
         <a
           href="#hello"
-          className="mt-2 inline-flex h-10 items-center rounded-button bg-primary px-4 font-medium text-primary-foreground shadow-[0_0.5rem_2rem_-0.5rem_color-mix(in_oklab,var(--primary)_80%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="mt-2 inline-flex h-10 items-center rounded-button bg-primary px-4 font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           Write to us
         </a>

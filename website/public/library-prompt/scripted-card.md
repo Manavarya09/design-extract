@@ -41,8 +41,6 @@ export type ScriptedCardProps = {
   grow?: number
   /** The name printed on the drawn card. */
   holder?: string
-  /** Colour of the light behind the card at the end. Any CSS colour. */
-  glow?: string
   /** The name of the club printed on the drawn card. */
   club?: string
   /** A short line above the opening headline. */
@@ -75,7 +73,6 @@ Each of these is a prop, with this range and default:
 - `distance` (Scroll length, heights of the view): a number from 1.5 to 5 in steps of 0.25. Default 3.
 - `grow` (Size at the end): a number from 1 to 2 in steps of 0.05. Default 1.5.
 - `holder` (Name on the card): text. Default "Mina Okafor".
-- `glow` (Light behind the card at the end): a CSS colour, by default a theme variable. Default "var(--ring)".
 
 ## Motion rules
 

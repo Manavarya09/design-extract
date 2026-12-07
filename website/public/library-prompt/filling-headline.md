@@ -28,7 +28,7 @@ export type FillingHeadlineProps = {
   text?: string
   /** Colour the fill starts with. Any CSS colour. */
   fillFrom?: string
-  /** Colour of the fill's leading edge, and of its glow. */
+  /** Colour of the fill's leading edge. */
   fillTo?: string
   /** Colour of the outlined letters. */
   outlineColor?: string

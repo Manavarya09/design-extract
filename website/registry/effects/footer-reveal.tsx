@@ -4,8 +4,7 @@
 // Written for the library; no third-party code.
 // The page's last section slides up and away, and the footer is found
 // already lying underneath it: it sticks to the bottom of whatever scrolls
-// the page while the section, with rounded lower corners and a soft glow,
-// lifts off it. The footer's content rises a little as it is uncovered, and
+// the page while the section, with rounded lower corners, lifts off it. The footer's content rises a little as it is uncovered, and
 // a giant wordmark runs across its foot, faster and in the direction of the
 // scrolling. With reduced motion it is an ordinary footer below the content.
 
@@ -28,8 +27,6 @@ export type FooterRevealProps = {
   influence?: number
   /** Radius of the page's lower corners, in pixels. */
   radius?: number
-  /** Colour of the glow under the page's lower edge. Any CSS colour. */
-  glow?: string
   /** What the footer holds above the wordmark: links, an address, a button. */
   footer?: React.ReactNode
   className?: string
@@ -49,7 +46,7 @@ function scrollParent(el: Element): HTMLElement | null {
 // A four-pointed spark between the words.
 function Spark() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[0.42em] w-[0.42em] shrink-0" style={{ fill: "var(--ring)", filter: "drop-shadow(0 0 0.12em color-mix(in oklab, var(--ring) 70%, transparent))" }}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[0.42em] w-[0.42em] shrink-0" style={{ fill: "var(--ring)" }}>
       <path d="M12 0c1.2 7 4 9.8 12 12-8 2.2-10.8 5-12 12-1.2-7-4-9.8-12-12 8-2.2 10.8-5 12-12Z" />
     </svg>
   )
@@ -62,7 +59,6 @@ export function FooterReveal({
   speed = 60,
   influence = 0.6,
   radius = 36,
-  glow = "var(--primary)",
   footer,
   className,
   children,
@@ -165,7 +161,7 @@ export function FooterReveal({
         className="relative z-10 bg-background"
         style={{
           borderRadius: `0 0 ${radius}px ${radius}px`,
-          boxShadow: `0 1px 0 var(--border), 0 28px 60px -22px color-mix(in oklab, ${glow} 55%, transparent), 0 70px 120px -50px color-mix(in oklab, ${glow} 45%, transparent)`,
+          boxShadow: "0 1px 0 var(--border)",
         }}
       >
         {children}
@@ -176,14 +172,6 @@ export function FooterReveal({
         className="relative z-0 overflow-hidden bg-card text-foreground motion-safe:sticky motion-safe:bottom-0"
         style={{ height, marginTop: -radius, paddingTop: radius }}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(70% 90% at 15% 110%, color-mix(in oklab, var(--primary) 46%, transparent), transparent 70%), radial-gradient(50% 70% at 92% 105%, color-mix(in oklab, var(--ring) 20%, transparent), transparent 70%)",
-          }}
-        />
         <div ref={inner} className="relative flex h-full flex-col will-change-transform">
           <div className="min-h-0 flex-1">{footer}</div>
           {wordmark ? (

@@ -4,7 +4,7 @@ Read this whole brief before writing code. It describes the result precisely; wh
 
 ## What it is
 
-Inside its area the pointer leaves a glowing trail: dots that shrink and fade, a ribbon that tapers away, or grid squares that light up and go out.
+Inside its area the pointer leaves a trail: dots that shrink and fade, a ribbon that tapers away, or grid squares that light up and go out.
 
 ## How it works
 
@@ -30,8 +30,6 @@ export type PointerTrailProps = {
   color?: string
   /** Colour the trail turns as it ages; the same as `color` keeps it one colour. */
   colorTo?: string
-  /** A soft light around the trail, from 0 (none) to 1. */
-  glow?: number
   /** Dot size, or the ribbon's width at the pointer, in pixels. */
   size?: number
   /** How long a mark lasts, in seconds; a longer life is a longer trail. */
@@ -52,7 +50,6 @@ Each of these is a prop, with this range and default:
 - `shape` (Shape): one of "ribbon", "dots", "squares". Default "ribbon".
 - `color` (Colour): a CSS colour, by default a theme variable. Default "var(--primary)".
 - `colorTo` (Colour as it ages): a CSS colour, by default a theme variable. Default "var(--ring)".
-- `glow` (Glow): a number from 0 to 1 in steps of 0.05. Default 0.6.
 - `size` (Size, px): a number from 3 to 40 in steps of 1. Default 14.
 - `length` (Life of a mark, seconds): a number from 0.2 to 2.5 in steps of 0.1. Default 0.8.
 - `grid` (Square size, px (grid squares)): a number from 12 to 64 in steps of 2. Default 28.

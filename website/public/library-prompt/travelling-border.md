@@ -36,8 +36,6 @@ export type TravellingBorderProps = {
   color?: string
   /** Colour of the bright head. */
   headColor?: string
-  /** A soft glow round the head of the light. */
-  glow?: boolean
   /** Run all the time, or only while pointed at or focused. */
   when?: "always" | "hover"
   /** The element to render: a div, a button, a link. */

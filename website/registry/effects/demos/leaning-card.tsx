@@ -24,7 +24,7 @@ function Visit({ big, ...props }: LeaningCardProps & { big?: boolean }) {
           </div>
         </div>
         <span data-depth="0.85" className={`inline-flex shrink-0 items-center rounded-full border border-border bg-background font-medium text-foreground ${big ? "gap-2.5 px-4 py-2 text-lg" : "gap-1.5 px-2.5 py-1 text-xs"}`}>
-          <span aria-hidden="true" className={`rounded-full bg-ring shadow-[0_0_10px_var(--ring)] ${big ? "size-3" : "size-1.5"}`} />
+          <span aria-hidden="true" className={`rounded-full bg-ring ${big ? "size-3" : "size-1.5"}`} />
           Confirmed
         </span>
       </div>
@@ -42,7 +42,7 @@ function Visit({ big, ...props }: LeaningCardProps & { big?: boolean }) {
         <button
           type="button"
           tabIndex={big ? -1 : undefined}
-          className={`inline-flex flex-1 items-center justify-center rounded-button bg-primary font-medium whitespace-nowrap text-primary-foreground shadow-[0_10px_30px_-10px_color-mix(in_oklab,var(--primary)_90%,transparent)] ${big ? "h-16 px-7 text-xl" : "h-11 px-5 text-sm"} ${ring}`}
+          className={`inline-flex flex-1 items-center justify-center rounded-button bg-primary font-medium whitespace-nowrap text-primary-foreground ${big ? "h-16 px-7 text-xl" : "h-11 px-5 text-sm"} ${ring}`}
         >
           Add to calendar
         </button>

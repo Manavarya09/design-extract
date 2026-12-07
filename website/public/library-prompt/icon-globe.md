@@ -40,7 +40,7 @@ export type IconGlobeProps = {
   draggable?: boolean
   /** Show the pause button. Leave it on unless the page has its own way to stop motion. */
   showControl?: boolean
-  /** Colour of the glow inside the globe. Any CSS colour. */
+  /** Colour of the shading inside the globe. Any CSS colour. */
   color?: string
   /** Colour of the light on its far edge. */
   secondColor?: string
@@ -59,7 +59,7 @@ Each of these is a prop, with this range and default:
 - `iconSize` (Icon size, px): a number from 28 to 72 in steps of 2. Default 44.
 - `depth` (Depth): a number from 0 to 1 in steps of 0.05. Default 0.7.
 - `wire` (Globe lines): true or false. Default true.
-- `color` (Glow colour): a CSS colour, by default a theme variable. Default "var(--primary)".
+- `color` (Colour): a CSS colour, by default a theme variable. Default "var(--primary)".
 - `secondColor` (Edge light): a CSS colour, by default a theme variable. Default "var(--ring)".
 
 ## Motion rules

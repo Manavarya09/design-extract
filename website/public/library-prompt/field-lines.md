@@ -4,11 +4,11 @@ Read this whole brief before writing code. It describes the result precisely; wh
 
 ## What it is
 
-Fine streaks lined up with a field, like iron filings around magnets, as two or three glowing poles orbit slowly and one follows the pointer.
+Fine streaks lined up with a field, like iron filings around magnets, as two or three poles orbit slowly and one follows the pointer.
 
 ## How it works
 
-Thousands of fine streaks that line up with a field, like iron filings around magnets. Two or three poles orbit slowly and one follows the pointer; each pixel walks a short way along the field in both directions and averages a grain as it goes, which smears the grain into strokes. The strokes run from one colour in the weak field to another near the poles, and each pole has a soft bloom. Falls back to a still CSS gradient without WebGL.
+Thousands of fine streaks that line up with a field, like iron filings around magnets. Two or three poles orbit slowly and one follows the pointer; each pixel walks a short way along the field in both directions and averages a grain as it goes, which smears the grain into strokes. The strokes run from one colour in the weak field to another near the poles, and each pole is a small bright point. Falls back to still CSS hatching without WebGL.
 
 ## Stack and conventions
 
@@ -32,8 +32,6 @@ export type FieldLinesProps = {
   fineness?: number
   /** How fast the poles orbit. 1 is slow; 0 holds them still. */
   speed?: number
-  /** Strength of the bloom at each pole, 0 to 1.5. */
-  glow?: number
   /** Colour of the streaks in the weak field. Any CSS colour. */
   color?: string
   /** Colour near the poles. */
@@ -55,7 +53,6 @@ Each of these is a prop, with this range and default:
 - `streak` (Streak length, px): a number from 10 to 70 in steps of 2. Default 34.
 - `fineness` (Fineness): a number from 0 to 1 in steps of 0.05. Default 0.6.
 - `speed` (Orbit speed): a number from 0 to 4 in steps of 0.1. Default 1.
-- `glow` (Glow at the poles): a number from 0 to 1.5 in steps of 0.05. Default 1.
 - `poleColor` (Colour near the poles): a CSS colour, by default a theme variable. Default "var(--ring)".
 - `pointerPole` (Pointer pole): true or false. Default true.
 

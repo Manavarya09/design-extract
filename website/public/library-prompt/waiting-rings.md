@@ -4,11 +4,11 @@ Read this whole brief before writing code. It describes the result precisely; wh
 
 ## What it is
 
-A waiting state for holding a phone near a reader: four rings spread in turn from a floating mark over a soft glow, then settle as a row of dots fills one by one.
+A waiting state for holding a phone near a reader: four rings spread in turn from a floating mark, then settle as a row of dots fills one by one.
 
 ## How it works
 
-Written for this library by the designlang author; no third-party code. designlang effects: Waiting rings. Reworked from one of our own apps. A "hold it near the reader" waiting state. Four rings leave a centre mark one after the other and fade as they spread, the mark floats a little and a soft glow breathes behind it. When the state turns to done the rings slow into four still circles, the mark shows a tick and a row of dots fills in one at a time.
+Written for this library by the designlang author; no third-party code. designlang effects: Waiting rings. Reworked from one of our own apps. A "hold it near the reader" waiting state. Four rings leave a centre mark one after the other and fade as they spread, and the mark floats a little. When the state turns to done the rings slow into four still circles, the mark shows a tick and a row of dots fills in one at a time.
 
 ## Stack and conventions
 
@@ -34,11 +34,9 @@ export type WaitingRingsProps = {
   dots?: number
   /** How many of those dots fill when the state is done. */
   filled?: number
-  /** Show the soft light behind the mark. */
-  glow?: boolean
   /** Colour of the rings and the empty dots. Any CSS colour. */
   color?: string
-  /** Colour of the mark, the light and the filled dots. */
+  /** Colour of the mark and the filled dots. */
   accent?: string
   /** Read to screen readers while waiting. */
   label?: string
@@ -56,7 +54,6 @@ Each of these is a prop, with this range and default:
 - `size` (Width, px): a number from 160 to 360 in steps of 10. Default 260.
 - `dots` (Dots in the row): a number from 0 to 10 in steps of 1. Default 6.
 - `filled` (Dots filled when done): a number from 0 to 10 in steps of 1. Default 4.
-- `glow` (Light behind the mark): true or false. Default true.
 - `color` (Ring colour): a CSS colour, by default a theme variable. Default "var(--foreground)".
 - `accent` (Mark colour): a CSS colour, by default a theme variable. Default "var(--primary)".
 

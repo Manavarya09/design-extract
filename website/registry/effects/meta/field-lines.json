@@ -1,22 +1,77 @@
 {
   "name": "Field lines",
   "component": "FieldLines",
-  "summary": "Fine streaks lined up with a field, like iron filings around magnets, as two or three glowing poles orbit slowly and one follows the pointer.",
+  "summary": "Fine streaks lined up with a field, like iron filings around magnets, as two or three poles orbit slowly and one follows the pointer.",
   "access": "The canvas is decoration and is hidden from screen readers; whatever you put inside stays ordinary content on top of it. Nothing needs the pointer or keyboard. With reduced motion one still picture of the field is drawn and no pole follows the pointer.",
   "controls": [
-    { "prop": "poles", "label": "Poles", "type": "select", "default": 3, "options": [
-      { "value": 2, "label": "Two" },
-      { "value": 3, "label": "Three" }
-    ] },
-    { "prop": "streak", "label": "Streak length, px", "type": "range", "min": 10, "max": 70, "step": 2, "default": 34 },
-    { "prop": "fineness", "label": "Fineness", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.6 },
-    { "prop": "speed", "label": "Orbit speed", "type": "range", "min": 0, "max": 4, "step": 0.1, "default": 1 },
-    { "prop": "glow", "label": "Glow at the poles", "type": "range", "min": 0, "max": 1.5, "step": 0.05, "default": 1 },
-    { "prop": "poleColor", "label": "Colour near the poles", "type": "colour", "default": "var(--ring)", "options": [
-      { "value": "var(--ring)", "label": "Second accent" },
-      { "value": "var(--primary)", "label": "Accent" },
-      { "value": "var(--foreground)", "label": "Text" }
-    ] },
-    { "prop": "pointerPole", "label": "Pointer pole", "type": "toggle", "default": true }
+    {
+      "prop": "poles",
+      "label": "Poles",
+      "type": "select",
+      "default": 3,
+      "options": [
+        {
+          "value": 2,
+          "label": "Two"
+        },
+        {
+          "value": 3,
+          "label": "Three"
+        }
+      ]
+    },
+    {
+      "prop": "streak",
+      "label": "Streak length, px",
+      "type": "range",
+      "min": 10,
+      "max": 70,
+      "step": 2,
+      "default": 34
+    },
+    {
+      "prop": "fineness",
+      "label": "Fineness",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.6
+    },
+    {
+      "prop": "speed",
+      "label": "Orbit speed",
+      "type": "range",
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "prop": "poleColor",
+      "label": "Colour near the poles",
+      "type": "colour",
+      "default": "var(--ring)",
+      "options": [
+        {
+          "value": "var(--ring)",
+          "label": "Second accent"
+        },
+        {
+          "value": "var(--primary)",
+          "label": "Accent"
+        },
+        {
+          "value": "var(--foreground)",
+          "label": "Text"
+        }
+      ]
+    },
+    {
+      "prop": "pointerPole",
+      "label": "Pointer pole",
+      "type": "toggle",
+      "default": true
+    }
   ]
 }

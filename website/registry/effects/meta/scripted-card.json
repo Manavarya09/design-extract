@@ -6,11 +6,45 @@
   "summary": "A pinned section where scrolling moves one card through a script: it goes to one side, turns a quarter turn, holds beside a panel of figures, then returns and grows as the background darkens.",
   "access": "The opening words, the figures and the closing words are ordinary headings, a list and a link in reading order, so a screen reader gets all of them whatever the scroll position; the card is announced once as a picture with the holder's name. Nothing needs a pointer: it follows the scroll position of the page or box it is in, and tabbing to the closing link scrolls it into view. With reduced motion nothing pins or moves: the words and the card, the figures and the dark closing block are laid out one after the other.",
   "controls": [
-    { "prop": "side", "label": "Card travels to", "type": "select", "default": "left", "options": [
-      { "value": "left", "label": "The left" }, { "value": "right", "label": "The right" } ] },
-    { "prop": "distance", "label": "Scroll length, heights of the view", "type": "range", "min": 1.5, "max": 5, "step": 0.25, "default": 3 },
-    { "prop": "grow", "label": "Size at the end", "type": "range", "min": 1, "max": 2, "step": 0.05, "default": 1.5 },
-    { "prop": "holder", "label": "Name on the card", "type": "text", "default": "Mina Okafor" },
-    { "prop": "glow", "label": "Light behind the card at the end", "type": "colour", "default": "var(--ring)" }
+    {
+      "prop": "side",
+      "label": "Card travels to",
+      "type": "select",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "The left"
+        },
+        {
+          "value": "right",
+          "label": "The right"
+        }
+      ]
+    },
+    {
+      "prop": "distance",
+      "label": "Scroll length, heights of the view",
+      "type": "range",
+      "min": 1.5,
+      "max": 5,
+      "step": 0.25,
+      "default": 3
+    },
+    {
+      "prop": "grow",
+      "label": "Size at the end",
+      "type": "range",
+      "min": 1,
+      "max": 2,
+      "step": 0.05,
+      "default": 1.5
+    },
+    {
+      "prop": "holder",
+      "label": "Name on the card",
+      "type": "text",
+      "default": "Mina Okafor"
+    }
   ]
 }

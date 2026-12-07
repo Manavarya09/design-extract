@@ -4,8 +4,7 @@
 // Written for the library; no third-party code.
 // A figure that runs up or down to its value when it comes on screen and
 // slows into the final number. Digits keep equal widths and the room for the
-// finished figure is held from the start, so nothing beside it shifts. The
-// digits glow while they run and keep a faint halo once they have settled.
+// finished figure is held from the start, so nothing beside it shifts.
 
 import * as React from "react"
 
@@ -42,8 +41,6 @@ export type CountingNumberProps = {
   suffix?: string
   /** How it slows into the final figure. */
   easing?: keyof typeof EASINGS
-  /** The colour of the glow around the digits. Any CSS colour. */
-  glow?: string
   /** Seconds the final figure stays before the count runs again. 0 runs it once. */
   repeat?: number
   /** Group thousands with the locale's separator. */
@@ -63,7 +60,6 @@ export function CountingNumber({
   prefix = "",
   suffix = "",
   easing = "settle",
-  glow = "var(--primary)",
   repeat = 0,
   separator = true,
   locale = "en-US",
@@ -72,13 +68,9 @@ export function CountingNumber({
 }: CountingNumberProps) {
   const ref = React.useRef<HTMLElement>(null)
   const reduced = useReducedMotion()
-  const digits = React.useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.5 })
   const visible = useInView(ref)
   const [round, setRound] = React.useState(0)
-  // The halo: wide and strong while the digits run (heat 1), faint at rest (heat 0).
-  const halo = (heat: number) =>
-    `0 0 ${(0.22 + heat * 0.4).toFixed(3)}em color-mix(in oklab, ${glow} ${Math.round(34 + heat * 46)}%, transparent)`
   const places = clamp(Math.round(decimals), 0, 6)
   const format = React.useMemo(() => {
     const formatter = new Intl.NumberFormat(locale, {
@@ -126,7 +118,6 @@ export function CountingNumber({
       const scale = Math.pow(10, places)
       state.now = t >= 1 ? state.to : Math.round(lerp(state.from, state.to, ease(t)) * scale) / scale
       setShown(state.now)
-      if (digits.current) digits.current.style.textShadow = halo(Math.pow(1 - t, 0.7))
       if (t >= 1) setPlaying(false)
     },
     playing && !reduced
@@ -144,7 +135,7 @@ export function CountingNumber({
       <span aria-hidden="true" className={cn(cell, "invisible")}>
         {format(from)}
       </span>
-      <span ref={digits} aria-hidden="true" className={cell} style={{ textShadow: halo(0) }}>
+      <span aria-hidden="true" className={cell}>
         {reduced || shown === null ? final : format(shown)}
       </span>
     </Tag>

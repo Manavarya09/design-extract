@@ -9,7 +9,7 @@ function Housing({ children, className = "" }: { children: React.ReactNode; clas
       className={`rounded-card border border-border bg-background ${className}`}
       style={{
         boxShadow:
-          "0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent), 0 1.5em 5em -1em color-mix(in oklab, var(--primary) 55%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 12%, transparent)",
+          "0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 12%, transparent)",
       }}
     >
       {children}

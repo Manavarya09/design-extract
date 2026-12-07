@@ -166,7 +166,7 @@ export function FlapBoard({
       }
       made.top.textContent = made.bottom.textContent = made.shown
       made.flapTop.style.visibility = made.flapBottom.style.visibility = "hidden"
-      made.el.style.color = made.el.style.textShadow = ""
+      made.el.style.color = ""
       return made
     })
     begin(0, state.now + 0.25)
@@ -177,7 +177,7 @@ export function FlapBoard({
       state.tiles.forEach((tile, i) => {
         tile.top.textContent = tile.bottom.textContent = first[i] || " "
         tile.flapTop.style.visibility = tile.flapBottom.style.visibility = "hidden"
-        tile.el.style.color = tile.el.style.textShadow = ""
+        tile.el.style.color = ""
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -203,7 +203,6 @@ export function FlapBoard({
           tile.flapTopGlyph.textContent = tile.shown
           tile.flapBottomGlyph.textContent = next
           tile.el.style.color = flash
-          tile.el.style.textShadow = `0 0 0.35em color-mix(in oklab, ${flash} 65%, transparent)`
           tile.from = time
         }
         busy = true
@@ -214,7 +213,7 @@ export function FlapBoard({
           tile.flapTop.style.visibility = tile.flapBottom.style.visibility = "hidden"
           tile.from = -1
           tile.startAt = time
-          if (!tile.queue.length) tile.el.style.color = tile.el.style.textShadow = ""
+          if (!tile.queue.length) tile.el.style.color = ""
         } else if (p < 0.5) {
           const e = (p * 2) ** 2
           tile.flapBottom.style.visibility = "hidden"

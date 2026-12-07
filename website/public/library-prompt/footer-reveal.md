@@ -8,7 +8,7 @@ The page's last section lifts away to uncover a footer lying underneath, with a 
 
 ## How it works
 
-The page's last section slides up and away, and the footer is found already lying underneath it: it sticks to the bottom of whatever scrolls the page while the section, with rounded lower corners and a soft glow, lifts off it. The footer's content rises a little as it is uncovered, and a giant wordmark runs across its foot, faster and in the direction of the scrolling. With reduced motion it is an ordinary footer below the content.
+The page's last section slides up and away, and the footer is found already lying underneath it: it sticks to the bottom of whatever scrolls the page while the section, with rounded lower corners, lifts off it. The footer's content rises a little as it is uncovered, and a giant wordmark runs across its foot, faster and in the direction of the scrolling. With reduced motion it is an ordinary footer below the content.
 
 ## Stack and conventions
 
@@ -36,8 +36,6 @@ export type FooterRevealProps = {
   influence?: number
   /** Radius of the page's lower corners, in pixels. */
   radius?: number
-  /** Colour of the glow under the page's lower edge. Any CSS colour. */
-  glow?: string
   /** What the footer holds above the wordmark: links, an address, a button. */
   footer?: React.ReactNode
   className?: string
@@ -56,7 +54,6 @@ Each of these is a prop, with this range and default:
 - `speed` (Wordmark speed, px a second): a number from 0 to 240 in steps of 10. Default 60.
 - `influence` (Scroll speed added): a number from 0 to 2 in steps of 0.1. Default 0.6.
 - `radius` (Corner radius, px): a number from 0 to 72 in steps of 4. Default 36.
-- `glow` (Edge glow): a CSS colour, by default a theme variable. Default "var(--primary)".
 
 ## Motion rules
 

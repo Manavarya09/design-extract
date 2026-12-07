@@ -115,13 +115,8 @@ export function ExpandingList({
               key={i}
               data-open={isOpen}
               onPointerEnter={openOn === "hover" ? (event) => event.pointerType !== "touch" && setChosen(i) : undefined}
-              className="group relative min-h-0 min-w-0 shrink-0 grow-0 basis-[var(--fx-xl-strip)] overflow-hidden rounded-card border border-border bg-card transition-[flex-grow,border-color,box-shadow] duration-[var(--fx-xl-d)] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none data-[open=true]:grow-[1000] data-[open=true]:border-input data-[open=true]:shadow-[0_30px_70px_-36px_color-mix(in_oklab,var(--primary)_85%,transparent)] @xl:basis-[var(--fx-xl-c)]"
+              className="group relative min-h-0 min-w-0 shrink-0 grow-0 basis-[var(--fx-xl-strip)] overflow-hidden rounded-card border border-border bg-card transition-[flex-grow,border-color] duration-[var(--fx-xl-d)] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none data-[open=true]:grow-[1000] data-[open=true]:border-input @xl:basis-[var(--fx-xl-c)]"
             >
-              {/* Light in one corner of the open panel. A layer of its own, so the text keeps a plain background. */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--primary)_42%,transparent),transparent_62%)] opacity-0 transition-opacity duration-[var(--fx-xl-d)] motion-reduce:transition-none group-data-[open=true]:opacity-100"
-              />
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_oklab,var(--primary)_26%,transparent),transparent_55%)] transition-opacity duration-[var(--fx-xl-d)] motion-reduce:transition-none group-data-[open=true]:opacity-0"
@@ -166,7 +161,7 @@ export function ExpandingList({
                   {item.art}
                 </div>
                 <p className="mt-4 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-ring shadow-[0_0_10px_1px_var(--ring)]" />
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-ring" />
                   {item.label}
                 </p>
                 <p className="mt-2 text-xl leading-tight font-pack-heading text-balance text-foreground @xl:text-2xl">{item.title}</p>
@@ -174,7 +169,7 @@ export function ExpandingList({
                 {item.href ? (
                   <a
                     href={item.href}
-                    className="pointer-events-auto mt-5 inline-flex h-10 items-center self-start rounded-button bg-primary px-4 text-sm font-medium text-primary-foreground shadow-[0_10px_30px_-10px_var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="pointer-events-auto mt-5 inline-flex h-10 items-center self-start rounded-button bg-primary px-4 text-sm font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     {item.linkLabel || "Learn more"}
                   </a>

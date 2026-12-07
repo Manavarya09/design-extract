@@ -3,7 +3,6 @@ import * as React from "react"
 import { TravellingBorder, type TravellingBorderProps } from "../travelling-border"
 
 const included = ["Online booking page", "Text reminders the day before", "Waiting list that fills cancellations", "Two locations"]
-const lit = "shadow-[0_30px_90px_-30px_color-mix(in_oklab,var(--primary)_70%,transparent)]"
 
 function Tick({ className }: { className: string }) {
   return (
@@ -19,7 +18,7 @@ export default function Demo({ thumb, ...props }: TravellingBorderProps & { thum
   if (thumb) {
     return (
       <div className="grid h-[630px] place-items-center px-10">
-        <TravellingBorder {...props} thickness={(props.thickness ?? 1.5) * 2} className={`w-full max-w-[35rem] rounded-card bg-card p-11 text-card-foreground ${lit}`}>
+        <TravellingBorder {...props} thickness={(props.thickness ?? 1.5) * 2} className="w-full max-w-[35rem] rounded-card bg-card p-11 text-card-foreground">
           <div className="flex items-center justify-between gap-3">
             <p className="text-3xl font-pack-heading">Practice</p>
             <span className="rounded-full border border-border bg-background px-4 py-2 text-lg font-medium text-muted-foreground">Most picked</span>
@@ -43,7 +42,7 @@ export default function Demo({ thumb, ...props }: TravellingBorderProps & { thum
   return (
     <div className="grid place-items-center px-6 py-16">
       <div className="w-full max-w-sm">
-        <TravellingBorder {...props} className={`rounded-card bg-card p-7 text-card-foreground ${lit}`}>
+        <TravellingBorder {...props} className="rounded-card bg-card p-7 text-card-foreground">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-base font-pack-heading">Practice</h2>
             <span className="rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground">Most clinics pick this</span>

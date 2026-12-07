@@ -77,7 +77,7 @@ const sampleSteps: PhoneTourStep[] = [
               className={cn(
                 "rounded-button border py-2.5 text-center font-semibold tabular-nums",
                 ROW,
-                i === 3 ? "border-primary bg-primary text-primary-foreground shadow-[0_0_18px_-2px_var(--primary)]" : "border-border bg-card"
+                i === 3 ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"
               )}
             >
               {slot}
@@ -85,7 +85,7 @@ const sampleSteps: PhoneTourStep[] = [
           ))}
         </div>
         <div className={cn("mx-4 mt-auto mb-6", ROW)} style={row(7)}>
-          <span className="block rounded-button bg-primary py-3 text-center text-[12px] font-semibold text-primary-foreground shadow-[0_8px_24px_-6px_var(--primary)]">
+          <span className="block rounded-button bg-primary py-3 text-center text-[12px] font-semibold text-primary-foreground">
             Continue with 11:00
           </span>
         </div>
@@ -105,11 +105,11 @@ const sampleSteps: PhoneTourStep[] = [
           <p className="text-muted-foreground">4 Quay Street, first floor</p>
         </div>
         <div className={cn("mx-4 mt-2 flex items-center gap-2 rounded-card border border-border bg-card p-3", ROW)} style={row(1)}>
-          <span aria-hidden="true" className="size-2 rounded-full bg-ring shadow-[0_0_8px_1px_var(--ring)]" />
+          <span aria-hidden="true" className="size-2 rounded-full bg-ring" />
           <span>Text me a reminder the day before</span>
         </div>
         <div className={cn("mx-4 mt-auto mb-6", ROW)} style={row(3)}>
-          <span className="block rounded-button bg-primary py-3 text-center text-[12px] font-semibold text-primary-foreground shadow-[0_8px_24px_-6px_var(--primary)]">
+          <span className="block rounded-button bg-primary py-3 text-center text-[12px] font-semibold text-primary-foreground">
             Confirm booking
           </span>
         </div>
@@ -143,9 +143,9 @@ const sampleSteps: PhoneTourStep[] = [
     screen: (
       <div className="flex h-full flex-col text-[11px]">
         <Top title="Waiting list" />
-        <div className={cn("mx-4 rounded-card border border-primary bg-card p-3 shadow-[0_0_28px_-8px_var(--primary)]", ROW)} style={row(0)}>
+        <div className={cn("mx-4 rounded-card border border-primary bg-card p-3", ROW)} style={row(0)}>
           <p className="flex items-center gap-1.5 font-medium">
-            <span aria-hidden="true" className="size-2 rounded-full bg-ring shadow-[0_0_8px_1px_var(--ring)]" />
+            <span aria-hidden="true" className="size-2 rounded-full bg-ring" />
             A slot has opened
           </p>
           <p className="mt-2 text-[22px] leading-none font-bold tabular-nums">Today, 15:30</p>
@@ -338,15 +338,14 @@ export function PhoneTour({
             height: "78%",
             background: shape,
             borderRadius: OUTLINES[now % OUTLINES.length],
-            boxShadow: `0 0 90px -10px color-mix(in oklab, ${shape} 70%, transparent)`,
             transform: `rotate(${(step.tilt ?? 0) * 1.6 * lean}deg)`,
-            transition: ease(`background-color 900ms ${EASE}, box-shadow 900ms ${EASE}, border-radius 1200ms ${EASE}, transform 1200ms ${EASE}`),
+            transition: ease(`background-color 900ms ${EASE}, border-radius 1200ms ${EASE}, transform 1200ms ${EASE}`),
           }}
         />
         <div
           ref={phone}
           aria-hidden="true"
-          className="relative aspect-[9/19] max-w-full rounded-[2.6rem] border border-input bg-[color-mix(in_oklab,var(--foreground)_24%,var(--background))] p-2 shadow-[0_40px_80px_-30px_color-mix(in_oklab,var(--primary)_70%,transparent)]"
+          className="relative aspect-[9/19] max-w-full rounded-[2.6rem] border border-input bg-[color-mix(in_oklab,var(--foreground)_24%,var(--background))] p-2"
           style={{ width: phoneWidth }}
         >
           <div className="relative h-full w-full overflow-hidden rounded-[2.15rem] bg-background">

@@ -8,7 +8,7 @@ A feed that keeps arriving: each new item springs in at one end, the rest slide 
 
 ## How it works
 
-MIT License of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. loops without end, keeps a fixed number in view and lets the oldest leave, arrives from the top or the bottom, lights each newcomer, waits while pointed at, focused, off screen or hidden; a full, still list with reduced motion). A feed that keeps arriving. Every so often the next item drops in at one end with a small spring, the ones already there slide along to make room, and the oldest fades out at the other end.
+MIT License of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. loops without end, keeps a fixed number in view and lets the oldest leave, arrives from the top or the bottom, rings each newcomer, waits while pointed at, focused, off screen or hidden; a full, still list with reduced motion). A feed that keeps arriving. Every so often the next item drops in at one end with a small spring, the ones already there slide along to make room, and the oldest fades out at the other end.
 
 ## Stack and conventions
 
@@ -32,7 +32,7 @@ export type ArrivingListProps = {
   from?: "top" | "bottom"
   /** Seconds an arrival, and the slide that makes room for it, takes. */
   duration?: number
-  /** Colour of the light that marks the newest item. Any CSS colour. */
+  /** Colour of the ring that marks the newest item as it arrives. Any CSS colour. */
   highlight?: string
   /** Hold new arrivals while the pointer is over the list. It always holds while something inside has focus. */
   pauseOnHover?: boolean

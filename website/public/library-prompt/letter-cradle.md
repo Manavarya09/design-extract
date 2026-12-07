@@ -38,7 +38,7 @@ export type LetterCradleProps = {
   color?: string
   /** Colour of the rail, the threads and their pins. */
   railColor?: string
-  /** Colour a letter flashes when it is knocked. */
+  /** Colour at the middle of the rail and the top of each thread. */
   glowColor?: string
   className?: string
 }

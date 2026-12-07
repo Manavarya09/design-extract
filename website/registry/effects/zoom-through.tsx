@@ -80,7 +80,7 @@ function Scene({ index }: { index: number }) {
       <div className={fill} style={{ background: `linear-gradient(to bottom, ${mix(A, 16, B)} 0 58%, ${mix(A, 46, B)} 58%)` }}>
         <div
           className="absolute top-[18%] left-[27%] aspect-square w-[46%] rounded-full"
-          style={{ background: `radial-gradient(circle at 36% 30%, ${mix(S, 92, C)}, ${A} 52%, ${mix(A, 30, B)} 78%)`, boxShadow: `0 0 3em ${mix(A, 70)}` }}
+          style={{ background: `radial-gradient(circle at 36% 30%, ${mix(S, 92, C)}, ${A} 52%, ${mix(A, 30, B)} 78%)` }}
         />
       </div>
     )
@@ -128,7 +128,7 @@ export function ZoomThrough({
   const count = clamp(Math.round(frames), 3, 9)
   const outer = SLOTS.slice(0, count - 1)
   const picture = (index: number) => (renderFrame ? renderFrame(index) : <Scene index={index} />)
-  const glow = `0 1.5em 4em -1.5em ${mix(A, 55)}, 0 0 0 1px ${mix("var(--foreground)", 14)}`
+  const edge = `0 0 0 1px ${mix("var(--foreground)", 14)}`
 
   React.useEffect(() => {
     const el = root.current
@@ -244,7 +244,7 @@ export function ZoomThrough({
           <div key={i} aria-hidden="true" data-zoom-layer={slot.depth} className="pointer-events-none absolute inset-0" style={{ zIndex: slot.depth > 0.5 ? 3 : 1 }}>
             <div
               className="absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden"
-              style={{ left: `${slot.x}%`, top: `${slot.y}%`, width: `max(${slot.w}%, ${slot.min}rem)`, aspectRatio: slot.ratio, borderRadius: radius, boxShadow: glow }}
+              style={{ left: `${slot.x}%`, top: `${slot.y}%`, width: `max(${slot.w}%, ${slot.min}rem)`, aspectRatio: slot.ratio, borderRadius: radius, boxShadow: edge }}
             >
               {picture(i + 1)}
             </div>
@@ -254,7 +254,7 @@ export function ZoomThrough({
           aria-hidden="true"
           data-zoom-middle=""
           className="absolute top-1/2 left-1/2 z-[2] -translate-x-1/2 -translate-y-1/2 overflow-hidden"
-          style={{ width: `max(${MIDDLE.w}%, ${MIDDLE.min}rem)`, aspectRatio: MIDDLE.ratio, borderRadius: radius, boxShadow: glow }}
+          style={{ width: `max(${MIDDLE.w}%, ${MIDDLE.min}rem)`, aspectRatio: MIDDLE.ratio, borderRadius: radius, boxShadow: edge }}
         >
           {picture(0)}
         </div>

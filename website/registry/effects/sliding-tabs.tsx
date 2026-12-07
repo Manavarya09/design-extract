@@ -97,7 +97,6 @@ export function SlidingTabs({
   const scroller = React.useRef<HTMLDivElement>(null)
   const list = React.useRef<HTMLDivElement>(null)
   const marker = React.useRef<HTMLDivElement>(null)
-  const glow = React.useRef<HTMLDivElement>(null)
   const tabEls = React.useRef<(HTMLButtonElement | null)[]>([])
   const panelEls = React.useRef<(HTMLDivElement | null)[]>([])
 
@@ -120,10 +119,6 @@ export function SlidingTabs({
     const el = marker.current
     if (!el) return
     const { l, r } = now.current
-    if (glow.current) {
-      glow.current.style.transform = `translateX(${(l + 8).toFixed(2)}px)`
-      glow.current.style.width = `${Math.max(r - l - 16, 0).toFixed(2)}px`
-    }
     if (live.current.variant === "pill") {
       el.style.clipPath = `inset(0 calc(100% - ${r.toFixed(2)}px) 0 ${l.toFixed(2)}px round ${RADIUS})`
     } else {
@@ -318,19 +313,6 @@ export function SlidingTabs({
                   : "transition-opacity duration-200 ease-out motion-reduce:transition-none"
               )}
               style={hovered ? { transform: `translateX(${hovered.l}px)`, width: hovered.w } : undefined}
-            />
-          ) : null}
-
-          {variant !== "segment" ? (
-            <div
-              key={`glow-${variant}`}
-              ref={glow}
-              aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute left-0 -z-10 blur-md",
-                variant === "pill" ? "inset-y-2 mt-2 bg-primary" : "-bottom-1 h-2 bg-ring",
-                measured ? "opacity-55" : "opacity-0"
-              )}
             />
           ) : null}
 

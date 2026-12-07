@@ -34,8 +34,6 @@ export type TravellingBorderProps = {
   color?: string
   /** Colour of the bright head. */
   headColor?: string
-  /** A soft glow round the head of the light. */
-  glow?: boolean
   /** Run all the time, or only while pointed at or focused. */
   when?: "always" | "hover"
   /** The element to render: a div, a button, a link. */
@@ -56,7 +54,6 @@ export function TravellingBorder({
   count = 1,
   color = "var(--primary)",
   headColor = "var(--ring)",
-  glow = true,
   when = "always",
   as: Tag = "div",
   className,
@@ -144,12 +141,6 @@ export function TravellingBorder({
           style={{ left: -box.b, top: -box.b, opacity: running ? 1 : 0, transition: "opacity 400ms ease" }}
         >
           <style>{KEYFRAMES}</style>
-          {glow ? (
-            <g style={{ ...moving, filter: `blur(${(thickness * 3).toFixed(1)}px)` }} strokeWidth={thickness * 5}>
-              <rect {...shape} style={{ stroke: color }} opacity={0.5} strokeDasharray={`0 ${run * 0.3} ${run * 0.7} ${1 - run}`} />
-              <rect {...shape} style={{ stroke: headColor }} opacity={0.75} strokeDasharray={`0 ${run * 0.75} ${run * 0.25} ${1 - run}`} />
-            </g>
-          ) : null}
           <g style={moving} strokeWidth={thickness}>
             {Array.from({ length: TAIL }, (_, i) => {
               const part = (run * (i + 1)) / TAIL

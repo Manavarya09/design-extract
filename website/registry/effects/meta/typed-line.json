@@ -1,7 +1,7 @@
 {
   "name": "Typed line",
   "component": "TypedLine",
-  "summary": "Types a phrase, holds it, deletes it and types the next, with a lit caret, letters that glow as they land and a human rhythm. The layout never jumps.",
+  "summary": "Types a phrase, holds it, deletes it and types the next, with a caret, letters that take its colour as they land and a human rhythm. The layout never jumps.",
   "access": "Screen readers get every phrase once, as plain text; the typing and the caret are hidden from them. Nothing here takes focus. With reduced motion the first phrase is shown complete and the caret does not blink.",
   "controls": [
     {
@@ -50,7 +50,7 @@
     },
     {
       "prop": "caretColor",
-      "label": "Caret and glow colour",
+      "label": "Caret colour",
       "type": "colour",
       "default": "var(--ring)"
     },

@@ -44,7 +44,7 @@ export default function Demo({ thumb, ...props }: CardDeckProps & { thumb?: bool
   const cards = VOICES.map((voice, i) => (
     <figure key={voice.initials} className={thumb ? "flex min-h-[21rem] flex-col p-10 text-left" : "flex min-h-64 flex-col p-6 text-left sm:p-7"}>
       <p className={thumb ? "flex items-center gap-3 text-lg font-medium text-foreground" : "flex items-center gap-2 text-sm font-medium text-foreground"}>
-        <span aria-hidden="true" className="size-2 rounded-full bg-ring shadow-[0_0_10px_1px_var(--ring)]" />
+        <span aria-hidden="true" className="size-2 rounded-full bg-ring" />
         {voice.figure}
       </p>
       <blockquote className={thumb ? "mt-5 text-[1.7rem] leading-snug font-medium text-pretty" : "mt-3 text-body text-pretty"}>{voice.quote}</blockquote>

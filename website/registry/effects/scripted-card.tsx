@@ -32,8 +32,6 @@ export type ScriptedCardProps = {
   grow?: number
   /** The name printed on the drawn card. */
   holder?: string
-  /** Colour of the light behind the card at the end. Any CSS colour. */
-  glow?: string
   /** The name of the club printed on the drawn card. */
   club?: string
   /** A short line above the opening headline. */
@@ -132,7 +130,6 @@ export function ScriptedCard({
   distance = 3,
   grow = 1.5,
   holder = "Mina Okafor",
-  glow = "var(--ring)",
   club = "Fernhill Baths",
   eyebrow = "Membership",
   title = "One card for every pool in town.",
@@ -176,7 +173,6 @@ export function ScriptedCard({
     const panel = find("panel")
     const rows = Array.from(view.querySelectorAll<HTMLElement>("[data-card-row]"))
     const shade = find("shade")
-    const halo = find("halo")
     const closing = find("closing")
     let raf = 0
     let tall = 0
@@ -237,7 +233,6 @@ export function ScriptedCard({
         row.style.transform = `translate3d(0, ${((1 - shown) * 18).toFixed(1)}px, 0)`
       })
       if (shade) shade.style.opacity = String(ease(part(t, 0.62, 0.84)))
-      if (halo) halo.style.opacity = String(ease(part(t, 0.7, 0.94)))
       if (closing) {
         const shown = ease(part(t, 0.8, 0.96))
         closing.style.opacity = String(shown)
@@ -331,14 +326,7 @@ export function ScriptedCard({
   return (
     <section ref={root} className={cn("relative", className)} style={{ height: `calc(var(--fx-card-view, 100vh) * ${1 + Math.max(distance, 0.5)})` }}>
       <div ref={stage} className="@container sticky top-0 overflow-hidden bg-background" style={{ height: "var(--fx-card-view, 100vh)" }}>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(70% 60% at 50% 45%, ${mix(A, 10)}, transparent)` }} />
         <div data-card-shade="" aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 will-change-[opacity]" style={{ backgroundColor: dark }} />
-        <div
-          data-card-halo=""
-          aria-hidden="true"
-          className="pointer-events-none absolute top-[35%] left-1/2 -mt-[min(42cqw,22rem)] -ml-[min(42cqw,22rem)] size-[min(84cqw,44rem)] rounded-full opacity-0 will-change-[opacity]"
-          style={{ background: `radial-gradient(closest-side, ${mix(glow, 46)}, ${mix(glow, 14)} 55%, transparent)` }}
-        />
 
         <div data-card-intro="" className={cn("absolute inset-x-6 top-[7%] will-change-transform @2xl:inset-x-auto @2xl:top-1/2 @2xl:w-[40%] @2xl:-translate-y-1/2", edge)}>
           {words}
@@ -367,7 +355,7 @@ export function ScriptedCard({
             className="aspect-[1.586] w-full"
             style={{ containerType: "inline-size" }}
           >
-            <div className="size-full rounded-[1.1em] text-[5cqw]" style={{ boxShadow: `0 0 4.5rem -1.2rem ${mix(A, 62)}, 0 0.6rem 1.6rem -0.9rem ${mix("var(--foreground)", 50)}` }}>
+            <div className="size-full rounded-[1.1em] text-[5cqw]" style={{ boxShadow: `0 0.6rem 1.6rem -0.9rem ${mix("var(--foreground)", 50)}` }}>
               {picture}
             </div>
           </div>

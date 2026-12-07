@@ -4,11 +4,11 @@ Read this whole brief before writing code. It describes the result precisely; wh
 
 ## What it is
 
-A hero built like a paper theatre: sky, clouds, a town, hills and a phone rising out of swaying leaves, each layer sliding at its own depth as you scroll or point.
+A hero built like a paper theatre out of real pictures: a dusk sky, drifting clouds, a town, hills and a phone standing in meadow grass, each layer sliding at its own depth as you scroll or point.
 
 ## How it works
 
-Written by the designlang author; no third-party code. Reworked from one of our own sites. A hero built like a paper theatre: a lit sky, drifting clouds, a town on the horizon, two ranges of hills and a phone rising out of swaying leaves at the front. Every layer sits at its own depth, so they slide past each other as the page scrolls and as the pointer moves. All drawn in code.
+Written by the designlang author; no third-party code. Reworked from one of our own sites. A hero built like a paper theatre out of real pictures: a dusk sky, drifting clouds, a town on the horizon, a range of hills and a phone standing in meadow grass at the front. Every layer sits at its own depth, so they slide past each other as the page scrolls and as the pointer moves. The five pictures are WebP files with transparent backgrounds; copy them from designlang.app/library-art/diorama/ into your own public folder, or pass your own with the art prop.
 
 ## Stack and conventions
 
@@ -23,29 +23,40 @@ Written by the designlang author; no third-party code. Reworked from one of our 
 Keep this public shape, including the names and the defaults the comments give:
 
 ```ts
+export type DioramaArt = {
+  /** Clouds on a transparent background, one long row. */
+  clouds: string
+  /** The town, a wide strip with a flat base. */
+  town: string
+  /** The hills, a wide strip that fills to its bottom edge. */
+  hills: string
+  /** The grass at the front, a wide strip that fills to its bottom edge. */
+  grass: string
+  /** The phone, cut out, seen straight on. */
+  phone: string
+}
+
 export type DioramaHeroProps = {
   /** The words and buttons, set over the sky at the top. */
   children?: React.ReactNode
-  /** What stands in the leaves at the front. Left out, a drawn phone; null for nothing. */
+  /** What stands in the grass at the front. Left out, the phone; null for nothing. */
   subject?: React.ReactNode
-  /** Width of whatever stands in the leaves, in pixels. */
+  /** Width of whatever stands in the grass, in pixels. */
   subjectWidth?: number
   /** How far the layers slide past each other as the page scrolls. 0 turns it off. */
   depth?: number
   /** How far the layers follow the pointer. 0 turns it off. */
   follow?: number
-  /** A slow side-to-side drift of the whole scene when left alone. 0 holds it still. */
+  /** A slow side-to-side drift of the whole scene, and the lean of the grass, when left alone. 0 holds it still. */
   sway?: number
   /** How fast the clouds cross. 0 parks them. */
   wind?: number
-  /** How many clouds, up to 8. */
-  clouds?: number
-  /** Draw the town on the horizon. */
+  /** Show the clouds. */
+  clouds?: boolean
+  /** Show the town on the horizon. */
   town?: boolean
-  /** The colour the sky, hills and leaves are mixed from. Any CSS colour. */
-  color?: string
-  /** Colour of the low sun, its glow and the lit windows. Any CSS colour. */
-  glowColor?: string
+  /** Your own pictures, in place of any of the five. */
+  art?: Partial<DioramaArt>
   /** Smallest height of the hero in pixels. */
   minHeight?: number
   className?: string
@@ -60,9 +71,8 @@ Each of these is a prop, with this range and default:
 - `follow` (Follows the pointer): a number from 0 to 3 in steps of 0.1. Default 1.
 - `sway` (Idle drift): a number from 0 to 3 in steps of 0.1. Default 1.
 - `wind` (Cloud speed): a number from 0 to 6 in steps of 0.2. Default 1.
-- `clouds` (Clouds): a number from 0 to 8 in steps of 1. Default 6.
+- `clouds` (Clouds): true or false. Default true.
 - `town` (Town on the horizon): true or false. Default true.
-- `color` (Scene colour): a CSS colour, by default a theme variable. Default "var(--primary)".
 
 ## Motion rules
 

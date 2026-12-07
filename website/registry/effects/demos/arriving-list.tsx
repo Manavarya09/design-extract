@@ -32,8 +32,8 @@ const notes: Note[] = [
 ]
 
 const tiles = {
-  accent: { backgroundImage: "linear-gradient(140deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--ring)))", color: "var(--primary-foreground)", boxShadow: "0 0.4rem 1.4rem -0.3rem color-mix(in oklab, var(--primary) 80%, transparent)" },
-  second: { backgroundImage: "linear-gradient(140deg, color-mix(in oklab, var(--ring) 80%, var(--primary)), var(--ring))", color: "var(--background)", boxShadow: "0 0.4rem 1.4rem -0.4rem color-mix(in oklab, var(--ring) 70%, transparent)" },
+  accent: { backgroundImage: "linear-gradient(140deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--ring)))", color: "var(--primary-foreground)" },
+  second: { backgroundImage: "linear-gradient(140deg, color-mix(in oklab, var(--ring) 80%, var(--primary)), var(--ring))", color: "var(--background)" },
   plain: { backgroundColor: "color-mix(in oklab, var(--foreground) 10%, var(--card))", color: "var(--foreground)" },
 }
 
@@ -61,21 +61,11 @@ function NoteCard({ note, big }: { note: Note; big: boolean }) {
   )
 }
 
-function Backlight() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 h-[26rem] w-[min(40rem,90%)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 blur-[110px]" />
-      <div className="absolute top-1/2 left-1/2 h-[10rem] w-[min(18rem,50%)] translate-x-[30%] translate-y-[40%] rounded-full bg-ring/10 blur-[90px]" />
-    </div>
-  )
-}
-
 export default function Demo(props: ArrivingListProps & { thumb?: boolean }) {
   const { thumb, ...rest } = props
   if (thumb)
     return (
       <div className="relative grid h-[630px] place-items-center overflow-hidden px-16">
-        <Backlight />
         <ArrivingList {...rest} visible={4} interval={Math.min(rest.interval ?? 1.6, 1.4)} label="Front desk activity" className="relative gap-4">
           {notes.map((note) => (
             <NoteCard key={note.title} note={note} big />
@@ -85,7 +75,6 @@ export default function Demo(props: ArrivingListProps & { thumb?: boolean }) {
     )
   return (
     <div className="relative grid place-items-center px-6 py-16">
-      <Backlight />
       <div className="relative grid w-full max-w-4xl items-center gap-10 md:grid-cols-[1fr_1.1fr] grid-cols-[minmax(0,1fr)]">
         <div className="min-w-0 text-center md:text-left">
           <p className="text-sm text-muted-foreground">Harbor, live at the front desk</p>

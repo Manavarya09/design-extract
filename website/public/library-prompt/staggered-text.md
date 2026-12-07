@@ -8,7 +8,7 @@ A heading that arrives by letter, word or line: rising from the baseline, coming
 
 ## How it works
 
-A heading that arrives piece by piece: letter by letter, word by word or line by line. Each piece rises out of the baseline, comes into focus, fades or drops into place, on a long ease-out so it lands instead of stopping. Each piece arrives lit in an accent colour and cools to the text colour.
+A heading that arrives piece by piece: letter by letter, word by word or line by line. Each piece rises out of the baseline, comes into focus, fades or drops into place, on a long ease-out so it lands instead of stopping. Each piece arrives in an accent colour and cools to the text colour.
 
 ## Stack and conventions
 
@@ -35,7 +35,7 @@ export type StaggeredTextProps = {
   duration?: number
   /** When it runs: once it is on screen, or as soon as it is on the page. */
   trigger?: "view" | "mount"
-  /** The colour a piece is lit in as it lands, before it cools to the text colour. Any CSS colour. */
+  /** The colour a piece has as it lands, before it cools to the text colour. Any CSS colour. */
   glow?: string
   /** Seconds the finished line stays before it leaves and arrives again. 0 runs it once. */
   repeat?: number

@@ -158,7 +158,7 @@ export default function Demo({ thumb, ...props }: Partial<BottomSheetProps> & { 
             </p>
           </div>
         </div>
-        <div className="relative mx-auto h-[36rem] w-full max-w-[24rem] overflow-hidden rounded-[2rem] border border-border bg-background shadow-[0_40px_80px_-50px_color-mix(in_oklab,var(--primary)_70%,transparent)]">
+        <div className="relative mx-auto h-[36rem] w-full max-w-[24rem] overflow-hidden rounded-[2rem] border border-border bg-background">
           <Screen booked={booked} onOpen={show} />
           {sheet}
         </div>

@@ -9,6 +9,6 @@
     { "prop": "imageSize", "label": "Picture width, px", "type": "range", "min": 160, "max": 480, "step": 10, "default": 320 },
     { "prop": "lag", "label": "Trails the pointer by, seconds", "type": "range", "min": 0, "max": 0.5, "step": 0.02, "default": 0.14 },
     { "prop": "tilt", "label": "Lean, degrees", "type": "range", "min": 0, "max": 24, "step": 1, "default": 10 },
-    { "prop": "color", "label": "Glow and line colour", "type": "colour", "default": "var(--primary)" }
+    { "prop": "color", "label": "Line colour", "type": "colour", "default": "var(--primary)" }
   ]
 }

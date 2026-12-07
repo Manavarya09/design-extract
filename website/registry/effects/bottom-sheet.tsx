@@ -221,7 +221,6 @@ export function BottomSheet({
 
   const size = height === "auto" ? undefined : height <= 1 ? `${height * 100}%` : `${height}px`
   const time: React.CSSProperties = { transitionDuration: reduced ? "0s" : `${duration}s`, transitionTimingFunction: EASE }
-  const glow = "color-mix(in oklab, var(--primary) 60%, transparent)"
 
   return (
     <div
@@ -254,7 +253,6 @@ export function BottomSheet({
           maxHeight: wide ? "100%" : "calc(100% - 12px)",
           maxWidth: wide ? 480 : undefined,
           borderRadius: wide ? radius : `${radius}px ${radius}px 0 0`,
-          boxShadow: wide ? `0 30px 80px -36px ${glow}` : `0 -22px 60px -40px ${glow}`,
         }}
       >
         {!wide && handle ? (

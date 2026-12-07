@@ -29,11 +29,11 @@ const drawings: React.ReactNode[] = [
 ]
 
 const tones = [
-  "border border-border bg-card text-card-foreground shadow-[0_6px_24px_-10px_color-mix(in_oklab,var(--primary)_80%,transparent)]",
-  "bg-primary text-primary-foreground shadow-[0_0_26px_-4px_color-mix(in_oklab,var(--primary)_85%,transparent)]",
-  "border border-border bg-card text-card-foreground shadow-[0_6px_24px_-10px_color-mix(in_oklab,var(--primary)_80%,transparent)]",
-  "bg-ring text-background shadow-[0_0_26px_-4px_color-mix(in_oklab,var(--ring)_80%,transparent)]",
-  "border border-border bg-card text-card-foreground shadow-[0_6px_24px_-10px_color-mix(in_oklab,var(--primary)_80%,transparent)]",
+  "border border-border bg-card text-card-foreground",
+  "bg-primary text-primary-foreground",
+  "border border-border bg-card text-card-foreground",
+  "bg-ring text-background",
+  "border border-border bg-card text-card-foreground",
 ]
 
 const icons = drawings.map((drawing, i) => (

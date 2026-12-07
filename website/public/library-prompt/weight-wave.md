@@ -8,7 +8,7 @@ A heading whose letters get heavier and light up near the pointer and ease back 
 
 ## How it works
 
-Letters get heavier, and take a second colour with a soft glow, the nearer they are to the pointer, and ease back when it leaves. When nobody is pointing, a slow swell of weight travels along the line by itself. Needs a variable font for a smooth change; with a fixed-weight font the letters step between the weights it has. Keeping the line still: every letter is an inline-block whose width is measured once at the heaviest weight and then fixed (in em, so it follows the font size). A letter that gets heavier fills its own box and never pushes its neighbours, so nothing reflows. The cost is that the line is set a little wider than usual and loses kerning between letters, which is why this is for a short heading, not for body text.
+Letters get heavier, and take a second colour, the nearer they are to the pointer, and ease back when it leaves. When nobody is pointing, a slow swell of weight travels along the line by itself. Needs a variable font for a smooth change; with a fixed-weight font the letters step between the weights it has. Keeping the line still: every letter is an inline-block whose width is measured once at the heaviest weight and then fixed (in em, so it follows the font size). A letter that gets heavier fills its own box and never pushes its neighbours, so nothing reflows. The cost is that the line is set a little wider than usual and loses kerning between letters, which is why this is for a short heading, not for body text.
 
 ## Stack and conventions
 
@@ -37,7 +37,7 @@ export type WeightWaveProps = {
   speed?: number
   /** Extra size of the heaviest letter, as a fraction: 0.1 is ten percent larger. */
   scale?: number
-  /** Colour the heavy letters take, with a soft glow of the same colour. Any CSS colour. */
+  /** Colour the heavy letters take. Any CSS colour. */
   color?: string
   /** The element to render, so a heading stays a heading. */
   as?: React.ElementType

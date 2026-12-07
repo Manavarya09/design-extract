@@ -52,7 +52,7 @@ export type IconGlobeProps = {
   draggable?: boolean
   /** Show the pause button. Leave it on unless the page has its own way to stop motion. */
   showControl?: boolean
-  /** Colour of the glow inside the globe. Any CSS colour. */
+  /** Colour of the shading inside the globe. Any CSS colour. */
   color?: string
   /** Colour of the light on its far edge. */
   secondColor?: string
@@ -240,7 +240,7 @@ export function IconGlobe({
           className="absolute inset-[4%] rounded-full"
           style={{
             background: `radial-gradient(circle at 34% 28%, color-mix(in oklab, ${color} 34%, transparent), color-mix(in oklab, ${color} 9%, transparent) 58%, transparent 74%)`,
-            boxShadow: `inset -18px -26px 60px -22px color-mix(in oklab, ${secondColor} 45%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--input) 70%, transparent), 0 0 90px -24px color-mix(in oklab, ${color} 75%, transparent)`,
+            boxShadow: `inset -18px -26px 60px -22px color-mix(in oklab, ${secondColor} 45%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--input) 70%, transparent)`,
           }}
         />
         {wire ? (

@@ -27,7 +27,7 @@ function Cards({ large = false }: { large?: boolean }) {
     <a
       key={name}
       href={`#work-${i + 1}`}
-      className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-card shadow-[0_1.5rem_3rem_-1.75rem_color-mix(in_oklab,var(--primary)_70%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <span className="block min-h-0 flex-1">
         <img src={photo(pictures[i], large)} alt="" className="size-full object-cover" loading="lazy" decoding="async" draggable={false} />
@@ -41,7 +41,7 @@ function Cards({ large = false }: { large?: boolean }) {
 }
 
 const panel =
-  "rounded-card border border-border bg-card shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_25%,transparent),0_2rem_5rem_-1rem_color-mix(in_oklab,var(--primary)_75%,transparent)]"
+  "rounded-card border border-border bg-card shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_25%,transparent)]"
 
 export default function Demo({ thumb, ...props }: CounterScrollColumnsProps & { thumb?: boolean }) {
   if (thumb)

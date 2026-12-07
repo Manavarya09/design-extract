@@ -34,7 +34,7 @@ export type FlipCounterProps = {
   inverted?: boolean
   /** In value mode, count up unaided, a little at a time. */
   autoplay?: boolean
-  /** Colour of the light a card gives off as its new digit lands. Any CSS colour. */
+  /** Colour of the outline a card shows for a moment as its new digit lands. Any CSS colour. */
   glow?: string
   /** Read new values out to screen readers in value mode. */
   announce?: boolean
@@ -84,7 +84,7 @@ function Digit({ char, delay, duration, reduced, inverted, glow }: { char: strin
   const aim = React.useRef(char)
   const card = inverted ? "var(--foreground)" : "var(--card)"
   const ink = inverted ? "var(--background)" : "var(--foreground)"
-  const rest = `0 0 0 1px color-mix(in oklab, ${ink} 16%, ${card}), 0 0.2em 0.5em -0.14em color-mix(in oklab, var(--primary) 70%, transparent)`
+  const rest = `0 0 0 1px color-mix(in oklab, ${ink} 16%, ${card})`
   const light = React.useRef<Animation | null>(null)
   React.useEffect(() => () => light.current?.cancel(), [])
   const upper = React.useRef<HTMLSpanElement>(null)
@@ -137,13 +137,13 @@ function Digit({ char, delay, duration, reduced, inverted, glow }: { char: strin
     if (shadeA) made.push(shadeA.animate([{ opacity: 0 }, { opacity: 1 }], { duration: half, delay, easing: "ease-in", fill: "both" }))
     if (shadeB) made.push(shadeB.animate([{ opacity: 1 }, { opacity: 0 }], { duration: half, delay: delay + half, easing: "ease-out", fill: "both" }))
     made[1].onfinish = () => setFrom(char)
-    // The card lights up as the new digit lands, then cools.
+    // The card's outline takes the highlight colour as the new digit lands, then fades back.
     if (root.current) {
       light.current?.cancel()
       light.current = (
         root.current.animate(
           [
-            { boxShadow: `0 0 0 1px ${glow}, 0 0 0.55em 0 color-mix(in oklab, ${glow} 55%, transparent)` },
+            { boxShadow: `0 0 0 1px ${glow}` },
             { boxShadow: rest },
           ],
           { duration: 1100, delay: delay + half * 1.6, easing: "ease-out" }

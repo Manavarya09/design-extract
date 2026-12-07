@@ -427,7 +427,7 @@ export function LeaningGallery({
                 aria-label={item.href ? undefined : `${item.title}${item.note ? `, ${item.note}` : ""}, ${i + 1} of ${total}`}
                 className="block origin-center rounded-card will-change-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
-                <span className="relative block aspect-[3/4] overflow-hidden rounded-card border border-border bg-card shadow-[0_2rem_3.5rem_-2rem_color-mix(in_oklab,var(--primary)_80%,transparent)]">
+                <span className="relative block aspect-[3/4] overflow-hidden rounded-card border border-border bg-card">
                   <span data-picture="" className="absolute inset-y-0 block will-change-transform" style={{ left: -parallax, right: -parallax }}>
                     {item.picture ?? <Plate kind={ORDER[i % ORDER.length]} swap={i % 3 === 1} />}
                   </span>
@@ -451,7 +451,6 @@ export function LeaningGallery({
             style={{
               transform: "scaleX(0.06)",
               background: "linear-gradient(90deg, var(--primary), var(--ring))",
-              boxShadow: "0 0 0.75rem color-mix(in oklab, var(--ring) 60%, transparent)",
             }}
           />
         </div>

@@ -17,8 +17,6 @@ const week = [
   ["Friday", "29 booked, 9 free"],
 ]
 
-const glow = "shadow-[0_24px_70px_-30px_color-mix(in_oklab,var(--primary)_75%,transparent)]"
-
 // The three glyphs on the big cards: a calendar slot, a message, a list.
 const glyphs = [
   "M6 9h20M10 4v5m12-5v5M6 6h20v20H6zM12 15h4v4h-4z",
@@ -48,11 +46,6 @@ function Card({ style, ...rest }: ScrollEntranceProps) {
   }, [])
   return (
     <div className="relative grid h-[630px] w-full place-items-center overflow-hidden px-12">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{ backgroundImage: "radial-gradient(50% 50% at 50% 60%, color-mix(in oklab, var(--primary) 30%, transparent), transparent)" }}
-      />
       <div className={`relative w-full duration-300 motion-reduce:transition-none transition-opacity ${leaving ? "opacity-0" : "opacity-100"}`}>
         <ScrollEntrance
           key={round}
@@ -67,7 +60,7 @@ function Card({ style, ...rest }: ScrollEntranceProps) {
           {cards.map((card, i) => (
             <div
               key={card.title}
-              className={`relative overflow-hidden rounded-card border border-border bg-card p-7 ${glow}`}
+              className="relative overflow-hidden rounded-card border border-border bg-card p-7"
               style={{ marginTop: i === 1 ? 0 : 44, marginBottom: i === 1 ? 44 : 0 }}
             >
               <span
@@ -79,7 +72,6 @@ function Card({ style, ...rest }: ScrollEntranceProps) {
                 className="grid size-20 place-items-center rounded-button"
                 style={{
                   backgroundImage: i === 1 ? "linear-gradient(135deg, var(--ring), color-mix(in oklab, var(--ring) 55%, var(--primary)))" : "linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--ring)))",
-                  boxShadow: `0 0 44px -6px color-mix(in oklab, var(${i === 1 ? "--ring" : "--primary"}) 80%, transparent)`,
                 }}
               >
                 <svg viewBox="0 0 32 32" className="size-11 fill-none" style={{ stroke: i === 1 ? "var(--background)" : "var(--primary-foreground)" }} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -116,7 +108,7 @@ export default function Demo({ thumb, style, ...rest }: ScrollEntranceProps & { 
 
         <ScrollEntrance {...rest} style={style} className="mt-28 grid gap-4 sm:grid-cols-3">
           {cards.map((card, i) => (
-            <div key={card.title} className={`rounded-card border border-border bg-card p-5 ${glow}`}>
+            <div key={card.title} className="rounded-card border border-border bg-card p-5">
               <span className="grid size-8 place-items-center rounded-button bg-primary text-sm font-medium text-primary-foreground">
                 {i + 1}
               </span>

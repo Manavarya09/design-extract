@@ -3,9 +3,9 @@
 // designlang effects: Moving gradient text.
 // Written for the library; no third-party code.
 // Text filled with a gradient of theme colours that drifts slowly through
-// the letters, either along a line or turning about a point, with a soft
-// bloom of the same colours behind it. The pointer can steer it: the drift
-// turns to flow toward it, or the turning point follows.
+// the letters, either along a line or turning about a point. The pointer
+// can steer it: the drift turns to flow toward it, or the turning point
+// follows.
 
 import * as React from "react"
 
@@ -29,8 +29,6 @@ export type GradientTextProps = {
   to?: string
   /** How far one pass of the colours stretches, as a multiple of the text's size. */
   spread?: number
-  /** How strong the bloom behind the letters is, from 0 (none) to 1. */
-  glow?: number
   /** Let the pointer steer the gradient. */
   steer?: boolean
   /** The element to render, so a heading stays a heading. */
@@ -49,7 +47,6 @@ export function GradientText({
   via = "var(--primary)",
   to = "var(--ring)",
   spread = 1.5,
-  glow = 0.55,
   steer = true,
   as: Tag = "span",
   className,
@@ -138,7 +135,7 @@ export function GradientText({
   }
 
   const content = children ?? text
-  // Both painted copies sit exactly over the real text; the padding lets
+  // The painted copy sits exactly over the real text; the padding lets
   // descenders and overhanging letters take the gradient too.
   const copy = "pointer-events-none absolute inset-0 -mx-[0.08em] -mb-[0.18em] px-[0.08em] pb-[0.18em] select-none"
   const paint: React.CSSProperties = {
@@ -150,13 +147,8 @@ export function GradientText({
 
   return (
     <Tag ref={ref} className={cn("relative inline-block text-foreground", className)}>
-      {/* The real text: it keeps its place and a readable colour, and is painted by the copies below. */}
+      {/* The real text: it keeps its place and a readable colour, and is painted by the copy below. */}
       <span style={{ WebkitTextFillColor: "transparent" }}>{content}</span>
-      {glow > 0 ? (
-        <span aria-hidden="true" className={cn(copy, "blur-[0.2em]")} style={{ ...paint, opacity: clamp(glow) }}>
-          {content}
-        </span>
-      ) : null}
       <span aria-hidden="true" className={copy} style={paint}>
         {content}
       </span>

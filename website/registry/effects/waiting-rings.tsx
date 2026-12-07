@@ -3,10 +3,9 @@
 // Written for this library by the designlang author; no third-party code.
 // designlang effects: Waiting rings. Reworked from one of our own apps.
 // A "hold it near the reader" waiting state. Four rings leave a centre mark
-// one after the other and fade as they spread, the mark floats a little and a
-// soft glow breathes behind it. When the state turns to done the rings slow
-// into four still circles, the mark shows a tick and a row of dots fills in
-// one at a time.
+// one after the other and fade as they spread, and the mark floats a little.
+// When the state turns to done the rings slow into four still circles, the
+// mark shows a tick and a row of dots fills in one at a time.
 
 import * as React from "react"
 
@@ -25,11 +24,9 @@ export type WaitingRingsProps = {
   dots?: number
   /** How many of those dots fill when the state is done. */
   filled?: number
-  /** Show the soft light behind the mark. */
-  glow?: boolean
   /** Colour of the rings and the empty dots. Any CSS colour. */
   color?: string
-  /** Colour of the mark, the light and the filled dots. */
+  /** Colour of the mark and the filled dots. */
   accent?: string
   /** Read to screen readers while waiting. */
   label?: string
@@ -56,7 +53,6 @@ export function WaitingRings({
   speed = 2.4,
   dots = 6,
   filled = 4,
-  glow = true,
   color = "var(--foreground)",
   accent = "var(--primary)",
   label = "Waiting for the reader",
@@ -64,7 +60,6 @@ export function WaitingRings({
   className,
 }: WaitingRingsProps) {
   const root = React.useRef<HTMLDivElement>(null)
-  const light = React.useRef<HTMLDivElement>(null)
   const rings = React.useRef<(HTMLSpanElement | null)[]>([])
   const mark = React.useRef<HTMLDivElement>(null)
   const waves = React.useRef<SVGSVGElement>(null)
@@ -125,10 +120,6 @@ export function WaitingRings({
       const bump = done ? Math.sin(Math.PI * clamp(m.since / 0.45)) * 0.09 : 0
       mark.current.style.transform = `translateY(${lift.toFixed(2)}px) scale(${(1 + bump).toFixed(4)})`
     }
-    if (light.current) {
-      light.current.style.opacity = lerp(0.72 + 0.28 * wave, 0.95, s).toFixed(3)
-      light.current.style.transform = `scale(${lerp(0.97 + 0.05 * wave, 1.02, s).toFixed(4)})`
-    }
     if (waves.current) {
       waves.current.style.opacity = (1 - s).toFixed(3)
       waves.current.style.transform = `scale(${lerp(1, 0.6, s).toFixed(3)})`
@@ -162,10 +153,6 @@ export function WaitingRings({
       el.style.opacity = String(REST[i].opacity)
     })
     if (mark.current) mark.current.style.transform = "none"
-    if (light.current) {
-      light.current.style.opacity = "0.95"
-      light.current.style.transform = "none"
-    }
     if (waves.current) {
       waves.current.style.opacity = done ? "0" : "1"
       waves.current.style.transform = "none"
@@ -179,7 +166,7 @@ export function WaitingRings({
       el.style.transform = "none"
       el.style.opacity = done && i < on ? "1" : "0"
     })
-  }, [reduced, done, on, total, glow])
+  }, [reduced, done, on, total])
 
   const glyph = "col-start-1 row-start-1 size-[52%] will-change-transform"
 
@@ -189,13 +176,6 @@ export function WaitingRings({
         {done ? doneLabel : label}
       </p>
       <div aria-hidden="true" className="relative aspect-square w-full">
-        {glow ? (
-          <div
-            ref={light}
-            className="pointer-events-none absolute -inset-[14%] rounded-full will-change-transform"
-            style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${accent} 36%, transparent), color-mix(in oklab, ${accent} 12%, transparent) 55%, transparent)`, opacity: 0.95 }}
-          />
-        ) : null}
         {RINGS.map((i) => (
           <span
             key={i}
@@ -210,7 +190,7 @@ export function WaitingRings({
           style={{
             background: accent,
             color: "var(--primary-foreground)",
-            boxShadow: `0 0.9rem 2rem -0.8rem color-mix(in oklab, ${accent} 80%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--primary-foreground) 18%, transparent)`,
+            boxShadow: `inset 0 0 0 1px color-mix(in oklab, var(--primary-foreground) 18%, transparent)`,
           }}
         >
           {/* Waiting: the sign for holding something near a reader. */}
@@ -234,7 +214,7 @@ export function WaitingRings({
                 <span
                   ref={(el) => void (fills.current[i] = el)}
                   className="absolute inset-0 rounded-full will-change-transform"
-                  style={{ background: accent, boxShadow: `0 0 0.7rem color-mix(in oklab, ${accent} 60%, transparent)`, opacity: first ? 1 : 0 }}
+                  style={{ background: accent, opacity: first ? 1 : 0 }}
                 />
               ) : null}
             </span>

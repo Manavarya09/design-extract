@@ -220,7 +220,7 @@ export function MagnifyingDock({
         role="toolbar"
         aria-label={label}
         aria-orientation="horizontal"
-        className="flex items-end rounded-card border border-border bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--card)_70%,var(--background)),var(--card))] shadow-[0_24px_70px_-24px_color-mix(in_oklab,var(--primary)_65%,transparent),inset_0_1px_0_color-mix(in_oklab,var(--foreground)_10%,transparent)]"
+        className="flex items-end rounded-card border border-border bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--card)_70%,var(--background)),var(--card))] shadow-[inset_0_1px_0_color-mix(in_oklab,var(--foreground)_10%,transparent)]"
         style={{ gap, padding: PAD, height: base + PAD * 2 }}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
@@ -233,11 +233,10 @@ export function MagnifyingDock({
             onFocus: (event: React.FocusEvent<HTMLElement>) => onFocus(i, event),
             onBlur,
             onClick: item.onSelect,
-            // The glow and the lit edge follow how far the icon has grown.
+            // The lit edge follows how far the icon has grown.
             style: {
               borderColor: "color-mix(in oklab, var(--ring) calc(var(--fx-dock-grow, 0) * 85%), var(--input))",
-              boxShadow:
-                "0 calc(var(--fx-dock-grow, 0) * 16px) calc(var(--fx-dock-grow, 0) * 44px) calc(var(--fx-dock-grow, 0) * -4px) color-mix(in oklab, var(--primary) 75%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 12%, transparent)",
+              boxShadow: "inset 0 1px 0 color-mix(in oklab, var(--foreground) 12%, transparent)",
             },
             className:
               "peer grid size-full place-items-center rounded-[26%] border bg-[linear-gradient(160deg,color-mix(in_oklab,var(--primary)_38%,var(--background)),var(--background)_75%)] text-foreground hover:bg-[linear-gradient(160deg,color-mix(in_oklab,var(--primary)_52%,var(--background)),var(--background)_85%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -280,7 +279,7 @@ export function MagnifyingDock({
                 </span>
               ) : null}
               {item.active ? (
-                <span aria-hidden="true" className="absolute -bottom-[6px] left-1/2 size-1 -translate-x-1/2 rounded-full bg-foreground shadow-[0_0_8px_1px_var(--ring)]" />
+                <span aria-hidden="true" className="absolute -bottom-[6px] left-1/2 size-1 -translate-x-1/2 rounded-full bg-foreground" />
               ) : null}
             </div>
           )

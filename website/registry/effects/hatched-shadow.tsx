@@ -53,8 +53,6 @@ export type HatchedShadowProps = {
   speed?: number
   /** Which corner the shadow falls towards. */
   direction?: "right" | "left"
-  /** A soft glow in the line colour around the shadow. */
-  glow?: boolean
   /** The element to render, so a heading stays a heading. */
   as?: React.ElementType
   className?: string
@@ -68,7 +66,6 @@ export function HatchedShadow({
   weight = 0.4,
   speed = 2,
   direction = "right",
-  glow = true,
   as: Tag = "span",
   className,
 }: HatchedShadowProps) {
@@ -107,7 +104,6 @@ export function HatchedShadow({
           WebkitBackgroundClip: "text",
           backgroundClip: "text",
           color: "transparent",
-          filter: glow ? `drop-shadow(0 0 0.16em color-mix(in oklab, ${color} 55%, transparent))` : undefined,
         }}
       >
         {text}

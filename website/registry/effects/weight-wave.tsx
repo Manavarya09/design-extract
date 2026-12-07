@@ -2,7 +2,7 @@
 
 // designlang effects: Weight wave.
 // Written for the library; no third-party code.
-// Letters get heavier, and take a second colour with a soft glow, the nearer
+// Letters get heavier, and take a second colour, the nearer
 // they are to the pointer, and ease back when it leaves. When nobody is pointing, a slow swell of weight travels along
 // the line by itself. Needs a variable font for a smooth change; with a
 // fixed-weight font the letters step between the weights it has.
@@ -34,7 +34,7 @@ export type WeightWaveProps = {
   speed?: number
   /** Extra size of the heaviest letter, as a fraction: 0.1 is ten percent larger. */
   scale?: number
-  /** Colour the heavy letters take, with a soft glow of the same colour. Any CSS colour. */
+  /** Colour the heavy letters take. Any CSS colour. */
   color?: string
   /** The element to render, so a heading stays a heading. */
   as?: React.ElementType
@@ -146,7 +146,6 @@ export function WeightWave({
         letter.style.transform = ""
         letter.style.fontWeight = ""
         letter.style.color = ""
-        letter.style.textShadow = ""
       }
       state.letters = []
     }
@@ -180,7 +179,6 @@ export function WeightWave({
         letter.style.transform = scale ? `scale(${(1 + scale * value).toFixed(3)})` : ""
         const lit = Math.round(value * 100)
         letter.style.color = lit > 1 ? `color-mix(in oklab, ${color} ${lit}%, currentColor)` : ""
-        letter.style.textShadow = lit > 4 ? `0 0 0.45em color-mix(in oklab, ${color} ${Math.round(lit * 0.6)}%, transparent)` : ""
       }
     },
     !reduced

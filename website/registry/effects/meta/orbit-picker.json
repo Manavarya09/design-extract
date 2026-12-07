@@ -3,7 +3,7 @@
   "component": "OrbitPicker",
   "group": "Animated components",
   "own": true,
-  "summary": "Things laid out as glowing planets on turning rings round a hub. Pick one and rings spread from it and a note opens beside it; chips dim the rest.",
+  "summary": "Things laid out as planets on turning rings round a hub. Pick one and rings spread from it and a note opens beside it; chips dim the rest.",
   "access": "Every planet and chip is a button with a name and a pressed state, reached by Tab; the open note describes its planet and Escape closes it. With reduced motion the rings do not turn, nothing is picked by itself and the note appears without a spring.",
   "controls": [
     { "prop": "perRing", "label": "Planets on a ring", "type": "range", "min": 3, "max": 8, "step": 1, "default": 5 },

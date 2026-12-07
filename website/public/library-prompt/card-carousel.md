@@ -40,7 +40,7 @@ export type CardCarouselProps = {
   tilt?: number
   /** Show the previous and next buttons. */
   controls?: boolean
-  /** First colour of the sample cards and the glow under the ring. */
+  /** First colour of the sample cards. */
   color?: string
   /** Second colour of the sample cards. */
   colorTo?: string

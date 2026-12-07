@@ -121,8 +121,7 @@ function Card(props: StackingCardsProps) {
           {steps.map(({ Art }, i) => (
             <article
               key={i}
-              className="relative grid h-[400px] grid-cols-[1fr_19rem] items-center gap-8 overflow-hidden rounded-[1.75rem] border border-border bg-card p-11 shadow-[0_-18px_70px_-24px_color-mix(in_oklab,var(--primary)_85%,transparent)]"
-              style={{ backgroundImage: "radial-gradient(90% 120% at 0% 0%, color-mix(in oklab, var(--primary) 34%, transparent), transparent 62%)" }}
+              className="relative grid h-[400px] grid-cols-[1fr_19rem] items-center gap-8 overflow-hidden rounded-[1.75rem] border border-border bg-card p-11"
             >
               <span
                 aria-hidden="true"
@@ -138,7 +137,7 @@ function Card(props: StackingCardsProps) {
                 </p>
                 <h3 className="mt-6 text-[3.1rem] leading-[1.02] font-pack-display tracking-display text-balance">{short[i]}</h3>
               </div>
-              <Art className="h-auto w-full drop-shadow-[0_18px_40px_color-mix(in_oklab,var(--primary)_55%,transparent)]" />
+              <Art className="h-auto w-full" />
             </article>
           ))}
         </StackingCards>
@@ -160,7 +159,7 @@ export default function Demo({ thumb, ...props }: StackingCardsProps & { thumb?:
 
         <StackingCards {...props} as="ol" className="mt-12 pb-16">
           {steps.map(({ title, body, Art }, i) => (
-            <article key={title} className="grid items-center gap-5 rounded-card border border-border bg-card p-5 shadow-[0_-14px_50px_-26px_color-mix(in_oklab,var(--primary)_80%,transparent)] sm:grid-cols-[1fr_14rem] sm:gap-8 sm:p-8">
+            <article key={title} className="grid items-center gap-5 rounded-card border border-border bg-card p-5 sm:grid-cols-[1fr_14rem] sm:gap-8 sm:p-8">
               <div>
                 <p className="text-sm text-muted-foreground">Step {i + 1} of 4</p>
                 <h3 className="mt-2 font-pack-heading text-title text-balance">{title}</h3>

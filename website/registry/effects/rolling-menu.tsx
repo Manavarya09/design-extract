@@ -64,7 +64,6 @@ const TONES = {
     soft: "var(--muted-foreground)",
     hot: mix("var(--ring)", 72, "var(--foreground)"),
     sheet: "var(--primary)",
-    glow: "var(--primary)",
   },
   accent: {
     ground: "var(--primary)",
@@ -72,7 +71,6 @@ const TONES = {
     soft: mix("var(--primary-foreground)", 74, "var(--primary)"),
     hot: mix("var(--ring)", 60, "var(--primary-foreground)"),
     sheet: "var(--ring)",
-    glow: "var(--ring)",
   },
   inverted: {
     ground: "var(--foreground)",
@@ -80,7 +78,6 @@ const TONES = {
     soft: mix("var(--background)", 70, "var(--foreground)"),
     hot: "var(--background)",
     sheet: "var(--primary)",
-    glow: "var(--primary)",
   },
 }
 
@@ -242,11 +239,6 @@ export function RollingMenu({
             transition: moving ? `clip-path ${wipe}s ${WIPE_EASE} ${open ? wipe * 0.16 : 0}s` : undefined,
           }}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-[20cqw] -bottom-[35cqh] size-[70cqw] rounded-full opacity-60"
-            style={{ background: `radial-gradient(closest-side, ${mix(colours.glow, 42, "transparent")}, transparent)` }}
-          />
           <ul className="relative grid font-pack-display tracking-display" style={{ fontSize: size }}>
             {items.map((item, i) => {
               const lit = hot === i

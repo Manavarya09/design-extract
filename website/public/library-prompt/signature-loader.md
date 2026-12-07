@@ -44,7 +44,7 @@ export type SignatureLoaderProps = {
   color?: string
   /** Colour of the lit tip and the caret. */
   accent?: string
-  /** Colour of the glow under the stroke. */
+  /** Colour the hairline starts in as it fills. */
   glow?: string
   /** Shows a quiet button under the bar and is called when it is pressed. */
   onSkip?: () => void

@@ -44,7 +44,7 @@ export type FlipCounterProps = {
   inverted?: boolean
   /** In value mode, count up unaided, a little at a time. */
   autoplay?: boolean
-  /** Colour of the light a card gives off as its new digit lands. Any CSS colour. */
+  /** Colour of the outline a card shows for a moment as its new digit lands. Any CSS colour. */
   glow?: string
   /** Read new values out to screen readers in value mode. */
   announce?: boolean

@@ -69,12 +69,6 @@ float rings(float x, float gap) {
   return (1.0 - smoothstep(edge - 0.5, edge + 0.5, off)) * min(1.0, u_thick + 0.25);
 }
 
-// A soft halo either side of each line.
-float halo(float x, float gap) {
-  float off = abs(fract(x / gap) - 0.5) * gap;
-  return exp(-off * off / (u_thick * u_thick * 2.5 + 1.0));
-}
-
 void main() {
   vec2 at = gl_FragCoord.xy;
   float reach = max(u_size.x, u_size.y);
@@ -105,11 +99,8 @@ void main() {
   float dark = 1.0 - smoothstep(0.3, 0.6, lum);
 
   // Light on a dark page.
-  float ga = halo(da, u_gaps.x) * fa;
-  float gb = halo(db, u_gaps.y) * fb;
   vec3 wash = mix(u_first, u_second, clamp(0.5 + (fb - fa) * 1.6, 0.0, 1.0));
   vec3 onDark = u_page + wash * beat * 0.26;
-  onDark += u_first * ga * 0.34 + u_second * gb * 0.16;
   onDark += u_first * 1.15 * a + u_second * b * 0.8 + mix(mid, u_ink, 0.6) * c * 0.55;
   onDark += (u_ink * 0.5 + mid * 0.5) * cross * 0.15;
 

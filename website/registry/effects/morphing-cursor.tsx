@@ -324,7 +324,6 @@ export function MorphingCursor({
                 borderRadius: size / 2,
                 borderColor: paint,
                 mixBlendMode,
-                boxShadow: ink ? undefined : `0 0 26px color-mix(in oklab, ${color} 50%, transparent)`,
               }}
             >
               <div ref={fill} className="absolute -inset-px opacity-0" style={{ background: paint, borderRadius: "inherit" }} />

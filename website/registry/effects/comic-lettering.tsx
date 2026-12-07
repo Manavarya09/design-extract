@@ -181,7 +181,7 @@ export function ComicLettering({
         className="inline-block select-none"
         style={{
           transform: `skewX(${skew}deg)`,
-          filter: `drop-shadow(${fall}em ${fall}em 0 ${shadow}) drop-shadow(0 0 0.45em color-mix(in oklab, ${shadow} 45%, transparent))`,
+          filter: `drop-shadow(${fall}em ${fall}em 0 ${shadow})`,
         }}
       >
         {words.map((word, w) => (

@@ -4,11 +4,11 @@ Read this whole brief before writing code. It describes the result precisely; wh
 
 ## What it is
 
-Types a phrase, holds it, deletes it and types the next, with a lit caret, letters that glow as they land and a human rhythm. The layout never jumps.
+Types a phrase, holds it, deletes it and types the next, with a caret, letters that take its colour as they land and a human rhythm. The layout never jumps.
 
 ## How it works
 
-Types a phrase, holds it, deletes it and types the next, with a caret. The keystrokes are slightly uneven and rest after punctuation, the way a person types. The caret is lit and the newest letters glow before they cool. Room for the tallest phrase is kept, so nothing below moves.
+Types a phrase, holds it, deletes it and types the next, with a caret. The keystrokes are slightly uneven and rest after punctuation, the way a person types. The newest letters take the caret's colour before they cool. Room for the tallest phrase is kept, so nothing below moves.
 
 ## Stack and conventions
 
@@ -36,7 +36,7 @@ export type TypedLineProps = {
   loop?: boolean
   /** The shape of the caret. */
   caret?: keyof typeof CARETS
-  /** The colour of the caret, its glow and the newest letters. Any CSS colour. */
+  /** The colour of the caret and the newest letters. Any CSS colour. */
   caretColor?: string
   /** The element to render, so a heading stays a heading. */
   as?: React.ElementType
@@ -52,7 +52,7 @@ Each of these is a prop, with this range and default:
 - `speed` (Speed, characters a second): a number from 4 to 40 in steps of 1. Default 16.
 - `hold` (Hold, seconds): a number from 0.4 to 5 in steps of 0.1. Default 1.8.
 - `caret` (Caret): one of "bar", "block", "underscore". Default "bar".
-- `caretColor` (Caret and glow colour): a CSS colour, by default a theme variable. Default "var(--ring)".
+- `caretColor` (Caret colour): a CSS colour, by default a theme variable. Default "var(--ring)".
 - `loop` (Repeat): true or false. Default true.
 
 ## Motion rules

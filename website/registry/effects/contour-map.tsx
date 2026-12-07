@@ -3,8 +3,8 @@
 // designlang effects: Contour map.
 // Written for the library; no third-party code.
 // Contour lines like those on a walking map: the level lines of a smooth,
-// slowly changing height field, drawn by a shader so they stay sharp and
-// carry a soft glow. Every fifth line is heavier and takes the second colour,
+// slowly changing height field, drawn by a shader so they stay sharp.
+// Every fifth line is heavier and takes the second colour,
 // the high ground is tinted, and the pointer raises a small hill.
 
 import * as React from "react"
@@ -24,8 +24,6 @@ export type ContourMapProps = {
   thickness?: number
   /** Strength of the lines and tint, 0 to 1. Lower it behind long text. */
   intensity?: number
-  /** Soft light around the lines, 0 to 1. */
-  glow?: number
   /** Whether the pointer raises a hill. */
   hill?: boolean
   /** Colour of the ordinary lines and the tint on high ground. Any CSS colour. */
@@ -48,7 +46,6 @@ uniform float u_levels;
 uniform float u_scale;
 uniform float u_thick;
 uniform float u_intensity;
-uniform float u_glow;
 uniform float u_dark;
 uniform vec3 u_hill;
 uniform vec3 u_page;
@@ -102,7 +99,6 @@ void main() {
   float half_width = u_thick * (0.5 + 0.55 * index);
   float soft = 0.75 / u_dpr;
   float line = 1.0 - smoothstep(half_width - soft, half_width + soft, dist);
-  float halo = exp(-dist / (2.5 + 5.0 * index)) * smoothstep(0.5, 0.3, off) * u_glow;
 
   // High ground is tinted in steps, band by band, as on a printed map.
   float band = clamp(floor(f) / count, 0.0, 1.2);
@@ -110,7 +106,7 @@ void main() {
   col = lay(col, u_index, smoothstep(0.62, 1.0, band) * 0.07 * u_intensity);
 
   vec3 ink = mix(u_line, u_index, index);
-  float a = (line * (0.6 + 0.4 * index) + halo * (0.22 + 0.3 * index)) * u_intensity;
+  float a = line * (0.6 + 0.4 * index) * u_intensity;
   col = lay(col, ink, a);
   col += (hash(gl_FragCoord.xy) - 0.5) * 0.008;
   gl_FragColor = vec4(col, 1.0);
@@ -123,7 +119,6 @@ export function ContourMap({
   speed = 1,
   thickness = 1.1,
   intensity = 0.8,
-  glow = 0.7,
   hill = true,
   color = "var(--primary)",
   indexColor = "var(--ring)",
@@ -196,7 +191,6 @@ export function ContourMap({
           u_scale: Math.max(60, scale),
           u_thick: Math.max(0.2, thickness),
           u_intensity: clamp(intensity),
-          u_glow: clamp(glow),
           u_dark: page[0] * 0.3 + page[1] * 0.59 + page[2] * 0.11 < 0.4 ? 1 : 0,
           u_hill: [s.x, s.y, s.rise],
           u_page: page,
@@ -205,7 +199,7 @@ export function ContourMap({
         }
       },
     },
-    [levels, scale, speed, thickness, intensity, glow, hill, color, indexColor]
+    [levels, scale, speed, thickness, intensity, hill, color, indexColor]
   )
 
   // Still rings in CSS: what the server sends, and what stays when WebGL is missing.

@@ -45,7 +45,7 @@ export type TiltedStepThroughProps = {
   tilt?: number
   /** Show "Step 01" above each statement. */
   numbered?: boolean
-  /** Main colour of the drawn cards and their glow. */
+  /** Main colour of the drawn cards. */
   accent?: string
   /** Second colour: the progress line and the marks on the cards. */
   glow?: string

@@ -25,7 +25,7 @@
 // SOFTWARE.
 //
 // Changes: colours from theme variables, each drop drawn with its own fading
-// tail on a clear canvas (no black wash), lit heads, sized to its box instead of
+// tail on a clear canvas (no black wash), heads in a second colour, sized to its box instead of
 // the window, seeded start, a still frame for reduced motion, pauses off screen.
 
 import * as React from "react"
@@ -53,8 +53,6 @@ export type CharacterRainProps = {
   tail?: number
   /** What the characters are drawn from. */
   glyphs?: keyof typeof SETS
-  /** How much light the leading character gives off, from 0 to 1. */
-  glow?: number
   /** Colour of the tails. Any CSS colour. */
   color?: string
   /** Colour of the leading character of each drop. */
@@ -76,7 +74,6 @@ export function CharacterRain({
   density = 1,
   tail = 18,
   glyphs = "mixed",
-  glow = 0.7,
   color = "var(--primary)",
   headColor = "var(--ring)",
   className,
@@ -137,11 +134,8 @@ export function CharacterRain({
             const glyph = set[Math.floor(hash(drop.column * 3.1 + beat, row + drop.salt) * set.length)]
             const y = row * size + size / 2
             if (i === 0) {
-              ctx.shadowColor = rgba(lead, glow)
-              ctx.shadowBlur = size * 0.9 * glow
               ctx.fillStyle = rgba(lead, 0.55 + 0.45 * drop.depth)
               ctx.fillText(glyph, x, y)
-              ctx.shadowBlur = 0
             } else {
               const fade = 1 - i / length
               ctx.fillStyle = rgba(body, fade ** 1.4 * drop.depth)

@@ -11,7 +11,7 @@
     { "prop": "iconSize", "label": "Icon size, px", "type": "range", "min": 28, "max": 72, "step": 2, "default": 44 },
     { "prop": "depth", "label": "Depth", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.7 },
     { "prop": "wire", "label": "Globe lines", "type": "toggle", "default": true },
-    { "prop": "color", "label": "Glow colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "color", "label": "Colour", "type": "colour", "default": "var(--primary)" },
     { "prop": "secondColor", "label": "Edge light", "type": "colour", "default": "var(--ring)" }
   ]
 }

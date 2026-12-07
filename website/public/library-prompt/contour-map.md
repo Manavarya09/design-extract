@@ -4,11 +4,11 @@ Read this whole brief before writing code. It describes the result precisely; wh
 
 ## What it is
 
-Glowing map contours over a slowly shifting landscape, every fifth line heavier and in a second colour, with a small hill rising under the pointer.
+Map contours over a slowly shifting landscape, every fifth line heavier and in a second colour, with a small hill rising under the pointer.
 
 ## How it works
 
-Contour lines like those on a walking map: the level lines of a smooth, slowly changing height field, drawn by a shader so they stay sharp and carry a soft glow. Every fifth line is heavier and takes the second colour, the high ground is tinted, and the pointer raises a small hill.
+Contour lines like those on a walking map: the level lines of a smooth, slowly changing height field, drawn by a shader so they stay sharp. Every fifth line is heavier and takes the second colour, the high ground is tinted, and the pointer raises a small hill.
 
 ## Stack and conventions
 
@@ -34,8 +34,6 @@ export type ContourMapProps = {
   thickness?: number
   /** Strength of the lines and tint, 0 to 1. Lower it behind long text. */
   intensity?: number
-  /** Soft light around the lines, 0 to 1. */
-  glow?: number
   /** Whether the pointer raises a hill. */
   hill?: boolean
   /** Colour of the ordinary lines and the tint on high ground. Any CSS colour. */
@@ -54,7 +52,6 @@ Each of these is a prop, with this range and default:
 - `levels` (Lines): a number from 4 to 28 in steps of 1. Default 12.
 - `scale` (Feature size, px): a number from 100 to 600 in steps of 10. Default 260.
 - `speed` (Speed): a number from 0 to 4 in steps of 0.1. Default 1.
-- `glow` (Glow): a number from 0 to 1 in steps of 0.05. Default 0.7.
 - `hill` (Pointer hill): true or false. Default true.
 - `color` (Line colour): a CSS colour, by default a theme variable. Default "var(--primary)".
 - `indexColor` (Index line colour): a CSS colour, by default a theme variable. Default "var(--ring)".

@@ -35,7 +35,7 @@ export type LogoSwapProps = {
   style?: "flip" | "slide" | "blur"
   /** Hold still while the pointer is over the grid. */
   pauseOnHover?: boolean
-  /** Colour of the light on a cell that has just changed. Any CSS colour. */
+  /** Colour of the outline on a cell that has just changed. Any CSS colour. */
   glow?: string
   /** A number that fixes the order of changes. */
   seed?: number
@@ -124,16 +124,16 @@ function Cell({ logo, mode, duration, reduced, glow }: { logo: LogoSwapItem; mod
       )
     }
     made[1].onfinish = () => setFrom(logo)
-    // A light on the cell as the new logo arrives, fading after. It outlasts
+    // An outline on the cell as the new logo arrives, fading after. It outlasts
     // the change itself, so it is kept apart from the animations above.
     if (root.current) {
       light.current?.cancel()
       light.current = (
         root.current.animate(
           [
-            { boxShadow: `0 0 0 1px transparent, 0 0 0 0 transparent` },
-            { boxShadow: `0 0 0 1px ${glow}, 0 0 26px -2px color-mix(in oklab, ${glow} 60%, transparent)`, offset: 0.3 },
-            { boxShadow: `0 0 0 1px transparent, 0 0 0 0 transparent` },
+            { boxShadow: "0 0 0 1px transparent" },
+            { boxShadow: `0 0 0 1px ${glow}`, offset: 0.3 },
+            { boxShadow: "0 0 0 1px transparent" },
           ],
           { duration: ms + 1400, delay: ms * 0.35, easing: "ease-out" }
         )

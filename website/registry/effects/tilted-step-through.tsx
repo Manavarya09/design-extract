@@ -35,7 +35,7 @@ export type TiltedStepThroughProps = {
   tilt?: number
   /** Show "Step 01" above each statement. */
   numbered?: boolean
-  /** Main colour of the drawn cards and their glow. */
+  /** Main colour of the drawn cards. */
   accent?: string
   /** Second colour: the progress line and the marks on the cards. */
   glow?: string
@@ -68,7 +68,7 @@ function LargeArt({ index, accent, glow }: { index: number; accent: string; glow
             className="aspect-[5/3] rounded-[5px]"
             style={
               i === picked
-                ? { background: glow, boxShadow: `0 0 22px color-mix(in oklab, ${glow} 70%, transparent)` }
+                ? { background: glow }
                 : { background: "var(--primary-foreground)", opacity: (i + index) % 4 === 0 ? 0.34 : 0.14 }
             }
           />
@@ -85,7 +85,7 @@ function LargeArt({ index, accent, glow }: { index: number; accent: string; glow
 function SmallArt({ index, glow }: { index: number; glow: string }) {
   return (
     <div className="relative flex size-full flex-col justify-center gap-[9%] border border-border bg-card p-[13%]">
-      <span className="grid aspect-square w-[36%] place-items-center rounded-full" style={{ background: glow, boxShadow: `0 0 26px color-mix(in oklab, ${glow} 60%, transparent)` }}>
+      <span className="grid aspect-square w-[36%] place-items-center rounded-full" style={{ background: glow }}>
         <svg viewBox="0 0 24 24" className="size-[58%]" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: "var(--background)" }}>
           <path d="m5 12.5 4.5 4.5L19 7.5" />
         </svg>
@@ -191,13 +191,13 @@ export function TiltedStepThrough({
             <React.Fragment key={i}>
               <div
                 className={cn("absolute right-[10%] top-[4%] aspect-[4/5] w-[52%] overflow-hidden rounded-[18px] @3xl:right-[12%] @3xl:top-[9%] @3xl:w-[50%]", moving)}
-                style={{ ...card(i, "large"), boxShadow: `0 36px 80px -34px ${accent}, 0 0 0 1px color-mix(in oklab, var(--primary-foreground) 16%, transparent) inset` }}
+                style={{ ...card(i, "large"), boxShadow: `0 0 0 1px color-mix(in oklab, var(--primary-foreground) 16%, transparent) inset` }}
               >
                 {item.art?.[0] ?? <LargeArt index={i} accent={accent} glow={glow} />}
               </div>
               <div
                 className={cn("absolute bottom-[3%] left-[8%] aspect-square w-[38%] overflow-hidden rounded-[16px] @3xl:bottom-[9%] @3xl:left-[6%] @3xl:w-[36%]", moving)}
-                style={{ ...card(i, "small"), boxShadow: `0 28px 60px -30px color-mix(in oklab, ${glow} 70%, transparent)` }}
+                style={card(i, "small")}
               >
                 {item.art?.[1] ?? <SmallArt index={i} glow={glow} />}
               </div>
@@ -223,7 +223,7 @@ export function TiltedStepThrough({
             <div className="relative h-0.5 w-32 overflow-hidden rounded-full bg-input @3xl:w-48" aria-hidden="true">
               <div
                 className="absolute inset-0 origin-left transition-transform motion-reduce:transition-none"
-                style={{ transform: `scaleX(${(step + 1) / count})`, background: glow, boxShadow: `0 0 12px ${glow}`, transitionDuration: `${duration}s`, transitionTimingFunction: EASE }}
+                style={{ transform: `scaleX(${(step + 1) / count})`, background: glow, transitionDuration: `${duration}s`, transitionTimingFunction: EASE }}
               />
             </div>
             <span className="text-xs font-medium tabular-nums text-muted-foreground" aria-hidden="true">

@@ -30,7 +30,7 @@ mkdirSync(OUT, { recursive: true });
 const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', woff2: 'font/woff2', webp: 'image/webp' };
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  const root = path.startsWith('/library-img/') ? join(WEB, 'public') : PREVIEWS;
+  const root = (path.startsWith('/library-img/') || path.startsWith('/library-art/')) ? join(WEB, 'public') : PREVIEWS;
   const file = normalize(join(root, path));
   if (!file.startsWith(root) || !existsSync(file)) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'content-type': TYPES[file.split('.').pop()] || 'application/octet-stream' });

@@ -95,7 +95,7 @@ function Schedule() {
   )
 }
 
-const frame = "rounded-card border border-border bg-card text-card-foreground shadow-[0_30px_90px_-30px_color-mix(in_oklab,var(--primary)_70%,transparent)]"
+const frame = "rounded-card border border-border bg-card text-card-foreground"
 
 export default function Demo({ thumb, ...props }: LoupeProps & { thumb?: boolean }) {
   if (thumb) {

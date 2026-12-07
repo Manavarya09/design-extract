@@ -35,7 +35,7 @@ function views(large: boolean): CurtainView[] {
           </ul>
         </div>
         <div data-rise className={large ? "p-5 pl-0" : "h-56 p-4 pt-0 sm:h-auto sm:p-4 sm:pl-0"}>
-          <div className="relative h-full overflow-hidden rounded-card border border-border bg-muted shadow-[0_1.5rem_4rem_-1.5rem_color-mix(in_oklab,var(--primary)_70%,transparent)]">
+          <div className="relative h-full overflow-hidden rounded-card border border-border bg-muted">
             <img
               src={photo(project.shot)}
               alt={photoAlt(project.shot)}

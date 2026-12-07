@@ -10,7 +10,7 @@ const POINTS = [
 ]
 
 export default function Demo({ thumb, ...props }: DioramaHeroProps & { thumb?: boolean }) {
-  if (thumb) return <DioramaHero {...props} minHeight={630} subjectWidth={250} />
+  if (thumb) return <DioramaHero {...props} minHeight={630} subjectWidth={210} />
   return (
     <ScrollBox className="h-[40rem]" label="Scroll to see the layers slide">
       <DioramaHero {...props}>
@@ -21,7 +21,7 @@ export default function Demo({ thumb, ...props }: DioramaHeroProps & { thumb?: b
           </p>
           <a
             href="#start"
-            className="mt-6 inline-flex h-11 items-center rounded-button bg-primary px-5 text-sm font-medium text-primary-foreground shadow-[0_10px_30px_-8px_var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="mt-6 inline-flex h-11 items-center rounded-button bg-primary px-5 text-sm font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             Start a trial
           </a>

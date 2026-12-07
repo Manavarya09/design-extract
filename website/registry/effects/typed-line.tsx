@@ -4,7 +4,7 @@
 // Written for the library; no third-party code.
 // Types a phrase, holds it, deletes it and types the next, with a caret.
 // The keystrokes are slightly uneven and rest after punctuation, the way a
-// person types. The caret is lit and the newest letters glow before they
+// person types. The newest letters take the caret's colour before they
 // cool. Room for the tallest phrase is kept, so nothing below moves.
 
 import * as React from "react"
@@ -46,7 +46,7 @@ export type TypedLineProps = {
   loop?: boolean
   /** The shape of the caret. */
   caret?: keyof typeof CARETS
-  /** The colour of the caret, its glow and the newest letters. Any CSS colour. */
+  /** The colour of the caret and the newest letters. Any CSS colour. */
   caretColor?: string
   /** The element to render, so a heading stays a heading. */
   as?: React.ElementType
@@ -138,7 +138,6 @@ export function TypedLine({
   const count = Math.min(shown.count, letters.length)
   // The last few letters typed are still warm from the caret.
   const warm = !reduced && step.mode === "typing" ? Math.min(count, 4) : 0
-  const lit = `0 0 0.3em color-mix(in oklab, ${caretColor} 80%, transparent), 0 0 0.9em color-mix(in oklab, ${caretColor} 45%, transparent)`
 
   return (
     <Tag ref={ref} className={cn("grid", className)}>
@@ -157,10 +156,7 @@ export function TypedLine({
           return (
             <span
               key={count - warm + i}
-              style={{
-                color: `color-mix(in oklab, ${caretColor} ${heat}%, currentColor)`,
-                textShadow: `0 0 0.4em color-mix(in oklab, ${caretColor} ${heat * 0.7}%, transparent)`,
-              }}
+              style={{ color: `color-mix(in oklab, ${caretColor} ${heat}%, currentColor)` }}
             >
               {char}
             </span>
@@ -170,7 +166,7 @@ export function TypedLine({
           <span
             ref={caretRef}
             className={cn("absolute", CARETS[caret] || CARETS.bar)}
-            style={{ background: caretColor, boxShadow: lit }}
+            style={{ background: caretColor }}
           />
         </span>
         <span className="invisible">{letters.slice(count).join("")}</span>

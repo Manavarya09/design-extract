@@ -55,7 +55,7 @@ Each of these is a prop, with this range and default:
 - `perspective` (Perspective, px): a number from 40 to 300 in steps of 10. Default 100.
 - `beamColor` (Beam colour): a CSS colour, by default a theme variable. Default "var(--primary)".
 - `secondColor` (Second beam colour): a CSS colour, by default a theme variable. Default "var(--ring)".
-- `fog` (Haze at the far end): true or false. Default true.
+- `fog` (Haze at the far end): true or false. Default false.
 
 ## Motion rules
 

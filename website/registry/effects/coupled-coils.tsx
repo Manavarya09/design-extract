@@ -5,7 +5,7 @@
 // Two flat spiral coils seen from above and to one side, one over the other,
 // with loops of field passing through both. Dashes run along the loops,
 // bright sparks ride them from the lower coil to the upper one, current runs
-// round each winding and the upper coil glows as it picks the field up. The
+// round each winding, brighter on the upper coil as it picks the field up. The
 // upper coil follows the pointer sideways; the further off-centre it goes,
 // the weaker the link. Drawn on a 2D canvas with its own small projection.
 
@@ -153,8 +153,8 @@ export function CoupledCoils({
             })
           }
         }
-        // One winding: a flat spiral, a soft glow under it and current running round it.
-        const coil = (z: number, shift: number, tint: [number, number, number], glow: number, spin: number) => {
+        // One winding: a flat spiral with current running round it, brighter the more charge it carries.
+        const coil = (z: number, shift: number, tint: [number, number, number], charge: number, spin: number) => {
           const loops = Math.max(1, Math.round(turns))
           const points = loops * 56
           ctx.beginPath()
@@ -167,42 +167,19 @@ export function CoupledCoils({
             else ctx.moveTo(x, y)
           }
           ctx.setLineDash([])
-          ctx.lineWidth = 9 + glow * 8
-          ctx.strokeStyle = rgba(tint, 0.1 + glow * 0.14)
-          ctx.stroke()
           ctx.lineWidth = 2.6
           ctx.strokeStyle = rgba(tint, 0.95)
           ctx.stroke()
           ctx.setLineDash([scale * 0.12, scale * 0.5])
           ctx.lineDashOffset = -spin * scale * 0.9
           ctx.lineWidth = 1.4
-          ctx.strokeStyle = rgba(ink, 0.5 + glow * 0.4)
+          ctx.strokeStyle = rgba(ink, 0.5 + charge * 0.4)
           ctx.stroke()
           ctx.setLineDash([])
         }
-        const halo = (z: number, shift: number, tint: [number, number, number], strength: number) => {
-          const x = px(shift)
-          const y = py(0, z)
-          const r = scale * 1.5
-          const g = ctx.createRadialGradient(x, y, 0, x, y, r)
-          g.addColorStop(0, rgba(tint, 0.42 * strength))
-          g.addColorStop(0.45, rgba(tint, 0.14 * strength))
-          g.addColorStop(1, rgba(tint, 0))
-          ctx.save()
-          ctx.translate(x, y)
-          ctx.scale(1, Math.max(up, 0.25))
-          ctx.translate(-x, -y)
-          ctx.fillStyle = g
-          ctx.beginPath()
-          ctx.arc(x, y, r, 0, TAU)
-          ctx.fill()
-          ctx.restore()
-        }
 
         field(false)
-        halo(-half, 0, low, 0.8)
         coil(-half, 0, low, 0.5, t)
-        halo(half, off, high, link * pulse)
         coil(half, off, high, link * pulse, t * link)
         field(true)
       },

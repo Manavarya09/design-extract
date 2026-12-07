@@ -444,9 +444,8 @@ export function RadialMenu({
             onBlur={() => setActive((old) => (old === i ? -1 : old))}
             className={cn(
               "absolute top-1/2 left-1/2 grid cursor-pointer place-items-center rounded-full border bg-card text-card-foreground [&>svg]:size-[44%]",
-              "shadow-[0_6px_18px_-6px_color-mix(in_oklab,var(--primary)_70%,transparent)]",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              active === i ? "border-ring shadow-[0_0_0_1px_var(--ring),0_0_22px_-2px_color-mix(in_oklab,var(--ring)_65%,transparent)]" : "border-input"
+              active === i ? "border-ring shadow-[0_0_0_1px_var(--ring)]" : "border-input"
             )}
             style={{ width: itemSize, height: itemSize, marginLeft: -itemSize / 2, marginTop: -itemSize / 2, opacity: startOpen }}
           >
@@ -471,7 +470,7 @@ export function RadialMenu({
         }}
         className={cn(
           "relative grid size-full cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground",
-          "shadow-[0_0_0_6px_color-mix(in_oklab,var(--primary)_22%,transparent),0_10px_34px_-4px_color-mix(in_oklab,var(--primary)_75%,transparent)]",
+          "shadow-[0_0_0_6px_color-mix(in_oklab,var(--primary)_22%,transparent)]",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         )}
       >

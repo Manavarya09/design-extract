@@ -255,15 +255,15 @@ export function FigureReel({
           className="relative isolate overflow-hidden rounded-card border border-border bg-card motion-safe:opacity-0"
           style={{
             aspectRatio: `${boxWidth || 480} / ${boxHeight || 210}`,
-            boxShadow: `0 0 0 1px color-mix(in oklab, ${accent} 22%, transparent), 0 24px 60px -24px color-mix(in oklab, ${accent} 60%, transparent)`,
+            boxShadow: `0 0 0 1px color-mix(in oklab, ${accent} 22%, transparent)`,
           }}
         >
           <div
             aria-hidden="true"
             className="absolute inset-0 -z-10"
             style={{
-              backgroundImage: `radial-gradient(60% 90% at 85% 0%, color-mix(in oklab, ${accent} 34%, transparent), transparent), radial-gradient(50% 80% at 0% 100%, color-mix(in oklab, ${accentTo} 14%, transparent), transparent), radial-gradient(color-mix(in oklab, ${color} 16%, transparent) 1px, transparent 1.5px)`,
-              backgroundSize: "auto, auto, 16px 16px",
+              backgroundImage: `radial-gradient(color-mix(in oklab, ${color} 16%, transparent) 1px, transparent 1.5px)`,
+              backgroundSize: "16px 16px",
             }}
           />
           {frames.map((each, i) => (
@@ -281,7 +281,7 @@ export function FigureReel({
                 "absolute inset-0 size-full transition-opacity duration-500 motion-reduce:transition-none [&_[data-fill]]:stroke-none [&_[data-fill]:not([fill])]:fill-current",
                 i === at ? "opacity-100" : "opacity-0"
               )}
-              style={{ color, filter: `drop-shadow(0 0 5px color-mix(in oklab, ${accent} 60%, transparent))` }}
+              style={{ color }}
             >
               {each.art}
             </svg>

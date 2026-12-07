@@ -36,8 +36,6 @@ export type LoupeProps = {
   smoothing?: number
   /** Colour of the rim. Any CSS colour. */
   rimColor?: string
-  /** Colour of the glow under the glass. */
-  glowColor?: string
   /** What screen readers call the region. */
   label?: string
   className?: string
@@ -53,7 +51,6 @@ Each of these is a prop, with this range and default:
 - `smoothing` (Lag): a number from 0 to 1 in steps of 0.05. Default 0.5.
 - `idle` (Wander when idle): true or false. Default true.
 - `rimColor` (Rim colour): a CSS colour, by default a theme variable. Default "var(--ring)".
-- `glowColor` (Glow colour): a CSS colour, by default a theme variable. Default "var(--primary)".
 
 ## Motion rules
 

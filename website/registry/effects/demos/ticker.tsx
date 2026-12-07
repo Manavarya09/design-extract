@@ -15,14 +15,13 @@ const clinics = [
   "Counselling",
 ]
 
-// A small four-pointed mark, drawn here, that sits between the items, with
-// a little light of its own.
+// A small four-pointed mark, drawn here, that sits between the items.
 function Mark({ className = "size-3.5", tone = "var(--primary)" }: { className?: string; tone?: string }) {
   return (
     <svg
       viewBox="0 0 16 16"
       className={className}
-      style={{ fill: tone, filter: `drop-shadow(0 0 6px color-mix(in oklab, ${tone} 70%, transparent))` }}
+      style={{ fill: tone }}
       aria-hidden="true"
     >
       <path d="M8 0c.6 4.4 3.6 7.4 8 8-4.4.6-7.4 3.6-8 8-.6-4.4-3.6-7.4-8-8 4.4-.6 7.4-3.6 8-8Z" />
@@ -44,11 +43,6 @@ export default function Demo(props: TickerProps & { thumb?: boolean }) {
     // The card: only the band, in display type, set at a slight angle.
     return (
       <div className="relative grid h-[630px] w-full place-items-center overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{ backgroundImage: "radial-gradient(55% 45% at 50% 50%, color-mix(in oklab, var(--primary) 34%, transparent), transparent)" }}
-        />
         <div className="relative w-[120%] -rotate-6">
           <Ticker
             {...rest}

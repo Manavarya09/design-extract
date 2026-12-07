@@ -37,8 +37,6 @@ export type HatchedShadowProps = {
   speed?: number
   /** Which corner the shadow falls towards. */
   direction?: "right" | "left"
-  /** A soft glow in the line colour around the shadow. */
-  glow?: boolean
   /** The element to render, so a heading stays a heading. */
   as?: React.ElementType
   className?: string

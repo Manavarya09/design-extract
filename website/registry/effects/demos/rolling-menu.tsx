@@ -10,11 +10,11 @@ function Arches({ className }: { className?: string }) {
     <div
       aria-hidden="true"
       className={`relative overflow-hidden rounded-card border border-border ${className || ""}`}
-      style={{ background: `radial-gradient(circle at 24% 12%, ${mix("var(--ring)", 42)}, transparent 58%), linear-gradient(160deg, ${mix("var(--primary)", 34, "var(--card)")}, ${mix("var(--primary)", 8, "var(--background)")})` }}
+      style={{ background: `linear-gradient(160deg, ${mix("var(--primary)", 34, "var(--card)")}, ${mix("var(--primary)", 8, "var(--background)")})` }}
     >
       <div
         className="absolute bottom-0 left-[16%] h-[74%] w-[40%] rounded-t-full"
-        style={{ background: `linear-gradient(to bottom, var(--primary), ${mix("var(--primary)", 40, "var(--background)")})`, boxShadow: `0 0 70px ${mix("var(--primary)", 60)}` }}
+        style={{ background: `linear-gradient(to bottom, var(--primary), ${mix("var(--primary)", 40, "var(--background)")})` }}
       />
       <div className="absolute bottom-0 left-[50%] h-[46%] w-[28%] rounded-t-full" style={{ background: `linear-gradient(to bottom, var(--ring), ${mix("var(--ring)", 30, "var(--background)")})` }} />
       <div className="absolute top-[14%] right-[14%] aspect-square w-[12%] rounded-full" style={{ background: mix("var(--ring)", 85, "var(--card)") }} />

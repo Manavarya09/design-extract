@@ -49,8 +49,6 @@ export type LoupeProps = {
   smoothing?: number
   /** Colour of the rim. Any CSS colour. */
   rimColor?: string
-  /** Colour of the glow under the glass. */
-  glowColor?: string
   /** What screen readers call the region. */
   label?: string
   className?: string
@@ -67,7 +65,6 @@ export function Loupe({
   idle = true,
   smoothing = 0.5,
   rimColor = "var(--ring)",
-  glowColor = "var(--primary)",
   label = "Magnified view. Arrow keys move the glass.",
   className,
 }: LoupeProps) {
@@ -167,7 +164,7 @@ export function Loupe({
           {children}
         </div>
       </div>
-      {/* The glass itself: rim, shine and the glow it throws. */}
+      {/* The glass itself: rim and shine. */}
       <div
         aria-hidden="true"
         className={cn("pointer-events-none absolute z-20 rounded-full motion-safe:transition-[opacity,scale] motion-safe:duration-200 motion-safe:ease-out motion-reduce:transition-none", shown ? "scale-100 opacity-100" : "scale-75 opacity-0")}
@@ -179,7 +176,7 @@ export function Loupe({
           translate: "-50% -50%",
           border: `1.5px solid color-mix(in oklab, ${rimColor} 85%, transparent)`,
           background: `radial-gradient(circle at 30% 22%, color-mix(in oklab, ${rimColor} 16%, transparent), transparent 46%)`,
-          boxShadow: `0 0 0 4px color-mix(in oklab, ${rimColor} 14%, transparent), 0 22px 60px -14px color-mix(in oklab, ${glowColor} 85%, transparent), 0 0 34px -6px color-mix(in oklab, ${rimColor} 55%, transparent), inset 0 -16px 34px -16px color-mix(in oklab, ${glowColor} 70%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent)`,
+          boxShadow: `0 0 0 4px color-mix(in oklab, ${rimColor} 14%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent)`,
         }}
       />
     </div>

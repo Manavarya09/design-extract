@@ -8,7 +8,7 @@ Text filled with a gradient of theme colours that drifts through the letters, al
 
 ## How it works
 
-Text filled with a gradient of theme colours that drifts slowly through the letters, either along a line or turning about a point, with a soft bloom of the same colours behind it. The pointer can steer it: the drift turns to flow toward it, or the turning point follows.
+Text filled with a gradient of theme colours that drifts slowly through the letters, either along a line or turning about a point. The pointer can steer it: the drift turns to flow toward it, or the turning point follows.
 
 ## Stack and conventions
 
@@ -39,8 +39,6 @@ export type GradientTextProps = {
   to?: string
   /** How far one pass of the colours stretches, as a multiple of the text's size. */
   spread?: number
-  /** How strong the bloom behind the letters is, from 0 (none) to 1. */
-  glow?: number
   /** Let the pointer steer the gradient. */
   steer?: boolean
   /** The element to render, so a heading stays a heading. */
@@ -59,7 +57,6 @@ Each of these is a prop, with this range and default:
 - `mode` (Movement): one of "linear", "conic". Default "linear".
 - `speed` (Speed): a number from 0.2 to 4 in steps of 0.1. Default 1.
 - `spread` (Spread): a number from 0.5 to 3 in steps of 0.1. Default 1.5.
-- `glow` (Bloom): a number from 0 to 1 in steps of 0.05. Default 0.55.
 - `via` (Middle colour): a CSS colour, by default a theme variable. Default "var(--primary)".
 - `steer` (Pointer steers it): true or false. Default true.
 

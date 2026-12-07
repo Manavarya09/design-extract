@@ -122,7 +122,7 @@ export type DividingLineProps = {
   gap?: number
   /** How far every second card is dropped, in pixels. */
   stagger?: number
-  /** Colour of the line and its glow. Any CSS colour. */
+  /** Colour of the line. Any CSS colour. */
   lineColor?: string
   /** The word on the left of the line. */
   leftLabel?: string
@@ -225,7 +225,6 @@ export function DividingLine({
   // With reduced motion the row starts with the line through the first card.
   const lead = reduced ? `calc(${line * 100}% - min(${cardWidth}px, 78vw) / 2)` : "0px"
 
-  const glow = `color-mix(in oklab, ${lineColor} 60%, transparent)`
   const chip = "absolute top-0 max-w-[45%] truncate rounded-button border border-border bg-card px-3 py-1 text-sm font-medium text-foreground"
 
   return (
@@ -261,7 +260,7 @@ export function DividingLine({
             >
               <div
                 data-fx-card=""
-                className="relative overflow-hidden rounded-card border border-border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--primary)_80%,transparent)]"
+                className="relative overflow-hidden rounded-card border border-border"
                 style={{ height: cardHeight, ["--fx-cut" as string]: "0%" }}
               >
                 <div className="absolute inset-0 bg-primary text-primary-foreground">
@@ -281,14 +280,13 @@ export function DividingLine({
         )}
       </div>
 
-      {/* The line itself: a dashed rule with a soft band of light behind it. */}
+      {/* The line itself: a dashed rule with a dot at its head. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-0" style={{ left: `${line * 100}%` }}>
-        <span className="absolute top-9 bottom-0 -left-10 w-20" style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${lineColor} 22%, transparent), transparent)` }} />
         <span
           className="absolute top-9 bottom-0 -left-px w-0.5 rounded-full"
-          style={{ background: `repeating-linear-gradient(to bottom, ${lineColor} 0 9px, transparent 9px 15px)`, filter: `drop-shadow(0 0 6px ${glow})` }}
+          style={{ background: `repeating-linear-gradient(to bottom, ${lineColor} 0 9px, transparent 9px 15px)` }}
         />
-        <span className="absolute top-8 -left-[5px] size-2.5 rounded-full" style={{ background: lineColor, boxShadow: `0 0 12px 2px ${glow}` }} />
+        <span className="absolute top-8 -left-[5px] size-2.5 rounded-full" style={{ background: lineColor }} />
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-8">
         {leftLabel ? (

@@ -10,6 +10,6 @@
     { "prop": "smoothing", "label": "Catches up in, seconds", "type": "range", "min": 0, "max": 0.6, "step": 0.02, "default": 0.12 },
     { "prop": "ease", "label": "Start and finish", "type": "select", "default": "none", "options": [
       { "value": "none", "label": "Even" }, { "value": "soft", "label": "Eased" } ] },
-    { "prop": "color", "label": "Progress and glow colour", "type": "colour", "default": "var(--primary)" }
+    { "prop": "color", "label": "Progress colour", "type": "colour", "default": "var(--primary)" }
   ]
 }

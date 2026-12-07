@@ -26,7 +26,7 @@
 //
 // Changes: rewritten on the Web Animations API (motion library dropped;
 // loops without end, keeps a fixed number in view and lets the oldest leave,
-// arrives from the top or the bottom, lights each newcomer, waits while
+// arrives from the top or the bottom, rings each newcomer, waits while
 // pointed at, focused, off screen or hidden; a full, still list with reduced
 // motion).
 //
@@ -49,7 +49,7 @@ export type ArrivingListProps = {
   from?: "top" | "bottom"
   /** Seconds an arrival, and the slide that makes room for it, takes. */
   duration?: number
-  /** Colour of the light that marks the newest item. Any CSS colour. */
+  /** Colour of the ring that marks the newest item as it arrives. Any CSS colour. */
   highlight?: string
   /** Hold new arrivals while the pointer is over the list. It always holds while something inside has focus. */
   pauseOnHover?: boolean
@@ -149,8 +149,8 @@ export function ArrivingList({
           )
           node.animate(
             [
-              { boxShadow: `0 0 0 1.5px ${highlight}, 0 0 2.6rem -0.2rem color-mix(in oklab, ${highlight} 70%, transparent)` },
-              { boxShadow: `0 0 0 1.5px color-mix(in oklab, ${highlight} 0%, transparent), 0 0 2.6rem -0.2rem color-mix(in oklab, ${highlight} 0%, transparent)` },
+              { boxShadow: `0 0 0 1.5px ${highlight}` },
+              { boxShadow: `0 0 0 1.5px color-mix(in oklab, ${highlight} 0%, transparent)` },
             ],
             { duration: Math.max(ms * 2.6, 900), easing: "ease-out" }
           )

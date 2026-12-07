@@ -51,7 +51,7 @@ export type CardCarouselProps = {
   tilt?: number
   /** Show the previous and next buttons. */
   controls?: boolean
-  /** First colour of the sample cards and the glow under the ring. */
+  /** First colour of the sample cards. */
   color?: string
   /** Second colour of the sample cards. */
   colorTo?: string
@@ -80,7 +80,7 @@ function SampleCard({ index, total, color, colorTo }: { index: number; total: nu
       </div>
       <div className="flex items-center justify-between">
         <span className="h-[1.3em] w-[46%] rounded-full" style={{ background: `color-mix(in oklab, ${tone} 30%, var(--card))`, border: `1px solid ${tone}` }} />
-        <span className="size-[0.6em] rounded-full" style={{ background: tone, boxShadow: `0 0 0.7em ${tone}` }} />
+        <span className="size-[0.6em] rounded-full" style={{ background: tone }} />
       </div>
     </div>
   )
@@ -223,12 +223,6 @@ export function CardCarousel({
         onPointerCancel={onPointerUp}
         onLostPointerCapture={onPointerUp}
       >
-        {/* Light pooled on the floor under the ring. */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-[12%] bottom-[2%] h-[24%]"
-          style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${color} 50%, transparent), transparent)` }}
-        />
         <div
           ref={ring}
           className="relative will-change-transform"
@@ -248,7 +242,7 @@ export function CardCarousel({
             >
               <div
                 className="absolute inset-0 rounded-card"
-                style={{ backfaceVisibility: "hidden", boxShadow: `0 1.2em 3em -1.4em color-mix(in oklab, ${color} 80%, transparent)` }}
+                style={{ backfaceVisibility: "hidden" }}
               >
                 {items ? items[i] : <SampleCard index={i} total={total} color={color} colorTo={colorTo} />}
                 <span

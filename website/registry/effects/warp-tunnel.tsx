@@ -78,7 +78,7 @@ export function WarpTunnel({
   gridColor = "var(--input)",
   beamColor = "var(--primary)",
   secondColor = "var(--ring)",
-  fog = true,
+  fog = false,
   className,
   children,
 }: WarpTunnelProps) {
@@ -133,7 +133,6 @@ export function WarpTunnel({
                     width: cell,
                     aspectRatio: `1 / ${beam.length}`,
                     background: `linear-gradient(${color}, color-mix(in oklab, ${color} 55%, transparent) 14%, transparent)`,
-                    boxShadow: `0 0 ${beamSize / 3}cqw color-mix(in oklab, ${color} 40%, transparent)`,
                     // The resting place, which is all reduced motion shows.
                     transform: `translate(-50%, ${Math.round(beam.offset * 70 + 5)}cqh)`,
                     animation: reduced ? undefined : `fx-warp-tunnel-fly ${seconds.toFixed(2)}s linear ${(-beam.offset * seconds).toFixed(2)}s infinite`,

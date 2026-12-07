@@ -3,7 +3,7 @@
   "component": "CoupledCoils",
   "group": "Page showpieces",
   "own": true,
-  "summary": "Two spiral coils in perspective with loops of field running through both, sparks riding the loops, and an upper coil that follows the pointer and glows as it picks up power.",
+  "summary": "Two spiral coils in perspective with loops of field running through both, sparks riding the loops, and an upper coil that follows the pointer and brightens as it picks up power.",
   "access": "The canvas is decoration and is hidden from screen readers; whatever you put inside stays ordinary content on top of it. With reduced motion the coils and field are drawn once and do not follow the pointer.",
   "controls": [
     { "prop": "speed", "label": "Speed", "type": "range", "min": 0.2, "max": 3, "step": 0.1, "default": 1 },

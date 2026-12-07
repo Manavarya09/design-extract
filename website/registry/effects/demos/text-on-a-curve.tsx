@@ -3,14 +3,14 @@ import * as React from "react"
 import { TextOnACurve, type TextOnACurveProps } from "../text-on-a-curve"
 
 // The mark in the middle of the badge: a calendar page with a tick, drawn
-// here, on a lit disc.
+// here, on a disc.
 function Mark() {
   return (
     <span
       className="grid aspect-square w-full place-items-center rounded-full bg-primary text-primary-foreground"
       style={{
         boxShadow:
-          "0 0 0 1px color-mix(in oklab, var(--ring) 55%, transparent), 0 0 3.5em color-mix(in oklab, var(--primary) 60%, transparent), inset 0 -0.6em 1.6em color-mix(in oklab, var(--ring) 28%, transparent)",
+          "0 0 0 1px color-mix(in oklab, var(--ring) 55%, transparent), inset 0 -0.6em 1.6em color-mix(in oklab, var(--ring) 28%, transparent)",
       }}
     >
       <svg viewBox="0 0 48 48" aria-hidden="true" className="h-1/2 w-1/2" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">

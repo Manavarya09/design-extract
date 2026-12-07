@@ -53,7 +53,7 @@ export type LiftingTilesProps = {
   run?: number
   /** Show each tile's name under it. */
   labels?: boolean
-  /** Colour of the glow under the lifted tile. Any CSS colour. */
+  /** Colour of the lifted tile's border and of the second travelling light. Any CSS colour. */
   color?: string
   /** Colour of the travelling light and the lamp on the lifted tile. */
   signalColor?: string
@@ -167,10 +167,7 @@ export function LiftingTiles({
               strokeDasharray="18 200"
               strokeDashoffset={-46}
               className="fx-lifting-tiles-run"
-              style={{
-                animationDelay: `${i ? run / -2 : 0}s`,
-                filter: `drop-shadow(0 0 2px ${i ? color : signalColor})`,
-              }}
+              style={{ animationDelay: `${i ? run / -2 : 0}s` }}
             />
           </g>
         ))}
@@ -188,31 +185,16 @@ export function LiftingTiles({
                   borderColor: lit ? `color-mix(in oklab, ${color} 70%, var(--border))` : "var(--border)",
                   backgroundImage: `linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 7%, transparent), transparent 70%)`,
                   boxShadow: lit
-                    ? `0 ${lift * 2.4}px ${lift * 5}px -${lift * 0.6}px color-mix(in oklab, ${color} 85%, transparent), 0 0 0 1px color-mix(in oklab, ${color} 40%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 16%, transparent), inset 0 -${lift * 2}px ${lift * 3}px -${lift * 2}px color-mix(in oklab, ${color} 55%, transparent)`
+                    ? `0 6px 18px -10px color-mix(in oklab, var(--foreground) 30%, transparent), 0 0 0 1px color-mix(in oklab, ${color} 40%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 16%, transparent)`
                     : `0 6px 18px -10px color-mix(in oklab, var(--foreground) 30%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 8%, transparent)`,
                 }}
               >
                 <span
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-[inherit] transition-opacity duration-700 ease-out motion-reduce:transition-none"
-                  style={{
-                    opacity: lit ? 1 : 0,
-                    backgroundImage: `radial-gradient(120% 90% at 50% 115%, color-mix(in oklab, ${color} 75%, transparent), transparent 70%), linear-gradient(to bottom, color-mix(in oklab, ${color} 22%, transparent), transparent)`,
-                  }}
+                  className="absolute top-[11%] right-[11%] size-[7%] min-h-1.5 min-w-1.5 rounded-full transition-[background-color] duration-700 motion-reduce:transition-none"
+                  style={{ backgroundColor: lit ? signalColor : "var(--input)" }}
                 />
-                <span
-                  aria-hidden="true"
-                  className="absolute top-[11%] right-[11%] size-[7%] min-h-1.5 min-w-1.5 rounded-full transition-[background-color,box-shadow] duration-700 motion-reduce:transition-none"
-                  style={{
-                    backgroundColor: lit ? signalColor : "var(--input)",
-                    boxShadow: lit ? `0 0 10px 1px ${signalColor}` : "none",
-                  }}
-                />
-                <span
-                  aria-hidden="true"
-                  className="relative block size-[38%] transition-[filter] duration-700 motion-reduce:transition-none [&>svg]:size-full"
-                  style={{ filter: lit ? `drop-shadow(0 0 0.5rem color-mix(in oklab, ${signalColor} 80%, transparent))` : "none" }}
-                >
+                <span aria-hidden="true" className="relative block size-[38%] [&>svg]:size-full">
                   {item.icon}
                 </span>
               </div>

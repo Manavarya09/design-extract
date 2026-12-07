@@ -4,12 +4,56 @@
   "summary": "The page's last section lifts away to uncover a footer lying underneath, with a giant wordmark that runs faster as you scroll.",
   "access": "The page and the footer are ordinary content in reading order; the running wordmark is decoration and hidden from screen readers. Tabbing to a footer link scrolls to the end so it can be seen. With reduced motion it is a plain footer below the content and the wordmark stays still.",
   "controls": [
-    { "prop": "wordmark", "label": "Wordmark", "type": "text", "default": "Northlight" },
-    { "prop": "revealHeight", "label": "Footer height, px", "type": "range", "min": 360, "max": 560, "step": 10, "default": 440 },
-    { "prop": "parallax", "label": "Footer rise, px", "type": "range", "min": 0, "max": 200, "step": 10, "default": 80 },
-    { "prop": "speed", "label": "Wordmark speed, px a second", "type": "range", "min": 0, "max": 240, "step": 10, "default": 60 },
-    { "prop": "influence", "label": "Scroll speed added", "type": "range", "min": 0, "max": 2, "step": 0.1, "default": 0.6 },
-    { "prop": "radius", "label": "Corner radius, px", "type": "range", "min": 0, "max": 72, "step": 4, "default": 36 },
-    { "prop": "glow", "label": "Edge glow", "type": "colour", "default": "var(--primary)" }
+    {
+      "prop": "wordmark",
+      "label": "Wordmark",
+      "type": "text",
+      "default": "Northlight"
+    },
+    {
+      "prop": "revealHeight",
+      "label": "Footer height, px",
+      "type": "range",
+      "min": 360,
+      "max": 560,
+      "step": 10,
+      "default": 440
+    },
+    {
+      "prop": "parallax",
+      "label": "Footer rise, px",
+      "type": "range",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "default": 80
+    },
+    {
+      "prop": "speed",
+      "label": "Wordmark speed, px a second",
+      "type": "range",
+      "min": 0,
+      "max": 240,
+      "step": 10,
+      "default": 60
+    },
+    {
+      "prop": "influence",
+      "label": "Scroll speed added",
+      "type": "range",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "default": 0.6
+    },
+    {
+      "prop": "radius",
+      "label": "Corner radius, px",
+      "type": "range",
+      "min": 0,
+      "max": 72,
+      "step": 4,
+      "default": 36
+    }
   ]
 }

@@ -38,7 +38,7 @@ export type SignatureLoaderProps = {
   color?: string
   /** Colour of the lit tip and the caret. */
   accent?: string
-  /** Colour of the glow under the stroke. */
+  /** Colour the hairline starts in as it fills. */
   glow?: string
   /** Shows a quiet button under the bar and is called when it is pressed. */
   onSkip?: () => void
@@ -73,7 +73,6 @@ export function SignatureLoader({
   const root = React.useRef<HTMLDivElement>(null)
   const stage = React.useRef<HTMLDivElement>(null)
   const strokes = React.useRef<(SVGPathElement | null)[]>([])
-  const unders = React.useRef<(SVGPathElement | null)[]>([])
   const tips = React.useRef<(SVGPathElement | null)[]>([])
   const typed = React.useRef<HTMLSpanElement>(null)
   const caret = React.useRef<HTMLSpanElement>(null)
@@ -115,8 +114,8 @@ export function SignatureLoader({
       const [from, to] = spans.current[i] || [i / pieces.length, (i + 1) / pieces.length]
       const size = to - from || 1
       const local = clamp((p - from) / size)
-      for (const el of [strokes.current[i], unders.current[i]]) {
-        if (!el) continue
+      const el = strokes.current[i]
+      if (el) {
         el.style.strokeDashoffset = String(1 - local)
         el.style.opacity = local > 0 ? "1" : "0"
       }
@@ -181,24 +180,7 @@ export function SignatureLoader({
       <span className="sr-only">{label ? `${label}: loading` : "Loading"}</span>
       <div ref={stage} className="grid w-full justify-items-center">
         <div className="relative w-full">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-[6%] -inset-y-[30%] rounded-full blur-2xl"
-            style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${glow} 34%, transparent), transparent)` }}
-          />
           <svg viewBox={viewBox} fill="none" aria-hidden="true" className="relative block w-full overflow-visible" strokeLinecap="round" strokeLinejoin="round">
-            {pieces.map((piece, i) => (
-              <path
-                key={`under-${i}`}
-                ref={(el) => void (unders.current[i] = el)}
-                d={piece}
-                pathLength={1}
-                strokeDasharray="1 1"
-                strokeWidth={thickness * 3.2}
-                className="blur-[5px] motion-safe:opacity-0"
-                style={{ stroke: `color-mix(in oklab, ${glow} 70%, transparent)` }}
-              />
-            ))}
             {pieces.map((piece, i) => (
               <path
                 key={`stroke-${i}`}
@@ -220,7 +202,7 @@ export function SignatureLoader({
                 strokeDasharray="0.0001 3"
                 strokeWidth={thickness}
                 className="opacity-0"
-                style={{ stroke: accent, filter: `drop-shadow(0 0 ${thickness * 1.6}px ${accent})` }}
+                style={{ stroke: accent }}
               />
             ))}
           </svg>
@@ -235,7 +217,7 @@ export function SignatureLoader({
               <span
                 ref={caret}
                 className="-ml-[0.3em] inline-block h-[1.1em] w-px translate-y-[0.2em] opacity-0"
-                style={{ background: accent, boxShadow: `0 0 8px 1px ${accent}` }}
+                style={{ background: accent }}
               />
             </span>
           </p>

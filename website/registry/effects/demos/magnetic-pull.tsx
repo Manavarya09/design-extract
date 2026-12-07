@@ -4,7 +4,7 @@ import { useFrame, useReducedMotion } from "../lib/fx"
 import { MagneticPull, type MagneticPullProps } from "../magnetic-pull"
 
 const ring = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-const glow = "shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_60%,var(--foreground)),0_14px_44px_-10px_color-mix(in_oklab,var(--primary)_85%,transparent)]"
+const edge = "shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_60%,var(--foreground))]"
 
 // A drawn pointer that circles the buttons while no real pointer is about, so
 // the pull is seen without anyone moving anything. It steps aside the moment
@@ -68,11 +68,11 @@ export default function Demo({ thumb, ...props }: MagneticPullProps & { thumb?: 
 
   if (thumb) {
     return (
-      <div ref={root} className="relative grid h-[630px] place-items-center overflow-hidden bg-[radial-gradient(60%_55%_at_50%_50%,color-mix(in_oklab,var(--primary)_26%,transparent),transparent)]">
+      <div ref={root} className="relative grid h-[630px] place-items-center overflow-hidden">
         <div ref={zone} className="relative">
           <span aria-hidden="true" className="absolute rounded-[calc(var(--radius)+4rem)] border-2 border-dashed border-input" style={{ inset: -reach }} />
           <MagneticPull {...props} reach={reach} strength={strength}>
-            <button type="button" tabIndex={-1} className={`inline-flex h-32 items-center rounded-button bg-primary pl-14 pr-8 text-[2.75rem] font-pack-heading text-primary-foreground ${glow}`}>
+            <button type="button" tabIndex={-1} className={`inline-flex h-32 items-center rounded-button bg-primary pl-14 pr-8 text-[2.75rem] font-pack-heading text-primary-foreground ${edge}`}>
               <span data-pull-inner className="inline-flex items-center gap-8">
                 Book a visit
                 <span className="grid size-18 place-items-center rounded-full bg-ring text-background">
@@ -99,7 +99,7 @@ export default function Demo({ thumb, ...props }: MagneticPullProps & { thumb?: 
         </p>
         <div ref={zone} className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-6">
           <MagneticPull {...props}>
-            <button type="button" className={`inline-flex h-12 items-center rounded-button bg-primary px-6 text-sm font-medium text-primary-foreground ${glow} ${ring}`}>
+            <button type="button" className={`inline-flex h-12 items-center rounded-button bg-primary px-6 text-sm font-medium text-primary-foreground ${edge} ${ring}`}>
               <span data-pull-inner className="inline-flex items-center gap-2">
                 Book this slot
                 <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">

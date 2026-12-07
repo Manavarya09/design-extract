@@ -5,7 +5,7 @@
 // A heading that arrives piece by piece: letter by letter, word by word or
 // line by line. Each piece rises out of the baseline, comes into focus, fades
 // or drops into place, on a long ease-out so it lands instead of stopping.
-// Each piece arrives lit in an accent colour and cools to the text colour.
+// Each piece arrives in an accent colour and cools to the text colour.
 
 import * as React from "react"
 
@@ -62,7 +62,7 @@ export type StaggeredTextProps = {
   duration?: number
   /** When it runs: once it is on screen, or as soon as it is on the page. */
   trigger?: "view" | "mount"
-  /** The colour a piece is lit in as it lands, before it cools to the text colour. Any CSS colour. */
+  /** The colour a piece has as it lands, before it cools to the text colour. Any CSS colour. */
   glow?: string
   /** Seconds the finished line stays before it leaves and arrives again. 0 runs it once. */
   repeat?: number
@@ -111,19 +111,17 @@ export function StaggeredText({
     }
     const gap = Math.max(stagger, 0) * WAIT[by] * 1000
     const length = Math.max(duration, 0.05) * 1000
-    // A tighter halo for the rise, so the mask does not cut it off square.
-    const halo = `0 0 ${style === "rise" ? 0.22 : 0.5}em color-mix(in oklab, ${glow} 70%, transparent)`
     const running: Animation[] = []
     units.forEach((unit, i) => {
       const { frames, easing } = entrance(style, by === "line" ? place[i] : i)
       running.push(unit.animate(frames, { duration: length, delay: place[i] * gap, easing, fill: "backwards" }))
-      // Lit on the way in, then cooling to whatever colour the text has.
+      // Coloured on the way in, then cooling to whatever colour the text has.
       running.push(
         unit.animate(
           [
-            { color: glow, textShadow: halo },
-            { color: glow, textShadow: halo, offset: 0.4 },
-            { textShadow: "0 0 0.5em transparent" },
+            { color: glow },
+            { color: glow, offset: 0.4 },
+            {},
           ],
           { duration: length * 1.7, delay: place[i] * gap, easing: "ease-out", fill: "backwards" }
         )

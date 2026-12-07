@@ -282,10 +282,7 @@ export function MarkerUnderline({
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               className="absolute overflow-visible"
-              style={{
-                ...BOXES[kind],
-                filter: `drop-shadow(0 0 0.3em color-mix(in oklab, ${color} ${band ? 35 : 60}%, transparent))`,
-              }}
+              style={BOXES[kind]}
             >
               <path
                 data-stroke=""
