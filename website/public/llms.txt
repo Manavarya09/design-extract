@@ -460,7 +460,7 @@ Moments:
 ## Free tools on designlang.app
 
 - [Slop Score](https://designlang.app/slop): paste any URL and a real browser checks the page for the measured tells of AI-made design, from indigo gradients to hero-then-three-cards. The score needs no account. CLI: `npx designlang slop <url>`.
-- [The Design Index](https://designlang.app/design-index): the measured colours, fonts, type scale, spacing and corners of over a thousand public sites, each read in a real browser. One page per site at https://designlang.app/design-index/<domain>, raw measurements at https://designlang.app/index-data/<domain>.json. Sites can opt out: https://designlang.app/takedown
+- [The Design Index](https://designlang.app/design-index): the measured colours, fonts, type scale, spacing and corners of 1,454 public sites, each read in a real browser. One page per site at https://designlang.app/design-index/<domain>, raw measurements at https://designlang.app/index-data/<domain>.json. Sites can opt out: https://designlang.app/takedown
 - [AI Design Leaderboard](https://designlang.app/leaderboard): AI models build the same screens for the same fictional brands; designlang measures how on-brand and how generic each page is. Every run is listed, failures included.
 - [DesignBench](https://designlang.app/bench): an open benchmark of design extraction against hand-sourced ground truth (brand colours on the page, the font that renders body text), misses included.
 - [Watch](https://designlang.app/watch): watch a real browser read a site's design system live.
