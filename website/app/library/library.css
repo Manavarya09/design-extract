@@ -431,7 +431,7 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 /* "Your brand": the field for the visitor's site, and what was read from it. */
 .lb-yours { display: grid; grid-template-columns: minmax(0, 320px) auto; gap: 8px 10px; align-items: center; margin: 12px 0 16px; padding: 14px 16px; border: 1px solid var(--navy-line); background: var(--surface); }
 .lb-yours label { grid-column: 1 / -1; font-size: 14px; font-weight: 700; color: var(--fg); }
-.lb-yours input { min-width: 0; height: 42px; padding: 0 12px; border: 1px solid var(--navy-line); background: var(--surface); font: 500 15px var(--ff-sans); color: #0b0b0c; }
+.lb-yours input { min-width: 0; height: 42px; padding: 0 12px; border: 1px solid var(--navy-line); background: var(--surface); font: 500 15px var(--ff-sans); color: var(--fg); }
 .lb-yours input:focus-visible, .lb-yours button:focus-visible { outline: 3px solid var(--purple-btn); outline-offset: 2px; }
 .lb-yours button { appearance: none; height: 42px; padding: 0 18px; border: 1px solid var(--navy-line); background: var(--navy-fill); font: 700 14.5px var(--ff-sans); color: var(--on-fill); cursor: pointer; white-space: nowrap; }
 .lb-yours button:disabled { opacity: .6; cursor: progress; }

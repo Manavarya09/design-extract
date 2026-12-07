@@ -29,6 +29,10 @@ export function ThemeProvider({ themes, storageKey = KEY, children }) {
       const kept = JSON.parse(window.localStorage.getItem(BRAND_KEY) || 'null');
       if (kept && kept.vars && kept.host) setBrandState(kept);
     } catch { /* storage is optional */ }
+    // Arriving from sign-in (?brand=add): open "Your brand" so the form is there.
+    try {
+      if (new URLSearchParams(window.location.search).get('brand') === 'add' && themes.some((t) => t.key === 'yours')) setThemeState('yours');
+    } catch { /* no address to read */ }
   }, [themes, storageKey]);
   const setBrand = (b) => {
     setBrandState(b);
@@ -159,7 +163,7 @@ export function BrandConnect() {
   }
   return (
     <form className="lb-yours" onSubmit={submit}>
-      <label htmlFor="lb-yours-site">Your site’s address</label>
+      <label htmlFor="lb-yours-site">Add your brand: your site’s address</label>
       <input id="lb-yours-site" type="text" inputMode="url" value={value} onChange={(e) => setValue(e.target.value)} placeholder="yoursite.com" autoComplete="url" autoCapitalize="none" spellCheck={false} disabled={state.busy} aria-describedby="lb-yours-note" />
       <button type="submit" disabled={state.busy}>{state.busy ? 'Reading' : 'Fit the previews'}</button>
       <p id="lb-yours-note" role="status" className={state.error ? 'is-error' : undefined}>{state.error || state.note || 'designlang reads your site’s colours, type and corners, then every preview takes them on.'}</p>

@@ -162,8 +162,8 @@ test('links between the hosts are absolute only on the real hosts', () => {
 });
 
 test('OAuth returns to the app host after a sign-in on the marketing site', () => {
-  assert.equal(oauthRedirect('https://designlang.app/'), 'https://app.designlang.app/dashboard');
-  assert.equal(oauthRedirect('https://designlang.app/features'), 'https://app.designlang.app/dashboard');
+  assert.equal(oauthRedirect('https://designlang.app/'), 'https://designlang.app/library?brand=add');
+  assert.equal(oauthRedirect('https://designlang.app/features'), 'https://designlang.app/library?brand=add');
   assert.equal(oauthRedirect('https://designlang.app/retheme?project=p1'), 'https://app.designlang.app/retheme?project=p1');
   assert.equal(oauthRedirect('https://app.designlang.app/guard#rules'), 'https://app.designlang.app/guard');
   assert.equal(oauthRedirect('http://localhost:3000/pricing'), 'http://localhost:3000/pricing');
@@ -174,7 +174,7 @@ test('OAuth returns to the same marketing page on /pricing or when asked to stay
   assert.equal(oauthRedirect('https://designlang.app/pricing/?interval=year#pro'), 'https://designlang.app/pricing/?interval=year');
   assert.equal(oauthRedirect('https://www.designlang.app/pricing'), 'https://designlang.app/pricing');
   assert.equal(oauthRedirect('https://designlang.app/features/agency', { stay: true }), 'https://designlang.app/features/agency');
-  assert.equal(oauthRedirect('https://designlang.app/features/agency', { stay: false }), 'https://app.designlang.app/dashboard');
+  assert.equal(oauthRedirect('https://designlang.app/features/agency', { stay: false }), 'https://designlang.app/library?brand=add');
   // An app page still goes to the app host, stay or not.
   assert.equal(oauthRedirect('https://designlang.app/guard', { stay: true }), 'https://app.designlang.app/guard');
   assert.equal(oauthRedirect('http://localhost:3000/pricing', { stay: true }), 'http://localhost:3000/pricing');

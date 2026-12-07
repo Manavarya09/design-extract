@@ -35,10 +35,10 @@ test('buttonTheme is black in the dark look and outlined in the light one', () =
   assert.equal(buttonTheme(undefined), 'filled_black');
 });
 
-test('afterSignIn on the marketing site goes to the app dashboard', () => {
+test('afterSignIn on the marketing site goes to the library with the brand form open', () => {
   const next = afterSignIn('https://designlang.app/library');
   assert.equal(next.action, 'go');
-  assert.match(next.url, /^https:\/\/app\.designlang\.app\//);
+  assert.equal(next.url, 'https://designlang.app/library?brand=add');
 });
 
 test('afterSignIn stays on the page when asked to, or on /pricing', () => {

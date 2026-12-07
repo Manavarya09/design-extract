@@ -1,20 +1,17 @@
 'use client';
 
-// Header slot on the public site: "Sign in", or, once signed in, a Dashboard
-// button into the app and the person's initial with a menu of app pages.
+// Header slot on the public site: "Sign in", or, once signed in, a button to
+// the library and the person's initial with a short menu. The app is paused,
+// so nothing here leaves designlang.app.
 import { useEffect, useRef, useState } from 'react';
 import useAccount from '../account/useAccount';
 import { openPaywall } from '../../../lib/api.js';
 import { signOut } from '../../../lib/supabase-browser.js';
-import { appHref } from '../../../lib/app-routes.js';
 
 const MENU = [
-  ['/dashboard', 'Dashboard'],
-  ['/read', 'Read a site'],
-  ['/projects', 'Projects'],
-  ['/brand', 'Your brand'],
-  ['/account/usage', 'Usage'],
-  ['/account', 'Settings'],
+  ['/library', 'Library'],
+  ['/library?brand=add', 'Your brand'],
+  ['/packs', 'Website pack'],
 ];
 
 export default function AccountButton() {
@@ -35,7 +32,7 @@ export default function AccountButton() {
   const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email || '';
   return (
     <>
-    <a className="nav-account pub-dash" href={appHref('/dashboard')}>Dashboard</a>
+    <a className="nav-account pub-dash" href="/library?brand=add">Your brand</a>
     <div className="pub-acct" ref={box}>
       <button type="button" className="pub-acct-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} aria-label="Account">
         <span aria-hidden="true">{(name.trim()[0] || '?').toUpperCase()}</span>
@@ -43,7 +40,7 @@ export default function AccountButton() {
       {open && (
         <div className="pub-acct-menu" role="menu">
           <p className="pub-acct-name">{name}</p>
-          {MENU.map(([path, label]) => <a key={path} role="menuitem" href={appHref(path)}>{label}</a>)}
+          {MENU.map(([path, label]) => <a key={path} role="menuitem" href={path}>{label}</a>)}
           <button type="button" role="menuitem" onClick={async () => { await signOut(); window.location.reload(); }}>Sign out</button>
         </div>
       )}

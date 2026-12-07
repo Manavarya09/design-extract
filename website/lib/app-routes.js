@@ -154,10 +154,15 @@ export function siteHref(path = '/', hostname = typeof window === 'undefined' ? 
 // comes back to the same page and carries on to checkout.
 export const STAY_PATHS = Object.freeze(['/pricing']);
 
+// Where people land on the site once signed in: the library, with the
+// "Your brand" form open. The app (app.designlang.app) is paused, so nothing
+// on the site sends people there after sign-in.
+export const SITE_HOME = '/library?brand=add';
+
 // Where OAuth sends people back after sign-in. Signing in on the marketing
-// site lands in the app, except on /pricing or when the caller asks to stay
-// (signing in to subscribe or claim the founding offer), which return to the
-// same page. Signing in inside the app returns to the same page. Anywhere else
+// site lands on the library with the brand form open, except when the caller
+// asks to stay (signing in to copy a prompt), which returns to the same page.
+// Signing in inside the app returns to the same page. Anywhere else
 // (localhost) it is the page you were on.
 export function oauthRedirect(href, { stay = false } = {}) {
   let url;
@@ -166,7 +171,7 @@ export function oauthRedirect(href, { stay = false } = {}) {
   if (host === SITE_HOST || host === `www.${SITE_HOST}`) {
     if (isAppPath(url.pathname)) return `${APP_ORIGIN}${url.pathname}${url.search}`;
     if (stay || STAY_PATHS.includes(cleanPath(url.pathname))) return `${SITE_ORIGIN}${url.pathname}${url.search}`;
-    return `${APP_ORIGIN}${APP_HOME}`;
+    return `${SITE_ORIGIN}${SITE_HOME}`;
   }
   url.hash = '';
   return url.toString();
