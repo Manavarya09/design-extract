@@ -1,0 +1,17 @@
+{
+  "name": "Meteor shower",
+  "component": "MeteorShower",
+  "group": "Backgrounds",
+  "source": { "library": "Magic UI", "component": "Meteors" },
+  "summary": "A background of meteors falling at one angle, each with a bright head, a soft glow and a tail that fades behind it. Near ones are larger and faster.",
+  "access": "The canvas is decoration and is hidden from screen readers; whatever you put inside stays ordinary content on top of it. With reduced motion one still frame of the shower is drawn and nothing moves.",
+  "controls": [
+    { "prop": "count", "label": "Meteors", "type": "range", "min": 4, "max": 60, "step": 1, "default": 20 },
+    { "prop": "speed", "label": "Speed", "type": "range", "min": 0.2, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "angle", "label": "Direction, degrees", "type": "range", "min": 20, "max": 160, "step": 5, "default": 145 },
+    { "prop": "tail", "label": "Tail, px", "type": "range", "min": 40, "max": 400, "step": 10, "default": 180 },
+    { "prop": "size", "label": "Thickness, px", "type": "range", "min": 1, "max": 5, "step": 0.5, "default": 2 },
+    { "prop": "color", "label": "Tail colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "headColor", "label": "Head colour", "type": "colour", "default": "var(--ring)" }
+  ]
+}

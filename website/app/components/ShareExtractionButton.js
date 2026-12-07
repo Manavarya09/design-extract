@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { API_BASE, LIVE_API } from '../../lib/api.js';
 
 const SITE = 'https://designlang.app';
 
@@ -21,8 +22,8 @@ export default function ShareExtractionButton({ url, hash, summary, files }) {
   // renderer so the PDF works without a Blob cache hit. Fall back to the
   // permalink GET (cache-backed) only when we don't have the HTML on hand.
   const brandHtml = files ? Object.entries(files).find(([n]) => n.endsWith('.brand.html'))?.[1] : null;
-  const pdfUrl = hash ? `/api/pdf/${hash}` : null;
-  const canPdf = Boolean(brandHtml || pdfUrl);
+  const pdfUrl = hash && LIVE_API ? `${API_BASE}/api/pdf/${hash}` : null;
+  const canPdf = LIVE_API && Boolean(brandHtml || pdfUrl);
 
   function tweet() {
     const intent = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(permalink)}`;
@@ -47,7 +48,7 @@ export default function ShareExtractionButton({ url, hash, summary, files }) {
     setPdfBusy(true); setPdfError(null);
     try {
       const res = brandHtml
-        ? await fetch('/api/pdf', {
+        ? await fetch(`${API_BASE}/api/pdf`, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ html: brandHtml, host }),
@@ -79,20 +80,20 @@ export default function ShareExtractionButton({ url, hash, summary, files }) {
   return (
     <div className="share-row">
       {canPdf && (
-        <button type="button" onClick={downloadPdf} disabled={pdfBusy} className="btn btn-primary btn-sm">
+        <button type="button" onClick={downloadPdf} disabled={pdfBusy} className="btn btn-sm share-primary">
           {pdfBusy ? 'Rendering PDF…' : pdfError ? pdfError : 'Download brand PDF'}
         </button>
       )}
       {agentBody && (
-        <button type="button" className="btn btn-ghost btn-sm" onClick={copyAgent}>
-          {done === 'agent' ? `Copied ${(agentBody.length / 1024).toFixed(1)}KB!` : 'Copy agent prompt'}
+        <button type="button" className="btn btn-sm" onClick={copyAgent}>
+          {done === 'agent' ? `Copied ${(agentBody.length / 1024).toFixed(1)} KB` : 'Copy agent prompt'}
         </button>
       )}
-      <button type="button" className="btn btn-ghost btn-sm" onClick={tweet}>
-        {done === 'tweet' ? 'opened…' : 'Share on X'}
+      <button type="button" className="btn btn-sm" onClick={tweet}>
+        {done === 'tweet' ? 'Opened' : 'Share on X'}
       </button>
-      <button type="button" className="btn btn-ghost btn-sm" onClick={copyLink}>
-        {done === 'copy' ? 'copied!' : 'Copy link'}
+      <button type="button" className="btn btn-sm" onClick={copyLink}>
+        {done === 'copy' ? 'Link copied' : 'Copy link'}
       </button>
     </div>
   );

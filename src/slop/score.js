@@ -5,7 +5,7 @@ import { DETECTORS } from './detectors.js';
 import { toHex, deltaE } from './color.js';
 
 export const BANDS = { distinct: [0, 34], mixed: [35, 64], generic: [65, 100] };
-export const SATURATION = 0.6;
+export const SATURATION = 0.4;
 
 export function bandOf(score) {
   if (score >= BANDS.generic[0]) return 'generic';
@@ -16,6 +16,9 @@ export function bandOf(score) {
 export function scoreGeneric(design, detectors = DETECTORS) {
   const flags = [];
   let hitWeight = 0;
+  // A read without the page-level signals (older captures, cached reads) is
+  // scored on the checks it can answer, not marked down for the rest.
+  if (!design?.slopSignals) detectors = detectors.filter((d) => !d.pageLevel);
   const total = detectors.reduce((n, d) => n + d.weight, 0);
   for (const d of detectors) {
     let result;
@@ -25,7 +28,7 @@ export function scoreGeneric(design, detectors = DETECTORS) {
       flags.push({ id: d.id, label: d.label, why: d.why, weight: d.weight, evidence: result.evidence });
     }
   }
-  // Tells pile up: a page needs about 60% of the weighted tells, not all of
+  // Tells pile up: a page needs about 40% of the weighted tells, not all of
   // them, to look fully generic. Calibrated in bench/slop-calibrate.mjs.
   const score = total ? Math.min(100, Math.round((100 * hitWeight) / (SATURATION * total))) : 0;
   return { score, band: bandOf(score), flags };

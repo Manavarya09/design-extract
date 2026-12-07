@@ -1,0 +1,27 @@
+/* /guides: an article column beside a short related rail. Shared width. */
+.gd-shell { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: clamp(24px, 4vw, 56px); align-items: start; padding-top: clamp(32px, 5vw, 56px); }
+@media (max-width: 960px) { .gd-shell { grid-template-columns: 1fr; } }
+.gd-article { min-width: 0; max-width: 780px; }
+.gd-h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.06; letter-spacing: -0.03em; margin: 8px 0 12px; }
+.gd-updated { margin: 0 0 18px; font-size: 14px; color: var(--fg-3); }
+.gd-answer { margin: 0 0 28px; padding: 20px 22px; border-radius: var(--radius); background: var(--purple-tint); color: var(--navy); font-size: 18px; line-height: 1.55; }
+.gd-answer code { font-family: var(--ff-mono); font-size: 0.9em; }
+.gd-steps { margin-bottom: 28px; padding: 22px 24px; border-radius: var(--radius); background: var(--surface); }
+.gd-steps h2 { margin: 0 0 12px; font-size: 22px; letter-spacing: -0.02em; }
+.gd-steps ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.55; color: var(--fg-2); }
+.gd-steps li { scroll-margin-top: calc(var(--nav-h) + 20px); }
+.gd-steps strong { color: var(--fg); }
+.gd-faq { margin-top: 40px; }
+.gd-faq h2 { font-size: 28px; letter-spacing: -0.02em; margin-bottom: 14px; }
+.gd-side { position: sticky; top: calc(var(--nav-h) + 20px); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 960px) { .gd-side { position: static; } }
+.gd-card { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; border-radius: var(--radius); background: var(--surface); }
+.gd-card.tone-lime { background: var(--lime); color: var(--on-lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
+.gd-card.tone-purple { background: var(--purple-tint); }
+.gd-card h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.gd-card p { margin: 0; font-size: 14px; line-height: 1.5; }
+.gd-card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; }
+.gd-card .btn { align-self: flex-start; }
+.gd-pre { margin: 0; padding: 12px 14px; overflow-x: auto; border-radius: var(--radius-sm); background: var(--navy-fill); color: #eef0ff; font-family: var(--ff-mono); font-size: 14px; }
+.gd-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 820px) { .gd-list { grid-template-columns: 1fr; } }

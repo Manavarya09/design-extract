@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "website-pack",
+  "type": "registry:block",
+  "title": "Website pack",
+  "description": "All 18 website sections in one install.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "https://designlang.app/r/navbar.json",
+    "https://designlang.app/r/announcement-bar.json",
+    "https://designlang.app/r/hero-product.json",
+    "https://designlang.app/r/hero-signup.json",
+    "https://designlang.app/r/logo-row.json",
+    "https://designlang.app/r/feature-grid.json",
+    "https://designlang.app/r/feature-split.json",
+    "https://designlang.app/r/how-it-works.json",
+    "https://designlang.app/r/stats-row.json",
+    "https://designlang.app/r/comparison-table.json",
+    "https://designlang.app/r/testimonial-quote.json",
+    "https://designlang.app/r/testimonial-wall.json",
+    "https://designlang.app/r/customer-story.json",
+    "https://designlang.app/r/faq.json",
+    "https://designlang.app/r/pricing-table.json",
+    "https://designlang.app/r/cta-band.json",
+    "https://designlang.app/r/newsletter.json",
+    "https://designlang.app/r/footer.json"
+  ],
+  "categories": [
+    "website-pack"
+  ]
+}

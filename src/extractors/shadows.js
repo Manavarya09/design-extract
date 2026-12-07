@@ -156,17 +156,36 @@ function buildElevation(values, usage) {
   });
 }
 
+// A layer paints nothing when its colour is fully transparent, or when it has
+// no offset, blur or spread. Tailwind composes every box-shadow as a stack of
+// ring/inset variables that default to `0 0 #0000`, so computed values read
+// `rgba(0, 0, 0, 0) 0px 0px 0px 0px, ..., <the real shadow>`. Those placeholder
+// layers are not part of the design and are dropped; a value made only of them
+// is no shadow at all.
+function isInvisibleLayer(layer) {
+  if (!layer.offsetX && !layer.offsetY && !layer.blur && !layer.spread) return true;
+  if (!layer.color) return false;
+  const c = parseColor(layer.color);
+  return !!c && c.a === 0;
+}
+
+export function visibleShadow(raw) {
+  if (!raw || raw === 'none') return null;
+  const layers = splitLayers(raw);
+  const kept = layers.filter(l => !isInvisibleLayer(parseLayer(l)));
+  if (!kept.length) return null;
+  return kept.length === layers.length ? raw : kept.join(', ');
+}
+
 export function extractShadows(computedStyles) {
   const usage = new Map();
   const textShadowSet = new Set();
 
   for (const el of computedStyles) {
-    if (el.boxShadow && el.boxShadow !== 'none') {
-      usage.set(el.boxShadow, (usage.get(el.boxShadow) || 0) + 1);
-    }
-    if (el.textShadow && el.textShadow !== 'none') {
-      textShadowSet.add(el.textShadow);
-    }
+    const box = visibleShadow(el.boxShadow);
+    if (box) usage.set(box, (usage.get(box) || 0) + 1);
+    const text = visibleShadow(el.textShadow);
+    if (text) textShadowSet.add(text);
   }
 
   const values = [...usage.keys()].map(raw => ({ ...parseShadow(raw), count: usage.get(raw) }));

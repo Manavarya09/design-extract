@@ -1,0 +1,17 @@
+{
+  "name": "Marker",
+  "component": "MarkerUnderline",
+  "summary": "Draws a hand-made stroke on a few words when they come on screen: a wobbly underline, a highlighter band, a loose loop round them or a strike.",
+  "access": "The words stay ordinary text and read as part of the sentence; the strokes are decoration and hidden from screen readers. Nothing here needs the keyboard. With reduced motion the strokes are shown already drawn.",
+  "controls": [
+    { "prop": "variant", "label": "Stroke", "type": "select", "default": "underline", "options": [
+      { "value": "underline", "label": "Underline" }, { "value": "highlighter", "label": "Highlighter" }, { "value": "circle", "label": "Loop" }, { "value": "strike", "label": "Strike" } ] },
+    { "prop": "color", "label": "Colour", "type": "colour", "default": "var(--ring)" },
+    { "prop": "thickness", "label": "Thickness, px", "type": "range", "min": 1, "max": 8, "step": 0.5, "default": 3 },
+    { "prop": "duration", "label": "Duration, seconds", "type": "range", "min": 0.2, "max": 2.5, "step": 0.1, "default": 0.7 },
+    { "prop": "delay", "label": "Delay, seconds", "type": "range", "min": 0, "max": 2, "step": 0.1, "default": 0.2 },
+    { "prop": "wobble", "label": "Wobble", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 },
+    { "prop": "trigger", "label": "Draws", "type": "select", "default": "view", "options": [
+      { "value": "view", "label": "When it comes on screen" }, { "value": "hover", "label": "When pointed at" } ] }
+  ]
+}

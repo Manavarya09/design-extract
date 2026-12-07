@@ -96,7 +96,7 @@ export default function Comparison() {
             Where designlang doesn&apos;t win,<br />
             <em style={{ fontStyle: 'italic', color: 'var(--accent)' }}>it says so.</em>
           </h2>
-          <p className="prose" style={{ fontSize: 18, lineHeight: 1.5, maxWidth: '62ch' }}>
+          <p className="prose" style={{ fontSize: 18, lineHeight: 1.5, maxWidth: '44.64em' }}>
             We picked five tools doing closely adjacent work. The matrix below is our honest
             assessment on 2026-04-18, written by someone who actually uses all six.
           </p>
@@ -137,8 +137,6 @@ export default function Comparison() {
                 style={{
                   textAlign: 'left',
                   fontSize: 12,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.12em',
                   color: 'var(--ink-2)',
                   padding: '12px 20px 12px 0',
                   borderBottom: '1px solid var(--ink)',
@@ -156,8 +154,6 @@ export default function Comparison() {
                   style={{
                     textAlign: 'center',
                     fontSize: 12,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.08em',
                     color: i === 0 ? 'var(--ink)' : 'var(--ink-2)',
                     padding: '12px 8px',
                     borderBottom: '1px solid var(--ink)',
@@ -212,8 +208,6 @@ export default function Comparison() {
             className="mono"
             style={{
               fontSize: 12,
-              textTransform: 'uppercase',
-              letterSpacing: '0.14em',
               color: 'var(--ink-2)',
               marginBottom: 'var(--r4)',
             }}
@@ -226,7 +220,7 @@ export default function Comparison() {
               padding: 0,
               display: 'grid',
               gap: 'var(--r3)',
-              maxWidth: '72ch',
+              maxWidth: '51.84em',
             }}
           >
             <li

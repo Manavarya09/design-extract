@@ -1,0 +1,15 @@
+{
+  "name": "Copied",
+  "sound": "copy",
+  "play": "playCopy",
+  "group": "Moments",
+  "no": 33,
+  "summary": "Two small ceramic ticks a fourth apart. It is on your clipboard.",
+  "use": "Copy buttons: a code block, a link, an install command, an invite.",
+  "avoid": "The browser’s own copy shortcut; play it only for your button.",
+  "frequency": "every time",
+  "demo": "button",
+  "defaults": {
+    "space": 0.15
+  }
+}

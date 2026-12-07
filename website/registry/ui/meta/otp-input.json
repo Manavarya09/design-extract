@@ -1,0 +1,8 @@
+{
+  "name": "One-time code input",
+  "component": "OtpInput",
+  "client": true,
+  "summary": "Boxes for a verification code, six by default, with optional groups (123 456), digits only or letters and digits, a label, a hint and an error. Typing fills the next box, pasting fills them all, and Backspace steps back.",
+  "access": "One real input sits under the drawn boxes, so the code has one label, one value and one place in the tab order, and phones offer the number keypad and the code from a text message (inputmode numeric, autocomplete one-time-code). The arrow keys, Home and End move between boxes. The hint and error are linked with aria-describedby and an error sets aria-invalid; the boxes themselves are hidden from screen readers.",
+  "radix": false
+}

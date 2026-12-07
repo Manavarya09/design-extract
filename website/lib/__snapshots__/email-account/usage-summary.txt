@@ -1,0 +1,20 @@
+Subject: Your designlang usage for October 2026
+
+Your October 2026 in designlang
+
+You ran 150 jobs and used 142 of 200 credits. Here is where they went.
+
+142 of 200 credits used.
+By feature:
+  Reading sites: 120
+  Motion reads: 22
+By source:
+  Website: 100
+  Monitors: 42
+
+Open your usage: https://designlang.app/account/usage
+
+--
+You get this because you have a designlang account.
+Your account: https://designlang.app/account
+Unsubscribe: Monthly usage summary: https://api.designlang.app/api/account/email-prefs/unsubscribe?u=u1&p=usage_summary&t=tok

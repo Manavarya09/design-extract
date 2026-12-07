@@ -1,0 +1,87 @@
+// Cloudflare deploy for designlang.app: `npm run build:static`, then
+// `npx wrangler deploy` from website/. Static assets are served as they are;
+// the Worker (cloudflare/site.js) runs only for Slop Score share pages (proxied
+// from the API server) and app routes (sent to app.designlang.app).
+// www.designlang.app 301s to the apex through a Cloudflare redirect rule.
+{
+  "name": "designlang",
+  "main": "cloudflare/site.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "designlang.app",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.designlang.app",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": [
+      "/.well-known/funding-manifest-urls",
+      "/s/*",
+      "/dashboard",
+      "/dashboard/*",
+      "/read",
+      "/read/*",
+      "/score",
+      "/score/*",
+      "/brand",
+      "/brand/*",
+      "/verify",
+      "/verify/*",
+      "/studio-preview",
+      "/studio-preview/*",
+      "/retheme",
+      "/retheme/*",
+      "/guard",
+      "/guard/*",
+      "/intel",
+      "/intel/*",
+      "/projects",
+      "/projects/*",
+      "/search",
+      "/search/*",
+      "/history",
+      "/history/*",
+      "/debt",
+      "/debt/*",
+      "/fonts",
+      "/fonts/*",
+      "/monitors",
+      "/monitors/*",
+      "/compete",
+      "/compete/*",
+      "/assistant",
+      "/assistant/*",
+      "/log/manage",
+      "/log/manage/*",
+      "/workspace",
+      "/workspace/*",
+      "/integrations",
+      "/integrations/*",
+      "/connect",
+      "/connect/*",
+      "/extension",
+      "/extension/*",
+      "/settings",
+      "/settings/*",
+      "/account",
+      "/account/*",
+      "/agency",
+      "/agency/*",
+      "/bulk",
+      "/bulk/*",
+      "/reports",
+      "/reports/*",
+      "/admin",
+      "/admin/*"
+    ]
+  }
+}

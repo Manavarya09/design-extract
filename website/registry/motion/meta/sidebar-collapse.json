@@ -1,0 +1,76 @@
+{
+  "name": "Sidebar collapse",
+  "component": "SidebarCollapse",
+  "group": "Layout and shared elements",
+  "no": 83,
+  "summary": "A sidebar narrows to a rail of icons and the content beside it takes the space. The labels fade out in the first 100ms and the icons stay where they are.",
+  "access": "The button says whether the sidebar is expanded, and Enter or Space toggles it; focus stays on it. Each item keeps its name when only its icon shows, and the current one is marked as the current page.",
+  "reduced": "The width changes at once; the labels fade in or out in 100ms.",
+  "trigger": "click",
+  "reversible": true,
+  "layout": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "resize", "label": "Width", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "Common practice for a sidebar: its width in 200 to 250ms, long enough to follow the content moving over and short enough for something used many times a day. The curve is Material 3 standard" },
+    { "key": "labels", "label": "Labels out", "kind": "curve", "duration": "$labelFade", "easing": "linear", "authority": "Common practice: the labels are gone in the first 100ms, before the edge reaches them, so no word is seen cut in half; they come back over the second half of the opening" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Width, ms", "type": "range", "min": 80, "max": 800, "step": 10, "default": 220 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "cubic-bezier(0.2, 0, 0, 1)" },
+    { "prop": "labelFade", "label": "Labels out, ms", "type": "range", "min": 0, "max": 400, "step": 10, "default": 100 }
+  ],
+  "code": {
+    "css": [
+      ".sidebar {",
+      "  width: 11rem;",
+      "  overflow: hidden;",
+      "  transition: width {{duration}}ms {{easing}};",
+      "}",
+      ".sidebar.is-collapsed { width: 3.5rem; }",
+      ".sidebar .label {",
+      "  white-space: nowrap;",
+      "  /* back in over the second half of the opening */",
+      "  transition: opacity calc({{duration}}ms / 2) linear calc({{duration}}ms / 2);",
+      "}",
+      ".sidebar.is-collapsed .label {",
+      "  opacity: 0;",
+      "  transition: opacity {{labelFade}}ms linear;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .sidebar { transition: none; }",
+      "  .sidebar .label { transition: opacity 100ms linear; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.nav",
+      "  initial={false}",
+      "  animate={{ width: collapsed ? 56 : 176 }}",
+      "  transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "  style={{ overflow: \"hidden\" }}",
+      ">",
+      "  {items.map((item) => (",
+      "    <a key={item.id} href={item.href}>",
+      "      {item.icon}",
+      "      <motion.span",
+      "        initial={false}",
+      "        animate={{ opacity: collapsed ? 0 : 1 }}",
+      "        transition={collapsed ? { duration: {{labelFade|s}} } : { duration: {{duration|s}} / 2, delay: {{duration|s}} / 2 }}",
+      "      >",
+      "        {item.label}",
+      "      </motion.span>",
+      "    </a>",
+      "  ))}",
+      "</motion.nav>"
+    ],
+    "reanimated": [
+      "const open = useSharedValue(1)",
+      "",
+      "// toggle",
+      "open.value = withTiming(collapsed ? 0 : 1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "",
+      "const rail = useAnimatedStyle(() => ({ width: 56 + 120 * open.value }))",
+      "// the labels are gone by the time the sidebar is half closed",
+      "const words = useAnimatedStyle(() => ({ opacity: interpolate(open.value, [0.5, 1], [0, 1], \"clamp\") }))"
+    ]
+  }
+}

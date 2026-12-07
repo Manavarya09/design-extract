@@ -1,0 +1,8 @@
+{
+  "name": "Notification list",
+  "component": "NotificationList",
+  "client": true,
+  "summary": "Notifications grouped by day, each with an icon or initials, a title, a detail line, the time, an unread marker and optional inline actions such as Confirm and Dismiss. Comes with \"Mark all read\", All and Unread tabs with counts, and an empty state.",
+  "access": "All and Unread are real tabs: Left and Right move and select, Home and End jump, and the list is their tab panel. Unread items say \"Unread\" before the title and are heavier, so the dot is not the only sign; the dot is a button named \"Mark as read\" plus the title. Inline action buttons include the notification's title in their name, and the result of an action or of \"Mark all read\" is announced through a status message.",
+  "radix": false
+}

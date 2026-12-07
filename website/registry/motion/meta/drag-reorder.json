@@ -1,0 +1,61 @@
+{
+  "name": "Drag reorder",
+  "component": "DragReorder",
+  "group": "Lists",
+  "no": 92,
+  "summary": "Press a row and it lifts, a little larger with a shadow. Drag it and the rows it passes spring out of its way; let go and it settles into its slot at the speed it had.",
+  "access": "An ordered list. Each row has a handle button: Space or Enter picks the row up, the arrow keys move it, Space drops it, Escape puts it back, and every step is announced with the row's position. Focus stays on the handle. On touch only the handle drags, so the list scrolls.",
+  "reduced": "The row still follows the pointer, since that is the person's own movement. Nothing lifts or springs: rows change places at once and a dropped row is in its slot at once.",
+  "trigger": "drag",
+  "key": "Space",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "move", "label": "Rows make way", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's snappy spring (bounce 0.15) at 0.3 seconds, as stiffness and damping: a spring because the picked row is under a finger, and its neighbours should answer at once" },
+    { "key": "drop", "label": "Lift and drop", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "from": "scale $scale, shadow layer shown", "authority": "The same spring, started at the pointer's speed, so the drop settles in about 200ms. Growing to 1.02 or 1.03 with a shadow is the lift dnd-kit's sortable examples use" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.1, "default": 35.6 },
+    { "prop": "scale", "label": "Lifts to", "type": "range", "min": 1, "max": 1.1, "step": 0.005, "default": 1.03 }
+  ],
+  "code": {
+    "css": [
+      "/* CSS cannot follow a pointer or reorder a list. It can do the lift,",
+      "   and the neighbours' move if you set --shift (in px) on each from script. */",
+      ".row {",
+      "  translate: 0 var(--shift, 0px);",
+      "  transition: translate {{springMs}}ms {{springLinear}}, scale {{springMs}}ms {{springLinear}};",
+      "}",
+      ".row::after {",
+      "  content: \"\";",
+      "  position: absolute;",
+      "  inset: 0;",
+      "  border-radius: inherit;",
+      "  box-shadow: 0 12px 28px rgb(0 0 0 / 0.25);",
+      "  opacity: 0;",
+      "  transition: opacity 150ms ease-out;",
+      "}",
+      ".row[data-dragging] { scale: {{scale}}; z-index: 1; transition: scale {{springMs}}ms {{springLinear}}; }",
+      ".row[data-dragging]::after { opacity: 1; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .row, .row::after { transition: none; }",
+      "  .row[data-dragging] { scale: 1; }",
+      "}"
+    ],
+    "motion": [
+      "<Reorder.Group axis=\"y\" values={items} onReorder={setItems}>",
+      "  {items.map((item) => (",
+      "    <Reorder.Item",
+      "      key={item.id}",
+      "      value={item}",
+      "      whileDrag={{ scale: {{scale}}, boxShadow: \"0 12px 28px rgb(0 0 0 / 0.25)\" }}",
+      "      transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      "    >",
+      "      {item.label}",
+      "    </Reorder.Item>",
+      "  ))}",
+      "</Reorder.Group>"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-tab-content",
+  "type": "registry:ui",
+  "title": "Tab content swap",
+  "description": "The panel changes with the tab: new content slides 12px in from the side you moved toward and fades in, while the old content leaves the other way in less time.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/motion/tab-content.tsx",
+      "type": "registry:component",
+      "target": "@components/motion/tab-content.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang motion: Tab content swap.\n// Written for the library; no third-party code.\n// Tabs whose panel changes with a short slide and fade that follows the\n// direction of travel: choose a tab to the right and the new content comes in\n// from the right while the old leaves to the left, faster. The two panels\n// share one grid cell, so nothing below them moves. The motion is CSS only:\n// @starting-style gives the entrance and \"allow-discrete\" on display keeps\n// the old panel in the page until it has left; choose again mid-swap and both\n// turn round from where they are. With reduced motion the panel changes at\n// once.\n\nexport type TabSwapItem = { id: string; label: string; content: React.ReactNode }\n\nexport type TabSwapProps = {\n  tabs: TabSwapItem[]\n  /** The chosen tab's id, when you hold the state yourself. */\n  value?: string\n  /** The tab chosen at the start, when you do not. */\n  defaultValue?: string\n  onValueChange?: (id: string) => void\n  /** Milliseconds the new panel takes to arrive. */\n  duration?: number\n  /** Milliseconds the old panel takes to leave. Keep it under the arrival. */\n  exitDuration?: number\n  /** Pixels the panels travel. 8 to 16 reads as a nudge, not a carousel. */\n  distance?: number\n  /** The curve, as CSS. An ease-out: it should start fast. */\n  easing?: string\n  /** The name of the tab list for screen readers. */\n  label?: string\n  className?: string\n}\n\nexport function TabSwap({ tabs, value, defaultValue, onValueChange, duration = 180, exitDuration = 100, distance = 12, easing = \"cubic-bezier(0, 0, 0, 1)\", label = \"Sections\", className }: TabSwapProps) {\n  const uid = React.useId()\n  const [own, setOwn] = React.useState(defaultValue ?? tabs[0]?.id)\n  const chosen = value ?? own\n  const index = Math.max(0, tabs.findIndex((t) => t.id === chosen))\n  const items = React.useRef<(HTMLButtonElement | null)[]>([])\n\n  // Which way the last change went: 1 toward the end of the list, -1 toward the start.\n  const [travel, setTravel] = React.useState({ index, direction: 1 })\n  if (travel.index !== index) setTravel({ index, direction: index > travel.index ? 1 : -1 })\n  const direction = travel.index !== index ? (index > travel.index ? 1 : -1) : travel.direction\n\n  // The entrance style is added after the first paint, so the page does not open with a slide.\n  const [ready, setReady] = React.useState(false)\n  React.useEffect(() => setReady(true), [])\n\n  const select = (next: number) => {\n    const tab = tabs[next]\n    if (!tab || next === index) return\n    if (value === undefined) setOwn(tab.id)\n    onValueChange?.(tab.id)\n  }\n\n  const onKeyDown = (event: React.KeyboardEvent) => {\n    const count = tabs.length\n    let next = -1\n    if (event.key === \"ArrowRight\") next = (index + 1) % count\n    else if (event.key === \"ArrowLeft\") next = (index - 1 + count) % count\n    else if (event.key === \"Home\") next = 0\n    else if (event.key === \"End\") next = count - 1\n    if (next < 0) return\n    event.preventDefault()\n    items.current[next]?.focus({ preventScroll: true })\n    select(next)\n  }\n\n  return (\n    <div\n      className={className}\n      style={{ \"--in\": `${duration}ms`, \"--out\": `${exitDuration}ms`, \"--ease\": easing, \"--from\": `${direction * distance}px`, \"--to\": `${-direction * distance}px` } as React.CSSProperties}\n    >\n      <div role=\"tablist\" aria-label={label} onKeyDown={onKeyDown} className=\"flex gap-1 border-b border-border\">\n        {tabs.map((tab, i) => {\n          const on = i === index\n          return (\n            <button\n              key={tab.id}\n              ref={(el) => {\n                items.current[i] = el\n              }}\n              type=\"button\"\n              role=\"tab\"\n              id={`${uid}-${tab.id}-tab`}\n              aria-selected={on}\n              aria-controls={`${uid}-${tab.id}-panel`}\n              tabIndex={on ? 0 : -1}\n              onClick={() => select(i)}\n              className={cn(\n                \"relative -mb-px h-10 cursor-pointer border-b-2 px-3 text-sm font-medium whitespace-nowrap transition-[color,border-color] duration-150 ease-out motion-reduce:transition-none\",\n                \"rounded-t-[calc(var(--button-radius,calc(var(--radius)-2px))-2px)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring\",\n                on ? \"border-foreground text-foreground\" : \"border-transparent text-muted-foreground hover:text-foreground\"\n              )}\n            >\n              {tab.label}\n            </button>\n          )\n        })}\n      </div>\n      <div className=\"grid\">\n        {tabs.map((tab, i) => (\n          <div\n            key={tab.id}\n            role=\"tabpanel\"\n            id={`${uid}-${tab.id}-panel`}\n            aria-labelledby={`${uid}-${tab.id}-tab`}\n            tabIndex={0}\n            data-state={i === index ? \"active\" : \"inactive\"}\n            data-motion-track=\"\"\n            className={cn(\n              \"min-w-0 [grid-area:1/1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\",\n              // Not chosen: out of the page, and where it leaves to on the way.\n              \"hidden translate-x-(--to) opacity-0 transition-[opacity,translate,display] transition-discrete duration-(--out) ease-(--ease)\",\n              // Chosen: where it rests, and how long arriving takes.\n              \"data-[state=active]:block data-[state=active]:translate-x-0 data-[state=active]:opacity-100 data-[state=active]:duration-(--in)\",\n              // Where it arrives from.\n              ready && \"starting:data-[state=active]:translate-x-(--from) starting:data-[state=active]:opacity-0\",\n              \"motion-reduce:transition-none\"\n            )}\n          >\n            {tab.content}\n          </div>\n        ))}\n      </div>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "categories": [
+    "motion"
+  ],
+  "meta": {
+    "group": "Tabs and form controls",
+    "client": true
+  }
+}

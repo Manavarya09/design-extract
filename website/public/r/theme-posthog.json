@@ -1,0 +1,137 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-posthog",
+  "type": "registry:theme",
+  "title": "PostHog fitting",
+  "description": "Website pack theme read from posthog.com: colours, corners, heading and body type, borders.",
+  "cssVars": {
+    "theme": {
+      "font-sans": "'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif"
+    },
+    "light": {
+      "background": "#e5e7e0",
+      "foreground": "#23251d",
+      "card": "#eeefe9",
+      "card-foreground": "#23251d",
+      "popover": "#eeefe9",
+      "popover-foreground": "#23251d",
+      "primary": "#eb9d2a",
+      "primary-foreground": "#000000",
+      "secondary": "#eeefe9",
+      "secondary-foreground": "#23251d",
+      "muted": "#eeefe9",
+      "muted-foreground": "#65675e",
+      "accent": "#eeefe9",
+      "accent-foreground": "#23251d",
+      "border": "#e1d7c2",
+      "input": "#73756b",
+      "ring": "#23251d",
+      "radius": "0.5rem",
+      "button-radius": "2px",
+      "card-radius": "8px",
+      "heading-size": "2.25rem",
+      "heading-weight": "700",
+      "heading-tracking": "0em",
+      "subheading-weight": "600",
+      "body-size": "1.0625rem"
+    },
+    "dark": {
+      "background": "#e5e7e0",
+      "foreground": "#23251d",
+      "card": "#eeefe9",
+      "card-foreground": "#23251d",
+      "popover": "#eeefe9",
+      "popover-foreground": "#23251d",
+      "primary": "#eb9d2a",
+      "primary-foreground": "#000000",
+      "secondary": "#eeefe9",
+      "secondary-foreground": "#23251d",
+      "muted": "#eeefe9",
+      "muted-foreground": "#65675e",
+      "accent": "#eeefe9",
+      "accent-foreground": "#23251d",
+      "border": "#e1d7c2",
+      "input": "#73756b",
+      "ring": "#23251d",
+      "radius": "0.5rem",
+      "button-radius": "2px",
+      "card-radius": "8px",
+      "heading-size": "2.25rem",
+      "heading-weight": "700",
+      "heading-tracking": "0em",
+      "subheading-weight": "600",
+      "body-size": "1.0625rem"
+    }
+  },
+  "docs": "Fitted to posthog.com. Font: IBM Plex Sans, the site’s own face. Load it yourself, for example with next/font or @fontsource/ibm-plex-sans.",
+  "meta": {
+    "host": "posthog.com",
+    "readAt": "2026-06-25T08:30:19.935Z",
+    "checks": [
+      {
+        "label": "Text on the page",
+        "fg": "#23251d",
+        "bg": "#e5e7e0",
+        "ratio": 12.44,
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "label": "Text on a panel",
+        "fg": "#23251d",
+        "bg": "#eeefe9",
+        "ratio": 13.41,
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "label": "Small text on the page",
+        "fg": "#65675e",
+        "bg": "#e5e7e0",
+        "ratio": 4.61,
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "label": "Small text on a panel",
+        "fg": "#65675e",
+        "bg": "#eeefe9",
+        "ratio": 4.97,
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "label": "Button label",
+        "fg": "#000000",
+        "bg": "#eb9d2a",
+        "ratio": 9.39,
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "label": "Text on an inverted band",
+        "fg": "#e5e7e0",
+        "bg": "#23251d",
+        "ratio": 12.44,
+        "min": 4.5,
+        "pass": true
+      },
+      {
+        "label": "Form field edge",
+        "fg": "#73756b",
+        "bg": "#e5e7e0",
+        "ratio": 3.75,
+        "min": 3,
+        "pass": true
+      },
+      {
+        "label": "Focus ring",
+        "fg": "#23251d",
+        "bg": "#e5e7e0",
+        "ratio": 12.44,
+        "min": 3,
+        "pass": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Check",
+  "sound": "check",
+  "play": "playCheck",
+  "group": "Toggles and controls",
+  "no": 12,
+  "summary": "A soft wooden pop with a glint of glass after it. Quiet enough for a long checklist.",
+  "use": "Checkboxes, to-do items, marking something read or done.",
+  "avoid": "Unticking: play nothing, or Tick, so the two are told apart.",
+  "frequency": "every time",
+  "demo": "check",
+  "defaults": {
+    "space": 0.15
+  }
+}

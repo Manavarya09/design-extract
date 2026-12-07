@@ -1,0 +1,22 @@
+# HTTPS for the API server; Caddy gets and renews the certificate itself.
+api.designlang.app {
+	# Compress text and JSON only. The NDJSON extraction stream and binary
+	# downloads (zip, webp, pdf) are left alone so lines arrive as they are written.
+	encode zstd gzip {
+		minimum_length 512
+		match {
+			header Content-Type text/html*
+			header Content-Type text/css*
+			header Content-Type text/plain*
+			header Content-Type text/javascript*
+			header Content-Type text/xml*
+			header Content-Type application/json*
+			header Content-Type application/javascript*
+			header Content-Type application/xml*
+			header Content-Type image/svg+xml*
+		}
+	}
+
+	# Which colour is live: caddy/upstream.caddy, rewritten by deploy.sh.
+	import /etc/caddy/conf.d/upstream.caddy
+}

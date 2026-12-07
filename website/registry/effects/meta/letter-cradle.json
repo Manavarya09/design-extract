@@ -1,0 +1,17 @@
+{
+  "name": "Letter cradle",
+  "component": "LetterCradle",
+  "group": "Text",
+  "source": { "library": "Kokonut UI", "component": "Cradle Text" },
+  "summary": "A headline hung from a rail like a Newton's cradle: lift a letter, let go, and the knock passes along the word and throws out the far end.",
+  "access": "Screen readers get the text once; the swinging letters are hidden from them. It is decoration with nothing to operate by keyboard. With reduced motion the letters hang still and ignore the pointer.",
+  "controls": [
+    { "prop": "text", "label": "Text", "type": "text", "default": "Momentum" },
+    { "prop": "bounce", "label": "Bounce", "type": "range", "min": 0.5, "max": 1, "step": 0.01, "default": 0.97 },
+    { "prop": "period", "label": "Swing time, seconds", "type": "range", "min": 0.4, "max": 1.6, "step": 0.02, "default": 0.72 },
+    { "prop": "repeat", "label": "Lift again after, seconds", "type": "range", "min": 0, "max": 8, "step": 0.5, "default": 3 },
+    { "prop": "color", "label": "Letter colour", "type": "colour", "default": "var(--foreground)" },
+    { "prop": "railColor", "label": "Rail colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "glowColor", "label": "Knock colour", "type": "colour", "default": "var(--ring)" }
+  ]
+}

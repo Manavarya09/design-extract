@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-step-progress",
+  "type": "registry:ui",
+  "title": "Step progress",
+  "description": "Moving on a step fills the line to the next marker in 300ms, and the marker pops as the line arrives. Going back is quicker: the marker and the line leave together.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/motion/step-progress.tsx",
+      "type": "registry:component",
+      "target": "@components/motion/step-progress.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang motion: Step progress.\n// Written for the library; no third-party code.\n// The steps of a short flow. Moving on fills the line to the next step from\n// left to right, and when the line gets there the step's marker pops: a\n// filled disc grows over the outline with a small overshoot. Going back is\n// quicker and has no order: the disc and the line leave together. The line\n// is scaled, not resized, and the sequence is two CSS transitions, the second\n// delayed by the length of the first, so going back mid-fill turns the line\n// round before the marker has moved. With reduced motion the line and the\n// marker change at once.\n\nexport type StepProgressProps = {\n  /** The steps' names, in order. */\n  steps: string[]\n  /** The current step, counted from 0. */\n  value: number\n  /** Milliseconds the line takes to fill. */\n  duration?: number\n  /** Milliseconds the marker's pop takes, once the line has arrived. */\n  popDuration?: number\n  /** Milliseconds to go back a step. Keep it under the fill. */\n  exitDuration?: number\n  /** The line's curve, as CSS. An ease-out: it should start fast. */\n  easing?: string\n  /** The name of the list for screen readers. */\n  label?: string\n  className?: string\n}\n\nconst TIMED = \"duration-(--out) ease-out motion-reduce:transition-none\"\n\nexport function StepProgress({ steps, value, duration = 300, popDuration = 150, exitDuration = 150, easing = \"ease-out\", label = \"Progress\", className }: StepProgressProps) {\n  const current = Math.min(Math.max(value, 0), steps.length - 1)\n  return (\n    <ol\n      aria-label={label}\n      style={{ \"--fill\": `${duration}ms`, \"--pop\": `${popDuration}ms`, \"--out\": `${exitDuration}ms`, \"--ease\": easing } as React.CSSProperties}\n      className={cn(\"flex\", className)}\n    >\n      {steps.map((step, i) => {\n        const reached = i <= current\n        const last = i === steps.length - 1\n        return (\n          <li key={step} aria-current={i === current ? \"step\" : undefined} className={cn(\"min-w-0\", last ? \"flex-none\" : \"flex-1\")}>\n            <div className=\"flex items-center\">\n              <span aria-hidden=\"true\" className=\"relative grid size-7 shrink-0 place-items-center rounded-full border border-input bg-background text-xs font-medium text-muted-foreground tabular-nums\">\n                {i + 1}\n                {/* The disc that pops over the outline once the line has reached it. */}\n                <span\n                  data-on={reached}\n                  className={cn(\n                    \"absolute -inset-px grid scale-50 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 transition-[scale,opacity]\",\n                    TIMED,\n                    \"data-[on=true]:scale-100 data-[on=true]:opacity-100 data-[on=true]:delay-(--fill) data-[on=true]:duration-(--pop) data-[on=true]:ease-[cubic-bezier(0.3,1.4,0.6,1)]\"\n                  )}\n                >\n                  {i < current ? (\n                    <svg viewBox=\"0 0 16 16\" className=\"size-3.5\">\n                      <path d=\"M3.5 8.4l3 3 6-6.6\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.75\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n                    </svg>\n                  ) : (\n                    i + 1\n                  )}\n                </span>\n              </span>\n              {last ? null : (\n                <span aria-hidden=\"true\" className=\"mx-2 h-0.5 min-w-3 flex-1 overflow-hidden rounded-full bg-border\">\n                  <span\n                    data-on={i < current}\n                    {...(i === 0 ? { \"data-motion-track\": \"\" } : null)}\n                    className={cn(\"block h-full origin-left scale-x-0 rounded-full bg-primary transition-[scale]\", TIMED, \"data-[on=true]:scale-x-100 data-[on=true]:duration-(--fill) data-[on=true]:ease-(--ease)\")}\n                  />\n                </span>\n              )}\n            </div>\n            <span\n              data-on={reached}\n              className={cn(\"mt-2 block truncate pr-2 text-xs font-medium text-muted-foreground transition-[color]\", TIMED, \"data-[on=true]:text-foreground data-[on=true]:delay-(--fill) data-[on=true]:duration-(--pop)\")}\n            >\n              <span className=\"sr-only\">{i < current ? \"Done: \" : i === current ? \"Now: \" : \"To do: \"}</span>\n              {step}\n            </span>\n          </li>\n        )\n      })}\n    </ol>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "categories": [
+    "motion"
+  ],
+  "meta": {
+    "group": "Tabs and form controls",
+    "client": true
+  }
+}

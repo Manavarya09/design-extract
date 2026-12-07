@@ -1,0 +1,15 @@
+{
+  "name": "Clack",
+  "sound": "clack",
+  "play": "playClack",
+  "group": "Toggles and controls",
+  "no": 9,
+  "summary": "Two deep clacks in a hollow casing, 160ms apart, the second a hair softer and to the other side. A heavy switch, flipped and flipped back.",
+  "use": "Mode switches, the light and dark button, a firm choice in a segmented control.",
+  "avoid": "Alerts and notifications; this is the sound of a hand on a control.",
+  "frequency": "every time",
+  "demo": "toggle",
+  "defaults": {
+    "space": 0.06
+  }
+}

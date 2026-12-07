@@ -1,0 +1,17 @@
+{
+  "name": "Scroll entrance",
+  "component": "ScrollEntrance",
+  "summary": "A wrapper that brings its children in as they scroll into view: rising, sliding, growing, wiped open or coming into focus, one after another.",
+  "access": "The children are ordinary content in their normal order, and nothing is hidden from screen readers. Before it runs they are only made transparent, and only when motion is allowed, so with reduced motion everything is shown at once and nothing moves.",
+  "controls": [
+    { "prop": "style", "label": "Style (the cards)", "type": "select", "default": "rise", "options": [
+      { "value": "rise", "label": "Rise" }, { "value": "slide-left", "label": "Slide from the left" }, { "value": "slide-right", "label": "Slide from the right" }, { "value": "scale", "label": "Grow" }, { "value": "clip", "label": "Wipe open" }, { "value": "blur", "label": "Come into focus" } ] },
+    { "prop": "distance", "label": "Distance, px", "type": "range", "min": 0, "max": 120, "step": 4, "default": 28 },
+    { "prop": "duration", "label": "Duration, seconds", "type": "range", "min": 0.2, "max": 2, "step": 0.05, "default": 0.7 },
+    { "prop": "stagger", "label": "Delay between children, seconds", "type": "range", "min": 0, "max": 0.4, "step": 0.01, "default": 0.09 },
+    { "prop": "easing", "label": "Easing", "type": "select", "default": "smooth", "options": [
+      { "value": "smooth", "label": "Smooth" }, { "value": "gentle", "label": "Gentle" }, { "value": "spring", "label": "Overshoot" } ] },
+    { "prop": "amount", "label": "Share in view before it starts", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.25 },
+    { "prop": "once", "label": "Only the first time", "type": "toggle", "default": false }
+  ]
+}

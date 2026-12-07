@@ -1,0 +1,16 @@
+{
+  "name": "Liquid gauge",
+  "component": "LiquidGauge",
+  "group": "Animated components",
+  "source": { "library": "Kokonut UI", "component": "Liquid Gauge" },
+  "summary": "A usage meter filled with liquid: the level overshoots and settles, the surface sloshes when dragged or stirred, and bubbles rise while it fills.",
+  "access": "It is a slider with a label and a spoken value: arrow keys change it by 1, Page Up and Page Down by 10, Home and End jump to the ends. Read-only it is announced as a meter. With reduced motion the level moves at once and the surface stays flat.",
+  "controls": [
+    { "prop": "value", "label": "Fill, percent", "type": "range", "min": 0, "max": 100, "step": 1, "default": 72 },
+    { "prop": "slosh", "label": "Liveliness", "type": "range", "min": 0, "max": 2, "step": 0.1, "default": 1 },
+    { "prop": "warnAt", "label": "Almost full from, percent", "type": "range", "min": 50, "max": 100, "step": 1, "default": 90 },
+    { "prop": "label", "label": "Label", "type": "text", "default": "Storage" },
+    { "prop": "rimColor", "label": "Surface colour", "type": "colour", "default": "var(--ring)" },
+    { "prop": "readOnly", "label": "Read only", "type": "toggle", "default": false }
+  ]
+}

@@ -1,5 +1,657 @@
 # Changelog
 
+## [13.4.0] — 2026-11-06
+
+**Design Verification: measure how generic a page looks, and check AI-built UI against your brand.**
+
+- **`designlang slop <url>`** scores how generic a page looks against ten
+  measured tells of AI-made design (indigo gradients, the default typeface
+  only, hero then three cards, glow shadows and more). Every flag says what
+  was measured and where. `--brand DESIGN.md` adds an on-brand score.
+  Calibrated on 40 hand-made sites (none marked generic) and 30 AI-built pages.
+- **`designlang verify-ui <url> --brand <file|id>`** renders a page at 390,
+  768 and 1280px (and in dark mode when it has one) and lists every drift from
+  the brand with expected and actual values. Exits 1 on drift, so it gates CI.
+  localhost works.
+- **MCP `verify_ui`**: the same check for Claude Code, Cursor and Windsurf, so
+  the editor can fix its own work and check again until it passes.
+- **Spacing reads the grid people use.** Values are weighted by how often they
+  appear; hairlines and one-offs no longer set the base. stripe.com reads as a
+  4px grid (it read 2px), gov.uk as its documented 5px scale.
+- **A new visual preview**: the measured system as a specimen, with the
+  site's real colours, type, spacing, corners, buttons, contrast and Slop Score,
+  in light and dark.
+- **A one-line credit** in DESIGN.md and the Tailwind files; `--no-credit`
+  leaves it out.
+- `designlang/slop` export for the scoring engine, and an MCP registry entry.
+
+## [13.3.2] — 2026-09-23
+
+**The live demo reads sites again.**
+
+- **Fixed: every live read on designlang.app hung on "walking the DOM"**
+  until the function was killed. In the single-process Chromium that runs
+  on serverless, a screencast still running when CSS coverage was read
+  deadlocked `stopCSSCoverage`. The screencast now stops once the page has
+  settled, before coverage is read. Only callers that pass
+  `onScreencastFrame` are affected; the CLI never ran a screencast.
+- **Website:** results are cached again, so repeat reads and the suggestion
+  chips are served without launching a browser.
+
+## [13.3.1] — 2026-09-23
+
+**Faster extraction, and the live demo no longer hangs.**
+
+- **Up to 30s faster on busy pages.** The wait for the network to go quiet
+  had no cap, so Playwright's 30s default applied, and pages with analytics
+  beacons or polling never go quiet. duolingo.com and paypal.com spent 30s of
+  every run there. It is now capped at 5s. On the benchmark sites that were
+  slow or failing, the median run went from 18.7s to 10.1s with no failed
+  runs, and calendly.com and pinterest.com finish instead of timing out.
+- **Website:** a live read on `/watch` gets 300s instead of 60s, and one
+  that dies mid-stream shows an error instead of "reading…" forever.
+- **Releases** publish through npm trusted publishing (OIDC). No token.
+
+## [13.3.0] — 2026-09-15
+
+**Ship it where people run it: releases, installs, agents and CI.**
+
+Extraction was already strong; what failed people was everything around it.
+npm `latest` sat three months behind the repo, `npm install` downloaded a
+browser that CI and Docker can't, the MCP server couldn't extract a URL, and
+every failure exited `1`.
+
+**Releases**
+
+- **npm publishes from CI on every `vX.Y.Z` tag**, with provenance. A tag that
+  doesn't match `package.json` fails the release.
+
+**Install**
+
+- **No browser download at `npm install`.** Run `designlang install-browser`
+  (`--with-deps` on bare Linux) to fetch the Chromium matching the bundled
+  Playwright.
+- **One launcher everywhere.** All 13 launch sites try the bundled Chromium,
+  then system Chrome, then fail with an error that names the fix.
+
+**MCP server v2**
+
+- **Extract live URLs as jobs.** `extract_design` returns a job id;
+  `get_job_status`, `list_jobs`, `cancel_job`.
+- **Read, diff, lint and export by job id:** `get_tokens`, `get_colors`,
+  `get_typography`, `get_components`, `compute_drift`, `get_findings`, and
+  `export` (dtcg, tailwind, shadcn, figma, css, design-md).
+- **Conformance.** An `initialize` without `protocolVersion` is served on the
+  default revision instead of rejected (#182, #183); `serverInfo.version` is the
+  package version (it said 7.0.0); `import 'designlang/mcp'` resolves (the export
+  pointed at a missing file).
+- The folder-backed tools and resources are unchanged.
+
+**Exit codes**
+
+| Code | Meaning |
+|---|---|
+| `0` | Success |
+| `1` | Drift over threshold (`drift`, `ci`, `lint`) |
+| `2` | Extraction failed: page error, bad input, no browser |
+| `3` | Navigation timeout: retryable |
+
+**GitHub Action**
+
+- **Installs the designlang version it was tagged with**, then the browser.
+- **One PR annotation per changed token**, escaped, since values come from the
+  audited site.
+- **Says why a job failed**: drift, extraction failure or timeout.
+- Fixed: with zero changes, `changed-count` was written as `0` twice, which broke
+  the `changed` output.
+
+**Extraction accuracy** — found by a new head-to-head benchmark (`bench/`)
+
+- **`--json` output was truncated at 64KB when piped.** `designlang https://gov.uk --json | jq`
+  received 65,536 of 70,583 bytes. The CLI now exits only after stdout has
+  flushed; `drift --json` too.
+- **Body font counts only where text renders.** `<meta>`, `<link>` and other
+  head elements carry the browser default (Times) without drawing anything, which
+  made Times dropbox.com's body font. Code faces (plexMono, commitMono, Source
+  Code Pro) are labelled `mono` and sort after the text faces, so syntax
+  highlighting no longer outvotes the body font. `typography.families[].usage`
+  gains `other` and `mono`.
+- **Themes, Tailwind and CSS vars give the body slot to the most used body
+  family** and never overwrite it (supabase's Tailwind `body` had become Source
+  Code Pro).
+- **Brand colour is ranked by chroma, repetition and painted area**, not decided
+  by one call-to-action button. Near-black and near-white can't win on volume,
+  one full-page background can't win on area, and the browser's default link
+  colours are ignored. Fixes gov.uk, atlassian, discord, mailchimp, duolingo and
+  framer.
+
+**Breaking**
+
+- The Action's `fail-on-change` now defaults to `true`. Pass `false` to keep
+  report-only behaviour.
+- Extraction failures exit `2` or `3` instead of `1`.
+- A fresh install needs `designlang install-browser` or a system Chrome.
+
+## [13.2.0] — 2026-08-31
+
+**Depth pass on extraction: the inventories become systems.**
+
+Four groups of tokens were being reported as flat lists — every font size, every
+shadow string, every max-width — leaving the reader to infer the system. Now the
+system itself is extracted, and four real bugs fell out along the way.
+
+**Typography**
+
+- **Modular ratio inference** — fits the scale against the eight standard ratios
+  with a power penalty (without one, a minor second explains any scale by raising
+  itself to the 4th) and reports fit, ladder coverage and anchor, or refuses to
+  name a ratio at all.
+- **Named scale** — every step gets a usable role. Heading tags claim their own;
+  `display` is reserved for the largest step on the page.
+- **Fluid type** — computed styles resolve `clamp()` to a single px value at the
+  capture viewport, so a site's responsive ramp was invisible. Authored fluid
+  declarations are now harvested off the stylesheets (cross-origin sheets
+  included) and parsed into min/max px — flagging clamps whose preferred term
+  carries no viewport unit and therefore never scale.
+- **Measure** — characters per line for body copy, measured from real line boxes
+  via a Range over each prose element rather than from the paragraph's container
+  width, with a narrow/comfortable/wide verdict and a confidence level.
+
+**Elevation**
+
+- **Multi-layer shadows parse correctly.** `0 1px 2px …, 0 10px 15px -3px …` —
+  what Tailwind and most design systems emit — was parsed as one shadow, sweeping
+  offsets across every layer, so blur, offset and spread were wrong for most real
+  sites.
+- **An elevation ladder**, deduped from the raw set, with per-shadow tint
+  (neutral vs brand-coloured, hue and alpha) and a redundancy figure.
+
+**Layout**
+
+- **The layout system** — content column width and gutters (read from rendered
+  width, so percentage and clamp() containers count), the column count the grids
+  agree on weighted by governed area, the vertical rhythm full-bleed sections use,
+  a numeric gap ladder, and fluid max-width declarations. A genuinely full-bleed
+  page is reported as such, with the widest constrained block inside it.
+
+**Color**
+
+- **Tonal ramps** — a 50–950 ladder per role plus the dominant neutral, generated
+  in OKLCH so the steps are perceptually even, with the site's own colour keeping
+  its rung.
+- **Semantic pairs** — surfaces and action colours paired with the foreground that
+  actually reaches contrast on them, with ratio and WCAG level. A colour the site
+  already uses for text wins; black or white is a marked fallback.
+- **Area-weighted dominance** — colour usage counted elements, so two hundred 16px
+  icons outranked a hero background. Backgrounds now accumulate painted area.
+
+### Fixed
+
+- **Shadow tokens overwrote each other.** css-vars, DTCG tokens and the Tailwind
+  config keyed shadows by size label, so a site with two `md`-band shadows emitted
+  one and silently dropped the other. They key off the elevation ladder now.
+- **`semantic.typography.body` emitted the headline size**, reading `scale[0]` —
+  the largest size, since the scale is sorted descending.
+- **`semantic.shadow.elevated` pointed at `sh0`**, the faintest hairline on the
+  page, rather than a mid rung of the ladder.
+- **`layout.gaps` was string-sorted**, ranking `'10px'` before `'4px'`.
+
+## [13.1.0] — 2026-08-24
+
+**Design DNA — a measured design space, so "these look similar" stops being an opinion.**
+
+Every other feature in designlang answers *what* a design uses. `dna` answers
+**where it sits**. It reduces an extracted design to 30 deterministic features
+across five axes — colour, type, space, shape, motion — and ranks it against a
+corpus of real design systems.
+
+```bash
+designlang dna raycast.com          # → nearest systems, per-axis percentiles, outliers
+designlang dna-corpus a.com b.com   # → build your own reference frame
+```
+
+- **`designlang dna <url>`** — emits `*-dna.json` (vector, raw measurements,
+  neighbours, percentiles) and `*-dna.md` (a readable report: where it sits per
+  axis, its nearest design systems and what separates them, and the features
+  that make it look the way it does).
+- **`designlang dna-corpus <urls...>`** — extracts several sites and writes the
+  corpus that `dna` ranks against. Ships with an 8-system default corpus.
+- **`designlang grade`** now prints the nearest design system beside the letter,
+  when a corpus is available. A grade with no reference frame is half a claim.
+
+Honesty constraints, enforced by tests rather than convention:
+
+- A feature the page never exposed stays `null` — distance skips it rather than
+  substituting a midpoint that would silently move the design in the space.
+- Every distance reports how many features backed it; every percentile names its
+  corpus and size; the report warns when coverage was partial.
+- `FEATURE_ORDER` and the normalization ranges are frozen per vector version. A
+  corpus built for a different version is rejected, not quietly compared against.
+
+### Fixed
+
+- **Subcommand options were silently ignored.** The root command declares both a
+  positional `<url>` and `-o/--out`, which made Commander claim any option typed
+  after a subcommand for the root — so `designlang grade <url> -o <dir>` (and
+  every other subcommand's `-o`, `-n`, …) was dropped and output always landed in
+  `./design-extract-output`. Fixed with `enablePositionalOptions()`; this also
+  resolves three long-failing PDF renderer tests.
+
+
+## [13.0.0] — 2026-06-25
+
+**Live Extraction Theatre — watch the real browser read a site, on the website, and a 3× bigger gallery.**
+
+The website now *shows* the work instead of describing it: paste a URL and watch
+a real headless Chromium open the page and read its whole design system, live.
+
+- **Live Extraction Theatre.** A split stage — the real browser on the left, the
+  design system assembling itself on the right as palette, type, spacing and
+  motion lift off the page. Driven by the *actual* extraction: the browser's CDP
+  screencast is streamed frame-by-frame over the existing NDJSON `/api/extract`,
+  interleaved with the real `stage`/`token` events.
+  - New `src/screencast.js` — a throttled, capped, injectable wrapper over
+    `Page.startScreencast` (acks every frame, caps frames + duration). Threaded
+    through `crawlPage` as an opt-in `onScreencastFrame` hook; runs over the load
+    + auto-interact window and never breaks extraction.
+  - New opt-in `theatre` flag on `/api/extract` interleaves `{type:'frame'}`
+    events. **Fully backwards-compatible** — every token-only consumer is
+    untouched.
+  - **Record + replay** (`website/lib/reel.js`): a fresh run's frames are
+    recorded to Blob keyed by URL hash; cached runs replay them (merged with the
+    token paint via a compressed timeline) so a cache hit still looks live with
+    no second browser. A `replayOnly` flag lets the homepage hero autoplay a reel
+    without ever launching a browser.
+  - Pure, tested core: `theatre-reducer.js`, `reel.js`, `screencast.js`,
+    `theatre.js`. UI: `BrowserStage`, `SystemRail`, `StageTicker`, `Theatre`;
+    `prefers-reduced-motion` safe.
+- **Homepage hero + big `/watch`.** The "try it" hero autoplays a flagship reel;
+  submitting your own URL opens the dedicated, **full-screen `/watch`** page that
+  runs the live read big — and **below the stage shows every file it extracted**
+  (DTCG tokens, Tailwind, Figma variables, shadcn, CSS vars, brand book, motion,
+  voice…) in a browseable viewer with a one-click `.zip`. `/watch` takes
+  `?u=<url>` and has its own OG card; permalinks gain a "▶ watch it extract" link.
+- **Gallery 13 → 37, all with real brand books.** 24 more recognizable sites
+  (Supabase, Raycast, Framer, Resend, Clerk, Cal, Discord, Netflix, Duolingo,
+  Coinbase, Loom, Webflow, Postman, Replit, Railway, Render, Mintlify, PostHog,
+  Sentry, Perplexity, Ramp, Retool, PlanetScale, v0), each **extracted for real**
+  — every card opens a full pre-rendered brand book (same 30+ artefacts as the
+  original 13), graded on a real run. New industry-tag filter, grade sort,
+  per-card grade pills, and a "▶ watch" link into the Theatre.
+
+## [12.24.0] — 2026-06-22
+
+**Measured clone fidelity — the only clone score that covers motion, and a shareable gallery to publish it.**
+
+Cloning tools all *claim* "pixel-perfect"; none of them measure it, and none of
+them look at motion. This release closes that gap.
+
+- **`designlang fidelity <original> --clone <url>`.** Scores a clone against the
+  site it was cloned from and returns one honest number. **Visual:** full-page
+  screenshots of each, pixel-diffed (reusing `verify`'s letterbox diff).
+  **Motion:** `extractMotion()` on both sides, compared across feel, durations,
+  easings, springs, keyframe kinds, scroll-linked motion, and choreography/
+  stagger — the half every other cloner drops. The two blend into a 0–100 score
+  + letter grade, with a **ranked correction plan** (`expectedGain`-sorted) that
+  prescribes the next edits. `--min` gates CI; `--motion-runtime` captures real
+  runtime durations + choreography on both sides. Outputs `fidelity.md`,
+  `fidelity.json`, a shareable `fidelity-card.svg`, and a `fidelity-diff.png`
+  heatmap. New pure, unit-tested modules under `src/fidelity/`
+  (`motion-fidelity.js`, `correction-plan.js`, `index.js` combiner + closed-loop
+  driver) and `src/formatters/fidelity-report.js`.
+- **`designlang gallery [dir]`.** Scans a directory for `fidelity.json` reports
+  and builds a deployable static site: an index of score cards (best-first, with
+  summary stats) plus a permalink page per clone — each embedding the SVG score
+  card and OG/Twitter tags, so a shared link unfurls the measured number. New
+  modules `src/gallery/` (`index.js` model + builder, `load.js` report loader)
+  and `src/formatters/gallery.js`. `--title`, `--base-url`.
+- **`designlang clone --fidelity`.** The clone command can now grade itself:
+  after generating the Next.js starter it rebuilds the components from the
+  tokens, pixel-diffs them against the live site, and drops `FIDELITY.md` +
+  `fidelity.json` + `fidelity-card.svg` + a ranked correction plan into the
+  project. Verified end-to-end — the generated clone builds with `next build`
+  and scores against the running site via `designlang fidelity`.
+- **Fixed `-o/--out` on `clone`, `verify`, and `visual-diff`.** The root command
+  greedily consumed `-o` and a sub-level default masked the override, so these
+  silently wrote to their default directory. New `resolveOut()` helper resolves
+  the output directory correctly (explicit sub value → root value if actually
+  passed → fallback).
+- **40 new unit tests** across motion fidelity, the correction-plan/loop, report
+  and gallery formatters, the report loader, and CLI registration.
+
+## [12.23.0] — 2026-06-18
+
+**Whole-site design system — synthesize one canonical system across every page, not just the homepage.**
+
+- **`designlang site <url>`.** Crawls a site's canonical pages (home, pricing,
+  docs, blog, about, product…) and synthesizes a single de-duplicated design
+  system. Tokens are elected by *coverage* — the share of pages that use them —
+  so a colour on every page is canonical/site-wide while a one-off is flagged
+  page-local. Deterministic and free; no API key. `--max-pages` (default 6)
+  bounds the crawl. New modules `src/site.js` (orchestrator) and
+  `src/site-synthesis.js` (pure, unit-tested engine).
+- **OKLab colour clustering.** Perceptually-identical swatches (`#ffffff` vs
+  `#fefefe`) merge into one canonical representative, unioning their coverage.
+- **Coverage map + consistency grade.** Two new reports:
+  `*-site-coverage.md` tags every token 🟢 site-wide / 🟡 section /
+  🔴 page-local with the pages that use it; `*-site-consistency.md` scores a
+  0–100 consistency grade (weighted per-category, usage-on-shared-tokens) with
+  a letter and an off-system outlier table. `*-site-system.json` carries the
+  canonical tokens + coverage + drift.
+- **Whole-site pack.** The standard emitters (DTCG, Tailwind, shadcn, CSS
+  variables, `*-design-language.md`) now run on the **canonical** system for the
+  `site` command — so the tokens you ship represent the whole site.
+
+**Claude plugin fixed.**
+
+- Manifests were frozen 12 releases behind (`12.10.1`). Synced to current and
+  added a version-sync guard (`npm run check-plugin` + a test) so it can't drift
+  again.
+- Exposed three commands that existed in the CLI but were never wired into the
+  plugin: **`/site`**, **`/studio`**, **`/verify`** (eight → eleven).
+
+## [12.22.0] — 2026-06-15
+
+**Motion Lang v3 — capture what actually moves, not just what the CSS declares.**
+
+- **Runtime motion capture (`--motion-runtime`).** Drives the live page (load →
+  staged scroll → hover → focus) and reads `document.getAnimations()` to record
+  the animations & transitions the browser *actually* runs: real durations,
+  delays, easing, and the elements they target. Opt-in (also enabled by
+  `--full`); best-effort and never breaks extraction. New module
+  `src/extractors/motion-runtime.js`.
+- **Choreography & stagger detection.** `src/extractors/motion-choreography.js`
+  finds orchestrated sequences — sibling elements animating on the same trigger
+  with a near-constant delay step — and emits timeline-shaped recipes with the
+  real `staggerMs`, element count, and a collapsed selector pattern.
+- **Scroll recipes.** Scroll-triggered motion is classified into reusable
+  `parallax` / `reveal` / `pin` recipes.
+- **Emitter fidelity.** `*-motion-tokens.json` gains `choreography`, `scroll`,
+  and observed-duration blocks. The Framer Motion `stagger` variant and a new
+  GSAP `stagger()` helper now use the **real captured stagger** instead of a
+  heuristic guess when runtime data is present. All emitters degrade cleanly
+  with no runtime data.
+- **Studio Motion tab.** The local studio gains a Motion panel: easing curves
+  drawn as SVG (springs styled distinctly), duration chips, and runtime
+  choreography + scroll recipes — click a curve to preview its timing, play a
+  sequence to see the real stagger.
+
+## [12.21.0] — 2026-06-14
+
+**Studio craft pass — the preview is now an intentional specimen, not a scatter of placeholders.**
+
+- **Composed preview.** The component wall is rebuilt as a real design-system
+  specimen with deliberate rhythm: a masthead, a centered hero using the site's
+  *own* strongest heading + top CTA verbs, labeled **Color** and **Type**
+  foundations, then Buttons, Inputs, Status, In-context cards, and a metrics
+  strip — each under a clear section eyebrow. The rebuilt-Page tab uses the same
+  crafted components. Copy is honest product language, never lorem.
+- **Harmonised color derivation.** `deriveTokens` now guarantees a legible
+  surface/text pair (mislabeled near-equal colors no longer slip through),
+  filters greys out of accent selection so a neutral is never promoted to the
+  brand color, deepens a near-invisible accent just enough to read on the
+  surface, and keeps secondary text above a legibility floor.
+- **Calmer chrome.** Quieter hairlines, consistent 30px rounded controls,
+  pill tab group and segmented light/dark — the editor frame recedes so the
+  extracted system is the focus.
+
+All of this lives in the shared studio engine, so the CLI and the website
+`/studio` get it identically.
+
+## [12.20.0] — 2026-06-14
+
+**Studio gains one-click dark mode.**
+
+- **Light / Dark toggle** in the studio — generates a tasteful dark variant
+  from the extracted light tokens: surface drops to a near-black tinted toward
+  the brand hue, text lifts to near-white, and muted / border / card are
+  recomputed so the system stays coherent. The **brand accent is preserved**
+  (lightened only if it would vanish on dark), and type, shape, spacing and
+  motion carry over unchanged. Contrast grading recomputes live, your inspector
+  edits layer on top of either theme, and the chosen theme is encoded in the
+  shareable URL. Pure, shared `deriveDark()` in `src/studio-tokens.js` (new
+  unit tests included), so the CLI and website studios stay in lock-step.
+
+## [12.19.0] — 2026-06-14
+
+**`studio` becomes a living design-system editor — and ships on the website.**
+
+Until now `designlang studio` was a read-only viewer: editorial swatches you
+could copy, static type specimens. This release turns it into a real
+playground — and brings the exact same experience to the web.
+
+- **`designlang studio`** — a local, interactive studio over the latest
+  extraction. An **inspector** (color pickers + the extracted palette, type,
+  shape, spacing, motion) writes a small set of `--p-*` CSS variables; a
+  **tabbed live preview** — a wall of real components (nav, buttons, form,
+  cards, badges, alert, type specimen) and a **rebuilt page** assembled from the
+  extraction's reading order — restyles instantly because everything renders off
+  those variables. Edit a token, watch the whole system move.
+
+  - **Live WCAG contrast grading** under every color (text-on-surface,
+    accent-on-surface, label-on-accent) updates as you edit — AAA / AA / AA-large
+    / fail, in real time.
+  - **Paper / white / dark backdrops** to judge components on any canvas, an
+    **edit counter**, and smooth token-driven transitions.
+  - **Export** the edited system as DTCG tokens, CSS variables, or a Tailwind
+    theme (zero-dependency client-side downloads), and **share via URL** — edits
+    are encoded as deltas in the location hash, so a tweaked variant is just a
+    link.
+
+- **`/studio` on the website** — paste any URL and the same studio opens right
+  in the browser: it extracts the live design language and embeds the editable
+  studio in a framed viewport. Shareable via `?url=`; counts against the same
+  free 2/day demo budget as the extractor.
+
+- **Internals** — the token-derivation engine is now a pure, dependency-free
+  module (`src/studio-tokens.js`) shared by the CLI and the website route, so
+  both surfaces stay in lock-step. New unit tests cover derivation, the WCAG
+  contrast math, and the rendered studio document.
+
+## [12.18.0] — 2026-06-12
+
+**`verify` closes the loop — designlang now *proves* its extraction with a fidelity score.**
+
+Every release so far *read* a design system and emitted artifacts. None proved
+the artifacts could rebuild the source. `verify` does exactly that.
+
+- **`designlang verify <url>`** — extracts the design, then for each detected
+  component (button + card in v1) rebuilds a clone styled **only** by the
+  extracted tokens (every visual property snapped to its nearest token; colours
+  matched in CIE-Lab ΔE space), renders it, and **pixel-diffs** it against the
+  live component. Emits a **0–100 fidelity score**, a per-token-family
+  attribution of where information was lost, and a `verify.html` triptych
+  (original │ rebuilt-from-tokens │ loss heatmap) per component, plus
+  `verify.json`. `--min <score>` exits non-zero for CI gating.
+
+  The score is honest by construction: a component not on the page is `n/a`
+  (excluded, never a silent 100), and a property with no matching token is
+  `unmapped` — counted as loss and surfaced in the attribution, so a weak
+  extractor *lowers* the score rather than hiding behind it. Size mismatches are
+  letterboxed, never stretched.
+
+  Adds `pixelmatch` + `pngjs` as dependencies. New modules under `src/verify/`
+  (`tokens`, `restyle`, `render`, `diff`, `index`) are isolated and unit-tested.
+
+## [12.17.0] — 2026-06-12
+
+**motionlang adds two more emitters — GSAP and the framework-free Web Animations API.**
+
+The motion language already shipped to Framer Motion, Motion One, plain CSS
+and Tailwind. This release covers the two most-requested remaining targets:
+GreenSock and the browser-native Web Animations API.
+
+- **GSAP preset (`<host>-motion.gsap.js`)** — registers the page's extracted
+  cubic-bezier curves as named `CustomEase`s (so the site's exact feel is
+  reproducible), exposes duration presets in seconds, and ships `gsap.from()`
+  reveal helpers (`fadeIn` / `slideUp` / `scaleIn` / `pop`). When the page
+  uses scroll-/view-timeline, a `revealOnScroll()` ScrollTrigger batch helper
+  is emitted too. `registerEases(gsap)` wires the CustomEases in one call.
+
+- **Web Animations API preset (`<host>-motion.waapi.js`)** — zero dependency,
+  runs on the browser-native `Element.animate()`. WAAPI accepts cubic-bezier
+  easing strings verbatim, so the extracted curves are reproduced *exactly*
+  (no spring approximation). Emits `easings`, `durations`, keyframe arrays
+  reconstructed from on-page `@keyframes`, and `fadeIn` / `slideUp` / `scaleIn`
+  helpers that return the live `Animation` and honour `prefers-reduced-motion`
+  automatically.
+
+  Both surface as live copy/download cards on the motionlang analyzer at
+  designlang.app/motion.
+
+## [12.16.0] — 2026-06-06
+
+**motionlang grows two framework-agnostic emitters + the website PDF download is fixed.**
+
+The motion language already shipped to Framer Motion and Motion One. This
+release covers the two surfaces that needed no framework at all — plain CSS
+and Tailwind — and fixes the brand-book PDF download on the website.
+
+- **Motion CSS (`<host>-motion.css`)** — drop-in stylesheet: `--duration-*`
+  and `--ease-*` custom properties from the live page, reusable `@keyframes`
+  (`fade-in` / `slide-up` / `scale-in` / `pop`, plus any on-page `@keyframes`
+  reconstructed from their real steps), `.mo-*` utility classes wired to the
+  vars, and a `prefers-reduced-motion: reduce` guard so motion degrades to
+  none for users who ask for it. No build step, no framework.
+
+- **Tailwind motion preset (`<host>-motion.tailwind.js`)** — a require-able
+  `theme.extend` block mapping the extracted timing onto Tailwind's own
+  scales: `transitionDuration`, `transitionTimingFunction` (incl. a `spring`
+  curve when an overshoot bezier is detected), `keyframes` and `animation`
+  utilities (`animate-slide-up`, …). Merge into `tailwind.config` and use
+  class names instead of magic numbers.
+
+  Both are exposed through `designlang/api` as the `motion-css` and
+  `motion-tailwind` renderer ids, alongside the existing `framer-motion` and
+  `motion-one` emitters.
+
+- **Website: brand-book PDF download fixed.** Downloads sometimes produced a
+  file that wouldn't open. Root cause: the streaming extractor wrote its
+  Blob cache fire-and-forget *after* the response closed, so on serverless
+  the write was killed before completing — leaving `/api/pdf/<hash>` with no
+  cached design and returning a 404 JSON body that the browser dutifully
+  saved as `host-brand.pdf`. The cache write is now awaited before the
+  stream closes, and the download button fetches + validates the response is
+  actually a PDF before saving (and surfaces an error instead of writing a
+  broken file).
+
+## [12.15.0] — 2026-05-21
+
+**motionlang — motion becomes a first-class extractable + shippable artefact.**
+
+The motion extractor already captured durations, easings and keyframes,
+but they only landed as a flat `motion-tokens.json` nobody opened. This
+release turns extracted motion into something you can see, ship and
+hand to a framework.
+
+- **Motion Lab (`<host>-motion.html`)** — a self-contained, dependency-free
+  interactive page. Every extracted easing curve is drawn as a real
+  cubic-Bezier path with a dot riding it at that exact timing function;
+  every duration shown as a pulsing bar timed to its real `ms`; every
+  `@keyframes` block replayed. Open it in any browser.
+
+- **Framer Motion presets (`<host>-motion.framer.js`)** — ready-to-import
+  `easings` (cubic-bezier arrays ranked by on-page frequency), `durations`
+  (seconds), `transitions` (`base` / `fast` / `slow` / `spring`) and
+  `variants` (`fade` / `slideUp` / `scaleIn` / `stagger`) — all wired to
+  the extracted timing. Framer Motion is the dominant React animation
+  library, so this is the highest-leverage motion emitter.
+
+- **Website Motion Lab** — every `/gallery/[slug]` brand page now renders
+  an interactive Motion Lab section: easing curves drawn in the extracted
+  brand colour, dots riding tracks, play/pause, and a link to the full
+  standalone page.
+
+- **Mobile navbar fix** — the hamburger and Install CTA no longer squish
+  together below 640px.
+
+Both emitters are exposed through the public `designlang/api` as the
+`motion-lab` and `framer-motion` renderer ids (plus `agent-prompt`).
+
+## [12.14.0] — 2026-05-17
+
+**Real downloadable PDFs everywhere + a one-shot agent prompt every AI can paste.**
+
+Two big shipping themes: every extraction now produces a real
+print-ready PDF on demand (not just an HTML brand book), and every
+extraction writes a self-contained agent prompt that drops into any
+LLM — Claude, GPT, Gemini, Cursor, Windsurf, v0.
+
+- **`--pdf` flag in the main `extract` command** — renders the
+  brand-book HTML to a 13-chapter PDF (chapter bookmarks, running
+  footer, embedded fonts, selectable text). Verified ~440KB per brand.
+
+  ```bash
+  npx designlang stripe.com --pdf --paper letter --landscape
+  ```
+
+- **One-shot agent prompt (`<host>-AGENT.md`)** — a single file you
+  paste into any AI agent. Includes colour roles, type, spacing, radii,
+  motion, voice (tone / pronoun / CTA verbs / real headlines),
+  component anatomy, WCAG score, 7 build rules ("never invent a hex",
+  "snap spacing to scale", etc.), and a manifest of every other
+  artefact designlang produced for context.
+
+- **Server-side PDF endpoint** — `GET /api/pdf/<hash>` renders the
+  cached extraction's brand book to PDF via the same Browserless /
+  Chromium path the `/api/extract` route uses. Cached for an hour on
+  CDN edge with 24h stale-while-revalidate.
+
+- **Website UI** — `/gallery/[slug]` hero CTA is now
+  `Download brand book PDF`; new full-width "Agent prompt" section
+  with a `Copy NN.NKB prompt` button. Post-extraction share row gains
+  `Download brand PDF` and `Copy agent prompt`.
+
+- **Pre-rendered static assets** — all 8 featured brand books in
+  `website/public/gallery/<slug>/` now include the new `.brand.pdf`,
+  `-AGENT.md`, `-reset.css`, `-gradients.css/.json` files so the
+  static gallery has working downloads from minute one.
+
+## [12.13.0] — 2026-05-16
+
+**Six new emitters + a public programmatic API.**
+
+Every extraction now writes five additional first-class files, and downstream
+tools can wire into the engine through a stable surface.
+
+- **Tailwind v4 (`<host>-tailwind-v4.css`)** — CSS-first `@theme {}` block
+  with the full HSL colour scales, neutrals, type, spacing, radii, shadows
+  and motion. Parallel to the v3 `tailwind.config.js`, so v4 users get a
+  drop-in file.
+- **TypeScript token types (`<host>-tokens.d.ts`)** — strict literal
+  unions for `ColorRole`, `ColorHex`, `FontFamilyToken`, `FontWeightToken`,
+  `SpacingToken`, `RadiusToken`, `DurationToken`, `EasingToken` plus a
+  `DesignTokens` roll-up interface. Component props typed against the real
+  extracted brand, not generic `string`.
+- **Brand-aware CSS reset (`<host>-reset.css`)** — modern reset wired to
+  the extracted background / foreground / links / accent / selection.
+  Honours `prefers-reduced-motion`.
+- **Gradients (`<host>-gradients.css` + `.json`)** — surfaces every
+  extracted gradient as `:root --grad-N` vars plus `.grad-N` background
+  and `.grad-text-N` background-clip utility classes.
+- **`--palette <n>` flag** — compresses noisy 60–200-colour extractions
+  to N perceptually-distinct tokens via weighted LAB-space k-means.
+  Returns cluster medoids — never invents a hex that wasn't on the page.
+  Verified: stripe.com 29 → 8.
+
+**Public programmatic API at `designlang/api`.**
+
+A frozen surface other packages, scripts and AI agents can import without
+reaching into internal modules.
+
+```js
+import { extract, render, renderAll, RENDERERS } from 'designlang/api';
+
+const design = await extract('https://stripe.com', { palette: 8 });
+const tailwind = render('tailwind-v4', design);
+const files = renderAll(design); // { 'stripe-com-tokens.d.ts': '...', ... }
+```
+
+`package.json` now exposes:
+- `designlang`         — main entry
+- `designlang/api`     — the new public API (19 renderer ids)
+- `designlang/mcp`     — the existing MCP server entry
+
 ## [12.12.0] — 2026-05-15
 
 **Website launch — designlang.app, fully rebuilt.**

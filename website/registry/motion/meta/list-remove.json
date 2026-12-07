@@ -1,0 +1,64 @@
+{
+  "name": "List remove",
+  "component": "ListRemove",
+  "group": "Lists",
+  "no": 90,
+  "summary": "A removed row fades where it was while the rows below glide up over it to close the gap. No height is animated, only transforms and opacity.",
+  "access": "A plain list, named. The row that is leaving is inert. If focus was inside it, focus goes to the row that took its place, or the one above if it was the last, or the list itself if it was the only one. The count in the demo is a status line.",
+  "reduced": "The row goes and the others take its place at once.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "fade", "label": "Row fades", "kind": "curve", "duration": "$fadeDuration", "easing": "linear", "from": "opacity 1, scale 1", "authority": "Common practice: a leaving row fades in about 120ms, well inside the time the gap takes, because the person has already decided it should go" },
+    { "key": "close", "label": "Gap closes", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "200ms is common practice for a gap closing: long enough to see where the rows went, short enough to do twenty times. The curve is Material 3 standard, its curve for things that move and stay" }
+  ],
+  "controls": [
+    { "prop": "fadeDuration", "label": "Row fades, ms", "type": "range", "min": 40, "max": 600, "step": 10, "default": 120 },
+    { "prop": "duration", "label": "Gap closes, ms", "type": "range", "min": 80, "max": 800, "step": 10, "default": 200 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.2, 0, 0, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* CSS alone has to animate the row's height. A grid row from 1fr to 0fr",
+      "   does it without knowing the height; the component avoids it with FLIP. */",
+      ".row {",
+      "  display: grid;",
+      "  grid-template-rows: 1fr;",
+      "  transition:",
+      "    grid-template-rows {{duration}}ms {{easing}},",
+      "    opacity {{fadeDuration}}ms linear;",
+      "}",
+      ".row > * { overflow: hidden; min-height: 0; }",
+      ".row[data-gone] {",
+      "  grid-template-rows: 0fr;",
+      "  opacity: 0;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .row { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence initial={false} mode=\"popLayout\">",
+      "  {items.map((item) => (",
+      "    <motion.li",
+      "      key={item.id}",
+      "      layout",
+      "      exit={{ opacity: 0, scale: 0.98, transition: { duration: {{fadeDuration|s}}, ease: \"linear\" } }}",
+      "      transition={{ layout: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "    >",
+      "      {item.content}",
+      "    </motion.li>",
+      "  ))}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "<Animated.View",
+      "  layout={LinearTransition.duration({{duration}}).easing({{easing|rn}})}",
+      "  exiting={FadeOut.duration({{fadeDuration}})}",
+      ">",
+      "  {/* the row */}",
+      "</Animated.View>"
+    ]
+  }
+}

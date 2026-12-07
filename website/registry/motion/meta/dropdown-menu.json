@@ -1,0 +1,71 @@
+{
+  "name": "Dropdown menu",
+  "component": "DropdownMenu",
+  "group": "Overlays",
+  "no": 48,
+  "summary": "A menu that opens from the side it is attached to: it slides 6px away from its button and fades in, and goes back the same way in two thirds of the time.",
+  "access": "A menu button and a menu. Enter, Space or the down arrow opens it on the first item and the up arrow on the last; the arrows move and wrap, Home and End jump, a letter goes to the next item starting with it, Enter chooses. Escape, Tab or a choice closes it and focus returns to the button.",
+  "reduced": "It fades in and out and does not slide.",
+  "trigger": "click",
+  "overlay": true,
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, $distance px nearer the button", "authority": "A short slide from the attached side with a fade in 150ms is the shadcn/ui menu on Radix's data-side; the curve is Material 3 standard decelerate" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "opacity 1, in place", "authority": "Common practice: a menu used many times a day closes in about 100ms, two thirds of its entrance, so it never holds up the choice" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 60, "max": 800, "step": 10, "default": 150 },
+    { "prop": "exitDuration", "label": "Exit, ms", "type": "range", "min": 40, "max": 800, "step": 10, "default": 100 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0, 0, 0, 1)", "options": "EASINGS" },
+    { "prop": "distance", "label": "Slide, px", "type": "range", "min": 0, "max": 32, "step": 1, "default": 6 }
+  ],
+  "code": {
+    "css": [
+      "[role=\"menu\"] {",
+      "  opacity: 1;",
+      "  translate: 0 0;",
+      "  transition: opacity {{duration}}ms {{easing}}, translate {{duration}}ms {{easing}};",
+      "}",
+      "/* It starts nearer its button: higher when it hangs below, lower when above. */",
+      "[role=\"menu\"][data-side=\"bottom\"] { --shift: -{{distance}}px; }",
+      "[role=\"menu\"][data-side=\"top\"] { --shift: {{distance}}px; }",
+      "@starting-style {",
+      "  [role=\"menu\"] { opacity: 0; translate: 0 var(--shift); }",
+      "}",
+      "[role=\"menu\"][data-state=\"closed\"] {",
+      "  opacity: 0;",
+      "  translate: 0 var(--shift);",
+      "  transition-duration: {{exitDuration}}ms;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  [role=\"menu\"] { --shift: 0px !important; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence>",
+      "  {open && (",
+      "    <motion.div",
+      "      role=\"menu\"",
+      "      initial={{ opacity: 0, y: side === \"bottom\" ? -{{distance}} : {{distance}} }}",
+      "      animate={{ opacity: 1, y: 0, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "      exit={{ opacity: 0, y: side === \"bottom\" ? -{{distance}} : {{distance}}, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "    />",
+      "  )}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0)",
+      "",
+      "// open",
+      "shown.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "// close",
+      "shown.value = withTiming(0, { duration: {{exitDuration}}, easing: {{easing|rn}} })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  opacity: shown.value,",
+      "  transform: [{ translateY: -{{distance}} * (1 - shown.value) }],",
+      "}))"
+    ]
+  }
+}

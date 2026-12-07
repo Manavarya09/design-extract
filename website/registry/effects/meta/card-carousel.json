@@ -1,0 +1,17 @@
+{
+  "name": "Card carousel",
+  "component": "CardCarousel",
+  "group": "Motion and interaction",
+  "source": { "library": "Cult UI", "component": "3D Carousel" },
+  "summary": "Cards set round a turning ring in 3D: it drifts by itself, far cards fall into shadow, and you can drag it, flick it, or step it with two buttons.",
+  "access": "It is a labelled group with real Previous and Next buttons, reachable by Tab, and the position is announced after each step. The sample cards are decoration and hidden from screen readers; your own cards are read. With reduced motion the ring stands still, cannot be dragged, and the buttons turn it one card at once.",
+  "controls": [
+    { "prop": "count", "label": "Cards", "type": "range", "min": 5, "max": 18, "step": 1, "default": 12 },
+    { "prop": "speed", "label": "Speed, degrees a second", "type": "range", "min": 0, "max": 60, "step": 1, "default": 14 },
+    { "prop": "direction", "label": "Direction", "type": "select", "default": "left", "options": [{ "value": "left", "label": "Leftwards" }, { "value": "right", "label": "Rightwards" }] },
+    { "prop": "tilt", "label": "Lean, degrees", "type": "range", "min": 0, "max": 14, "step": 1, "default": 6 },
+    { "prop": "gap", "label": "Gap, px", "type": "range", "min": 0, "max": 60, "step": 2, "default": 16 },
+    { "prop": "color", "label": "Colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "colorTo", "label": "Second colour", "type": "colour", "default": "var(--ring)" }
+  ]
+}

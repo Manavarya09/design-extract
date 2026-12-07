@@ -1,0 +1,17 @@
+{
+  "name": "Worked answer board",
+  "component": "WorkedAnswerBoard",
+  "group": "Animated components",
+  "own": true,
+  "summary": "A piece of working written out step by step: a line, a drawn brace with its label, a wrong figure struck through and the right one boxed and lit, led by a glowing nib.",
+  "access": "Every step is ordinary text in reading order, and the struck figure is marked up as deleted text, so a screen reader gets the whole working at once. Nothing needs the pointer or keyboard. With reduced motion the finished board is shown and nothing is written or cleared.",
+  "controls": [
+    { "prop": "speed", "label": "Writing speed", "type": "range", "min": 0.4, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "size", "label": "Size", "type": "range", "min": 0.6, "max": 1.6, "step": 0.05, "default": 1 },
+    { "prop": "hold", "label": "Hold when finished, seconds", "type": "range", "min": 0.5, "max": 6, "step": 0.1, "default": 2.4 },
+    { "prop": "loop", "label": "Repeat", "type": "toggle", "default": true },
+    { "prop": "nib", "label": "Glowing nib", "type": "toggle", "default": true },
+    { "prop": "color", "label": "Brace and crossing-out", "type": "colour", "default": "var(--primary)" },
+    { "prop": "accentColor", "label": "Lit box and nib", "type": "colour", "default": "var(--ring)" }
+  ]
+}

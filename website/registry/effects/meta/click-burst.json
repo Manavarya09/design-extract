@@ -1,0 +1,16 @@
+{
+  "name": "Click burst",
+  "component": "ClickBurst",
+  "summary": "A wrapper that throws a short burst of lines, dots, rings or tumbling squares from wherever you click inside it.",
+  "access": "The burst is drawn on one canvas hidden from screen readers, and it never takes a click away from what is underneath. Pressing Enter or Space on a focused control bursts from its centre. With reduced motion there is no burst; the controls work as before.",
+  "controls": [
+    { "prop": "shape", "label": "Shape", "type": "select", "default": "lines", "options": [
+      { "value": "lines", "label": "Lines" }, { "value": "dots", "label": "Dots" }, { "value": "rings", "label": "Rings" }, { "value": "squares", "label": "Squares" } ] },
+    { "prop": "count", "label": "Pieces", "type": "range", "min": 4, "max": 40, "step": 1, "default": 14 },
+    { "prop": "distance", "label": "Distance, px", "type": "range", "min": 30, "max": 220, "step": 5, "default": 90 },
+    { "prop": "duration", "label": "Duration, seconds", "type": "range", "min": 0.3, "max": 2, "step": 0.1, "default": 0.8 },
+    { "prop": "gravity", "label": "Gravity", "type": "range", "min": 0, "max": 2, "step": 0.1, "default": 0.6 },
+    { "prop": "color", "label": "Colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "accent", "label": "Second colour", "type": "colour", "default": "var(--ring)" }
+  ]
+}

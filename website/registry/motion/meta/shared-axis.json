@@ -1,0 +1,77 @@
+{
+  "name": "Shared axis",
+  "component": "SharedAxis",
+  "group": "Layout and shared elements",
+  "no": 85,
+  "summary": "Steps of one flow slide 30px along the same axis: forward, the old step leaves left and the new arrives from the right; back, the reverse. The old fades out before the new fades in.",
+  "access": "The buttons that change the step sit outside the moving region and keep focus. The region is a named group that announces its new content politely; the step that is leaving is inert and hidden from screen readers.",
+  "reduced": "Nothing slides: the old step fades out and the new one fades in, in under 150ms.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "slide", "label": "Slide", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, $distance px to the side it comes from", "authority": "Material 3 shared axis: 30px along x for steps side by side, 300ms on the standard curve" },
+    { "key": "fade", "label": "Fade through", "kind": "curve", "duration": 210, "easing": "cubic-bezier(0, 0, 0, 1)", "delay": 90, "authority": "Material 3 fade through: the outgoing step is gone in the first 30% (90ms of 300) on standard accelerate, and the incoming one fades in over the rest on standard decelerate" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Duration, ms", "type": "range", "min": 100, "max": 1000, "step": 10, "default": 300 },
+    { "prop": "distance", "label": "Distance, px", "type": "range", "min": 0, "max": 80, "step": 1, "default": 30 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "cubic-bezier(0.2, 0, 0, 1)" }
+  ],
+  "code": {
+    "css": [
+      "/* Set --dir on .steps: 1 when going forward, -1 when going back. */",
+      ".steps { display: grid; }",
+      ".step {",
+      "  grid-area: 1 / 1;",
+      "  translate: calc(var(--dir) * -{{distance}}px) 0;",
+      "  opacity: 0;",
+      "  transition:",
+      "    translate {{duration}}ms {{easing}},",
+      "    opacity calc({{duration}}ms * 0.3) cubic-bezier(0.3, 0, 1, 1),",
+      "    display {{duration}}ms allow-discrete;",
+      "  display: none;",
+      "}",
+      ".step.is-current {",
+      "  display: block;",
+      "  translate: 0 0;",
+      "  opacity: 1;",
+      "  transition:",
+      "    translate {{duration}}ms {{easing}},",
+      "    opacity calc({{duration}}ms * 0.7) cubic-bezier(0, 0, 0, 1) calc({{duration}}ms * 0.3);",
+      "}",
+      "@starting-style {",
+      "  .step.is-current { translate: calc(var(--dir) * {{distance}}px) 0; opacity: 0; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .step, .step.is-current { translate: none; }",
+      "}"
+    ],
+    "motion": [
+      "const steps = {",
+      "  enter: (dir: number) => ({ x: dir * {{distance}}, opacity: 0 }),",
+      "  center: { x: 0, opacity: 1, transition: { x: { duration: {{duration|s}}, ease: {{easing|motion}} }, opacity: { duration: {{duration|s}} * 0.7, delay: {{duration|s}} * 0.3, ease: [0, 0, 0, 1] } } },",
+      "  exit: (dir: number) => ({ x: dir * -{{distance}}, opacity: 0, transition: { x: { duration: {{duration|s}}, ease: {{easing|motion}} }, opacity: { duration: {{duration|s}} * 0.3, ease: [0.3, 0, 1, 1] } } }),",
+      "}",
+      "",
+      "<AnimatePresence mode=\"popLayout\" initial={false} custom={dir}>",
+      "  <motion.div key={step} custom={dir} variants={steps} initial=\"enter\" animate=\"center\" exit=\"exit\">",
+      "    {content}",
+      "  </motion.div>",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const slide = { duration: {{duration}}, easing: {{easing|rn}} }",
+      "const x = useSharedValue(0)",
+      "const shown = useSharedValue(1)",
+      "",
+      "// when the step changes; dir is 1 forward, -1 back",
+      "x.value = dir * {{distance}}",
+      "x.value = withTiming(0, slide)",
+      "shown.value = 0",
+      "shown.value = withDelay({{duration}} * 0.3, withTiming(1, { duration: {{duration}} * 0.7, easing: Easing.bezier(0, 0, 0, 1) }))",
+      "",
+      "const style = useAnimatedStyle(() => ({ opacity: shown.value, transform: [{ translateX: x.value }] }))"
+    ]
+  }
+}

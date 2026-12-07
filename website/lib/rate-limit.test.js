@@ -1,6 +1,8 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkRate, _resetRateLimit } from './rate-limit.js';
+import {
+  checkRate, createSemaphore, laneFor, runTimeoutMs, busyResponse, queueLine, _resetRateLimit,
+} from './rate-limit.js';
 
 beforeEach(() => _resetRateLimit());
 
@@ -52,4 +54,34 @@ test('resetAt advances with the first-seen time', () => {
   const { resetAt: a } = checkRate(key, { limit: 3, windowMs: 60000 });
   const { resetAt: b } = checkRate(key, { limit: 3, windowMs: 60000 });
   assert.equal(a, b);
+});
+
+test('semaphore runs up to max, queues the next, refuses past the queue', async () => {
+  const sem = createSemaphore({ max: 2, maxQueue: 1 });
+  const a = await sem.acquire();
+  const b = await sem.acquire();
+  let c;
+  const pending = sem.acquire().then((r) => { c = r; });
+  await Promise.resolve();
+  assert.equal(c, undefined, 'third waits');
+  assert.deepEqual(sem.stats(), { active: 2, queued: 1 });
+  assert.equal((await sem.acquire()).busy, 'full');
+  a.release();
+  await pending;
+  assert.equal(typeof c.release, 'function');
+  assert.deepEqual(sem.stats(), { active: 2, queued: 0 });
+  b.release();
+  c.release();
+  assert.deepEqual(sem.stats(), { active: 0, queued: 0 });
+});
+
+test('semaphore allows one run per user and release is idempotent', async () => {
+  const sem = createSemaphore({ max: 3, maxQueue: 0 });
+  const a = await sem.acquire('u1');
+  assert.equal((await sem.acquire('u1')).busy, 'user');
+  assert.equal(typeof (await sem.acquire('u2')).release, 'function');
+  a.release();
+  a.release();
+  assert.equal(sem.stats().active, 1);
+  assert.equal(typeof (await sem.acquire('u1')).release, 'function');
 });

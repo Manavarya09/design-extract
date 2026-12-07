@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-export default function CopyCmd({ cmd = 'npx designlang stripe.com', hint = '— no install, no account' }) {
+export default function CopyCmd({ cmd = 'npx designlang stripe.com', hint = null }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -27,8 +27,8 @@ export default function CopyCmd({ cmd = 'npx designlang stripe.com', hint = '—
     <button type="button" className="copycmd" onClick={copy} aria-label={`Copy command: ${cmd}`}>
       <span className="copycmd-prompt mono">$</span>
       <span className="copycmd-cmd mono">{cmd}</span>
-      <span className="copycmd-glyph mono" aria-hidden>{copied ? 'copied' : 'copy'}</span>
-      {hint ? <span className="copycmd-hint mono">{hint}</span> : null}
+      <span className="copycmd-glyph" aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
+      {hint ? <span className="copycmd-hint">{hint}</span> : null}
     </button>
   );
 }

@@ -1,0 +1,74 @@
+{
+  "name": "Hide on scroll down",
+  "component": "HideOnScroll",
+  "group": "Drag, gesture and scroll",
+  "no": 147,
+  "summary": "A panel's header slides away as the list is scrolled down and returns as soon as it is scrolled up, or when focus moves into it.",
+  "access": "The panel is a named region with a tab stop, so the arrow keys, Page Down and Space scroll it. The header stays in the page and in the tab order while it is out of sight; moving focus to anything in it brings it back first, and it does not leave while focus is inside. Focus is never moved.",
+  "reduced": "The header is shown or hidden at once, with no slide.",
+  "trigger": "scroll",
+  "reversible": true,
+  "frequency": "every time",
+  "feel": [
+    { "key": "enter", "label": "Return", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "its own height above", "authority": "Common practice: 200ms on ease-out, short because it happens on every change of direction and must not lag the scroll. The 8px threshold keeps a settling wheel from flapping it" },
+    { "key": "exit", "label": "Leave", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "in place", "authority": "The same 200ms ease-out: it leaves no slower than it comes back" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Slide, ms", "type": "range", "min": 60, "max": 800, "step": 10, "default": 200 },
+    { "prop": "easing", "label": "Curve", "type": "select", "options": "EASINGS", "default": "ease-out" },
+    { "prop": "threshold", "label": "Threshold, px", "type": "range", "min": 0, "max": 64, "step": 1, "default": 8 }
+  ],
+  "code": {
+    "css": [
+      ".header {",
+      "  position: sticky;",
+      "  top: 0;",
+      "  transition: translate {{duration}}ms {{easing}};",
+      "}",
+      ".header[data-hidden] { translate: 0 -100%; }",
+      ".header:focus-within { translate: 0 0; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .header { transition: none; }",
+      "}",
+      "",
+      "/* script: on scroll, note where the direction last turned; set",
+      "   data-hidden once the scroll is {{threshold}}px below that point, and",
+      "   remove it once it is {{threshold}}px above. */"
+    ],
+    "motion": [
+      "const { scrollY } = useScroll({ container: panel })",
+      "const [hidden, setHidden] = useState(false)",
+      "const turn = useRef(0)",
+      "",
+      "useMotionValueEvent(scrollY, \"change\", (y) => {",
+      "  const last = scrollY.getPrevious() ?? 0",
+      "  if (Math.sign(y - last) !== Math.sign(last - turn.current)) turn.current = last",
+      "  if (y - turn.current > {{threshold}}) setHidden(true)",
+      "  if (turn.current - y > {{threshold}} || y <= 0) setHidden(false)",
+      "})",
+      "",
+      "<motion.header",
+      "  animate={{ y: hidden ? \"-100%\" : 0 }}",
+      "  transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "  onFocus={() => setHidden(false)}",
+      "/>"
+    ],
+    "reanimated": [
+      "const hidden = useSharedValue(0)",
+      "const last = useSharedValue(0)",
+      "const turn = useSharedValue(0)",
+      "",
+      "const onScroll = useAnimatedScrollHandler((e) => {",
+      "  const y = e.contentOffset.y",
+      "  if (Math.sign(y - last.value) !== Math.sign(last.value - turn.value)) turn.value = last.value",
+      "  const next = y - turn.value > {{threshold}} ? 1 : turn.value - y > {{threshold}} || y <= 0 ? 0 : hidden.value",
+      "  if (next !== hidden.value) hidden.value = withTiming(next, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "  last.value = y",
+      "})",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  transform: [{ translateY: -headerHeight * hidden.value }],",
+      "}))"
+    ]
+  }
+}

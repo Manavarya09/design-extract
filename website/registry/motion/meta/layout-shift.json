@@ -1,0 +1,63 @@
+{
+  "name": "Layout shift",
+  "component": "LayoutShift",
+  "group": "Layout and shared elements",
+  "no": 73,
+  "summary": "When one thing changes size, its siblings glide to their new places on a spring instead of jumping. The layout changes at once; only transforms are animated.",
+  "access": "Nothing is added for the motion: the children keep their own roles and order, and here each filter is a button that says whether it is pressed. Focus stays on the control that was used while it moves.",
+  "reduced": "Everything is in its new place at once.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "move", "label": "Siblings", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's smooth spring (bounce 0) at 0.3 seconds, as stiffness and damping: a layout change should settle without overshoot. Motion's layout animations use the same first, last, invert, play method" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.1, "default": 41.9 }
+  ],
+  "code": {
+    "css": [
+      "/* CSS cannot glide siblings by itself. The View Transitions API can:",
+      "   name each item, then change the page inside",
+      "   document.startViewTransition(() => update()). */",
+      ".chip { view-transition-name: var(--name); /* a name of its own, set inline */ }",
+      "::view-transition-group(*) {",
+      "  animation-duration: {{springMs}}ms;",
+      "  animation-timing-function: {{springLinear}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  ::view-transition-group(*),",
+      "  ::view-transition-old(*),",
+      "  ::view-transition-new(*) { animation: none !important; }",
+      "}"
+    ],
+    "motion": [
+      "const spring = { type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }",
+      "",
+      "<div className=\"flex flex-wrap gap-2\">",
+      "  {filters.map((f) => (",
+      "    <motion.button key={f.id} layout transition={spring} onClick={() => toggle(f.id)}>",
+      "      {/* layout=\"position\": the label travels and is not stretched */}",
+      "      <motion.span layout=\"position\" transition={spring}>",
+      "        {f.label} {chosen.includes(f.id) && f.count}",
+      "      </motion.span>",
+      "    </motion.button>",
+      "  ))}",
+      "</div>",
+      "<motion.ul layout transition={spring}>{/* what comes after */}</motion.ul>"
+    ],
+    "reanimated": [
+      "const glide = LinearTransition.springify().stiffness({{stiffness}}).damping({{damping}})",
+      "",
+      "<View style={{ flexDirection: \"row\", flexWrap: \"wrap\", gap: 8 }}>",
+      "  {filters.map((f) => (",
+      "    <Animated.View key={f.id} layout={glide}>",
+      "      <Pressable onPress={() => toggle(f.id)}>{/* label and count */}</Pressable>",
+      "    </Animated.View>",
+      "  ))}",
+      "</View>",
+      "<Animated.View layout={glide}>{/* what comes after */}</Animated.View>"
+    ]
+  }
+}

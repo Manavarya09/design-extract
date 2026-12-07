@@ -6,19 +6,22 @@ import BrowserStage from './BrowserStage.js';
 import SystemRail from './SystemRail.js';
 import StageTicker from './StageTicker.js';
 import ResultViewer from '../ResultViewer.js';
-import ShareExtractionButton from '../ShareExtractionButton.js';
+import ExtractSpecimen from '../brand/ExtractSpecimen';
+import { livePausedMessage } from '../../../lib/static-site.js';
+import { LIVE_API, apiFetch, paywallFrom } from '../../../lib/api.js';
+import { STRIPE_SAMPLE } from './sample.js';
 
 const STAGE_LABEL = {
-  crawl: 'walking the DOM',
-  colors: 'resolving palette',
-  typography: 'reading type',
-  spacing: 'measuring rhythm',
-  shadows: 'catching shadows',
-  borders: 'tracing radii',
-  components: 'clustering components',
-  regions: 'naming regions',
-  a11y: 'auditing contrast',
-  score: 'scoring system',
+  crawl: 'Loading the page',
+  colors: 'Reading the palette',
+  typography: 'Reading the type',
+  spacing: 'Measuring spacing',
+  shadows: 'Reading shadows',
+  borders: 'Reading radii',
+  components: 'Grouping components',
+  regions: 'Naming page regions',
+  a11y: 'Checking contrast',
+  score: 'Scoring the system',
 };
 
 const SUGGESTIONS = ['stripe.com', 'linear.app', 'vercel.com', 'notion.so', 'figma.com'];
@@ -29,6 +32,8 @@ export default function Theatre({
   compact = false,
   big = false,
   redirectOnSubmit = false,
+  // A recorded read (NDJSON) to play on a loop instead of calling the server.
+  reel = null,
 }) {
   const [state, dispatch] = useReducer(theatreReducer, initialTheatreState);
   const [activeUrl, setActiveUrl] = useState(autoStart || '');
@@ -36,12 +41,16 @@ export default function Theatre({
   const [downloadBusy, setDownloadBusy] = useState(false);
   const inputRef = useRef(null);
   const runningRef = useRef(false);
+  const rootRef = useRef(null);
 
   // When embedded on the homepage we don't run inline — submitting opens the
   // dedicated big /watch page. Elsewhere (the /watch page itself) we run here.
   const go = useCallback((rawUrl) => {
     const url = (rawUrl || '').trim();
-    if (!url) return;
+    if (!url) {
+      if (redirectOnSubmit) window.location.href = '/watch';
+      return;
+    }
     if (redirectOnSubmit) {
       const full = url.startsWith('http') ? url : `https://${url}`;
       window.location.href = `/watch?u=${encodeURIComponent(full)}`;
@@ -72,6 +81,11 @@ export default function Theatre({
   const run = useCallback(async (rawUrl, { replayOnly = false } = {}) => {
     const url = (rawUrl || '').trim();
     if (!url || runningRef.current) return;
+    if (!LIVE_API) {
+      // Built without an API server: the hero stays still, a submit points at the CLI.
+      dispatch(replayOnly ? { type: 'idle' } : { type: 'error', error: livePausedMessage(url) });
+      return;
+    }
     runningRef.current = true;
     setRateLimitMsg(null);
     setActiveUrl(url.startsWith('http') ? url : `https://${url}`);
@@ -79,7 +93,7 @@ export default function Theatre({
 
     let res;
     try {
-      res = await fetch('/api/extract?theatre=1', {
+      res = await apiFetch('/api/extract?theatre=1', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ url, theatre: true, replayOnly }),
@@ -91,9 +105,22 @@ export default function Theatre({
     }
 
     if (!res.ok) {
+      // A replay on page load never asks anyone to sign in or pay: with no cached
+      // reel the demo simply stays still until the visitor submits a site.
+      if (replayOnly) {
+        dispatch({ type: 'idle' });
+        runningRef.current = false;
+        return;
+      }
+      const gated = await paywallFrom(res, url);
+      if (gated) {
+        dispatch({ type: 'error', error: gated.error });
+        runningRef.current = false;
+        return;
+      }
       let body = null;
       try { body = await res.json(); } catch {}
-      if (res.status === 429) setRateLimitMsg(body?.error || 'Free demo limit reached. Use the CLI for unlimited.');
+      if (res.status === 429) setRateLimitMsg(body?.error || 'The site is busy right now. Use the CLI for unlimited.');
       dispatch({ type: 'error', error: body?.error || 'Could not read that site. Try another URL.' });
       runningRef.current = false;
       return;
@@ -131,23 +158,69 @@ export default function Theatre({
     }
   }, []);
 
-  // Autoplay on mount. The homepage hero is replay-only (never launches a
-  // browser); /watch passes `live` so a shared ?u= link runs a real extraction.
+  // Autoplay on mount only ever replays a cached reel. A live run spends the
+  // visitor's free run, so a link (?u=) just prefills the site and waits for
+  // their click.
   useEffect(() => {
-    if (autoStart) run(autoStart, { replayOnly: !live });
+    if (!autoStart) return;
+    if (live && inputRef.current) inputRef.current.value = autoStart.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    run(autoStart, { replayOnly: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoStart, live]);
+
+  // The homepage plays a recorded stripe.com read on a loop, paced by its
+  // frame timestamps. It starts once the reader scrolls into view and never
+  // touches the server; a real read happens on /watch.
+  useEffect(() => {
+    if (!reel || !rootRef.current) return undefined;
+    let stop = false;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const play = async () => {
+      let events;
+      try {
+        const text = await fetch(reel).then((r) => r.text());
+        events = text.split('\n').filter(Boolean).map((l) => JSON.parse(l));
+      } catch {
+        return;
+      }
+      while (!stop) {
+        setActiveUrl('https://stripe.com');
+        dispatch({ type: 'start' });
+        let clock = 0;
+        for (const e of events) {
+          if (stop) return;
+          const at = e.type === 'frame' && typeof e.t === 'number' ? Math.max(e.t, clock + 20) : clock + 35;
+          await sleep(at - clock);
+          clock = at;
+          dispatch(e);
+        }
+        // The reel carries no files; mark the run done rather than timed out.
+        dispatch({ type: 'files', files: null });
+        await sleep(5000);
+      }
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      play();
+    }, { rootMargin: '200px' });
+    io.observe(rootRef.current);
+    return () => { stop = true; io.disconnect(); };
+  }, [reel]);
 
   const onSubmit = useCallback((e) => {
     e.preventDefault();
     go(inputRef.current?.value || '');
   }, [go]);
 
-  const streaming = state.status === 'streaming';
+  // A looping reel never locks the form: typing or clicking always leads to /watch.
+  const streaming = state.status === 'streaming' && !reel;
+  // Nothing has run or replayed yet: show the sample read instead of empty boxes.
+  const idle = !streaming && !state.frame && state.swatches.length === 0 && !state.summary;
   const stageLabel = state.stage ? STAGE_LABEL[state.stage] || state.stage : null;
 
   return (
-    <div className={`thtr ${compact ? 'is-compact' : ''} ${big ? 'is-big' : ''}`}>
+    <div ref={rootRef} className={`thtr ${compact ? 'is-compact' : ''} ${big ? 'is-big' : ''}`}>
       <form className="thtr-form" onSubmit={onSubmit}>
         <span className="thtr-form-prefix">https://</span>
         <input
@@ -155,17 +228,18 @@ export default function Theatre({
           className="thtr-form-input"
           type="text"
           inputMode="url"
-          placeholder="any-website.com"
+          placeholder="stripe.com"
           aria-label="Website URL to read"
           defaultValue=""
           disabled={streaming}
         />
         <button className="thtr-form-go" type="submit" disabled={streaming}>
-          {streaming ? 'reading…' : 'watch it read'}
+          {streaming ? 'Reading…' : 'Read site'}
         </button>
       </form>
 
       <div className="thtr-suggest">
+        <span className="thtr-suggest-label">Try</span>
         {SUGGESTIONS.map((h) => (
           <button key={h} type="button" className="thtr-chip" disabled={streaming} onClick={() => go(h)}>
             {h}
@@ -183,12 +257,14 @@ export default function Theatre({
           status={state.status}
           cached={state.cached}
           stageLabel={stageLabel}
+          sample={idle ? STRIPE_SAMPLE : null}
         />
         <SystemRail
           swatches={state.swatches}
           fontSample={state.fontSample}
           dimensions={state.dimensions}
           summary={state.summary}
+          sample={idle ? STRIPE_SAMPLE : null}
         />
       </div>
 
@@ -197,11 +273,16 @@ export default function Theatre({
       {(live || big) && state.status === 'done' && state.files && (
         <div className="thtr-output">
           <div className="thtr-output-head">
-            <h3 className="thtr-output-title">Everything it extracted from {hostOf(activeUrl)}</h3>
+            <h3 className="thtr-output-title">Everything designlang read from {hostOf(activeUrl)}</h3>
             <div className="thtr-actions">
-              {state.hash && <ShareExtractionButton url={activeUrl} hash={state.hash} summary={state.summary} files={state.files} />}
             </div>
           </div>
+          <ExtractSpecimen
+            files={state.files}
+            host={hostOf(activeUrl)}
+            actions={<button type="button" className="btn" onClick={handleDownload} disabled={downloadBusy}>{downloadBusy ? 'Packing the files…' : 'Download every file'}</button>}
+          />
+          <h3 className="thtr-output-title thtr-files-title">The files</h3>
           <ResultViewer files={state.files} onDownloadZip={handleDownload} downloadBusy={downloadBusy} />
         </div>
       )}

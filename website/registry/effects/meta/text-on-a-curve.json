@@ -1,0 +1,16 @@
+{
+  "name": "Text on a curve",
+  "component": "TextOnACurve",
+  "summary": "A line of text set along a wave, an arch or a circle, repeated to fill the path and moving along it without a seam. The circle makes a turning badge.",
+  "access": "Screen readers get the text once; the drawing with its repeats is hidden from them. Nothing here needs the keyboard. With reduced motion the text sits still on its path.",
+  "controls": [
+    { "prop": "text", "label": "Text", "type": "text", "default": "Book online" },
+    { "prop": "shape", "label": "Shape", "type": "select", "default": "wave", "options": [
+      { "value": "wave", "label": "Wave" }, { "value": "arc", "label": "Arch" }, { "value": "circle", "label": "Circle" } ] },
+    { "prop": "speed", "label": "Speed (negative runs backwards)", "type": "range", "min": -3, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "curve", "label": "Bend", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.6 },
+    { "prop": "fontSize", "label": "Font size, drawing units", "type": "range", "min": 20, "max": 72, "step": 1, "default": 40 },
+    { "prop": "gap", "label": "Gap between repeats", "type": "range", "min": 0, "max": 80, "step": 2, "default": 22 },
+    { "prop": "pauseOnHover", "label": "Stop when pointed at", "type": "toggle", "default": true }
+  ]
+}

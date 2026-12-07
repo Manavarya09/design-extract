@@ -4,14 +4,81 @@
     {
       "name": "designlang-site",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "website", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "website",
+        "run",
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "grade-preview",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["--yes", "http-server", "design-extract-output", "-p", "4173", "-c-1", "--silent"],
+      "runtimeArgs": [
+        "--yes",
+        "http-server",
+        "design-extract-output",
+        "-p",
+        "4173",
+        "-c-1",
+        "--silent"
+      ],
       "port": 4173
+    },
+    {
+      "name": "static-site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "wrangler",
+        "pages",
+        "dev",
+        "website/out",
+        "--port",
+        "8788"
+      ],
+      "port": 8788
+    },
+    {
+      "name": "library-previews",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4100",
+        "--directory",
+        "website/public"
+      ],
+      "port": 4100
+    },
+    {
+      "name": "library-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "website",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "4200"
+      ],
+      "port": 4200
+    },
+    {
+      "name": "motion-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "website",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "4210"
+      ],
+      "port": 4210
     }
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "name": "Notice",
+  "sound": "info",
+  "play": "playInfo",
+  "group": "Feedback",
+  "no": 17,
+  "summary": "One warm marimba note. For information that needs no action.",
+  "use": "A tip, a sync that finished in the background, a new version available.",
+  "avoid": "Anything the person must act on; that is Warning.",
+  "frequency": "sometimes",
+  "demo": "toast",
+  "defaults": {
+    "space": 0.25
+  }
+}

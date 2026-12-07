@@ -6,15 +6,16 @@
 // token paint, timed) so /watch and /x/<hash> still look live without paying
 // for another browser.
 //
-// Storage is best-effort and degrades to no-op without a Blob token (local dev).
+// Storage is best-effort and degrades to no-op without a store (local dev).
 
 import { frameEvent } from './theatre.js';
+import { hasStore, readJson, writeJson } from './store.js';
 
 const TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_REEL_FRAMES = 150; // bound the stored payload size
 
 function hasBlob() {
-  return !!process.env.BLOB_READ_WRITE_TOKEN;
+  return hasStore();
 }
 
 function reelPath(hash) {
@@ -29,7 +30,6 @@ function reelPath(hash) {
 export async function recordReel(hash, frames) {
   if (!hasBlob() || !Array.isArray(frames) || frames.length === 0) return;
   try {
-    const { put } = await import('@vercel/blob');
     const trimmed = capFrames(frames, MAX_REEL_FRAMES);
     const payload = {
       generatedAt: Date.now(),
@@ -37,12 +37,7 @@ export async function recordReel(hash, frames) {
       frameCount: trimmed.length,
       frames: trimmed,
     };
-    await put(reelPath(hash), JSON.stringify(payload), {
-      access: 'public',
-      contentType: 'application/json',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-    });
+    await writeJson(reelPath(hash), payload);
   } catch (err) {
     console.error('[reel] write failed', err?.message);
   }
@@ -56,14 +51,8 @@ export async function recordReel(hash, frames) {
 export async function loadReel(hash) {
   if (!hasBlob() || !/^[a-f0-9]{64}$/.test(hash)) return null;
   try {
-    const { list } = await import('@vercel/blob');
-    const path = reelPath(hash);
-    const result = await list({ prefix: path, limit: 1 });
-    const blob = result.blobs?.find((b) => b.pathname === path);
-    if (!blob) return null;
-    const res = await fetch(blob.url, { cache: 'no-store' });
-    if (!res.ok) return null;
-    const payload = await res.json();
+    const payload = await readJson(reelPath(hash));
+    if (!payload) return null;
     if (Date.now() - (payload?.generatedAt || 0) > TTL_MS) return null;
     if (!Array.isArray(payload?.frames) || payload.frames.length === 0) return null;
     return { frames: payload.frames, durationMs: payload.durationMs || 0 };

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "One choice from a short set, as a plain list or as cards. A card carries a title, a detail line and an optional note such as a time; the chosen card takes a darker edge. The group can show its own label, hint and error.",
+  "author": "designlang <https://designlang.app>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/radio-group.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/radio-group.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { RadioGroup as RadioGroupPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang UI: radio group.\n// Built on Radix RadioGroup (MIT); styling and composition written for the library.\n// One choice from a short set, in two looks: a plain list (dot, label and a\n// description) and cards, where each option is a bordered card with a title,\n// a detail line and an optional note at the end; the chosen card takes a\n// darker edge. The group can carry its own label, hint and error.\n\nconst focusRing =\n  \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n\nexport type RadioGroupVariant = \"list\" | \"card\"\n\nconst VariantContext = React.createContext<RadioGroupVariant>(\"list\")\n\n/* Group ------------------------------------------------------------------ */\n\nexport type RadioGroupProps = React.ComponentProps<typeof RadioGroupPrimitive.Root> & {\n  variant?: RadioGroupVariant\n  /** Names the group. Without it, pass aria-label or aria-labelledby. */\n  label?: React.ReactNode\n  /** Help shown under the label. */\n  hint?: React.ReactNode\n  /** When set, the group is marked invalid and this is shown under it. */\n  error?: React.ReactNode\n  /** Classes for the wrapper around the label, the options and the messages. */\n  wrapperClassName?: string\n}\n\nconst layouts: Record<RadioGroupVariant, string> = {\n  list: \"grid gap-3\",\n  card: \"grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]\",\n}\n\nexport function RadioGroup({\n  variant = \"list\",\n  label,\n  hint,\n  error,\n  wrapperClassName,\n  className,\n  ...props\n}: RadioGroupProps) {\n  const base = React.useId()\n  const labelId = `${base}-label`\n  const hintId = `${base}-hint`\n  const errorId = `${base}-error`\n  const describedBy =\n    [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(\" \") ||\n    undefined\n\n  const root = (\n    <RadioGroupPrimitive.Root\n      data-slot=\"radio-group\"\n      data-variant={variant}\n      aria-labelledby={label && !props[\"aria-label\"] ? labelId : undefined}\n      aria-describedby={describedBy}\n      aria-invalid={error ? true : undefined}\n      className={cn(layouts[variant], className)}\n      {...props}\n    />\n  )\n\n  return (\n    <VariantContext.Provider value={variant}>\n      {label || hint || error ? (\n        <div data-slot=\"radio-group-field\" className={cn(\"grid min-w-0 gap-3\", wrapperClassName)}>\n          {label || hint ? (\n            <div className=\"grid gap-1\">\n              {label ? (\n                <span id={labelId} className=\"text-sm font-medium text-foreground\">\n                  {label}\n                </span>\n              ) : null}\n              {hint ? (\n                <p id={hintId} className=\"text-sm text-muted-foreground\">\n                  {hint}\n                </p>\n              ) : null}\n            </div>\n          ) : null}\n          {root}\n          {error ? (\n            <p\n              id={errorId}\n              className=\"flex items-start gap-1.5 text-sm font-medium text-foreground\"\n            >\n              <svg\n                aria-hidden=\"true\"\n                viewBox=\"0 0 16 16\"\n                className=\"mt-0.5 size-4 shrink-0\"\n                fill=\"none\"\n                stroke=\"currentColor\"\n                strokeWidth=\"1.5\"\n                strokeLinecap=\"round\"\n                strokeLinejoin=\"round\"\n              >\n                <path d=\"M8 2 14.5 13.5h-13L8 2Z\" />\n                <path d=\"M8 6.5v3M8 11.5v.01\" />\n              </svg>\n              <span>{error}</span>\n            </p>\n          ) : null}\n        </div>\n      ) : (\n        root\n      )}\n    </VariantContext.Provider>\n  )\n}\n\n/* Item ------------------------------------------------------------------- */\n\nexport type RadioGroupItemProps = React.ComponentProps<\n  typeof RadioGroupPrimitive.Item\n> & {\n  /** The option's name: the label in a list, the title on a card. */\n  label?: React.ReactNode\n  /** A second, quieter line. */\n  description?: React.ReactNode\n  /** Cards only: a short note at the end of the title line, such as \"2 to 3 days\". */\n  aside?: React.ReactNode\n  /** Classes for the row or card around the dot. */\n  rowClassName?: string\n}\n\nfunction Dot({ className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive.Item>) {\n  return (\n    <RadioGroupPrimitive.Item\n      data-slot=\"radio\"\n      className={cn(\n        focusRing,\n        \"group/radio relative grid size-[1.125rem] shrink-0 cursor-pointer place-items-center rounded-full border border-input bg-background text-primary-foreground transition-[background-color,border-color,scale] duration-150 motion-reduce:transition-none\",\n        \"before:absolute before:-inset-2.5 before:rounded-full before:content-['']\",\n        \"active:scale-90 disabled:cursor-not-allowed disabled:active:scale-100 data-[state=checked]:border-primary data-[state=checked]:bg-primary\",\n        className\n      )}\n      {...props}\n    >\n      {/* Kept mounted so the dot can shrink away as well as grow in. */}\n      <RadioGroupPrimitive.Indicator\n        forceMount\n        className=\"size-1.5 scale-0 rounded-full bg-current transition-[scale] duration-200 ease-[cubic-bezier(0.3,1.4,0.5,1)] group-data-[state=checked]/radio:scale-100 motion-reduce:transition-none\"\n      />\n    </RadioGroupPrimitive.Item>\n  )\n}\n\nexport function RadioGroupItem({\n  label,\n  description,\n  aside,\n  rowClassName,\n  className,\n  id: idProp,\n  ...props\n}: RadioGroupItemProps) {\n  const variant = React.useContext(VariantContext)\n  const auto = React.useId()\n  const id = idProp ?? `${auto}-radio`\n  const labelId = `${auto}-label`\n  const descriptionId = `${auto}-description`\n\n  if (!label) {\n    return <Dot id={id} className={cn(\"disabled:opacity-50\", className)} {...props} />\n  }\n\n  if (variant === \"card\") {\n    // The whole card is the label, so a click anywhere on it chooses; the\n    // name and detail are tied to the dot separately so they read in order.\n    return (\n      <label\n        htmlFor={id}\n        data-slot=\"radio-card\"\n        data-disabled={props.disabled || undefined}\n        className={cn(\n          \"relative flex min-w-0 cursor-pointer items-start gap-3 rounded-card border border-border bg-background p-4 text-foreground transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none\",\n          \"hover:border-input has-[[data-state=checked]]:border-foreground has-[[data-state=checked]]:ring-1 has-[[data-state=checked]]:ring-foreground\",\n          \"has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring\",\n          \"data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60 data-[disabled]:hover:border-border\",\n          rowClassName\n        )}\n      >\n        <Dot\n          id={id}\n          aria-labelledby={labelId}\n          aria-describedby={description ? descriptionId : undefined}\n          className={cn(\"mt-px focus-visible:outline-none\", className)}\n          {...props}\n        />\n        <span className=\"grid min-w-0 flex-1 gap-0.5\">\n          <span className=\"flex items-baseline justify-between gap-3\">\n            <span id={labelId} className=\"text-sm font-medium\">\n              {label}\n            </span>\n            {aside ? (\n              <span className=\"shrink-0 text-[0.8125rem] text-muted-foreground tabular-nums\">\n                {aside}\n              </span>\n            ) : null}\n          </span>\n          {description ? (\n            <span id={descriptionId} className=\"text-sm text-muted-foreground\">\n              {description}\n            </span>\n          ) : null}\n        </span>\n      </label>\n    )\n  }\n\n  return (\n    <div\n      data-slot=\"radio-row\"\n      data-disabled={props.disabled || undefined}\n      className={cn(\"flex items-start gap-3 data-[disabled]:opacity-60\", rowClassName)}\n    >\n      <Dot\n        id={id}\n        aria-describedby={description ? descriptionId : undefined}\n        className={cn(\"mt-0.5\", className)}\n        {...props}\n      />\n      <div className=\"grid min-w-0 gap-0.5\">\n        <label\n          htmlFor={id}\n          className={cn(\n            \"cursor-pointer text-sm font-medium text-foreground\",\n            props.disabled && \"cursor-not-allowed\"\n          )}\n        >\n          {label}\n        </label>\n        {description ? (\n          <p id={descriptionId} className=\"text-sm text-muted-foreground\">\n            {description}\n          </p>\n        ) : null}\n      </div>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Buttons and inputs",
+    "client": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Gradient drift",
+  "component": "GradientDrift",
+  "summary": "A background of large, soft colour fields that drift and fold over each other like cloth, with fine bright creases, in two theme colours.",
+  "access": "The canvas is decoration and is hidden from screen readers; whatever you put inside stays ordinary content on top of it. The colour is held back behind the centre so text keeps its contrast. With reduced motion one still picture is drawn and it does not follow the pointer.",
+  "controls": [
+    { "prop": "intensity", "label": "Intensity", "type": "range", "min": 0.1, "max": 1, "step": 0.05, "default": 0.8 },
+    { "prop": "speed", "label": "Speed", "type": "range", "min": 0, "max": 4, "step": 0.1, "default": 1 },
+    { "prop": "scale", "label": "Field size", "type": "range", "min": 0.5, "max": 2.5, "step": 0.1, "default": 1 },
+    { "prop": "color", "label": "First colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "secondColor", "label": "Second colour", "type": "colour", "default": "var(--ring)" },
+    { "prop": "grain", "label": "Grain", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.25 },
+    { "prop": "pointer", "label": "Pull toward the pointer", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 }
+  ]
+}

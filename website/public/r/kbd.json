@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "Kbd",
+  "description": "A key cap for a single key and a group that sets several as a shortcut, such as Cmd+K. Two sizes, an inverted tone for dark fills, and an optional separator between keys.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/kbd.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/kbd.tsx",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang UI: kbd.\n// Written for the library; no third-party code.\n// A key cap for one key and a group that sets several side by side as a\n// shortcut. Two sizes, and an inverted tone for use on a dark fill.\n\nconst sizes = {\n  sm: \"h-5 min-w-5 px-1 text-[0.6875rem]\",\n  md: \"h-6 min-w-6 px-1.5 text-xs\",\n}\n\nconst tones = {\n  // On the page or on a card.\n  default: \"border-input bg-background text-foreground\",\n  // On an inverted (bg-foreground) surface such as a tooltip.\n  inverted: \"border-background/40 bg-foreground text-background\",\n}\n\nexport type KbdProps = React.ComponentProps<\"kbd\"> & {\n  size?: keyof typeof sizes\n  tone?: keyof typeof tones\n  /** The key's spoken name when the cap shows a symbol, e.g. \"Command\" for ⌘. */\n  label?: string\n}\n\nexport function Kbd({\n  size = \"md\",\n  tone = \"default\",\n  label,\n  className,\n  children,\n  ...props\n}: KbdProps) {\n  return (\n    <kbd\n      data-slot=\"kbd\"\n      className={cn(\n        \"inline-flex shrink-0 items-center justify-center rounded-[min(var(--radius-button),0.375rem)] border border-b-2 font-sans font-medium leading-none tabular-nums whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0\",\n        sizes[size],\n        tones[tone],\n        className\n      )}\n      {...props}\n    >\n      {label ? (\n        <>\n          <span aria-hidden=\"true\">{children}</span>\n          <span className=\"sr-only\">{label}</span>\n        </>\n      ) : (\n        children\n      )}\n    </kbd>\n  )\n}\n\nexport type KbdGroupProps = React.ComponentProps<\"kbd\"> & {\n  /** Set between keys: \"+\" for keys held together, \"then\" for keys in turn. */\n  separator?: React.ReactNode\n}\n\nexport function KbdGroup({\n  separator,\n  className,\n  children,\n  ...props\n}: KbdGroupProps) {\n  const keys = React.Children.toArray(children)\n  return (\n    <kbd\n      data-slot=\"kbd-group\"\n      className={cn(\n        \"inline-flex items-center gap-1 font-sans whitespace-nowrap\",\n        className\n      )}\n      {...props}\n    >\n      {keys.map((key, index) => (\n        <React.Fragment key={index}>\n          {index > 0 && separator ? (\n            <span data-slot=\"kbd-separator\" className=\"text-xs\">\n              {separator}\n            </span>\n          ) : null}\n          {key}\n        </React.Fragment>\n      ))}\n    </kbd>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Data display",
+    "client": false
+  }
+}

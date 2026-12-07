@@ -1,0 +1,562 @@
+{
+ "v": 1,
+ "url": "https://www.gov.uk",
+ "finalUrl": "https://www.gov.uk",
+ "capturedAt": "2026-11-03T12:03:23.674Z",
+ "engine": "designlang@13.3.2",
+ "viewport": {
+  "w": 1440,
+  "h": 900
+ },
+ "roles": {
+  "primary": "#1d70b8",
+  "secondary": "#0f7a52",
+  "accent": "#1a65a6",
+  "text": "#0b0c0c",
+  "background": "#ffffff",
+  "surface": "#ffffff",
+  "fontHeading": "gds transport",
+  "fontBody": "gds transport"
+ },
+ "colors": [
+  {
+   "hex": "#ffffff",
+   "share": 0.957,
+   "count": 97
+  },
+  {
+   "hex": "#1d70b8",
+   "share": 0.041,
+   "count": 18
+  },
+  {
+   "hex": "#0f7a52",
+   "share": 0.001,
+   "count": 4
+  },
+  {
+   "hex": "#000000",
+   "share": 0,
+   "count": 516
+  },
+  {
+   "hex": "#0b0c0c",
+   "share": 0,
+   "count": 388
+  },
+  {
+   "hex": "#1a65a6",
+   "share": 0,
+   "count": 204
+  },
+  {
+   "hex": "#cecece",
+   "share": 0,
+   "count": 21
+  },
+  {
+   "hex": "#484949",
+   "share": 0,
+   "count": 4
+  }
+ ],
+ "fonts": [
+  {
+   "family": "gds transport",
+   "share": 0.989
+  },
+  {
+   "family": "arial",
+   "share": 0.011
+  }
+ ],
+ "sizes": [
+  13.5,
+  16,
+  18.5,
+  19,
+  24,
+  28.5,
+  30,
+  36,
+  55
+ ],
+ "spacing": {
+  "base": 2,
+  "scale": [
+   1,
+   15,
+   24,
+   28,
+   40,
+   50,
+   60
+  ]
+ },
+ "radii": [],
+ "shadows": [
+  {
+   "layers": [
+    {
+     "x": 0,
+     "y": 2,
+     "blur": 0,
+     "spread": 0,
+     "color": "#083d29"
+    }
+   ]
+  },
+  {
+   "layers": [
+    {
+     "x": 0,
+     "y": 3,
+     "blur": 0,
+     "spread": 0,
+     "color": "#0b0c0c"
+    }
+   ]
+  }
+ ],
+ "motion": {
+  "durations": [],
+  "easings": []
+ },
+ "components": {
+  "buttons": 14,
+  "cards": 142,
+  "inputs": 9,
+  "links": 107,
+  "navigation": 86,
+  "footer": 80,
+  "dropdowns": 26,
+  "switches": 9
+ },
+ "componentStyles": {
+  "buttons": {
+   "radius": 0
+  },
+  "cards": {
+   "radius": 0
+  },
+  "inputs": {
+   "radius": 0
+  }
+ },
+ "scores": {
+  "overall": 87,
+  "a11y": 88
+ },
+ "tokens": {
+  "primitive.color.brand.primary": {
+   "type": "color",
+   "value": "#1d70b8"
+  },
+  "primitive.color.brand.secondary": {
+   "type": "color",
+   "value": "#0f7a52"
+  },
+  "primitive.color.neutral.n100": {
+   "type": "color",
+   "value": "#000000"
+  },
+  "primitive.color.neutral.n200": {
+   "type": "color",
+   "value": "#0b0c0c"
+  },
+  "primitive.color.neutral.n300": {
+   "type": "color",
+   "value": "#ffffff"
+  },
+  "primitive.color.neutral.n400": {
+   "type": "color",
+   "value": "#cecece"
+  },
+  "primitive.color.neutral.n500": {
+   "type": "color",
+   "value": "#484949"
+  },
+  "primitive.color.neutral.n600": {
+   "type": "color",
+   "value": "#808080"
+  },
+  "primitive.color.neutral.n700": {
+   "type": "color",
+   "value": "#767676"
+  },
+  "primitive.color.background.bg0": {
+   "type": "color",
+   "value": "#f4f8fb"
+  },
+  "primitive.color.background.bg1": {
+   "type": "color",
+   "value": "#ffffff"
+  },
+  "primitive.color.background.bg2": {
+   "type": "color",
+   "value": "#1d70b8"
+  },
+  "primitive.color.text.text0": {
+   "type": "color",
+   "value": "#0b0c0c"
+  },
+  "primitive.color.text.text1": {
+   "type": "color",
+   "value": "#1a65a6"
+  },
+  "primitive.color.text.text2": {
+   "type": "color",
+   "value": "#ffffff"
+  },
+  "primitive.color.text.text3": {
+   "type": "color",
+   "value": "#1d70b8"
+  },
+  "primitive.color.text.text4": {
+   "type": "color",
+   "value": "#000000"
+  },
+  "primitive.color.text.text5": {
+   "type": "color",
+   "value": "#484949"
+  },
+  "primitive.color.text.text6": {
+   "type": "color",
+   "value": "#808080"
+  },
+  "primitive.color.ramp.primary.50": {
+   "type": "color",
+   "value": "#ccfbff"
+  },
+  "primitive.color.ramp.primary.100": {
+   "type": "color",
+   "value": "#bcefff"
+  },
+  "primitive.color.ramp.primary.200": {
+   "type": "color",
+   "value": "#a6dfff"
+  },
+  "primitive.color.ramp.primary.300": {
+   "type": "color",
+   "value": "#85c6ff"
+  },
+  "primitive.color.ramp.primary.400": {
+   "type": "color",
+   "value": "#5ba5ed"
+  },
+  "primitive.color.ramp.primary.500": {
+   "type": "color",
+   "value": "#3786cf"
+  },
+  "primitive.color.ramp.primary.600": {
+   "type": "color",
+   "value": "#1d70b8"
+  },
+  "primitive.color.ramp.primary.700": {
+   "type": "color",
+   "value": "#105996"
+  },
+  "primitive.color.ramp.primary.800": {
+   "type": "color",
+   "value": "#03487e"
+  },
+  "primitive.color.ramp.primary.900": {
+   "type": "color",
+   "value": "#003a69"
+  },
+  "primitive.color.ramp.primary.950": {
+   "type": "color",
+   "value": "#001f40"
+  },
+  "primitive.color.ramp.secondary.50": {
+   "type": "color",
+   "value": "#cfffe7"
+  },
+  "primitive.color.ramp.secondary.100": {
+   "type": "color",
+   "value": "#bffada"
+  },
+  "primitive.color.ramp.secondary.200": {
+   "type": "color",
+   "value": "#a9eac8"
+  },
+  "primitive.color.ramp.secondary.300": {
+   "type": "color",
+   "value": "#88d3ad"
+  },
+  "primitive.color.ramp.secondary.400": {
+   "type": "color",
+   "value": "#5db48a"
+  },
+  "primitive.color.ramp.secondary.500": {
+   "type": "color",
+   "value": "#38966c"
+  },
+  "primitive.color.ramp.secondary.600": {
+   "type": "color",
+   "value": "#0f7a52"
+  },
+  "primitive.color.ramp.secondary.700": {
+   "type": "color",
+   "value": "#0d6745"
+  },
+  "primitive.color.ramp.secondary.800": {
+   "type": "color",
+   "value": "#005537"
+  },
+  "primitive.color.ramp.secondary.900": {
+   "type": "color",
+   "value": "#00452b"
+  },
+  "primitive.color.ramp.secondary.950": {
+   "type": "color",
+   "value": "#002715"
+  },
+  "primitive.color.ramp.accent.50": {
+   "type": "color",
+   "value": "#d0faff"
+  },
+  "primitive.color.ramp.accent.100": {
+   "type": "color",
+   "value": "#c0efff"
+  },
+  "primitive.color.ramp.accent.200": {
+   "type": "color",
+   "value": "#aadfff"
+  },
+  "primitive.color.ramp.accent.300": {
+   "type": "color",
+   "value": "#8ac6ff"
+  },
+  "primitive.color.ramp.accent.400": {
+   "type": "color",
+   "value": "#61a5e7"
+  },
+  "primitive.color.ramp.accent.500": {
+   "type": "color",
+   "value": "#4086c9"
+  },
+  "primitive.color.ramp.accent.600": {
+   "type": "color",
+   "value": "#1a65a6"
+  },
+  "primitive.color.ramp.accent.700": {
+   "type": "color",
+   "value": "#1b5991"
+  },
+  "primitive.color.ramp.accent.800": {
+   "type": "color",
+   "value": "#0f497a"
+  },
+  "primitive.color.ramp.accent.900": {
+   "type": "color",
+   "value": "#063a65"
+  },
+  "primitive.color.ramp.accent.950": {
+   "type": "color",
+   "value": "#00203d"
+  },
+  "primitive.color.ramp.neutral.50": {
+   "type": "color",
+   "value": "#f5f5f5"
+  },
+  "primitive.color.ramp.neutral.100": {
+   "type": "color",
+   "value": "#eaeaea"
+  },
+  "primitive.color.ramp.neutral.200": {
+   "type": "color",
+   "value": "#cecece"
+  },
+  "primitive.color.ramp.neutral.300": {
+   "type": "color",
+   "value": "#c0c0c0"
+  },
+  "primitive.color.ramp.neutral.400": {
+   "type": "color",
+   "value": "#9f9f9f"
+  },
+  "primitive.color.ramp.neutral.500": {
+   "type": "color",
+   "value": "#828282"
+  },
+  "primitive.color.ramp.neutral.600": {
+   "type": "color",
+   "value": "#6c6c6c"
+  },
+  "primitive.color.ramp.neutral.700": {
+   "type": "color",
+   "value": "#575757"
+  },
+  "primitive.color.ramp.neutral.800": {
+   "type": "color",
+   "value": "#464646"
+  },
+  "primitive.color.ramp.neutral.900": {
+   "type": "color",
+   "value": "#393939"
+  },
+  "primitive.color.ramp.neutral.950": {
+   "type": "color",
+   "value": "#1f1f1f"
+  },
+  "primitive.spacing.s0": {
+   "type": "dimension",
+   "value": "1px"
+  },
+  "primitive.spacing.s1": {
+   "type": "dimension",
+   "value": "15px"
+  },
+  "primitive.spacing.s2": {
+   "type": "dimension",
+   "value": "24px"
+  },
+  "primitive.spacing.s3": {
+   "type": "dimension",
+   "value": "28px"
+  },
+  "primitive.spacing.s4": {
+   "type": "dimension",
+   "value": "40px"
+  },
+  "primitive.spacing.s5": {
+   "type": "dimension",
+   "value": "50px"
+  },
+  "primitive.spacing.s6": {
+   "type": "dimension",
+   "value": "60px"
+  },
+  "primitive.spacing.s7": {
+   "type": "dimension",
+   "value": "160px"
+  },
+  "primitive.shadow.sh0": {
+   "type": "shadow",
+   "value": "rgb(8, 61, 41) 0px 2px 0px 0px"
+  },
+  "primitive.shadow.sh1": {
+   "type": "shadow",
+   "value": "rgb(11, 12, 12) 0px 3px 0px 0px"
+  },
+  "primitive.fontFamily.f0": {
+   "type": "fontFamily",
+   "value": "GDS Transport"
+  },
+  "primitive.fontFamily.f1": {
+   "type": "fontFamily",
+   "value": "Arial"
+  },
+  "primitive.fontSize.h1": {
+   "type": "dimension",
+   "value": "55px"
+  },
+  "primitive.fontSize.h2": {
+   "type": "dimension",
+   "value": "36px"
+  },
+  "primitive.fontSize.title-1": {
+   "type": "dimension",
+   "value": "30px"
+  },
+  "primitive.fontSize.title-2": {
+   "type": "dimension",
+   "value": "28.5px"
+  },
+  "primitive.fontSize.title-3": {
+   "type": "dimension",
+   "value": "24px"
+  },
+  "primitive.fontSize.h3": {
+   "type": "dimension",
+   "value": "19px"
+  },
+  "primitive.fontSize.body-sm": {
+   "type": "dimension",
+   "value": "18.72px"
+  },
+  "primitive.fontSize.micro": {
+   "type": "dimension",
+   "value": "16px"
+  },
+  "primitive.fontSize.sm-3": {
+   "type": "dimension",
+   "value": "13.3333px"
+  },
+  "semantic.color.action.primary": {
+   "type": "color",
+   "value": "{primitive.color.brand.primary}"
+  },
+  "semantic.color.action.secondary": {
+   "type": "color",
+   "value": "{primitive.color.brand.secondary}"
+  },
+  "semantic.color.action.onPrimary": {
+   "type": "color",
+   "value": "#ffffff"
+  },
+  "semantic.color.action.onSecondary": {
+   "type": "color",
+   "value": "#ffffff"
+  },
+  "semantic.color.action.accent": {
+   "type": "color",
+   "value": "#1a65a6"
+  },
+  "semantic.color.action.onAccent": {
+   "type": "color",
+   "value": "#ffffff"
+  },
+  "semantic.color.surface.default": {
+   "type": "color",
+   "value": "{primitive.color.background.bg0}"
+  },
+  "semantic.color.surface.page": {
+   "type": "color",
+   "value": "#f4f8fb"
+  },
+  "semantic.color.surface.onPage": {
+   "type": "color",
+   "value": "#000000"
+  },
+  "semantic.color.surface.raised": {
+   "type": "color",
+   "value": "#ffffff"
+  },
+  "semantic.color.surface.onRaised": {
+   "type": "color",
+   "value": "#000000"
+  },
+  "semantic.color.text.body": {
+   "type": "color",
+   "value": "{primitive.color.text.text0}"
+  },
+  "semantic.typography.body": {
+   "type": "typography",
+   "value": {
+    "fontFamily": "GDS Transport",
+    "fontSize": "19px",
+    "fontWeight": "400",
+    "lineHeight": "25px"
+   }
+  },
+  "semantic.typography.heading": {
+   "type": "typography",
+   "value": {
+    "fontFamily": "GDS Transport",
+    "fontSize": "55px",
+    "fontWeight": "700",
+    "lineHeight": "66px"
+   }
+  },
+  "semantic.radius.control": {
+   "type": "dimension",
+   "value": "{primitive.radius.r0}"
+  },
+  "semantic.shadow.elevated": {
+   "type": "shadow",
+   "value": "{primitive.shadow.sh1}"
+  }
+ }
+}

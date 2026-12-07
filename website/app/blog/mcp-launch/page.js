@@ -1,30 +1,36 @@
-export const metadata = {
-  title: 'designlang on Claude Code, Cursor and Windsurf — the MCP launch',
-  description:
-    'How to wire designlang into Claude Code, Cursor and Windsurf with one command. Live extraction tokens, accessibility findings, component anatomy and CSS health — all readable as MCP resources by your AI editor.',
-  alternates: { canonical: 'https://designlang.app/blog/mcp-launch' },
-  openGraph: {
-    title: 'designlang × MCP — extract once, ground every prompt',
-    description: 'Wire designlang into Claude Code, Cursor and Windsurf in one command.',
-    type: 'article',
-  },
-};
+import Art from '../../components/Art';
+import { pageMeta } from '../../../lib/seo/meta.js';
+import JsonLd from '../../components/marketing/JsonLd';
+import { articleLd } from '../../../lib/marketing/schema.js';
+
+const TITLE = 'designlang MCP launch: design tokens in Claude Code and Cursor';
+const DESCRIPTION = "designlang ships an MCP server, so Claude Code, Cursor and Windsurf can read any website's design tokens as native tools. Setup and examples.";
+const PUBLISHED = '2026-05-15';
+export const metadata = pageMeta({
+  title: TITLE,
+  description: DESCRIPTION,
+  path: '/blog/mcp-launch',
+  ownImage: true,
+  type: 'article',
+});
 
 export default function McpLaunchPost() {
   return (
     <main>
-      <article className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
+      <JsonLd data={articleLd({ path: '/blog/mcp-launch', headline: TITLE, description: DESCRIPTION, published: PUBLISHED })} />
+      <article className="pg-hero" style={{ paddingBottom: 96 }}>
         <div className="wrap-narrow">
-          <p className="eyebrow">post · 2026-05-15</p>
-          <h1 className="h1" style={{ fontSize: 'clamp(36px, 5vw, 56px)' }}>
-            Extract once, ground every prompt.
+          <Art name="blog" className="is-hero" sizes="(max-width: 900px) 100vw, 760px" priority />
+          <span className="count-pill">Post &middot; <time dateTime={PUBLISHED}>{PUBLISHED}</time></span>
+          <h1 className="h1" style={{ fontSize: 'clamp(36px, 5vw, 60px)', marginTop: 18, maxWidth: '12.96em' }}>
+            Extract once, <strong>ground</strong> every prompt.
           </h1>
           <p className="lede" style={{ marginTop: 18 }}>
             How to wire designlang into Claude Code, Cursor and Windsurf with one command —
             so your AI editor stops hallucinating colours, fonts and component shapes.
           </p>
 
-          <div className="prose" style={{ marginTop: 36 }}>
+          <div className="prose" style={{ marginTop: 40 }}>
             <h2>The problem</h2>
             <p>
               You ask Claude Code to &ldquo;build a pricing page in our brand.&rdquo; Claude doesn&rsquo;t know
@@ -86,7 +92,7 @@ export default function McpLaunchPost() {
             </ul>
             <p>
               Plus tools to re-extract from a new URL, refresh the cache, query a single token by
-              path and write the agent rule files (\`AGENTS.md\`, \`.cursorrules\`, Claude skills) into
+              path and write the agent rule files (<code>AGENTS.md</code>, <code>.cursorrules</code>, Claude skills) into
               the active workspace.
             </p>
 

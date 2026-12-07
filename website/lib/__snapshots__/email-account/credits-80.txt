@@ -1,0 +1,14 @@
+Subject: You have used 80% of this month's credits
+
+Most of this month’s credits are used
+
+160 of 200 credits are used, and they reset on 1 Dec. A monitor check costs 1 credit, so it is worth a look if you have monitors running.
+
+160 of 200 credits used.
+
+See your usage: https://designlang.app/account/usage
+
+--
+You get this because you have a designlang account.
+Your account: https://designlang.app/account
+Unsubscribe: Heads-up at 80% of credits: https://api.designlang.app/api/account/email-prefs/unsubscribe?u=u1&p=credit_warning&t=tok

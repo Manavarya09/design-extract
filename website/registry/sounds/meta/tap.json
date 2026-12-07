@@ -1,0 +1,15 @@
+{
+  "name": "Tap",
+  "sound": "tap",
+  "play": "playTap",
+  "group": "Taps and clicks",
+  "no": 1,
+  "summary": "A polished wooden button: a warm knock with a low body under it, over in 80ms. The sound for an ordinary press.",
+  "use": "Primary and secondary buttons, cards that open, anything pressed often.",
+  "avoid": "Links that only navigate, and anything already making its own sound.",
+  "frequency": "every time",
+  "demo": "button",
+  "defaults": {
+    "space": 0.1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Delete",
+  "sound": "trash",
+  "play": "playTrash",
+  "group": "Moments",
+  "no": 34,
+  "summary": "A crumple of paper landing in a metal bin with a deep thud. For deleting, after the person has confirmed.",
+  "use": "Deleting a file, a message or a draft; emptying a list.",
+  "avoid": "Deleting before the person confirms. Play it when it is done, not when they press Delete.",
+  "frequency": "sometimes",
+  "demo": "button",
+  "defaults": {
+    "space": 0.12
+  }
+}

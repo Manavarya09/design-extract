@@ -1,0 +1,58 @@
+{
+  "name": "Diorama hero",
+  "component": "DioramaHero",
+  "group": "Page showpieces",
+  "own": true,
+  "summary": "A hero built like a paper theatre out of real pictures: a dusk sky, drifting clouds, a town, hills and a phone standing in meadow grass, each layer sliding at its own depth as you scroll or point.",
+  "access": "The scene is decoration and is hidden from screen readers; the words and buttons you put in it stay ordinary content and nothing in the scene takes focus. With reduced motion the scene is a still picture: no drift, no sliding with scroll or pointer.",
+  "controls": [
+    {
+      "prop": "depth",
+      "label": "Slide on scroll",
+      "type": "range",
+      "min": 0,
+      "max": 2.5,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "prop": "follow",
+      "label": "Follows the pointer",
+      "type": "range",
+      "min": 0,
+      "max": 3,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "prop": "sway",
+      "label": "Idle drift",
+      "type": "range",
+      "min": 0,
+      "max": 3,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "prop": "wind",
+      "label": "Cloud speed",
+      "type": "range",
+      "min": 0,
+      "max": 6,
+      "step": 0.2,
+      "default": 1
+    },
+    {
+      "prop": "clouds",
+      "label": "Clouds",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "prop": "town",
+      "label": "Town on the horizon",
+      "type": "toggle",
+      "default": true
+    }
+  ]
+}

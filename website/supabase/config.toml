@@ -1,0 +1,30 @@
+# Supabase project for designlang.app accounts. Push auth changes with
+# `supabase config push`; the schema lives in migrations/.
+project_id = "fiofwdvgrsyfspdstypa"
+
+[auth]
+site_url = "https://designlang.app"
+additional_redirect_urls = [
+  "https://designlang.app/**",
+  "https://www.designlang.app/**",
+  "https://app.designlang.app/**",
+  "http://localhost:3000/**",
+]
+
+# Sign-in is GitHub and Google only. No email/password accounts, so free
+# runs can't be farmed with throwaway addresses.
+[auth.email]
+enable_signup = false
+
+[auth.external.github]
+enabled = true
+client_id = "Ov23li50BX3pJCwDyTQG"
+# Set when pushing: SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET=... supabase config push
+secret = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET)"
+
+[auth.external.google]
+enabled = true
+client_id = "111730673312-223qvrs7r1f13ca4cph7g9tospnjuptc.apps.googleusercontent.com"
+# Set when pushing: SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=... supabase config push
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = false

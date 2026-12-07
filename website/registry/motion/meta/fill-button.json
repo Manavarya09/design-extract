@@ -1,0 +1,62 @@
+{
+  "name": "Liquid fill button",
+  "component": "FillButton",
+  "group": "Hover",
+  "no": 223,
+  "summary": "An outlined button fills on hover or focus: a circle grows from under its bottom edge, so the fill arrives with a curved, rising front and the label changes colour where it passes.",
+  "access": "A real button with one label; the filled copy is decoration and hidden from screen readers. Keyboard focus fills it as hover does and shows a focus ring. Both states keep the label's contrast. Nothing takes focus.",
+  "reduced": "The fill fades in and out in 150ms; nothing grows or drains, and the press does not shrink it.",
+  "trigger": "hover",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Fill", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "a circle of no size below the bottom edge", "authority": "Common practice for a page's one main button on shop sites: around 700ms on an exponential ease-out, which covers the label in the first third and spends the rest settling" },
+    { "key": "exit", "label": "Drain", "kind": "curve", "duration": "$exitDuration", "easing": "cubic-bezier(0.5, 0, 0.9, 0.4)", "from": "filled", "authority": "About two thirds of the fill, gathering speed" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Fill, ms", "type": "range", "min": 150, "max": 1600, "step": 25, "default": 700 },
+    { "prop": "exitDuration", "label": "Drain, ms", "type": "range", "min": 100, "max": 1600, "step": 25, "default": 450 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.16, 1, 0.3, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* <button class=\"fill\" data-label=\"Add to bag\">Add to bag</button> */",
+      ".fill { position: relative; overflow: hidden; }",
+      ".fill::after {",
+      "  content: attr(data-label);",
+      "  position: absolute;",
+      "  inset: 0;",
+      "  display: grid;",
+      "  place-items: center;",
+      "  background: var(--foreground);",
+      "  color: var(--background);",
+      "  clip-path: circle(0% at 50% 150%);",
+      "  transition: clip-path {{exitDuration}}ms cubic-bezier(0.5, 0, 0.9, 0.4);",
+      "}",
+      ".fill:hover::after,",
+      ".fill:focus-visible::after {",
+      "  clip-path: circle(160% at 50% 150%);",
+      "  transition: clip-path {{duration}}ms {{easing}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .fill::after { clip-path: none; opacity: 0; transition: opacity 150ms linear; }",
+      "  .fill:hover::after, .fill:focus-visible::after { clip-path: none; opacity: 1; transition: opacity 150ms linear; }",
+      "}"
+    ],
+    "motion": [
+      "<motion.button initial=\"rest\" whileHover=\"filled\" whileFocus=\"filled\" whileTap={{ scale: 0.97 }} style={{ position: \"relative\", overflow: \"hidden\" }}>",
+      "  {label}",
+      "  <motion.span",
+      "    aria-hidden",
+      "    style={{ position: \"absolute\", inset: 0, display: \"grid\", placeItems: \"center\", background: \"var(--foreground)\", color: \"var(--background)\" }}",
+      "    variants={{",
+      "      rest: { clipPath: \"circle(0% at 50% 150%)\", transition: { duration: {{exitDuration|s}}, ease: [0.5, 0, 0.9, 0.4] } },",
+      "      filled: { clipPath: \"circle(160% at 50% 150%)\", transition: { duration: {{duration|s}}, ease: {{easing|motion}} } },",
+      "    }}",
+      "  >",
+      "    {label}",
+      "  </motion.span>",
+      "</motion.button>"
+    ]
+  }
+}

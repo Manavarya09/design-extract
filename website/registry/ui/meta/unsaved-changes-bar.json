@@ -1,0 +1,8 @@
+{
+  "name": "Unsaved changes bar",
+  "component": "UnsavedChangesBar",
+  "client": true,
+  "summary": "A bar that sticks to the bottom of a form while something is unsaved: \"3 unsaved changes\" with Discard and Save, a spinner while saving, a short \"Saved\" moment, and a retry message if the save fails. Comes with useUnsavedChanges, a small hook that knows which fields differ from what is stored (putting a field back lowers the count), UnsavedMark for the dot beside a changed field's label, and useLeaveWarning for the browser's warning before the page is closed.",
+  "access": "The bar is a region named \"Unsaved changes\". UnsavedMark goes inside the field's label and adds the word \"unsaved\" to the field's spoken name, so the dot is not the only sign. Save reports busy while saving, and saving, discarding and a failed save are announced through a status message. Ctrl+S or Cmd+S saves when saveShortcut is on. The bar rises into place only for people who have not asked for reduced motion.",
+  "radix": false
+}

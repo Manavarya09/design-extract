@@ -1,0 +1,8 @@
+{
+  "name": "Select",
+  "component": "Select",
+  "client": true,
+  "summary": "A select for picking one option from a list: a trigger, groups with labels, a check on the chosen item and an optional description line under each option. Two sizes.",
+  "access": "Built on Radix Select: the trigger opens with Enter, Space or the arrow keys, arrows and typing move through the options, Enter chooses and Escape closes and returns focus. Options are announced with listbox semantics and the chosen one is marked selected.",
+  "radix": true
+}

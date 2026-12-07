@@ -1,0 +1,15 @@
+{
+  "name": "Close",
+  "sound": "close",
+  "play": "playClose",
+  "group": "Transitions",
+  "no": 26,
+  "summary": "Falling air that lands with a soft thud. A sheet, drawer or menu closing. Pairs with Open.",
+  "use": "Closing what Open opened.",
+  "avoid": "Closing by pressing outside or Escape many times in a row; consider playing it only for the close button.",
+  "frequency": "sometimes",
+  "demo": "sheet",
+  "defaults": {
+    "space": 0.15
+  }
+}

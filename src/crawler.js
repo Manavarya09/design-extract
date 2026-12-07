@@ -1,21 +1,121 @@
+import { collectSlopSignals } from './slop/signals.js';
 import { chromium } from 'playwright';
 import { launchChromium } from './browser.js';
 import { mkdirSync } from 'fs';
 import { join } from 'path';
 import { extractMediaDarkColors } from './extractors/dark-mode-pair.js';
 import { startScreencast } from './screencast.js';
+import { waitForFonts } from './utils/fonts-ready.js';
+import { dismissConsent } from './utils/consent.js';
+import { probeControlStates } from './extractors/state-probe.js';
+import { attachStackCapture, collectStackSignals } from './stack-xray/collect.js';
 
 const MAX_ELEMENTS = 5000;
 
-async function gotoWithRetry(page, url, opts, retries = 3) {
+export function httpsOrigin(v) {
+  try { const u = new URL(String(v)); return u.protocol === 'https:' ? u.origin : null; } catch { return null; }
+}
+
+// Playwright does not call route handlers for redirect hops that the network
+// stack follows after a continue/fallback, so a header injected that way rides
+// along to wherever a 3xx points. Requests to the credential's origin are
+// therefore fetched with redirects off and the response is handed to the browser
+// as is; a 3xx then makes the browser issue a fresh, un-credentialled request to
+// the Location, which comes back through routing (and the guard) on its own.
+// Anything not on the exact origin is passed on with the secret's header names
+// removed, in case they were carried over.
+export function withoutSecret(headers, secret) {
+  const names = new Set(Object.keys(secret).map((k) => k.toLowerCase()));
+  const clean = {};
+  for (const [k, v] of Object.entries(headers)) if (!names.has(k.toLowerCase())) clean[k] = v;
+  return clean;
+}
+
+async function installHostAuthHeaders(context, origin, secret, guard) {
+  await context.route('**/*', async (route) => {
+    const req = route.request();
+    if (httpsOrigin(req.url()) !== origin) {
+      return route.fallback({ headers: withoutSecret(req.headers(), secret) }).catch(() => {});
+    }
+    try {
+      // fetch() runs outside the browser's request pipeline, so apply the guard here.
+      if (guard && (await guard(req.url())) !== true) return await route.abort('blockedbyclient');
+      const response = await route.fetch({ headers: { ...withoutSecret(req.headers(), secret), ...secret }, maxRedirects: 0 });
+      await route.fulfill({ response });
+    } catch { await route.abort('failed').catch(() => {}); }
+  });
+}
+
+async function gotoWithRetry(page, url, opts, retries = 3, guarded = false) {
   for (let i = 0; i < retries; i++) {
     try {
       return await page.goto(url, opts);
     } catch (err) {
+      // A request the guard refused will be refused again; don't retry it.
+      if (guarded && /ERR_BLOCKED_BY_CLIENT|ERR_TUNNEL_CONNECTION_FAILED|ERR_EMPTY_RESPONSE|ERR_PROXY_CONNECTION_FAILED/.test(String(err?.message))) throw err;
       if (i === retries - 1) throw err;
       await page.waitForTimeout(2000 * (i + 1));
     }
   }
+}
+
+// Request guard (hosted server only). Every request the browser context makes,
+// including each redirect hop, sub-resources, fetch/XHR and iframes, is passed
+// to `requestGuard(url, { resourceType }) => Promise<boolean>`; false aborts
+// it (resourceType is Playwright's: document, stylesheet, image, ...). Top-level
+// navigations are additionally limited to http(s). WebSockets, which context
+// routing does not see, are routed through the same check where the Playwright
+// version supports it.
+export async function installRequestGuard(context, requestGuard) {
+  await context.route('**/*', async (route) => {
+    const req = route.request();
+    let allow = false;
+    try {
+      const url = req.url();
+      const topLevel = req.isNavigationRequest() && !req.frame().parentFrame();
+      if (topLevel && !/^https?:/i.test(url)) allow = false;
+      else allow = (await requestGuard(url, { resourceType: req.resourceType() })) === true;
+    } catch { allow = false; }
+    try {
+      if (allow) await route.continue();
+      else await route.abort('blockedbyclient');
+    } catch { /* page or context closed mid-flight */ }
+  });
+  if (typeof context.routeWebSocket === 'function') {
+    await context.routeWebSocket(/.*/, async (ws) => {
+      let allow = false;
+      try { allow = (await requestGuard(ws.url())) === true; } catch { allow = false; }
+      if (allow) ws.connectToServer();
+      else ws.close({ code: 1008, reason: 'blocked' });
+    });
+  }
+}
+
+// Resolve the guard to use. Explicit options win; `requestGuard: false` opts
+// out. Otherwise DESIGNLANG_HOSTED_GUARD=1 (set on the hosted server only) loads
+// the hosted guard and egress proxy from the website tree, and refuses to run
+// unless the host firewall is confirmed. Fails closed if it cannot be loaded.
+export async function resolveGuard(requestGuard, egressProxy) {
+  if (requestGuard === false) return { guard: null, proxy: null };
+  if (typeof requestGuard === 'function' || egressProxy) {
+    return { guard: typeof requestGuard === 'function' ? requestGuard : null, proxy: egressProxy || null };
+  }
+  if (process.env.DESIGNLANG_HOSTED_GUARD === '1') {
+    const mod = await import('../website/lib/net-guard.js');
+    const hosted = await mod.getHostedGuard();
+    return { guard: hosted.requestGuard, proxy: hosted.egressProxy };
+  }
+  return { guard: null, proxy: null };
+}
+
+// Viewport screenshot as WebP via CDP (Playwright's screenshot API has no webp).
+async function captureViewportWebp(context, page) {
+  try {
+    const cdp = await context.newCDPSession(page);
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'webp', quality: 80 });
+    try { await cdp.detach(); } catch { /* ignore */ }
+    return Buffer.from(data, 'base64');
+  } catch { return null; }
 }
 
 // Cap on waiting for the network to go quiet. Pages with analytics beacons, polling
@@ -27,16 +127,30 @@ export async function crawlPage(url, options = {}) {
     width = 1280, height = 800, wait = 0, dark = false, depth = 0,
     screenshots = false, outDir = '', executablePath, browserArgs,
     cookies, headers, ignore,
+    hostAuth,   // Hosted agency crawl: { origin: 'https://host[:port]', basic?: {username,password}, headers?, cookies? } sent to that exact origin only.
     insecure = false,
     userAgent,
     deepInteract = false,
     motionRuntime = false,
+    consent = true,   // dismiss cookie banners so the overlay is not read as the site
+    states = true,    // probe real hover/focus styles on a few controls (~0.5s)
+    lazy = false,     // opt-in (--lazy): one bounded scroll pass so lazy-rendered sections exist before styles are read
     selector,
     channel,
     wsEndpoint,  // Remote browser (e.g. Browserless). When set, skips local launch.
+    requestGuard,       // Hosted: (url) => Promise<boolean> checked on every request.
+    egressProxy,        // Hosted: URL of a filtering forward proxy Chromium runs behind;
+                        // it is what sees redirect hops (context routing does not).
+    viewportScreenshot = false, // Hosted: also return a WebP of the first viewport.
+    navTimeout = 30000, // Page navigation timeout (ms). Hosted Pro runs raise it for heavy sites.
     onScreencastFrame,  // Theatre: opt-in live frame sink. When set, a throttled
     screencastOpts,     // CDP screencast streams what the page paints during load.
   } = options;
+
+  // The credential's scope is one https origin (scheme, host and port); anything
+  // else is refused outright rather than widened.
+  const hostAuthOrigin = hostAuth ? httpsOrigin(hostAuth.origin) : null;
+  if (hostAuth && !hostAuthOrigin) throw new Error('hostAuth.origin must be an https origin');
 
   const launchArgs = [
     ...(browserArgs || []),
@@ -51,7 +165,16 @@ export async function crawlPage(url, options = {}) {
   // Prefer remote browser when wsEndpoint is provided (Browserless v2 / any
   // Playwright-protocol WSS). Skips the @sparticuz/chromium 150MB cold-start
   // tax on Vercel Functions entirely.
+  const { guard, proxy } = await resolveGuard(requestGuard, egressProxy);
+  const guarded = !!(guard || proxy);
   const usingRemote = !!wsEndpoint;
+  if (guarded && usingRemote) {
+    // A remote browser cannot reach the local proxy and context routing misses
+    // redirects, so there is no sound way to guard it. (Message names the remote
+    // browser so callers' Browserless fallback to local Chromium kicks in.)
+    throw new Error('request guard cannot be used with a remote browser (browserless wsEndpoint)');
+  }
+  const go = (pg, u, o) => gotoWithRetry(pg, u, o, 3, guarded);
   // Browserless v2 speaks CDP at the root endpoint — connectOverCDP works
   // across Browserless and any other CDP-compatible service. connect() would
   // require Playwright's protocol on a path like /playwright/chromium.
@@ -64,6 +187,8 @@ export async function crawlPage(url, options = {}) {
         // instead of the 150MB bundled Chromium — see --system-chrome.
         ...(channel && { channel }),
         args: launchArgs,
+        // '<-loopback>' stops Chromium bypassing the proxy for localhost/127.0.0.1.
+        ...(proxy && { proxy: { server: proxy, bypass: '<-loopback>' } }),
       });
   try {
     const context = await browser.newContext({
@@ -72,7 +197,25 @@ export async function crawlPage(url, options = {}) {
       ignoreHTTPSErrors: insecure,
       ...(userAgent && { userAgent }),
       ...(headers && { extraHTTPHeaders: headers }),
+      ...(hostAuthOrigin && hostAuth.basic && { httpCredentials: { ...hostAuth.basic, origin: hostAuthOrigin } }),
+      // With a guard: no downloads, and no service workers (their fetches would
+      // bypass context routing).
+      ...((guarded || hostAuth) && { serviceWorkers: 'block' }),
+      ...(guarded && { acceptDownloads: false }),
     });
+    if (guard) await installRequestGuard(context, guard);
+    // Registered after the guard, so it runs first and hands on with fallback().
+    if (hostAuth && hostAuthOrigin) {
+      if (hostAuth.cookies?.length) {
+        const u = new URL(hostAuthOrigin);
+        await context.addCookies(hostAuth.cookies.map((c) => ({
+          name: c.name, value: c.value, domain: u.hostname, path: '/', secure: true, httpOnly: true, sameSite: 'Lax',
+        })));
+      }
+      if (hostAuth.headers && Object.keys(hostAuth.headers).length) {
+        await installHostAuthHeaders(context, hostAuthOrigin, hostAuth.headers, guard);
+      }
+    }
 
     // Set cookies if provided
     if (cookies && cookies.length > 0) {
@@ -85,6 +228,17 @@ export async function crawlPage(url, options = {}) {
       }));
     }
     const page = await context.newPage();
+
+    // Font files the page really loads, from the network. Font intelligence reads
+    // these when a stylesheet's @font-face rules cannot be read from the page.
+    const loadedFontFiles = new Set();
+    page.on('response', (res) => {
+      try {
+        const type = res.request().resourceType();
+        if (loadedFontFiles.size < 60 && type === 'font') loadedFontFiles.add(res.url());
+        else if (type === 'stylesheet') rememberStylesheet(page, res);
+      } catch { /* page closed */ }
+    });
 
     // Theatre (opt-in): tap what Chromium paints and stream it to the caller as
     // throttled JPEG frames. Best-effort — a screencast that won't start must
@@ -106,14 +260,22 @@ export async function crawlPage(url, options = {}) {
       await page.coverage.startCSSCoverage();
     } catch { cssCoverageAvailable = false; }
 
+    const stackCapture = attachStackCapture(page);   // Stack X-ray: headers and script snippets as they load
     // The HTTP status of the page itself: a 404 or 503 page is not the site's
     // design, whatever its title says.
-    const mainResponse = await gotoWithRetry(page, url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    const mainResponse = await go(page, url, { waitUntil: 'domcontentloaded', timeout: navTimeout });
     const status = mainResponse ? mainResponse.status() : null;
     // Wait for network to settle — but don't hang on sites with persistent connections
     await page.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_MS }).catch(() => {});
     if (wait > 0) await page.waitForTimeout(wait);
-    await page.evaluate(() => document.fonts.ready).catch(() => {});
+    await waitForFonts(page);
+
+    // Robustness (ideas shared with Dembrandt: consent banners in iframes and
+    // shadow roots; lazy content that only renders after a scroll). Both are
+    // bounded and cost almost nothing on pages that need neither.
+    let consentResult = null;
+    if (consent) consentResult = await dismissConsent(page);
+    if (lazy) await triggerLazyContent(page);
 
     // The page has loaded and settled: the part worth watching is over. Stop the
     // cast before reading CSS coverage — in single-process Chromium (the
@@ -138,6 +300,7 @@ export async function crawlPage(url, options = {}) {
     }
 
     const title = await page.title();
+    const viewportShot = viewportScreenshot ? await captureViewportWebp(context, page) : null;
 
     // Auto-interact pass (Tier 2): scroll, open menus, hover, open accordions & a first modal.
     let interactState = null;
@@ -153,8 +316,36 @@ export async function crawlPage(url, options = {}) {
       motionRuntimeObs = await captureRuntimeMotion(page).catch(() => null);
     }
 
+    // Read before anything scrolls: sections that fade up on scroll are still
+    // hidden at this point, which is one of the things being measured.
+    const slopSignals = await page.evaluate(collectSlopSignals).catch(() => null);
     const lightData = await extractPageData(page, ignore, selector);
     lightData.cssCoverage = cssCoverage;
+    if (slopSignals) lightData.slopSignals = slopSignals;
+    lightData.stackXray = await collectStackSignals(page, stackCapture, { cssCoverage }).catch(() => null);
+    if (lightData.fontData) lightData.fontData.loadedFiles = [...loadedFontFiles];
+    if (consentResult?.dismissed) lightData.consentDismissed = consentResult;
+    // Hover / focus probe after the main read: it adds attributes and freezes transitions.
+    if (states) lightData.stateProbe = await probeControlStates(page).catch(() => null);
+    // Web app manifest (one small GET, capped): theme_color / icons feed brand assets.
+    // Fetched from inside the page, same origin only and without following
+    // redirects, so it goes through the browser's routed (and, when hosted,
+    // guarded and proxied) network like every other request.
+    if (lightData.manifest) {
+      try {
+        const text = await page.evaluate(async (href) => {
+          const u = new URL(href, location.href);
+          if (u.origin !== location.origin) return null;
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 4000);
+          try {
+            const r = await fetch(u.href, { redirect: 'error', credentials: 'omit', signal: ctrl.signal });
+            return r.ok ? (await r.text()).slice(0, 200000) : null;
+          } finally { clearTimeout(t); }
+        }, lightData.manifest);
+        if (text) lightData.manifestJson = JSON.parse(text);
+      } catch { /* manifest is optional */ }
+    }
     if (interactState) lightData.interactState = interactState;
     if (motionRuntimeObs) lightData.motionRuntime = motionRuntimeObs;
 
@@ -188,9 +379,9 @@ export async function crawlPage(url, options = {}) {
       const internalLinks = await discoverInternalLinks(page, url, depth);
       for (const link of internalLinks) {
         try {
-          await gotoWithRetry(page, link, { waitUntil: 'domcontentloaded', timeout: 20000 });
+          await go(page, link, { waitUntil: 'domcontentloaded', timeout: 20000 });
           await page.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_MS }).catch(() => {});
-          await page.evaluate(() => document.fonts.ready).catch(() => {});
+          await waitForFonts(page);
           const pageData = await extractPageData(page);
           additionalPages.push({ url: link, data: pageData });
           try {
@@ -212,11 +403,13 @@ export async function crawlPage(url, options = {}) {
       const darkContext = await browser.newContext({
         viewport: { width, height },
         colorScheme: 'dark',
+        ...(guarded && { acceptDownloads: false, serviceWorkers: 'block' }),
       });
+      if (guard) await installRequestGuard(darkContext, guard);
       const darkPage = await darkContext.newPage();
-      await gotoWithRetry(darkPage, url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await go(darkPage, url, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await darkPage.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_MS }).catch(() => {});
-      await darkPage.evaluate(() => document.fonts.ready).catch(() => {});
+      await waitForFonts(darkPage);
       darkData = await extractPageData(darkPage);
       darkData.mediaColors = mediaColors;
       await darkContext.close();
@@ -245,7 +438,7 @@ export async function crawlPage(url, options = {}) {
       });
     }
 
-    return {
+    const result = {
       url, title, status,
       light: lightData,
       dark: darkData,
@@ -254,9 +447,33 @@ export async function crawlPage(url, options = {}) {
       pagesAnalyzed: 1 + additionalPages.length,
       componentScreenshots,
     };
+    // Non-enumerable: the raw crawl is embedded in the design as `_raw`, and a
+    // Buffer there would be serialised into every cache entry and design.json.
+    if (viewportShot) Object.defineProperty(result, 'viewportShot', { value: viewportShot, enumerable: false });
+    return result;
   } finally {
     await browser.close();
   }
+}
+
+// Scroll through the page once so IntersectionObserver / loading="lazy"
+// content renders before styles are read. Bounded: at most ~6 viewports and
+// ~600ms, then back to the top.
+async function triggerLazyContent(page) {
+  try {
+    const grew = await page.evaluate(async () => {
+      const h0 = document.documentElement.scrollHeight;
+      const vh = window.innerHeight;
+      const limit = Math.min(h0, vh * 6);
+      for (let y = vh; y < limit; y += vh) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 90));
+      }
+      window.scrollTo(0, 0);
+      return document.documentElement.scrollHeight - h0;
+    });
+    if (grew > 0) await page.waitForLoadState('networkidle', { timeout: 1000 }).catch(() => {});
+  } catch { /* best effort */ }
 }
 
 function mergeStyles(primary, additionalPages) {
@@ -739,8 +956,22 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
         if (node.nodeType === 3 && node.textContent && node.textContent.trim()) { hasText = true; break; }
       }
 
+      // Per-side borders and static outlines, only when present: the shorthand
+      // fields above cannot tell a divider (bottom only) from a box.
+      let borderSides = null;
+      if (parseFloat(cs.borderTopWidth) || parseFloat(cs.borderRightWidth) || parseFloat(cs.borderBottomWidth) || parseFloat(cs.borderLeftWidth)) {
+        borderSides = {
+          t: [cs.borderTopWidth, cs.borderTopStyle, cs.borderTopColor],
+          r: [cs.borderRightWidth, cs.borderRightStyle, cs.borderRightColor],
+          b: [cs.borderBottomWidth, cs.borderBottomStyle, cs.borderBottomColor],
+          l: [cs.borderLeftWidth, cs.borderLeftStyle, cs.borderLeftColor],
+        };
+      }
+      const outline = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0)
+        ? [cs.outlineStyle, cs.outlineWidth, cs.outlineColor, cs.outlineOffset] : null;
+
       results.computedStyles.push({
-        tag, classList, role, area, hasText, lineWidth,
+        tag, classList, role, area, hasText, lineWidth, borderSides, outline,
         // Box geometry — measure (chars per line), container ladders and
         // section rhythm all need the rendered width, not just the area.
         width: Math.round(rect.width),
@@ -825,15 +1056,21 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
     }
 
     // Media queries
+    // Walk grouping rules too: @media inside @layer, @supports, @container and
+    // CSS nesting is how Tailwind v4 and most modern builds ship breakpoints,
+    // and a top-level-only scan sees none of them.
     try {
-      for (const sheet of document.styleSheets) {
-        try {
-          for (const rule of sheet.cssRules) {
-            if (rule instanceof CSSMediaRule) {
-              results.mediaQueries.push(rule.conditionText || rule.media.mediaText);
-            }
+      const walkMedia = (rules, depth) => {
+        for (const rule of rules) {
+          if (rule instanceof CSSMediaRule) results.mediaQueries.push(rule.conditionText || rule.media.mediaText);
+          if (depth < 6) {
+            try { if (rule.cssRules && rule.cssRules.length) walkMedia(rule.cssRules, depth + 1); } catch { /* skip */ }
+            try { if (rule.styleSheet) walkMedia(rule.styleSheet.cssRules, depth + 1); } catch { /* cross-origin @import */ }
           }
-        } catch { /* cross-origin — already tracked */ }
+        }
+      };
+      for (const sheet of document.styleSheets) {
+        try { walkMedia(sheet.cssRules, 0); } catch { /* cross-origin — already tracked */ }
       }
     } catch { /* no access */ }
 
@@ -1075,18 +1312,31 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
     // Font data
     results.fontData = { fontFaces: [], googleFontsLinks: [], documentFonts: [] };
     try {
+      // src url()s are relative to the stylesheet; @font-face may sit inside @media, @supports or @layer.
+      const absSrc = (src, base) => String(src || '').replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (all, q, raw) => {
+        const u = raw.trim();
+        if (/^(data:|[a-z][a-z0-9+.-]*:\/\/)/i.test(u)) return all;
+        try { return `url("${new URL(u, base).href}")`; } catch { return all; }
+      });
+      const walkFaces = (rules, base, depth) => {
+        for (const rule of rules) {
+          if (rule instanceof CSSFontFaceRule) {
+            results.fontData.fontFaces.push({
+              family: rule.style.getPropertyValue('font-family').replace(/['"]/g, '').trim(),
+              style: rule.style.getPropertyValue('font-style') || 'normal',
+              weight: rule.style.getPropertyValue('font-weight') || '400',
+              src: absSrc(rule.style.getPropertyValue('src') || '', base),
+            });
+          } else if (rule.styleSheet && depth < 4) {
+            try { walkFaces(rule.styleSheet.cssRules, rule.styleSheet.href || base, depth + 1); } catch { /* cross-origin import */ }
+          } else if (rule.cssRules && depth < 4) {
+            try { walkFaces(rule.cssRules, base, depth + 1); } catch { /* unreadable group */ }
+          }
+        }
+      };
       for (const sheet of document.styleSheets) {
         try {
-          for (const rule of sheet.cssRules) {
-            if (rule instanceof CSSFontFaceRule) {
-              results.fontData.fontFaces.push({
-                family: rule.style.getPropertyValue('font-family').replace(/['"]/g, ''),
-                style: rule.style.getPropertyValue('font-style') || 'normal',
-                weight: rule.style.getPropertyValue('font-weight') || '400',
-                src: rule.style.getPropertyValue('src') || '',
-              });
-            }
-          }
+          walkFaces(sheet.cssRules, sheet.href || document.baseURI, 0);
         } catch { /* cross-origin — already tracked */ }
       }
     } catch {}
@@ -1098,9 +1348,49 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
     }
 
     // v10.3 — favicons, manifest, JSON-LD.
-    results.favicons = Array.from(document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]'))
-      .slice(0, 10)
-      .map(l => ({ rel: l.getAttribute('rel'), href: l.href, sizes: l.getAttribute('sizes') || '', type: l.getAttribute('type') || '' }));
+    results.favicons = Array.from(document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"], link[rel~="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"], link[rel="mask-icon"]'))
+      .slice(0, 16)
+      .map(l => ({ rel: l.getAttribute('rel'), href: l.href, sizes: l.getAttribute('sizes') || '', type: l.getAttribute('type') || '', color: l.getAttribute('color') || '' }));
+    // Logo colours: the fills of the header logo SVG (gradient fills resolved to
+    // their stops). A logo is the one place a brand states its colour on purpose.
+    results.logoColors = (() => {
+      try {
+        const roots = document.querySelectorAll('header a[href="/"] svg, header [class*="logo" i] svg, nav a[href="/"] svg, nav [class*="logo" i] svg, a[href="/"] > svg, [aria-label*="logo" i] svg, svg[class*="logo" i], svg[aria-label*="logo" i]');
+        for (const svg of roots) {
+          const r = svg.getBoundingClientRect();
+          if (r.width < 14 || r.width > 320 || r.height < 10 || r.height > 140 || r.top > 300) continue;
+          const found = new Map();
+          const add = (c, w) => { if (c) found.set(c, (found.get(c) || 0) + w); };
+          const resolve = (v) => {
+            const m = /^url\(["']?#([^"')]+)["']?\)$/.exec(v || '');
+            if (!m) return v;
+            const g = svg.querySelector('#' + CSS.escape(m[1])) || document.getElementById(m[1]);
+            const stop = g && g.querySelector('stop');
+            return stop ? getComputedStyle(stop).stopColor : null;
+          };
+          for (const n of svg.querySelectorAll('path, circle, rect, polygon, ellipse, g')) {
+            const cs = getComputedStyle(n);
+            const fill = resolve(cs.fill);
+            if (fill && fill !== 'none') add(fill, 1);
+            const stroke = resolve(cs.stroke);
+            if (stroke && stroke !== 'none' && parseFloat(cs.strokeWidth) > 0) add(stroke, 0.5);
+          }
+          if (found.size) return Array.from(found, ([color, weight]) => ({ color, weight })).sort((a, b) => b.weight - a.weight).slice(0, 6);
+        }
+      } catch { /* optional */ }
+      return [];
+    })();
+
+    // Brand-asset metas: colours the site publishes about itself.
+    results.metas = {};
+    for (const m of document.querySelectorAll('meta[name], meta[property]')) {
+      const key = (m.getAttribute('name') || m.getAttribute('property') || '').toLowerCase();
+      if (!/^(theme-color|msapplication-tilecolor|og:image|twitter:image|og:site_name|application-name)$/.test(key)) continue;
+      if (key === 'theme-color' && m.getAttribute('media')) continue;
+      if (!results.metas[key]) results.metas[key] = m.getAttribute('content') || '';
+    }
+    results.themeColorMedia = Array.from(document.querySelectorAll('meta[name="theme-color"][media]'))
+      .map(m => ({ media: m.getAttribute('media'), content: m.getAttribute('content') || '' }));
     const manifestLink = document.querySelector('link[rel="manifest"]');
     results.manifest = manifestLink ? manifestLink.href : null;
     results.jsonLd = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
@@ -1139,11 +1429,17 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
       if (seen.has(href)) continue;
       seen.add(href);
       try {
-        const cssText = await page.evaluate(async (url) => {
-          const res = await fetch(url, { mode: 'cors' });
-          return res.text();
+        let cssText = await page.evaluate(async (url) => {
+          try {
+            const res = await fetch(url, { mode: 'cors' });
+            return res.ok ? res.text() : null;
+          } catch { return null; }
         }, href);
-        parseCrossOriginCSS(cssText, data);
+        // A stylesheet served without CORS headers cannot be fetched again from the
+        // page, but the browser already loaded it (through the request guard): read
+        // that response's body instead.
+        if (cssText == null) cssText = await stylesheetText(page, href);
+        if (cssText != null) parseCrossOriginCSS(cssText, data, href);
       } catch { /* fetch failed too */ }
     }
   }
@@ -1152,7 +1448,35 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
   return data;
 }
 
-function parseCrossOriginCSS(cssText, data) {
+// Stylesheet responses the page received, by URL, so a cross-origin sheet whose
+// rules the page cannot read is still parsed. Bodies are read only when needed.
+const STYLESHEET_CAP = 60;
+const stylesheetResponses = new WeakMap();
+function rememberStylesheet(page, res) {
+  let map = stylesheetResponses.get(page);
+  if (!map) { map = new Map(); stylesheetResponses.set(page, map); }
+  if (map.size < STYLESHEET_CAP && !map.has(res.url())) map.set(res.url(), res);
+}
+async function stylesheetText(page, href) {
+  const res = stylesheetResponses.get(page)?.get(href);
+  if (!res || !res.ok()) return null;
+  try {
+    const body = await res.body();
+    return body.length <= 4 * 1024 * 1024 ? body.toString('utf8') : null;
+  } catch { return null; }
+}
+
+// url(...) values in a CSS `src` are relative to the stylesheet, not the page.
+export function absolutizeCssUrls(value, base) {
+  if (!value || !base) return value;
+  return String(value).replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (all, q, raw) => {
+    const u = raw.trim();
+    if (/^(data:|[a-z][a-z0-9+.-]*:\/\/)/i.test(u)) return all;
+    try { return `url("${new URL(u, base).href}")`; } catch { return all; }
+  });
+}
+
+function parseCrossOriginCSS(cssText, data, href) {
   // Media queries
   for (const m of cssText.matchAll(/@media\s*([^{]+)\{/g)) {
     data.mediaQueries.push(m[1].trim());
@@ -1209,7 +1533,7 @@ function parseCrossOriginCSS(cssText, data) {
     const family = block.match(/font-family\s*:\s*['"]?([^'";]+)/)?.[1]?.trim();
     const style = block.match(/font-style\s*:\s*([^;]+)/)?.[1]?.trim() || 'normal';
     const weight = block.match(/font-weight\s*:\s*([^;]+)/)?.[1]?.trim() || '400';
-    const src = block.match(/src\s*:\s*([^;]+)/)?.[1]?.trim() || '';
+    const src = absolutizeCssUrls(block.match(/src\s*:\s*([^;]+)/)?.[1]?.trim() || '', href);
     if (family) data.fontData.fontFaces.push({ family, style, weight, src });
   }
 }

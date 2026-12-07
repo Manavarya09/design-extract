@@ -1,0 +1,7 @@
+:root{--color-primary:#533afd;--btn-bg:var(--color-primary);--radius:12px}
+button{background:#eee;color:#222}
+.btn{background:#ccc}
+.btn{background:var(--btn-bg);color:#fff;border-radius:var(--radius);padding:12px 20px;border:0}
+.note{color:green !important}
+.panel{background:var(--missing, #f3f1ff);padding:16px}
+/*# sourceMappingURL=app.css.map */

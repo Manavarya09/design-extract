@@ -1,0 +1,15 @@
+{
+  "name": "Shutter",
+  "sound": "shutter",
+  "play": "playShutter",
+  "group": "Moments",
+  "no": 32,
+  "summary": "A camera shutter: two machined strikes 75ms apart, the blades and then the mirror. For a screenshot or a capture.",
+  "use": "Taking a screenshot, capturing a photo, saving a snapshot of a page.",
+  "avoid": "Recording video; this marks one moment.",
+  "frequency": "sometimes",
+  "demo": "button",
+  "defaults": {
+    "space": 0.1
+  }
+}

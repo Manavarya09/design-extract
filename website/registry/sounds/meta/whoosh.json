@@ -1,0 +1,15 @@
+{
+  "name": "Whoosh",
+  "sound": "whoosh",
+  "play": "playWhoosh",
+  "group": "Transitions",
+  "no": 23,
+  "summary": "Air passing from left to right over 450ms. For a big move: a new page, a panel sliding across, a slide changing.",
+  "use": "Page changes in a deck or a story, a full-screen panel, a slide in a presentation.",
+  "avoid": "Every navigation in an app; it gets old fast.",
+  "frequency": "sometimes",
+  "demo": "sheet",
+  "defaults": {
+    "space": 0.2
+  }
+}

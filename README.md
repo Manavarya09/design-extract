@@ -65,6 +65,16 @@
 
 ---
 
+# designlang: extract any website's design system and make your AI build on-brand
+
+**designlang is an open-source design system extractor.** It reads any live website's design system (colours, type, spacing, radii, shadows, motion, components) and hands it to your code and your AI editor as design tokens, a Tailwind theme, a shadcn/ui theme, CSS variables, Figma variables and an MCP server, so Cursor, Claude Code and other agents build UI that matches the brand instead of a generic default.
+
+```bash
+npx designlang stripe.com      # free, MIT, no account, Node 20+
+```
+
+That one command writes `./design-extract-output/` with W3C DTCG tokens, `tailwind.config.js`, a shadcn `globals.css` theme, `variables.css`, Figma variables, a `DESIGN.md`-style design-language file and a paste-ready prompt pack. Run `designlang mcp` to serve the result to your AI editor over the Model Context Protocol. Browse 37 extracted systems (Stripe, Linear, Vercel, Notion and more) in the [gallery](https://designlang.app/gallery).
+
 **designlang** points a headless browser at any URL and reads the design system off the live DOM. One command emits 17+ files — DTCG tokens, Tailwind config, shadcn theme, Figma variables, motion tokens, typed component anatomy, brand voice, page-intent labels, and a paste-ready prompt pack for v0 / Lovable / Cursor / Claude Artifacts.
 
 It also goes where extractors don't: **layout patterns**, **responsive behavior across 4 breakpoints**, **hover / focus / active states**, **WCAG contrast scoring**, **multi-page consistency**, **drift checks against a live source-of-truth**, **visual-diffs**, and a **shareable graded report card**.

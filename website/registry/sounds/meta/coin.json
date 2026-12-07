@@ -1,0 +1,15 @@
+{
+  "name": "Coin clink",
+  "sound": "coin",
+  "play": "playCoin",
+  "group": "Moments",
+  "no": 30,
+  "summary": "Two small coins touching: a bright, inharmonic clink that shimmers across both ears. Money in, a reward, a tip.",
+  "use": "A payment received, a reward or points added, a tip sent.",
+  "avoid": "Taking money from the person; a cheerful clink there reads as tone-deaf.",
+  "frequency": "rare",
+  "demo": "button",
+  "defaults": {
+    "space": 0.3
+  }
+}

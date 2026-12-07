@@ -1,0 +1,48 @@
+/* Shared loading and empty states (Skeleton, EmptyState) and the small pieces
+   of the paywall dialog that are new. Uses the site tokens: light grey page,
+   navy ink, purple and lime, soft 22px cards, pill buttons. No hard shadows. */
+
+/* ---- Skeleton ---- */
+.ui-skel {
+  display: block; border-radius: 12px; min-height: 12px;
+  background: linear-gradient(90deg, #e7e7ec 0%, #f3f3f6 50%, #e7e7ec 100%);
+  background-size: 200% 100%; animation: ui-shimmer 1.4s ease-in-out infinite;
+}
+.ui-skel-card { border-radius: var(--radius); padding: 22px; background: var(--surface); display: grid; gap: 12px; align-content: start; }
+.ui-skel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 18px; }
+.ui-skel-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 14px; align-items: center; padding: 10px 0; }
+@keyframes ui-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.ui-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) { .ui-skel { animation: none; } }
+
+/* ---- EmptyState ---- */
+.ui-empty { border-radius: var(--radius); padding: clamp(24px, 4vw, 40px); background: var(--surface); display: grid; gap: 10px; justify-items: start; max-width: 720px; }
+.ui-empty-purple { background: var(--purple-soft); }
+.ui-empty-lime { background: var(--lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
+.ui-empty-grey { background: var(--raised); }
+.ui-empty-mark { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--purple-tint); color: var(--purple-ink); font-weight: 800; font-size: 20px; }
+.ui-empty-purple .ui-empty-mark, .ui-empty-grey .ui-empty-mark { background: rgba(255, 255, 255, .7); }
+.ui-empty-lime .ui-empty-mark { background: rgba(255, 255, 255, .6); color: var(--navy); }
+.ui-empty h2, .ui-empty h3 { margin: 4px 0 0; font-size: clamp(20px, 3vw, 26px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--navy); }
+.ui-empty p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--fg-2); max-width: 37.44em; }
+.ui-empty-purple p, .ui-empty-lime p { color: var(--navy); opacity: .85; }
+.ui-empty-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.ui-empty-compact { padding: 18px 20px; gap: 6px; }
+.ui-empty-compact h2, .ui-empty-compact h3 { font-size: 17px; }
+
+/* ---- Buttons used by the shared components (same pills as the rest of the site) ---- */
+.ui-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px;
+  border-radius: 999px; font-size: 15px; font-weight: 600; line-height: 1; border: 1px solid transparent;
+  background: var(--purple-btn); color: var(--on-accent); transition: background .15s ease, border-color .15s ease;
+}
+.ui-btn:hover { background: var(--purple-btn-hover); color: var(--on-accent); }
+.ui-btn-quiet { background: var(--surface); color: var(--fg); border-color: var(--hairline-2); }
+.ui-btn-quiet:hover { background: var(--surface); color: var(--fg); border-color: rgba(28, 31, 59, .32); }
+.ui-btn-navy { background: var(--navy-fill); }
+.ui-btn-navy:hover { background: var(--navy-fill-2); }
+.ui-btn:focus-visible, .ui-link:focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
+
+/* ---- Paywall dialog additions ---- */
+.paywall-gets-label { margin: 0 0 8px !important; font-size: 12px !important; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-3) !important; }
+.paywall a.paywall-btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; }

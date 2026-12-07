@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "glitch-text",
+  "type": "registry:ui",
+  "title": "Glitch",
+  "description": "A heading with two coloured copies behind it that sit as a fine fringe, then jump apart in short bursts while bands of the line slip sideways.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/effects/glitch-text.tsx",
+      "type": "registry:component",
+      "target": "@components/effects/glitch-text.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang effects: Glitch.\n// Adapted from Animata (glitch-text.tsx), https://github.com/codse/animata\n//\n// MIT License\n// Copyright (c) Animata\n//\n// Permission is hereby granted, free of charge, to any person obtaining a copy\n// of this software and associated documentation files (the \"Software\"), to deal\n// in the Software without restriction, including without limitation the rights\n// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n// copies of the Software, and to permit persons to whom the Software is\n// furnished to do so, subject to the following conditions:\n//\n// The above copyright notice and this permission notice shall be included in all\n// copies or substantial portions of the Software.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n// SOFTWARE.\n//\n// Changes: colours from theme variables, hard stepped jumps, a resting colour\n// fringe, displaced bands during a burst, no blend mode (works on light pages),\n// words may wrap, keyframes scoped to motion-safe, props renamed.\n\nexport type GlitchTextProps = {\n  text?: string\n  /** How far the coloured copies jump, in hundredths of the letter size. */\n  intensity?: number\n  /** Seconds between one burst and the next. */\n  duration?: number\n  /** How much of the colour fringe shows between bursts, from 0 to 1. */\n  fringe?: number\n  /** Bands of the line slip sideways during a burst. */\n  slices?: boolean\n  /** Colour of the first copy. Any CSS colour. */\n  color?: string\n  /** Colour of the second copy. */\n  secondColor?: string\n  /** The element to render, so a heading stays a heading. */\n  as?: React.ElementType\n  className?: string\n}\n\n// The copies sit still for most of the cycle, then jump through a few hard\n// positions. Distances come from --fx-x and --fx-y, set on the element.\nconst KEYFRAMES = `@media (prefers-reduced-motion: no-preference) {\n@keyframes fx-glitch-text-a {\n  0%, 78%, 100% { transform: translate(calc(var(--fx-x) * var(--fx-rest) * -1), 0); }\n  80% { transform: translate(calc(var(--fx-x) * -1), calc(var(--fx-y) * -1)); }\n  83% { transform: translate(calc(var(--fx-x) * 0.8), var(--fx-y)); }\n  86% { transform: translate(calc(var(--fx-x) * -0.6), 0); }\n  89% { transform: translate(calc(var(--fx-x) * 1.6), calc(var(--fx-y) * -1)); }\n  92% { transform: translate(calc(var(--fx-x) * -0.3), var(--fx-y)); }\n  95% { transform: translate(calc(var(--fx-x) * 0.5), 0); }\n}\n@keyframes fx-glitch-text-b {\n  0%, 76%, 100% { transform: translate(calc(var(--fx-x) * var(--fx-rest)), 0); }\n  78% { transform: translate(var(--fx-x), var(--fx-y)); }\n  82% { transform: translate(calc(var(--fx-x) * -1), calc(var(--fx-y) * -1)); }\n  85% { transform: translate(calc(var(--fx-x) * 0.8), 0); }\n  88% { transform: translate(calc(var(--fx-x) * -1.4), var(--fx-y)); }\n  91% { transform: translate(calc(var(--fx-x) * 0.4), calc(var(--fx-y) * -1)); }\n  94% { transform: translate(calc(var(--fx-x) * -0.5), 0); }\n}\n@keyframes fx-glitch-text-band {\n  0%, 79%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 100% 0); }\n  80% { opacity: 1; transform: translateX(calc(var(--fx-x) * 3)); clip-path: inset(12% 0 64% 0); }\n  84% { opacity: 1; transform: translateX(calc(var(--fx-x) * -4)); clip-path: inset(58% 0 20% 0); }\n  88% { opacity: 1; transform: translateX(calc(var(--fx-x) * 2.4)); clip-path: inset(34% 0 50% 0); }\n  91% { opacity: 1; transform: translateX(calc(var(--fx-x) * -2)); clip-path: inset(72% 0 6% 0); }\n  94% { opacity: 0; transform: none; clip-path: inset(0 0 100% 0); }\n}\n@keyframes fx-glitch-text-cut {\n  0%, 79%, 100% { clip-path: polygon(0 0, 100% 0, 100% 0%, 0 0%, 0 0%, 100% 0%, 100% 100%, 0 100%); }\n  80% { clip-path: polygon(0 0, 100% 0, 100% 12%, 0 12%, 0 36%, 100% 36%, 100% 100%, 0 100%); }\n  84% { clip-path: polygon(0 0, 100% 0, 100% 58%, 0 58%, 0 80%, 100% 80%, 100% 100%, 0 100%); }\n  88% { clip-path: polygon(0 0, 100% 0, 100% 34%, 0 34%, 0 50%, 100% 50%, 100% 100%, 0 100%); }\n  91% { clip-path: polygon(0 0, 100% 0, 100% 72%, 0 72%, 0 94%, 100% 94%, 100% 100%, 0 100%); }\n  94% { clip-path: polygon(0 0, 100% 0, 100% 0%, 0 0%, 0 0%, 100% 0%, 100% 100%, 0 100%); }\n}\n.fx-glitch-text-a { animation: fx-glitch-text-a var(--fx-time) steps(1, end) infinite; }\n.fx-glitch-text-b { animation: fx-glitch-text-b var(--fx-time) steps(1, end) infinite; }\n.fx-glitch-text-band { animation: fx-glitch-text-band var(--fx-time) steps(1, end) infinite; }\n.fx-glitch-text-cut { animation: fx-glitch-text-cut var(--fx-time) steps(1, end) infinite; }\n}`\n\nexport function GlitchText({\n  text = \"No more no-shows\",\n  intensity = 5,\n  duration = 2.5,\n  fringe = 0.5,\n  slices = true,\n  color = \"var(--primary)\",\n  secondColor = \"var(--ring)\",\n  as: Tag = \"span\",\n  className,\n}: GlitchTextProps) {\n  const size = Math.max(intensity, 0) * 0.012\n  const layer = \"col-start-1 row-start-1 select-none\"\n  return (\n    <Tag\n      className={cn(\"relative inline-grid\", className)}\n      style={\n        {\n          \"--fx-x\": `${size}em`,\n          \"--fx-y\": `${Math.max(size * 0.35, 0.008)}em`,\n          \"--fx-rest\": Math.min(Math.max(fringe, 0), 1),\n          \"--fx-time\": `${Math.max(duration, 0.3)}s`,\n        } as React.CSSProperties\n      }\n    >\n      <style>{KEYFRAMES}</style>\n      <span\n        aria-hidden=\"true\"\n        className={cn(layer, \"fx-glitch-text-a\")}\n        style={{\n          color,\n          transform: `translate(calc(var(--fx-x) * var(--fx-rest) * -1), 0)`,\n        }}\n      >\n        {text}\n      </span>\n      <span\n        aria-hidden=\"true\"\n        className={cn(layer, \"fx-glitch-text-b\")}\n        style={{\n          color: secondColor,\n          transform: `translate(calc(var(--fx-x) * var(--fx-rest)), 0)`,\n        }}\n      >\n        {text}\n      </span>\n      <span className={cn(layer, \"relative select-auto\", slices && \"fx-glitch-text-cut\")}>{text}</span>\n      {slices ? (\n        <span aria-hidden=\"true\" className={cn(layer, \"fx-glitch-text-band relative opacity-0 motion-reduce:hidden\")}>\n          {text}\n        </span>\n      ) : null}\n    </Tag>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "categories": [
+    "effects"
+  ],
+  "meta": {
+    "group": "Text",
+    "client": true
+  }
+}

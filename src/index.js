@@ -40,9 +40,16 @@ import { extractSeo } from './extractors/seo.js';
 import { extractIconSystem } from './extractors/icon-system.js';
 import { extractBackgroundPatterns } from './extractors/background-patterns.js';
 import { extractStackIntel } from './extractors/stack-intel.js';
+import { extractStackXray } from './stack-xray/index.js';
 import { extractFormStates } from './extractors/form-states.js';
 import { formatDtcgTokens } from './formatters/dtcg-tokens.js';
 import { mergeDarkColors } from './extractors/dark-mode-pair.js';
+import { extractBrandAssets } from './extractors/brand-assets.js';
+import { extractSemanticVars } from './extractors/semantic-vars.js';
+import { analyzeResponsive } from './extractors/responsive-tokens.js';
+import { extractBorderSystem } from './extractors/border-system.js';
+import { extractButtonVariants } from './extractors/button-variants.js';
+import { summarizeStates } from './extractors/state-probe.js';
 
 function safeExtract(fn, ...args) {
   try { return fn(...args); } catch { return null; }
@@ -56,6 +63,7 @@ export async function extractDesignLanguage(url, options = {}) {
   });
   const styles = rawData.light.computedStyles;
   const warnings = [];
+  const brandAssets = safeExtract(extractBrandAssets, rawData.light, { baseUrl: rawData.url }) || { found: false, colorHints: [] };
 
   const design = {
     meta: {
@@ -66,7 +74,7 @@ export async function extractDesignLanguage(url, options = {}) {
       elementCount: styles.length,
       pagesAnalyzed: rawData.pagesAnalyzed || 1,
     },
-    colors: safeExtract(extractColors, styles, { cssVariables: rawData.light.cssVariables }) || { primary: null, secondary: null, accent: null, neutrals: [], backgrounds: [], text: [], gradients: [], all: [] },
+    colors: safeExtract(extractColors, styles, { cssVariables: rawData.light.cssVariables, brandHints: brandAssets.colorHints }) || { primary: null, secondary: null, accent: null, neutrals: [], backgrounds: [], text: [], gradients: [], all: [] },
     typography: safeExtract(extractTypography, styles, { fluidValues: rawData.light.fluidValues || [], viewportWidth: rawData.light.viewport?.width }) || { families: [], scale: [] },
     spacing: safeExtract(extractSpacing, styles) || { scale: [], base: null },
     shadows: safeExtract(extractShadows, styles) || { values: [] },
@@ -79,6 +87,7 @@ export async function extractDesignLanguage(url, options = {}) {
     layout: safeExtract(extractLayout, styles, { fluidValues: rawData.light.fluidValues || [], viewportWidth: rawData.light.viewport?.width }) || { gridCount: 0, flexCount: 0 },
     gradients: safeExtract(extractGradients, styles) || { count: 0 },
     surface: safeExtract(extractSurface, styles) || { accents: [], accentCount: 0, centredTextShare: null },
+    slopSignals: rawData.light.slopSignals || null,
     zIndex: safeExtract(extractZIndex, styles) || { allValues: [], issues: [] },
     icons: rawData.light.icons ? (safeExtract(extractIcons, rawData.light.icons) || { icons: [], count: 0 }) : { icons: [], count: 0 },
     fonts: rawData.light.fontData ? (safeExtract(extractFonts, rawData.light.fontData) || { fonts: [], systemFonts: [] }) : { fonts: [], systemFonts: [] },
@@ -95,6 +104,7 @@ export async function extractDesignLanguage(url, options = {}) {
     motion: safeExtract(extractMotion, styles, rawData.light.keyframes) || { durations: [], easings: [], springs: [], keyframes: [], scrollLinked: { present: false, signals: [] }, stats: {}, feel: 'unknown' },
     componentAnatomy: safeExtract(extractComponentAnatomy, rawData.light.componentCandidates) || [],
     voice: safeExtract(extractVoice, { componentCandidates: rawData.light.componentCandidates, sections: rawData.light.sections }) || { tone: 'neutral', ctaVerbs: [], buttonPatterns: [], sampleHeadings: [] },
+    brandAssets,
     score: null,
   };
 
@@ -153,6 +163,14 @@ export async function extractDesignLanguage(url, options = {}) {
 
   design.tokenSources = safeExtract(extractTokenSources, design, styles) || [];
 
+  // Extraction-depth additions (all additive).
+  design.semanticVars = safeExtract(extractSemanticVars, rawData.light.cssVariables || {}, { dark: rawData.dark?.cssVariables }) || { roles: {}, scalars: {}, unmapped: [], coverage: { roles: 0 } };
+  design.responsiveTokens = safeExtract(analyzeResponsive, rawData.light.mediaQueries || []) || { strategy: 'none', breakpoints: [], ladder: [], features: {} };
+  design.controlStates = rawData.light.stateProbe ? (safeExtract(summarizeStates, rawData.light.stateProbe) || null) : null;
+  design.buttonVariants = safeExtract(extractButtonVariants, styles, { primaryHex: design.colors?.primary?.hex, states: design.controlStates }) || null;
+  design.borderSystem = safeExtract(extractBorderSystem, styles, { states: design.controlStates }) || null;
+  if (rawData.light.consentDismissed) design.meta.consentDismissed = rawData.light.consentDismissed;
+
   // v10: page intent, section roles, component library, material language,
   // imagery style. All additive — no existing field is modified.
   design.pageIntent = safeExtract(extractPageIntent, rawData, { url: rawData.url, title: rawData.title }) || { type: 'unknown', confidence: 0, signals: [] };
@@ -164,6 +182,7 @@ export async function extractDesignLanguage(url, options = {}) {
   design.iconSystem = safeExtract(extractIconSystem, rawData.light?.icons || []) || { library: 'unknown', confidence: 0, stats: {}, signals: [], icons: [] };
   design.backgroundPatterns = safeExtract(extractBackgroundPatterns, rawData) || { labels: ['plain'], counts: {}, gradientTotals: {}, samples: [] };
   design.stackIntel = safeExtract(extractStackIntel, rawData.light?.stack || {}) || { cms: [], analytics: [], experimentation: [] };
+  design.stackXray = safeExtract(extractStackXray, rawData.light || {}) || null;   // deep stack: versions, confidence, evidence
   design.formStates = safeExtract(extractFormStates, rawData, design) || { flags: [], forms: { count: 0, families: [] }, modals: [], toastLibraries: [] };
   // Stash raw crawler output so downstream orchestration (multipage, smart)
   // can rebuild the digest without re-crawling.
@@ -188,6 +207,29 @@ export async function extractDesignLanguage(url, options = {}) {
 
   design.score = safeExtract(scoreDesignSystem, design);
   if (design.score === null) warnings.push('scoring failed');
+
+  // Hosted capture (options.viewportScreenshot): WebP buffer on design.meta.viewportShot.
+  // Non-enumerable on purpose, so JSON.stringify (the URL cache, design.json
+  // exports) never serialises the buffer into a giant array.
+  if (rawData.viewportShot) {
+    Object.defineProperty(design.meta, 'viewportShot', {
+      value: rawData.viewportShot, enumerable: false, writable: true, configurable: true,
+    });
+  }
+
+  // Opt-in deep captures (responsive widths, interaction capture). Imported only
+  // when asked for, so the default path is unchanged. See src/deep/index.js.
+  if (options.deepResponsive || options.deepInteractions) {
+    const { runDeepCapture } = await import('./deep/index.js');
+    design.deep = await runDeepCapture(rawData.url, {
+      responsive: !!options.deepResponsive,
+      interactions: !!options.deepInteractions,
+      outDir: options.deepOutDir || options.outDir || undefined,
+      executablePath: options.executablePath, browserArgs: options.browserArgs, channel: options.channel,
+      wsEndpoint: options.wsEndpoint, requestGuard: options.requestGuard, egressProxy: options.egressProxy,
+      headers: options.headers, cookies: options.cookies, insecure: options.insecure, userAgent: options.userAgent,
+    });
+  }
 
   return design;
 }
@@ -238,6 +280,7 @@ export { extractSeo } from './extractors/seo.js';
 export { extractIconSystem } from './extractors/icon-system.js';
 export { extractBackgroundPatterns } from './extractors/background-patterns.js';
 export { extractStackIntel } from './extractors/stack-intel.js';
+export { detectStack, basicList as stackBasicList } from './stack-xray/index.js';
 export { extractFormStates } from './extractors/form-states.js';
 export { refineWithSmart } from './classifiers/smart.js';
 export { crawlCanonicalPages, computeCrossPageConsistency, discoverCanonicalPages } from './multipage.js';

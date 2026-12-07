@@ -1,0 +1,15 @@
+{
+  "name": "Success",
+  "sound": "success",
+  "play": "playSuccess",
+  "group": "Feedback",
+  "no": 13,
+  "summary": "Three vibraphone notes rising, C to E to G, with a slow shimmer between the ears. It worked: saved, sent, paid, published.",
+  "use": "The end of something the person waited for: saved, uploaded, paid, published.",
+  "avoid": "Every small save. If it happens often, Check or nothing.",
+  "frequency": "sometimes",
+  "demo": "toast",
+  "defaults": {
+    "space": 0.35
+  }
+}

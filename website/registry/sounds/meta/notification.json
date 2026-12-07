@@ -1,0 +1,15 @@
+{
+  "name": "Notification",
+  "sound": "notification",
+  "play": "playNotification",
+  "group": "Notifications",
+  "no": 18,
+  "summary": "Two kalimba tines a fifth apart, E then B, warm and round. Clear in a noisy room, gentle in a quiet one.",
+  "use": "Something arrived: a notification, an invite, an update to a thing being watched.",
+  "avoid": "Messages in an open conversation; Message in is lighter.",
+  "frequency": "sometimes",
+  "demo": "toast",
+  "defaults": {
+    "space": 0.4
+  }
+}

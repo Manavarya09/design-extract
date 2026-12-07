@@ -1,0 +1,64 @@
+{
+  "name": "Typed line",
+  "component": "TypedLine",
+  "summary": "Types a phrase, holds it, deletes it and types the next, with a caret, letters that take its colour as they land and a human rhythm. The layout never jumps.",
+  "access": "Screen readers get every phrase once, as plain text; the typing and the caret are hidden from them. Nothing here takes focus. With reduced motion the first phrase is shown complete and the caret does not blink.",
+  "controls": [
+    {
+      "prop": "text",
+      "label": "Phrases, separated by |",
+      "type": "text",
+      "default": "book a visit in under a minute.|move an appointment without calling.|join the waiting list for an earlier slot."
+    },
+    {
+      "prop": "speed",
+      "label": "Speed, characters a second",
+      "type": "range",
+      "min": 4,
+      "max": 40,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "prop": "hold",
+      "label": "Hold, seconds",
+      "type": "range",
+      "min": 0.4,
+      "max": 5,
+      "step": 0.1,
+      "default": 1.8
+    },
+    {
+      "prop": "caret",
+      "label": "Caret",
+      "type": "select",
+      "default": "bar",
+      "options": [
+        {
+          "value": "bar",
+          "label": "Bar"
+        },
+        {
+          "value": "block",
+          "label": "Block"
+        },
+        {
+          "value": "underscore",
+          "label": "Underscore"
+        }
+      ]
+    },
+    {
+      "prop": "caretColor",
+      "label": "Caret colour",
+      "type": "colour",
+      "default": "var(--ring)"
+    },
+    {
+      "prop": "loop",
+      "label": "Repeat",
+      "type": "toggle",
+      "default": true
+    }
+  ]
+}

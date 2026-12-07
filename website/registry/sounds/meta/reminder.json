@@ -1,0 +1,15 @@
+{
+  "name": "Reminder bell",
+  "sound": "reminder",
+  "play": "playReminder",
+  "group": "Notifications",
+  "no": 22,
+  "summary": "A singing bowl, softly struck, with its slow beating and a long ring. For reminders, timers and meetings about to start.",
+  "use": "A reminder, a timer that ran out, a meeting starting.",
+  "avoid": "Anything in the middle of work; it is long on purpose.",
+  "frequency": "rare",
+  "demo": "toast",
+  "defaults": {
+    "space": 0.45
+  }
+}

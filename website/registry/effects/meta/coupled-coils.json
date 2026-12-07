@@ -1,0 +1,18 @@
+{
+  "name": "Coupled coils",
+  "component": "CoupledCoils",
+  "group": "Page showpieces",
+  "own": true,
+  "summary": "Two spiral coils in perspective with loops of field running through both, sparks riding the loops, and an upper coil that follows the pointer and brightens as it picks up power.",
+  "access": "The canvas is decoration and is hidden from screen readers; whatever you put inside stays ordinary content on top of it. With reduced motion the coils and field are drawn once and do not follow the pointer.",
+  "controls": [
+    { "prop": "speed", "label": "Speed", "type": "range", "min": 0.2, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "lines", "label": "Field directions", "type": "range", "min": 4, "max": 18, "step": 1, "default": 10 },
+    { "prop": "turns", "label": "Turns of wire", "type": "range", "min": 2, "max": 9, "step": 1, "default": 5 },
+    { "prop": "gap", "label": "Gap between coils", "type": "range", "min": 0.3, "max": 1.2, "step": 0.05, "default": 0.7 },
+    { "prop": "tilt", "label": "View from above", "type": "range", "min": 0.1, "max": 0.8, "step": 0.02, "default": 0.34 },
+    { "prop": "drift", "label": "Idle wander", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 },
+    { "prop": "color", "label": "Lower coil", "type": "colour", "default": "var(--primary)" },
+    { "prop": "accentColor", "label": "Upper coil", "type": "colour", "default": "var(--ring)" }
+  ]
+}

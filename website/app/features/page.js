@@ -1,12 +1,16 @@
 import CopyCmd from '../components/CopyCmd';
+import Art from '../components/Art';
+import JsonLd from '../components/marketing/JsonLd';
+import { breadcrumbLd } from '../../lib/marketing/schema.js';
+import '../marketing.css';
+import { pageMeta } from '../../lib/seo/meta.js';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Features — designlang',
-  description:
-    'Every capability behind designlang: extractors, emitters, MCP server, CSS health, WCAG remediation, brand books, drift CI.',
-  alternates: { canonical: 'https://designlang.app/features' },
-  openGraph: { title: 'Features — designlang', description: 'Everything designlang ships, on one page.' },
-};
+  description: 'Everything the free, open-source designlang CLI reads from a live site and every format it writes: DTCG tokens, Tailwind, shadcn, Figma and an MCP server.',
+  path: '/features',
+  ownImage: true,
+});
 
 const GROUPS = [
   {
@@ -50,58 +54,86 @@ const GROUPS = [
       ['DESIGN.md',   'Single-file, 8-section spec — agent-readable, repo-checkable, badge-verifiable.'],
       ['Studio',      'Local browser studio. Inspect every token, every spec, every emitter output.'],
       ['CI drift',    'Snapshots tokens. Fails the build when your design system silently drifts.'],
-      ['Permalinks',  'Every extraction gets a /x/<hash> permalink. Share without re-running.'],
+      ['Share links', 'Every Slop Score gets a /s/<id> link that opens the full result. Share without re-running.'],
     ],
   },
 ];
 
+// Each group leads with its painting; the side alternates down the page.
+const GROUP_ART = { Extractors: 'showcase', Emitters: 'platforms', 'Agent surface': 'ai' };
+const GROUP_ID = { Emitters: 'emitters', 'Agent surface': 'mcp' };
+
+
+
 export default function Features() {
   return (
     <main>
-      <section className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
-        <div className="wrap">
-          <p className="eyebrow">features</p>
-          <h1 className="h1" style={{ fontSize: 'clamp(40px, 5.5vw, 64px)', maxWidth: '14ch' }}>
-            Everything designlang ships.
-          </h1>
-          <p className="lede" style={{ marginTop: 20 }}>
-            Twenty-six capabilities. One CLI. No paid tier, no API keys, no signup.
-            Plug into Tailwind, shadcn, Figma, your iOS app, your build pipeline, or your editor — same run.
-          </p>
+      <JsonLd data={{ '@context': 'https://schema.org', '@graph': [breadcrumbLd([['designlang', '/'], ['Features', '/features']])] }} />
+      <section className="pg-hero">
+        <div className="wrap pg-hero-grid">
+          <div>
+            <h1 className="h1">What designlang <strong>reads</strong></h1>
+            <p className="lede">
+              A real browser opens the page and reads what it actually renders: colours, type, spacing, radii,
+              shadows, motion and components. One command writes every format below.
+            </p>
+            <div className="pg-hero-cta">
+              <CopyCmd cmd="npx designlang stripe.com" hint="" />
+            </div>
+          </div>
+          <Art name="features" priority />
         </div>
       </section>
 
-      {GROUPS.map((g) => (
-        <section className="section" key={g.title} style={{ paddingTop: 24 }}>
-          <div className="wrap">
-            <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', marginBottom: 28, gap: 24, flexWrap: 'wrap' }}>
-              <div>
-                <p className="eyebrow">{g.title.toLowerCase()}</p>
-                <h2 className="h2">{g.title}.</h2>
-                <p className="lede" style={{ marginTop: 6 }}>{g.body}</p>
-              </div>
-              <span className="mono faint" style={{ fontSize: 12 }}>{g.items.length} items</span>
-            </header>
-            <div className="grid-3">
-              {g.items.map(([tag, body]) => (
-                <article key={tag} className="feature">
-                  <span className="feature-tag">{tag}</span>
-                  <p>{body}</p>
-                </article>
-              ))}
+      <section className="section" id="cli" aria-labelledby="fc-title">
+        <div className="wrap">
+          <header className="pg-section-head">
+            <div>
+              <h2 id="fc-title" className="h2">The free CLI</h2>
+              <p className="lede">MIT licensed, no account, every output format.</p>
             </div>
+            <CopyCmd cmd="npx designlang stripe.com" hint="" />
+          </header>
+        </div>
+      </section>
+
+      {GROUPS.map((g, gi) => (
+        <section className="section fx" key={g.title} id={GROUP_ID[g.title]} aria-labelledby={`fx-${gi}`}>
+          <div className={`wrap fx-grid${gi % 2 ? ' is-flip' : ''}`}>
+            <div className="fx-side">
+              <Art name={GROUP_ART[g.title]} className="fx-art" sizes="(max-width: 960px) 100vw, 44vw" />
+              <div className="fx-head">
+                <h2 id={`fx-${gi}`} className="h2">{g.title}</h2>
+                <p className="lede">{g.body}</p>
+              </div>
+            </div>
+            <dl className="fx-list">
+              {g.items.map(([tag, body]) => (
+                <div key={tag} className="fx-row">
+                  <dt>{tag}</dt>
+                  <dd>{body}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
       ))}
 
-      <section className="section">
+      <section className="section" style={{ paddingBottom: 8 }}>
         <div className="wrap">
-          <div className="card" style={{ padding: '32px 28px', textAlign: 'center' }}>
-            <h2 className="h2" style={{ fontSize: 28 }}>One command.</h2>
-            <p className="lede" style={{ margin: '0 auto 20px' }}>Every output above lands in <code className="kbd">./design-extract-output</code> in seconds.</p>
-            <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="cta-band">
+            <div>
+              <h2>One command</h2>
+              <p>Every output above lands in <code className="kbd">./design-extract-output</code> in seconds.</p>
+            </div>
+            <div className="cta-band-actions">
               <CopyCmd cmd="npx designlang stripe.com" hint="" />
-              <a href="/" className="btn btn-primary">Try it live</a>
+              <a href="/docs/getting-started" className="btn-pill">
+                Get started
+                <span className="btn-pill-arrow" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
+                </span>
+              </a>
             </div>
           </div>
         </div>

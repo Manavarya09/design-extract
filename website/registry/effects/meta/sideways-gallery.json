@@ -1,0 +1,15 @@
+{
+  "name": "Sideways gallery",
+  "component": "SidewaysGallery",
+  "summary": "A pinned section where scrolling down moves a row of large panels sideways, with a progress line, panel numbers and a drift between picture and caption.",
+  "access": "The gallery is a named region and each panel is a focusable group announced as its place in the row and its title; Tab moves through them in order and scrolls each one into the middle. With reduced motion nothing is pinned: it is an ordinary row that scrolls sideways.",
+  "controls": [
+    { "prop": "panelWidth", "label": "Panel width, px", "type": "range", "min": 280, "max": 760, "step": 20, "default": 520 },
+    { "prop": "gap", "label": "Gap, px", "type": "range", "min": 0, "max": 96, "step": 4, "default": 28 },
+    { "prop": "parallax", "label": "Picture drift, px", "type": "range", "min": 0, "max": 120, "step": 5, "default": 40 },
+    { "prop": "smoothing", "label": "Catches up in, seconds", "type": "range", "min": 0, "max": 0.6, "step": 0.02, "default": 0.12 },
+    { "prop": "ease", "label": "Start and finish", "type": "select", "default": "none", "options": [
+      { "value": "none", "label": "Even" }, { "value": "soft", "label": "Eased" } ] },
+    { "prop": "color", "label": "Progress colour", "type": "colour", "default": "var(--primary)" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Checkbox",
+  "component": "Checkbox",
+  "client": true,
+  "summary": "A checkbox with checked, indeterminate and disabled states and an optional label and description. The tick draws itself in and the dash grows from the middle. CheckboxGroup puts a set in a fieldset with a legend, a hint and an error, and can keep the list of checked values.",
+  "access": "Built on Radix Checkbox: a button with the checkbox role that Space toggles, announced as checked, not checked or mixed. The label is tied with for/id and the description with aria-describedby. CheckboxGroup is a real fieldset, so its legend is read before each option, and its hint and error are linked to the set; an error also marks each box aria-invalid.",
+  "radix": true
+}

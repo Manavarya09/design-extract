@@ -1,0 +1,74 @@
+{
+  "name": "Scale in",
+  "component": "ScaleIn",
+  "group": "Enter and exit",
+  "no": 19,
+  "summary": "A small card grows in from 95% of its size while it fades, from the corner nearest its button, and leaves the same way in less time. Never from nothing.",
+  "access": "It wraps whatever you give it and adds no role. In the demo the card sits in a status region that is always in the page, so a screen reader says it when it arrives. While it leaves it is hidden from screen readers. Focus stays on the button.",
+  "reduced": "It fades in and out, in 150ms at most, and does not change size.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, scale $scale", "authority": "From 95% in 150ms is the shadcn/ui popover (zoom-in-95); the curve is Material 3 standard decelerate" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "opacity 1, scale 1", "authority": "Exit in about two thirds of the entrance, as Material's paired transitions do" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 50, "max": 800, "step": 10, "default": 150 },
+    { "prop": "exitDuration", "label": "Exit, ms", "type": "range", "min": 50, "max": 800, "step": 10, "default": 100 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0, 0, 0, 1)", "options": "EASINGS" },
+    { "prop": "scale", "label": "Grows from", "type": "range", "min": 0.5, "max": 1, "step": 0.01, "default": 0.95 }
+  ],
+  "code": {
+    "css": [
+      "/* Show and hide it with the hidden attribute. */",
+      ".card {",
+      "  transform-origin: top left; /* the side its trigger is on */",
+      "  transition:",
+      "    opacity {{duration}}ms {{easing}},",
+      "    scale {{duration}}ms {{easing}},",
+      "    display {{duration}}ms allow-discrete;",
+      "}",
+      ".card[hidden] {",
+      "  display: none;",
+      "  opacity: 0;",
+      "  scale: {{scale}};",
+      "  transition-duration: {{exitDuration}}ms;",
+      "}",
+      "@starting-style {",
+      "  .card { opacity: 0; scale: {{scale}}; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .card, .card[hidden] { scale: 1; transition-duration: 150ms; }",
+      "  @starting-style {",
+      "    .card { scale: 1; }",
+      "  }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence initial={false}>",
+      "  {show && (",
+      "    <motion.div",
+      "      style={{ transformOrigin: \"top left\" }}",
+      "      initial={{ opacity: 0, scale: {{scale}} }}",
+      "      animate={{ opacity: 1, scale: 1, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "      exit={{ opacity: 0, scale: {{scale}}, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "    />",
+      "  )}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0)",
+      "",
+      "// show",
+      "shown.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "// hide",
+      "shown.value = withTiming(0, { duration: {{exitDuration}}, easing: {{easing|rn}} })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  opacity: shown.value,",
+      "  transform: [{ scale: {{scale}} + (1 - {{scale}}) * shown.value }],",
+      "}))"
+    ]
+  }
+}

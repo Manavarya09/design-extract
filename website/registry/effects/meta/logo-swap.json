@@ -1,0 +1,17 @@
+{
+  "name": "Logo swap",
+  "component": "LogoSwap",
+  "summary": "A grid of customer logos whose cells take turns changing to a logo that is not showing, by turning over, sliding through or blurring across.",
+  "access": "Screen readers get every company name once, as a plain list; the changing grid is hidden from them. Nothing in it needs the keyboard. With reduced motion the first set of logos is shown and nothing changes.",
+  "controls": [
+    { "prop": "style", "label": "Change", "type": "select", "default": "flip", "options": [
+      { "value": "flip", "label": "Tile turns over" }, { "value": "slide", "label": "Slides through" }, { "value": "blur", "label": "Blurs across" } ] },
+    { "prop": "interval", "label": "Time between changes, seconds", "type": "range", "min": 0.6, "max": 5, "step": 0.1, "default": 1.6 },
+    { "prop": "duration", "label": "Duration, seconds", "type": "range", "min": 0.3, "max": 1.6, "step": 0.05, "default": 0.7 },
+    { "prop": "columns", "label": "Columns", "type": "range", "min": 2, "max": 5, "step": 1, "default": 4 },
+    { "prop": "rows", "label": "Rows", "type": "range", "min": 1, "max": 3, "step": 1, "default": 2 },
+    { "prop": "pauseOnHover", "label": "Hold while pointed at", "type": "toggle", "default": true },
+    { "prop": "glow", "label": "Light on a new logo", "type": "colour", "default": "var(--ring)", "options": [
+      { "value": "var(--ring)", "label": "Second accent" }, { "value": "var(--primary)", "label": "Accent" }, { "value": "var(--foreground)", "label": "Text" } ] }
+  ]
+}

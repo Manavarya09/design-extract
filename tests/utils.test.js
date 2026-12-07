@@ -113,6 +113,35 @@ describe('parseColor', () => {
     assert.ok(c.r >= 0 && c.r <= 255);
   });
 
+  // Chrome's getComputedStyle serialises Tailwind v4's oklch palette as lab().
+  // These strings were captured from tailwindcss.com; the expected hex is
+  // what Chrome itself paints for each (canvas readback), so all must be exact.
+  it('parses lab()/lch()/color() exactly as Chrome paints them', () => {
+    const cases = [
+      ['lab(1.90334 0.278696 -5.48866)', '#030712'],     // gray-950
+      ['lab(98.1434 -0.369519 -1.05966)', '#f8fafc'],    // slate-50
+      ['lab(64.5597 64.3615 -12.7988)', '#fb64b6'],      // pink-400
+      ['lab(80.3307 -20.2945 -31.385)', '#74d4ff'],      // sky-300
+      ['lab(35.164 -9.57692 -34.4068)', '#00598a'],      // sky-800
+      ['lab(50% 0 0)', '#777777'],
+      ['lch(54.29 106.84 40.85)', '#ff0000'],
+      ['color(srgb 0.5 0.25 1)', '#8040ff'],
+      ['color(display-p3 0.2 0.6 0.9)', '#009cec'],
+    ];
+    for (const [input, hex] of cases) {
+      const c = parseColor(input);
+      assert.ok(c, input);
+      assert.equal(rgbToHex(c), hex, input);
+      assert.equal(c.a, 1, input);
+    }
+  });
+
+  it('parses lab() alpha and the none keyword', () => {
+    assert.equal(parseColor('lab(50 0 0 / 0.25)').a, 0.25);
+    assert.equal(parseColor('lab(50 0 0 / 40%)').a, 0.4);
+    assert.equal(rgbToHex(parseColor('lab(50 none none)')), '#777777');
+  });
+
   it('parses color-mix(in srgb, ...)', () => {
     const c = parseColor('color-mix(in srgb, #ff0000 50%, #0000ff)');
     assert.ok(c);

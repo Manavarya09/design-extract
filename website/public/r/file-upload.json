@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-upload",
+  "type": "registry:ui",
+  "title": "File upload",
+  "description": "A drop zone over a real file input, and a list of files with name, size, a progress bar, done and failed states, retry and remove. It does not upload anything itself: you pass the files in and handle the callbacks.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/file-upload.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/file-upload.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang UI: file upload.\n// Written for the library; no third-party code.\n// A drop zone over a real file input, and a list of files with size, a\n// progress bar, done and failed states, retry and remove. It does not upload\n// anything: pass the files in and move them along from your own code.\n\nexport type UploadFile = {\n  id: string\n  name: string\n  /** In bytes. */\n  size: number\n  status: \"uploading\" | \"done\" | \"failed\"\n  /** 0 to 100 while uploading. */\n  progress?: number\n  /** Why it failed, in a few words. */\n  error?: string\n}\n\n/** 1536 becomes \"1.5 KB\". */\nexport function formatBytes(bytes: number) {\n  if (bytes < 1024) return `${bytes} B`\n  const units = [\"KB\", \"MB\", \"GB\"]\n  let value = bytes / 1024\n  let unit = 0\n  while (value >= 1024 && unit < units.length - 1) {\n    value /= 1024\n    unit += 1\n  }\n  return `${value >= 10 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`\n}\n\nconst focusRing =\n  \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n\n/* Drop zone --------------------------------------------------------------- */\n\nexport type FileDropzoneProps = Omit<React.ComponentProps<\"label\">, \"title\"> & {\n  /** Called with the files that were dropped or chosen. */\n  onAdd?: (files: File[]) => void\n  title?: React.ReactNode\n  /** The limits, in words: types and size. */\n  hint?: React.ReactNode\n  /** Passed to the file input, e.g. \".pdf,image/*\". */\n  accept?: string\n  multiple?: boolean\n  disabled?: boolean\n  name?: string\n}\n\nexport function FileDropzone({\n  onAdd,\n  title = \"Drop files here, or choose from your computer\",\n  hint,\n  accept,\n  multiple = true,\n  disabled = false,\n  name,\n  className,\n  ...props\n}: FileDropzoneProps) {\n  const [over, setOver] = React.useState(false)\n  // Enter and leave fire for every child; count them so the state is steady.\n  const depth = React.useRef(0)\n\n  const add = (list: FileList | null) => {\n    const files = Array.from(list ?? [])\n    if (files.length) onAdd?.(multiple ? files : files.slice(0, 1))\n  }\n\n  return (\n    <label\n      data-slot=\"file-dropzone\"\n      data-over={over ? \"\" : undefined}\n      data-disabled={disabled ? \"\" : undefined}\n      onDragEnter={(event) => {\n        event.preventDefault()\n        depth.current += 1\n        if (!disabled) setOver(true)\n      }}\n      onDragOver={(event) => event.preventDefault()}\n      onDragLeave={() => {\n        depth.current = Math.max(0, depth.current - 1)\n        if (depth.current === 0) setOver(false)\n      }}\n      onDrop={(event) => {\n        event.preventDefault()\n        depth.current = 0\n        setOver(false)\n        if (!disabled) add(event.dataTransfer.files)\n      }}\n      className={cn(\n        \"relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-card border border-dashed border-input bg-background px-6 py-10 text-center text-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60 data-[over]:border-solid data-[over]:border-foreground\",\n        className\n      )}\n      {...props}\n    >\n      {/* A real file input: Tab reaches it, Enter or Space opens the chooser. */}\n      <input\n        type=\"file\"\n        name={name}\n        accept={accept}\n        multiple={multiple}\n        disabled={disabled}\n        className=\"sr-only\"\n        onChange={(event) => {\n          add(event.target.files)\n          // Let the same file be chosen again after it is removed.\n          event.target.value = \"\"\n        }}\n      />\n      <span\n        aria-hidden=\"true\"\n        className=\"grid size-11 place-items-center rounded-full border border-border bg-card\"\n      >\n        <svg viewBox=\"0 0 20 20\" className=\"size-5\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n          <path d=\"M10 13V3.5M6.25 7 10 3.25 13.75 7\" />\n          <path d=\"M3.5 12.5v2.25c0 .97.78 1.75 1.75 1.75h9.5c.97 0 1.75-.78 1.75-1.75V12.5\" />\n        </svg>\n      </span>\n      <span className=\"grid gap-1\">\n        <span className=\"text-sm font-medium\">{title}</span>\n        {hint ? <span className=\"text-sm text-muted-foreground\">{hint}</span> : null}\n      </span>\n    </label>\n  )\n}\n\n/* File list ---------------------------------------------------------------- */\n\nfunction FileGlyph({ name }: { name: string }) {\n  const dot = name.lastIndexOf(\".\")\n  const extension = dot > 0 ? name.slice(dot + 1, dot + 5).toUpperCase() : \"\"\n  return (\n    <span\n      aria-hidden=\"true\"\n      className=\"relative grid h-11 w-9 shrink-0 place-items-end rounded-[0.3125rem] border border-input bg-background pb-1.5\"\n    >\n      <span className=\"absolute top-0 right-0 size-2.5 rounded-bl-[0.25rem] border-b border-l border-input bg-card\" />\n      <span className=\"w-full text-center text-[0.5625rem] leading-none font-semibold tracking-wide\">\n        {extension}\n      </span>\n    </span>\n  )\n}\n\nconst iconButton =\n  \"grid size-8 shrink-0 place-items-center rounded-button text-muted-foreground hover:text-foreground\"\n\nexport type FileRowProps = Omit<React.ComponentProps<\"li\">, \"children\"> & {\n  file: UploadFile\n  onRemove?: (id: string) => void\n  onRetry?: (id: string) => void\n}\n\nexport function FileRow({ file, onRemove, onRetry, className, ...props }: FileRowProps) {\n  const percent = Math.max(0, Math.min(100, Math.round(file.progress ?? 0)))\n  return (\n    <li\n      data-slot=\"file-row\"\n      data-status={file.status}\n      className={cn(\"flex items-start gap-3 py-3.5\", className)}\n      {...props}\n    >\n      <FileGlyph name={file.name} />\n      <div className=\"grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-1\">\n        <div className=\"flex items-baseline justify-between gap-3\">\n          <p className=\"min-w-0 truncate text-sm font-medium text-foreground\">{file.name}</p>\n          <p className=\"shrink-0 text-xs text-muted-foreground tabular-nums\">\n            {file.status === \"uploading\"\n              ? `${formatBytes((file.size * percent) / 100)} of ${formatBytes(file.size)}`\n              : formatBytes(file.size)}\n          </p>\n        </div>\n\n        {file.status === \"uploading\" ? (\n          <div className=\"flex items-center gap-3\">\n            <div\n              role=\"progressbar\"\n              aria-label={`Uploading ${file.name}`}\n              aria-valuemin={0}\n              aria-valuemax={100}\n              aria-valuenow={percent}\n              className=\"h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-border\"\n            >\n              <div\n                className=\"h-full rounded-full bg-primary transition-[width] duration-500 ease-out motion-reduce:transition-none\"\n                style={{ width: `${percent}%` }}\n              />\n            </div>\n            <span className=\"w-9 shrink-0 text-right text-xs text-muted-foreground tabular-nums\">\n              {percent}%\n            </span>\n          </div>\n        ) : file.status === \"done\" ? (\n          <p className=\"flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground\">\n            <svg aria-hidden=\"true\" viewBox=\"0 0 16 16\" className=\"size-3.5 shrink-0 text-foreground\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.75\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n              <path d=\"m3.5 8.5 3 3 6-7\" />\n            </svg>\n            Uploaded\n          </p>\n        ) : (\n          <p className=\"flex items-start gap-1.5 text-[0.8125rem] font-medium text-foreground\">\n            <svg aria-hidden=\"true\" viewBox=\"0 0 16 16\" className=\"mt-0.5 size-3.5 shrink-0\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n              <path d=\"M8 2 14.5 13.5h-13L8 2Z\" />\n              <path d=\"M8 6.5v3M8 11.5v.01\" />\n            </svg>\n            <span>\n              Not uploaded. {file.error ?? \"Something went wrong.\"}\n            </span>\n          </p>\n        )}\n      </div>\n\n      <div className=\"-my-1 -mr-1.5 flex shrink-0 items-center\">\n        {file.status === \"failed\" && onRetry ? (\n          <button\n            type=\"button\"\n            aria-label={`Try ${file.name} again`}\n            onClick={() => onRetry(file.id)}\n            className={cn(iconButton, focusRing)}\n          >\n            <svg aria-hidden=\"true\" viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n              <path d=\"M13 8a5 5 0 1 1-1.6-3.7\" />\n              <path d=\"M13.25 2.5v3h-3\" />\n            </svg>\n          </button>\n        ) : null}\n        {onRemove ? (\n          <button\n            type=\"button\"\n            aria-label={`${file.status === \"uploading\" ? \"Cancel\" : \"Remove\"} ${file.name}`}\n            onClick={() => onRemove(file.id)}\n            className={cn(iconButton, focusRing)}\n          >\n            <svg aria-hidden=\"true\" viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\">\n              <path d=\"m4 4 8 8M12 4l-8 8\" />\n            </svg>\n          </button>\n        ) : null}\n      </div>\n    </li>\n  )\n}\n\nexport type FileListProps = Omit<React.ComponentProps<\"ul\">, \"children\"> & {\n  files: UploadFile[]\n  onRemove?: (id: string) => void\n  onRetry?: (id: string) => void\n}\n\nexport function FileList({ files, onRemove, onRetry, className, ...props }: FileListProps) {\n  return (\n    <ul\n      data-slot=\"file-list\"\n      className={cn(\"min-w-0 divide-y divide-border\", className)}\n      {...props}\n    >\n      {files.map((file) => (\n        <FileRow key={file.id} file={file} onRemove={onRemove} onRetry={onRetry} />\n      ))}\n    </ul>\n  )\n}\n\n/** \"2 of 3 uploaded, 1 failed\": the list in one line. */\nexport function summarize(files: UploadFile[]) {\n  const done = files.filter((f) => f.status === \"done\").length\n  const failed = files.filter((f) => f.status === \"failed\").length\n  const going = files.filter((f) => f.status === \"uploading\").length\n  if (!files.length) return \"No files yet\"\n  return [\n    `${done} of ${files.length} uploaded`,\n    going ? `${going} in progress` : null,\n    failed ? `${failed} failed` : null,\n  ]\n    .filter(Boolean)\n    .join(\", \")\n}\n\n/* Both together ------------------------------------------------------------ */\n\nexport type FileUploadProps = Omit<React.ComponentProps<\"div\">, \"title\"> &\n  Pick<FileDropzoneProps, \"onAdd\" | \"title\" | \"hint\" | \"accept\" | \"multiple\" | \"disabled\" | \"name\"> &\n  Pick<FileListProps, \"files\" | \"onRemove\" | \"onRetry\">\n\nexport function FileUpload({\n  files,\n  onAdd,\n  onRemove,\n  onRetry,\n  title,\n  hint,\n  accept,\n  multiple,\n  disabled,\n  name,\n  className,\n  ...props\n}: FileUploadProps) {\n  return (\n    <div data-slot=\"file-upload\" className={cn(\"grid grid-cols-[minmax(0,1fr)] gap-3\", className)} {...props}>\n      <FileDropzone\n        onAdd={onAdd}\n        title={title}\n        hint={hint}\n        accept={accept}\n        multiple={multiple}\n        disabled={disabled}\n        name={name}\n      />\n      {files.length ? (\n        <FileList files={files} onRemove={onRemove} onRetry={onRetry} aria-label=\"Files\" />\n      ) : null}\n      {/* Says the totals, not every percent, so a screen reader is not flooded. */}\n      <p role=\"status\" className=\"sr-only\">\n        {summarize(files)}\n      </p>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Buttons and inputs",
+    "client": true
+  }
+}

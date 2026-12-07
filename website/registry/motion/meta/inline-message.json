@@ -1,0 +1,60 @@
+{
+  "name": "Inline message",
+  "component": "InlineMessage",
+  "group": "Sheets and toasts",
+  "no": 72,
+  "summary": "A form error opens under its field, growing from no height as its words fade in, and closes faster. A changed message swaps in place; nothing shifts as you type.",
+  "access": "The message sits in a polite live region that is always in the page, so it is announced when it arrives, and the field points at it with aria-describedby and aria-invalid. Focus stays in the field. The error is told by an icon and words, not by colour.",
+  "reduced": "The row is its full height at once and the words fade in, in 150ms at most.",
+  "trigger": "key",
+  "key": "Enter",
+  "layout": true,
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Open", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "no height, opacity 0", "authority": "Common practice: a one-line message opens in 150 to 200ms on an ease-out, quick enough to feel like an answer to the keypress" },
+    { "key": "exit", "label": "Close", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "its height, opacity 1", "authority": "About 70% of the opening, as Material shortens its exits" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Open, ms", "type": "range", "min": 60, "max": 600, "step": 10, "default": 180 },
+    { "prop": "exitDuration", "label": "Close, ms", "type": "range", "min": 40, "max": 600, "step": 10, "default": 130 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "ease-out", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      ".message {",
+      "  display: grid;",
+      "  grid-template-rows: 0fr;",
+      "  transition: grid-template-rows {{exitDuration}}ms {{easing}};",
+      "}",
+      ".message > * {",
+      "  min-height: 0;",
+      "  overflow: hidden;",
+      "  opacity: 0;",
+      "  transition: opacity {{exitDuration}}ms {{easing}};",
+      "}",
+      ".message[data-state=\"open\"] { grid-template-rows: 1fr; transition-duration: {{duration}}ms; }",
+      ".message[data-state=\"open\"] > * { opacity: 1; transition-duration: {{duration}}ms; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .message { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "<div aria-live=\"polite\">",
+      "  <AnimatePresence initial={false}>",
+      "    {message && (",
+      "      <motion.p",
+      "        id={errorId}",
+      "        style={{ overflow: \"hidden\" }}",
+      "        initial={{ height: 0, opacity: 0 }}",
+      "        animate={{ height: \"auto\", opacity: 1, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "        exit={{ height: 0, opacity: 0, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "      >",
+      "        {message}",
+      "      </motion.p>",
+      "    )}",
+      "  </AnimatePresence>",
+      "</div>"
+    ]
+  }
+}

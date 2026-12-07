@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "how-it-works",
+  "type": "registry:block",
+  "title": "How it works steps",
+  "description": "Three numbered steps on a line, each with a small drawing of what you do in it. The line runs down the side on a phone.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/how-it-works.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/how-it-works.tsx",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang Website pack: how it works steps.\n// Written for the pack; no third-party code. Each step has a small drawing of\n// what you do in it; the numbers sit on a line that runs through the steps.\n\nexport type HowItWorksStep = {\n  title: string\n  description: string\n  time?: string\n  /** One of the drawn pictures, or your own node. */\n  visual?: \"hours\" | \"link\" | \"reminder\" | React.ReactNode\n}\n\nexport type HowItWorksProps = {\n  title?: string\n  description?: string\n  steps?: HowItWorksStep[]\n  className?: string\n}\n\nconst defaultSteps: HowItWorksStep[] = [\n  { title: \"Set your hours\", description: \"Tell Harbor when each room and clinician is open. Import an existing calendar if you have one.\", time: \"About 20 minutes\", visual: \"hours\" },\n  { title: \"Share your booking page\", description: \"Put the link on your site, in your email footer and on the door. Patients book without calling.\", time: \"One link\", visual: \"link\" },\n  { title: \"Let the reminders run\", description: \"Texts go out the day before. Cancellations go to the waiting list. You see it all in one calendar.\", time: \"Nothing to do\", visual: \"reminder\" },\n]\n\nexport function HowItWorks({\n  title = \"Running by this afternoon\",\n  description = \"Three steps, and the third one is doing nothing.\",\n  steps = defaultSteps,\n  className,\n}: HowItWorksProps) {\n  return (\n    <section className={cn(\"bg-background text-foreground\", className)}>\n      <div className=\"mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24\">\n        <div className=\"max-w-2xl\">\n          <h2 className=\"text-title font-pack-display tracking-display text-balance\">\n            {title}\n          </h2>\n          {description ? (\n            <p className=\"mt-3 text-body text-muted-foreground\">{description}</p>\n          ) : null}\n        </div>\n\n        {/* A real sequence, so the steps are an ordered list and are numbered. */}\n        <ol className=\"mt-12 grid gap-y-10 md:grid-cols-3 md:gap-x-6\">\n          {steps.map((step, index) => (\n            <li key={step.title} className=\"group relative pl-12 md:pl-0\">\n              {/* The line: down the side on a phone, across the top above that. */}\n              <span\n                aria-hidden=\"true\"\n                className={cn(\n                  \"absolute left-4 top-0 w-px bg-border md:left-0 md:top-4 md:h-px md:w-[calc(100%+1.5rem)]\",\n                  index === steps.length - 1\n                    ? \"h-8 md:w-full\"\n                    : \"h-[calc(100%+2.5rem)]\"\n                )}\n              />\n              <span\n                aria-hidden=\"true\"\n                className=\"absolute left-0 top-0 grid size-8 place-items-center rounded-full border border-input bg-background text-sm font-medium tabular-nums transition-colors group-hover:border-transparent group-hover:bg-primary group-hover:text-primary-foreground motion-reduce:transition-none\"\n              >\n                {index + 1}\n              </span>\n              <div className=\"md:pt-14\">\n                <div\n                  aria-hidden=\"true\"\n                  className=\"flex h-44 items-center justify-center overflow-hidden rounded-card border border-border bg-card p-5 text-card-foreground\"\n                >\n                  {typeof step.visual === \"string\" || !step.visual\n                    ? visuals[(step.visual as string) ?? \"hours\"]\n                    : step.visual}\n                </div>\n                <h3 className=\"mt-5 text-lg font-pack-heading tracking-tight\">\n                  {step.title}\n                </h3>\n                <p className=\"mt-1.5 max-w-[36ch] text-sm leading-relaxed text-muted-foreground\">\n                  {step.description}\n                </p>\n                {step.time ? (\n                  <p className=\"mt-3 inline-flex h-6 items-center rounded-button border border-border px-2 text-xs font-medium\">\n                    {step.time}\n                  </p>\n                ) : null}\n              </div>\n            </li>\n          ))}\n        </ol>\n      </div>\n    </section>\n  )\n}\n\nconst visuals: Record<string, React.ReactNode> = {\n  // Opening hours, one row a day, with a switch.\n  hours: (\n    <div className=\"grid w-full max-w-[15rem] gap-2 text-xs\">\n      {[\n        [\"Monday\", \"08:00 to 17:00\", true],\n        [\"Tuesday\", \"08:00 to 17:00\", true],\n        [\"Wednesday\", \"08:00 to 12:30\", true],\n        [\"Saturday\", \"Closed\", false],\n      ].map(([day, hours, open]) => (\n        <div\n          key={day as string}\n          className=\"flex items-center gap-2 rounded-button border border-border bg-background px-2.5 py-1.5\"\n        >\n          <span className=\"w-[4.5rem] font-medium text-foreground\">{day}</span>\n          <span className=\"flex-1 tabular-nums text-muted-foreground\">{hours}</span>\n          <span\n            className={cn(\n              \"flex h-4 w-7 items-center rounded-full p-0.5\",\n              open ? \"justify-end bg-primary\" : \"border border-input\"\n            )}\n          >\n            <span\n              className={cn(\n                \"size-3 rounded-full\",\n                open ? \"bg-primary-foreground\" : \"bg-muted-foreground\"\n              )}\n            />\n          </span>\n        </div>\n      ))}\n    </div>\n  ),\n  // The booking link in an address bar, ready to copy.\n  link: (\n    <div className=\"w-full max-w-[16rem] text-xs\">\n      <div className=\"flex items-center gap-2 rounded-button border border-input bg-background p-1.5 pl-3\">\n        <span className=\"min-w-0 flex-1 truncate text-foreground\">\n          harbor.example/northgate\n        </span>\n        <span className=\"inline-flex h-7 items-center rounded-[calc(var(--radius-button)-2px)] bg-primary px-2.5 font-medium text-primary-foreground\">\n          Copy\n        </span>\n      </div>\n      <div className=\"mt-3 grid grid-cols-3 gap-2 text-center text-muted-foreground\">\n        {[\"Website\", \"Email footer\", \"The door\"].map((place) => (\n          <span\n            key={place}\n            className=\"rounded-button border border-dashed border-input px-1 py-3\"\n          >\n            {place}\n          </span>\n        ))}\n      </div>\n    </div>\n  ),\n  // A reminder and its answer.\n  reminder: (\n    <div className=\"grid w-full max-w-[15rem] gap-2 text-xs\">\n      <p className=\"rounded-card rounded-bl-none border border-border bg-background px-3 py-2 text-foreground\">\n        You are booked tomorrow at 09:30. Still coming?\n      </p>\n      <p className=\"ml-auto rounded-card rounded-br-none bg-primary px-3 py-2 font-medium text-primary-foreground\">\n        Yes, see you then\n      </p>\n      <p className=\"ml-auto flex items-center gap-1.5 text-muted-foreground\">\n        <svg viewBox=\"0 0 12 12\" className=\"size-3\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n          <path d=\"m2.5 6.5 2.5 2.5 4.5-5.5\" />\n        </svg>\n        Confirmed\n      </p>\n    </div>\n  ),\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Explaining the product",
+    "client": false
+  }
+}

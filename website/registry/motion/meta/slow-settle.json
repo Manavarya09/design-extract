@@ -1,0 +1,70 @@
+{
+  "name": "Slow settle",
+  "component": "SlowSettle",
+  "group": "Reveals",
+  "no": 204,
+  "summary": "A large picture appears from under a veil of the page's colour, a little enlarged, and goes on easing back to its own size for two seconds after it can be seen.",
+  "access": "It wraps whatever you give it and adds no role; the veil is decoration and hidden from screen readers. Give the picture its own alternative text if it needs one. Nothing takes focus.",
+  "reduced": "The veil fades in 150ms and the picture stays at its own size.",
+  "trigger": "load",
+  "frequency": "rare",
+  "exitMayBeSlower": true,
+  "feel": [
+    { "key": "enter", "label": "The picture settles", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "a little larger than its own size", "authority": "Common practice for the opening picture of a journal or campaign page: two seconds or more on a soft quintic ease-out, so the last second is barely moving" },
+    { "key": "veil", "label": "The veil lifts", "kind": "curve", "duration": "$veil", "easing": "cubic-bezier(0.33, 0, 0.67, 1)", "from": "the page's colour, opaque", "authority": "Well under half the settling, so the picture is seen while it still has most of its way to go" },
+    { "key": "exit", "label": "Covered again", "kind": "curve", "duration": "$exitDuration", "easing": "linear", "from": "clear", "authority": "A short fade; the picture resets behind it, unseen" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Settles, ms", "type": "range", "min": 600, "max": 5000, "step": 100, "default": 2400 },
+    { "prop": "veil", "label": "Veil lifts, ms", "type": "range", "min": 150, "max": 2400, "step": 50, "default": 900 },
+    { "prop": "exitDuration", "label": "Covered, ms", "type": "range", "min": 100, "max": 1200, "step": 50, "default": 400 },
+    { "prop": "zoom", "label": "Starts at, times", "type": "range", "min": 1, "max": 1.5, "step": 0.01, "default": 1.16 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.22, 1, 0.36, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      ".frame { position: relative; overflow: hidden; }",
+      ".frame img {",
+      "  scale: {{zoom}};",
+      "  transition: scale 0s {{exitDuration}}ms; /* resets once the veil is back */",
+      "}",
+      ".frame::after {",
+      "  content: \"\";",
+      "  position: absolute;",
+      "  inset: 0;",
+      "  background: var(--background);",
+      "  transition: opacity {{exitDuration}}ms linear;",
+      "}",
+      ".frame.shown img {",
+      "  scale: 1;",
+      "  transition: scale {{duration}}ms {{easing}};",
+      "}",
+      ".frame.shown::after {",
+      "  opacity: 0;",
+      "  transition: opacity {{veil}}ms cubic-bezier(0.33, 0, 0.67, 1);",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .frame img { scale: 1; transition: none; }",
+      "  .frame::after, .frame.shown::after { transition-duration: 150ms; }",
+      "}"
+    ],
+    "motion": [
+      "<div style={{ position: \"relative\", overflow: \"hidden\" }}>",
+      "  <motion.img",
+      "    src={src}",
+      "    alt=\"\"",
+      "    initial={{ scale: {{zoom}} }}",
+      "    animate={{ scale: 1 }}",
+      "    transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "  />",
+      "  <motion.div",
+      "    aria-hidden",
+      "    style={{ position: \"absolute\", inset: 0, background: \"var(--background)\" }}",
+      "    initial={{ opacity: 1 }}",
+      "    animate={{ opacity: 0 }}",
+      "    transition={{ duration: {{veil|s}}, ease: [0.33, 0, 0.67, 1] }}",
+      "  />",
+      "</div>"
+    ]
+  }
+}

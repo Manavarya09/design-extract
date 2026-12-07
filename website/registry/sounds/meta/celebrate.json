@@ -1,0 +1,15 @@
+{
+  "name": "Celebrate",
+  "sound": "celebrate",
+  "play": "playCelebrate",
+  "group": "Moments",
+  "no": 31,
+  "summary": "A rising run of kalimba tines over a low vibraphone note, with a breath of air. A milestone worth marking.",
+  "use": "The first project made, a goal reached, a streak, a launch. Pairs well with confetti.",
+  "avoid": "Anything that happens more than once a day.",
+  "frequency": "rare",
+  "demo": "toast",
+  "defaults": {
+    "space": 0.5
+  }
+}

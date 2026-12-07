@@ -4,6 +4,13 @@ import { notFound } from 'next/navigation';
 import GalleryTabs from './GalleryTabs';
 import CopyAgentPrompt from './CopyAgentPrompt';
 import MotionLab from './MotionLab';
+import BrandLogo from '../../components/BrandLogo';
+import { loadBrands, getBrand } from '../../../lib/brands/brands.js';
+import { SpecimenHero, SpecimenColour, SpecimenSpace, SpecimenType, SpecimenMotion } from '../../components/brand/Specimen';
+import { SpecimenNav } from '../../components/brand/SpecimenClient';
+import { pageMeta } from '../../../lib/seo/meta.js';
+import JsonLd from '../../components/marketing/JsonLd';
+import { breadcrumbLd } from '../../../lib/marketing/schema.js';
 
 export const revalidate = 86400;
 export const dynamic = 'force-static';
@@ -80,8 +87,10 @@ async function listFiles(slug) {
       for (const f of all) {
         if (f.isDirectory()) {
           try {
-            const sub = await readdir(join(d, f.name));
-            for (const s of sub) flat.push(`${f.name}/${s}`);
+            // One level deep, files only: nested folders (.claude/skills,
+            // .cursor/rules, wordpress-theme/templates) are not downloadable.
+            const sub = await readdir(join(d, f.name), { withFileTypes: true });
+            for (const s of sub) if (s.isFile()) flat.push(`${f.name}/${s.name}`);
           } catch { /* skip */ }
         } else {
           flat.push(f.name);
@@ -112,16 +121,24 @@ export async function generateMetadata({ params }) {
   const meta = FEATURED[slug];
   if (!meta) return { title: 'Brand not found — designlang' };
   const host = meta.host;
+  const b = loadBrands().find((x) => x.slug === slug);
+  // The /design-system/<brand> page targets "<brand> design system"; this one
+  // is the full artefact kit, so it is titled for that and links across.
+  const long = `${host} brand kit: brand book, motion and AI prompts`;
   return {
-    title: `${host} design system — every token, every emitter, every prompt — designlang`,
-    description: `Real extraction of ${host}: 17+ files including DTCG tokens, Tailwind, Figma variables, shadcn theme, brand-book PDF, MCP server payload, AGENTS.md, component anatomy, icon system, voice, motion, prompt pack for v0/Lovable/Cursor/Claude. Open-source alternative to design-extractor.com (4 outputs).`,
-    alternates: { canonical: `https://designlang.app/gallery/${slug}` },
-    openGraph: {
-      title: `${host} design system — designlang`,
-      description: `Tokens, emitters, anatomy, icons, voice, motion, MCP, prompts, brand-book PDF — all 17+ artefacts on one page.`,
-    },
+    ...pageMeta({
+      title: long.length <= 60 ? long : `${host} brand kit and AI prompts — designlang`,
+      description: `Every file designlang wrote for ${host}: brand-book PDF, motion lab, component anatomy, icons, voice, MCP payload and prompts for v0, Cursor and Claude.`,
+      path: `/gallery/${slug}`,
+      // The matching design-system page's card shows this brand's colours.
+      ...(b?.valid ? { image: `/design-system/${b.page}/opengraph-image`, imageAlt: `${b.name} design system, read by designlang` } : {}),
+    }),
+    // A capture of a bot-check page is not the brand's design: keep it out of search.
+    ...(b?.blocked ? { robots: { index: false, follow: true } } : {}),
   };
 }
+
+const fmtPx = (v) => (/[a-z%]$/i.test(String(v)) ? String(v) : `${v}px`);
 
 function pickPalette(tokens) {
   const out = [];
@@ -267,8 +284,16 @@ export default async function GalleryBrandPage({ params }) {
 
   const host = meta.host;
   const url = `https://${host}`;
+  const dsPage = loadBrands().find((x) => x.slug === slug && x.valid)?.page;
+  const brand = dsPage ? getBrand(dsPage) : null;
   const primary = palette[0]?.hex || '#7f1d1d';
   const accent  = palette[1]?.hex || '#dc2626';
+
+  // Brand-book links only for files this brand actually has.
+  const brandHtml = fileList.includes(`${slug}.brand.html`) ? `${slug}.brand.html`
+    : fileList.includes('brand.html') ? 'brand.html' : null;
+  const brandHtmlHref = brandHtml ? `/gallery/${slug}/${brandHtml}` : null;
+  const brandPdfHref = fileList.includes(`${slug}.brand.pdf`) ? `/gallery/${slug}/${slug}.brand.pdf` : null;
 
   // Group files for the downloads strip
   const fileCount = fileList.length;
@@ -299,35 +324,73 @@ export default async function GalleryBrandPage({ params }) {
       })).filter((e) => typeof e.value === 'string').slice(0, 9)
     : [];
 
+  // Section nav: only sections this page renders, in page order.
+  const hasPrompts = !!(promptV0 || promptLovable || promptCursor || promptClaude || promptRecipeButton || promptRecipeCard);
+  const navItems = brand ? [
+    ['spx-colour', 'Colour'],
+    (brand.spacing?.length || brand.radii?.length) ? ['spx-space', 'Space'] : null,
+    ['tokens', 'Tokens'],
+    ['spx-type', 'Type'],
+    (headings.length > 0 || ctaVerbs.length > 0) ? ['voice', 'Voice'] : null,
+    (brand.motion?.easings?.length || brand.motion?.durations?.length) ? ['spx-motion', 'Motion'] : null,
+    anatomyTsx ? ['anatomy', 'Anatomy'] : null,
+    icons ? ['icons', 'Icons'] : null,
+    agentPromptRaw ? ['agent', 'Agent'] : null,
+    hasPrompts ? ['prompts', 'Prompts'] : null,
+    fileCount > 0 ? ['downloads', 'Files'] : null,
+  ].filter(Boolean) : [];
+
   return (
-    <main>
-      {/* Hero */}
+    <main className={brand ? 'spx-skin' : undefined}>
+      <JsonLd data={{ '@context': 'https://schema.org', '@graph': [breadcrumbLd([['designlang', '/'], ['Gallery', '/gallery'], [`${meta.host} brand kit`, `/gallery/${slug}`]])] }} />
+      {brand ? (
+        <>
+          <SpecimenHero
+            b={brand}
+            eyebrow={<a href="/gallery" className="spx-back">Gallery</a>}
+            actions={<>
+              {brandPdfHref ? <a href={brandPdfHref} className="btn" download={`${host}-brand.pdf`}>Download the brand book</a> : null}
+              {brandHtmlHref ? <a href={brandHtmlHref} target="_blank" rel="noreferrer" className="btn">Open the brand book</a> : null}
+              <a href={`/design-system/${dsPage}`} className="btn">Colours, type and tokens</a>
+              <a href="#downloads" className="btn">All {fileCount} files</a>
+            </>}
+          />
+          <SpecimenNav items={navItems} />
+          <SpecimenColour b={brand} />
+          <SpecimenSpace b={brand} />
+        </>
+      ) : (
+      <>
       <section className="gb-hero">
-        <div
-          className="gb-hero-bg"
-          aria-hidden
-          style={{ background: `linear-gradient(135deg, ${primary} 0%, ${accent} 60%, #050505 100%)` }}
-        />
         <div className="wrap gb-hero-inner">
-          <a href="/gallery" className="gb-back mono">← Gallery</a>
-          <div className="gb-hero-row">
-            <div className="gb-hero-logo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`https://icon.horse/icon/${host}`} alt="" width={72} height={72} />
-            </div>
-            <div className="gb-hero-text">
-              <p className="eyebrow" style={{ marginBottom: 8 }}>extracted · {fileCount} artefacts</p>
-              <h1 className="h1 gb-hero-h1">{host}</h1>
-              <p className="lede" style={{ marginTop: 10 }}>
-                Live extraction of <a href={url} target="_blank" rel="noreferrer" style={{ color: 'var(--red-3)' }}>{url}</a> —
-                tokens, emitters, anatomy, icons, voice, motion, MCP server, AGENTS.md, prompt pack and a 13-chapter brand book.
-                Generated with one command.
-              </p>
-              <div className="row" style={{ marginTop: 20, gap: 10, flexWrap: 'wrap' }}>
-                <a href={`/gallery/${slug}/${slug}.brand.pdf`} className="btn btn-primary" download={`${host}-brand.pdf`}>Download brand book PDF</a>
-                <a href={`/gallery/${slug}/brand.html`} target="_blank" rel="noreferrer" className="btn btn-ghost">Open in browser ↗</a>
-                <a href="#agent" className="btn btn-ghost">Agent prompt</a>
-                <a href="#downloads" className="btn btn-ghost">All {fileCount} files</a>
+          <a href="/gallery" className="gb-back">&larr; Gallery</a>
+          <div className="gb-hero-card">
+            <div className="gb-hero-row">
+              <div className="gb-hero-logo" style={{ background: primary }}>
+                <BrandLogo host={host} background={primary} className="gb-hero-mark" />
+              </div>
+              <div className="gb-hero-text">
+                <p className="eyebrow" style={{ marginBottom: 6 }}>Extracted &middot; {fileCount} artefacts</p>
+                <h1 className="h1 gb-hero-h1">{host}</h1>
+                <p className="lede" style={{ marginTop: 10 }}>
+                  Live extraction of <a href={url} target="_blank" rel="noreferrer" className="gb-link">{url}</a>:
+                  tokens, emitters, anatomy, icons, voice, motion, MCP server, AGENTS.md, prompt pack and a 13-chapter brand book.
+                  Generated with one command.
+                </p>
+                <div className="gb-hero-cta">
+                  {brandPdfHref ? (
+                    <a href={brandPdfHref} className="btn-pill" download={`${host}-brand.pdf`}>
+                      Download brand book PDF
+                      <span className="btn-pill-arrow" aria-hidden>
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3v9M5 8l4 4 4-4M4 15h10" /></svg>
+                      </span>
+                    </a>
+                  ) : null}
+                  {brandHtmlHref ? <a href={brandHtmlHref} target="_blank" rel="noreferrer" className="btn">Open the brand book</a> : null}
+                  {dsPage ? <a href={`/design-system/${dsPage}`} className="btn btn-ghost">Colors, fonts and tokens</a> : null}
+                  {agentPromptRaw ? <a href="#agent" className="btn btn-ghost">Agent prompt</a> : null}
+                  <a href="#downloads" className="btn btn-ghost">All {fileCount} files</a>
+                </div>
               </div>
             </div>
             <div className="gb-hero-stats">
@@ -336,26 +399,22 @@ export default async function GalleryBrandPage({ params }) {
               <div className="gb-stat"><span className="gb-stat-num">{palette.length}</span><span className="gb-stat-label">colors</span></div>
               {font && <div className="gb-stat"><span className="gb-stat-num" style={{ fontFamily: `${font.value}, system-ui` }}>Aa</span><span className="gb-stat-label">{font.name}</span></div>}
             </div>
+            {palette.length > 0 && (
+              <div className="gb-strip" aria-hidden>
+                {palette.slice(0, 8).map((c, i) => <span key={c.hex + i} style={{ background: c.hex }} />)}
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* "vs them" strip */}
-      <section className="gb-vs-strip">
-        <div className="wrap gb-vs-row">
-          <div>
-            <span className="mono faint" style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase' }}>vs design-extractor.com</span>
-            <p style={{ margin: '6px 0 0', color: 'var(--fg-2)', fontSize: 14 }}>
-              They surface <strong style={{ color: '#fff' }}>4 sections</strong> per brand (DESIGN.md · Tailwind · CSS · Tokens). designlang ships <strong style={{ color: '#fff' }}>{fileCount} artefacts</strong> for {host} and renders <strong style={{ color: '#fff' }}>12+ sections</strong> below.
-            </p>
-          </div>
-          <a href="/vs/design-extractor" className="btn btn-ghost btn-sm">See full comparison ↗</a>
-        </div>
-      </section>
+      </>
+      )}
 
       {/* Tokens & code (expanded tabs) */}
       <section className="section gb-body" id="tokens">
-        <div className="wrap gb-grid">
+        <div className={`wrap gb-grid${brand ? ' is-full' : ''}`}>
+          {brand ? null : (
           <aside className="gb-side">
             <header className="gb-side-head">
               <h2 className="h3" style={{ margin: 0 }}>Palette</h2>
@@ -383,9 +442,9 @@ export default async function GalleryBrandPage({ params }) {
                   const px = parseFloat(r.value) || 0;
                   return (
                     <div key={i} className="gb-radius">
-                      <div className="gb-radius-tile" style={{ borderRadius: Math.min(px, 32) }} />
+                      <div data-keep-radius className="gb-radius-tile" style={{ borderRadius: Math.min(px, 32) }} />
                       <span className="mono">{r.path.split('.').pop()}</span>
-                      <span className="mono faint">{r.value}px</span>
+                      <span className="mono faint">{fmtPx(r.value)}</span>
                     </div>
                   );
                 })}
@@ -404,18 +463,20 @@ export default async function GalleryBrandPage({ params }) {
                     <div key={i} className="gb-spacing-row">
                       <span className="mono" style={{ width: 80, color: 'var(--fg-3)' }}>{s.path.split('.').pop()}</span>
                       <span className="gb-spacing-bar" style={{ width: Math.min(px * 2, 220), background: primary }} />
-                      <span className="mono faint" style={{ width: 50, textAlign: 'right' }}>{s.value}px</span>
+                      <span className="mono faint" style={{ width: 50, textAlign: 'right' }}>{fmtPx(s.value)}</span>
                     </div>
                   );
                 })}
               </div>
             </>)}
           </aside>
+          )}
 
           <div className="gb-main">
             <GalleryTabs
               host={host}
               slug={slug}
+              brandHref={brandHtmlHref}
               files={[
                 // spec
                 { id: 'design',     label: 'DESIGN.md',           body: designMd          || '', group: 'spec' },
@@ -455,12 +516,12 @@ export default async function GalleryBrandPage({ params }) {
         </div>
       </section>
 
-      {/* Typography */}
-      {font && (
+      {/* Typography: the measured scale when we have the brand, else a sample */}
+      {brand ? <SpecimenType b={brand} /> : font && (
         <section className="section" style={{ paddingTop: 32 }} id="typography">
           <div className="wrap">
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 22, flexWrap: 'wrap', gap: 10 }}>
-              <h2 className="h2" style={{ fontSize: 28, margin: 0 }}>Typography</h2>
+              <h2 className="h2 sec-h2"><strong>Typography</strong></h2>
               <span className="mono faint" style={{ fontSize: 12 }}>{font.value}</span>
             </header>
             <div className="card" style={{ padding: '32px 36px' }}>
@@ -469,10 +530,10 @@ export default async function GalleryBrandPage({ params }) {
                 { size: 36, weight: 500, lh: 1.15, label: 'headline · 36px / 500' },
                 { size: 22, weight: 400, lh: 1.35, label: 'subhead · 22px / 400' },
                 { size: 16, weight: 400, lh: 1.55, label: 'body · 16px / 400' },
-                { size: 12, weight: 500, lh: 1.4,  label: 'caption · 12px / 500 · uppercase', upper: true },
+                { size: 12, weight: 500, lh: 1.4,  label: 'caption · 12px / 500' },
               ].map((row, i) => (
                 <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 24, padding: '14px 0', borderBottom: '1px solid var(--hairline)' }}>
-                  <div style={{ fontFamily: `${font.value}, system-ui, sans-serif`, fontSize: row.size, fontWeight: row.weight, lineHeight: row.lh, color: '#fff', letterSpacing: row.size > 30 ? '-0.02em' : 'normal', textTransform: row.upper ? 'uppercase' : 'none' }}>
+                  <div style={{ fontFamily: `${font.value}, system-ui, sans-serif`, fontSize: row.size, fontWeight: row.weight, lineHeight: row.lh, color: 'var(--fg)', letterSpacing: row.size > 30 ? '-0.02em' : 'normal', textTransform: row.upper ? 'uppercase' : 'none' }}>
                     The quick brown fox jumps
                   </div>
                   <span className="mono faint" style={{ fontSize: 11, marginLeft: 'auto', whiteSpace: 'nowrap' }}>{row.label}</span>
@@ -489,7 +550,7 @@ export default async function GalleryBrandPage({ params }) {
           <div className="wrap">
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 22, flexWrap: 'wrap', gap: 10 }}>
               <div>
-                <h2 className="h2" style={{ fontSize: 28, marginBottom: 8 }}>Voice</h2>
+                <h2 className="h2 sec-h2"><strong>Voice</strong></h2>
                 <p className="lede" style={{ margin: 0 }}>Tone, CTA verbs, headlines and pronoun stance — pulled from the live page.</p>
               </div>
               {voice?.tone && <span className="mono faint" style={{ fontSize: 12 }}>tone · {voice.tone}{voice.pronoun ? ` · ${voice.pronoun}` : ''}</span>}
@@ -497,7 +558,7 @@ export default async function GalleryBrandPage({ params }) {
 
             {ctaVerbs.length > 0 && (
               <div className="card" style={{ padding: '20px 24px', marginBottom: 18 }}>
-                <p className="mono faint" style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', margin: '0 0 12px' }}>top CTA verbs</p>
+                <p className="mono faint" style={{ fontSize: 11, margin: '0 0 12px' }}>top CTA verbs</p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {ctaVerbs.map((v, i) => (
                     <span key={i} className="pill mono" style={{ fontSize: 12 }}>
@@ -522,13 +583,15 @@ export default async function GalleryBrandPage({ params }) {
         </section>
       )}
 
-      {/* Motion Lab — motionlang */}
-      {(motionDurations.length > 0 || motionEasings.length > 0) && (
+      {brand ? <SpecimenMotion b={brand} labHref={`/gallery/${slug}/${slug}-motion.html`} /> : null}
+
+      {/* Motion Lab — motionlang (the specimen's curves replace it on brand pages) */}
+      {!brand && (motionDurations.length > 0 || motionEasings.length > 0) && (
         <section className="section" style={{ paddingTop: 32 }} id="motion">
           <div className="wrap">
             <header style={{ marginBottom: 22 }}>
-              <p className="eyebrow" style={{ marginBottom: 8 }}>motionlang</p>
-              <h2 className="h2" style={{ fontSize: 28, marginBottom: 8 }}>Motion Lab</h2>
+              <p className="eyebrow" style={{ marginBottom: 8 }}>designlang Motion</p>
+              <h2 className="h2 sec-h2">Motion <strong>Lab</strong></h2>
               <p className="lede" style={{ margin: 0 }}>
                 Every easing curve and duration {host} ships, drawn and replayed live.
                 Export them as Framer Motion presets from the <code className="kbd" style={{ fontSize: 12 }}>motion.framer.js</code> tab above.
@@ -551,7 +614,7 @@ export default async function GalleryBrandPage({ params }) {
           <div className="wrap">
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 22, flexWrap: 'wrap', gap: 10 }}>
               <div>
-                <h2 className="h2" style={{ fontSize: 28, marginBottom: 8 }}>Component anatomy</h2>
+                <h2 className="h2 sec-h2">Component <strong>anatomy</strong></h2>
                 <p className="lede" style={{ margin: 0 }}>Typed React stubs — variants, slots and props detected from clustered DOM patterns.</p>
               </div>
               <span className="mono faint" style={{ fontSize: 12 }}>{anatomyTsx.length.toLocaleString()} chars · TypeScript</span>
@@ -566,7 +629,7 @@ export default async function GalleryBrandPage({ params }) {
         <section className="section" style={{ paddingTop: 32 }} id="icons">
           <div className="wrap">
             <header style={{ marginBottom: 22 }}>
-              <h2 className="h2" style={{ fontSize: 28, marginBottom: 8 }}>Icon system</h2>
+              <h2 className="h2 sec-h2">Icon <strong>system</strong></h2>
               <p className="lede" style={{ margin: 0 }}>SVG icon census — count, style mix, grid and stroke profile.</p>
             </header>
             <div className="card" style={{ padding: '20px 24px' }}>
@@ -587,7 +650,7 @@ export default async function GalleryBrandPage({ params }) {
         <section className="section" style={{ paddingTop: 32 }} id="agent">
           <div className="wrap">
             <header style={{ marginBottom: 22 }}>
-              <h2 className="h2" style={{ fontSize: 28, marginBottom: 8 }}>Agent prompt</h2>
+              <h2 className="h2 sec-h2">Agent <strong>prompt</strong></h2>
               <p className="lede" style={{ margin: 0 }}>
                 One self-contained system prompt with every {host} token, anatomy slot and voice rule. Drop it into any AI agent and it builds in this brand without hallucinating.
               </p>
@@ -602,13 +665,13 @@ export default async function GalleryBrandPage({ params }) {
         <section className="section" style={{ paddingTop: 32 }} id="mcp">
           <div className="wrap">
             <header style={{ marginBottom: 22 }}>
-              <h2 className="h2" style={{ fontSize: 28, marginBottom: 8 }}>MCP / Agent rules</h2>
+              <h2 className="h2 sec-h2">MCP / Agent <strong>rules</strong></h2>
               <p className="lede" style={{ marginBottom: 16 }}>
                 The same payload the stdio MCP server hands to Claude Code, Cursor and Windsurf. Wire it into your editor and the agent
                 answers brand-system questions with the actual extraction — not a guess.
               </p>
               <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-                <a href="/blog/mcp-launch" className="btn btn-ghost btn-sm">How to wire MCP →</a>
+                <a href="/blog/mcp-launch" className="btn btn-sm">How to wire MCP</a>
                 <code className="kbd" style={{ fontSize: 12, padding: '6px 10px' }}>npx designlang mcp --url {url}</code>
               </div>
             </header>
@@ -622,7 +685,7 @@ export default async function GalleryBrandPage({ params }) {
         <section className="section" style={{ paddingTop: 32 }} id="prompts">
           <div className="wrap">
             <header style={{ marginBottom: 22 }}>
-              <h2 className="h2" style={{ fontSize: 28, marginBottom: 8 }}>Prompt pack</h2>
+              <h2 className="h2 sec-h2">Prompt <strong>pack</strong></h2>
               <p className="lede" style={{ margin: 0 }}>
                 Paste-ready prompts pre-loaded with the {host} system. Generators (v0, Lovable, Cursor, Claude Artifacts) and per-component recipes (button, card).
               </p>
@@ -641,7 +704,7 @@ export default async function GalleryBrandPage({ params }) {
                     <span className="h3" style={{ margin: 0, fontSize: 16 }}>{label}</span>
                     <span className="mono faint" style={{ fontSize: 11 }}>{body.length.toLocaleString()} chars</span>
                   </header>
-                  <pre style={{ margin: 0, padding: '12px 14px', background: 'rgba(0,0,0,0.4)', border: '1px solid var(--hairline)', borderRadius: 8, fontFamily: 'var(--ff-mono)', fontSize: 11.5, lineHeight: 1.55, color: 'var(--fg-2)', maxHeight: 360, overflow: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{body}</pre>
+                  <pre style={{ margin: 0, padding: '12px 14px', background: 'var(--raised)', border: 0, borderRadius: 12, fontFamily: 'var(--ff-mono)', fontSize: 11.5, lineHeight: 1.55, color: 'var(--fg-2)', maxHeight: 360, overflow: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{body}</pre>
                 </div>
               ))}
             </div>
@@ -654,7 +717,7 @@ export default async function GalleryBrandPage({ params }) {
         <section className="section" style={{ paddingTop: 32 }} id="downloads">
           <div className="wrap">
             <header style={{ marginBottom: 22 }}>
-              <h2 className="h2" style={{ fontSize: 28, marginBottom: 8 }}>All artefacts</h2>
+              <h2 className="h2 sec-h2">All <strong>artefacts</strong></h2>
               <p className="lede" style={{ margin: 0 }}>
                 Every file designlang produced for {host} — {fileCount} in total. Download anything.
               </p>
@@ -671,7 +734,7 @@ export default async function GalleryBrandPage({ params }) {
                       <li key={f}>
                         <a href={`/gallery/${slug}/${f}`} target="_blank" rel="noreferrer">
                           <span className="mono">{f}</span>
-                          <span className="mono faint">↗</span>
+                          <span className="faint">opens in a new tab</span>
                         </a>
                       </li>
                     ))}
@@ -684,16 +747,21 @@ export default async function GalleryBrandPage({ params }) {
       )}
 
       {/* Bottom CTA */}
-      <section className="section">
-        <div className="wrap" style={{ display: 'flex', justifyContent: 'center' }}>
-          <div className="card" style={{ maxWidth: 720, width: '100%', padding: '32px 32px', textAlign: 'center' }}>
-            <h2 className="h2" style={{ fontSize: 28, marginBottom: 8 }}>Run designlang on your own URL.</h2>
-            <p className="lede" style={{ margin: '0 auto 18px' }}>
-              Same {fileCount}-artefact depth as the {host} extraction above. No signup, no API key.
-            </p>
-            <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
-              <code className="kbd" style={{ fontSize: 13, padding: '8px 14px' }}>npx designlang yoursite.com</code>
-              <a href="/" className="btn btn-primary">Try it live</a>
+      <section className="section" style={{ paddingBottom: 8 }}>
+        <div className="wrap">
+          <div className="cta-band" data-reveal>
+            <div>
+              <h2>Run designlang on <strong>your own</strong> URL</h2>
+              <p>Same {fileCount}-artefact depth as the {host} extraction above. No signup, no API key.</p>
+            </div>
+            <div className="cta-band-actions">
+              <code className="cta-code">npx designlang yoursite.com</code>
+              <a href="/" className="btn-pill">
+                Try it live
+                <span className="btn-pill-arrow" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
+                </span>
+              </a>
             </div>
           </div>
         </div>

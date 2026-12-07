@@ -92,7 +92,7 @@ export default function RegionsComponents() {
           <h2 className="display" style={{ marginBottom: 'var(--r4)' }}>
             Structure, not just style.
           </h2>
-          <p className="prose" style={{ fontSize: 18, maxWidth: '62ch', color: 'var(--ink-2)' }}>
+          <p className="prose" style={{ fontSize: 18, maxWidth: '44.64em', color: 'var(--ink-2)' }}>
             designlang labels the page before measuring it. Nav, hero, pricing, footer — nine
             roles; landmarks first, heuristics second. Components are clustered by DOM signature
             and style vector, not by guessing at class names.
@@ -138,8 +138,6 @@ function RegionOverlay() {
         className="mono"
         style={{
           fontSize: 11,
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
           color: 'var(--ink-2)',
           marginBottom: 'var(--r3)',
         }}
@@ -212,7 +210,7 @@ function RegionOverlay() {
             className="mono"
             style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 'var(--r3)' }}
           >
-            hover a region to match its role in the legend →
+            Hover a region to match it to its role in the legend.
           </div>
         </div>
 
@@ -222,8 +220,6 @@ function RegionOverlay() {
             className="mono"
             style={{
               fontSize: 10,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
               color: 'var(--ink-3)',
               marginBottom: 'var(--r3)',
               display: 'grid',
@@ -316,8 +312,6 @@ function ComponentClusters() {
         className="mono"
         style={{
           fontSize: 11,
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
           color: 'var(--ink-2)',
           marginBottom: 'var(--r3)',
         }}
@@ -369,8 +363,6 @@ function ComponentClusters() {
                 className="mono"
                 style={{
                   fontSize: 10,
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
                   color: 'var(--ink-3)',
                 }}
               >
@@ -391,8 +383,6 @@ function ComponentClusters() {
                   style={{
                     ...v.css,
                     fontSize: 13,
-                    letterSpacing: '0.04em',
-                    textTransform: 'uppercase',
                     display: 'inline-block',
                   }}
                 >

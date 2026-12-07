@@ -1,0 +1,12 @@
+reverse_proxy api-blue:3000 {
+	# Extraction streams NDJSON; send each line as it comes.
+	flush_interval -1
+	# One id per request, from the edge; the API logs it and echoes it back.
+	header_up X-Request-Id {http.request.uuid}
+	# Ride out the moment a container is replaced.
+	lb_try_duration 8s
+	lb_try_interval 250ms
+	health_uri /api/health
+	health_interval 5s
+	health_timeout 3s
+}

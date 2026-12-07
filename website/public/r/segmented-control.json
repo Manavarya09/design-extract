@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented-control",
+  "type": "registry:ui",
+  "title": "Segmented control",
+  "description": "A pill bar for picking one of two to five options, with a raised indicator that slides under the choice. Two sizes, a full-width mode, icon-only options and disabled options.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/segmented-control.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/segmented-control.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang UI: segmented control.\n// Written for the library; no third-party code.\n// A single choice from two to five options, drawn as a pill bar. A raised\n// indicator slides under the chosen option (it simply jumps for people who\n// ask for reduced motion). It follows the WAI-ARIA radio group pattern:\n// one tab stop, the arrow keys move the choice, Home and End jump to the ends.\n\nexport type SegmentedOption = {\n  value: string\n  label: React.ReactNode\n  /** An icon before the label. With `iconOnly`, give the option an aria-label. */\n  icon?: React.ReactNode\n  \"aria-label\"?: string\n  disabled?: boolean\n}\n\nconst sizes = {\n  sm: { track: \"h-8 p-0.5\", indicator: \"inset-y-0.5\", item: \"px-2.5 text-[0.8125rem]\" },\n  md: { track: \"h-10 p-1\", indicator: \"inset-y-1\", item: \"px-3.5 text-sm\" },\n}\n\nexport type SegmentedControlProps = Omit<\n  React.ComponentProps<\"div\">,\n  \"defaultValue\" | \"onChange\" | \"children\"\n> & {\n  options: SegmentedOption[]\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  size?: keyof typeof sizes\n  /** Stretch to the container's width, options sharing it equally. */\n  fullWidth?: boolean\n  /** Hide the labels and show only the icons (each option needs an aria-label). */\n  iconOnly?: boolean\n  disabled?: boolean\n  /** Sends the chosen value with a form under this name. */\n  name?: string\n}\n\n// Layout effects only run in the browser; on the server, use a plain effect\n// so React does not warn.\nconst useBrowserLayoutEffect =\n  typeof window === \"undefined\" ? React.useEffect : React.useLayoutEffect\n\nexport function SegmentedControl({\n  options,\n  value: valueProp,\n  defaultValue,\n  onValueChange,\n  size = \"md\",\n  fullWidth = false,\n  iconOnly = false,\n  disabled = false,\n  name,\n  className,\n  ...props\n}: SegmentedControlProps) {\n  const [inner, setInner] = React.useState(\n    defaultValue ?? options.find((o) => !o.disabled)?.value\n  )\n  const value = valueProp ?? inner\n  const trackRef = React.useRef<HTMLDivElement>(null)\n  const itemRefs = React.useRef<(HTMLButtonElement | null)[]>([])\n  // Where the indicator sits, measured after layout. Until then (and in the\n  // server's HTML) the chosen option draws its own background instead.\n  const [box, setBox] = React.useState<{ x: number; width: number } | null>(null)\n  const [animate, setAnimate] = React.useState(false)\n\n  const selectedIndex = options.findIndex((o) => o.value === value)\n\n  const measure = React.useCallback(() => {\n    const el = itemRefs.current[selectedIndex]\n    if (!el) {\n      setBox(null)\n      return\n    }\n    setBox({ x: el.offsetLeft, width: el.offsetWidth })\n  }, [selectedIndex])\n\n  useBrowserLayoutEffect(() => {\n    measure()\n  }, [measure])\n\n  // Re-measure when the bar changes size (fonts loading, the window resizing).\n  React.useEffect(() => {\n    const track = trackRef.current\n    if (!track || typeof ResizeObserver === \"undefined\") return\n    const observer = new ResizeObserver(() => measure())\n    observer.observe(track)\n    return () => observer.disconnect()\n  }, [measure])\n\n  // The first placement does not slide in from nowhere.\n  React.useEffect(() => {\n    if (!box || animate) return\n    const frame = requestAnimationFrame(() => setAnimate(true))\n    return () => cancelAnimationFrame(frame)\n  }, [box, animate])\n\n  const choose = (index: number) => {\n    const option = options[index]\n    if (!option || option.disabled) return\n    setInner(option.value)\n    if (option.value !== value) onValueChange?.(option.value)\n  }\n\n  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {\n    const enabled = options\n      .map((o, i) => (o.disabled ? -1 : i))\n      .filter((i) => i >= 0)\n    if (!enabled.length || disabled) return\n    const at = enabled.indexOf(selectedIndex)\n    let next: number | undefined\n    switch (event.key) {\n      case \"ArrowRight\":\n      case \"ArrowDown\":\n        next = enabled[(at + 1) % enabled.length]\n        break\n      case \"ArrowLeft\":\n      case \"ArrowUp\":\n        next = enabled[(at - 1 + enabled.length) % enabled.length]\n        break\n      case \"Home\":\n        next = enabled[0]\n        break\n      case \"End\":\n        next = enabled[enabled.length - 1]\n        break\n      default:\n        return\n    }\n    event.preventDefault()\n    choose(next)\n    itemRefs.current[next]?.focus()\n  }\n\n  // The one tab stop: the chosen option, or the first enabled one.\n  const tabStop =\n    selectedIndex >= 0 && !options[selectedIndex].disabled\n      ? selectedIndex\n      : options.findIndex((o) => !o.disabled)\n\n  return (\n    <div\n      ref={trackRef}\n      role=\"radiogroup\"\n      data-slot=\"segmented-control\"\n      aria-disabled={disabled || undefined}\n      onKeyDown={onKeyDown}\n      className={cn(\n        \"relative isolate inline-flex max-w-full items-stretch rounded-button border border-border bg-card\",\n        sizes[size].track,\n        fullWidth && \"flex w-full\",\n        disabled && \"opacity-50\",\n        className\n      )}\n      {...props}\n    >\n      {box ? (\n        <span\n          aria-hidden=\"true\"\n          data-slot=\"segmented-indicator\"\n          className={cn(\n            \"pointer-events-none absolute left-0 -z-10 rounded-[max(0.25rem,calc(var(--radius-button)-0.25rem))] border border-border bg-background shadow-sm\",\n            sizes[size].indicator,\n            animate &&\n              \"transition-[translate,width] duration-300 ease-[cubic-bezier(0.3,1.15,0.5,1)] motion-reduce:transition-none\"\n          )}\n          style={{ translate: `${box.x}px 0`, width: box.width }}\n        />\n      ) : null}\n      {options.map((option, index) => {\n        const checked = index === selectedIndex\n        const off = disabled || option.disabled\n        return (\n          <button\n            key={option.value}\n            ref={(el) => {\n              itemRefs.current[index] = el\n            }}\n            type=\"button\"\n            role=\"radio\"\n            aria-checked={checked}\n            aria-label={option[\"aria-label\"]}\n            disabled={off}\n            tabIndex={index === tabStop ? 0 : -1}\n            data-state={checked ? \"checked\" : \"unchecked\"}\n            onClick={() => choose(index)}\n            className={cn(\n              \"relative inline-flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-[max(0.25rem,calc(var(--radius-button)-0.25rem))] border border-transparent font-medium whitespace-nowrap text-muted-foreground transition-[color] duration-150 motion-reduce:transition-none\",\n              \"hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring disabled:cursor-not-allowed disabled:hover:text-muted-foreground\",\n              \"data-[state=checked]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0\",\n              // Before the indicator is measured, the chosen option paints itself.\n              checked && !box && \"border-border bg-background shadow-sm\",\n              // A whole disabled bar dims once, on the bar.\n              option.disabled && !disabled && \"opacity-50\",\n              sizes[size].item,\n              iconOnly && \"aspect-square px-0\",\n              fullWidth && \"flex-1\"\n            )}\n          >\n            {option.icon}\n            {iconOnly ? null : <span className=\"truncate\">{option.label}</span>}\n          </button>\n        )\n      })}\n      {name ? <input type=\"hidden\" name={name} value={value ?? \"\"} /> : null}\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Buttons and inputs",
+    "client": true
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-icon-morph",
+  "type": "registry:ui",
+  "title": "Icon morph",
+  "description": "A toggle button's icon turns into a cross while its menu is open: a menu icon's bars meet and cross, or a plus turns 45 degrees. 200ms, and it turns back from wherever it is.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/motion/icon-morph.tsx",
+      "type": "registry:component",
+      "target": "@components/motion/icon-morph.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang motion: Icon morph.\n// Written for the library; no third-party code.\n// A toggle button whose icon turns into a cross while what it opens is open:\n// a menu icon's outer bars meet in the middle and turn 45 degrees each way\n// as the middle bar fades, or a plus turns an eighth of a circle. The bars\n// are three small elements moved with translate and rotate on one CSS\n// transition, so toggling again mid-turn carries on from where the bars are.\n// The button keeps its name and says whether it is open. With reduced motion\n// the icon changes at once.\n\nexport type IconMorphProps = Omit<React.ComponentProps<\"button\">, \"ref\" | \"children\"> & {\n  /** Whether what the button opens is open: the icon is a cross while it is. */\n  open: boolean\n  onOpenChange?: (open: boolean) => void\n  /** The icon it starts as. */\n  icon?: \"menu\" | \"plus\"\n  /** The button's name, such as \"Menu\". It does not change. */\n  label: string\n  /** Milliseconds the change takes. */\n  duration?: number\n  /** The curve, as CSS. */\n  easing?: string\n}\n\nconst BAR = \"absolute top-1/2 left-0 -mt-[0.75px] h-[1.5px] w-full rounded-full bg-current transition-[translate,rotate,opacity,scale] duration-(--t) ease-(--ease) motion-reduce:transition-none\"\n\nexport function IconMorph({ open, onOpenChange, icon = \"menu\", label, duration = 200, easing = \"ease-in-out\", className, style, onClick, ...props }: IconMorphProps) {\n  return (\n    <button\n      type=\"button\"\n      {...props}\n      aria-label={label}\n      aria-expanded={open}\n      data-open={open ? \"\" : undefined}\n      style={{ \"--t\": `${duration}ms`, \"--ease\": easing, ...style } as React.CSSProperties}\n      onClick={(event) => {\n        onClick?.(event)\n        onOpenChange?.(!open)\n      }}\n      className={cn(\n        \"group grid size-10 shrink-0 cursor-pointer place-items-center rounded-button border border-input bg-background text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\",\n        className\n      )}\n    >\n      <span aria-hidden=\"true\" className=\"relative block size-4\">\n        {icon === \"plus\" ? (\n          <>\n            <span data-motion-track=\"\" className={cn(BAR, \"group-data-open:rotate-45\")} />\n            <span className={cn(BAR, \"rotate-90 group-data-open:rotate-135\")} />\n          </>\n        ) : (\n          <>\n            <span data-motion-track=\"\" className={cn(BAR, \"-translate-y-[4.5px] group-data-open:translate-y-0 group-data-open:rotate-45\")} />\n            <span className={cn(BAR, \"group-data-open:scale-x-0 group-data-open:opacity-0\")} />\n            <span className={cn(BAR, \"translate-y-[4.5px] group-data-open:translate-y-0 group-data-open:-rotate-45\")} />\n          </>\n        )}\n      </span>\n    </button>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "categories": [
+    "motion"
+  ],
+  "meta": {
+    "group": "Press, hover and focus",
+    "client": true
+  }
+}

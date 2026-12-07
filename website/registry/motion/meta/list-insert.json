@@ -1,0 +1,67 @@
+{
+  "name": "List insert",
+  "component": "ListInsert",
+  "group": "Lists",
+  "no": 89,
+  "summary": "A new row takes its place in a list: the rows below glide down to make room, then the row fades in. No height is animated, only transforms and opacity.",
+  "access": "A plain list, named. Each new row is announced politely through a status line, and focus stays on the control that added it. A row that is leaving is inert, so it cannot be pressed or focused.",
+  "reduced": "The space opens at once and the row fades in, in 150ms or less. Nothing moves.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "open", "label": "Rows make room", "kind": "curve", "duration": "$duration", "easing": "$easing", "authority": "200ms for the space to open is common practice: long enough to see where the rows went, short enough to repeat. The curve is Material 3 standard, its curve for things that move and stay" },
+    { "key": "fade", "label": "Row fades in", "kind": "curve", "duration": "$fadeDuration", "easing": "ease-out", "delay": "$delay", "from": "opacity 0", "authority": "Common practice: space first, then a 150ms fade. It waits 100ms, so the whole insert is over in 250ms, the length AutoAnimate uses for a list change" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Rows move, ms", "type": "range", "min": 80, "max": 800, "step": 10, "default": 200 },
+    { "prop": "fadeDuration", "label": "Row fades, ms", "type": "range", "min": 50, "max": 600, "step": 10, "default": 150 },
+    { "prop": "delay", "label": "Fade waits, ms", "type": "range", "min": 0, "max": 400, "step": 10, "default": 100 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0.2, 0, 0, 1)", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      "/* CSS alone has to animate the row's height. A grid row from 0fr to 1fr",
+      "   does it without knowing the height; the component avoids it with FLIP. */",
+      ".row {",
+      "  display: grid;",
+      "  grid-template-rows: 1fr;",
+      "  transition:",
+      "    grid-template-rows {{duration}}ms {{easing}},",
+      "    opacity {{fadeDuration}}ms ease-out {{delay}}ms;",
+      "}",
+      ".row > * { overflow: hidden; min-height: 0; }",
+      "@starting-style {",
+      "  .row { grid-template-rows: 0fr; opacity: 0; }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .row { transition: opacity 150ms ease-out; }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence initial={false}>",
+      "  {items.map((item) => (",
+      "    <motion.li",
+      "      key={item.id}",
+      "      layout",
+      "      initial={{ opacity: 0 }}",
+      "      animate={{ opacity: 1, transition: { duration: {{fadeDuration|s}}, delay: {{delay|s}}, ease: \"easeOut\" } }}",
+      "      exit={{ opacity: 0, transition: { duration: {{fadeDuration|s}} * 0.8 } }}",
+      "      transition={{ layout: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "    >",
+      "      {item.content}",
+      "    </motion.li>",
+      "  ))}",
+      "</AnimatePresence>"
+    ],
+    "reanimated": [
+      "<Animated.View",
+      "  layout={LinearTransition.duration({{duration}}).easing({{easing|rn}})}",
+      "  entering={FadeIn.duration({{fadeDuration}}).delay({{delay}})}",
+      "  exiting={FadeOut.duration({{fadeDuration}} * 0.8)}",
+      ">",
+      "  {/* the row */}",
+      "</Animated.View>"
+    ]
+  }
+}

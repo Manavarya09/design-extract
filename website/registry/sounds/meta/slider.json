@@ -1,0 +1,28 @@
+{
+  "name": "Slider step",
+  "sound": "slider",
+  "play": "playSlider",
+  "group": "Toggles and controls",
+  "no": 11,
+  "summary": "One small metal detent. Give it the slider’s value from 0 to 1 and it rises an octave from one end to the other.",
+  "use": "Sliders with steps, steppers, a volume or zoom control, a picker wheel.",
+  "avoid": "Smooth sliders with hundreds of steps: play it every few steps, not every pixel.",
+  "frequency": "every time",
+  "demo": "slider",
+  "defaults": {
+    "space": 0.03,
+    "volume": 0.55,
+    "value": 0.5
+  },
+  "extra": [
+    {
+      "prop": "value",
+      "label": "Value",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.5
+    }
+  ]
+}

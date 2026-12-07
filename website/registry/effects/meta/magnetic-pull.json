@@ -1,0 +1,13 @@
+{
+  "name": "Magnetic pull",
+  "component": "MagneticPull",
+  "summary": "A wrapper that makes a button, link or icon lean toward the pointer when it comes near, on a spring that overshoots a little and settles.",
+  "access": "The wrapper adds nothing for a screen reader and changes nothing about the control inside: it is focused, pressed and read as before, and its focus ring moves with it. With reduced motion, and on touch, the control stays where it is.",
+  "controls": [
+    { "prop": "strength", "label": "Pull", "type": "range", "min": 0.1, "max": 1, "step": 0.05, "default": 0.35 },
+    { "prop": "reach", "label": "Reach beyond the edge, px", "type": "range", "min": 0, "max": 160, "step": 5, "default": 60 },
+    { "prop": "stiffness", "label": "Spring stiffness", "type": "range", "min": 40, "max": 400, "step": 10, "default": 180 },
+    { "prop": "damping", "label": "Spring damping", "type": "range", "min": 4, "max": 40, "step": 1, "default": 14 },
+    { "prop": "inner", "label": "Extra travel of the label", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.4 }
+  ]
+}

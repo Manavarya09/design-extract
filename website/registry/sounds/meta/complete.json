@@ -1,0 +1,15 @@
+{
+  "name": "Complete",
+  "sound": "complete",
+  "play": "playComplete",
+  "group": "Feedback",
+  "no": 16,
+  "summary": "A singing bowl struck softly, a high tine after it, ringing for a second. Something long is finished.",
+  "use": "An export, a build, a long upload, the last step of onboarding.",
+  "avoid": "Anything that finishes in under a few seconds.",
+  "frequency": "rare",
+  "demo": "toast",
+  "defaults": {
+    "space": 0.4
+  }
+}

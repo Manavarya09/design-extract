@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "logo-row",
+  "type": "registry:block",
+  "title": "Logo row",
+  "description": "Customer names drifting sideways as a marquee that pauses under the pointer. Takes image logos when you have them.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/logo-row.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/logo-row.tsx",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang Website pack: logo row.\n// Written for the pack; no third-party code. The names drift sideways as a\n// marquee: the list is rendered twice and the track moves by one copy. With\n// reduced motion, or marquee={false}, it is a plain wrapped row.\n\nexport type LogoRowItem = {\n  name: string\n  /** An image URL. Without it the name is set as a wordmark. */\n  src?: string\n}\n\nexport type LogoRowProps = {\n  statement?: string\n  logos?: LogoRowItem[]\n  marquee?: boolean\n  /** Seconds for one pass. */\n  duration?: number\n  className?: string\n}\n\nconst defaultLogos: LogoRowItem[] = [\n  { name: \"Northgate Dental\" },\n  { name: \"Alder Physio\" },\n  { name: \"Kestrel Vets\" },\n  { name: \"Lumen Eye Care\" },\n  { name: \"Brook Street GP\" },\n  { name: \"Tidewater Clinic\" },\n  { name: \"Fenwick Podiatry\" },\n]\n\n// Plain marks and a lettering style for each stand-in wordmark, so the row\n// reads as seven different companies until real logos arrive.\nconst marks = [\n  <circle key=\"a\" cx=\"8\" cy=\"8\" r=\"6\" />,\n  <path key=\"b\" d=\"M2 14 8 2l6 12z\" />,\n  <rect key=\"c\" x=\"2.5\" y=\"2.5\" width=\"11\" height=\"11\" rx=\"2.5\" />,\n  <path key=\"d\" d=\"M8 2a6 6 0 1 0 6 6h-6z\" />,\n  <path key=\"e\" d=\"M2 3h5v10H2zM9 3h5v10H9z\" />,\n  <path key=\"f\" d=\"M8 1.5 14.5 8 8 14.5 1.5 8z\" />,\n  <path key=\"g\" d=\"M2 8a6 6 0 0 1 12 0v6H2z\" />,\n]\nconst lettering = [\n  \"font-semibold tracking-tight\",\n  \"font-light tracking-wide\",\n  \"font-bold uppercase tracking-widest text-sm\",\n  \"font-medium italic\",\n  \"font-semibold tracking-tighter\",\n  \"font-normal lowercase tracking-wide\",\n  \"font-bold tracking-tight\",\n]\n\nfunction Logos({ logos }: { logos: LogoRowItem[] }) {\n  return (\n    <>\n      {logos.map((logo, index) => (\n        <li\n          key={logo.name}\n          className=\"flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg text-foreground\"\n        >\n          {logo.src ? (\n            <img src={logo.src} alt={logo.name} className=\"h-7 w-auto\" />\n          ) : (\n            <>\n              <svg\n                aria-hidden=\"true\"\n                viewBox=\"0 0 16 16\"\n                className=\"size-5 shrink-0 fill-current\"\n              >\n                {marks[index % marks.length]}\n              </svg>\n              <span className={lettering[index % lettering.length]}>\n                {logo.name}\n              </span>\n            </>\n          )}\n        </li>\n      ))}\n    </>\n  )\n}\n\nexport function LogoRow({\n  statement = \"1,200 clinics take their bookings through Harbor\",\n  logos = defaultLogos,\n  marquee = true,\n  duration = 36,\n  className,\n}: LogoRowProps) {\n  const row = \"flex items-center gap-x-14 gap-y-6\"\n  return (\n    <section\n      className={cn(\n        \"border-y border-border bg-background py-10 text-foreground\",\n        className\n      )}\n    >\n      <p className=\"mx-auto max-w-6xl px-5 text-center text-sm text-muted-foreground sm:px-8\">\n        {statement}\n      </p>\n      {marquee ? (\n        <div\n          style={\n            {\n              \"--marquee-duration\": `${duration}s`,\n              \"--marquee-gap\": \"3.5rem\",\n            } as React.CSSProperties\n          }\n          className=\"group mx-auto mt-7 flex max-w-6xl gap-14 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] motion-reduce:px-5 motion-reduce:[mask-image:none]\"\n        >\n          <ul\n            className={cn(\n              row,\n              \"shrink-0 group-hover:[animation-play-state:paused] motion-safe:animate-pack-marquee motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:justify-center\"\n            )}\n          >\n            <Logos logos={logos} />\n          </ul>\n          <ul\n            aria-hidden=\"true\"\n            className={cn(\n              row,\n              \"shrink-0 group-hover:[animation-play-state:paused] motion-safe:animate-pack-marquee motion-reduce:hidden\"\n            )}\n          >\n            <Logos logos={logos} />\n          </ul>\n        </div>\n      ) : (\n        <ul\n          className={cn(\n            row,\n            \"mx-auto mt-7 max-w-6xl flex-wrap justify-center px-5 sm:px-8\"\n          )}\n        >\n          <Logos logos={logos} />\n        </ul>\n      )}\n    </section>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Top of the page",
+    "client": false
+  }
+}

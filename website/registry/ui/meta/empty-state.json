@@ -1,0 +1,8 @@
+{
+  "name": "Empty state",
+  "component": "EmptyState",
+  "client": false,
+  "summary": "A block for when there is nothing to show: a small picture drawn in SVG from the theme's colours, a title, one sentence, and a primary and secondary action. Three kinds: nothing yet, no results for a search, and something went wrong; two sizes, centred or left-aligned.",
+  "access": "The picture is decorative and hidden from screen readers; the title is a real heading whose level you choose. Actions are links when given an href and buttons otherwise, with a visible focus ring. The error kind is told apart by its picture and wording, not by colour. Add role=\"status\" or role=\"alert\" yourself when the block appears in response to something the person did.",
+  "radix": false
+}

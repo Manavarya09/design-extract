@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "testimonial-wall",
+  "type": "registry:block",
+  "title": "Testimonial wall",
+  "description": "Three columns of quotes drifting upwards at different speeds, pausing under the pointer, with one quote in inverted colours.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/testimonial-wall.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/testimonial-wall.tsx",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang Website pack: testimonial wall.\n// Written for the pack; no third-party code. Three columns of quotes that\n// drift upwards at different speeds and pause under the pointer. Each column\n// is rendered twice so the loop has no seam; the copy is hidden from screen\n// readers. With reduced motion, or moving={false}, it is a still wall.\n\nexport type TestimonialWallItem = {\n  quote: string\n  name: string\n  role: string\n  /** One or two quotes can be picked out with the inverted colours. */\n  featured?: boolean\n}\n\nexport type TestimonialWallProps = {\n  title?: string\n  description?: string\n  testimonials?: TestimonialWallItem[]\n  moving?: boolean\n  className?: string\n}\n\nconst defaultTestimonials: TestimonialWallItem[] = [\n  { quote: \"The phone rings half as much. That is the whole review.\", name: \"Marcus Oyelaran\", role: \"Owner, Alder Physio\" },\n  { quote: \"I was sure our older patients would not book online. Two thirds of them did in the first month, mostly in the evening after we had closed. The rest still call, and that is fine, because now we have time to answer.\", name: \"Dr Ingrid Solberg\", role: \"GP partner, Brook Street GP\", featured: true },\n  { quote: \"Setting up took one afternoon, including importing three years of appointments from a spreadsheet.\", name: \"Tomás Rivera\", role: \"Office lead, Lumen Eye Care\" },\n  { quote: \"A cancellation at 7am used to be a hole in the day. Now it is usually filled before I have parked.\", name: \"Aiko Tanabe\", role: \"Veterinary surgeon, Kestrel Vets\" },\n  { quote: \"We run four rooms and eleven clinicians. Having one calendar that everyone trusts ended a daily argument.\", name: \"Femi Adeyemi\", role: \"Operations, Tidewater Clinic\" },\n  { quote: \"Intake forms arrive before the patient does. Appointments start on time.\", name: \"Claire Dubois\", role: \"Nurse practitioner, Northgate Dental\" },\n  { quote: \"Patients move their own appointments now. I had not realised how much of my day that was.\", name: \"Hannah Weiss\", role: \"Receptionist, Fenwick Podiatry\" },\n  { quote: \"The Monday report is one page and I read all of it. No-shows went from fourteen a week to five.\", name: \"Priya Raman\", role: \"Practice manager, Northgate Dental\" },\n  { quote: \"We tried a general calendar app first. It could not tell a room from a person.\", name: \"Jonas Lindqvist\", role: \"Clinic director, Alder Physio\" },\n]\n\nconst initialsOf = (name: string) =>\n  name\n    .replace(/^Dr\\s+/, \"\")\n    .split(/\\s+/)\n    .map((part) => part[0])\n    .slice(0, 2)\n    .join(\"\")\n\nfunction Quotes({ items }: { items: TestimonialWallItem[] }) {\n  return (\n    <>\n      {items.map((item) => (\n        <li key={item.name}>\n          <figure\n            className={cn(\n              \"rounded-card border p-6\",\n              item.featured\n                ? \"border-transparent bg-foreground text-background\"\n                : \"border-border bg-card text-card-foreground\"\n            )}\n          >\n            <blockquote\n              className={cn(\n                \"text-pretty\",\n                item.featured\n                  ? \"text-lg font-pack-heading leading-snug tracking-tight\"\n                  : \"text-body\"\n              )}\n            >\n              <p>“{item.quote}”</p>\n            </blockquote>\n            <figcaption className=\"mt-5 flex items-center gap-3 text-sm\">\n              <span\n                aria-hidden=\"true\"\n                className={cn(\n                  \"grid size-9 shrink-0 place-items-center rounded-full text-xs font-medium\",\n                  item.featured\n                    ? \"bg-background text-foreground\"\n                    : \"border border-border bg-background text-foreground\"\n                )}\n              >\n                {initialsOf(item.name)}\n              </span>\n              <span>\n                <span className=\"block font-medium\">{item.name}</span>\n                <span\n                  className={cn(\n                    \"block\",\n                    !item.featured && \"text-muted-foreground\"\n                  )}\n                >\n                  {item.role}\n                </span>\n              </span>\n            </figcaption>\n          </figure>\n        </li>\n      ))}\n    </>\n  )\n}\n\nexport function TestimonialWall({\n  title = \"From the people at the front desk\",\n  description = \"Unedited, from clinics that have used Harbor for at least six months.\",\n  testimonials = defaultTestimonials,\n  moving = true,\n  className,\n}: TestimonialWallProps) {\n  const columns = [0, 1, 2].map((column) =>\n    testimonials.filter((_, index) => index % 3 === column)\n  )\n  const durations = [46, 58, 50]\n\n  return (\n    <section className={cn(\"bg-background text-foreground\", className)}>\n      <div className=\"mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24\">\n        <div className=\"max-w-2xl\">\n          <h2 className=\"text-title font-pack-display tracking-display text-balance\">\n            {title}\n          </h2>\n          <p className=\"mt-3 text-body text-muted-foreground\">{description}</p>\n        </div>\n\n        <div\n          className={cn(\n            \"mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3\",\n            moving &&\n              \"motion-safe:h-[38rem] motion-safe:overflow-hidden motion-safe:[mask-image:linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)]\"\n          )}\n        >\n          {columns.map((items, column) => (\n            <div\n              key={column}\n              style={\n                {\n                  \"--marquee-duration\": `${durations[column]}s`,\n                  \"--marquee-gap\": \"1rem\",\n                } as React.CSSProperties\n              }\n              className={cn(\n                \"group flex flex-col gap-4\",\n                moving && column === 1 && \"motion-safe:max-md:hidden\",\n                moving && column === 2 && \"motion-safe:max-lg:hidden\"\n              )}\n            >\n              <ul\n                className={cn(\n                  \"grid shrink-0 gap-4\",\n                  moving &&\n                    \"group-hover:[animation-play-state:paused] motion-safe:animate-pack-marquee-y\"\n                )}\n              >\n                <Quotes items={items} />\n              </ul>\n              {moving ? (\n                <ul\n                  aria-hidden=\"true\"\n                  className=\"grid shrink-0 gap-4 group-hover:[animation-play-state:paused] motion-safe:animate-pack-marquee-y motion-reduce:hidden\"\n                >\n                  <Quotes items={items} />\n                </ul>\n              ) : null}\n            </div>\n          ))}\n        </div>\n      </div>\n    </section>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Building trust",
+    "client": false
+  }
+}

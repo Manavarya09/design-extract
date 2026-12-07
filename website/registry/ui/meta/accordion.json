@@ -1,0 +1,8 @@
+{
+  "name": "Accordion",
+  "component": "Accordion",
+  "client": true,
+  "summary": "Sections that open and close, one at a time or several, as a bordered panel or as plain ruled rows. A row can carry a leading icon and a trailing line that sums up what is inside; the height animates unless reduced motion is on.",
+  "access": "Each row is a heading holding a button that says whether its section is open. Enter or Space opens and closes it, the up and down arrows move between rows, Home and End jump to the first and last. Closed sections are hidden from the tab order and from screen readers.",
+  "radix": true
+}

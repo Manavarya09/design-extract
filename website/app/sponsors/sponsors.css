@@ -1,0 +1,24 @@
+/* /sponsors, on top of the .pk-* page rules from /packs. */
+.sp-aud { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px; border: 1px solid var(--hairline-2); border-right: 0; background: var(--surface); }
+.sp-aud > div { padding: 16px 20px; border-right: 1px solid var(--hairline-2); }
+.sp-aud dt { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--navy); font-variant-numeric: tabular-nums; }
+.sp-aud dd { margin: 6px 0 0; font-size: 13.5px; color: var(--fg-3); }
+.sp-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.sp-tier { display: flex; flex-direction: column; padding: 24px 26px 26px; background: var(--surface); }
+.sp-tier:last-child { border: 2px solid var(--navy-line); box-shadow: 6px 6px 0 var(--lime); }
+.sp-tier h3 { margin: 0; font-size: 18px; font-weight: 800; color: var(--navy); }
+.sp-price { margin: 10px 0 0; font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: var(--navy); font-variant-numeric: tabular-nums; }
+.sp-price span { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--fg-3); }
+.sp-limit { margin: 8px 0 0; font-size: 13.5px; font-weight: 700; color: var(--purple-ink); }
+.sp-tier ul { margin: 18px 0 22px; padding: 16px 0 0; list-style: none; display: grid; gap: 8px; border-top: 1px solid var(--hairline-2); color: var(--fg-2); font-size: 15px; line-height: 1.45; flex: 1; align-content: start; }
+.sp-go { display: inline-flex; justify-content: center; align-items: center; height: 46px; padding: 0 18px; background: var(--navy-fill); color: var(--on-fill); font-weight: 700; font-size: 15px; text-decoration: none; }
+.sp-go:hover { background: var(--navy-fill-2); color: var(--on-fill); }
+.sp-go:focus-visible { outline: 3px solid var(--purple-btn); outline-offset: 3px; }
+.sp-now { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sp-now li { padding: 18px 22px; background: var(--surface); display: grid; gap: 6px; }
+.sp-now a { display: inline-flex; align-items: center; gap: 10px; color: var(--navy); text-decoration: none; font-size: 16px; }
+.sp-now a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.sp-now img { border-radius: 7px; }
+.sp-now span { color: var(--fg-3); font-size: 13.5px; line-height: 1.45; }
+@media (max-width: 860px) { .sp-tiers { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .sp-now, .sp-aud { grid-template-columns: 1fr; } .sp-aud > div { border-bottom: 1px solid var(--hairline-2); } }

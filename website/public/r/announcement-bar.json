@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "announcement-bar",
+  "type": "registry:block",
+  "title": "Announcement bar",
+  "description": "One line across the top of the page with a link and a dismiss button, in three tones.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/website-pack/announcement-bar.tsx",
+      "type": "registry:component",
+      "target": "@components/website-pack/announcement-bar.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang Website pack: announcement bar.\n// Written for the pack; no third-party code.\n\nexport type AnnouncementBarProps = {\n  label?: string\n  message?: string\n  link?: { label: string; href: string }\n  /** inverted: page text colour as the fill. accent: the brand colour. plain: a ruled strip on the page. */\n  tone?: \"inverted\" | \"accent\" | \"plain\"\n  dismissible?: boolean\n  onDismiss?: () => void\n  className?: string\n}\n\nconst tones = {\n  inverted: {\n    bar: \"bg-foreground text-background\",\n    label: \"bg-primary text-primary-foreground\",\n    ring: \"focus-visible:outline-background\",\n    rule: \"bg-background\",\n  },\n  accent: {\n    bar: \"bg-primary text-primary-foreground\",\n    label: \"border border-primary-foreground\",\n    ring: \"focus-visible:outline-primary-foreground\",\n    rule: \"bg-primary-foreground\",\n  },\n  plain: {\n    bar: \"border-b border-border bg-card text-card-foreground\",\n    label: \"bg-primary text-primary-foreground\",\n    ring: \"focus-visible:outline-ring\",\n    rule: \"bg-foreground\",\n  },\n}\n\nexport function AnnouncementBar({\n  label = \"New\",\n  message = \"Shared calendars are here. One view for every room and every clinician.\",\n  link = { label: \"See how it works\", href: \"#shared-calendars\" },\n  tone = \"inverted\",\n  dismissible = true,\n  onDismiss,\n  className,\n}: AnnouncementBarProps) {\n  const [shown, setShown] = React.useState(true)\n  if (!shown) return null\n  const look = tones[tone]\n  const focus = cn(\n    \"focus-visible:outline-2 focus-visible:outline-offset-2\",\n    look.ring\n  )\n\n  return (\n    <aside aria-label=\"Announcement\" className={cn(look.bar, className)}>\n      <div className=\"mx-auto flex w-full max-w-6xl items-start gap-3 px-5 py-2.5 text-sm sm:items-center sm:px-8\">\n        {label ? (\n          <span\n            className={cn(\n              \"mt-0.5 inline-flex h-5 shrink-0 items-center gap-1.5 rounded-button px-2 text-xs font-medium sm:mt-0\",\n              look.label\n            )}\n          >\n            <span aria-hidden=\"true\" className=\"relative grid size-1.5\">\n              <span className=\"absolute inset-0 rounded-full bg-current opacity-60 motion-safe:animate-ping\" />\n              <span className=\"size-1.5 rounded-full bg-current\" />\n            </span>\n            {label}\n          </span>\n        ) : null}\n        <p className=\"min-w-0 flex-1 text-pretty\">\n          {message}\n          {link ? (\n            <>\n              {\" \"}\n              <a\n                href={link.href}\n                className={cn(\n                  \"group inline-flex items-center gap-1 whitespace-nowrap rounded-button font-medium\",\n                  focus\n                )}\n              >\n                <span className=\"relative\">\n                  {link.label}\n                  <span\n                    aria-hidden=\"true\"\n                    className={cn(\n                      \"absolute inset-x-0 -bottom-px h-px origin-left transition-transform duration-300 group-hover:scale-x-0 motion-reduce:transition-none\",\n                      look.rule\n                    )}\n                  />\n                </span>\n                <svg\n                  aria-hidden=\"true\"\n                  viewBox=\"0 0 12 12\"\n                  className=\"size-3 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none\"\n                  fill=\"none\"\n                  stroke=\"currentColor\"\n                  strokeWidth=\"1.5\"\n                  strokeLinecap=\"round\"\n                  strokeLinejoin=\"round\"\n                >\n                  <path d=\"M2 6h8M6.5 2.5 10 6l-3.5 3.5\" />\n                </svg>\n              </a>\n            </>\n          ) : null}\n        </p>\n        {dismissible ? (\n          <button\n            type=\"button\"\n            aria-label=\"Dismiss announcement\"\n            onClick={() => {\n              setShown(false)\n              onDismiss?.()\n            }}\n            className={cn(\n              \"-mr-2 grid size-7 shrink-0 place-items-center rounded-button transition-transform hover:rotate-90 motion-reduce:transition-none\",\n              focus\n            )}\n          >\n            <svg\n              aria-hidden=\"true\"\n              viewBox=\"0 0 16 16\"\n              className=\"size-3.5\"\n              fill=\"none\"\n              stroke=\"currentColor\"\n              strokeWidth=\"1.5\"\n              strokeLinecap=\"round\"\n            >\n              <path d=\"M3.5 3.5l9 9M12.5 3.5l-9 9\" />\n            </svg>\n          </button>\n        ) : null}\n      </div>\n    </aside>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "website-pack"
+  ],
+  "meta": {
+    "group": "Top of the page",
+    "client": true
+  }
+}

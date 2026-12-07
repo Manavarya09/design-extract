@@ -1,0 +1,51 @@
+{
+  "name": "Interrupt and reverse",
+  "component": "InterruptReverse",
+  "group": "Drag, gesture and scroll",
+  "no": 143,
+  "summary": "A card sent across turns round mid-flight when it is sent back, carrying its speed into the turn. Beside it: a CSS transition, and keyframes that restart.",
+  "access": "The motion is set off by an ordinary button that says whether it is pressed; Enter or Space reverses it mid-flight just as a click does. Focus stays on the button. The cards are in the page in the same order wherever they are drawn.",
+  "reduced": "All three cards are at the other end at once, with no movement.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "move", "label": "Travel", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's snappy spring (bounce 0.15) at 0.3 seconds, as stiffness and damping. Carrying the speed into a reversal is the rule from Apple's fluid interfaces guidance" }
+  ],
+  "controls": [
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 36 }
+  ],
+  "code": {
+    "css": [
+      "/* The second lane: the spring baked into linear(). It reverses from",
+      "   where it is, but a transition has no memory of speed, so the turn",
+      "   starts from a standstill. Use a real spring where that shows. */",
+      ".card {",
+      "  transition: translate {{springMs}}ms {{springLinear}};",
+      "}",
+      ".card[data-on] { translate: var(--travel) 0; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .card { transition: none; }",
+      "}"
+    ],
+    "motion": [
+      "// A motion spring is interruptible by itself: change the target",
+      "// mid-flight and it sets off from where it is, at the speed it has.",
+      "<motion.div",
+      "  animate={{ x: on ? travel : 0 }}",
+      "  transition={{ type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }}",
+      "/>"
+    ],
+    "reanimated": [
+      "const x = useSharedValue(0)",
+      "",
+      "// Assigning a new withSpring mid-flight keeps the current velocity.",
+      "useEffect(() => {",
+      "  x.value = withSpring(on ? travel : 0, { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1 })",
+      "}, [on])",
+      "",
+      "const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))"
+    ]
+  }
+}

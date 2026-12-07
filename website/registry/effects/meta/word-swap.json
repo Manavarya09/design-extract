@@ -1,0 +1,65 @@
+{
+  "name": "Word swap",
+  "component": "WordSwap",
+  "summary": "One word in a sentence that changes every few seconds, letter by letter, while the gap it sits in changes width smoothly so the sentence slides, not jumps.",
+  "access": "Screen readers get one steady sentence with the first word; the changing letters are hidden and nothing is announced as it changes. Nothing here takes focus. With reduced motion the first word stays.",
+  "controls": [
+    {
+      "prop": "text",
+      "label": "Words, separated by |",
+      "type": "text",
+      "default": "reminders|confirmations|follow-ups|recalls"
+    },
+    {
+      "prop": "style",
+      "label": "Change",
+      "type": "select",
+      "default": "roll",
+      "options": [
+        {
+          "value": "roll",
+          "label": "Roll"
+        },
+        {
+          "value": "flip",
+          "label": "Flip"
+        },
+        {
+          "value": "blur",
+          "label": "Blur"
+        }
+      ]
+    },
+    {
+      "prop": "direction",
+      "label": "Direction",
+      "type": "select",
+      "default": "up",
+      "options": [
+        {
+          "value": "up",
+          "label": "Up"
+        },
+        {
+          "value": "down",
+          "label": "Down"
+        }
+      ]
+    },
+    {
+      "prop": "interval",
+      "label": "Each word stays, seconds",
+      "type": "range",
+      "min": 1,
+      "max": 6,
+      "step": 0.1,
+      "default": 2.4
+    },
+    {
+      "prop": "highlight",
+      "label": "Accent chip",
+      "type": "toggle",
+      "default": true
+    }
+  ]
+}

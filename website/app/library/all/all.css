@@ -1,0 +1,19 @@
+/* /library/all: the plain index of every library item. Lists, not cards:
+   each item is a link and its one-line summary. */
+
+.la-page { padding-bottom: 72px; }
+.la-page .acct-lede code { font: 13.5px var(--ff-mono); overflow-wrap: anywhere; }
+.la-page .acct-lede a, .la-group a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--hairline-2); }
+.la-page .acct-lede a:hover, .la-group a:hover { text-decoration-color: var(--lime); color: var(--fg); }
+.la-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.la-jump a { padding: 8px 14px; border: 1px solid var(--hairline-2); font-size: 14.5px; font-weight: 600; color: var(--fg); text-decoration: none; }
+.la-jump a:hover { border-color: var(--lime); color: var(--fg); }
+.la-jump a:focus-visible, .la-group a:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.la-kind { margin-top: 56px; scroll-margin-top: 24px; }
+.la-kind .pk-h small { margin-left: 8px; font-size: 0.5em; color: var(--fg-3); letter-spacing: 0; }
+.la-group { margin-top: 28px; }
+.la-group h3 { margin: 0 0 10px; font-size: 15px; font-weight: 800; color: var(--fg); }
+.la-group ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 32px; }
+.la-group li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--hairline); }
+.la-group li a { font-size: 15.5px; font-weight: 700; }
+.la-group li span { font-size: 14px; line-height: 1.5; color: var(--fg-3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

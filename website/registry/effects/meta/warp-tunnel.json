@@ -1,0 +1,17 @@
+{
+  "name": "Warp tunnel",
+  "component": "WarpTunnel",
+  "group": "Backgrounds",
+  "source": { "library": "Magic UI", "component": "WarpBackground" },
+  "summary": "Four grid walls drawn in perspective make a tunnel around the content, with blocks of light flying along the walls toward the viewer.",
+  "access": "The tunnel is decoration and is hidden from screen readers; whatever you put inside stays ordinary content in front of it. With reduced motion the walls and the beams are drawn in place and nothing moves.",
+  "controls": [
+    { "prop": "duration", "label": "Flight time, seconds", "type": "range", "min": 0.8, "max": 8, "step": 0.2, "default": 3 },
+    { "prop": "beamsPerSide", "label": "Beams on each wall", "type": "range", "min": 0, "max": 8, "step": 1, "default": 3 },
+    { "prop": "beamSize", "label": "Cell size, percent", "type": "range", "min": 2, "max": 12, "step": 1, "default": 5 },
+    { "prop": "perspective", "label": "Perspective, px", "type": "range", "min": 40, "max": 300, "step": 10, "default": 100 },
+    { "prop": "beamColor", "label": "Beam colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "secondColor", "label": "Second beam colour", "type": "colour", "default": "var(--ring)" },
+    { "prop": "fog", "label": "Haze at the far end", "type": "toggle", "default": false }
+  ]
+}

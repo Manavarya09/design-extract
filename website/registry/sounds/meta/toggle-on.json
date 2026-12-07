@@ -1,0 +1,15 @@
+{
+  "name": "Toggle on",
+  "sound": "toggleOn",
+  "play": "playToggleOn",
+  "group": "Toggles and controls",
+  "no": 7,
+  "summary": "A switch going on: the lever lets go, a firm strike lands on a low body, a faint glass note on top. Pairs with Toggle off.",
+  "use": "Switches and settings that turn something on. Use Toggle off for the other way.",
+  "avoid": "Checkboxes in a long form, where Check is quieter.",
+  "frequency": "every time",
+  "demo": "toggle",
+  "defaults": {
+    "space": 0.12
+  }
+}

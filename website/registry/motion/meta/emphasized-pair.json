@@ -1,0 +1,73 @@
+{
+  "name": "Emphasized pair",
+  "component": "EmphasizedPair",
+  "group": "Curves and springs",
+  "no": 4,
+  "summary": "Two curves for the few large arrivals: in on a slow-settling decelerate in 450ms, out on a sharp accelerate in 200ms. Shown on a marker and on a visit summary opening.",
+  "access": "The button says whether the summary is expanded and keeps focus while it arrives. The summary is hidden from the keyboard and from screen readers while it is away, and its buttons can be reached as soon as it starts to arrive.",
+  "reduced": "Nothing travels. The summary fades in where it rests in 150ms or less, and the marker is at its new end at once.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "rare",
+  "feel": [
+    { "key": "enter", "label": "Arrive", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, $distance pixels lower", "authority": "Material 3 emphasized decelerate, which Material pairs with 400 to 500ms for large arrivals" },
+    { "key": "exit", "label": "Leave", "kind": "curve", "duration": "$exitDuration", "easing": "$exitEasing", "authority": "Material 3 emphasized accelerate at 200ms, Material's time for an emphasized exit" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Arrive, ms", "type": "range", "min": 200, "max": 900, "step": 10, "default": 450 },
+    { "prop": "exitDuration", "label": "Leave, ms", "type": "range", "min": 80, "max": 600, "step": 10, "default": 200 },
+    { "prop": "easing", "label": "Arriving curve", "type": "select", "default": "cubic-bezier(0.05, 0.7, 0.1, 1)", "options": "EASINGS" },
+    { "prop": "exitEasing", "label": "Leaving curve", "type": "select", "default": "cubic-bezier(0.3, 0, 0.8, 0.15)", "options": "EASINGS" },
+    { "prop": "distance", "label": "Summary travels, px", "type": "range", "min": 0, "max": 120, "step": 2, "default": 48 }
+  ],
+  "code": {
+    "css": [
+      ".hero {",
+      "  transition-property: translate, opacity;",
+      "  transition-duration: {{duration}}ms;",
+      "  transition-timing-function: {{easing}};",
+      "}",
+      ".hero[data-state=\"away\"] {",
+      "  opacity: 0;",
+      "  translate: 0 {{distance}}px;",
+      "  transition-duration: {{exitDuration}}ms;",
+      "  transition-timing-function: {{exitEasing}};",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .hero[data-state] {",
+      "    translate: none;",
+      "    transition: opacity 150ms linear;",
+      "  }",
+      "}"
+    ],
+    "motion": [
+      "const arrive = { duration: {{duration|s}}, ease: {{easing|motion}} }",
+      "const leave = { duration: {{exitDuration|s}}, ease: {{exitEasing|motion}} }",
+      "",
+      "<MotionConfig reducedMotion=\"user\">",
+      "  <AnimatePresence>",
+      "    {show && (",
+      "      <motion.div",
+      "        initial={{ opacity: 0, y: {{distance}} }}",
+      "        animate={{ opacity: 1, y: 0, transition: arrive }}",
+      "        exit={{ opacity: 0, y: {{distance}}, transition: leave }}",
+      "      />",
+      "    )}",
+      "  </AnimatePresence>",
+      "</MotionConfig>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0)",
+      "",
+      "// arrive",
+      "shown.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "// leave",
+      "shown.value = withTiming(0, { duration: {{exitDuration}}, easing: {{exitEasing|rn}} })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  opacity: shown.value,",
+      "  transform: [{ translateY: (1 - shown.value) * {{distance}} }],",
+      "}))"
+    ]
+  }
+}

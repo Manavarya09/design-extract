@@ -1,0 +1,13 @@
+{
+  "name": "Zoom through",
+  "component": "ZoomThrough",
+  "summary": "A pinned section where scrolling pushes the camera through a cluster of framed pictures until the middle one fills the view and becomes the next section.",
+  "access": "The pictures are decoration and hidden from screen readers; the headline and the next section are ordinary content, and focusing a link in the next section scrolls it into view. Nothing needs a pointer: it follows the scroll position of the page or box it is in. With reduced motion nothing pins: it is the headline, a plain grid of the pictures, then the next section.",
+  "controls": [
+    { "prop": "frames", "label": "Pictures", "type": "range", "min": 3, "max": 9, "step": 1, "default": 7 },
+    { "prop": "maxScale", "label": "Largest scale", "type": "range", "min": 2, "max": 16, "step": 0.5, "default": 8 },
+    { "prop": "distance", "label": "Scroll length, heights of the view", "type": "range", "min": 0.6, "max": 3, "step": 0.1, "default": 1.6 },
+    { "prop": "radius", "label": "Picture corners, px", "type": "range", "min": 0, "max": 40, "step": 2, "default": 14 },
+    { "prop": "headline", "label": "Headline", "type": "text", "default": "Selected work" }
+  ]
+}

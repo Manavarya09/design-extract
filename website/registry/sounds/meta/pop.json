@@ -1,0 +1,15 @@
+{
+  "name": "Pop",
+  "sound": "pop",
+  "play": "playPop",
+  "group": "Transitions",
+  "no": 27,
+  "summary": "A round bubble pop in 90ms. Something appeared: a reaction, a badge, a new item in a list.",
+  "use": "Adding a reaction, a badge appearing, an item added to a cart or list.",
+  "avoid": "Things that appear on their own without the person doing anything.",
+  "frequency": "sometimes",
+  "demo": "button",
+  "defaults": {
+    "space": 0.15
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Switch",
+  "component": "Switch",
+  "client": true,
+  "summary": "An on/off switch in two sizes, with an optional label and description on either side. The thumb stretches while pressed and lands with a slight overshoot; the track fills with the accent when on.",
+  "access": "Built on Radix Switch: a button with the switch role that Space and Enter toggle, announced as on or off. The label is tied with for/id so clicking it toggles too, the description is read through aria-describedby, and focus shows a visible outline. Without a label, pass aria-label or aria-labelledby.",
+  "radix": true
+}

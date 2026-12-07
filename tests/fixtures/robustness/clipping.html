@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>clipping</title>
+<style>
+body{margin:20px;font:16px/20px Arial}
+.box{width:120px;height:40px;overflow:hidden;background:#fed;margin-bottom:10px}
+.ell{width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:10px}
+.scroll{width:120px;height:40px;overflow:auto;margin-bottom:10px}
+.slider{width:120px;height:24px;overflow:hidden;white-space:nowrap}
+.slide{display:inline-block;width:120px}
+</style></head>
+<body>
+<div class="box" id="cut">Quarterly performance summary for all of the regions we serve around the world</div>
+<div class="ell" id="ell">A long headline that ends in an ellipsis because it does not fit</div>
+<div class="scroll" id="scroll">This one scrolls so nothing is lost, it has enough words to need a scrollbar at this size</div>
+<div class="slider" id="slider"><span class="slide">First slide</span><span class="slide">Second slide wholly off screen</span></div>
+<div class="box" id="fine">Short</div>
+</body></html>

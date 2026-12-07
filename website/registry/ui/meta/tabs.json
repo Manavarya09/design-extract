@@ -1,0 +1,8 @@
+{
+  "name": "Tabs",
+  "component": "Tabs",
+  "client": true,
+  "summary": "Tabs in three looks: an underlined row, a segmented control and a vertical list. A tab can carry an icon and a count that inverts when the tab is open.",
+  "access": "A real tablist: Tab moves into the row and on to the open panel, the arrow keys move between tabs (up and down in the vertical look), Home and End jump to the first and last. Each panel is labelled by its tab, and a count is read after the tab's name.",
+  "radix": true
+}

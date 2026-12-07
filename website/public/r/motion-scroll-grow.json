@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-scroll-grow",
+  "type": "registry:ui",
+  "title": "Grow to full width",
+  "description": "A picture starts as an inset, rounded card and opens out to the full width of the page as it is scrolled to the middle of the screen. Tied to the scroll position, not to a clock.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/motion/scroll-grow.tsx",
+      "type": "registry:component",
+      "target": "@components/motion/scroll-grow.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang motion: Grow to full width.\n// Written for the library; no third-party code.\n// A picture starts as an inset card with rounded corners and opens out to\n// the full width of its column as it is scrolled to the middle of the\n// screen, while the picture inside eases back from a larger size. The frame\n// itself never changes size, so nothing below it moves: clip-path cuts the\n// card out of the full frame and lets go of it as the scroll goes on. It is\n// a CSS scroll-driven animation on the frame's own view timeline, tied to\n// the scroll position, not to a clock. Where the browser has no view\n// timelines, and with reduced motion, the picture is simply shown in full.\n\nexport type ScrollGrowProps = {\n  /** The picture. It should fill the frame. */\n  children: React.ReactNode\n  /** How much of each side is cut away at the start, in percent of the width. */\n  inset?: number\n  /** The corner radius at the start, in pixels at the default text size. */\n  radius?: number\n  /** The size the picture starts at, where 1 is its own size. */\n  zoom?: number\n  /** How the opening follows the scroll, as a CSS easing. */\n  easing?: string\n  /** Give the frame its size here. */\n  className?: string\n}\n\nconst CSS_RULES = [\n  \"@keyframes mo-scroll-grow-open{from{clip-path:inset(var(--mo-inset-y) var(--mo-inset-x) round var(--mo-radius))}to{clip-path:inset(0 0 round 0rem)}}\",\n  \"@keyframes mo-scroll-grow-settle{from{scale:var(--mo-zoom)}to{scale:1}}\",\n  \".mo-scroll-grow{view-timeline:--mo-scroll-grow block}\",\n  \"@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.mo-scroll-grow-clip{animation:mo-scroll-grow-open linear both;animation-timing-function:var(--mo-easing,linear);animation-timeline:--mo-scroll-grow;animation-range:entry 30% cover 55%}.mo-scroll-grow-layer{animation:mo-scroll-grow-settle linear both;animation-timing-function:var(--mo-easing,linear);animation-timeline:--mo-scroll-grow;animation-range:entry 30% cover 55%}}}\",\n].join(\"\")\n\nexport function ScrollGrow({ children, inset = 16, radius = 20, zoom = 1.2, easing = \"linear\", className }: ScrollGrowProps) {\n  return (\n    <div\n      className={cn(\"mo-scroll-grow relative\", className)}\n      style={{ \"--mo-inset-x\": `${inset}%`, \"--mo-inset-y\": `${inset * 0.6}%`, \"--mo-radius\": `${radius / 16}rem`, \"--mo-zoom\": String(zoom), \"--mo-easing\": easing } as React.CSSProperties}\n    >\n      <style href=\"mo-scroll-grow\" precedence=\"medium\">{CSS_RULES}</style>\n      <div data-motion-track=\"\" className=\"mo-scroll-grow-clip size-full overflow-hidden\">\n        <div className=\"mo-scroll-grow-layer size-full will-change-transform\">{children}</div>\n      </div>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "categories": [
+    "motion"
+  ],
+  "meta": {
+    "group": "Scroll scenes",
+    "client": true
+  }
+}

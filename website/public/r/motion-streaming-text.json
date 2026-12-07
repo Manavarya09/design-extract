@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-streaming-text",
+  "type": "registry:ui",
+  "title": "Streaming text",
+  "description": "Generated text shown as it arrives: each new piece, however many words, comes in with one 200ms fade. Nothing is animated letter by letter, and text already there never moves.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/motion/streaming-text.tsx",
+      "type": "registry:component",
+      "target": "@components/motion/streaming-text.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang motion: Streaming text.\n// Written for the library; no third-party code.\n// Text that is being generated, shown as it arrives. Give it the text so far;\n// each time the text grows, the new part comes in as one piece with a short\n// fade, however many words it holds. Nothing is animated letter by letter,\n// and text that is already there never moves or fades again (pieces older\n// than the last dozen are folded into plain text). The fade is a CSS\n// transition from @starting-style. Screen readers are not read every piece:\n// the visible text is hidden from them, and a status region is given the\n// whole text once, when `done` is true. With reduced motion each piece is\n// there at once or with a fade of 150ms or less.\n\nexport type StreamingTextProps = Omit<React.ComponentProps<\"div\">, \"children\"> & {\n  /** The text so far. It should only grow; a different text starts again. */\n  text: string\n  /** True when the text is complete: it is then given to screen readers. */\n  done?: boolean\n  /** Milliseconds each new piece takes to fade in. */\n  duration?: number\n  /** The curve of the fade, as CSS. */\n  easing?: string\n}\n\ntype Pieces = { full: string; settled: string; fresh: { id: number; text: string }[]; next: number }\nconst KEEP = 12\n\nexport function StreamingText({ text, done = false, duration = 200, easing = \"ease-out\", className, style, ...props }: StreamingTextProps) {\n  // Text that is there from the start is simply there.\n  const [pieces, setPieces] = React.useState<Pieces>(() => ({ full: text, settled: text, fresh: [], next: 0 }))\n  if (pieces.full !== text) {\n    const grew = text.startsWith(pieces.full)\n    let settled = grew ? pieces.settled : \"\"\n    const fresh = grew ? [...pieces.fresh] : []\n    const added = grew ? text.slice(pieces.full.length) : text\n    if (added) fresh.push({ id: pieces.next, text: added })\n    while (fresh.length > KEEP) settled += fresh.shift()!.text\n    setPieces({ full: text, settled, fresh, next: pieces.next + 1 })\n  }\n\n  return (\n    <div {...props} aria-busy={!done} className={className}>\n      <p\n        aria-hidden=\"true\"\n        data-motion-track=\"\"\n        style={{ \"--mo-duration\": `${duration}ms`, \"--mo-easing\": easing, ...style } as React.CSSProperties}\n        className=\"whitespace-pre-wrap\"\n      >\n        {pieces.settled}\n        {pieces.fresh.map((piece) => (\n          <span key={piece.id} className={cn(\"transition-[opacity] duration-(--mo-duration) ease-(--mo-easing) starting:opacity-0\", \"motion-reduce:duration-[min(var(--mo-duration),150ms)]\")}>\n            {piece.text}\n          </span>\n        ))}\n      </p>\n      <p role=\"status\" className=\"sr-only\">\n        {done ? text : \"\"}\n      </p>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "categories": [
+    "motion"
+  ],
+  "meta": {
+    "group": "Numbers and loading",
+    "client": true
+  }
+}

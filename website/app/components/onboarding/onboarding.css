@@ -1,0 +1,67 @@
+/* First-run onboarding: "What do you want to do?" with the three jobs, and the
+   job cards at the top of the dashboard. Each job keeps one tone everywhere:
+   re-theme purple, Brand Guard lime, competitor intel navy. Soft cards, no
+   hard shadows. */
+
+/* ---- the glyph tile ---- */
+.job-glyph { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; }
+.job-glyph svg { width: 26px; height: 26px; }
+.job-glyph-retheme { background: var(--purple-soft); color: var(--navy); }
+.job-glyph-guard { background: var(--lime); color: var(--on-lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
+.job-glyph-intel { background: var(--navy-fill); color: var(--lime); }
+
+/* ---- the welcome dialog ---- */
+.paywall.onb-welcome { width: min(560px, calc(100vw - 2 * var(--gutter))); }
+.paywall.onb-welcome h2 { font-size: 30px; padding-right: 40px; }
+.onb-jobs { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.onb-job {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) 32px; gap: 16px; align-items: center;
+  min-height: 80px; padding: 14px 14px 14px 14px; border-radius: 18px;
+  background: var(--raised); color: var(--fg);
+  transition: background .15s ease;
+}
+.onb-job:hover { background: var(--purple-tint); color: var(--fg); }
+.onb-job:focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
+.onb-job[aria-busy='true'] { opacity: .6; cursor: progress; }
+.onb-job-text { display: grid; gap: 2px; min-width: 0; }
+.onb-job-text b { font-size: 16px; color: var(--navy); letter-spacing: -0.01em; }
+.onb-job-text span { font-size: 14px; line-height: 1.45; color: var(--fg-2); }
+.onb-job-go { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); color: var(--navy); }
+.onb-later { display: block; width: 100%; min-height: 44px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; }
+.onb-later:hover { color: var(--navy); }
+@media (max-width: 480px) { .paywall.onb-welcome { padding: 24px 18px; } .onb-job { grid-template-columns: 48px minmax(0, 1fr); } .onb-job-go { display: none; } }
+
+/* ---- the dashboard's three job cards ---- */
+.dbj { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 960px) { .dbj { grid-template-columns: 1fr; } }
+.dbj-card { display: flex; flex-direction: column; min-width: 0; padding: 24px; border-radius: var(--radius); background: var(--surface); color: var(--navy); }
+.dbj-retheme { background: var(--purple-tint); }
+.dbj-guard { background: var(--lime-soft); }
+.dbj-intel { background: var(--navy-fill); color: var(--on-fill); }
+.dbj-head { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
+.dbj-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: inherit; }
+.dbj-retheme .job-glyph, .dbj-guard .job-glyph { background: var(--surface); }
+.dbj-intel .job-glyph { background: var(--navy-fill-2); }
+.dbj-chosen { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--purple-ink); }
+.dbj-intel .dbj-chosen { color: var(--lime); }
+.dbj-value { display: flex; align-items: baseline; gap: 10px; }
+.dbj-big { font-size: 56px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
+.dbj-unit { font-size: 14px; font-weight: 600; opacity: .75; }
+.dbj-line { display: flex; gap: 8px; align-items: center; min-width: 0; margin: 14px 0 2px; font-size: 15px; }
+.dbj-meta { margin: 4px 0 0; font-size: 13px; line-height: 1.5; opacity: .75; }
+.dbj-pill { flex: none; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface); }
+.dbj-pill-merged { background: var(--purple-btn); color: var(--on-accent); }
+.dbj-pill-failed { background: #fde3e1; color: #8a1c13; }
+.dbj-empty { margin: 0 0 18px; font-size: 15px; line-height: 1.55; }
+.dbj-intel .dbj-empty, .dbj-intel .dbj-meta { color: #d6d8ea; opacity: 1; }
+.dbj-cta {
+  align-self: flex-start; margin-top: auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px;
+  border-radius: 999px; background: var(--navy-fill); color: var(--on-fill); font-size: 14px; font-weight: 700;
+}
+.dbj-cta:hover { background: var(--navy-fill-2); color: var(--on-fill); }
+.dbj-intel .dbj-cta { background: var(--lime); color: var(--on-lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
+.dbj-intel .dbj-cta:hover { background: #e2fb8e; color: var(--navy); }
+.dbj-foot { display: flex; gap: 14px; flex-wrap: wrap; margin-top: auto; padding-top: 16px; }
+.dbj-intel .vt-link { color: var(--lime); }
+.dbj-card :focus-visible { outline: 2px solid var(--purple-btn); outline-offset: 2px; }
+.dbj-intel :focus-visible { outline-color: var(--lime); }

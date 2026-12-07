@@ -1,0 +1,349 @@
+{
+  "date": "2026-11-03",
+  "node": "v22.16.0",
+  "platform": "darwin-arm64",
+  "tools": {
+    "designlang": "13.3.2",
+    "dembrandt": "0.39.2"
+  },
+  "colorTolerance": 10,
+  "summary": {
+    "designlang": {
+      "sites": 8,
+      "failures": 0,
+      "colorSites": 8,
+      "colorHits": 6,
+      "fontSites": 8,
+      "fontHits": 8,
+      "medianSeconds": 7.949999999999999
+    },
+    "dembrandt": {
+      "sites": 8,
+      "failures": 0,
+      "colorSites": 8,
+      "colorHits": 4,
+      "fontSites": 8,
+      "fontHits": 8,
+      "medianSeconds": 29.6
+    }
+  },
+  "sites": [
+    {
+      "site": "stripe.com",
+      "primary": [
+        "#533afd"
+      ],
+      "font": [
+        "sohne-var",
+        "Söhne"
+      ],
+      "sources": [
+        "https://stripe.com/newsroom/brand-assets",
+        "https://klim.co.nz/in-use/stripe/"
+      ],
+      "evidence": "#533afd painted (dE 0); the older #635bff from the brand-assets CSS is not on the page",
+      "designlang": {
+        "site": "stripe.com",
+        "ok": true,
+        "seconds": 5.6,
+        "predicted": {
+          "primary": "#533afd",
+          "font": "sohne-var"
+        },
+        "score": {
+          "color": true,
+          "font": true
+        }
+      },
+      "dembrandt": {
+        "site": "stripe.com",
+        "ok": true,
+        "seconds": 30.5,
+        "predicted": {
+          "primary": "#533afd",
+          "font": "sohne-var"
+        },
+        "score": {
+          "color": true,
+          "font": true
+        }
+      }
+    },
+    {
+      "site": "linear.app",
+      "primary": [
+        "#5e6ad2"
+      ],
+      "font": [
+        "Inter Variable",
+        "Inter"
+      ],
+      "sources": [
+        "https://linear.app/brand"
+      ],
+      "evidence": "#5e6ad2 painted (dE 0); brand page names a desaturated blue without a hex",
+      "designlang": {
+        "site": "linear.app",
+        "ok": true,
+        "seconds": 7.7,
+        "predicted": {
+          "primary": "#5e6ad2",
+          "font": "Inter Variable"
+        },
+        "score": {
+          "color": true,
+          "font": true
+        }
+      },
+      "dembrandt": {
+        "site": "linear.app",
+        "ok": true,
+        "seconds": 24.5,
+        "predicted": {
+          "primary": "#d0d6e0",
+          "font": "Inter Variable"
+        },
+        "score": {
+          "color": false,
+          "font": true
+        }
+      }
+    },
+    {
+      "site": "gov.uk",
+      "primary": [
+        "#1d70b8"
+      ],
+      "font": [
+        "GDS Transport"
+      ],
+      "sources": [
+        "https://brand.design-system.service.gov.uk/colour/app",
+        "https://brand.design-system.service.gov.uk/typography/"
+      ],
+      "evidence": "#1d70b8 painted (dE 0)",
+      "designlang": {
+        "site": "gov.uk",
+        "ok": true,
+        "seconds": 1.6,
+        "predicted": {
+          "primary": "#1d70b8",
+          "font": "GDS Transport"
+        },
+        "score": {
+          "color": true,
+          "font": true
+        }
+      },
+      "dembrandt": {
+        "site": "gov.uk",
+        "ok": true,
+        "seconds": 13.9,
+        "predicted": {
+          "primary": "#1a65a6",
+          "font": "GDS Transport"
+        },
+        "score": {
+          "color": true,
+          "font": true
+        }
+      }
+    },
+    {
+      "site": "duolingo.com",
+      "primary": [
+        "#58cc02"
+      ],
+      "font": [
+        "duolingo-sans"
+      ],
+      "sources": [
+        "https://blog.duolingo.com/hub/design"
+      ],
+      "evidence": "feather green painted (dE 0)",
+      "designlang": {
+        "site": "duolingo.com",
+        "ok": true,
+        "seconds": 8.7,
+        "predicted": {
+          "primary": "#58cc02",
+          "font": "duolingo-sans"
+        },
+        "score": {
+          "color": true,
+          "font": true
+        }
+      },
+      "dembrandt": {
+        "site": "duolingo.com",
+        "ok": true,
+        "seconds": 31.2,
+        "predicted": {
+          "primary": "#a5ed6e",
+          "font": "duolingo-sans"
+        },
+        "score": {
+          "color": false,
+          "font": true
+        }
+      }
+    },
+    {
+      "site": "hubspot.com",
+      "primary": [
+        "#ff4800"
+      ],
+      "font": [
+        "HubSpot Sans"
+      ],
+      "sources": [
+        "https://www.hubspot.com/partners/technology/branding-guidelines"
+      ],
+      "evidence": "#ff4800 painted (dE 0); pre-2025 #ff7a59 is not",
+      "designlang": {
+        "site": "hubspot.com",
+        "ok": true,
+        "seconds": 8.1,
+        "predicted": {
+          "primary": "#ff4800",
+          "font": "HubSpot Sans"
+        },
+        "score": {
+          "color": true,
+          "font": true
+        }
+      },
+      "dembrandt": {
+        "site": "hubspot.com",
+        "ok": true,
+        "seconds": 29.5,
+        "predicted": {
+          "primary": "#ff4800",
+          "font": "HubSpot Sans"
+        },
+        "score": {
+          "color": true,
+          "font": true
+        }
+      }
+    },
+    {
+      "site": "paypal.com",
+      "primary": [
+        "#002991"
+      ],
+      "font": [
+        "PayPal Pro"
+      ],
+      "sources": [
+        "https://www.pentagram.com/work/paypal"
+      ],
+      "evidence": "#002991 painted (dE 0); #008cff is not",
+      "designlang": {
+        "site": "paypal.com",
+        "ok": true,
+        "seconds": 7.8,
+        "predicted": {
+          "primary": "#053782",
+          "font": "PayPal Pro Text VF"
+        },
+        "score": {
+          "color": false,
+          "font": true
+        }
+      },
+      "dembrandt": {
+        "site": "paypal.com",
+        "ok": true,
+        "seconds": 29.7,
+        "predicted": {
+          "primary": "#60cdff",
+          "font": "PayPal Pro Text VF"
+        },
+        "score": {
+          "color": false,
+          "font": true
+        }
+      }
+    },
+    {
+      "site": "supabase.com",
+      "primary": [
+        "#3ecf8e"
+      ],
+      "font": [
+        "Inter"
+      ],
+      "sources": [
+        "https://supabase.com/brand-assets"
+      ],
+      "evidence": "#3ecf8e painted (dE 0, small area)",
+      "designlang": {
+        "site": "supabase.com",
+        "ok": true,
+        "seconds": 10.7,
+        "predicted": {
+          "primary": "#013613",
+          "font": "Inter"
+        },
+        "score": {
+          "color": false,
+          "font": true
+        }
+      },
+      "dembrandt": {
+        "site": "supabase.com",
+        "ok": true,
+        "seconds": 22.8,
+        "predicted": {
+          "primary": "#0e7e4e",
+          "font": "Inter"
+        },
+        "score": {
+          "color": false,
+          "font": true
+        }
+      }
+    },
+    {
+      "site": "framer.com",
+      "primary": [
+        "#0099ff"
+      ],
+      "font": [
+        "Inter Variable",
+        "Inter"
+      ],
+      "sources": [
+        "https://www.framer.com/brand"
+      ],
+      "evidence": "Framer Blue #0099ff painted (dE 0); #0055ff is not",
+      "designlang": {
+        "site": "framer.com",
+        "ok": true,
+        "seconds": 8.2,
+        "predicted": {
+          "primary": "#0099ff",
+          "font": "Inter"
+        },
+        "score": {
+          "color": true,
+          "font": true
+        }
+      },
+      "dembrandt": {
+        "site": "framer.com",
+        "ok": true,
+        "seconds": 31.4,
+        "predicted": {
+          "primary": "#0099ff",
+          "font": "Inter Variable"
+        },
+        "score": {
+          "color": true,
+          "font": true
+        }
+      }
+    }
+  ]
+}

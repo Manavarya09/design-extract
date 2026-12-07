@@ -1,0 +1,13 @@
+Subject: You are out of credits for this month
+
+You are out of credits this month
+
+All 200 credits are used. Credits reset on 1 Dec. Until then website runs and scheduled monitor checks wait, and the CLI is free to run: npx designlang <site>.
+
+200 of 200 credits used.
+
+See your usage: https://designlang.app/account/usage
+
+--
+You get this because you have a designlang account.
+Your account: https://designlang.app/account

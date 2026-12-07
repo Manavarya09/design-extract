@@ -6,13 +6,14 @@
 //
 // Body:  { url: string }
 // 200:   { html, hostname, cached }
-// 429:   { error, resetAt, cli }   — shared 2/day demo budget with /api/extract
+// 429:   { error, cli }   — every browser slot is taken; Retry-After says when to retry
 
 import { extractDesignLanguage } from '../../../../src/index.js';
 import { formatDtcgTokens } from '../../../../src/formatters/dtcg-tokens.js';
 import { studioHtml } from '../../../../src/studio.js';
-import { validateTargetUrl } from '../../../../website/lib/url-safety.js';
-import { checkRate, checkRateBlob } from '../../../../website/lib/rate-limit.js';
+import { assertPublicUrl } from '../../../../website/lib/net-guard.js';
+import { acquireInteractive, busyResponse, laneFor } from '../../../../website/lib/rate-limit.js';
+import { claimLiveRun, releaseRun } from '../../../../website/lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../../website/lib/cache.js';
 import { getBrowserOptions, getLocalBrowserOptions, isBrowserlessFailure } from '../../../../website/lib/browser.js';
 
@@ -46,32 +47,32 @@ function buildStudioData(design, targetUrl) {
   };
 }
 
-function rateLimited(targetUrl, resetAt) {
-  let host = 'site';
-  try { host = new URL(targetUrl).hostname; } catch {}
-  return Response.json(
-    {
-      error: 'Free demo: 2 extractions per day. Use the CLI for unlimited: npx designlang ' + host + ' && designlang studio',
-      resetAt,
-      cli: 'npx designlang ' + host,
-    },
-    { status: 429, headers: { 'retry-after': String(Math.ceil((resetAt - Date.now()) / 1000)) } }
-  );
-}
-
 export async function POST(request) {
   let body;
   try { body = await request.json(); }
   catch { return Response.json({ error: 'Invalid JSON body' }, { status: 400 }); }
 
-  const validation = validateTargetUrl(body?.url);
+  const validation = await assertPublicUrl(body?.url);
   if (!validation.ok) return Response.json({ error: validation.reason }, { status: validation.status });
   const targetUrl = validation.url;
   const ip = extractIp(request);
 
-  // Cache hit serves free — repeats cost nothing and skip rate accounting.
+  // Live runs need an account: 3 free runs, then Pro credits.
   const key = cacheKey(targetUrl);
   const cached = await getCached(key);
+  // The claim comes first so only signed-in, entitled callers take a
+  // browser slot.
+  const claim = await claimLiveRun(request, 'studio', targetUrl);
+  if (claim instanceof Response) return claim;
+  let release = () => {};
+  if (!cached) {
+    const slot = await acquireInteractive(claim.user?.id, { lane: laneFor(claim) });
+    if (slot.busy) {
+      await releaseRun(claim);
+      return busyResponse(slot.busy, new URL(targetUrl).hostname, slot.queue);
+    }
+    release = slot.release;
+  }
 
   let design;
   let wasCached = false;
@@ -80,12 +81,6 @@ export async function POST(request) {
       design = cached.design;
       wasCached = true;
     } else {
-      // Shared 2/day budget with /api/extract (a studio IS an extraction).
-      const memRate = checkRate(`extract:${ip}`, { limit: 2 });
-      if (!memRate.allowed) return rateLimited(targetUrl, memRate.resetAt);
-      const blobRate = await checkRateBlob(`extract:${ip}`, { limit: 2 });
-      if (!blobRate.allowed) return rateLimited(targetUrl, blobRate.resetAt);
-
       const browserOpts = await getBrowserOptions();
       try {
         design = await extractDesignLanguage(targetUrl, browserOpts);
@@ -94,6 +89,8 @@ export async function POST(request) {
         if (browserOpts.wsEndpoint && isBrowserlessFailure(err)) {
           design = await extractDesignLanguage(targetUrl, await getLocalBrowserOptions());
         } else {
+          // Only a failed read hands the run back, never a later render error.
+          await releaseRun(claim);
           throw err;
         }
       }
@@ -105,5 +102,7 @@ export async function POST(request) {
   } catch (err) {
     console.error('[studio] failed', { url: targetUrl, ip, message: err?.message });
     return Response.json({ error: err?.message || 'Extraction failed' }, { status: 500 });
+  } finally {
+    release();
   }
 }

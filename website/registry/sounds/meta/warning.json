@@ -1,0 +1,15 @@
+{
+  "name": "Warning",
+  "sound": "warning",
+  "play": "playWarning",
+  "group": "Feedback",
+  "no": 15,
+  "summary": "The same marimba note twice, 140ms apart. Neither good nor bad: look at this before you go on.",
+  "use": "Unsaved changes, a low balance, a session about to end, a confirm before something big.",
+  "avoid": "Errors (use Error) and information nobody has to act on.",
+  "frequency": "rare",
+  "demo": "toast",
+  "defaults": {
+    "space": 0.15
+  }
+}

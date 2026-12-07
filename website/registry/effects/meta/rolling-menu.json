@@ -1,0 +1,15 @@
+{
+  "name": "Rolling menu",
+  "component": "RollingMenu",
+  "summary": "A full-area site menu: the overlay wipes in, very large links rise in one after another, and each link's letters roll over when you point at or focus it.",
+  "access": "The button states whether the menu is open; the overlay is a labelled navigation whose links cannot be reached while it is closed. While open, Tab stays inside it, the page behind is inert, and Escape closes it and returns focus to the button. Each link is read once by its plain name. With reduced motion it opens and closes at once and the letters do not roll.",
+  "controls": [
+    { "prop": "tone", "label": "Overlay colour", "type": "select", "default": "page", "options": [
+      { "value": "page", "label": "Page" }, { "value": "inverted", "label": "Inverted" }, { "value": "accent", "label": "Accent" } ] },
+    { "prop": "from", "label": "Wipes in from", "type": "select", "default": "top", "options": [
+      { "value": "top", "label": "The top" }, { "value": "bottom", "label": "The bottom" }, { "value": "left", "label": "The left" }, { "value": "right", "label": "The right" } ] },
+    { "prop": "roll", "label": "Letter roll, seconds", "type": "range", "min": 0.2, "max": 1, "step": 0.05, "default": 0.45 },
+    { "prop": "stagger", "label": "Gap between links, seconds", "type": "range", "min": 0, "max": 0.25, "step": 0.01, "default": 0.07 },
+    { "prop": "wipe", "label": "Wipe, seconds", "type": "range", "min": 0.3, "max": 1.6, "step": 0.05, "default": 0.8 }
+  ]
+}

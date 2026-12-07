@@ -1,4 +1,4 @@
-export function extractFonts({ fontFaces = [], googleFontsLinks = [], documentFonts = [] }) {
+export function extractFonts({ fontFaces = [], googleFontsLinks = [], documentFonts = [], loadedFiles = [] }) {
   const fontMap = new Map();
 
   // Parse Google Fonts URLs into a lookup: family -> weights
@@ -42,7 +42,10 @@ export function extractFonts({ fontFaces = [], googleFontsLinks = [], documentFo
     const family = df.family?.replace(/["']/g, '');
     if (!family) continue;
     const entry = getOrCreate(family);
-    if (entry.source === 'system') entry.source = getSource(family, '');
+    // document.fonts lists web fonts only (CSS @font-face and FontFace objects
+    // added by scripts), never the visitor's installed fonts. A family seen only
+    // here is a web font whose rule could not be read or that a script loaded.
+    if (entry.source === 'system') entry.source = googleFamilies.has(family) ? 'google-fonts' : 'web';
     if (df.weight) entry.weights.add(String(df.weight));
     if (df.style) entry.styles.add(df.style);
   }
@@ -78,5 +81,5 @@ export function extractFonts({ fontFaces = [], googleFontsLinks = [], documentFo
     ? `https://fonts.googleapis.com/css2?${[...googleFamilies].map(([f, w]) => `family=${f.replace(/ /g, '+')}:wght@${w.join(';')}`).join('&')}&display=swap`
     : '');
 
-  return { fonts, googleFontsUrl, systemFonts };
+  return { fonts, googleFontsUrl, systemFonts, loadedFiles };
 }

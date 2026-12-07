@@ -26,7 +26,7 @@ export default function CopyAgentPrompt({ body, host }) {
   return (
     <div className="ap-card">
       <div className="ap-head">
-        <span className="mono faint" style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase' }}>
+        <span className="mono faint" style={{ fontSize: 11 }}>
           paste into Claude · GPT · Cursor · Windsurf · v0
         </span>
         <button type="button" className="btn btn-primary btn-sm" onClick={copy}>

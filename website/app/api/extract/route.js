@@ -9,11 +9,14 @@
 //   { type:'error', error }                      — terminal failure
 
 import { extractDesignLanguage } from '../../../../src/index.js';
-import { validateTargetUrl } from '../../../../website/lib/url-safety.js';
-import { checkRate, checkRateBlob } from '../../../../website/lib/rate-limit.js';
+import { assertPublicUrl } from '../../../../website/lib/net-guard.js';
+import { guardController } from '../../../../website/lib/stream-guard.js';
+import { acquireInteractive, busyResponse, laneFor } from '../../../../website/lib/rate-limit.js';
+import { claimLiveRun, releaseRun } from '../../../../website/lib/account.js';
 import { cacheKey, getCached, putCached } from '../../../../website/lib/cache.js';
 import { buildFiles, buildSummary } from '../../../../website/lib/build-files.js';
 import { wantsTheatre, frameEvent, THEATRE_SCREENCAST_OPTS } from '../../../../website/lib/theatre.js';
+import { browserMemoryArgs } from '../../../../website/lib/ops/limits.js';
 import { recordReel, loadReel, buildReplayTimeline } from '../../../../website/lib/reel.js';
 
 export const runtime = 'nodejs';
@@ -41,10 +44,10 @@ async function getLocalBrowserOptions() {
     const chromium = (await import('@sparticuz/chromium')).default;
     return {
       executablePath: await chromium.executablePath(),
-      browserArgs: chromium.args,
+      browserArgs: [...chromium.args, ...browserMemoryArgs()],
     };
   }
-  return {};
+  return { browserArgs: browserMemoryArgs() };
 }
 
 async function getBrowserOptions() {
@@ -103,7 +106,11 @@ function extractIp(request) {
 // Emit cached payload as a simulated stream so the hero paints consistently.
 // With `theatre` on and a recorded reel present, replays the real screencast
 // (frames merged with the token paint) so a cache hit still looks live.
-async function streamCached(controller, cached, targetUrl, hash, theatre = false) {
+// Hosts the homepage hero replays for everyone. A replay of anything else
+// stays idle until the visitor submits it as a real (signed-in) read.
+const DEMO_REPLAY_HOSTS = new Set(['stripe.com']);
+
+async function streamCached(controller, cached, targetUrl, hash, theatre = false, { withFiles = true } = {}) {
   controller.enqueue(ndjson({ type: 'cache', cached: true }));
   // Permalink up front — the client can rewrite the URL bar to /x/<hash>
   // before any heavy paint, so refresh-and-share works during the stream.
@@ -124,6 +131,7 @@ async function streamCached(controller, cached, targetUrl, hash, theatre = false
       const { steps } = buildReplayTimeline({ frames: reel.frames, tokens, stages: STAGES, summary, files });
       for (const { delayMs, event } of steps) {
         if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
+        if (!withFiles && event?.type === 'files') continue;
         controller.enqueue(ndjson(event));
       }
       return;
@@ -136,7 +144,7 @@ async function streamCached(controller, cached, targetUrl, hash, theatre = false
   }
   for (const tok of tokens) controller.enqueue(ndjson({ type: 'token', ...tok }));
   controller.enqueue(ndjson({ type: 'summary', summary }));
-  controller.enqueue(ndjson({ type: 'files', files }));
+  if (withFiles) controller.enqueue(ndjson({ type: 'files', files }));
 }
 
 export async function POST(request) {
@@ -145,7 +153,7 @@ export async function POST(request) {
     return Response.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
 
-  const validation = validateTargetUrl(body?.url);
+  const validation = await assertPublicUrl(body?.url);
   if (!validation.ok) {
     return Response.json({ error: validation.reason }, { status: validation.status });
   }
@@ -161,7 +169,23 @@ export async function POST(request) {
   const key = cacheKey(targetUrl);
   const cached = await getCached(key);
 
-  if (!cached && replayOnly) {
+  // A replay never bills and never launches a browser: page loads call it,
+  // so charging here would spend a credit on every visit. Only the homepage
+  // demo hosts replay, and without the downloadable files.
+  const demoHost = new URL(targetUrl).hostname.replace(/^www\./, '');
+  if (replayOnly && cached && DEMO_REPLAY_HOSTS.has(demoHost)) {
+    const free = new ReadableStream({
+      async start(controller) {
+        try { await streamCached(controller, cached, targetUrl, key, theatre, { withFiles: false }); }
+        catch { controller.enqueue(ndjson({ type: 'idle' })); }
+        controller.close();
+      },
+    });
+    return new Response(free, {
+      headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  }
+  if (replayOnly) {
     const idle = new ReadableStream({
       start(controller) {
         controller.enqueue(ndjson({ type: 'idle' }));
@@ -173,35 +197,35 @@ export async function POST(request) {
     });
   }
 
+  // Live runs need an account: 3 free runs, then Pro credits. Replays
+  // (replayOnly, above) stay open so the homepage hero can loop for everyone.
+  // The claim comes first so only signed-in, entitled callers take a
+  // browser slot.
+  const host = new URL(targetUrl).hostname;
+  const claim = await claimLiveRun(request, 'extract', targetUrl);
+  if (claim instanceof Response) return claim;
+  // A fresh read launches a browser, so it takes one of the few slots; a cache
+  // hit costs a credit but no browser. The slot is held until the stream ends.
+  let release = () => {};
   if (!cached) {
-    // First-line per-instance memory guard (cheap, blunts hammering within an instance).
-    const memRate = checkRate(`extract:${ip}`, { limit: 2 });
-    if (!memRate.allowed) {
-      return Response.json(
-        {
-          error: 'Free demo: 2 extractions per day. Use the CLI for unlimited: npx designlang ' + new URL(targetUrl).hostname,
-          resetAt: memRate.resetAt,
-          cli: 'npx designlang ' + new URL(targetUrl).hostname,
-        },
-        { status: 429, headers: { 'retry-after': String(Math.ceil((memRate.resetAt - Date.now()) / 1000)) } }
-      );
+    const slot = await acquireInteractive(claim.user?.id, { lane: laneFor(claim) });
+    if (slot.busy) {
+      await releaseRun(claim);
+      return busyResponse(slot.busy, host, slot.queue);
     }
-    // Persistent Blob-backed limit (survives cold starts, real cross-instance enforcement).
-    const blobRate = await checkRateBlob(`extract:${ip}`, { limit: 2 });
-    if (!blobRate.allowed) {
-      return Response.json(
-        {
-          error: 'Free demo: 2 extractions per day. Use the CLI for unlimited: npx designlang ' + new URL(targetUrl).hostname,
-          resetAt: blobRate.resetAt,
-          cli: 'npx designlang ' + new URL(targetUrl).hostname,
-        },
-        { status: 429, headers: { 'retry-after': String(Math.ceil((blobRate.resetAt - Date.now()) / 1000)) } }
-      );
-    }
+    release = slot.release;
   }
 
+  // Set once the result reaches the client; after that a failure (cache or
+  // reel write) must not hand the run back.
+  let delivered = false;
+  // The slot is held until the browser work has actually ended. A client that
+  // disconnects only stops the writes (the guard drops them); it neither frees
+  // the slot early nor makes a finished read refundable.
+  let out;
   const stream = new ReadableStream({
-    async start(controller) {
+    async start(rawController) {
+      const controller = (out = guardController(rawController));
       try {
         if (cached) {
           await streamCached(controller, cached, targetUrl, key, theatre);
@@ -227,9 +251,12 @@ export async function POST(request) {
               try { controller.enqueue(ndjson(frameEvent(frame))); } catch { /* stream closed */ }
             }
           : undefined;
-        const theatreOpts = theatre
-          ? { onScreencastFrame, screencastOpts: THEATRE_SCREENCAST_OPTS }
-          : {};
+        // The viewport screenshot rides along in the cache, so "Save as a project"
+        // keeps it with the snapshot instead of saving one with no picture.
+        const theatreOpts = {
+          viewportScreenshot: true,
+          ...(theatre && { onScreencastFrame, screencastOpts: THEATRE_SCREENCAST_OPTS }),
+        };
 
         let design;
         try {
@@ -262,6 +289,7 @@ export async function POST(request) {
 
         controller.enqueue(ndjson({ type: 'summary', summary: buildSummary(design) }));
         controller.enqueue(ndjson({ type: 'files', files }));
+        delivered = true;
 
         // Persist BEFORE the stream closes. On serverless the instance is
         // frozen once the response ends, so a fire-and-forget write gets
@@ -275,11 +303,15 @@ export async function POST(request) {
         }
       } catch (err) {
         console.error('[extract] failed', { url: targetUrl, ip, message: err?.message });
+        // A failed read shouldn't use up someone's only free run.
+        if (!delivered) await releaseRun(claim);
         controller.enqueue(ndjson({ type: 'error', error: err?.message || 'Extraction failed' }));
       } finally {
+        release();
         controller.close();
       }
     },
+    cancel() { out?.cancel(); },
   });
 
   return new Response(stream, {

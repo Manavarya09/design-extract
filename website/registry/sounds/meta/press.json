@@ -1,0 +1,15 @@
+{
+  "name": "Button press",
+  "sound": "press",
+  "play": "playPress",
+  "group": "Taps and clicks",
+  "no": 3,
+  "summary": "A deep, heavy press: a felt pad landing on wood, with a low thud you feel more than hear. For the one action that matters most.",
+  "use": "Confirm, Pay, Start, Record: one large action per screen.",
+  "avoid": "Buttons pressed many times a minute; it is heavy on purpose.",
+  "frequency": "sometimes",
+  "demo": "button",
+  "defaults": {
+    "space": 0.12
+  }
+}

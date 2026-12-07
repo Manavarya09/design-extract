@@ -1,0 +1,8 @@
+{
+  "name": "Team members",
+  "component": "TeamMembers",
+  "client": true,
+  "summary": "A team's people: each member with initials, name, email and a role menu (Owner, Admin, Member, Viewer, each with a line on what it allows), an invite box that takes one address or a pasted list and turns them into chips, pending invites with Resend and Revoke, and removing a member behind a confirm step. You cannot remove yourself, admins cannot change owners, and the last owner cannot be made anything else.",
+  "access": "The invite field has a label and help text; addresses that are not valid, already members or already invited are marked with an icon, a dashed edge and words, both in the chip's spoken name and in a list under the field when sending is blocked. Backspace in the empty field removes the last chip. Role menus are Radix DropdownMenu: the trigger reads \"Role for Tomas Reyes: Admin\", arrows move, Enter chooses, Escape closes, and roles that are not allowed are disabled with the reason given in the menu. Remove opens a confirm group with focus on Cancel; Escape closes it and returns focus to the button. Every role change, invite, removal, resend and revoke is announced through a status message.",
+  "radix": true
+}

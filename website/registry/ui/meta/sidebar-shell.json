@@ -1,0 +1,8 @@
+{
+  "name": "Sidebar app shell",
+  "component": "SidebarShell",
+  "client": true,
+  "summary": "A whole app frame: a sidebar with a brand, grouped links with icons and counts and a user block; a top bar with a title or breadcrumb, search and actions; and a scrolling content area. The sidebar folds to icons on a toggle and becomes an off-canvas panel under 768px.",
+  "access": "A skip link jumps to the content. The links sit in a nav landmark with the open page marked as current, and folded links keep their names. The fold button says whether the sidebar is expanded. Under 768px the menu button opens the sidebar as a dialog that keeps focus inside, closes on Escape or on choosing a link, and returns focus to the button. The search field has a label and an optional shortcut key.",
+  "radix": true
+}

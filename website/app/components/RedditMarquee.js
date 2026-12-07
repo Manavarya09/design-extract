@@ -50,7 +50,7 @@ function Card({ t }) {
         <span className="rdt-vote">▲ {t.up}</span>
         <span>reply</span>
         <span>share</span>
-        <span style={{ marginLeft: 'auto' }}>open ↗</span>
+        <span style={{ marginLeft: 'auto' }}>open</span>
       </footer>
     </a>
   );

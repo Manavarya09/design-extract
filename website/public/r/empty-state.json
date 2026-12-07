@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "A block for when there is nothing to show: a small picture drawn in SVG from the theme's colours, a title, one sentence, and a primary and secondary action. Three kinds: nothing yet, no results for a search, and something went wrong; two sizes, centred or left-aligned.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/empty-state.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/empty-state.tsx",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang UI: empty state.\n// Written for the library; no third-party code. A block for when there is\n// nothing to show: a small picture drawn in SVG from the theme's colours, a\n// title, one sentence and up to two actions. Three kinds: nothing yet, no\n// results for a search, and something went wrong.\n\nexport type EmptyStateAction = {\n  label: string\n  /** With `href` the action is a link, otherwise a button. */\n  href?: string\n  onClick?: () => void\n}\n\nexport type EmptyStateProps = Omit<React.ComponentProps<\"div\">, \"title\"> & {\n  /** Which picture and tone: nothing yet, no search results, or a failure. */\n  variant?: \"empty\" | \"search\" | \"error\"\n  title: React.ReactNode\n  description?: React.ReactNode\n  primaryAction?: EmptyStateAction\n  secondaryAction?: EmptyStateAction\n  /** Your own picture in place of the drawn one, or `null` for none. */\n  illustration?: React.ReactNode\n  /** The heading element, so the title fits the page outline. */\n  heading?: \"h2\" | \"h3\" | \"h4\"\n  size?: \"sm\" | \"md\"\n  align?: \"center\" | \"start\"\n}\n\nconst focus =\n  \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n\nexport function EmptyState({\n  variant = \"empty\",\n  title,\n  description,\n  primaryAction,\n  secondaryAction,\n  illustration,\n  heading: Heading = \"h3\",\n  size = \"md\",\n  align = \"center\",\n  className,\n  children,\n  ...props\n}: EmptyStateProps) {\n  const centered = align === \"center\"\n  return (\n    <div\n      data-slot=\"empty-state\"\n      data-variant={variant}\n      className={cn(\n        \"flex flex-col text-foreground\",\n        centered ? \"items-center text-center\" : \"items-start text-left\",\n        size === \"sm\" ? \"px-5 py-8\" : \"px-6 py-12\",\n        className\n      )}\n      {...props}\n    >\n      {illustration === null ? null : (\n        <div\n          aria-hidden=\"true\"\n          data-slot=\"empty-state-illustration\"\n          className={cn(\"text-foreground\", size === \"sm\" ? \"w-40\" : \"w-52\")}\n        >\n          {illustration ?? <EmptyStateIllustration variant={variant} />}\n        </div>\n      )}\n      <Heading\n        data-slot=\"empty-state-title\"\n        className={cn(\n          \"font-pack-heading tracking-tight text-balance\",\n          size === \"sm\" ? \"mt-4 text-base\" : \"mt-5 text-lg\"\n        )}\n      >\n        {title}\n      </Heading>\n      {description ? (\n        <p\n          data-slot=\"empty-state-description\"\n          className={cn(\n            \"mt-1.5 max-w-[38ch] text-sm leading-relaxed text-muted-foreground text-pretty\"\n          )}\n        >\n          {description}\n        </p>\n      ) : null}\n      {children}\n      {primaryAction || secondaryAction ? (\n        <div\n          data-slot=\"empty-state-actions\"\n          className={cn(\n            \"flex flex-wrap gap-2\",\n            centered && \"justify-center\",\n            size === \"sm\" ? \"mt-5\" : \"mt-6\"\n          )}\n        >\n          {primaryAction ? (\n            <Action\n              action={primaryAction}\n              className={cn(\n                variant === \"error\"\n                  ? \"bg-foreground text-background hover:bg-foreground/85\"\n                  : \"bg-primary text-primary-foreground hover:bg-primary/90\"\n              )}\n            />\n          ) : null}\n          {secondaryAction ? (\n            <Action\n              action={secondaryAction}\n              className=\"border border-input text-foreground hover:border-foreground\"\n            />\n          ) : null}\n        </div>\n      ) : null}\n    </div>\n  )\n}\n\nfunction Action({ action, className }: { action: EmptyStateAction; className?: string }) {\n  const classes = cn(\n    \"inline-flex h-9 items-center justify-center rounded-button px-4 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none\",\n    focus,\n    className\n  )\n  return action.href ? (\n    <a href={action.href} onClick={action.onClick} className={classes}>\n      {action.label}\n    </a>\n  ) : (\n    <button type=\"button\" onClick={action.onClick} className={classes}>\n      {action.label}\n    </button>\n  )\n}\n\n/**\n * The three drawings. Every fill and stroke is a theme colour, so they fit\n * any brand; the accent is used once in each.\n */\nexport function EmptyStateIllustration({\n  variant = \"empty\",\n  className,\n}: {\n  variant?: \"empty\" | \"search\" | \"error\"\n  className?: string\n}) {\n  const common = {\n    \"aria-hidden\": true,\n    viewBox: \"0 0 160 112\",\n    fill: \"none\",\n    className: cn(\"block h-auto w-full\", className),\n  } as const\n\n  if (variant === \"search\") {\n    // A short list of results with a magnifier over the one that is not there.\n    return (\n      <svg {...common}>\n        <g className=\"fill-card stroke-border\" strokeWidth=\"1.5\">\n          <rect x=\"14\" y=\"14\" width=\"104\" height=\"24\" rx=\"6\" />\n          <rect x=\"14\" y=\"74\" width=\"104\" height=\"24\" rx=\"6\" />\n        </g>\n        <rect x=\"14\" y=\"44\" width=\"104\" height=\"24\" rx=\"6\" className=\"stroke-input\" strokeWidth=\"1.5\" strokeDasharray=\"4 4\" />\n        <g className=\"fill-border\">\n          <circle cx=\"28\" cy=\"26\" r=\"5\" />\n          <circle cx=\"28\" cy=\"86\" r=\"5\" />\n        </g>\n        <g className=\"stroke-input\" strokeWidth=\"3\" strokeLinecap=\"round\">\n          <path d=\"M40 23h38M40 30h22\" />\n          <path d=\"M40 83h30M40 90h44\" />\n        </g>\n        <circle cx=\"106\" cy=\"58\" r=\"25\" className=\"fill-background stroke-foreground\" strokeWidth=\"2.5\" />\n        <path d=\"m124.5 76.5 17 17\" className=\"stroke-foreground\" strokeWidth=\"6\" strokeLinecap=\"round\" />\n        <path d=\"M93 58h9m6 0h11\" className=\"stroke-input\" strokeWidth=\"3\" strokeLinecap=\"round\" strokeDasharray=\"0.1 6\" />\n        <circle cx=\"106\" cy=\"58\" r=\"6\" className=\"fill-primary\" />\n        <path d=\"m103.6 55.6 4.8 4.8m0-4.8-4.8 4.8\" className=\"stroke-primary-foreground\" strokeWidth=\"1.5\" strokeLinecap=\"round\" />\n      </svg>\n    )\n  }\n\n  if (variant === \"error\") {\n    // A window split by a crack, with a warning mark on its corner.\n    return (\n      <svg {...common}>\n        <path d=\"M22 22a8 8 0 0 1 8-8h46l-7 18 11 12-9 16 10 14-6 16H30a8 8 0 0 1-8-8z\" className=\"fill-card stroke-input\" strokeWidth=\"1.5\" strokeLinejoin=\"round\" />\n        <path d=\"M84 16h46a8 8 0 0 1 8 8v60a8 8 0 0 1-8 8H83l6-16-10-14 9-16-11-12z\" className=\"fill-background stroke-input\" strokeWidth=\"1.5\" strokeLinejoin=\"round\" transform=\"translate(2 4)\" />\n        <g className=\"fill-input\">\n          <circle cx=\"32\" cy=\"24\" r=\"2.25\" />\n          <circle cx=\"40\" cy=\"24\" r=\"2.25\" />\n          <circle cx=\"48\" cy=\"24\" r=\"2.25\" />\n        </g>\n        <g className=\"stroke-border\" strokeWidth=\"3\" strokeLinecap=\"round\">\n          <path d=\"M32 42h30M32 52h22M32 62h28M32 72h18\" />\n          <path d=\"M100 46h30M104 56h20M100 66h26\" />\n        </g>\n        <circle cx=\"128\" cy=\"86\" r=\"16\" className=\"fill-foreground stroke-background\" strokeWidth=\"3\" />\n        <path d=\"M128 77.5v10\" className=\"stroke-background\" strokeWidth=\"3\" strokeLinecap=\"round\" />\n        <circle cx=\"128\" cy=\"93.5\" r=\"1.9\" className=\"fill-background\" />\n        <path d=\"m72 6 3 5m9-7-1 6m10-2-4 4\" className=\"stroke-primary\" strokeWidth=\"2\" strokeLinecap=\"round\" />\n      </svg>\n    )\n  }\n\n  // A calendar sheet with open slots, and the first one ready to be filled.\n  return (\n    <svg {...common}>\n      <rect x=\"36\" y=\"14\" width=\"100\" height=\"84\" rx=\"8\" className=\"fill-card stroke-border\" strokeWidth=\"1.5\" transform=\"rotate(5 86 56)\" />\n      <rect x=\"24\" y=\"18\" width=\"104\" height=\"84\" rx=\"8\" className=\"fill-background stroke-input\" strokeWidth=\"1.5\" />\n      <path d=\"M24 38h104\" className=\"stroke-border\" strokeWidth=\"1.5\" />\n      <path d=\"M46 12v12M106 12v12\" className=\"stroke-foreground\" strokeWidth=\"2.5\" strokeLinecap=\"round\" />\n      <path d=\"M60 28h32\" className=\"stroke-input\" strokeWidth=\"3\" strokeLinecap=\"round\" />\n      <g className=\"stroke-input\" strokeWidth=\"1.5\" strokeDasharray=\"3 3\">\n        <rect x=\"58.5\" y=\"46\" width=\"20\" height=\"13\" rx=\"3.5\" />\n        <rect x=\"83\" y=\"46\" width=\"20\" height=\"13\" rx=\"3.5\" />\n        <rect x=\"107.5\" y=\"46\" width=\"13\" height=\"13\" rx=\"3.5\" />\n        <rect x=\"34\" y=\"64\" width=\"20\" height=\"13\" rx=\"3.5\" />\n        <rect x=\"58.5\" y=\"64\" width=\"20\" height=\"13\" rx=\"3.5\" />\n        <rect x=\"83\" y=\"64\" width=\"20\" height=\"13\" rx=\"3.5\" />\n        <rect x=\"34\" y=\"82\" width=\"20\" height=\"13\" rx=\"3.5\" />\n        <rect x=\"58.5\" y=\"82\" width=\"20\" height=\"13\" rx=\"3.5\" />\n      </g>\n      <rect x=\"32\" y=\"44\" width=\"24\" height=\"17\" rx=\"5\" className=\"fill-primary\" />\n      <path d=\"M44 48.5v8M40 52.5h8\" className=\"stroke-primary-foreground\" strokeWidth=\"1.75\" strokeLinecap=\"round\" />\n    </svg>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Data display",
+    "client": false
+  }
+}

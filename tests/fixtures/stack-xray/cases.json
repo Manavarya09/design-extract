@@ -1,0 +1,1207 @@
+{
+ "$comment": "One minimal fixture per signature id in src/stack-xray/signatures.json. tests/stack-xray.test.js fails if an id has no case.",
+ "cases": {
+  "next": {
+   "input": {
+    "html": "<script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\":{},\"buildId\":\"abc123XYZ_-9\"}</script>",
+    "scripts": [
+     "/_next/static/chunks/main-4f3a2b1c.js"
+    ],
+    "js": "window.next={version:\"14.2.3\",appDir:!0}"
+   },
+   "expect": {
+    "version": "14.2.3",
+    "kind": "exact",
+    "extras": {
+     "router": "pages",
+     "buildId": "abc123XYZ_-9"
+    }
+   }
+  },
+  "nuxt": {
+   "input": {
+    "html": "<div id=\"__nuxt\"></div>",
+    "scripts": [
+     "/_nuxt/entry.abc123.js"
+    ],
+    "metas": [
+     {
+      "name": "generator",
+      "content": "Nuxt 3.11.2"
+     }
+    ]
+   },
+   "expect": {
+    "version": "3.11.2",
+    "kind": "exact"
+   }
+  },
+  "sveltekit": {
+   "input": {
+    "html": "<body data-sveltekit-preload-data=\"hover\">",
+    "scripts": [
+     "/_app/immutable/entry/start.AbC123.js"
+    ]
+   },
+   "expect": {}
+  },
+  "remix": {
+   "input": {
+    "html": "<script>window.__remixContext = {\"state\":{}};</script><script>__remixManifest</script>"
+   },
+   "expect": {}
+  },
+  "astro": {
+   "input": {
+    "metas": [
+     {
+      "name": "generator",
+      "content": "Astro v4.5.2"
+     }
+    ],
+    "html": "<astro-island uid=\"x\"></astro-island>"
+   },
+   "expect": {
+    "version": "4.5.2",
+    "kind": "exact"
+   }
+  },
+  "gatsby": {
+   "input": {
+    "metas": [
+     {
+      "name": "generator",
+      "content": "Gatsby 5.13.0"
+     }
+    ],
+    "html": "<div id=\"___gatsby\"></div>"
+   },
+   "expect": {
+    "version": "5.13.0",
+    "kind": "exact"
+   }
+  },
+  "webflow": {
+   "input": {
+    "html": "<html data-wf-page=\"64a\" data-wf-site=\"64b\">",
+    "metas": [
+     {
+      "name": "generator",
+      "content": "Webflow"
+     }
+    ]
+   },
+   "expect": {}
+  },
+  "framer": {
+   "input": {
+    "metas": [
+     {
+      "name": "generator",
+      "content": "Framer 9d3f1c0"
+     }
+    ],
+    "html": "<div data-framer-hydrate-v2=\"{}\"></div>"
+   },
+   "expect": {
+    "version": "9d3f1c0",
+    "kind": "build"
+   }
+  },
+  "wix": {
+   "input": {
+    "metas": [
+     {
+      "name": "generator",
+      "content": "Wix.com Website Builder"
+     }
+    ],
+    "scripts": [
+     "https://static.parastorage.com/services/x.js"
+    ]
+   },
+   "expect": {}
+  },
+  "shopify": {
+   "input": {
+    "scripts": [
+     "https://cdn.shopify.com/s/files/1/0001/t/1/assets/theme.js"
+    ],
+    "html": "<script>var Shopify = Shopify || {}; Shopify.theme = {\"name\":\"Dawn\",\"id\":1,\"schema_name\":\"Dawn\",\"schema_version\":\"15.2.0\",\"role\":\"main\"};</script>"
+   },
+   "expect": {
+    "extras": {
+     "theme": "Dawn",
+     "themeVersion": "15.2.0"
+    }
+   }
+  },
+  "wordpress": {
+   "input": {
+    "metas": [
+     {
+      "name": "generator",
+      "content": "WordPress 6.5.2"
+     }
+    ],
+    "scripts": [
+     "/wp-includes/js/wp-embed.min.js?ver=6.5.2"
+    ]
+   },
+   "expect": {
+    "version": "6.5.2",
+    "kind": "exact"
+   }
+  },
+  "squarespace": {
+   "input": {
+    "metas": [
+     {
+      "name": "generator",
+      "content": "Squarespace 7.1"
+     }
+    ],
+    "scripts": [
+     "https://static1.squarespace.com/static/x.js"
+    ]
+   },
+   "expect": {}
+  },
+  "ghost": {
+   "input": {
+    "metas": [
+     {
+      "name": "generator",
+      "content": "Ghost 5.79"
+     }
+    ]
+   },
+   "expect": {
+    "version": "5.79",
+    "kind": "exact"
+   }
+  },
+  "docusaurus": {
+   "input": {
+    "metas": [
+     {
+      "name": "generator",
+      "content": "Docusaurus v3.1.0"
+     }
+    ],
+    "html": "<div id=\"__docusaurus\"></div>"
+   },
+   "expect": {
+    "version": "3.1.0",
+    "kind": "exact"
+   }
+  },
+  "vitepress": {
+   "input": {
+    "metas": [
+     {
+      "name": "generator",
+      "content": "VitePress v1.0.0"
+     }
+    ]
+   },
+   "expect": {
+    "version": "1.0.0",
+    "kind": "exact"
+   }
+  },
+  "hugo": {
+   "input": {
+    "metas": [
+     {
+      "name": "generator",
+      "content": "Hugo 0.121.0"
+     }
+    ]
+   },
+   "expect": {
+    "version": "0.121.0",
+    "kind": "exact"
+   }
+  },
+  "jekyll": {
+   "input": {
+    "metas": [
+     {
+      "name": "generator",
+      "content": "Jekyll v4.3.2"
+     }
+    ]
+   },
+   "expect": {
+    "version": "4.3.2",
+    "kind": "exact"
+   }
+  },
+  "eleventy": {
+   "input": {
+    "metas": [
+     {
+      "name": "generator",
+      "content": "Eleventy v2.0.1"
+     }
+    ]
+   },
+   "expect": {
+    "version": "2.0.1",
+    "kind": "exact"
+   }
+  },
+  "react": {
+   "input": {
+    "js": "bundleId:1,version:\"18.2.0\",rendererPackageName:\"react-dom\",extra:1"
+   },
+   "expect": {
+    "version": "18.2.0",
+    "kind": "exact"
+   }
+  },
+  "vue": {
+   "input": {
+    "html": "<div id=\"app\" data-v-app=\"\"></div>",
+    "globals": {
+     "Vue": "3.4.21"
+    }
+   },
+   "expect": {
+    "version": "3.4.21",
+    "kind": "exact"
+   }
+  },
+  "svelte": {
+   "input": {
+    "classes": [
+     "svelte-1abc2de",
+     "svelte-9xyz8wq",
+     "svelte-4ab5cd6"
+    ],
+    "js": "((window.__svelte||={}).v??=new Set).add(\"5.1.16\")"
+   },
+   "expect": {
+    "version": "5.1.16",
+    "kind": "exact"
+   }
+  },
+  "angular": {
+   "input": {
+    "html": "<app-root ng-version=\"17.3.0\"></app-root>"
+   },
+   "expect": {
+    "version": "17.3.0",
+    "kind": "exact"
+   }
+  },
+  "angularjs": {
+   "input": {
+    "html": "<div ng-app=\"app\" ng-controller=\"Main\"></div>"
+   },
+   "expect": {
+    "version": "1.x",
+    "kind": "major"
+   }
+  },
+  "preact": {
+   "input": {
+    "scripts": [
+     "https://unpkg.com/preact@10.19.6/dist/preact.min.js"
+    ]
+   },
+   "expect": {
+    "version": "10.19.6",
+    "kind": "exact"
+   }
+  },
+  "solid": {
+   "input": {
+    "globals": {
+     "_$HY": true
+    }
+   },
+   "expect": {}
+  },
+  "qwik": {
+   "input": {
+    "html": "<html q:container=\"paused\" q:version=\"1.5.2\">"
+   },
+   "expect": {
+    "version": "1.5.2",
+    "kind": "exact"
+   }
+  },
+  "alpine": {
+   "input": {
+    "globals": {
+     "Alpine": "3.13.5"
+    }
+   },
+   "expect": {
+    "version": "3.13.5",
+    "kind": "exact"
+   }
+  },
+  "htmx": {
+   "input": {
+    "scripts": [
+     "https://unpkg.com/htmx.org@1.9.10"
+    ]
+   },
+   "expect": {
+    "version": "1.9.10",
+    "kind": "exact"
+   }
+  },
+  "jquery": {
+   "input": {
+    "scripts": [
+     "https://code.jquery.com/jquery-3.7.1.min.js"
+    ]
+   },
+   "expect": {
+    "version": "3.7.1",
+    "kind": "exact"
+   }
+  },
+  "vite": {
+   "input": {
+    "scripts": [
+     "http://localhost:5173/@vite/client"
+    ]
+   },
+   "expect": {}
+  },
+  "tailwind": {
+   "input": {
+    "css": "/*! tailwindcss v3.4.1 | MIT License | https://tailwindcss.com*/*,:before,:after{box-sizing:border-box}",
+    "classes": [
+     "flex",
+     "items-center",
+     "p-4",
+     "text-sm"
+    ]
+   },
+   "expect": {
+    "version": "3.4.1",
+    "kind": "exact"
+   }
+  },
+  "daisyui": {
+   "input": {
+    "classes": [
+     "btn",
+     "btn-primary",
+     "btn-ghost"
+    ],
+    "css": "/*! daisyUI 4.12.2 */"
+   },
+   "expect": {
+    "version": "4.12.2",
+    "kind": "exact"
+   }
+  },
+  "bootstrap": {
+   "input": {
+    "css": "/*! * Bootstrap v5.3.2 (https://getbootstrap.com/) */"
+   },
+   "expect": {
+    "version": "5.3.2",
+    "kind": "exact"
+   }
+  },
+  "bulma": {
+   "input": {
+    "css": "/*! bulma.io v0.9.4 | MIT License | github.com/jgthms/bulma */"
+   },
+   "expect": {
+    "version": "0.9.4",
+    "kind": "exact"
+   }
+  },
+  "css-modules": {
+   "input": {
+    "classes": [
+     "Hero_title__a1B2c",
+     "Hero_wrap__x9Y8z",
+     "Card_body__q7W6e"
+    ]
+   },
+   "expect": {}
+  },
+  "styled-components": {
+   "input": {
+    "html": "<style data-styled=\"active\" data-styled-version=\"6.1.8\"></style>"
+   },
+   "expect": {
+    "version": "6.1.8",
+    "kind": "exact"
+   }
+  },
+  "emotion": {
+   "input": {
+    "html": "<style data-emotion=\"css\" data-s=\"\"></style>",
+    "classes": [
+     "css-1a2b3c",
+     "css-4d5e6f",
+     "css-7g8h9i",
+     "css-0j1k2l"
+    ]
+   },
+   "expect": {}
+  },
+  "vanilla-extract": {
+   "input": {
+    "css": ".x{--colors-brand__1a2b3c40:#fff}",
+    "scripts": [
+     "https://esm.sh/@vanilla-extract/css"
+    ]
+   },
+   "expect": {}
+  },
+  "panda-css": {
+   "input": {
+    "css": "@layer reset, base, tokens, recipes, utilities;"
+   },
+   "expect": {}
+  },
+  "unocss": {
+   "input": {
+    "css": "/* layer: preflights */*,::before{--un-rotate:0}"
+   },
+   "expect": {}
+  },
+  "shadcn": {
+   "input": {
+    "classes": [
+     "bg-background",
+     "text-foreground",
+     "bg-primary",
+     "text-primary-foreground"
+    ]
+   },
+   "expect": {}
+  },
+  "radix-ui": {
+   "input": {
+    "html": "<div data-radix-popper-content-wrapper=\"\" style=\"position:fixed\"></div>"
+   },
+   "expect": {}
+  },
+  "radix-themes": {
+   "input": {
+    "classes": [
+     "radix-themes",
+     "rt-Button",
+     "rt-Text",
+     "rt-Flex"
+    ]
+   },
+   "expect": {}
+  },
+  "mui": {
+   "input": {
+    "classes": [
+     "MuiButton-root",
+     "MuiTypography-root",
+     "MuiPaper-root"
+    ],
+    "js": "/** @mui/material v5.15.14\n * MIT */"
+   },
+   "expect": {
+    "version": "5.15.14",
+    "kind": "exact"
+   }
+  },
+  "chakra": {
+   "input": {
+    "classes": [
+     "chakra-button",
+     "chakra-stack",
+     "chakra-text"
+    ],
+    "css": ":root{--chakra-colors-blue-500:#3182ce}"
+   },
+   "expect": {
+    "version": "2.x",
+    "kind": "major"
+   }
+  },
+  "mantine": {
+   "input": {
+    "classes": [
+     "mantine-Button-root",
+     "mantine-Text-root",
+     "mantine-Group-root"
+    ],
+    "html": "<html data-mantine-color-scheme=\"light\">"
+   },
+   "expect": {
+    "version": "7+",
+    "kind": "floor"
+   }
+  },
+  "antd": {
+   "input": {
+    "classes": [
+     "ant-btn",
+     "ant-btn-primary",
+     "ant-layout",
+     "ant-menu"
+    ]
+   },
+   "expect": {}
+  },
+  "headlessui": {
+   "input": {
+    "html": "<button id=\"headlessui-menu-button-:r1:\" data-headlessui-state=\"\">Menu</button>"
+   },
+   "expect": {}
+  },
+  "react-aria": {
+   "input": {
+    "html": "<button data-react-aria-pressable=\"true\">Go</button>"
+   },
+   "expect": {}
+  },
+  "fluentui": {
+   "input": {
+    "classes": [
+     "fui-Button",
+     "fui-Text",
+     "fui-FluentProvider"
+    ]
+   },
+   "expect": {
+    "version": "9.x",
+    "kind": "major"
+   }
+  },
+  "carbon": {
+   "input": {
+    "classes": [
+     "cds--btn",
+     "cds--btn--primary",
+     "cds--tile"
+    ]
+   },
+   "expect": {
+    "version": "11.x",
+    "kind": "major"
+   }
+  },
+  "primeui": {
+   "input": {
+    "classes": [
+     "p-button",
+     "p-component",
+     "p-inputtext"
+    ]
+   },
+   "expect": {}
+  },
+  "vuetify": {
+   "input": {
+    "classes": [
+     "v-application",
+     "v-btn",
+     "v-card",
+     "v-theme--light"
+    ]
+   },
+   "expect": {
+    "version": "3.x",
+    "kind": "major"
+   }
+  },
+  "element-plus": {
+   "input": {
+    "classes": [
+     "el-button",
+     "el-input",
+     "el-dialog"
+    ]
+   },
+   "expect": {}
+  },
+  "material-web": {
+   "input": {
+    "html": "<md-filled-button>Save</md-filled-button>"
+   },
+   "expect": {}
+  },
+  "lucide": {
+   "input": {
+    "classes": [
+     "lucide-chevron-down",
+     "lucide-x",
+     "lucide-menu"
+    ]
+   },
+   "expect": {}
+  },
+  "heroicons": {
+   "input": {
+    "html": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\" data-slot=\"icon\"><path d=\"M1 1\"/></svg>"
+   },
+   "expect": {
+    "version": "2.1+",
+    "kind": "floor"
+   }
+  },
+  "fontawesome": {
+   "input": {
+    "css": "/*! Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com */",
+    "classes": [
+     "fa-solid",
+     "fa-brands"
+    ]
+   },
+   "expect": {
+    "version": "6.5.1",
+    "kind": "exact"
+   }
+  },
+  "material-icons": {
+   "input": {
+    "classes": [
+     "material-icons"
+    ],
+    "styles": [
+     "https://fonts.googleapis.com/icon?family=Material+Icons"
+    ]
+   },
+   "expect": {}
+  },
+  "phosphor": {
+   "input": {
+    "classes": [
+     "ph",
+     "ph-heart",
+     "ph-bold",
+     "ph-star"
+    ]
+   },
+   "expect": {}
+  },
+  "tabler-icons": {
+   "input": {
+    "classes": [
+     "ti",
+     "ti-home",
+     "ti-user"
+    ]
+   },
+   "expect": {}
+  },
+  "feather": {
+   "input": {
+    "html": "<svg class=\"feather feather-arrow-right\"></svg>"
+   },
+   "expect": {}
+  },
+  "bootstrap-icons": {
+   "input": {
+    "classes": [
+     "bi",
+     "bi-house",
+     "bi-star"
+    ],
+    "css": "/*! Bootstrap Icons v1.11.3 */"
+   },
+   "expect": {
+    "version": "1.11.3",
+    "kind": "exact"
+   }
+  },
+  "remixicon": {
+   "input": {
+    "classes": [
+     "ri-home-line",
+     "ri-user-fill"
+    ]
+   },
+   "expect": {}
+  },
+  "iconify": {
+   "input": {
+    "html": "<iconify-icon icon=\"mdi:home\"></iconify-icon>"
+   },
+   "expect": {}
+  },
+  "ionicons": {
+   "input": {
+    "html": "<ion-icon name=\"home\"></ion-icon>"
+   },
+   "expect": {}
+  },
+  "radix-icons": {
+   "input": {
+    "html": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 15 15\" fill=\"none\"></svg>"
+   },
+   "expect": {}
+  },
+  "framer-motion": {
+   "input": {
+    "html": "<div data-framer-appear-id=\"abc\"></div>"
+   },
+   "expect": {}
+  },
+  "gsap": {
+   "input": {
+    "scripts": [
+     "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
+    ]
+   },
+   "expect": {
+    "version": "3.12.5",
+    "kind": "exact"
+   }
+  },
+  "lottie": {
+   "input": {
+    "html": "<lottie-player src=\"a.json\"></lottie-player>",
+    "scripts": [
+     "https://unpkg.com/@lottiefiles/lottie-player@2.0.4/dist/lottie-player.js"
+    ]
+   },
+   "expect": {
+    "version": "2.0.4",
+    "kind": "exact"
+   }
+  },
+  "animejs": {
+   "input": {
+    "scripts": [
+     "https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"
+    ]
+   },
+   "expect": {
+    "version": "3.2.2",
+    "kind": "exact"
+   }
+  },
+  "aos": {
+   "input": {
+    "html": "<div data-aos=\"fade-up\"></div>"
+   },
+   "expect": {}
+  },
+  "lenis": {
+   "input": {
+    "classes": [
+     "lenis",
+     "lenis-smooth"
+    ]
+   },
+   "expect": {}
+  },
+  "locomotive-scroll": {
+   "input": {
+    "classes": [
+     "has-scroll-smooth"
+    ],
+    "html": "<div data-scroll-container></div>"
+   },
+   "expect": {}
+  },
+  "threejs": {
+   "input": {
+    "globals": {
+     "THREE": "0.160.0"
+    }
+   },
+   "expect": {
+    "version": "0.160.0",
+    "kind": "exact"
+   }
+  },
+  "rive": {
+   "input": {
+    "scripts": [
+     "https://unpkg.com/@rive-app/canvas@2.9.0/rive.js"
+    ]
+   },
+   "expect": {
+    "version": "2.9.0",
+    "kind": "exact"
+   }
+  },
+  "spline": {
+   "input": {
+    "html": "<spline-viewer url=\"https://prod.spline.design/x/scene.splinecode\"></spline-viewer>"
+   },
+   "expect": {}
+  },
+  "google-analytics": {
+   "input": {
+    "scripts": [
+     "https://www.googletagmanager.com/gtag/js?id=G-ABC123XYZ9"
+    ]
+   },
+   "expect": {
+    "extras": {
+     "measurementId": "G-ABC123XYZ9"
+    }
+   }
+  },
+  "google-tag-manager": {
+   "input": {
+    "scripts": [
+     "https://www.googletagmanager.com/gtm.js?id=GTM-ABCD12"
+    ]
+   },
+   "expect": {
+    "extras": {
+     "containerId": "GTM-ABCD12"
+    }
+   }
+  },
+  "segment": {
+   "input": {
+    "scripts": [
+     "https://cdn.segment.com/analytics.js/v1/KEY/analytics.min.js"
+    ]
+   },
+   "expect": {}
+  },
+  "mixpanel": {
+   "input": {
+    "scripts": [
+     "https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js"
+    ]
+   },
+   "expect": {}
+  },
+  "amplitude": {
+   "input": {
+    "scripts": [
+     "https://cdn.amplitude.com/libs/amplitude-8.21.9-min.gz.js"
+    ]
+   },
+   "expect": {
+    "version": "8.21.9",
+    "kind": "exact"
+   }
+  },
+  "posthog": {
+   "input": {
+    "scripts": [
+     "https://us-assets.i.posthog.com/static/array.js"
+    ]
+   },
+   "expect": {}
+  },
+  "plausible": {
+   "input": {
+    "scripts": [
+     "https://plausible.io/js/script.js"
+    ]
+   },
+   "expect": {}
+  },
+  "fathom": {
+   "input": {
+    "scripts": [
+     "https://cdn.usefathom.com/script.js"
+    ]
+   },
+   "expect": {}
+  },
+  "hotjar": {
+   "input": {
+    "scripts": [
+     "https://static.hotjar.com/c/hotjar-123456.js?sv=6"
+    ]
+   },
+   "expect": {
+    "extras": {
+     "siteId": "123456"
+    }
+   }
+  },
+  "clarity": {
+   "input": {
+    "scripts": [
+     "https://www.clarity.ms/tag/abcd1234ef"
+    ]
+   },
+   "expect": {
+    "extras": {
+     "projectId": "abcd1234ef"
+    }
+   }
+  },
+  "vercel-analytics": {
+   "input": {
+    "scripts": [
+     "/_vercel/insights/script.js"
+    ]
+   },
+   "expect": {}
+  },
+  "sentry": {
+   "input": {
+    "scripts": [
+     "https://browser.sentry-cdn.com/7.100.0/bundle.min.js"
+    ]
+   },
+   "expect": {
+    "version": "7.100.0",
+    "kind": "exact"
+   }
+  },
+  "datadog-rum": {
+   "input": {
+    "scripts": [
+     "https://www.datadoghq-browser-agent.com/us1/v5/datadog-rum.js"
+    ]
+   },
+   "expect": {}
+  },
+  "vercel": {
+   "input": {
+    "headers": {
+     "Server": "Vercel",
+     "X-Vercel-Id": "iad1::abc"
+    }
+   },
+   "expect": {}
+  },
+  "netlify": {
+   "input": {
+    "headers": {
+     "Server": "Netlify",
+     "x-nf-request-id": "01H"
+    }
+   },
+   "expect": {}
+  },
+  "cloudflare": {
+   "input": {
+    "headers": {
+     "server": "cloudflare",
+     "cf-ray": "8a1b2c3d-LHR"
+    }
+   },
+   "expect": {}
+  },
+  "fastly": {
+   "input": {
+    "headers": {
+     "x-served-by": "cache-sjc10042-SJC",
+     "x-fastly-request-id": "abc"
+    }
+   },
+   "expect": {}
+  },
+  "akamai": {
+   "input": {
+    "headers": {
+     "server": "AkamaiGHost"
+    }
+   },
+   "expect": {}
+  },
+  "cloudfront": {
+   "input": {
+    "headers": {
+     "via": "1.1 abc.cloudfront.net (CloudFront)",
+     "x-amz-cf-id": "xyz"
+    }
+   },
+   "expect": {}
+  },
+  "github-pages": {
+   "input": {
+    "headers": {
+     "server": "GitHub.com"
+    },
+    "url": "https://user.github.io/site/"
+   },
+   "expect": {}
+  },
+  "firebase-hosting": {
+   "input": {
+    "scripts": [
+     "/__/firebase/init.js"
+    ]
+   },
+   "expect": {}
+  },
+  "fly": {
+   "input": {
+    "headers": {
+     "fly-request-id": "01H-iad"
+    }
+   },
+   "expect": {}
+  },
+  "heroku": {
+   "input": {
+    "headers": {
+     "via": "1.1 vegur"
+    }
+   },
+   "expect": {}
+  },
+  "jsdelivr": {
+   "input": {
+    "scripts": [
+     "https://cdn.jsdelivr.net/npm/x@1/dist/x.js"
+    ]
+   },
+   "expect": {}
+  },
+  "unpkg": {
+   "input": {
+    "scripts": [
+     "https://unpkg.com/x@1/dist/x.js"
+    ]
+   },
+   "expect": {}
+  },
+  "cdnjs": {
+   "input": {
+    "scripts": [
+     "https://cdnjs.cloudflare.com/ajax/libs/x/1.0.0/x.min.js"
+    ]
+   },
+   "expect": {}
+  },
+  "cloudinary": {
+   "input": {
+    "html": "<img src=\"https://res.cloudinary.com/demo/image/upload/sample.jpg\">"
+   },
+   "expect": {}
+  },
+  "imgix": {
+   "input": {
+    "html": "<img src=\"https://assets.imgix.net/examples/pione.jpg\">"
+   },
+   "expect": {}
+  },
+  "google-fonts": {
+   "input": {
+    "html": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap\">"
+   },
+   "expect": {
+    "extras": {
+     "families": "Inter"
+    }
+   }
+  },
+  "adobe-fonts": {
+   "input": {
+    "html": "<link rel=\"stylesheet\" href=\"https://use.typekit.net/abc1234.css\">"
+   },
+   "expect": {
+    "extras": {
+     "kitId": "abc1234"
+    }
+   }
+  },
+  "bunny-fonts": {
+   "input": {
+    "html": "<link rel=\"stylesheet\" href=\"https://fonts.bunny.net/css?family=inter:400\">"
+   },
+   "expect": {}
+  },
+  "fontshare": {
+   "input": {
+    "html": "<link rel=\"stylesheet\" href=\"https://api.fontshare.com/v2/css?f[]=satoshi@400\">"
+   },
+   "expect": {}
+  },
+  "fontsource": {
+   "input": {
+    "scripts": [
+     "https://cdn.jsdelivr.net/npm/@fontsource/inter/index.css"
+    ]
+   },
+   "expect": {
+    "extras": {
+     "families": "inter"
+    }
+   }
+  },
+  "next-font": {
+   "input": {
+    "css": "@font-face{font-family:'__Inter_a1b2c3d';src:url(/_next/static/media/abc.woff2)}",
+    "classes": [
+     "__className_a1b2c3"
+    ]
+   },
+   "expect": {}
+  },
+  "cloud-typography": {
+   "input": {
+    "html": "<link rel=\"stylesheet\" href=\"https://cloud.typography.com/123/456/css/fonts.css\">"
+   },
+   "expect": {}
+  },
+  "vinext": {
+   "input": {
+    "js": "window.next={version:e.version??Ie,...e}\nthrow new Error(\"[vinext] Unknown navigation kind: \"\nwindow.__VINEXT_HYDRATED_AT=t",
+    "scripts": [
+     "https://static.example.app/web/_next/static/chunks/C_JJxWoe.js"
+    ],
+    "html": "<link rel=\"stylesheet\" href=\"/_next/static/css/Tpxbzi3N.css\" data-precedence=\"vite-rsc/client-reference\">",
+    "globals": {
+     "next": "1.3.0",
+     "__VINEXT_HYDRATED_AT": true
+    }
+   },
+   "expect": {
+    "version": "1.3.0",
+    "kind": "exact"
+   }
+  },
+  "rails": {
+   "input": {
+    "metas": [
+     {
+      "name": "csrf-param",
+      "content": "authenticity_token"
+     },
+     {
+      "name": "csrf-token",
+      "content": "abc"
+     }
+    ]
+   },
+   "expect": {}
+  },
+  "turbo": {
+   "input": {
+    "metas": [
+     {
+      "name": "turbo-cache-control",
+      "content": "no-cache"
+     }
+    ],
+    "html": "<turbo-frame id=\"x\"></turbo-frame>"
+   },
+   "expect": {}
+  },
+  "primer": {
+   "input": {
+    "styles": [
+     "https://github.githubassets.com/assets/primer-5e94d7f3a59af8da.css",
+     "https://github.githubassets.com/assets/primer-react-css.ba034927734f385e.module.css"
+    ],
+    "css": "@layer primer-react{",
+    "classes": [
+     "Primer_Brand__Button-module__Button___scH9Z Primer_Brand__Text-module__Text___XeGJJ color-fg-muted color-bg-accent-emphasis Button--primary Box-row"
+    ]
+   },
+   "expect": {
+    "extras": {
+     "packages": "primer-brand"
+    }
+   }
+  }
+ }
+}

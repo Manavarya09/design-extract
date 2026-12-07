@@ -1,0 +1,3651 @@
+{
+ "$comment": "Stack X-ray signatures. Bump \"version\" whenever a signature changes. Every id needs a case in tests/fixtures/stack-xray/cases.json.",
+ "schema": 1,
+ "version": "1.1.0",
+ "groups": [
+  {
+   "id": "framework",
+   "label": "Frameworks and platforms"
+  },
+  {
+   "id": "library",
+   "label": "UI runtimes and libraries"
+  },
+  {
+   "id": "css",
+   "label": "CSS"
+  },
+  {
+   "id": "component",
+   "label": "Component libraries"
+  },
+  {
+   "id": "icons",
+   "label": "Icon libraries"
+  },
+  {
+   "id": "animation",
+   "label": "Animation and 3D"
+  },
+  {
+   "id": "fonts",
+   "label": "Font services"
+  },
+  {
+   "id": "analytics",
+   "label": "Analytics and monitoring"
+  },
+  {
+   "id": "hosting",
+   "label": "Hosting and CDN"
+  }
+ ],
+ "signatures": [
+  {
+   "id": "next",
+   "name": "Next.js",
+   "group": "framework",
+   "logo": "nextdotjs",
+   "site": "https://nextjs.org",
+   "implies": [
+    "react"
+   ],
+   "probes": [
+    {
+     "kind": "asset",
+     "assetRe": "/_next/static/chunks/(?:main-app|main)-[0-9a-f]{8,}\\.js",
+     "re": "version:\\s*\"(\\d+\\.\\d+\\.\\d+(?:-[\\w.]+)?)\"",
+     "field": "version"
+    }
+   ],
+   "rules": [
+    {
+     "type": "html",
+     "re": "id=\"__NEXT_DATA__\"",
+     "weight": 0.9,
+     "label": "__NEXT_DATA__ script (Pages Router)",
+     "extra": "router",
+     "extraValue": "pages"
+    },
+    {
+     "type": "html",
+     "re": "self\\.__next_f\\b",
+     "weight": 0.9,
+     "label": "flight data (App Router)",
+     "extra": "router",
+     "extraValue": "app"
+    },
+    {
+     "type": "asset",
+     "re": "\\/_next\\/static\\/",
+     "weight": 0.8,
+     "label": "build assets under /_next/static/"
+    },
+    {
+     "type": "html",
+     "re": "\"buildId\":\"([A-Za-z0-9_-]{8,40})\"",
+     "weight": 0.3,
+     "extra": "buildId",
+     "label": "buildId in __NEXT_DATA__"
+    },
+    {
+     "type": "asset",
+     "re": "\\/_next\\/static\\/([A-Za-z0-9_-]{8,40})\\/_(?:buildManifest|ssgManifest)\\.js",
+     "weight": 0.4,
+     "extra": "buildId",
+     "label": "build manifest chunk"
+    },
+    {
+     "type": "asset",
+     "re": "\\/_next\\/static\\/chunks\\/(?:main-app|main|webpack|framework|polyfills)-[0-9a-f]{8,}\\.js",
+     "weight": 0.5,
+     "label": "core chunk name"
+    },
+    {
+     "type": "global",
+     "name": "next",
+     "weight": 0.9,
+     "version": true
+    },
+    {
+     "type": "js",
+     "re": "window\\.next\\s*=\\s*\\{\\s*version:\\s*\"(\\d+\\.\\d+\\.\\d+(?:-[\\w.]+)?)\"",
+     "weight": 0.9,
+     "version": true,
+     "label": "window.next version in the client chunk"
+    },
+    {
+     "type": "header",
+     "name": "x-powered-by",
+     "re": "^Next\\.js(?:\\s+(\\d+\\.\\d+\\.\\d+))?",
+     "weight": 0.8,
+     "version": true,
+     "label": "x-powered-by header"
+    }
+   ],
+   "impliesFactor": 0.95
+  },
+  {
+   "id": "vinext",
+   "name": "vinext",
+   "group": "framework",
+   "logo": "vite",
+   "site": "https://github.com/cloudflare/vinext",
+   "implies": [
+    "react",
+    "vite"
+   ],
+   "impliesFactor": 0.95,
+   "supersedes": [
+    {
+     "id": "next",
+     "inheritVersion": true,
+     "note": "window.next.version is vinext's own release, not a Next.js version"
+    }
+   ],
+   "rules": [
+    {
+     "type": "js",
+     "re": "\\[vinext\\] [A-Z][a-z]",
+     "weight": 0.9,
+     "label": "vinext runtime messages in the client bundle"
+    },
+    {
+     "type": "js",
+     "re": "__VINEXT_[A-Z_]{4,}",
+     "weight": 0.9,
+     "label": "__VINEXT_* runtime flags"
+    },
+    {
+     "type": "global",
+     "name": "__VINEXT_HYDRATED_AT",
+     "weight": 0.9
+    },
+    {
+     "type": "html",
+     "re": "data-precedence=\\\"vite-rsc/",
+     "weight": 0.5,
+     "label": "Vite RSC stylesheet precedence"
+    }
+   ]
+  },
+  {
+   "id": "nuxt",
+   "name": "Nuxt",
+   "group": "framework",
+   "logo": "nuxtdotjs",
+   "site": "https://nuxt.com",
+   "implies": [
+    "vue"
+   ],
+   "probes": [
+    {
+     "kind": "path",
+     "path": "/_nuxt/builds/latest.json",
+     "re": "\"id\"\\s*:\\s*\"([0-9a-f-]{36})\"",
+     "field": "extra:buildId"
+    }
+   ],
+   "rules": [
+    {
+     "type": "html",
+     "re": "window\\.__NUXT__|id=\"__NUXT_DATA__\"",
+     "weight": 0.9,
+     "label": "__NUXT__ payload"
+    },
+    {
+     "type": "html",
+     "re": "id=\"__NUXT_DATA__\"",
+     "weight": 0.5,
+     "version": "3.x",
+     "versionKind": "major",
+     "label": "__NUXT_DATA__ payload exists in Nuxt 3+"
+    },
+    {
+     "type": "html",
+     "re": "window\\.__NUXT__\\s*=\\s*\\(function\\(",
+     "weight": 0.5,
+     "version": "2.x",
+     "versionKind": "major",
+     "label": "function-wrapped __NUXT__ (Nuxt 2)"
+    },
+    {
+     "type": "html",
+     "re": "id=\"__nuxt\"",
+     "weight": 0.7,
+     "label": "#__nuxt mount node"
+    },
+    {
+     "type": "asset",
+     "re": "\\/_nuxt\\/",
+     "weight": 0.8,
+     "label": "build assets under /_nuxt/"
+    },
+    {
+     "type": "asset",
+     "re": "\\/_nuxt\\/builds\\/meta\\/([0-9a-f-]{36})\\.json",
+     "weight": 0.5,
+     "extra": "buildId",
+     "label": "build meta manifest"
+    },
+    {
+     "type": "global",
+     "name": "$nuxt",
+     "weight": 0.8
+    },
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^Nuxt(?:\\s+v?(\\d+\\.\\d+\\.\\d+))?",
+     "flags": "i",
+     "weight": 0.9,
+     "version": true,
+     "label": "generator meta"
+    },
+    {
+     "type": "header",
+     "name": "x-powered-by",
+     "re": "^Nuxt",
+     "flags": "i",
+     "weight": 0.7,
+     "label": "x-powered-by header"
+    }
+   ],
+   "impliesFactor": 0.95
+  },
+  {
+   "id": "sveltekit",
+   "name": "SvelteKit",
+   "group": "framework",
+   "logo": "svelte",
+   "site": "https://svelte.dev/docs/kit",
+   "implies": [
+    "svelte"
+   ],
+   "probes": [
+    {
+     "kind": "path",
+     "path": "/_app/version.json",
+     "re": "\"version\"\\s*:\\s*\"([^\"]{1,40})\"",
+     "field": "extra:buildId"
+    }
+   ],
+   "rules": [
+    {
+     "type": "html",
+     "re": "data-sveltekit-[a-z-]+",
+     "weight": 0.8,
+     "label": "data-sveltekit-* attributes"
+    },
+    {
+     "type": "html",
+     "re": "__sveltekit_[a-z0-9]+",
+     "weight": 0.9,
+     "label": "__sveltekit_* bootstrap global"
+    },
+    {
+     "type": "asset",
+     "re": "\\/_app\\/immutable\\/(?:entry|chunks|nodes)\\/",
+     "weight": 0.8,
+     "label": "immutable build chunks"
+    },
+    {
+     "type": "asset",
+     "re": "\\/_app\\/immutable\\/entry\\/(?:start|app)\\.[A-Za-z0-9_-]+\\.js",
+     "weight": 0.4,
+     "label": "entry chunk name"
+    },
+    {
+     "type": "asset",
+     "re": "\\/_app\\/version\\.json",
+     "weight": 0.5,
+     "label": "version.json"
+    }
+   ],
+   "impliesFactor": 0.95
+  },
+  {
+   "id": "remix",
+   "name": "Remix / React Router",
+   "group": "framework",
+   "logo": "remix",
+   "site": "https://remix.run",
+   "implies": [
+    "react"
+   ],
+   "rules": [
+    {
+     "type": "html",
+     "re": "window\\.__remixContext",
+     "weight": 0.9,
+     "label": "__remixContext payload"
+    },
+    {
+     "type": "html",
+     "re": "__remixManifest",
+     "weight": 0.8,
+     "label": "__remixManifest"
+    },
+    {
+     "type": "html",
+     "re": "window\\.__reactRouterContext",
+     "weight": 0.6,
+     "version": "7.x",
+     "versionKind": "major",
+     "label": "__reactRouterContext (React Router framework mode)"
+    },
+    {
+     "type": "asset",
+     "re": "\\/build\\/(?:_assets\\/|entry\\.client-)",
+     "weight": 0.5,
+     "label": "Remix build assets"
+    },
+    {
+     "type": "asset",
+     "re": "\\/assets\\/(?:entry\\.client|manifest)-[A-Za-z0-9_-]{8}\\.js",
+     "weight": 0.4,
+     "label": "Vite-built Remix entry"
+    }
+   ],
+   "impliesFactor": 0.95
+  },
+  {
+   "id": "astro",
+   "name": "Astro",
+   "group": "framework",
+   "logo": "astro",
+   "site": "https://astro.build",
+   "rules": [
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^Astro\\s+v?(\\d+\\.\\d+\\.\\d+)",
+     "flags": "i",
+     "weight": 0.9,
+     "version": true,
+     "label": "generator meta"
+    },
+    {
+     "type": "html",
+     "re": "<astro-island\\b",
+     "weight": 0.9,
+     "label": "<astro-island> hydration element"
+    },
+    {
+     "type": "html",
+     "re": "data-astro-cid-[a-z0-9]+",
+     "weight": 0.8,
+     "label": "scoped style attribute"
+    },
+    {
+     "type": "asset",
+     "re": "\\/_astro\\/[\\w.-]+\\.(?:js|css)",
+     "weight": 0.7,
+     "label": "build assets under /_astro/"
+    }
+   ]
+  },
+  {
+   "id": "gatsby",
+   "name": "Gatsby",
+   "group": "framework",
+   "logo": "gatsby",
+   "site": "https://www.gatsbyjs.com",
+   "implies": [
+    "react"
+   ],
+   "probes": [
+    {
+     "kind": "path",
+     "path": "/page-data/app-data.json",
+     "re": "\"webpackCompilationHash\"\\s*:\\s*\"([0-9a-f]{8,40})\"",
+     "field": "extra:buildId"
+    }
+   ],
+   "rules": [
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^Gatsby(?:\\s+v?(\\d+\\.\\d+\\.\\d+))?",
+     "flags": "i",
+     "weight": 0.9,
+     "version": true,
+     "label": "generator meta"
+    },
+    {
+     "type": "html",
+     "re": "id=\"___gatsby\"",
+     "weight": 0.9,
+     "label": "#___gatsby mount node"
+    },
+    {
+     "type": "html",
+     "re": "gatsby-focus-wrapper",
+     "weight": 0.7,
+     "label": "gatsby-focus-wrapper"
+    },
+    {
+     "type": "asset",
+     "re": "\\/page-data\\/(?:[^\"'\\s]*\\/)?(?:page-data|app-data)\\.json",
+     "weight": 0.6,
+     "label": "page-data JSON"
+    },
+    {
+     "type": "global",
+     "name": "___gatsby",
+     "weight": 0.8
+    }
+   ],
+   "impliesFactor": 0.95
+  },
+  {
+   "id": "webflow",
+   "name": "Webflow",
+   "group": "framework",
+   "logo": "webflow",
+   "site": "https://webflow.com",
+   "rules": [
+    {
+     "type": "html",
+     "re": "\\sdata-wf-(?:page|site|domain)=\"",
+     "weight": 0.9,
+     "label": "data-wf-page / data-wf-site attributes"
+    },
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^Webflow",
+     "flags": "i",
+     "weight": 0.9,
+     "label": "generator meta"
+    },
+    {
+     "type": "asset",
+     "re": "assets-global\\.website-files\\.com|cdn\\.prod\\.website-files\\.com|uploads-ssl\\.webflow\\.com|assets\\.website-files\\.com",
+     "weight": 0.7,
+     "label": "Webflow asset CDN"
+    },
+    {
+     "type": "asset",
+     "re": "webflow(?:\\.[a-f0-9]{6,}|\\.schunk\\.[a-f0-9]+)?\\.js",
+     "weight": 0.6,
+     "label": "webflow.js runtime"
+    },
+    {
+     "type": "class",
+     "re": "^w-(?:nav|button|container|embed|dyn-item|form|slider)(?:-[a-z]+)?$",
+     "min": 2,
+     "weight": 0.5,
+     "label": "w-* classes"
+    }
+   ]
+  },
+  {
+   "id": "framer",
+   "name": "Framer",
+   "group": "framework",
+   "logo": "framer",
+   "site": "https://www.framer.com",
+   "rules": [
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^Framer\\s+([\\w.-]+)",
+     "flags": "i",
+     "weight": 0.9,
+     "version": true,
+     "versionKind": "build",
+     "label": "generator meta (build id)"
+    },
+    {
+     "type": "html",
+     "re": "data-framer-(?:hydrate-v2|name|component-type|page-optimized|ssr-released-at)",
+     "weight": 0.9,
+     "label": "data-framer-* attributes"
+    },
+    {
+     "type": "asset",
+     "re": "framerusercontent\\.com",
+     "weight": 0.8,
+     "label": "framerusercontent.com assets"
+    },
+    {
+     "type": "asset",
+     "re": "events\\.framer\\.com|framer\\.com\\/m\\/",
+     "weight": 0.5,
+     "label": "Framer runtime endpoint"
+    }
+   ]
+  },
+  {
+   "id": "wix",
+   "name": "Wix",
+   "group": "framework",
+   "logo": "wix",
+   "site": "https://www.wix.com",
+   "rules": [
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^Wix\\.com Website Builder",
+     "flags": "i",
+     "weight": 0.9,
+     "label": "generator meta"
+    },
+    {
+     "type": "asset",
+     "re": "static\\.parastorage\\.com|wixstatic\\.com",
+     "weight": 0.8,
+     "label": "Wix static CDN"
+    },
+    {
+     "type": "html",
+     "re": "id=\"SITE_CONTAINER\"|\\swixui-|data-mesh-id=",
+     "weight": 0.7,
+     "label": "Wix mesh layout markers"
+    },
+    {
+     "type": "header",
+     "name": "x-wix-request-id",
+     "re": ".",
+     "weight": 0.9,
+     "label": "x-wix-request-id header"
+    },
+    {
+     "type": "global",
+     "name": "wixBiSession",
+     "weight": 0.7
+    }
+   ]
+  },
+  {
+   "id": "shopify",
+   "name": "Shopify",
+   "group": "framework",
+   "logo": "shopify",
+   "site": "https://www.shopify.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "cdn\\.shopify\\.com\\/s\\/(?:files|shopify)\\/",
+     "weight": 0.8,
+     "label": "cdn.shopify.com store files"
+    },
+    {
+     "type": "global",
+     "name": "Shopify",
+     "weight": 0.8
+    },
+    {
+     "type": "html",
+     "re": "Shopify\\.theme\\s*=\\s*\\{",
+     "weight": 0.8,
+     "label": "Shopify.theme object"
+    },
+    {
+     "type": "html",
+     "re": "\"schema_name\"\\s*:\\s*\"([^\"]{1,40})\"",
+     "weight": 0.2,
+     "extra": "theme",
+     "label": "theme schema_name"
+    },
+    {
+     "type": "html",
+     "re": "\"schema_version\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+)\"",
+     "weight": 0.2,
+     "extra": "themeVersion",
+     "label": "theme schema_version"
+    },
+    {
+     "type": "meta",
+     "name": "shopify-digital-wallet",
+     "re": ".",
+     "weight": 0.8,
+     "label": "shopify-digital-wallet meta"
+    },
+    {
+     "type": "meta",
+     "name": "shopify-checkout-api-token",
+     "re": ".",
+     "weight": 0.8,
+     "label": "shopify-checkout-api-token meta"
+    },
+    {
+     "type": "header",
+     "name": "x-shopid",
+     "re": ".",
+     "weight": 0.9,
+     "label": "x-shopid header"
+    },
+    {
+     "type": "asset",
+     "re": "cdn\\.shopify\\.com\\/shopifycloud\\/",
+     "weight": 0.4,
+     "label": "cdn.shopify.com/shopifycloud assets"
+    }
+   ]
+  },
+  {
+   "id": "wordpress",
+   "name": "WordPress",
+   "group": "framework",
+   "logo": "wordpress",
+   "site": "https://wordpress.org",
+   "probes": [
+    {
+     "kind": "path",
+     "path": "/feed/",
+     "re": "<generator>https?:\\/\\/wordpress\\.org\\/\\?v=(\\d+\\.\\d+(?:\\.\\d+)?)<\\/generator>",
+     "field": "version"
+    }
+   ],
+   "rules": [
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^WordPress\\s*(\\d+\\.\\d+(?:\\.\\d+)?)?",
+     "flags": "i",
+     "weight": 0.9,
+     "version": true,
+     "label": "generator meta"
+    },
+    {
+     "type": "asset",
+     "re": "\\/wp-(?:content|includes)\\/",
+     "weight": 0.8,
+     "label": "wp-content / wp-includes assets"
+    },
+    {
+     "type": "asset",
+     "re": "\\/wp-includes\\/(?:js\\/wp-emoji-release\\.min\\.js|js\\/wp-embed\\.min\\.js|css\\/dist\\/block-library\\/style(?:\\.min)?\\.css)\\?ver=(\\d+\\.\\d+(?:\\.\\d+)?)",
+     "weight": 0.6,
+     "version": true,
+     "label": "core asset ?ver= query"
+    },
+    {
+     "type": "html",
+     "re": "<link[^>]+rel=[\"']https:\\/\\/api\\.w\\.org\\/",
+     "weight": 0.7,
+     "label": "REST API discovery link"
+    }
+   ]
+  },
+  {
+   "id": "rails",
+   "name": "Ruby on Rails",
+   "group": "framework",
+   "logo": "rubyonrails",
+   "site": "https://rubyonrails.org",
+   "rules": [
+    {
+     "type": "meta",
+     "name": "csrf-param",
+     "re": "^authenticity_token$",
+     "weight": 0.75,
+     "label": "csrf-param meta (Rails form authenticity token)"
+    },
+    {
+     "type": "html",
+     "re": "name=\\\"authenticity_token\\\"",
+     "weight": 0.6,
+     "label": "authenticity_token form field"
+    },
+    {
+     "type": "asset",
+     "re": "/rails/active_storage/",
+     "weight": 0.9,
+     "label": "Active Storage URL"
+    }
+   ]
+  },
+  {
+   "id": "squarespace",
+   "name": "Squarespace",
+   "group": "framework",
+   "logo": "squarespace",
+   "site": "https://www.squarespace.com",
+   "rules": [
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^Squarespace",
+     "flags": "i",
+     "weight": 0.9,
+     "label": "generator meta"
+    },
+    {
+     "type": "asset",
+     "re": "static1\\.squarespace\\.com|sqspcdn\\.com|assets\\.squarespace\\.com",
+     "weight": 0.8,
+     "label": "Squarespace asset CDN"
+    },
+    {
+     "type": "html",
+     "re": "Static\\.SQUARESPACE_CONTEXT",
+     "weight": 0.9,
+     "label": "SQUARESPACE_CONTEXT"
+    },
+    {
+     "type": "header",
+     "name": "server",
+     "re": "^Squarespace",
+     "flags": "i",
+     "weight": 0.9,
+     "label": "server header"
+    }
+   ]
+  },
+  {
+   "id": "ghost",
+   "name": "Ghost",
+   "group": "framework",
+   "logo": "ghost",
+   "site": "https://ghost.org",
+   "rules": [
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^Ghost\\s*(\\d+(?:\\.\\d+)*)?",
+     "flags": "i",
+     "weight": 0.9,
+     "version": true,
+     "label": "generator meta"
+    },
+    {
+     "type": "html",
+     "re": "ghost-(?:portal|sdk)|data-ghost=",
+     "weight": 0.6,
+     "label": "Ghost front-end hooks"
+    },
+    {
+     "type": "asset",
+     "re": "\\/content\\/images\\/size\\/w\\d+\\/",
+     "weight": 0.5,
+     "label": "Ghost responsive image path"
+    }
+   ]
+  },
+  {
+   "id": "docusaurus",
+   "name": "Docusaurus",
+   "group": "framework",
+   "logo": "docusaurus",
+   "site": "https://docusaurus.io",
+   "implies": [
+    "react"
+   ],
+   "rules": [
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^Docusaurus\\s+v?(\\d+\\.\\d+\\.\\d+)",
+     "flags": "i",
+     "weight": 0.9,
+     "version": true,
+     "label": "generator meta"
+    },
+    {
+     "type": "html",
+     "re": "id=\"__docusaurus\"",
+     "weight": 0.9,
+     "label": "#__docusaurus mount node"
+    }
+   ],
+   "impliesFactor": 0.95
+  },
+  {
+   "id": "vitepress",
+   "name": "VitePress",
+   "group": "framework",
+   "logo": "vitepress",
+   "site": "https://vitepress.dev",
+   "implies": [
+    "vue"
+   ],
+   "rules": [
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^VitePress\\s+v?(\\d+\\.\\d+\\.\\d+)",
+     "flags": "i",
+     "weight": 0.9,
+     "version": true,
+     "label": "generator meta"
+    },
+    {
+     "type": "class",
+     "re": "^VP(?:Nav|Content|Doc|Sidebar|Footer)\\w*$",
+     "min": 2,
+     "weight": 0.7,
+     "label": "VP* theme classes"
+    }
+   ],
+   "impliesFactor": 0.95
+  },
+  {
+   "id": "hugo",
+   "name": "Hugo",
+   "group": "framework",
+   "logo": "hugo",
+   "site": "https://gohugo.io",
+   "rules": [
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^Hugo\\s+v?(\\d+\\.\\d+\\.\\d+)",
+     "flags": "i",
+     "weight": 0.95,
+     "version": true,
+     "label": "generator meta"
+    }
+   ]
+  },
+  {
+   "id": "jekyll",
+   "name": "Jekyll",
+   "group": "framework",
+   "logo": "jekyll",
+   "site": "https://jekyllrb.com",
+   "rules": [
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^Jekyll\\s+v?(\\d+\\.\\d+\\.\\d+)",
+     "flags": "i",
+     "weight": 0.95,
+     "version": true,
+     "label": "generator meta"
+    }
+   ]
+  },
+  {
+   "id": "eleventy",
+   "name": "Eleventy",
+   "group": "framework",
+   "logo": "eleventy",
+   "site": "https://www.11ty.dev",
+   "rules": [
+    {
+     "type": "meta",
+     "name": "generator",
+     "re": "^Eleventy\\s+v?(\\d+\\.\\d+\\.\\d+)",
+     "flags": "i",
+     "weight": 0.95,
+     "version": true,
+     "label": "generator meta"
+    }
+   ]
+  },
+  {
+   "id": "react",
+   "name": "React",
+   "group": "library",
+   "logo": "react",
+   "site": "https://react.dev",
+   "rules": [
+    {
+     "type": "global",
+     "name": "React",
+     "weight": 0.8,
+     "version": true
+    },
+    {
+     "type": "global",
+     "name": "__reactContainer",
+     "weight": 0.7
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-reactroot\\b",
+     "weight": 0.6,
+     "label": "data-reactroot attribute"
+    },
+    {
+     "type": "js",
+     "re": "@license React v(\\d+\\.\\d+\\.\\d+)[\\s*]*react(?:-dom)?(?:-client|-server)?\\.(?:production|profiling|development)",
+     "weight": 0.9,
+     "version": true,
+     "label": "React licence banner (react / react-dom)"
+    },
+    {
+     "type": "js",
+     "re": "version:\\s*\\\"(\\d+\\.\\d+\\.\\d+(?:-[\\w.-]+)?)\\\"\\s*,\\s*rendererPackageName:\\s*\\\"react-dom\\\"",
+     "weight": 0.95,
+     "version": true,
+     "label": "react-dom renderer registration"
+    },
+    {
+     "type": "asset",
+     "re": "\\/react(?:-dom)?@(\\d+\\.\\d+\\.\\d+)\\/|\\/react(?:-dom)?\\/(\\d+\\.\\d+\\.\\d+)\\/umd\\/",
+     "weight": 0.9,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "vue",
+   "name": "Vue",
+   "group": "library",
+   "logo": "vuedotjs",
+   "site": "https://vuejs.org",
+   "rules": [
+    {
+     "type": "global",
+     "name": "Vue",
+     "weight": 0.8,
+     "version": true
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-v-app\\b",
+     "weight": 0.9,
+     "version": "3.x",
+     "versionKind": "major",
+     "label": "data-v-app (Vue 3 root)"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-server-rendered=\"true\"",
+     "weight": 0.8,
+     "version": "2.x",
+     "versionKind": "major",
+     "label": "data-server-rendered (Vue 2 SSR)"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-v-[0-9a-f]{8}\\b",
+     "weight": 0.7,
+     "label": "scoped style attributes"
+    },
+    {
+     "type": "js",
+     "re": "Vue\\.js v(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "Vue 2 banner"
+    },
+    {
+     "type": "js",
+     "re": "@vue\\/(?:shared|runtime-dom|runtime-core) v(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "Vue 3 package banner"
+    },
+    {
+     "type": "asset",
+     "re": "\\/vue@(\\d+\\.\\d+\\.\\d+)\\/|\\/vue\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.9,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "svelte",
+   "name": "Svelte",
+   "group": "library",
+   "logo": "svelte",
+   "site": "https://svelte.dev",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^svelte-[a-z0-9]{5,8}$",
+     "min": 3,
+     "weight": 0.7,
+     "label": "scoped svelte-* classes"
+    },
+    {
+     "type": "js",
+     "re": "__svelte[^;]{0,80}\\.add\\(\\s*\"(\\d+\\.\\d+\\.\\d+)\"\\s*\\)",
+     "weight": 0.95,
+     "version": true,
+     "label": "window.__svelte version registry"
+    },
+    {
+     "type": "global",
+     "name": "__svelte",
+     "weight": 0.8,
+     "version": true
+    }
+   ]
+  },
+  {
+   "id": "angular",
+   "name": "Angular",
+   "group": "library",
+   "logo": "angular",
+   "site": "https://angular.dev",
+   "rules": [
+    {
+     "type": "html",
+     "re": "\\sng-version=\"(\\d+\\.\\d+\\.\\d+(?:-[\\w.]+)?)\"",
+     "weight": 0.95,
+     "version": true,
+     "label": "ng-version attribute"
+    },
+    {
+     "type": "html",
+     "re": "\\s_ngcontent-[a-z0-9]+-c\\d+",
+     "weight": 0.8,
+     "label": "_ngcontent-* scoped attributes"
+    },
+    {
+     "type": "html",
+     "re": "<app-root\\b",
+     "weight": 0.4,
+     "label": "<app-root> bootstrap element"
+    }
+   ]
+  },
+  {
+   "id": "angularjs",
+   "name": "AngularJS",
+   "group": "library",
+   "logo": "angular",
+   "site": "https://angularjs.org",
+   "rules": [
+    {
+     "type": "html",
+     "re": "\\sng-app=|\\sng-controller=",
+     "weight": 0.6,
+     "version": "1.x",
+     "versionKind": "major",
+     "label": "ng-app / ng-controller"
+    },
+    {
+     "type": "global",
+     "name": "angular",
+     "weight": 0.7,
+     "version": true
+    }
+   ]
+  },
+  {
+   "id": "preact",
+   "name": "Preact",
+   "group": "library",
+   "logo": "preact",
+   "site": "https://preactjs.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "preact@(\\d+\\.\\d+\\.\\d+)|\\/preact\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.9,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "global",
+     "name": "__PREACT_DEVTOOLS__",
+     "weight": 0.8
+    },
+    {
+     "type": "js",
+     "re": "preact\\/(?:hooks|compat)",
+     "weight": 0.4,
+     "label": "preact module reference"
+    }
+   ]
+  },
+  {
+   "id": "solid",
+   "name": "Solid",
+   "group": "library",
+   "logo": "solid",
+   "site": "https://www.solidjs.com",
+   "rules": [
+    {
+     "type": "global",
+     "name": "_$HY",
+     "weight": 0.8
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-hk=\"?[\\d-]+",
+     "weight": 0.6,
+     "label": "data-hk hydration keys"
+    }
+   ]
+  },
+  {
+   "id": "qwik",
+   "name": "Qwik",
+   "group": "library",
+   "logo": "qwik",
+   "site": "https://qwik.dev",
+   "rules": [
+    {
+     "type": "html",
+     "re": "\\sq:version=\"(\\d+\\.\\d+\\.\\d+)\"",
+     "weight": 0.95,
+     "version": true,
+     "label": "q:version attribute"
+    },
+    {
+     "type": "html",
+     "re": "\\sq:container=\"",
+     "weight": 0.9,
+     "label": "q:container attribute"
+    },
+    {
+     "type": "html",
+     "re": "<script[^>]+type=\"qwik\\/json\"",
+     "weight": 0.9,
+     "label": "qwik/json state script"
+    }
+   ]
+  },
+  {
+   "id": "alpine",
+   "name": "Alpine.js",
+   "group": "library",
+   "logo": "alpinedotjs",
+   "site": "https://alpinejs.dev",
+   "rules": [
+    {
+     "type": "global",
+     "name": "Alpine",
+     "weight": 0.9,
+     "version": true
+    },
+    {
+     "type": "html",
+     "re": "\\sx-data=",
+     "weight": 0.8,
+     "label": "x-data attribute"
+    },
+    {
+     "type": "asset",
+     "re": "alpinejs@(\\d+\\.\\d+\\.\\d+)|\\/alpinejs\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.9,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "htmx",
+   "name": "htmx",
+   "group": "library",
+   "logo": "htmx",
+   "site": "https://htmx.org",
+   "rules": [
+    {
+     "type": "global",
+     "name": "htmx",
+     "weight": 0.9,
+     "version": true
+    },
+    {
+     "type": "html",
+     "re": "\\shx-(?:get|post|trigger|target|swap|boost)=",
+     "weight": 0.8,
+     "label": "hx-* attributes"
+    },
+    {
+     "type": "asset",
+     "re": "htmx(?:\\.org)?@(\\d+\\.\\d+\\.\\d+)|\\/htmx\\.org\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.9,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "turbo",
+   "name": "Hotwire Turbo",
+   "group": "library",
+   "logo": "hotwire",
+   "site": "https://turbo.hotwired.dev",
+   "rules": [
+    {
+     "type": "meta",
+     "name": "turbo-cache-control",
+     "re": ".",
+     "weight": 0.8,
+     "label": "turbo-cache-control meta"
+    },
+    {
+     "type": "meta",
+     "name": "turbo-visit-control",
+     "re": ".",
+     "weight": 0.8,
+     "label": "turbo-visit-control meta"
+    },
+    {
+     "type": "html",
+     "re": "<turbo-(?:frame|stream)\\b",
+     "weight": 0.9,
+     "label": "<turbo-frame> element"
+    },
+    {
+     "type": "global",
+     "name": "Turbo",
+     "weight": 0.6
+    },
+    {
+     "type": "header",
+     "name": "vary",
+     "re": "Turbo-(?:Visit|Frame)",
+     "weight": 0.5,
+     "label": "Vary: Turbo-Visit"
+    }
+   ]
+  },
+  {
+   "id": "jquery",
+   "name": "jQuery",
+   "group": "library",
+   "logo": "jquery",
+   "site": "https://jquery.com",
+   "rules": [
+    {
+     "type": "global",
+     "name": "jQuery",
+     "weight": 0.9,
+     "version": true
+    },
+    {
+     "type": "asset",
+     "re": "jquery[-.](\\d+\\.\\d+\\.\\d+)(?:\\.slim)?(?:\\.min)?(?:\\.[0-9a-f]{8,12})?\\.js",
+     "weight": 0.9,
+     "version": true,
+     "label": "versioned file name"
+    },
+    {
+     "type": "asset",
+     "re": "jquery@(\\d+\\.\\d+\\.\\d+)\\/|\\/jquery\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.9,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "js",
+     "re": "jQuery (?:JavaScript Library )?v(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "jQuery banner"
+    },
+    {
+     "type": "asset",
+     "re": "jquery(?:\\.min)?\\.js",
+     "weight": 0.5,
+     "label": "jquery.js file"
+    }
+   ]
+  },
+  {
+   "id": "vite",
+   "name": "Vite",
+   "group": "library",
+   "logo": "vite",
+   "site": "https://vite.dev",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "\\/@vite\\/client",
+     "weight": 0.95,
+     "label": "Vite dev client"
+    },
+    {
+     "type": "html",
+     "re": "<script type=\"module\" crossorigin src=\"\\/assets\\/index-[\\w-]{8}\\.js\"",
+     "weight": 0.7,
+     "label": "Vite build entry"
+    },
+    {
+     "type": "asset",
+     "re": "\\/assets\\/(?:index|vendor|main)-[A-Za-z0-9_-]{8}\\.(?:js|css)",
+     "weight": 0.4,
+     "label": "Vite-style hashed chunk"
+    }
+   ]
+  },
+  {
+   "id": "tailwind",
+   "name": "Tailwind CSS",
+   "group": "css",
+   "logo": "tailwindcss",
+   "site": "https://tailwindcss.com",
+   "analyzer": "tailwind",
+   "rules": [
+    {
+     "type": "css",
+     "re": "\\/\\*!?\\s*tailwindcss v(\\d+\\.\\d+\\.\\d+(?:-[\\w.]+)?)",
+     "weight": 0.95,
+     "version": true,
+     "label": "tailwindcss banner comment"
+    },
+    {
+     "type": "asset",
+     "re": "cdn\\.tailwindcss\\.com",
+     "weight": 0.9,
+     "label": "Play CDN script",
+     "extra": "delivery",
+     "extraValue": "play-cdn"
+    },
+    {
+     "type": "asset",
+     "re": "@tailwindcss\\/browser@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "browser build CDN URL",
+     "extra": "delivery",
+     "extraValue": "browser-cdn"
+    },
+    {
+     "type": "css",
+     "re": "\\*,\\s*::?before,\\s*::?after\\s*\\{[^}]*--tw-",
+     "weight": 0.7,
+     "version": "3.x",
+     "versionKind": "major",
+     "label": "v3 preflight custom properties"
+    },
+    {
+     "type": "css",
+     "re": "@property\\s+--tw-[a-z-]+",
+     "weight": 0.7,
+     "version": "4.x",
+     "versionKind": "major",
+     "label": "@property --tw-* registrations (v4)"
+    },
+    {
+     "type": "css",
+     "re": "@layer\\s+theme\\s*,\\s*base\\s*,\\s*components\\s*,\\s*utilities",
+     "weight": 0.9,
+     "version": "4.x",
+     "versionKind": "major",
+     "label": "v4 layer order"
+    },
+    {
+     "type": "css",
+     "re": "--tw-(?:ring-offset-width|translate-x|border-spacing-x)\\s*:",
+     "weight": 0.6,
+     "label": "--tw-* custom properties"
+    }
+   ]
+  },
+  {
+   "id": "daisyui",
+   "name": "daisyUI",
+   "group": "css",
+   "logo": "daisyui",
+   "site": "https://daisyui.com",
+   "implies": [
+    "tailwind"
+   ],
+   "rules": [
+    {
+     "type": "css",
+     "re": "daisy[Uu][Ii]\\s+v?(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "daisyUI banner"
+    },
+    {
+     "type": "asset",
+     "re": "daisyui@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "class",
+     "re": "^btn-(?:primary|secondary|accent|ghost|outline|neutral|info|success|warning|error)$",
+     "min": 2,
+     "weight": 0.6,
+     "label": "btn-* component classes"
+    },
+    {
+     "type": "css",
+     "re": "--(?:p|pc|b1|bc|n):\\s*[\\d.]+%\\s+[\\d.]+%\\s+[\\d.]+%",
+     "weight": 0.6,
+     "label": "daisyUI HSL theme variables (v3/v4)"
+    },
+    {
+     "type": "css",
+     "re": "--color-base-100\\s*:",
+     "weight": 0.5,
+     "version": "5+",
+     "versionKind": "floor",
+     "label": "v5 theme variables"
+    }
+   ]
+  },
+  {
+   "id": "bootstrap",
+   "name": "Bootstrap",
+   "group": "css",
+   "logo": "bootstrap",
+   "site": "https://getbootstrap.com",
+   "rules": [
+    {
+     "type": "css",
+     "re": "Bootstrap\\s+v(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "Bootstrap CSS banner"
+    },
+    {
+     "type": "js",
+     "re": "Bootstrap\\s+v(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "Bootstrap JS banner"
+    },
+    {
+     "type": "asset",
+     "re": "bootstrap@(\\d+\\.\\d+\\.\\d+)|\\/bootstrap\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.9,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "asset",
+     "re": "bootstrap(?:\\.bundle)?(?:\\.min)?\\.(?:css|js)",
+     "weight": 0.5,
+     "label": "bootstrap file name"
+    },
+    {
+     "type": "global",
+     "name": "bootstrap",
+     "weight": 0.8,
+     "version": true
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-bs-(?:toggle|target|dismiss|theme|ride)=",
+     "weight": 0.8,
+     "version": "5.x",
+     "versionKind": "major",
+     "label": "data-bs-* attributes (v5)"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-toggle=\"(?:collapse|dropdown|modal|tab|tooltip)\"",
+     "weight": 0.5,
+     "version": "4.x",
+     "versionKind": "major",
+     "label": "data-toggle attributes (v3/v4)"
+    },
+    {
+     "type": "class",
+     "re": "^(?:container(?:-fluid)?|row|col-(?:sm|md|lg|xl)-\\d{1,2}|navbar-expand-(?:sm|md|lg|xl)|btn-(?:primary|secondary|outline-primary))$",
+     "min": 4,
+     "weight": 0.6,
+     "label": "grid and component classes"
+    }
+   ]
+  },
+  {
+   "id": "bulma",
+   "name": "Bulma",
+   "group": "css",
+   "logo": "bulma",
+   "site": "https://bulma.io",
+   "rules": [
+    {
+     "type": "css",
+     "re": "bulma\\.io\\s+v?(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "Bulma banner"
+    },
+    {
+     "type": "asset",
+     "re": "bulma@(\\d+\\.\\d+\\.\\d+)|\\/bulma\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.9,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "class",
+     "re": "^(?:is-(?:primary|link|info|success|warning|danger)|columns?|hero-body|navbar-item|navbar-burger)$",
+     "min": 4,
+     "weight": 0.6,
+     "label": "Bulma modifiers and layout classes"
+    }
+   ]
+  },
+  {
+   "id": "css-modules",
+   "name": "CSS Modules",
+   "group": "css",
+   "logo": "cssmodules",
+   "site": "https://github.com/css-modules/css-modules",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^[A-Za-z][A-Za-z0-9-]*_[A-Za-z][A-Za-z0-9-]*__[A-Za-z0-9_-]{5}$",
+     "min": 3,
+     "weight": 0.7,
+     "label": "file_local__hash class names"
+    },
+    {
+     "type": "class",
+     "re": "^[A-Za-z0-9]+-module__[A-Za-z0-9_-]{5,}__[A-Za-z0-9_-]+$",
+     "min": 2,
+     "weight": 0.8,
+     "label": "*-module__hash__local class names"
+    },
+    {
+     "type": "class",
+     "re": "^(?=[A-Za-z0-9_-]{0,5}[A-Z0-9])[A-Za-z0-9_-]{6}_[a-z][A-Za-z]{2,}$",
+     "min": 15,
+     "weight": 0.75,
+     "label": "hash_local class names (Lightning CSS / Turbopack)"
+    },
+    {
+     "type": "class",
+     "re": "^[A-Za-z][A-Za-z0-9_]*-module__[A-Za-z][A-Za-z0-9_-]*___[A-Za-z0-9_-]{5}$",
+     "min": 3,
+     "weight": 0.8,
+     "label": "File-module__local___hash class names (css-loader)"
+    }
+   ]
+  },
+  {
+   "id": "styled-components",
+   "name": "styled-components",
+   "group": "css",
+   "logo": "styledcomponents",
+   "site": "https://styled-components.com",
+   "rules": [
+    {
+     "type": "html",
+     "re": "\\sdata-styled-version=\"(\\d+\\.\\d+\\.\\d+)\"",
+     "weight": 0.95,
+     "version": true,
+     "label": "data-styled-version attribute"
+    },
+    {
+     "type": "html",
+     "re": "<style[^>]+data-styled=",
+     "weight": 0.9,
+     "label": "<style data-styled> sheet"
+    },
+    {
+     "type": "class",
+     "re": "^sc-[A-Za-z]{5,8}$",
+     "min": 3,
+     "weight": 0.7,
+     "label": "sc-* component classes"
+    },
+    {
+     "type": "asset",
+     "re": "styled-components@(\\d+\\.\\d+\\.\\d+)|\\/styled-components\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.9,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "emotion",
+   "name": "Emotion",
+   "group": "css",
+   "logo": null,
+   "site": "https://emotion.sh",
+   "rules": [
+    {
+     "type": "html",
+     "re": "<style[^>]+data-emotion=",
+     "weight": 0.9,
+     "label": "<style data-emotion> sheet"
+    },
+    {
+     "type": "class",
+     "re": "^css-[a-z0-9]{5,8}(?:-[A-Za-z0-9-]+)?$",
+     "min": 4,
+     "weight": 0.6,
+     "label": "css-<hash> classes"
+    }
+   ]
+  },
+  {
+   "id": "vanilla-extract",
+   "name": "vanilla-extract",
+   "group": "css",
+   "logo": null,
+   "site": "https://vanilla-extract.style",
+   "rules": [
+    {
+     "type": "css",
+     "re": "--[a-z0-9-]+__[a-z0-9]{7}\\d?\\s*:",
+     "weight": 0.6,
+     "label": "hashed custom property names"
+    },
+    {
+     "type": "class",
+     "re": "^_[a-z0-9]{6,8}\\d$",
+     "min": 6,
+     "weight": 0.4,
+     "label": "short hashed atomic classes"
+    },
+    {
+     "type": "asset",
+     "re": "@vanilla-extract",
+     "weight": 0.9,
+     "label": "vanilla-extract package URL"
+    }
+   ]
+  },
+  {
+   "id": "panda-css",
+   "name": "Panda CSS",
+   "group": "css",
+   "logo": null,
+   "site": "https://panda-css.com",
+   "rules": [
+    {
+     "type": "css",
+     "re": "@layer\\s+reset\\s*,\\s*base\\s*,\\s*tokens\\s*,\\s*recipes\\s*,\\s*utilities",
+     "weight": 0.95,
+     "label": "Panda layer order"
+    },
+    {
+     "type": "class",
+     "re": "^(?:d|pos|px|py|mt|mb|gap|fs|fw|ai|jc|bg|c)_[\\w.%-]+$",
+     "min": 5,
+     "weight": 0.6,
+     "label": "atomic prop_value classes"
+    }
+   ]
+  },
+  {
+   "id": "unocss",
+   "name": "UnoCSS",
+   "group": "css",
+   "logo": "unocss",
+   "site": "https://unocss.dev",
+   "rules": [
+    {
+     "type": "css",
+     "re": "\\/\\*\\s*layer:\\s*(?:preflights|default|shortcuts)\\s*\\*\\/",
+     "weight": 0.95,
+     "label": "UnoCSS layer comments"
+    },
+    {
+     "type": "css",
+     "re": "--un-[a-z-]+\\s*:",
+     "weight": 0.7,
+     "label": "--un-* custom properties"
+    },
+    {
+     "type": "asset",
+     "re": "@unocss\\/",
+     "weight": 0.8,
+     "label": "UnoCSS runtime URL"
+    }
+   ]
+  },
+  {
+   "id": "shadcn",
+   "name": "shadcn/ui",
+   "group": "component",
+   "logo": "shadcnui",
+   "site": "https://ui.shadcn.com",
+   "implies": [
+    "radix-ui",
+    "tailwind"
+   ],
+   "rules": [
+    {
+     "type": "class",
+     "re": "^(?:bg-background|text-foreground|bg-primary|text-primary-foreground|text-muted-foreground|bg-muted|border-input|ring-offset-background|bg-card|text-card-foreground|bg-popover|bg-accent|bg-destructive|text-destructive-foreground|bg-secondary|focus-visible:ring-ring)$",
+     "min": 4,
+     "weight": 0.8,
+     "label": "semantic colour utilities"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-slot=\"(?:button|card|input|dialog-content|select-trigger|tabs-trigger|badge)\"",
+     "weight": 0.8,
+     "label": "data-slot attributes (current shadcn)"
+    },
+    {
+     "type": "css",
+     "re": "--(?:muted|primary|accent|card|popover)-foreground\\s*:",
+     "weight": 0.8,
+     "label": "--*-foreground theme variables"
+    },
+    {
+     "type": "class",
+     "re": "^(?:ring-offset-background|focus-visible:ring-offset-2|focus-visible:ring-ring)$",
+     "min": 2,
+     "weight": 0.5,
+     "label": "focus ring recipe"
+    }
+   ]
+  },
+  {
+   "id": "radix-ui",
+   "name": "Radix UI",
+   "group": "component",
+   "logo": "radixui",
+   "site": "https://www.radix-ui.com/primitives",
+   "rules": [
+    {
+     "type": "html",
+     "re": "data-radix-(?:popper-content-wrapper|collection-item|scroll-area-viewport|focus-guard|portal)",
+     "weight": 0.9,
+     "label": "data-radix-* attributes"
+    },
+    {
+     "type": "html",
+     "re": "\\sid=\"radix-(?::r[0-9a-z]+:|[a-z0-9-]+)\"",
+     "weight": 0.8,
+     "label": "radix-* generated ids"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-state=\"(?:open|closed|checked|unchecked|active|inactive)\"",
+     "weight": 0.4,
+     "label": "data-state attributes"
+    }
+   ]
+  },
+  {
+   "id": "radix-themes",
+   "name": "Radix Themes",
+   "group": "component",
+   "logo": "radixui",
+   "site": "https://www.radix-ui.com/themes",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^radix-themes$",
+     "min": 1,
+     "weight": 0.9,
+     "label": ".radix-themes root class"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-is-root-theme=\"",
+     "weight": 0.8,
+     "label": "data-is-root-theme attribute"
+    },
+    {
+     "type": "class",
+     "re": "^rt-[A-Z][A-Za-z]+",
+     "min": 3,
+     "weight": 0.8,
+     "label": "rt-* component classes"
+    },
+    {
+     "type": "asset",
+     "re": "@radix-ui\\/themes@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "mui",
+   "name": "MUI (Material UI)",
+   "group": "component",
+   "logo": "mui",
+   "site": "https://mui.com",
+   "implies": [
+    "emotion"
+   ],
+   "rules": [
+    {
+     "type": "class",
+     "re": "^Mui[A-Z][A-Za-z]*-[a-zA-Z]+$",
+     "min": 3,
+     "weight": 0.9,
+     "label": "Mui*-* class names"
+    },
+    {
+     "type": "css",
+     "re": "\\.Mui[A-Z][A-Za-z]*-root",
+     "weight": 0.7,
+     "label": "Mui*-root selectors"
+    },
+    {
+     "type": "js",
+     "re": "@mui\\/[a-z-]+(?:\\/[\\w.-]+)?\\s+v(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "MUI package banner"
+    },
+    {
+     "type": "js",
+     "re": "@license MUI v(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "MUI licence banner"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-mui-color-scheme=\"",
+     "weight": 0.5,
+     "label": "data-mui-color-scheme attribute"
+    },
+    {
+     "type": "asset",
+     "re": "@mui\\/material@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "chakra",
+   "name": "Chakra UI",
+   "group": "component",
+   "logo": "chakraui",
+   "site": "https://chakra-ui.com",
+   "implies": [
+    "emotion"
+   ],
+   "rules": [
+    {
+     "type": "class",
+     "re": "^chakra-[a-z-]+$",
+     "min": 3,
+     "weight": 0.8,
+     "label": "chakra-* classes"
+    },
+    {
+     "type": "css",
+     "re": "--chakra-colors-[\\w-]+\\s*:",
+     "weight": 0.8,
+     "version": "2.x",
+     "versionKind": "major",
+     "label": "--chakra-colors-* variables (v2)"
+    },
+    {
+     "type": "html",
+     "re": "class=\"[^\"]*chakra-ui-(?:light|dark)",
+     "weight": 0.8,
+     "version": "2.x",
+     "versionKind": "major",
+     "label": "chakra-ui-light / chakra-ui-dark body class (v2)"
+    }
+   ]
+  },
+  {
+   "id": "mantine",
+   "name": "Mantine",
+   "group": "component",
+   "logo": "mantine",
+   "site": "https://mantine.dev",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^mantine-[A-Za-z0-9-]+$",
+     "min": 3,
+     "weight": 0.9,
+     "label": "mantine-* classes"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-mantine-color-scheme=\"",
+     "weight": 0.9,
+     "version": "7+",
+     "versionKind": "floor",
+     "label": "data-mantine-color-scheme attribute (v7+)"
+    },
+    {
+     "type": "css",
+     "re": "--mantine-color-[\\w-]+\\s*:",
+     "weight": 0.9,
+     "version": "7+",
+     "versionKind": "floor",
+     "label": "--mantine-color-* variables (v7+)"
+    }
+   ]
+  },
+  {
+   "id": "antd",
+   "name": "Ant Design",
+   "group": "component",
+   "logo": "antdesign",
+   "site": "https://ant.design",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^ant-[a-z][\\w-]*$",
+     "min": 4,
+     "weight": 0.9,
+     "label": "ant-* classes"
+    },
+    {
+     "type": "css",
+     "re": ":where\\(\\.css-[a-z0-9]+\\)\\.ant-",
+     "weight": 0.8,
+     "version": "5+",
+     "versionKind": "floor",
+     "label": "cssinjs :where(.css-*) .ant-* selectors (v5+)"
+    },
+    {
+     "type": "asset",
+     "re": "antd@(\\d+\\.\\d+\\.\\d+)|\\/antd\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "headlessui",
+   "name": "Headless UI",
+   "group": "component",
+   "logo": "headlessui",
+   "site": "https://headlessui.com",
+   "rules": [
+    {
+     "type": "html",
+     "re": "\\sid=\"headlessui-[a-z-]+-(?:\\d+|:r[0-9a-z]+:)\"",
+     "weight": 0.9,
+     "label": "headlessui-* generated ids"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-headlessui-state=",
+     "weight": 0.9,
+     "label": "data-headlessui-state attribute"
+    }
+   ]
+  },
+  {
+   "id": "react-aria",
+   "name": "React Aria",
+   "group": "component",
+   "logo": "adobe",
+   "site": "https://react-spectrum.adobe.com/react-aria",
+   "rules": [
+    {
+     "type": "html",
+     "re": "\\sdata-react-aria-[a-z-]+",
+     "weight": 0.9,
+     "label": "data-react-aria-* attributes"
+    },
+    {
+     "type": "class",
+     "re": "^react-aria-[A-Z]\\w+$",
+     "min": 2,
+     "weight": 0.9,
+     "label": "react-aria-* classes"
+    },
+    {
+     "type": "html",
+     "re": "\\sid=\"react-aria\\d*-(?::r[0-9a-z]+:|\\d+)\"",
+     "weight": 0.7,
+     "label": "react-aria generated ids"
+    }
+   ]
+  },
+  {
+   "id": "fluentui",
+   "name": "Fluent UI",
+   "group": "component",
+   "logo": null,
+   "site": "https://react.fluentui.dev",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^fui-[A-Z]\\w+",
+     "min": 3,
+     "weight": 0.9,
+     "version": "9.x",
+     "versionKind": "major",
+     "label": "fui-* classes (v9)"
+    },
+    {
+     "type": "class",
+     "re": "^ms-(?:Button|Fabric|Layer|Stack|TextField)\\b",
+     "min": 2,
+     "weight": 0.8,
+     "version": "8.x",
+     "versionKind": "major",
+     "label": "ms-* classes (v8)"
+    }
+   ]
+  },
+  {
+   "id": "carbon",
+   "name": "Carbon Design System",
+   "group": "component",
+   "logo": null,
+   "site": "https://carbondesignsystem.com",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^cds--[\\w-]+$",
+     "min": 3,
+     "weight": 0.9,
+     "version": "11.x",
+     "versionKind": "major",
+     "label": "cds--* classes (v11)"
+    },
+    {
+     "type": "class",
+     "re": "^bx--[\\w-]+$",
+     "min": 3,
+     "weight": 0.9,
+     "version": "10.x",
+     "versionKind": "major",
+     "label": "bx--* classes (v10)"
+    }
+   ]
+  },
+  {
+   "id": "primer",
+   "name": "Primer",
+   "group": "component",
+   "logo": "github",
+   "site": "https://primer.style",
+   "rules": [
+    {
+     "type": "style",
+     "re": "/primer(?:-react(?:-brand)?-css|-primitives)?[.-][0-9a-f]{8,}",
+     "weight": 0.9,
+     "label": "Primer stylesheet"
+    },
+    {
+     "type": "css",
+     "re": "@layer\\s+primer-(?:react|css-base|brand)\\b",
+     "weight": 0.9,
+     "label": "@layer primer-* cascade layers"
+    },
+    {
+     "type": "class",
+     "re": "^prc-[A-Z][A-Za-z]+-[A-Za-z]+-[A-Za-z0-9]{4,6}$",
+     "min": 2,
+     "weight": 0.85,
+     "label": "Primer React class names (prc-*)"
+    },
+    {
+     "type": "class",
+     "re": "^Primer_Brand__",
+     "min": 2,
+     "weight": 0.9,
+     "label": "Primer Brand components",
+     "extra": "packages",
+     "extraValue": "primer-brand"
+    },
+    {
+     "type": "class",
+     "re": "^(?:color-(?:fg|bg|border)-[a-z-]+|Button--(?:primary|secondary|invisible|danger)|Box-row|Label--[a-z]+|flex-items-center)$",
+     "min": 4,
+     "weight": 0.6,
+     "label": "Primer CSS utilities and components"
+    },
+    {
+     "type": "css",
+     "re": "--(?:fgColor|bgColor|borderColor)-(?:default|muted|accent)\\s*:",
+     "weight": 0.8,
+     "label": "Primer primitives custom properties"
+    }
+   ]
+  },
+  {
+   "id": "primeui",
+   "name": "PrimeReact / PrimeVue / PrimeNG",
+   "group": "component",
+   "logo": "primereact",
+   "site": "https://primereact.org",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^p-(?:button|component|inputtext|datatable|dropdown|dialog|menubar|card)(?:-[a-z]+)?$",
+     "min": 3,
+     "weight": 0.8,
+     "label": "p-* component classes"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-pc-name=\"",
+     "weight": 0.9,
+     "label": "data-pc-name attributes"
+    }
+   ]
+  },
+  {
+   "id": "vuetify",
+   "name": "Vuetify",
+   "group": "component",
+   "logo": "vuetify",
+   "site": "https://vuetifyjs.com",
+   "implies": [
+    "vue"
+   ],
+   "rules": [
+    {
+     "type": "class",
+     "re": "^v-(?:application|btn|card|container|main|app-bar|toolbar|navigation-drawer)(?:--[\\w-]+)?$",
+     "min": 3,
+     "weight": 0.8,
+     "label": "v-* component classes"
+    },
+    {
+     "type": "class",
+     "re": "^v-theme--(?:light|dark)$",
+     "min": 1,
+     "weight": 0.9,
+     "version": "3.x",
+     "versionKind": "major",
+     "label": "v-theme--* root class (v3)"
+    }
+   ]
+  },
+  {
+   "id": "element-plus",
+   "name": "Element Plus",
+   "group": "component",
+   "logo": "element",
+   "site": "https://element-plus.org",
+   "implies": [
+    "vue"
+   ],
+   "rules": [
+    {
+     "type": "class",
+     "re": "^el-(?:button|input|dialog|menu|table|select|form|card)(?:--[\\w-]+|__[\\w-]+)?$",
+     "min": 3,
+     "weight": 0.85,
+     "label": "el-* component classes"
+    }
+   ]
+  },
+  {
+   "id": "material-web",
+   "name": "Material Web (M3)",
+   "group": "component",
+   "logo": "materialdesign",
+   "site": "https://github.com/material-components/material-web",
+   "rules": [
+    {
+     "type": "html",
+     "re": "<md-(?:filled|outlined|elevated|text|tonal)-(?:button|text-field)\\b|<md-(?:fab|switch|checkbox|chip-set)\\b",
+     "weight": 0.9,
+     "label": "<md-*> custom elements"
+    },
+    {
+     "type": "css",
+     "re": "--md-sys-color-[\\w-]+\\s*:",
+     "weight": 0.9,
+     "label": "--md-sys-color-* tokens (Material 3)"
+    }
+   ]
+  },
+  {
+   "id": "lucide",
+   "name": "Lucide",
+   "group": "icons",
+   "logo": "lucide",
+   "site": "https://lucide.dev",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^lucide(?:-[a-z0-9]+)+$",
+     "min": 2,
+     "weight": 0.9,
+     "label": "lucide-* svg classes"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-lucide=\"",
+     "weight": 0.9,
+     "label": "data-lucide attribute"
+    },
+    {
+     "type": "asset",
+     "re": "lucide(?:-react|-static)?@(\\d+\\.\\d+\\.\\d+)|\\/lucide(?:-static)?\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "asset",
+     "re": "unpkg\\.com\\/lucide|cdn\\.jsdelivr\\.net\\/npm\\/lucide",
+     "weight": 0.8,
+     "label": "Lucide CDN"
+    }
+   ]
+  },
+  {
+   "id": "heroicons",
+   "name": "Heroicons",
+   "group": "icons",
+   "logo": null,
+   "site": "https://heroicons.com",
+   "rules": [
+    {
+     "type": "html",
+     "re": "<svg[^>]*\\sdata-slot=\"icon\"",
+     "weight": 0.45,
+     "version": "2.1+",
+     "versionKind": "floor",
+     "label": "svg data-slot=\"icon\" (v2.1+)"
+    },
+    {
+     "type": "html",
+     "re": "<svg[^>]*viewBox=\"0 0 24 24\"[^>]*stroke-width=\"1\\.5\"[^>]*stroke=\"currentColor\"",
+     "weight": 0.35,
+     "label": "24px outline icon recipe"
+    },
+    {
+     "type": "asset",
+     "re": "heroicons@(\\d+\\.\\d+\\.\\d+)|\\/heroicons\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "fontawesome",
+   "name": "Font Awesome",
+   "group": "icons",
+   "logo": "fontawesome",
+   "site": "https://fontawesome.com",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^fa-(?:solid|regular|brands|light|thin|duotone|sharp)$",
+     "min": 2,
+     "weight": 0.85,
+     "label": "fa-solid / fa-brands style classes"
+    },
+    {
+     "type": "css",
+     "re": "Font Awesome (?:Free|Pro)\\s+(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "Font Awesome banner"
+    },
+    {
+     "type": "asset",
+     "re": "(?:font-?awesome|fortawesome\\/fontawesome-(?:free|pro))@(\\d+\\.\\d+\\.\\d+)|\\/font-awesome\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "asset",
+     "re": "kit\\.fontawesome\\.com\\/([a-f0-9]{10})\\.js",
+     "weight": 0.9,
+     "extra": "kitId",
+     "label": "Font Awesome kit script"
+    },
+    {
+     "type": "asset",
+     "re": "use\\.fontawesome\\.com",
+     "weight": 0.9,
+     "label": "use.fontawesome.com"
+    }
+   ]
+  },
+  {
+   "id": "material-icons",
+   "name": "Material Icons / Symbols",
+   "group": "icons",
+   "logo": "materialdesignicons",
+   "site": "https://fonts.google.com/icons",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^material-(?:icons|symbols)(?:-[a-z]+)?$",
+     "min": 1,
+     "weight": 0.9,
+     "label": "material-icons class"
+    },
+    {
+     "type": "asset",
+     "re": "fonts\\.googleapis\\.com\\/(?:icon\\?family=Material|css2?\\?family=Material[+ ](?:Icons|Symbols))",
+     "weight": 0.9,
+     "label": "Material icon font stylesheet"
+    },
+    {
+     "type": "css",
+     "re": "font-family:\\s*[\"']?Material (?:Icons|Symbols)",
+     "weight": 0.8,
+     "label": "Material icon font-face"
+    }
+   ]
+  },
+  {
+   "id": "phosphor",
+   "name": "Phosphor Icons",
+   "group": "icons",
+   "logo": "phosphoricons",
+   "site": "https://phosphoricons.com",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^ph(?:-(?:bold|fill|light|thin|duotone))?-[a-z0-9-]+$",
+     "min": 2,
+     "weight": 0.75,
+     "label": "ph-* icon classes"
+    },
+    {
+     "type": "asset",
+     "re": "@phosphor-icons\\/[\\w-]+@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "package URL with version"
+    },
+    {
+     "type": "asset",
+     "re": "@phosphor-icons\\/",
+     "weight": 0.85,
+     "label": "Phosphor package URL"
+    }
+   ]
+  },
+  {
+   "id": "tabler-icons",
+   "name": "Tabler Icons",
+   "group": "icons",
+   "logo": null,
+   "site": "https://tabler.io/icons",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^(?:ti-[a-z0-9-]+|tabler-icon(?:-[a-z0-9-]+)?|icon-tabler(?:-[a-z0-9-]+)?)$",
+     "min": 2,
+     "weight": 0.9,
+     "label": "ti-* / tabler-icon classes"
+    },
+    {
+     "type": "asset",
+     "re": "@tabler\\/icons(?:-webfont|-react)?@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "package URL with version"
+    }
+   ]
+  },
+  {
+   "id": "feather",
+   "name": "Feather",
+   "group": "icons",
+   "logo": null,
+   "site": "https://feathericons.com",
+   "rules": [
+    {
+     "type": "html",
+     "re": "class=\"feather feather-[a-z-]+\"",
+     "weight": 0.9,
+     "label": "feather feather-* svg classes"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-feather=\"",
+     "weight": 0.9,
+     "label": "data-feather attribute"
+    },
+    {
+     "type": "asset",
+     "re": "feather-icons(?:@(\\d+\\.\\d+\\.\\d+))?",
+     "weight": 0.8,
+     "version": true,
+     "label": "feather-icons package URL"
+    }
+   ]
+  },
+  {
+   "id": "bootstrap-icons",
+   "name": "Bootstrap Icons",
+   "group": "icons",
+   "logo": "bootstrap",
+   "site": "https://icons.getbootstrap.com",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^bi-[a-z0-9-]+$",
+     "min": 2,
+     "weight": 0.7,
+     "label": "bi-* icon classes"
+    },
+    {
+     "type": "asset",
+     "re": "bootstrap-icons@(\\d+\\.\\d+\\.\\d+)|\\/bootstrap-icons\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "css",
+     "re": "Bootstrap Icons\\s+v?(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "Bootstrap Icons banner"
+    },
+    {
+     "type": "asset",
+     "re": "bootstrap-icons(?:\\.min)?\\.css",
+     "weight": 0.8,
+     "label": "bootstrap-icons.css"
+    }
+   ]
+  },
+  {
+   "id": "remixicon",
+   "name": "Remix Icon",
+   "group": "icons",
+   "logo": null,
+   "site": "https://remixicon.com",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^ri-[a-z0-9-]+-(?:line|fill)$",
+     "min": 2,
+     "weight": 0.9,
+     "label": "ri-*-line / ri-*-fill classes"
+    },
+    {
+     "type": "asset",
+     "re": "remixicon@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "iconify",
+   "name": "Iconify",
+   "group": "icons",
+   "logo": "iconify",
+   "site": "https://iconify.design",
+   "rules": [
+    {
+     "type": "html",
+     "re": "<iconify-icon\\b",
+     "weight": 0.9,
+     "label": "<iconify-icon> element"
+    },
+    {
+     "type": "asset",
+     "re": "code\\.iconify\\.design|api\\.iconify\\.design|api\\.simplesvg\\.com",
+     "weight": 0.9,
+     "label": "Iconify API / CDN"
+    },
+    {
+     "type": "asset",
+     "re": "iconify-icon@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "ionicons",
+   "name": "Ionicons",
+   "group": "icons",
+   "logo": "ionic",
+   "site": "https://ionic.io/ionicons",
+   "rules": [
+    {
+     "type": "html",
+     "re": "<ion-icon\\b",
+     "weight": 0.9,
+     "label": "<ion-icon> element"
+    },
+    {
+     "type": "asset",
+     "re": "ionicons@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "radix-icons",
+   "name": "Radix Icons",
+   "group": "icons",
+   "logo": "radixui",
+   "site": "https://icons.radix-ui.com",
+   "rules": [
+    {
+     "type": "html",
+     "re": "<svg[^>]*width=\"15\"[^>]*height=\"15\"[^>]*viewBox=\"0 0 15 15\"",
+     "weight": 0.6,
+     "label": "15px icon grid"
+    },
+    {
+     "type": "asset",
+     "re": "@radix-ui\\/react-icons@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "package URL with version"
+    }
+   ]
+  },
+  {
+   "id": "framer-motion",
+   "name": "Framer Motion",
+   "group": "animation",
+   "logo": "framer",
+   "site": "https://motion.dev",
+   "rules": [
+    {
+     "type": "html",
+     "re": "\\sdata-framer-appear-id=\"",
+     "weight": 0.9,
+     "label": "data-framer-appear-id attribute"
+    },
+    {
+     "type": "js",
+     "re": "projectionNodeConstructor|MotionGlobalConfig",
+     "weight": 0.7,
+     "label": "Motion internals in a bundle"
+    },
+    {
+     "type": "asset",
+     "re": "framer-motion@(\\d+\\.\\d+\\.\\d+)|\\/motion@(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-projection-id=\"",
+     "weight": 0.7,
+     "label": "data-projection-id attribute"
+    }
+   ]
+  },
+  {
+   "id": "gsap",
+   "name": "GSAP",
+   "group": "animation",
+   "logo": "greensock",
+   "site": "https://gsap.com",
+   "rules": [
+    {
+     "type": "global",
+     "name": "gsap",
+     "weight": 0.9,
+     "version": true
+    },
+    {
+     "type": "global",
+     "name": "TweenMax",
+     "weight": 0.7,
+     "version": "2.x",
+     "versionKind": "major"
+    },
+    {
+     "type": "asset",
+     "re": "gsap@(\\d+\\.\\d+\\.\\d+)|\\/gsap\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "asset",
+     "re": "\\/(?:gsap|TweenMax|ScrollTrigger)(?:\\.min)?\\.js",
+     "weight": 0.7,
+     "label": "GSAP file name"
+    },
+    {
+     "type": "js",
+     "re": "GSAP\\s+(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "GSAP banner"
+    },
+    {
+     "type": "js",
+     "re": "ScrollTrigger\\s+(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.5,
+     "extra": "scrollTrigger",
+     "label": "ScrollTrigger banner"
+    }
+   ]
+  },
+  {
+   "id": "lottie",
+   "name": "Lottie",
+   "group": "animation",
+   "logo": null,
+   "site": "https://lottiefiles.com",
+   "rules": [
+    {
+     "type": "html",
+     "re": "<(?:lottie-player|dotlottie-player|dotlottie-wc|lottie-web)\\b",
+     "weight": 0.9,
+     "label": "Lottie custom element"
+    },
+    {
+     "type": "asset",
+     "re": "lottie(?:-web|-player)?@(\\d+\\.\\d+\\.\\d+)|@lottiefiles\\/[\\w-]+@(\\d+\\.\\d+\\.\\d+)|\\/lottie-web\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "asset",
+     "re": "lottie(?:\\.min)?\\.js|bodymovin(?:\\.min)?\\.js",
+     "weight": 0.7,
+     "label": "Lottie runtime file"
+    },
+    {
+     "type": "asset",
+     "re": "\\.lottie(?:\\?|$)|lottie\\.host|assets\\d*\\.lottiefiles\\.com",
+     "weight": 0.8,
+     "label": "Lottie animation asset"
+    },
+    {
+     "type": "global",
+     "name": "bodymovin",
+     "weight": 0.7
+    }
+   ]
+  },
+  {
+   "id": "animejs",
+   "name": "Anime.js",
+   "group": "animation",
+   "logo": null,
+   "site": "https://animejs.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "animejs@(\\d+\\.\\d+\\.\\d+)|\\/animejs\\/(\\d+\\.\\d+\\.\\d+)\\/|\\/anime\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "js",
+     "re": "anime\\.js v(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "Anime.js banner"
+    },
+    {
+     "type": "global",
+     "name": "anime",
+     "weight": 0.7,
+     "version": true
+    },
+    {
+     "type": "asset",
+     "re": "\\/anime(?:\\.min)?\\.js",
+     "weight": 0.5,
+     "label": "anime.js file"
+    }
+   ]
+  },
+  {
+   "id": "aos",
+   "name": "AOS",
+   "group": "animation",
+   "logo": null,
+   "site": "https://michalsnik.github.io/aos",
+   "rules": [
+    {
+     "type": "html",
+     "re": "\\sdata-aos=\"",
+     "weight": 0.9,
+     "label": "data-aos attributes"
+    },
+    {
+     "type": "asset",
+     "re": "aos@(\\d+\\.\\d+\\.\\d+)|\\/aos\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "global",
+     "name": "AOS",
+     "weight": 0.8
+    }
+   ]
+  },
+  {
+   "id": "lenis",
+   "name": "Lenis",
+   "group": "animation",
+   "logo": null,
+   "site": "https://lenis.darkroom.engineering",
+   "rules": [
+    {
+     "type": "class",
+     "re": "^lenis(?:-smooth|-stopped|-scrolling)?$",
+     "min": 2,
+     "weight": 0.85,
+     "label": "lenis classes on the root"
+    },
+    {
+     "type": "html",
+     "re": "\\sdata-lenis-prevent",
+     "weight": 0.8,
+     "label": "data-lenis-prevent attribute"
+    },
+    {
+     "type": "asset",
+     "re": "(?:@studio-freight\\/lenis|lenis)@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "locomotive-scroll",
+   "name": "Locomotive Scroll",
+   "group": "animation",
+   "logo": null,
+   "site": "https://locomotivemtl.github.io/locomotive-scroll",
+   "rules": [
+    {
+     "type": "html",
+     "re": "\\sdata-scroll-(?:container|section)\\b",
+     "weight": 0.8,
+     "label": "data-scroll-* attributes"
+    },
+    {
+     "type": "class",
+     "re": "^has-scroll-(?:init|smooth|scrolling)$",
+     "min": 1,
+     "weight": 0.9,
+     "label": "has-scroll-* root classes"
+    },
+    {
+     "type": "asset",
+     "re": "locomotive-scroll@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    }
+   ]
+  },
+  {
+   "id": "threejs",
+   "name": "Three.js",
+   "group": "animation",
+   "logo": "threedotjs",
+   "site": "https://threejs.org",
+   "rules": [
+    {
+     "type": "global",
+     "name": "THREE",
+     "weight": 0.9,
+     "version": true
+    },
+    {
+     "type": "asset",
+     "re": "three@(\\d+\\.\\d+\\.\\d+)|\\/three\\.js\\/r?(\\d+)\\/",
+     "weight": 0.95,
+     "version": true,
+     "label": "CDN URL with version"
+    },
+    {
+     "type": "js",
+     "re": "three\\.js r(\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "three.js banner"
+    },
+    {
+     "type": "js",
+     "re": "Copyright 2010-\\d{4} Three\\.js Authors",
+     "weight": 0.9,
+     "label": "Three.js licence header"
+    }
+   ]
+  },
+  {
+   "id": "rive",
+   "name": "Rive",
+   "group": "animation",
+   "logo": "rive",
+   "site": "https://rive.app",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "@rive-app\\/[\\w-]+@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "package URL with version"
+    },
+    {
+     "type": "asset",
+     "re": "rive\\.wasm|\\.riv(?:\\?|$)",
+     "weight": 0.9,
+     "label": "Rive runtime or file"
+    }
+   ]
+  },
+  {
+   "id": "spline",
+   "name": "Spline",
+   "group": "animation",
+   "logo": null,
+   "site": "https://spline.design",
+   "rules": [
+    {
+     "type": "html",
+     "re": "<spline-viewer\\b",
+     "weight": 0.9,
+     "label": "<spline-viewer> element"
+    },
+    {
+     "type": "asset",
+     "re": "prod\\.spline\\.design|unpkg\\.com\\/@splinetool",
+     "weight": 0.9,
+     "label": "Spline scene or runtime"
+    },
+    {
+     "type": "asset",
+     "re": "@splinetool\\/[\\w-]+@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "package URL with version"
+    }
+   ]
+  },
+  {
+   "id": "google-analytics",
+   "name": "Google Analytics",
+   "group": "analytics",
+   "logo": "googleanalytics",
+   "site": "https://analytics.google.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "googletagmanager\\.com\\/gtag\\/js\\?id=(G-[A-Z0-9]+|UA-[\\d-]+|AW-\\d+)",
+     "weight": 0.9,
+     "extra": "measurementId",
+     "label": "gtag.js loader"
+    },
+    {
+     "type": "asset",
+     "re": "google-analytics\\.com\\/(?:analytics|ga)\\.js",
+     "weight": 0.9,
+     "label": "analytics.js / ga.js"
+    },
+    {
+     "type": "html",
+     "re": "gtag\\(\\s*['\"]config['\"]\\s*,\\s*['\"](G-[A-Z0-9]+|UA-[\\d-]+)",
+     "weight": 0.9,
+     "extra": "measurementId",
+     "label": "gtag config call"
+    },
+    {
+     "type": "global",
+     "name": "gtag",
+     "weight": 0.7
+    }
+   ]
+  },
+  {
+   "id": "google-tag-manager",
+   "name": "Google Tag Manager",
+   "group": "analytics",
+   "logo": "googletagmanager",
+   "site": "https://tagmanager.google.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "googletagmanager\\.com\\/gtm\\.js\\?id=(GTM-[A-Z0-9]+)",
+     "weight": 0.9,
+     "extra": "containerId",
+     "label": "gtm.js loader"
+    },
+    {
+     "type": "html",
+     "re": "googletagmanager\\.com\\/ns\\.html\\?id=(GTM-[A-Z0-9]+)",
+     "weight": 0.8,
+     "extra": "containerId",
+     "label": "GTM noscript iframe"
+    }
+   ]
+  },
+  {
+   "id": "segment",
+   "name": "Segment",
+   "group": "analytics",
+   "logo": null,
+   "site": "https://segment.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "cdn\\.segment\\.(?:com|io)\\/analytics\\.js\\/v1\\/",
+     "weight": 0.9,
+     "label": "Segment loader"
+    },
+    {
+     "type": "asset",
+     "re": "@segment\\/analytics-next@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "package URL with version"
+    },
+    {
+     "type": "html",
+     "re": "analytics\\.load\\(\\s*[\"'][A-Za-z0-9]{20,}[\"']",
+     "weight": 0.8,
+     "label": "analytics.load write key call"
+    }
+   ]
+  },
+  {
+   "id": "mixpanel",
+   "name": "Mixpanel",
+   "group": "analytics",
+   "logo": "mixpanel",
+   "site": "https://mixpanel.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "cdn\\.mxpnl\\.com|cdn\\.mixpanel\\.com|mixpanel\\.com\\/lib\\/",
+     "weight": 0.9,
+     "label": "Mixpanel library"
+    },
+    {
+     "type": "global",
+     "name": "mixpanel",
+     "weight": 0.7
+    }
+   ]
+  },
+  {
+   "id": "amplitude",
+   "name": "Amplitude",
+   "group": "analytics",
+   "logo": null,
+   "site": "https://amplitude.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "cdn\\.amplitude\\.com\\/libs\\/amplitude-(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "versioned library URL"
+    },
+    {
+     "type": "asset",
+     "re": "cdn\\.amplitude\\.com",
+     "weight": 0.85,
+     "label": "cdn.amplitude.com"
+    },
+    {
+     "type": "global",
+     "name": "amplitude",
+     "weight": 0.7
+    }
+   ]
+  },
+  {
+   "id": "posthog",
+   "name": "PostHog",
+   "group": "analytics",
+   "logo": "posthog",
+   "site": "https://posthog.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "(?:us|eu)(?:-assets)?\\.i\\.posthog\\.com|app\\.posthog\\.com|posthog\\.com\\/static\\/",
+     "weight": 0.9,
+     "label": "PostHog host"
+    },
+    {
+     "type": "global",
+     "name": "posthog",
+     "weight": 0.8,
+     "version": true
+    },
+    {
+     "type": "asset",
+     "re": "posthog-js@(\\d+\\.\\d+\\.\\d+)",
+     "weight": 0.95,
+     "version": true,
+     "label": "package URL with version"
+    }
+   ]
+  },
+  {
+   "id": "plausible",
+   "name": "Plausible",
+   "group": "analytics",
+   "logo": "plausibleanalytics",
+   "site": "https://plausible.io",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "plausible\\.io\\/js\\/(?:script|plausible)[\\w.-]*\\.js",
+     "weight": 0.95,
+     "label": "Plausible script"
+    },
+    {
+     "type": "html",
+     "re": "<script[^>]+data-domain=",
+     "weight": 0.5,
+     "label": "data-domain on a script tag"
+    }
+   ]
+  },
+  {
+   "id": "fathom",
+   "name": "Fathom",
+   "group": "analytics",
+   "logo": "fathom",
+   "site": "https://usefathom.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "cdn\\.usefathom\\.com\\/script\\.js",
+     "weight": 0.95,
+     "label": "Fathom script"
+    }
+   ]
+  },
+  {
+   "id": "hotjar",
+   "name": "Hotjar",
+   "group": "analytics",
+   "logo": "hotjar",
+   "site": "https://www.hotjar.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "static\\.hotjar\\.com\\/c\\/hotjar-(\\d+)\\.js",
+     "weight": 0.95,
+     "extra": "siteId",
+     "label": "Hotjar loader"
+    },
+    {
+     "type": "global",
+     "name": "hj",
+     "weight": 0.8
+    }
+   ]
+  },
+  {
+   "id": "clarity",
+   "name": "Microsoft Clarity",
+   "group": "analytics",
+   "logo": null,
+   "site": "https://clarity.microsoft.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "clarity\\.ms\\/tag\\/([a-z0-9]+)",
+     "weight": 0.95,
+     "extra": "projectId",
+     "label": "Clarity tag"
+    }
+   ]
+  },
+  {
+   "id": "vercel-analytics",
+   "name": "Vercel Analytics",
+   "group": "analytics",
+   "logo": "vercel",
+   "site": "https://vercel.com/analytics",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "\\/_vercel\\/(?:insights|speed-insights)\\/script\\.js|\\/va\\/script\\.js|va\\.vercel-scripts\\.com",
+     "weight": 0.95,
+     "label": "Vercel insights script"
+    }
+   ]
+  },
+  {
+   "id": "sentry",
+   "name": "Sentry",
+   "group": "analytics",
+   "logo": "sentry",
+   "site": "https://sentry.io",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "browser\\.sentry-cdn\\.com\\/(\\d+\\.\\d+\\.\\d+)\\/",
+     "weight": 0.95,
+     "version": true,
+     "label": "versioned CDN bundle"
+    },
+    {
+     "type": "asset",
+     "re": "js\\.sentry-cdn\\.com|sentry\\.io\\/api\\/",
+     "weight": 0.8,
+     "label": "Sentry CDN / ingest"
+    },
+    {
+     "type": "global",
+     "name": "Sentry",
+     "weight": 0.8,
+     "version": true
+    }
+   ]
+  },
+  {
+   "id": "datadog-rum",
+   "name": "Datadog RUM",
+   "group": "analytics",
+   "logo": "datadog",
+   "site": "https://www.datadoghq.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "datadoghq-browser-agent\\.com",
+     "weight": 0.95,
+     "label": "Datadog browser agent"
+    },
+    {
+     "type": "global",
+     "name": "DD_RUM",
+     "weight": 0.9,
+     "version": true
+    }
+   ]
+  },
+  {
+   "id": "vercel",
+   "name": "Vercel",
+   "group": "hosting",
+   "logo": "vercel",
+   "site": "https://vercel.com",
+   "rules": [
+    {
+     "type": "header",
+     "name": "server",
+     "re": "^Vercel$",
+     "flags": "i",
+     "weight": 0.9,
+     "label": "server: Vercel"
+    },
+    {
+     "type": "header",
+     "name": "x-vercel-id",
+     "re": ".",
+     "weight": 0.9,
+     "label": "x-vercel-id header"
+    },
+    {
+     "type": "url",
+     "re": "\\.vercel\\.app$",
+     "flags": "i",
+     "weight": 0.6,
+     "label": "*.vercel.app host"
+    }
+   ]
+  },
+  {
+   "id": "netlify",
+   "name": "Netlify",
+   "group": "hosting",
+   "logo": "netlify",
+   "site": "https://www.netlify.com",
+   "rules": [
+    {
+     "type": "header",
+     "name": "server",
+     "re": "^Netlify",
+     "flags": "i",
+     "weight": 0.9,
+     "label": "server: Netlify"
+    },
+    {
+     "type": "header",
+     "name": "x-nf-request-id",
+     "re": ".",
+     "weight": 0.9,
+     "label": "x-nf-request-id header"
+    },
+    {
+     "type": "url",
+     "re": "\\.netlify\\.app$",
+     "flags": "i",
+     "weight": 0.6,
+     "label": "*.netlify.app host"
+    },
+    {
+     "type": "asset",
+     "re": "\\/\\.netlify\\/",
+     "weight": 0.8,
+     "label": "/.netlify/ functions path"
+    }
+   ]
+  },
+  {
+   "id": "cloudflare",
+   "name": "Cloudflare",
+   "group": "hosting",
+   "logo": "cloudflare",
+   "site": "https://www.cloudflare.com",
+   "rules": [
+    {
+     "type": "header",
+     "name": "server",
+     "re": "^cloudflare$",
+     "flags": "i",
+     "weight": 0.9,
+     "label": "server: cloudflare"
+    },
+    {
+     "type": "header",
+     "name": "cf-ray",
+     "re": ".",
+     "weight": 0.9,
+     "label": "cf-ray header"
+    },
+    {
+     "type": "asset",
+     "re": "\\/cdn-cgi\\/",
+     "weight": 0.8,
+     "label": "/cdn-cgi/ path"
+    },
+    {
+     "type": "url",
+     "re": "\\.(?:pages|workers)\\.dev$",
+     "flags": "i",
+     "weight": 0.7,
+     "label": "Cloudflare Pages / Workers host"
+    }
+   ]
+  },
+  {
+   "id": "fastly",
+   "name": "Fastly",
+   "group": "hosting",
+   "logo": "fastly",
+   "site": "https://www.fastly.com",
+   "rules": [
+    {
+     "type": "header",
+     "name": "x-fastly-request-id",
+     "re": ".",
+     "weight": 0.9,
+     "label": "x-fastly-request-id header"
+    },
+    {
+     "type": "header",
+     "name": "x-served-by",
+     "re": "cache-[a-z0-9-]+",
+     "flags": "i",
+     "weight": 0.8,
+     "label": "x-served-by cache node"
+    }
+   ]
+  },
+  {
+   "id": "akamai",
+   "name": "Akamai",
+   "group": "hosting",
+   "logo": "akamai",
+   "site": "https://www.akamai.com",
+   "rules": [
+    {
+     "type": "header",
+     "name": "x-akamai-request-id",
+     "re": ".",
+     "weight": 0.9,
+     "label": "x-akamai-request-id header"
+    },
+    {
+     "type": "header",
+     "name": "server",
+     "re": "^Akamai(?:GHost|NetStorage)",
+     "flags": "i",
+     "weight": 0.9,
+     "label": "server: AkamaiGHost"
+    },
+    {
+     "type": "header",
+     "name": "akamai-grn",
+     "re": ".",
+     "weight": 0.9,
+     "label": "akamai-grn header"
+    }
+   ]
+  },
+  {
+   "id": "cloudfront",
+   "name": "Amazon CloudFront",
+   "group": "hosting",
+   "logo": "amazonwebservices",
+   "site": "https://aws.amazon.com/cloudfront",
+   "rules": [
+    {
+     "type": "header",
+     "name": "x-amz-cf-id",
+     "re": ".",
+     "weight": 0.9,
+     "label": "x-amz-cf-id header"
+    },
+    {
+     "type": "header",
+     "name": "via",
+     "re": "CloudFront",
+     "flags": "i",
+     "weight": 0.9,
+     "label": "via: CloudFront"
+    },
+    {
+     "type": "header",
+     "name": "x-cache",
+     "re": "cloudfront",
+     "flags": "i",
+     "weight": 0.8,
+     "label": "x-cache: ... CloudFront"
+    }
+   ]
+  },
+  {
+   "id": "github-pages",
+   "name": "GitHub Pages",
+   "group": "hosting",
+   "logo": "githubpages",
+   "site": "https://pages.github.com",
+   "rules": [
+    {
+     "type": "header",
+     "name": "server",
+     "re": "^GitHub\\.com$",
+     "flags": "i",
+     "weight": 0.9,
+     "label": "server: GitHub.com"
+    },
+    {
+     "type": "url",
+     "re": "\\.github\\.io$",
+     "flags": "i",
+     "weight": 0.8,
+     "label": "*.github.io host"
+    }
+   ],
+   "excludeUrl": "(?:^|\\.)github\\.com$"
+  },
+  {
+   "id": "firebase-hosting",
+   "name": "Firebase Hosting",
+   "group": "hosting",
+   "logo": "firebase",
+   "site": "https://firebase.google.com/products/hosting",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "\\/__\\/firebase\\/init\\.js",
+     "weight": 0.95,
+     "label": "reserved /__/firebase/init.js"
+    },
+    {
+     "type": "url",
+     "re": "\\.(?:web\\.app|firebaseapp\\.com)$",
+     "flags": "i",
+     "weight": 0.8,
+     "label": "Firebase host"
+    }
+   ]
+  },
+  {
+   "id": "fly",
+   "name": "Fly.io",
+   "group": "hosting",
+   "logo": "flydotio",
+   "site": "https://fly.io",
+   "rules": [
+    {
+     "type": "header",
+     "name": "fly-request-id",
+     "re": ".",
+     "weight": 0.9,
+     "label": "fly-request-id header"
+    },
+    {
+     "type": "header",
+     "name": "server",
+     "re": "^Fly",
+     "flags": "i",
+     "weight": 0.8,
+     "label": "server: Fly"
+    }
+   ]
+  },
+  {
+   "id": "heroku",
+   "name": "Heroku",
+   "group": "hosting",
+   "logo": "heroku",
+   "site": "https://www.heroku.com",
+   "rules": [
+    {
+     "type": "header",
+     "name": "via",
+     "re": "vegur",
+     "flags": "i",
+     "weight": 0.9,
+     "label": "via: vegur"
+    },
+    {
+     "type": "url",
+     "re": "\\.herokuapp\\.com$",
+     "flags": "i",
+     "weight": 0.8,
+     "label": "*.herokuapp.com host"
+    }
+   ]
+  },
+  {
+   "id": "jsdelivr",
+   "name": "jsDelivr",
+   "group": "hosting",
+   "logo": "jsdelivr",
+   "site": "https://www.jsdelivr.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "cdn\\.jsdelivr\\.net",
+     "weight": 0.95,
+     "label": "cdn.jsdelivr.net assets"
+    }
+   ]
+  },
+  {
+   "id": "unpkg",
+   "name": "unpkg",
+   "group": "hosting",
+   "logo": "unpkg",
+   "site": "https://unpkg.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "\\/\\/unpkg\\.com\\/",
+     "weight": 0.95,
+     "label": "unpkg.com assets"
+    }
+   ]
+  },
+  {
+   "id": "cdnjs",
+   "name": "cdnjs",
+   "group": "hosting",
+   "logo": "cloudflare",
+   "site": "https://cdnjs.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "cdnjs\\.cloudflare\\.com",
+     "weight": 0.95,
+     "label": "cdnjs.cloudflare.com assets"
+    }
+   ]
+  },
+  {
+   "id": "cloudinary",
+   "name": "Cloudinary",
+   "group": "hosting",
+   "logo": "cloudinary",
+   "site": "https://cloudinary.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "res\\.cloudinary\\.com",
+     "weight": 0.95,
+     "label": "res.cloudinary.com images"
+    }
+   ]
+  },
+  {
+   "id": "imgix",
+   "name": "imgix",
+   "group": "hosting",
+   "logo": null,
+   "site": "https://imgix.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "\\.imgix\\.net",
+     "weight": 0.95,
+     "label": "*.imgix.net images"
+    }
+   ]
+  },
+  {
+   "id": "google-fonts",
+   "name": "Google Fonts",
+   "group": "fonts",
+   "logo": "googlefonts",
+   "site": "https://fonts.google.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "fonts\\.googleapis\\.com\\/css2?\\?family=([^&\"'\\s:]+)",
+     "weight": 0.95,
+     "extra": "families",
+     "label": "Google Fonts stylesheet"
+    },
+    {
+     "type": "asset",
+     "re": "fonts\\.gstatic\\.com",
+     "weight": 0.85,
+     "label": "fonts.gstatic.com files"
+    }
+   ]
+  },
+  {
+   "id": "adobe-fonts",
+   "name": "Adobe Fonts",
+   "group": "fonts",
+   "logo": "adobefonts",
+   "site": "https://fonts.adobe.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "use\\.typekit\\.net\\/([a-z0-9]{7})\\.css",
+     "weight": 0.95,
+     "extra": "kitId",
+     "label": "Typekit stylesheet"
+    },
+    {
+     "type": "asset",
+     "re": "use\\.typekit\\.net|p\\.typekit\\.net",
+     "weight": 0.9,
+     "label": "Typekit host"
+    },
+    {
+     "type": "html",
+     "re": "Typekit\\.load\\(",
+     "weight": 0.9,
+     "label": "Typekit.load call"
+    }
+   ]
+  },
+  {
+   "id": "bunny-fonts",
+   "name": "Bunny Fonts",
+   "group": "fonts",
+   "logo": null,
+   "site": "https://fonts.bunny.net",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "fonts\\.bunny\\.net",
+     "weight": 0.95,
+     "label": "fonts.bunny.net"
+    }
+   ]
+  },
+  {
+   "id": "fontshare",
+   "name": "Fontshare",
+   "group": "fonts",
+   "logo": null,
+   "site": "https://www.fontshare.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "api\\.fontshare\\.com|cdn\\.fontshare\\.com",
+     "weight": 0.95,
+     "label": "Fontshare host"
+    }
+   ]
+  },
+  {
+   "id": "fontsource",
+   "name": "Fontsource",
+   "group": "fonts",
+   "logo": null,
+   "site": "https://fontsource.org",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "@fontsource(?:-variable)?\\/([\\w-]+)",
+     "weight": 0.95,
+     "extra": "families",
+     "label": "@fontsource package"
+    }
+   ]
+  },
+  {
+   "id": "next-font",
+   "name": "next/font",
+   "group": "fonts",
+   "logo": "nextdotjs",
+   "site": "https://nextjs.org/docs/app/api-reference/components/font",
+   "rules": [
+    {
+     "type": "css",
+     "re": "font-family:\\s*[\"']?__[A-Za-z_]+_[0-9a-f]{6,8}",
+     "weight": 0.9,
+     "label": "hashed next/font family names"
+    },
+    {
+     "type": "class",
+     "re": "^__(?:className|variable)_[0-9a-f]{6,8}$",
+     "min": 1,
+     "weight": 0.9,
+     "label": "__className_* / __variable_* classes"
+    },
+    {
+     "type": "asset",
+     "re": "\\/_next\\/static\\/media\\/[0-9a-f]+-s(?:\\.p)?\\.woff2",
+     "weight": 0.9,
+     "label": "self-hosted next/font files"
+    }
+   ]
+  },
+  {
+   "id": "cloud-typography",
+   "name": "Cloud.typography",
+   "group": "fonts",
+   "logo": null,
+   "site": "https://www.typography.com",
+   "rules": [
+    {
+     "type": "asset",
+     "re": "cloud\\.typography\\.com",
+     "weight": 0.95,
+     "label": "cloud.typography.com"
+    }
+   ]
+  }
+ ]
+}

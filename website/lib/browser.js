@@ -6,15 +6,18 @@
 // launch in local dev. Used by lib/pdf.js and /api/motion so the launch
 // logic lives in one place.
 
+import { browserMemoryArgs } from './ops/limits.js';
+
 export async function getLocalBrowserOptions() {
   if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
     const chromium = (await import('@sparticuz/chromium')).default;
     return {
       executablePath: await chromium.executablePath(),
-      browserArgs: chromium.args,
+      browserArgs: [...chromium.args, ...browserMemoryArgs()],
     };
   }
-  return {};
+  // Bound each renderer's JS heap (the reaper enforces the total per browser).
+  return { browserArgs: browserMemoryArgs() };
 }
 
 export async function getBrowserOptions() {
@@ -26,10 +29,11 @@ export async function getBrowserOptions() {
 }
 
 // Open a browser from options; never let a dead remote browser win.
-export async function openBrowser(chromium, opts) {
+// `launchExtras` (e.g. { proxy }) applies to local launches only.
+export async function openBrowser(chromium, opts, launchExtras = {}) {
   if (opts.wsEndpoint) return chromium.connect(opts.wsEndpoint);
-  if (opts.executablePath) return chromium.launch({ executablePath: opts.executablePath, args: opts.browserArgs || [] });
-  return chromium.launch();
+  if (opts.executablePath) return chromium.launch({ executablePath: opts.executablePath, args: opts.browserArgs || [], ...launchExtras });
+  return chromium.launch(launchExtras);
 }
 
 // A Browserless failure (quota → 401, region down, ws error) should not

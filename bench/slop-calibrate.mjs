@@ -30,7 +30,7 @@ async function read(url) {
       meta: d.meta, colors: { primary: d.colors?.primary, secondary: d.colors?.secondary, accent: d.colors?.accent, all: (d.colors?.all || []).slice(0, 40) },
       typography: { families: d.typography?.families }, gradients: d.gradients, shadows: { values: d.shadows?.values },
       borders: d.borders, sectionRoles: d.sectionRoles, voice: { sampleHeadings: d.voice?.sampleHeadings }, layout: { gridColumns: d.layout?.gridColumns },
-      surface: d.surface, componentAnatomy: d.componentAnatomy, spacing: { base: d.spacing?.base },
+      surface: d.surface, componentAnatomy: d.componentAnatomy, spacing: { base: d.spacing?.base }, slopSignals: d.slopSignals,
     };
     writeFileSync(file, JSON.stringify(slim));
     return slim;

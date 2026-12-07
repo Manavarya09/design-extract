@@ -9,6 +9,23 @@
 import { launchChromium } from './browser.js';
 import { discoverCanonicalPages, collectLinks } from './multipage.js';
 import { synthesizeSite } from './site-synthesis.js';
+import { computeComponentConsistency } from './component-consistency.js';
+import { fetchSitemapUrls, rankSitemapUrls } from './discovery.js';
+
+const CRAWL_CONCURRENCY = 3;
+
+// Run `worker` over `items` with a small pool, keeping result order.
+export async function mapPool(items, limit, worker) {
+  const out = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await worker(items[i], i);
+    }
+  }));
+  return out;
+}
 
 export async function crawlSite({ homepageUrl, homepageDesign, maxPages = 6, extract, crawlerOptions = {}, onProgress }) {
   const browser = await launchChromium({ headless: true });
@@ -26,12 +43,23 @@ export async function crawlSite({ homepageUrl, homepageDesign, maxPages = 6, ext
     await page.waitForLoadState('networkidle').catch(() => {});
     const links = await collectLinks(page).catch(() => []);
     // homepage occupies one slot, so discover up to maxPages-1 more.
-    targets = await discoverCanonicalPages(links, homepageUrl, Math.max(0, maxPages - 1));
+    const want = Math.max(0, maxPages - 1);
+    targets = await discoverCanonicalPages(links, homepageUrl, want);
+    // Nav links alone often miss pages (client-rendered menus, footer-only
+    // sections). Top up from sitemap.xml, spread across site sections.
+    if (targets.length < want) {
+      const have = new Set(targets.map((t) => t.url.replace(/\/$/, '')));
+      const fromMap = rankSitemapUrls(await fetchSitemapUrls(homepageUrl, { requestGuard: crawlerOptions.requestGuard }), homepageUrl, want + have.size)
+        .filter((u) => !have.has(u.replace(/\/$/, '')))
+        .slice(0, want - targets.length);
+      targets.push(...fromMap.map((url) => ({ type: 'sitemap', url, anchor: '' })));
+    }
   } finally {
     await browser.close();
   }
 
-  for (const t of targets) {
+  // Pages are independent, so extract a few at a time (order is preserved).
+  const results = await mapPool(targets, CRAWL_CONCURRENCY, async (t) => {
     onProgress?.(t.url);
     try {
       const design = await extract(t.url, {
@@ -44,15 +72,17 @@ export async function crawlSite({ homepageUrl, homepageDesign, maxPages = 6, ext
         deepInteract: false,
         _skipMultipage: true,
       });
-      pages.push({ url: t.url, type: t.type, design });
+      return { url: t.url, type: t.type, design };
     } catch (e) {
-      pages.push({ url: t.url, type: t.type, error: e.message });
+      return { url: t.url, type: t.type, error: e.message };
     }
-  }
+  });
+  pages.push(...results);
 
   const synthesis = synthesizeSite(pages);
   return {
     ...synthesis,
+    componentConsistency: computeComponentConsistency(pages),
     crawled: pages.map((p) => ({ url: p.url, type: p.type, ok: !!p.design, error: p.error || null })),
   };
 }

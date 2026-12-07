@@ -234,7 +234,7 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
             key={t.key}
             type="button"
             onClick={() => { setActive(t.key); setMode('preview'); }}
-            className={`rv-tab mono ${t.key === active ? 'is-active' : ''}`}
+            className={`rv-tab ${t.key === active ? 'is-active' : ''}`}
           >
             {t.label}
           </button>
@@ -242,10 +242,10 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
       </div>
 
       <div className="rv-toolbar">
-        <div className="rv-filename mono">{activeTab.key}</div>
+        <div className="rv-filename">{activeTab.key}</div>
         <div className="rv-toolbar-actions">
           {hasPreview && (
-            <div className="rv-toggle mono">
+            <div className="rv-toggle">
               <button
                 type="button"
                 className={mode === 'source' ? 'is-active' : ''}
@@ -262,10 +262,10 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
               </button>
             </div>
           )}
-          <button type="button" onClick={copy} className="rv-btn mono">
+          <button type="button" onClick={copy} className="rv-btn">
             {copied ? 'Copied' : 'Copy'}
           </button>
-          <button type="button" onClick={downloadFile} className="rv-btn mono">
+          <button type="button" onClick={downloadFile} className="rv-btn">
             Download
           </button>
         </div>
@@ -283,20 +283,19 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
             loading="lazy"
           />
         ) : (
-          <pre className="rv-pre mono">{content}</pre>
+          <pre className="rv-pre">{content}</pre>
         )}
       </div>
 
       <div className="rv-footer">
-        <div className="mono" style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: '0.04em' }}>
-          {Object.keys(files).length} files extracted · {tabs.length} previewable here
+        <div className="rv-count">
+          {Object.keys(files).length} files extracted, {tabs.length} previewable here
         </div>
         <button
           type="button"
           onClick={onDownloadZip}
           disabled={downloadBusy}
-          className="cta"
-          style={{ fontSize: 13 }}
+          className="rv-zip"
         >
           {downloadBusy ? 'Zipping…' : 'Download all (.zip)'}
         </button>
@@ -304,165 +303,85 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
 
       <style jsx>{`
         .rv {
-          margin-top: var(--r6);
-          border: var(--hair);
-          background: var(--paper);
-          /* Force left alignment — the home hero uses text-align: center
-             which would otherwise center each YAML line and push the
-             markdown article into a half-width column. */
+          margin-top: 24px;
+          border-radius: var(--radius-lg);
+          background: var(--surface);
+          overflow: hidden;
+          /* Force left alignment: the home hero centres text, which would
+             otherwise centre each YAML line. */
           text-align: left;
         }
-        .rv-tabs {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0;
-          border-bottom: var(--hair);
-          background: var(--paper-2);
-        }
+        .rv-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 16px 0; }
         .rv-tab {
-          padding: 12px 16px;
-          font-size: 11px;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
-          color: var(--ink-2);
-          background: transparent;
-          border: 0;
-          border-right: 1px solid var(--paper-3);
+          height: 34px; padding: 0 14px;
+          font-size: 12.5px; font-weight: 500;
+          color: var(--fg-2);
+          background: var(--raised);
+          border: 0; border-radius: 999px;
           cursor: pointer;
-          transition: color 120ms ease, background 120ms ease;
+          transition: color .15s, background .15s;
         }
-        .rv-tab:hover { color: var(--ink); }
-        .rv-tab.is-active {
-          color: var(--ink);
-          background: var(--paper);
-          box-shadow: inset 0 -2px 0 0 var(--accent);
-        }
-        .rv-toolbar {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 10px 16px;
-          gap: 16px;
-          border-bottom: 1px solid var(--paper-3);
-          flex-wrap: wrap;
-        }
-        .rv-filename {
-          font-size: 12px;
-          color: var(--ink-3);
-          letter-spacing: 0.04em;
-          word-break: break-all;
-        }
-        .rv-toolbar-actions {
-          display: flex;
-          gap: 8px;
-          align-items: center;
-        }
-        .rv-toggle {
-          display: inline-flex;
-          border: 1px solid var(--paper-3);
-        }
-        .rv-toggle button {
-          padding: 6px 12px;
-          font-size: 11px;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: var(--ink-3);
-          background: transparent;
-          border: 0;
-          cursor: pointer;
-        }
-        .rv-toggle button.is-active {
-          background: var(--ink);
-          color: var(--paper);
-        }
-        .rv-btn {
-          padding: 6px 12px;
-          font-size: 11px;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: var(--ink);
-          background: var(--paper);
-          border: 1px solid var(--ink);
-          cursor: pointer;
-          transition: background 120ms ease, color 120ms ease;
-        }
-        .rv-btn:hover { background: var(--ink); color: var(--paper); }
-        .rv-content {
-          max-height: 600px;
-          overflow: auto;
-        }
-        .rv-pre {
-          margin: 0;
-          padding: 20px;
-          font-size: 12.5px;
-          line-height: 1.7;
-          background: var(--ink);
-          color: var(--paper);
-          white-space: pre;
-          tab-size: 2;
-        }
-        .rv-frame {
-          display: block;
-          width: 100%;
-          height: 600px;
-          border: 0;
-          background: #fff;
-        }
-        .rv-footer {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 12px 16px;
-          border-top: var(--hair);
-          flex-wrap: wrap;
-          gap: 12px;
-        }
+        .rv-tab:hover { color: var(--fg); background: var(--purple-tint); }
+        .rv-tab.is-active { color: #fff; background: var(--navy); }
+        .rv-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; gap: 12px 16px; flex-wrap: wrap; }
+        .rv-filename { font-size: 13px; color: var(--fg-2); word-break: break-all; }
+        .rv-toolbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .rv-toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--raised); }
+        .rv-toggle button { height: 30px; padding: 0 14px; font: 600 13px/1 var(--ff-sans); color: var(--fg-2); background: transparent; border: 0; border-radius: 999px; cursor: pointer; }
+        .rv-toggle button.is-active { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(28,31,59,0.12); }
+        .rv-btn { height: 34px; padding: 0 16px; font: 600 13px/1 var(--ff-sans); color: var(--fg); background: var(--raised); border: 0; border-radius: 999px; cursor: pointer; transition: background .15s; }
+        .rv-btn:hover { background: var(--lime); }
+        .rv-content { max-height: 600px; overflow: auto; margin: 0 12px; border-radius: 16px; background: var(--navy); }
+        .rv-pre { margin: 0; padding: 20px; font-size: 12.5px; line-height: 1.7; background: var(--navy); color: #e6e7f2; white-space: pre; tab-size: 2; }
+        .rv-frame { display: block; width: 100%; height: 600px; border: 0; background: #fff; }
+        .rv-footer { display: flex; justify-content: space-between; align-items: center; padding: 16px; flex-wrap: wrap; gap: 12px; }
+        .rv-count { font-size: 14px; color: var(--fg-2); }
+        .rv-zip { height: 44px; padding: 0 22px; border-radius: 999px; background: var(--navy); color: #fff; font: 600 14px/1 var(--ff-sans); cursor: pointer; transition: background .15s; }
+        .rv-zip:hover:not(:disabled) { background: var(--navy-2); }
+        .rv-zip:disabled { opacity: .7; cursor: progress; }
 
         .md-doc {
           padding: 32px clamp(20px, 4vw, 48px);
           font-size: 15px;
           line-height: 1.65;
-          color: var(--ink);
-          max-width: 72ch;
+          color: var(--fg);
+          max-width: 51.84em;
           margin: 0 auto; /* centre the reading column inside the full-width viewer */
         }
         .md-doc :global(.md-front-matter) {
           margin: 0 0 24px;
           padding: 16px 20px;
-          background: var(--paper-2);
-          border-left: 2px solid var(--accent);
+          background: var(--raised);
+          border-radius: 12px;
           font-family: var(--font-mono);
-          font-size: 11.5px;
+          font-size: 12px;
           line-height: 1.7;
-          color: var(--ink-2);
+          color: var(--fg-2);
           white-space: pre;
           overflow-x: auto;
         }
         .md-doc :global(.md-h1) {
-          font-family: var(--font-display);
           font-size: clamp(28px, 4vw, 40px);
           letter-spacing: -0.025em;
           line-height: 1.05;
           margin: 32px 0 16px;
-          font-weight: 500;
+          font-weight: 800;
         }
         .md-doc :global(.md-h1:first-child) { margin-top: 0; }
         .md-doc :global(.md-h2) {
-          font-family: var(--font-display);
           font-size: clamp(22px, 3vw, 28px);
           letter-spacing: -0.02em;
           line-height: 1.1;
           margin: 28px 0 12px;
-          font-weight: 500;
+          font-weight: 700;
           padding-bottom: 8px;
-          border-bottom: 1px solid var(--paper-3);
+          border-bottom: 1px solid var(--hairline);
         }
         .md-doc :global(.md-h3) {
-          font-family: var(--font-display);
           font-size: 19px;
           letter-spacing: -0.01em;
           margin: 24px 0 10px;
-          font-weight: 500;
+          font-weight: 700;
         }
         .md-doc :global(.md-h4) { font-size: 16px; margin: 20px 0 8px; font-weight: 600; }
         .md-doc :global(.md-p) { margin: 0 0 14px; }
@@ -470,23 +389,23 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
         .md-doc :global(.md-h1 em),
         .md-doc :global(.md-h2 em),
         .md-doc :global(.md-h3 em) {
-          font-family: var(--font-display);
           font-style: italic;
-          color: var(--accent);
+          color: var(--purple-ink);
         }
         .md-doc :global(.md-inline-code) {
           font-family: var(--font-mono);
           font-size: 0.88em;
-          background: var(--paper-2);
+          background: var(--raised);
           padding: 1px 6px;
-          border-radius: 2px;
-          color: var(--ink);
+          border-radius: 6px;
+          color: var(--fg);
         }
         .md-doc :global(.md-code-block) {
           margin: 16px 0;
           padding: 16px 20px;
-          background: var(--ink);
-          color: var(--paper);
+          background: var(--navy);
+          border-radius: 14px;
+          color: #e6e7f2;
           font-family: var(--font-mono);
           font-size: 12.5px;
           line-height: 1.65;
@@ -496,15 +415,14 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
         .md-doc :global(.md-blockquote) {
           margin: 16px 0;
           padding: 4px 16px;
-          border-left: 2px solid var(--accent);
-          font-family: var(--font-display);
+          border-left: 3px solid var(--purple-soft);
           font-style: italic;
           font-size: 17px;
-          color: var(--ink-2);
+          color: var(--fg-2);
         }
         .md-doc :global(.md-hr) {
           border: 0;
-          border-top: 1px solid var(--paper-3);
+          border-top: 1px solid var(--hairline);
           margin: 24px 0;
         }
         .md-doc :global(.md-ul),
@@ -523,18 +441,15 @@ export default function ResultViewer({ files, onDownloadZip, downloadBusy }) {
         .md-doc :global(.md-table th),
         .md-doc :global(.md-table td) {
           padding: 8px 12px;
-          border-bottom: 1px solid var(--paper-3);
+          border-bottom: 1px solid var(--hairline);
           text-align: left;
           vertical-align: top;
         }
         .md-doc :global(.md-table th) {
-          font-family: var(--font-mono);
-          font-size: 10.5px;
-          letter-spacing: 0.1em;
-          text-transform: uppercase;
-          color: var(--ink-2);
-          font-weight: 500;
-          border-bottom: 2px solid var(--ink);
+          font-size: 12.5px;
+          color: var(--fg-3);
+          font-weight: 600;
+          border-bottom: 1px solid var(--hairline-2);
         }
         .md-doc :global(.md-table tr:last-child td) { border-bottom: 0; }
         .md-doc :global(.md-table code.md-inline-code) { font-size: 11.5px; }

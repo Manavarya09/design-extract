@@ -1,0 +1,67 @@
+{
+  "name": "Toast in",
+  "component": "Toast",
+  "group": "Sheets and toasts",
+  "no": 66,
+  "summary": "A toast slides in from its edge, from its own height away, with a fade, and leaves the same way in half the time. CSS only.",
+  "access": "A polite status region that is always in the page, so the toast is announced when it arrives. It never takes focus; its buttons are reached with Tab. Its lifetime waits while the pointer or focus is on it.",
+  "reduced": "It fades in and out in place, in 150ms at most, and does not slide.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "its own height below, opacity 0", "authority": "Sonner's toast: 400ms on the CSS ease curve, from 100% of its height" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": "$exitDuration", "easing": "$easing", "from": "in place, opacity 1", "authority": "Sonner removes a toast 200ms after it is dismissed; half the entrance, since the person has already moved on" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 100, "max": 1000, "step": 10, "default": 400 },
+    { "prop": "exitDuration", "label": "Exit, ms", "type": "range", "min": 50, "max": 1000, "step": 10, "default": 200 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "ease", "options": "EASINGS" }
+  ],
+  "code": {
+    "css": [
+      ".toast {",
+      "  transition: translate {{duration}}ms {{easing}}, opacity {{duration}}ms {{easing}};",
+      "}",
+      "@starting-style {",
+      "  .toast { translate: 0 100%; opacity: 0; }",
+      "}",
+      "/* Set data-state=\"closed\", then remove it when the transition ends. */",
+      ".toast[data-state=\"closed\"] {",
+      "  translate: 0 100%;",
+      "  opacity: 0;",
+      "  transition-duration: {{exitDuration}}ms;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .toast, .toast[data-state=\"closed\"] { translate: none; transition-duration: 150ms; }",
+      "  @starting-style { .toast { translate: none; } }",
+      "}"
+    ],
+    "motion": [
+      "<div role=\"status\" aria-live=\"polite\">",
+      "  <AnimatePresence>",
+      "    {open && (",
+      "      <motion.div",
+      "        initial={{ y: \"100%\", opacity: 0 }}",
+      "        animate={{ y: 0, opacity: 1, transition: { duration: {{duration|s}}, ease: {{easing|motion}} } }}",
+      "        exit={{ y: \"100%\", opacity: 0, transition: { duration: {{exitDuration|s}}, ease: {{easing|motion}} } }}",
+      "      />",
+      "    )}",
+      "  </AnimatePresence>",
+      "</div>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0)",
+      "",
+      "// show",
+      "shown.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "// dismiss",
+      "shown.value = withTiming(0, { duration: {{exitDuration}}, easing: {{easing|rn}} })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  opacity: shown.value,",
+      "  transform: [{ translateY: (1 - shown.value) * height }],",
+      "}))"
+    ]
+  }
+}

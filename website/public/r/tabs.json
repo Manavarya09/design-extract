@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Tabs in three looks: an underlined row, a segmented control and a vertical list. A tab can carry an icon and a count that inverts when the tab is open.",
+  "author": "designlang <https://designlang.app>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/tabs.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/tabs.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Tabs as TabsPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang UI: tabs.\n// Built on Radix Tabs (MIT); styling and composition written for the library.\n// Three looks: an underlined row, a segmented control (\"pills\") and a\n// vertical list. A tab can carry a count, which inverts when its tab is open.\n\nexport type TabsVariant = \"underline\" | \"pills\" | \"vertical\"\n\nconst VariantContext = React.createContext<TabsVariant>(\"underline\")\n\nexport type TabsProps = Omit<\n  React.ComponentProps<typeof TabsPrimitive.Root>,\n  \"orientation\"\n> & {\n  /** `vertical` also switches the arrow keys to up and down. */\n  variant?: TabsVariant\n}\n\nexport function Tabs({ variant = \"underline\", className, ...props }: TabsProps) {\n  return (\n    <VariantContext.Provider value={variant}>\n      <TabsPrimitive.Root\n        data-slot=\"tabs\"\n        data-variant={variant}\n        orientation={variant === \"vertical\" ? \"vertical\" : \"horizontal\"}\n        className={cn(\n          \"min-w-0\",\n          variant === \"vertical\" && \"flex items-start gap-5 sm:gap-8\",\n          className\n        )}\n        {...props}\n      />\n    </VariantContext.Provider>\n  )\n}\n\nconst lists: Record<TabsVariant, string> = {\n  // The hairline is an inset shadow so the open tab's rule can sit on it\n  // while the row still scrolls sideways on a narrow screen.\n  underline:\n    \"flex gap-6 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-border)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden\",\n  pills:\n    \"inline-flex max-w-full gap-1 overflow-x-auto rounded-button border border-border bg-card p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden\",\n  vertical: \"flex shrink-0 flex-col gap-1 border-l border-border\",\n}\n\nexport function TabsList({\n  className,\n  ...props\n}: React.ComponentProps<typeof TabsPrimitive.List>) {\n  const variant = React.useContext(VariantContext)\n  return (\n    <TabsPrimitive.List\n      data-slot=\"tabs-list\"\n      className={cn(lists[variant], className)}\n      {...props}\n    />\n  )\n}\n\nconst triggerBase =\n  \"group/tab relative inline-flex shrink-0 cursor-pointer items-center gap-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0\"\n\nconst triggers: Record<TabsVariant, string> = {\n  underline:\n    \"h-11 border-b-2 border-transparent px-0.5 focus-visible:-outline-offset-2 data-[state=active]:border-foreground\",\n  pills:\n    \"h-8 flex-1 justify-center rounded-button border border-transparent px-3 focus-visible:outline-offset-0 data-[state=active]:border-border data-[state=active]:bg-background data-[state=active]:shadow-sm\",\n  vertical:\n    \"-ml-px h-9 justify-between border-l-2 border-transparent pr-2 pl-3.5 text-left focus-visible:outline-offset-2 data-[state=active]:border-foreground\",\n}\n\nexport type TabsTriggerProps = React.ComponentProps<\n  typeof TabsPrimitive.Trigger\n> & {\n  /** A number set after the label: unread notes, open forms and so on. */\n  count?: number | string\n  icon?: React.ReactNode\n}\n\nexport function TabsTrigger({\n  count,\n  icon,\n  className,\n  children,\n  ...props\n}: TabsTriggerProps) {\n  const variant = React.useContext(VariantContext)\n  return (\n    <TabsPrimitive.Trigger\n      data-slot=\"tabs-trigger\"\n      className={cn(triggerBase, triggers[variant], className)}\n      {...props}\n    >\n      <span className=\"inline-flex items-center gap-2\">\n        {icon}\n        {children}\n      </span>\n      {count !== undefined ? (\n        <span\n          data-slot=\"tabs-count\"\n          className=\"inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-border px-1.5 text-[0.6875rem] leading-none font-medium tabular-nums text-muted-foreground group-data-[state=active]/tab:border-foreground group-data-[state=active]/tab:bg-foreground group-data-[state=active]/tab:text-background\"\n        >\n          {count}\n        </span>\n      ) : null}\n    </TabsPrimitive.Trigger>\n  )\n}\n\nexport function TabsContent({\n  className,\n  ...props\n}: React.ComponentProps<typeof TabsPrimitive.Content>) {\n  return (\n    <TabsPrimitive.Content\n      data-slot=\"tabs-content\"\n      className={cn(\n        \"min-w-0 flex-1 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Navigation",
+    "client": true
+  }
+}

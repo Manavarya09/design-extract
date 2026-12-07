@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-ease-out",
+  "type": "registry:ui",
+  "title": "Ease out",
+  "description": "The curve for anything arriving or answering the user: it sets off at full speed and slows to a stop. Shown on a marker and on a toast that rises into place.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/motion/ease-out.tsx",
+      "type": "registry:component",
+      "target": "@components/motion/ease-out.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang motion: Ease out.\n// Written for the library; no third-party code.\n// A wrapper for anything that arrives or answers the user. While `show` is\n// false its children wait a little way off; when it turns true they travel\n// home on an ease-out curve: fast at once, so the answer is felt on the same\n// frame, then slowing to a stop. It is one CSS transition on translate and\n// opacity, so turning `show` off mid-flight turns the children round from\n// where they are. They leave on the same curve in three quarters of the time.\n// With reduced motion nothing travels: a fading wrapper fades in place in\n// 150ms or less, and one that does not fade is simply there.\n\nexport type EaseOutProps = {\n  /** True: the children are home. False: they wait `distance` away. */\n  show: boolean\n  /** Milliseconds to arrive. 150 to 250 suits most interface. */\n  duration?: number\n  /** Milliseconds to leave. Three quarters of the arrival unless you say. */\n  exitDuration?: number\n  /** The curve, as CSS. An ease-out: it should start fast. */\n  easing?: string\n  /** How far off the children wait: pixels, or any CSS length. */\n  distance?: number | string\n  /** The direction of travel. */\n  axis?: \"x\" | \"y\"\n  /** Fade as well as travel, and be hidden while away. */\n  fade?: boolean\n  children?: React.ReactNode\n  className?: string\n}\n\nexport function EaseOut({\n  show,\n  duration = 200,\n  exitDuration,\n  easing = \"cubic-bezier(0, 0, 0, 1)\",\n  distance = 16,\n  axis = \"y\",\n  fade = true,\n  children,\n  className,\n}: EaseOutProps) {\n  const away = typeof distance === \"number\" ? `${distance}px` : distance\n  return (\n    <div\n      data-state={show ? \"shown\" : \"away\"}\n      data-motion-track=\"\"\n      style={\n        {\n          \"--mo-duration\": `${duration}ms`,\n          \"--mo-exit\": `${exitDuration ?? Math.round(duration * 0.75)}ms`,\n          \"--mo-easing\": easing,\n          \"--mo-away\": axis === \"x\" ? `${away} 0` : `0 ${away}`,\n        } as React.CSSProperties\n      }\n      className={cn(\n        // Away: where it waits, and how long leaving takes.\n        \"transition-[translate,opacity,visibility] duration-(--mo-exit) ease-(--mo-easing) data-[state=away]:[translate:var(--mo-away)]\",\n        // Home: how long arriving takes.\n        \"data-[state=shown]:duration-(--mo-duration)\",\n        fade\n          ? \"data-[state=away]:invisible data-[state=away]:opacity-0 motion-reduce:transition-[opacity,visibility] motion-reduce:ease-linear motion-reduce:[transition-duration:min(var(--mo-exit),150ms)]! motion-reduce:[translate:none]!\"\n          : \"motion-reduce:transition-none\",\n        className\n      )}\n    >\n      {children}\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "categories": [
+    "motion"
+  ],
+  "meta": {
+    "group": "Curves and springs",
+    "client": true
+  }
+}

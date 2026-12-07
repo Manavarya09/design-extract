@@ -1,0 +1,110 @@
+# Runs on the Oracle VM from website/server/. Use ./deploy.sh to ship updates
+# (blue/green for the api); `docker compose up -d` also works for a first start.
+#
+# The api exists twice, api-blue and api-green. One is live (caddy/upstream.caddy
+# points at it); a deploy builds the new image, starts the idle colour, waits
+# for /api/ready, flips Caddy over and drains the old one. .env (ACTIVE and
+# API_IMAGE_* are written there by deploy.sh) holds each colour's image tag and which one is live.
+
+x-logging: &logging
+  # Docker rotates the JSON logs: 5 files of 10 MB per container.
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-api: &api
+  env_file: .env
+  environment:
+    MAX_INTERACTIVE: "${MAX_INTERACTIVE:-2}"
+    SERVICE_NAME: api
+  volumes:
+    - data:/data
+  restart: unless-stopped
+  # Chromium needs more shared memory than Docker's 64 MB default.
+  shm_size: 1gb
+  mem_limit: 8g
+  # Time to drain in-flight runs (DRAIN_TIMEOUT_MS, 60 s) and refund the rest.
+  stop_grace_period: 75s
+  logging: *logging
+  healthcheck:
+    test: ["CMD", "node", "server/healthcheck.mjs", "api"]
+    interval: 15s
+    timeout: 6s
+    retries: 3
+    start_period: 90s
+
+services:
+  api-blue:
+    <<: *api
+    build:
+      context: ../..
+      dockerfile: website/server/Dockerfile
+    image: ${API_IMAGE_BLUE:-designlang-api:blue}
+
+  api-green:
+    <<: *api
+    image: ${API_IMAGE_GREEN:-designlang-api:green}
+    # Only started by deploy.sh (naming a service enables its profile).
+    profiles: ["green"]
+
+  # The worker: claims due monitors from Postgres, extracts, diffs, confirms
+  # changes and sends alert emails (and Slack). The same loop also runs the
+  # Agency bulk queue, Deep Crawl jobs (priority lanes), Design Time Machine
+  # histories, and the daily jobs (digest, Competitor Watch digests, the
+  # Monday weekly report, sweeps). Its own container, so a wedged Chromium
+  # here can't take the API down (and the other way round). It reads the same
+  # .env, so AGENCY_SECRET and INTEGRATIONS_SECRET must be set here too.
+  worker:
+    image: ${API_IMAGE_WORKER:-designlang-api:blue}
+    command: ["node", "worker/index.mjs"]
+    working_dir: /app/website
+    env_file: .env
+    environment:
+      WORKER_CONCURRENCY: "${WORKER_CONCURRENCY:-1}"
+      SERVICE_NAME: worker
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    shm_size: 1gb
+    mem_limit: 6g
+    # Let running jobs finish (WORKER_DRAIN_MS, 60 s), then refund the rest. A Deep
+    # Crawl or history that is cut off is picked up again from its lease.
+    stop_grace_period: 75s
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "node", "server/healthcheck.mjs", "worker"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 120s
+
+  # Nightly pg_dump of the Supabase database to /data/backups (see backup.sh).
+  backup:
+    image: postgres:17-alpine
+    entrypoint: ["sh", "/backup.sh", "loop"]
+    env_file: .env
+    volumes:
+      - data:/data
+      - ./backup.sh:/backup.sh:ro
+    restart: unless-stopped
+    mem_limit: 512m
+    logging: *logging
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # A directory, so deploy.sh can rewrite upstream.caddy and reload.
+      - ./caddy:/etc/caddy/conf.d:ro
+      - caddy_data:/data
+    restart: unless-stopped
+    mem_limit: 256m
+    logging: *logging
+
+volumes:
+  data:
+  caddy_data:

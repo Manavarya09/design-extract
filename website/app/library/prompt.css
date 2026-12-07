@@ -1,0 +1,18 @@
+/* "Copy prompt" on a library item's page. */
+.lb-prompt { margin: 0 0 22px; }
+.lb-prompt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 46px; padding: 0 20px; border: 0; background: #d4f56b; color: #0a0a0a; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.lb-prompt-btn:hover { background: #e0fb85; }
+.lb-prompt-btn:active { background: #c5ea55; }
+.lb-prompt-btn:focus-visible { outline: 3px solid var(--fg-1, currentColor); outline-offset: 3px; }
+.lb-prompt-note { margin: 10px 0 0; color: var(--fg-2); font-size: 14px; line-height: 1.5; }
+.lb-prompt-read { margin-top: 8px; font-size: 14px; }
+.lb-prompt-read summary { cursor: pointer; color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; }
+.lb-prompt-read summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.lb-prompt-read pre { max-height: 360px; margin: 10px 0 0; padding: 14px; overflow: auto; border: 1px solid var(--navy-line); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lb-prompt-read p { margin: 8px 0 0; }
+.lb-prompt-read a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* In the item page's single column: the button keeps its own width. */
+.lb-ask { margin: 28px 0 0; max-width: 620px; }
+.lb-ask .lb-prompt { margin: 0; }
+.lb-ask .lb-prompt-btn { width: auto; min-width: 220px; }

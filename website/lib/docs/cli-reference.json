@@ -1,0 +1,2112 @@
+{
+  "source": "bin/design-extract.js",
+  "version": "13.4.0",
+  "root": {
+    "name": "designlang",
+    "description": "Extract the complete design language from any website",
+    "arguments": [
+      {
+        "name": "url",
+        "required": true,
+        "variadic": false,
+        "description": "URL to extract design language from"
+      }
+    ],
+    "options": [
+      {
+        "flags": "-o, --out <dir>",
+        "short": "-o",
+        "long": "--out",
+        "arg": "dir",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "output directory",
+        "default": "./design-extract-output"
+      },
+      {
+        "flags": "-n, --name <name>",
+        "short": "-n",
+        "long": "--name",
+        "arg": "name",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "output file prefix (default: derived from URL)"
+      },
+      {
+        "flags": "-w, --width <px>",
+        "short": "-w",
+        "long": "--width",
+        "arg": "px",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "viewport width",
+        "default": 1280
+      },
+      {
+        "flags": "--height <px>",
+        "short": null,
+        "long": "--height",
+        "arg": "px",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "viewport height",
+        "default": 800
+      },
+      {
+        "flags": "--wait <ms>",
+        "short": null,
+        "long": "--wait",
+        "arg": "ms",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "wait after page load (ms)",
+        "default": 0
+      },
+      {
+        "flags": "--dark",
+        "short": null,
+        "long": "--dark",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "also extract dark mode styles"
+      },
+      {
+        "flags": "--depth <n>",
+        "short": null,
+        "long": "--depth",
+        "arg": "n",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "number of internal pages to also crawl",
+        "default": 0
+      },
+      {
+        "flags": "--screenshots",
+        "short": null,
+        "long": "--screenshots",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "capture component screenshots"
+      },
+      {
+        "flags": "--framework <type>",
+        "short": null,
+        "long": "--framework",
+        "arg": "type",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "generate framework theme (react, shadcn, vue, svelte)"
+      },
+      {
+        "flags": "--responsive",
+        "short": null,
+        "long": "--responsive",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "capture design at multiple breakpoints"
+      },
+      {
+        "flags": "--interactions",
+        "short": null,
+        "long": "--interactions",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "capture hover/focus/active states"
+      },
+      {
+        "flags": "--deep-interact",
+        "short": null,
+        "long": "--deep-interact",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "auto-interact pass: scroll, open menus/modals/accordions, hover CTAs (implies --interactions)"
+      },
+      {
+        "flags": "--motion-runtime",
+        "short": null,
+        "long": "--motion-runtime",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "capture motion at runtime via document.getAnimations() — real durations, choreography/stagger, scroll recipes (Motion v3)"
+      },
+      {
+        "flags": "--full",
+        "short": null,
+        "long": "--full",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "enable all extra captures (screenshots, responsive, interactions, deep-interact)"
+      },
+      {
+        "flags": "--cookie <cookies...>",
+        "short": null,
+        "long": "--cookie",
+        "arg": "cookies",
+        "required": true,
+        "variadic": true,
+        "negated": false,
+        "description": "cookies for authenticated pages (name=value)"
+      },
+      {
+        "flags": "--cookie-file <path>",
+        "short": null,
+        "long": "--cookie-file",
+        "arg": "path",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "load cookies from JSON, Playwright storageState, or Netscape cookies.txt"
+      },
+      {
+        "flags": "--header <headers...>",
+        "short": null,
+        "long": "--header",
+        "arg": "headers",
+        "required": true,
+        "variadic": true,
+        "negated": false,
+        "description": "custom headers (name:value)"
+      },
+      {
+        "flags": "--user-agent <ua>",
+        "short": null,
+        "long": "--user-agent",
+        "arg": "ua",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "override the browser User-Agent string"
+      },
+      {
+        "flags": "--insecure",
+        "short": null,
+        "long": "--insecure",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "ignore HTTPS/SSL certificate errors (self-signed, dev, proxies)"
+      },
+      {
+        "flags": "--ignore <selectors...>",
+        "short": null,
+        "long": "--ignore",
+        "arg": "selectors",
+        "required": true,
+        "variadic": true,
+        "negated": false,
+        "description": "CSS selectors to remove before extraction"
+      },
+      {
+        "flags": "--ignore-widgets",
+        "short": null,
+        "long": "--ignore-widgets",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "Also ignore a curated list of third-party widgets (Intercom, Drift, HubSpot chat, cookie banners, reCAPTCHA, etc.)  See `designlang widgets`."
+      },
+      {
+        "flags": "--storybook",
+        "short": null,
+        "long": "--storybook",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "Emit a runnable Storybook project (stories/, .storybook/, package.json) alongside the extraction"
+      },
+      {
+        "flags": "--selector <css>",
+        "short": null,
+        "long": "--selector",
+        "arg": "css",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "only extract design from elements matching this CSS selector (e.g. \".pricing-card\")"
+      },
+      {
+        "flags": "--system-chrome",
+        "short": null,
+        "long": "--system-chrome",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "use the system Chrome install instead of the bundled Chromium (skips the 150MB Playwright download)"
+      },
+      {
+        "flags": "--tokens-legacy",
+        "short": null,
+        "long": "--tokens-legacy",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "Emit pre-v7 flat token JSON (backward compat)"
+      },
+      {
+        "flags": "--platforms <csv>",
+        "short": null,
+        "long": "--platforms",
+        "arg": "csv",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "Additional platforms: web,ios,android,flutter,wordpress,all (web is always emitted)",
+        "default": "web"
+      },
+      {
+        "flags": "--emit-agent-rules",
+        "short": null,
+        "long": "--emit-agent-rules",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "Emit Cursor/Claude Code/generic agent rules"
+      },
+      {
+        "flags": "--smart",
+        "short": null,
+        "long": "--smart",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "use optional LLM fallback when heuristic classifiers have low confidence (supports ATLASCLOUD_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY)"
+      },
+      {
+        "flags": "--pages <n>",
+        "short": null,
+        "long": "--pages",
+        "arg": "n",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "crawl N canonical pages (pricing/docs/blog/about/product) in addition to the homepage"
+      },
+      {
+        "flags": "--no-prompts",
+        "short": null,
+        "long": "--no-prompts",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": true,
+        "description": "skip writing the prompt-pack directory"
+      },
+      {
+        "flags": "--no-design-md",
+        "short": null,
+        "long": "--no-design-md",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": true,
+        "description": "skip writing the agent-native DESIGN.md (single-file, 8-section, YAML front matter)"
+      },
+      {
+        "flags": "--no-credit",
+        "short": null,
+        "long": "--no-credit",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": true,
+        "description": "leave the one-line \"Measured with designlang\" credit out of DESIGN.md and the Tailwind files"
+      },
+      {
+        "flags": "--responsive-shots",
+        "short": null,
+        "long": "--responsive-shots",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "capture full-page PNGs at 4 breakpoints × (light,dark)"
+      },
+      {
+        "flags": "--perf",
+        "short": null,
+        "long": "--perf",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "measure Core Web Vitals + bundle profile (LCP/CLS/INP, JS/CSS/font/img bytes, third-party count)"
+      },
+      {
+        "flags": "--palette <n>",
+        "short": null,
+        "long": "--palette",
+        "arg": "n",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "compress the extracted palette to N perceptually distinct colours via LAB-space k-means (default: emit every unique colour)"
+      },
+      {
+        "flags": "--pdf",
+        "short": null,
+        "long": "--pdf",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "also render a print-ready brand-book PDF (chapter bookmarks, running footer, embedded tokens)"
+      },
+      {
+        "flags": "--paper <size>",
+        "short": null,
+        "long": "--paper",
+        "arg": "size",
+        "required": true,
+        "variadic": false,
+        "negated": false,
+        "description": "PDF paper size when --pdf is set: a4 | letter | tabloid",
+        "default": "a4"
+      },
+      {
+        "flags": "--landscape",
+        "short": null,
+        "long": "--landscape",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "PDF landscape orientation when --pdf is set"
+      },
+      {
+        "flags": "--json",
+        "short": null,
+        "long": "--json",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "output raw JSON to stdout (for CI/CD)"
+      },
+      {
+        "flags": "--json-pretty",
+        "short": null,
+        "long": "--json-pretty",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "output formatted JSON to stdout"
+      },
+      {
+        "flags": "--no-history",
+        "short": null,
+        "long": "--no-history",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": true,
+        "description": "skip saving to history"
+      },
+      {
+        "flags": "--verbose",
+        "short": null,
+        "long": "--verbose",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "show detailed progress"
+      },
+      {
+        "flags": "-q, --quiet",
+        "short": "-q",
+        "long": "--quiet",
+        "arg": null,
+        "required": false,
+        "variadic": false,
+        "negated": false,
+        "description": "suppress output except file paths"
+      }
+    ],
+    "usage": "designlang <url> [options]"
+  },
+  "commands": [
+    {
+      "name": "diff",
+      "description": "Compare design languages of two websites",
+      "arguments": [
+        {
+          "name": "urlA",
+          "required": true,
+          "variadic": false
+        },
+        {
+          "name": "urlB",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-diff-output"
+        }
+      ],
+      "usage": "designlang diff <urlA> <urlB> [options]"
+    },
+    {
+      "name": "history",
+      "description": "View design history for a website",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [],
+      "usage": "designlang history <url>"
+    },
+    {
+      "name": "brands",
+      "description": "Compare design languages across multiple brands",
+      "arguments": [
+        {
+          "name": "urls",
+          "required": true,
+          "variadic": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-brands-output"
+        },
+        {
+          "flags": "-q, --quiet",
+          "short": "-q",
+          "long": "--quiet",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "suppress output except file paths"
+        }
+      ],
+      "usage": "designlang brands <urls...> [options]"
+    },
+    {
+      "name": "sync",
+      "description": "Sync local design tokens with a live website",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "directory with token files to update",
+          "default": "."
+        }
+      ],
+      "usage": "designlang sync <url> [options]"
+    },
+    {
+      "name": "clone",
+      "description": "Generate a working Next.js starter from a site's design",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory (default: ./cloned-design)"
+        },
+        {
+          "flags": "--fidelity",
+          "short": null,
+          "long": "--fidelity",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "after generating, measure token-fidelity vs the live site and write FIDELITY.md + a correction plan into the clone"
+        },
+        {
+          "flags": "--system-chrome",
+          "short": null,
+          "long": "--system-chrome",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "use the system Chrome install instead of bundled Chromium"
+        }
+      ],
+      "usage": "designlang clone <url> [options]"
+    },
+    {
+      "name": "site",
+      "description": "Crawl a whole site and synthesize one canonical design system across all pages",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-extract-output"
+        },
+        {
+          "flags": "--max-pages <n>",
+          "short": null,
+          "long": "--max-pages",
+          "arg": "n",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "max pages to crawl, including the homepage",
+          "default": 6
+        },
+        {
+          "flags": "--name <name>",
+          "short": null,
+          "long": "--name",
+          "arg": "name",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output filename prefix"
+        }
+      ],
+      "usage": "designlang site <url> [options]"
+    },
+    {
+      "name": "watch",
+      "description": "Monitor a site for design changes",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--interval <minutes>",
+          "short": null,
+          "long": "--interval",
+          "arg": "minutes",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "check interval in minutes",
+          "default": 60
+        }
+      ],
+      "usage": "designlang watch <url> [options]"
+    },
+    {
+      "name": "score",
+      "description": "Score a website's design system quality",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [],
+      "usage": "designlang score <url>"
+    },
+    {
+      "name": "slop",
+      "description": "Score how generic a page looks: the known AI-design tells, each with what was measured and where",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--brand <file>",
+          "short": null,
+          "long": "--brand",
+          "arg": "file",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "also score how close the page is to a brand (DESIGN.md, DTCG tokens JSON, or { colors, fonts, radii } JSON)"
+        },
+        {
+          "flags": "--json",
+          "short": null,
+          "long": "--json",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "emit machine-readable JSON"
+        }
+      ],
+      "usage": "designlang slop <url> [options]"
+    },
+    {
+      "name": "verify-ui",
+      "description": "Check a UI against your brand at 390, 768 and 1280px (and dark mode): pass/fail, on-brand score, generic-AI-look score, and every drift with expected and actual values. localhost works.",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--brand <file|id>",
+          "short": null,
+          "long": "--brand",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "DESIGN.md or tokens file, or your brand id from designlang.app/brand (with DESIGNLANG_BRAND_TOKEN)",
+          "mandatory": true
+        },
+        {
+          "flags": "--viewports <list>",
+          "short": null,
+          "long": "--viewports",
+          "arg": "list",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "comma-separated widths",
+          "default": "390,768,1280"
+        },
+        {
+          "flags": "--json",
+          "short": null,
+          "long": "--json",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "emit machine-readable JSON"
+        }
+      ],
+      "usage": "designlang verify-ui <url> [options]"
+    },
+    {
+      "name": "stats",
+      "description": "Print a concise one-screen summary to stdout — grade, primary, fonts, spacing, voice. Accepts multiple URLs. No files written.",
+      "arguments": [
+        {
+          "name": "urls",
+          "required": true,
+          "variadic": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-j, --as-json",
+          "short": "-j",
+          "long": "--as-json",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "emit machine-readable JSON to stdout instead of pretty text (an array when multiple URLs)"
+        }
+      ],
+      "usage": "designlang stats <urls...> [options]"
+    },
+    {
+      "name": "grade",
+      "description": "Generate a shareable Design Report Card (HTML + JSON + Markdown)",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-extract-output"
+        },
+        {
+          "flags": "-n, --name <name>",
+          "short": "-n",
+          "long": "--name",
+          "arg": "name",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output file prefix (default: derived from URL)"
+        },
+        {
+          "flags": "--format <fmt>",
+          "short": null,
+          "long": "--format",
+          "arg": "fmt",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output format: html, md, json, svg, all",
+          "default": "all"
+        },
+        {
+          "flags": "--badge",
+          "short": null,
+          "long": "--badge",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "also emit *-badge.svg (shields.io-style) — implies adding svg to format"
+        },
+        {
+          "flags": "--open",
+          "short": null,
+          "long": "--open",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "open the HTML report in the default browser"
+        }
+      ],
+      "usage": "designlang grade <url> [options]"
+    },
+    {
+      "name": "battle",
+      "description": "Generate a head-to-head graded battle card (HTML + JSON + Markdown)",
+      "arguments": [
+        {
+          "name": "urlA",
+          "required": true,
+          "variadic": false
+        },
+        {
+          "name": "urlB",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-extract-output"
+        },
+        {
+          "flags": "-n, --name <name>",
+          "short": "-n",
+          "long": "--name",
+          "arg": "name",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output file prefix (default: a-vs-b)"
+        },
+        {
+          "flags": "--format <fmt>",
+          "short": null,
+          "long": "--format",
+          "arg": "fmt",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output format: html, md, json, all",
+          "default": "all"
+        },
+        {
+          "flags": "--open",
+          "short": null,
+          "long": "--open",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "open the battle card in the default browser"
+        }
+      ],
+      "usage": "designlang battle <urlA> <urlB> [options]"
+    },
+    {
+      "name": "remix",
+      "description": "Restyle a site in a different design vocabulary (brutalist, swiss, art-deco, cyberpunk, soft-ui, editorial)",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-extract-output"
+        },
+        {
+          "flags": "-n, --name <name>",
+          "short": "-n",
+          "long": "--name",
+          "arg": "name",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output file prefix (default: derived from URL)"
+        },
+        {
+          "flags": "--as <vocab>",
+          "short": null,
+          "long": "--as",
+          "arg": "vocab",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "vocabulary id (run `designlang remix --list` to see all)",
+          "default": "brutalist"
+        },
+        {
+          "flags": "--list",
+          "short": null,
+          "long": "--list",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "list all vocabularies and exit"
+        },
+        {
+          "flags": "--all",
+          "short": null,
+          "long": "--all",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "emit one HTML per vocabulary (six files at once)"
+        },
+        {
+          "flags": "--open",
+          "short": null,
+          "long": "--open",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "open the result in the default browser"
+        }
+      ],
+      "usage": "designlang remix <url> [options]"
+    },
+    {
+      "name": "pack",
+      "description": "Bundle every output (tokens, components, storybook, prompts, starter) into a single design-system directory",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory (default: ./<host>-design-system)"
+        },
+        {
+          "flags": "--with-clone",
+          "short": null,
+          "long": "--with-clone",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "include the full Next.js clone as the starter (slower; otherwise emits a minimal HTML starter)"
+        },
+        {
+          "flags": "--open",
+          "short": null,
+          "long": "--open",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "open the starter index.html in the default browser"
+        }
+      ],
+      "usage": "designlang pack <url> [options]"
+    },
+    {
+      "name": "theme-swap",
+      "description": "Recolour the extracted design around a new brand primary (preserves type, spacing, neutrals)",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--primary <hex>",
+          "short": null,
+          "long": "--primary",
+          "arg": "hex",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "target primary colour as hex (e.g. \"#ff4800\")",
+          "mandatory": true
+        },
+        {
+          "flags": "--from <hex>",
+          "short": null,
+          "long": "--from",
+          "arg": "hex",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "override the auto-detected source primary (e.g. when the extractor misclassifies)"
+        },
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-extract-output"
+        },
+        {
+          "flags": "-n, --name <name>",
+          "short": "-n",
+          "long": "--name",
+          "arg": "name",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output file prefix (default: derived from URL + target hex)"
+        },
+        {
+          "flags": "--format <fmt>",
+          "short": null,
+          "long": "--format",
+          "arg": "fmt",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output format: html, md, json, tokens, all",
+          "default": "all"
+        },
+        {
+          "flags": "--open",
+          "short": null,
+          "long": "--open",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "open the HTML preview in the default browser"
+        }
+      ],
+      "usage": "designlang theme-swap <url> [options]"
+    },
+    {
+      "name": "brand",
+      "description": "Generate a full brand-guidelines book — colour, type, spacing, motion, voice, components, accessibility, tokens, and how-to-use guidance",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-extract-output"
+        },
+        {
+          "flags": "-n, --name <name>",
+          "short": "-n",
+          "long": "--name",
+          "arg": "name",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output file prefix (default: derived from URL)"
+        },
+        {
+          "flags": "--format <fmt>",
+          "short": null,
+          "long": "--format",
+          "arg": "fmt",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output format: html, md, json, all",
+          "default": "all"
+        },
+        {
+          "flags": "--open",
+          "short": null,
+          "long": "--open",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "open the HTML book in the default browser"
+        },
+        {
+          "flags": "--pdf",
+          "short": null,
+          "long": "--pdf",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "also emit a print-ready PDF brand guide (chapter bookmarks, running page numbers)"
+        },
+        {
+          "flags": "--paper <size>",
+          "short": null,
+          "long": "--paper",
+          "arg": "size",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "PDF paper size: a4 | letter | tabloid",
+          "default": "a4"
+        },
+        {
+          "flags": "--landscape",
+          "short": null,
+          "long": "--landscape",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "PDF landscape orientation"
+        },
+        {
+          "flags": "--no-print-background",
+          "short": null,
+          "long": "--no-print-background",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": true,
+          "description": "strip the brand-colour cover band from the PDF (smaller file)"
+        },
+        {
+          "flags": "--attach-tokens",
+          "short": null,
+          "long": "--attach-tokens",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "embed the DTCG tokens JSON as a PDF file attachment"
+        },
+        {
+          "flags": "-q, --quiet",
+          "short": "-q",
+          "long": "--quiet",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "suppress output except file paths"
+        }
+      ],
+      "usage": "designlang brand <url> [options]"
+    },
+    {
+      "name": "pair",
+      "description": "Fuse two extracted designs across axes (colours/typography/spacing/shape/motion/voice/components)",
+      "arguments": [
+        {
+          "name": "urlA",
+          "required": true,
+          "variadic": false
+        },
+        {
+          "name": "urlB",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-extract-output"
+        },
+        {
+          "flags": "-n, --name <name>",
+          "short": "-n",
+          "long": "--name",
+          "arg": "name",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output file prefix (default: <hostA>-x-<hostB>)"
+        },
+        {
+          "flags": "--colors-from <a|b>",
+          "short": null,
+          "long": "--colors-from",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "pull colours from A or B (default: a)"
+        },
+        {
+          "flags": "--typography-from <a|b>",
+          "short": null,
+          "long": "--typography-from",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "pull typography from A or B (default: b)"
+        },
+        {
+          "flags": "--spacing-from <a|b>",
+          "short": null,
+          "long": "--spacing-from",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "pull spacing from A or B (default: a)"
+        },
+        {
+          "flags": "--shape-from <a|b>",
+          "short": null,
+          "long": "--shape-from",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "pull shape (radii + shadows) from A or B (default: a)"
+        },
+        {
+          "flags": "--motion-from <a|b>",
+          "short": null,
+          "long": "--motion-from",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "pull motion from A or B (default: a)"
+        },
+        {
+          "flags": "--voice-from <a|b>",
+          "short": null,
+          "long": "--voice-from",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "pull voice from A or B (default: b)"
+        },
+        {
+          "flags": "--components-from <a|b>",
+          "short": null,
+          "long": "--components-from",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "pull component anatomy from A or B (default: b)"
+        },
+        {
+          "flags": "--brand",
+          "short": null,
+          "long": "--brand",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "also emit a full brand-guidelines book of the fused identity"
+        },
+        {
+          "flags": "--format <fmt>",
+          "short": null,
+          "long": "--format",
+          "arg": "fmt",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output format: html, md, json, all",
+          "default": "all"
+        },
+        {
+          "flags": "--open",
+          "short": null,
+          "long": "--open",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "open the HTML pair card in the default browser"
+        },
+        {
+          "flags": "-q, --quiet",
+          "short": "-q",
+          "long": "--quiet",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "suppress output except file paths"
+        }
+      ],
+      "usage": "designlang pair <urlA> <urlB> [options]"
+    },
+    {
+      "name": "apply",
+      "description": "Extract and apply design directly to your project",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-d, --dir <path>",
+          "short": "-d",
+          "long": "--dir",
+          "arg": "path",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "project directory",
+          "default": "."
+        },
+        {
+          "flags": "--framework <type>",
+          "short": null,
+          "long": "--framework",
+          "arg": "type",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "force framework (tailwind, shadcn, css)"
+        },
+        {
+          "flags": "--cookie <cookies...>",
+          "short": null,
+          "long": "--cookie",
+          "arg": "cookies",
+          "required": true,
+          "variadic": true,
+          "negated": false,
+          "description": "cookies for authenticated pages"
+        },
+        {
+          "flags": "--header <headers...>",
+          "short": null,
+          "long": "--header",
+          "arg": "headers",
+          "required": true,
+          "variadic": true,
+          "negated": false,
+          "description": "custom headers"
+        }
+      ],
+      "usage": "designlang apply <url> [options]"
+    },
+    {
+      "name": "export",
+      "description": "Export raw design data in various formats",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-f, --format <type>",
+          "short": "-f",
+          "long": "--format",
+          "arg": "type",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output format (json, csv)",
+          "default": "json"
+        },
+        {
+          "flags": "--pretty",
+          "short": null,
+          "long": "--pretty",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "pretty-print output"
+        }
+      ],
+      "usage": "designlang export <url> [options]"
+    },
+    {
+      "name": "lint",
+      "description": "Audit a local token file (.json / .css) for color sprawl, scale drift, contrast fails",
+      "arguments": [
+        {
+          "name": "file",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--json",
+          "short": null,
+          "long": "--json",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "emit machine-readable JSON"
+        }
+      ],
+      "usage": "designlang lint <file> [options]"
+    },
+    {
+      "name": "drift",
+      "description": "Compare local tokens against a live site and report drift (CI-friendly)",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--tokens <file>",
+          "short": null,
+          "long": "--tokens",
+          "arg": "file",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "local tokens file (.json or .css)",
+          "mandatory": true
+        },
+        {
+          "flags": "--tolerance <n>",
+          "short": null,
+          "long": "--tolerance",
+          "arg": "n",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "color distance tolerance (0-50)",
+          "default": 8
+        },
+        {
+          "flags": "--fail-on <level>",
+          "short": null,
+          "long": "--fail-on",
+          "arg": "level",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "exit non-zero on: minor-drift | notable-drift | major-drift",
+          "default": "notable-drift"
+        },
+        {
+          "flags": "--json",
+          "short": null,
+          "long": "--json",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "emit machine-readable JSON"
+        }
+      ],
+      "usage": "designlang drift <url> [options]"
+    },
+    {
+      "name": "visual-diff",
+      "description": "Side-by-side HTML diff of two URLs with screenshots + token changes",
+      "arguments": [
+        {
+          "name": "before",
+          "required": true,
+          "variadic": false
+        },
+        {
+          "name": "after",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory (default: ./design-extract-output)"
+        }
+      ],
+      "usage": "designlang visual-diff <before> <after> [options]"
+    },
+    {
+      "name": "verify",
+      "description": "Rebuild components from the extracted tokens and pixel-diff them against the live page — a 0-100 fidelity score + loss heatmaps.",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory (default: ./design-extract-output)"
+        },
+        {
+          "flags": "-c, --components <list>",
+          "short": "-c",
+          "long": "--components",
+          "arg": "list",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "comma-separated components to check (button,card,input,nav)",
+          "default": "button,card"
+        },
+        {
+          "flags": "--min <score>",
+          "short": null,
+          "long": "--min",
+          "arg": "score",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "exit non-zero if site fidelity is below this (CI gate)"
+        },
+        {
+          "flags": "--system-chrome",
+          "short": null,
+          "long": "--system-chrome",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "use the system Chrome install instead of bundled Chromium"
+        }
+      ],
+      "usage": "designlang verify <url> [options]"
+    },
+    {
+      "name": "fidelity",
+      "description": "Measure how faithfully a clone reproduces a site — pixel-diff + motion-fidelity → one 0-100 score, letter grade, ranked correction plan, and a shareable card.",
+      "arguments": [
+        {
+          "name": "original",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--clone <url>",
+          "short": null,
+          "long": "--clone",
+          "arg": "url",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "URL of the clone to score against the original (e.g. http://localhost:3000)",
+          "mandatory": true
+        },
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory"
+        },
+        {
+          "flags": "--min <score>",
+          "short": null,
+          "long": "--min",
+          "arg": "score",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "exit non-zero if overall fidelity is below this (CI gate)"
+        },
+        {
+          "flags": "--motion-runtime",
+          "short": null,
+          "long": "--motion-runtime",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "capture runtime motion (real durations + choreography) on both sides"
+        },
+        {
+          "flags": "--system-chrome",
+          "short": null,
+          "long": "--system-chrome",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "use the system Chrome install instead of bundled Chromium"
+        }
+      ],
+      "usage": "designlang fidelity <original> [options]"
+    },
+    {
+      "name": "gallery",
+      "description": "Build a static, shareable gallery from fidelity reports — an index of score cards plus a permalink page (with OG card) per clone.",
+      "arguments": [
+        {
+          "name": "dir",
+          "required": false,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory for the generated site"
+        },
+        {
+          "flags": "--title <title>",
+          "short": null,
+          "long": "--title",
+          "arg": "title",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "gallery title",
+          "default": "Fidelity Gallery"
+        },
+        {
+          "flags": "--base-url <url>",
+          "short": null,
+          "long": "--base-url",
+          "arg": "url",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "absolute base URL for OG image links (e.g. https://gallery.example.com)"
+        }
+      ],
+      "usage": "designlang gallery [dir] [options]"
+    },
+    {
+      "name": "chat",
+      "description": "Interactive REPL over an extraction. <target> is either a URL or a path to an existing *-design-tokens.json file.",
+      "arguments": [
+        {
+          "name": "target",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory for `save`",
+          "default": "./chat-output"
+        }
+      ],
+      "usage": "designlang chat <target> [options]"
+    },
+    {
+      "name": "replay",
+      "description": "Record a short WebM clip of a site's motion (scroll + hover). Optional MP4 if ffmpeg is on PATH.",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-extract-output"
+        },
+        {
+          "flags": "-n, --name <name>",
+          "short": "-n",
+          "long": "--name",
+          "arg": "name",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output file prefix",
+          "default": "motion-replay"
+        },
+        {
+          "flags": "-d, --duration <s>",
+          "short": "-d",
+          "long": "--duration",
+          "arg": "s",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "duration in seconds (2-15)",
+          "default": 5
+        },
+        {
+          "flags": "-w, --width <px>",
+          "short": "-w",
+          "long": "--width",
+          "arg": "px",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "viewport width",
+          "default": 1280
+        },
+        {
+          "flags": "--height <px>",
+          "short": null,
+          "long": "--height",
+          "arg": "px",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "viewport height",
+          "default": 800
+        },
+        {
+          "flags": "--mp4",
+          "short": null,
+          "long": "--mp4",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "also emit an MP4 (requires ffmpeg on PATH)"
+        }
+      ],
+      "usage": "designlang replay <url> [options]"
+    },
+    {
+      "name": "widgets",
+      "description": "Print the curated widget-ignore selector list used by --ignore-widgets",
+      "arguments": [],
+      "options": [],
+      "usage": "designlang widgets"
+    },
+    {
+      "name": "ci",
+      "description": "One-shot design regression report — drift + score + PR-ready markdown. Works in any CI.",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--tokens <file>",
+          "short": null,
+          "long": "--tokens",
+          "arg": "file",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "local tokens file (.json or .css) to compare against the live site"
+        },
+        {
+          "flags": "--baseline <url>",
+          "short": null,
+          "long": "--baseline",
+          "arg": "url",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "baseline URL for a before/after visual diff"
+        },
+        {
+          "flags": "--tolerance <n>",
+          "short": null,
+          "long": "--tolerance",
+          "arg": "n",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "color distance tolerance (0-50)",
+          "default": 8
+        },
+        {
+          "flags": "--fail-on <level>",
+          "short": null,
+          "long": "--fail-on",
+          "arg": "level",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "exit non-zero on: minor-drift | notable-drift | major-drift",
+          "default": "notable-drift"
+        },
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": ".designlang-ci"
+        },
+        {
+          "flags": "-q, --quiet",
+          "short": "-q",
+          "long": "--quiet",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "suppress stdout (still writes files)"
+        }
+      ],
+      "usage": "designlang ci <url> [options]"
+    },
+    {
+      "name": "studio",
+      "description": "Launch a live design studio over the latest extraction — edit tokens, watch components restyle, export DTCG/CSS/Tailwind, share via URL.",
+      "arguments": [],
+      "options": [
+        {
+          "flags": "-d, --dir <path>",
+          "short": "-d",
+          "long": "--dir",
+          "arg": "path",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "extraction directory",
+          "default": "./design-extract-output"
+        },
+        {
+          "flags": "-p, --port <n>",
+          "short": "-p",
+          "long": "--port",
+          "arg": "n",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "port",
+          "default": 4837
+        },
+        {
+          "flags": "--prefix <name>",
+          "short": null,
+          "long": "--prefix",
+          "arg": "name",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "extraction prefix (default: newest *-design-tokens.json)"
+        },
+        {
+          "flags": "--no-open",
+          "short": null,
+          "long": "--no-open",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": true,
+          "description": "do not auto-open the browser"
+        }
+      ],
+      "usage": "designlang studio [options]"
+    },
+    {
+      "name": "doctor",
+      "description": "Print a one-screen health check of the local designlang install",
+      "arguments": [],
+      "options": [],
+      "usage": "designlang doctor"
+    },
+    {
+      "name": "dna",
+      "description": "Place a design in the measured design space — nearest systems, per-axis percentiles, outliers",
+      "arguments": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <dir>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "dir",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output directory",
+          "default": "./design-extract-output"
+        },
+        {
+          "flags": "-n, --name <name>",
+          "short": "-n",
+          "long": "--name",
+          "arg": "name",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "output file prefix (default: derived from URL)"
+        },
+        {
+          "flags": "--corpus <file>",
+          "short": null,
+          "long": "--corpus",
+          "arg": "file",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "corpus to rank against (default: the one shipped with designlang)"
+        }
+      ],
+      "usage": "designlang dna <url> [options]"
+    },
+    {
+      "name": "dna-corpus",
+      "description": "Extract several sites and write the corpus that `designlang dna` ranks against",
+      "arguments": [
+        {
+          "name": "urls",
+          "required": true,
+          "variadic": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "-o, --out <file>",
+          "short": "-o",
+          "long": "--out",
+          "arg": "file",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "corpus file to write (default: the one shipped with designlang)"
+        },
+        {
+          "flags": "--name <name>",
+          "short": null,
+          "long": "--name",
+          "arg": "name",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "corpus name recorded in the file",
+          "default": "default"
+        }
+      ],
+      "usage": "designlang dna-corpus <urls...> [options]"
+    },
+    {
+      "name": "mcp",
+      "description": "Launch designlang MCP server over stdio (exposes latest extraction as resources + tools)",
+      "arguments": [],
+      "options": [
+        {
+          "flags": "--output-dir <path>",
+          "short": null,
+          "long": "--output-dir",
+          "arg": "path",
+          "required": true,
+          "variadic": false,
+          "negated": false,
+          "description": "Source extraction directory",
+          "default": "./design-extract-output"
+        }
+      ],
+      "usage": "designlang mcp [options]"
+    },
+    {
+      "name": "install-browser",
+      "description": "Download the Chromium build designlang drives (no longer done at npm install)",
+      "arguments": [],
+      "options": [
+        {
+          "flags": "--with-deps",
+          "short": null,
+          "long": "--with-deps",
+          "arg": null,
+          "required": false,
+          "variadic": false,
+          "negated": false,
+          "description": "also install the system libraries Chromium needs (Linux CI)"
+        }
+      ],
+      "usage": "designlang install-browser [options]"
+    }
+  ]
+}

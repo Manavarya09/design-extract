@@ -1,0 +1,16 @@
+{
+  "name": "Card deck",
+  "component": "CardDeck",
+  "summary": "A fanned pile of cards: drag or flick the top one aside and it tucks in at the back, or tap a card that peeks out to bring it forward.",
+  "access": "Only the top card is exposed to screen readers; the position is announced politely as \"Card 2 of 5\". Previous and Next are real buttons, and Left and Right work when the deck has focus; tapping a card beneath is a pointer shortcut for the same buttons. With reduced motion cards change at once, with no flight and no following the pointer.",
+  "controls": [
+    { "prop": "visible", "label": "Cards showing beneath", "type": "range", "min": 1, "max": 4, "step": 1, "default": 3 },
+    { "prop": "offset", "label": "Offset, px", "type": "range", "min": 4, "max": 28, "step": 1, "default": 14 },
+    { "prop": "fan", "label": "Fan, degrees", "type": "range", "min": 0, "max": 8, "step": 0.5, "default": 3 },
+    { "prop": "threshold", "label": "Drag needed to throw, px", "type": "range", "min": 40, "max": 240, "step": 10, "default": 110 },
+    { "prop": "stack", "label": "Pile shows", "type": "select", "default": "down", "options": [
+      { "value": "down", "label": "Below the top card" }, { "value": "up", "label": "Above the top card" }, { "value": "corner", "label": "Up and to the right, in depth" } ] },
+    { "prop": "tapToFront", "label": "A tap brings a card beneath forward", "type": "toggle", "default": true },
+    { "prop": "loop", "label": "Thrown cards return to the back", "type": "toggle", "default": true }
+  ]
+}

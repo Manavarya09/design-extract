@@ -1,0 +1,61 @@
+{
+  "name": "Ease out",
+  "component": "EaseOut",
+  "group": "Curves and springs",
+  "no": 1,
+  "summary": "The curve for anything arriving or answering the user: it sets off at full speed and slows to a stop. Shown on a marker and on a toast that rises into place.",
+  "access": "The motion is decoration. The button is a real button and keeps focus while things move; the toast's words are also sent to a polite status region, so a screen reader hears them once.",
+  "reduced": "Nothing travels. The toast fades in where it rests in 150ms or less, and the marker is at its new end at once.",
+  "trigger": "click",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Arrive", "kind": "curve", "duration": "$duration", "easing": "$easing", "from": "opacity 0, $distance pixels lower", "authority": "Material 3 standard decelerate at 200ms, the longest of Material's short durations; 150 to 250ms is the usual range for an arrival" }
+  ],
+  "controls": [
+    { "prop": "duration", "label": "Duration, ms", "type": "range", "min": 80, "max": 800, "step": 10, "default": 200 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0, 0, 0, 1)", "options": "EASINGS" },
+    { "prop": "distance", "label": "Toast travels, px", "type": "range", "min": 0, "max": 48, "step": 1, "default": 16 }
+  ],
+  "code": {
+    "css": [
+      ".arrives {",
+      "  transition:",
+      "    translate {{duration}}ms {{easing}},",
+      "    opacity {{duration}}ms {{easing}};",
+      "}",
+      ".arrives[data-state=\"away\"] {",
+      "  opacity: 0;",
+      "  translate: 0 {{distance}}px;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .arrives[data-state] {",
+      "    translate: none;",
+      "    transition: opacity 150ms linear;",
+      "  }",
+      "}"
+    ],
+    "motion": [
+      "<MotionConfig reducedMotion=\"user\">",
+      "  <motion.div",
+      "    initial={false}",
+      "    animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: {{distance}} }}",
+      "    transition={{ duration: {{duration|s}}, ease: {{easing|motion}} }}",
+      "  >",
+      "    {children}",
+      "  </motion.div>",
+      "</MotionConfig>"
+    ],
+    "reanimated": [
+      "const shown = useSharedValue(0)",
+      "",
+      "// when it arrives",
+      "shown.value = withTiming(1, { duration: {{duration}}, easing: {{easing|rn}} })",
+      "",
+      "const style = useAnimatedStyle(() => ({",
+      "  opacity: shown.value,",
+      "  transform: [{ translateY: (1 - shown.value) * {{distance}} }],",
+      "}))"
+    ]
+  }
+}

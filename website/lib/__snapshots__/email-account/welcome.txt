@@ -1,0 +1,18 @@
+Subject: Welcome to designlang
+
+You are in. Read a site.
+
+You have 3 free runs on designlang.app. Paste any address and get its colors, type, spacing and motion as a design system you can use.
+Three things worth doing first:
+
+1. Read your first site
+2. Save it as a project
+3. Connect your AI editor or a monitor
+
+The CLI stays free: npx designlang stripe.com
+
+Open your dashboard: https://designlang.app/dashboard
+
+--
+You get this because you have a designlang account.
+Your account: https://designlang.app/account

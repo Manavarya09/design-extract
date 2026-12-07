@@ -1,0 +1,17 @@
+{
+  "name": "Flip counter",
+  "component": "FlipCounter",
+  "summary": "A number on cards that flip like a mechanical counter: only the digits that change fold over, right to left. Shows a value, a countdown or the time.",
+  "access": "Screen readers get the value as plain text and the cards are hidden from them. The countdown and clock are a timer that is not read out every second; the value can be asked for at any time. With reduced motion the digits change without flipping.",
+  "controls": [
+    { "prop": "mode", "label": "Shows", "type": "select", "default": "value", "options": [
+      { "value": "value", "label": "A value you set" }, { "value": "countdown", "label": "A countdown" }, { "value": "clock", "label": "The time" } ] },
+    { "prop": "size", "label": "Digit size, px", "type": "range", "min": 28, "max": 120, "step": 2, "default": 72 },
+    { "prop": "duration", "label": "Flip, seconds", "type": "range", "min": 0.2, "max": 1.2, "step": 0.05, "default": 0.6 },
+    { "prop": "minDigits", "label": "Fewest digits", "type": "range", "min": 1, "max": 7, "step": 1, "default": 4 },
+    { "prop": "separators", "label": "Separators", "type": "toggle", "default": true },
+    { "prop": "inverted", "label": "Inverted colours", "type": "toggle", "default": false },
+    { "prop": "glow", "label": "Landing light", "type": "colour", "default": "var(--ring)", "options": [
+      { "value": "var(--ring)", "label": "Second accent" }, { "value": "var(--primary)", "label": "Accent" }, { "value": "var(--foreground)", "label": "Text" } ] }
+  ]
+}

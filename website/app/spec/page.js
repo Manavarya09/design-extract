@@ -1,27 +1,42 @@
-export const metadata = {
-  title: 'DESIGN.md spec — designlang',
-  description:
-    'The DESIGN.md format spec — single-file, 8-section, YAML front matter agent-native design system artifact.',
-  alternates: { canonical: 'https://designlang.app/spec' },
-  openGraph: { title: 'DESIGN.md — open spec', description: 'The agent-native design-system artifact, formalized.' },
-};
+import Art from '../components/Art';
+import { pageMeta } from '../../lib/seo/meta.js';
+
+export const metadata = pageMeta({
+  title: 'DESIGN.md spec: the agent-readable design system file',
+  description: 'The DESIGN.md format spec: one file, eight sections and YAML front matter that AI coding agents read as the design system. CC BY 4.0.',
+  path: '/spec',
+  ownImage: true,
+});
 
 export default function Spec() {
   return (
     <main>
-      <section className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
-        <div className="wrap-narrow">
-          <p className="eyebrow">spec · v0.2</p>
-          <h1 className="h1" style={{ fontSize: 'clamp(40px, 5.5vw, 64px)' }}>DESIGN.md</h1>
-          <p className="lede" style={{ marginTop: 16 }}>
-            A single-file, eight-section, YAML-front-matter design-system artifact.
-            Captures a website&rsquo;s design system in a form an LLM can read and an engineer can edit.
-            The design counterpart to AGENTS.md.
-          </p>
+      <section className="pg-hero">
+        <div className="wrap pg-hero-grid">
+          <div>
+            <span className="count-pill">Spec v0.2, CC BY 4.0</span>
+            <h1 className="h1" style={{ marginTop: 18 }}>
+              <strong>DESIGN</strong>.md
+            </h1>
+            <p className="lede">
+              A single-file, eight-section, YAML-front-matter design-system artifact.
+              Captures a website&rsquo;s design system in a form an LLM can read and an engineer can edit.
+              The design counterpart to AGENTS.md.
+            </p>
+            <div className="pg-hero-cta">
+              <a href="/gallery" className="btn-pill">
+                See real examples
+                <span className="btn-pill-arrow" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M6 4h8v8" /></svg>
+                </span>
+              </a>
+            </div>
+          </div>
+          <Art name="brandbook" priority />
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 0 }}>
+      <section className="section">
         <div className="wrap-narrow">
           <article className="prose">
             <h2>Structure</h2>
@@ -84,10 +99,10 @@ tokens:
               Sites that publish their own DESIGN.md at <code>/DESIGN.md</code> may embed the SVG badge —
               a one-shot signal to crawlers, AI agents, and design-system tooling that the spec is honoured.
             </p>
-            <div className="card" style={{ padding: 18, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', margin: '14px 0' }}>
+            <div className="card" style={{ padding: 20, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', margin: '14px 0' }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/badge.svg" alt="DESIGN.md verified" width={140} height={28} />
-              <code style={{ fontSize: 11, wordBreak: 'break-all' }}>
+              <code style={{ fontSize: 12, wordBreak: 'break-all' }}>
                 &lt;a href=&quot;https://designlang.app/spec&quot;&gt;&lt;img src=&quot;https://designlang.app/badge.svg&quot;/&gt;&lt;/a&gt;
               </code>
             </div>

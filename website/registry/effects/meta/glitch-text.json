@@ -1,0 +1,17 @@
+{
+  "name": "Glitch",
+  "component": "GlitchText",
+  "group": "Text",
+  "source": { "library": "Animata", "component": "Glitch Text" },
+  "summary": "A heading with two coloured copies behind it that sit as a fine fringe, then jump apart in short bursts while bands of the line slip sideways.",
+  "access": "Screen readers get the text once; the coloured copies and bands are hidden from them. Nothing needs a pointer or a key. With reduced motion the copies rest as a still colour fringe and nothing jumps.",
+  "controls": [
+    { "prop": "text", "label": "Text", "type": "text", "default": "No more no-shows" },
+    { "prop": "intensity", "label": "Jump size", "type": "range", "min": 1, "max": 14, "step": 0.5, "default": 5 },
+    { "prop": "duration", "label": "Time between bursts, seconds", "type": "range", "min": 0.6, "max": 6, "step": 0.1, "default": 2.5 },
+    { "prop": "fringe", "label": "Fringe at rest", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 },
+    { "prop": "slices", "label": "Slipping bands", "type": "toggle", "default": true },
+    { "prop": "color", "label": "First colour", "type": "colour", "default": "var(--primary)" },
+    { "prop": "secondColor", "label": "Second colour", "type": "colour", "default": "var(--ring)" }
+  ]
+}

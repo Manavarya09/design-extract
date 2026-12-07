@@ -1,0 +1,59 @@
+{
+  "name": "Hover card",
+  "component": "HoverCard",
+  "group": "Overlays",
+  "no": 56,
+  "summary": "A preview card that appears beside a name after the pointer has paused on it for 600ms, and stays 300ms after the pointer leaves, long enough to move into it.",
+  "access": "The name is a button and the card is its description. Keyboard focus opens the card with no wait, Tab goes on into the card's own controls, Escape or moving on closes it, and focus is never moved for you. Touch does not open it.",
+  "reduced": "It fades in and out and does not grow. Both waits are unchanged.",
+  "trigger": "hover",
+  "overlay": true,
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "enter", "label": "Enter", "kind": "curve", "duration": "$duration", "easing": "$easing", "delay": "$delay", "from": "opacity 0, scale $scale at the name's corner", "authority": "Radix's hover card waits 700ms and Base UI's preview card 600ms before opening; 150ms from 96% is the shadcn/ui hover card, on Material 3 standard decelerate" },
+    { "key": "exit", "label": "Exit", "kind": "curve", "duration": 100, "easing": "$easing", "delay": "$closeDelay", "from": "opacity 1", "authority": "Radix and Base UI both keep the card 300ms after the pointer leaves, so it can be reached; then it fades in two thirds of its entrance" }
+  ],
+  "controls": [
+    { "prop": "delay", "label": "Wait to open, ms", "type": "range", "min": 0, "max": 1000, "step": 50, "default": 600 },
+    { "prop": "closeDelay", "label": "Wait to close, ms", "type": "range", "min": 0, "max": 600, "step": 50, "default": 300 },
+    { "prop": "duration", "label": "Enter, ms", "type": "range", "min": 100, "max": 600, "step": 10, "default": 150 },
+    { "prop": "easing", "label": "Curve", "type": "select", "default": "cubic-bezier(0, 0, 0, 1)", "options": "EASINGS" },
+    { "prop": "scale", "label": "Grows from", "type": "range", "min": 0.5, "max": 1, "step": 0.01, "default": 0.96 }
+  ],
+  "code": {
+    "css": [
+      "/* Add the card when the pointer enters the name; set data-state to",
+      "   closed when it leaves both, and remove it when the fade has ended.",
+      "   The two waits are the transitions' delays. */",
+      ".hover-card {",
+      "  transform-origin: top left;",
+      "  opacity: 1;",
+      "  scale: 1;",
+      "  transition: opacity {{duration}}ms {{easing}} {{delay}}ms, scale {{duration}}ms {{easing}} {{delay}}ms;",
+      "}",
+      "@starting-style {",
+      "  .hover-card { opacity: 0; scale: {{scale}}; }",
+      "}",
+      ".hover-card[data-state=\"closed\"] {",
+      "  opacity: 0;",
+      "  transition: opacity 100ms {{easing}} {{closeDelay}}ms;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  @starting-style { .hover-card { scale: 1; } }",
+      "}"
+    ],
+    "motion": [
+      "<AnimatePresence>",
+      "  {open && (",
+      "    <motion.div",
+      "      style={{ transformOrigin: \"top left\" }}",
+      "      initial={{ opacity: 0, scale: {{scale}} }}",
+      "      animate={{ opacity: 1, scale: 1, transition: { duration: {{duration|s}}, ease: {{easing|motion}}, delay: {{delay|s}} } }}",
+      "      exit={{ opacity: 0, transition: { duration: 0.1, delay: {{closeDelay|s}} } }}",
+      "    />",
+      "  )}",
+      "</AnimatePresence>"
+    ]
+  }
+}

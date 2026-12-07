@@ -1,15 +1,18 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import '../marketing.css';
+import Art from '../components/Art';
+import { latestVersion } from '../../lib/changelog-version.js';
+import { pageMeta } from '../../lib/seo/meta.js';
 
 export const revalidate = 3600;
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Changelog — designlang',
-  description:
-    'Every release of designlang. Brand-book PDF, MCP server, motion tokens, multi-platform emitters, CSS health audit — version by version.',
-  alternates: { canonical: 'https://designlang.app/changelog' },
-  openGraph: { title: 'designlang changelog', description: 'Every release of designlang, version by version.' },
-};
+  description: 'Every release of designlang. Brand-book PDF, MCP server, motion tokens, multi-platform emitters, CSS health audit — version by version.',
+  path: '/changelog',
+  ownImage: true,
+});
 
 // Tiny Markdown renderer: enough for what CHANGELOG.md actually uses.
 function renderMarkdown(md) {
@@ -91,7 +94,8 @@ function inline(text) {
 
 function Block({ b }) {
   switch (b.kind) {
-    case 'h1': return <h1 className="cl-h1">{inline(b.text)}</h1>;
+    // The page has its own h1; the markdown's title sits under it.
+    case 'h1': return <h2 className="cl-h1">{inline(b.text)}</h2>;
     case 'h2': return <h2 className="cl-h2">{inline(b.text)}</h2>;
     case 'h3': return <h3 className="cl-h3">{inline(b.text)}</h3>;
     case 'p':  return <p  className="cl-p" >{inline(b.text)}</p>;
@@ -105,12 +109,13 @@ function Block({ b }) {
 }
 
 async function loadChangelog() {
-  // Bundled copy lives at website/public/CHANGELOG.md so it ships with the
-  // build on Vercel. Fall back to the repo root for local dev.
+  // The repo root's CHANGELOG.md is the source of truth (dev and the static
+  // build both run from website/). scripts/build-static.mjs copies it into
+  // public/ before building, so the bundled copy is the fallback where the
+  // repo root is not around (a Vercel build of website/ alone).
   const candidates = [
-    join(process.cwd(), 'public', 'CHANGELOG.md'),
-    join(process.cwd(), 'CHANGELOG.md'),
     join(process.cwd(), '..', 'CHANGELOG.md'),
+    join(process.cwd(), 'public', 'CHANGELOG.md'),
   ];
   for (const p of candidates) {
     try { return await readFile(p, 'utf-8'); } catch { /* try next */ }
@@ -121,20 +126,22 @@ async function loadChangelog() {
 export default async function ChangelogPage() {
   const md = await loadChangelog();
   const blocks = renderMarkdown(md);
+  const latest = latestVersion(md);
 
   return (
     <main>
-      <section className="section" style={{ paddingTop: 64, paddingBottom: 32 }}>
+      <section className="pg-hero">
         <div className="wrap-narrow">
-          <p className="eyebrow">changelog</p>
-          <h1 className="h1" style={{ fontSize: 'clamp(40px, 5.5vw, 64px)' }}>Every release.</h1>
-          <p className="lede" style={{ marginTop: 20 }}>
-            From v0.1.0 to v12.12.0 — every shipping change to designlang.
+          <Art name="changelog" className="is-hero" sizes="(max-width: 900px) 100vw, 760px" priority />
+          <span className="count-pill">Changelog</span>
+          <h1 className="h1" style={{ marginTop: 18 }}>Every <strong>release</strong>.</h1>
+          <p className="lede">
+            {latest ? `From v0.1.0 to v${latest}, every` : 'Every'} shipping change to designlang.
             Sourced live from <code className="kbd">CHANGELOG.md</code> in the repo.
           </p>
         </div>
       </section>
-      <section className="section" style={{ paddingTop: 24 }}>
+      <section className="section" style={{ paddingBottom: 8 }}>
         <div className="wrap-narrow">
           <article className="cl-prose">
             {blocks.map((b, i) => <Block key={i} b={b} />)}

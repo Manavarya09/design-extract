@@ -1,0 +1,15 @@
+{
+  "name": "Mention",
+  "sound": "mention",
+  "play": "playMention",
+  "group": "Notifications",
+  "no": 21,
+  "summary": "A bright glass ping over a low tine. Somebody named you, or something needs you in particular.",
+  "use": "A mention, a direct message, a review request.",
+  "avoid": "General activity. If everything pings, nothing does.",
+  "frequency": "rare",
+  "demo": "toast",
+  "defaults": {
+    "space": 0.35
+  }
+}

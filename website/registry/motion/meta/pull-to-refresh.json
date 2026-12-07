@@ -1,0 +1,74 @@
+{
+  "name": "Pull to refresh",
+  "component": "PullToRefresh",
+  "group": "Drag, gesture and scroll",
+  "no": 139,
+  "summary": "A list pulled down from its top follows at half the pointer's distance while a ring fills. Let go past 70px and it waits with the ring turning, then springs back.",
+  "access": "The pull is never the only way: the same handler sits behind an ordinary Refresh button. The list is a named region with a tab stop that says it is busy while refreshing, and a polite status says Refreshing. The ring and its words are a picture of that and are hidden from screen readers. Focus is never moved.",
+  "reduced": "The list still follows the pointer, which is the person's own movement, but takes and leaves its waiting place at once, and the ring breathes in opacity instead of turning.",
+  "trigger": "drag",
+  "reversible": true,
+  "frequency": "sometimes",
+  "feel": [
+    { "key": "return", "label": "Return", "kind": "spring", "stiffness": "$stiffness", "damping": "$damping", "authority": "Apple's smooth spring (no bounce) at 0.3 seconds, as stiffness and damping, started at the speed of the release. Following at half the pointer's distance and refreshing past 60 to 80px is the iOS pattern" }
+  ],
+  "controls": [
+    { "prop": "threshold", "label": "Refresh past, px", "type": "range", "min": 40, "max": 120, "step": 2, "default": 70 },
+    { "prop": "resistance", "label": "Follows by", "type": "range", "min": 0.2, "max": 1, "step": 0.05, "default": 0.5 },
+    { "prop": "stiffness", "label": "Stiffness", "type": "range", "min": 50, "max": 1500, "step": 1, "default": 439 },
+    { "prop": "damping", "label": "Damping", "type": "range", "min": 4, "max": 80, "step": 0.5, "default": 42 }
+  ],
+  "code": {
+    "css": [
+      "/* CSS cannot follow a pointer. While pulling from the top, set",
+      "   --y to the pointer's travel times {{resistance}}; on release set it to",
+      "   the waiting height if --y passed {{threshold}}px, or to 0. */",
+      ".list {",
+      "  overscroll-behavior: contain;",
+      "  translate: 0 var(--y, 0px);",
+      "  transition: translate {{springMs}}ms {{springLinear}};",
+      "}",
+      ".list[data-pulling] { transition: none; }",
+      ".ring[data-refreshing] { animation: turn 700ms linear infinite; }",
+      "@keyframes turn { to { rotate: 1turn; } }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .list { transition: none; }",
+      "  .ring[data-refreshing] { animation: none; }",
+      "}"
+    ],
+    "motion": [
+      "const y = useMotionValue(0)",
+      "const filled = useTransform(y, [0, {{threshold}}], [0, 1], { clamp: true })",
+      "const spring = { type: \"spring\", stiffness: {{stiffness}}, damping: {{damping}} }",
+      "",
+      "useEffect(() => { animate(y, refreshing ? 52 : 0, spring) }, [refreshing])",
+      "",
+      "<motion.div",
+      "  style={{ translateY: y }}",
+      "  onPan={(_, info) => { if (atTop && !refreshing) y.set(Math.max(info.offset.y, 0) * {{resistance}}) }}",
+      "  onPanEnd={(_, info) => {",
+      "    if (y.get() >= {{threshold}}) onRefresh()",
+      "    else animate(y, 0, { ...spring, velocity: info.velocity.y * {{resistance}} })",
+      "  }}",
+      "/>",
+      "<motion.circle style={{ pathLength: filled }} />"
+    ],
+    "reanimated": [
+      "const y = useSharedValue(0)",
+      "const spring = { stiffness: {{stiffness}}, damping: {{damping}}, mass: 1 }",
+      "",
+      "const pull = Gesture.Pan()",
+      "  .onChange((e) => { if (atTop.value) y.value = Math.max(e.translationY, 0) * {{resistance}} })",
+      "  .onEnd((e) => {",
+      "    const far = y.value >= {{threshold}}",
+      "    y.value = withSpring(far ? 52 : 0, { ...spring, velocity: e.velocityY * {{resistance}} })",
+      "    if (far) runOnJS(onRefresh)()",
+      "  })",
+      "",
+      "// when the fetch is done",
+      "y.value = withSpring(0, spring)",
+      "",
+      "const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }))"
+    ]
+  }
+}

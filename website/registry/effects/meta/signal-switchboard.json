@@ -1,0 +1,17 @@
+{
+  "name": "Signal switchboard",
+  "component": "SignalSwitchboard",
+  "group": "Page showpieces",
+  "own": true,
+  "summary": "A hub with every connected tool around it on a wire. Streaks of light travel both ways, and pointing at a tool lights its wire and says what moves.",
+  "access": "Each tool is a real button or link whose name says its status and what goes in and comes back; Tab reaches every one and Enter pins it. The wires, streaks and hub are decoration and hidden from screen readers. With reduced motion the streaks sit still on their wires and the board does not tour by itself.",
+  "controls": [
+    { "prop": "speed", "label": "Speed", "type": "range", "min": 0.2, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "streak", "label": "Streak length", "type": "range", "min": 0.04, "max": 0.5, "step": 0.02, "default": 0.16 },
+    { "prop": "bend", "label": "Wire bend", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.7 },
+    { "prop": "tour", "label": "Tour, seconds per tool", "type": "range", "min": 0, "max": 6, "step": 0.2, "default": 2.6 },
+    { "prop": "inColor", "label": "Colour going in", "type": "colour", "default": "var(--primary)" },
+    { "prop": "outColor", "label": "Colour coming back", "type": "colour", "default": "var(--ring)" },
+    { "prop": "caption", "label": "Caption", "type": "toggle", "default": true }
+  ]
+}

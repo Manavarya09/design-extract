@@ -1,0 +1,17 @@
+{
+  "name": "Figure reel",
+  "component": "FigureReel",
+  "group": "Animated components",
+  "own": true,
+  "summary": "A looping film of line drawings that ink themselves in stroke by stroke, timed by a bar of segments, beside the paragraphs they explain.",
+  "access": "The screen is one image named by the current title and caption; each segment is a button that jumps to a drawing, and Pause is a button. The paragraphs are ordinary text. With reduced motion the drawings are shown complete and it does not move on by itself.",
+  "controls": [
+    { "prop": "duration", "label": "Time on each drawing, seconds", "type": "range", "min": 2, "max": 10, "step": 0.5, "default": 5 },
+    { "prop": "draw", "label": "Inking time, seconds", "type": "range", "min": 0.3, "max": 3, "step": 0.1, "default": 1.1 },
+    { "prop": "autoplay", "label": "Play by itself", "type": "toggle", "default": true },
+    { "prop": "showText", "label": "Paragraphs", "type": "toggle", "default": true },
+    { "prop": "color", "label": "Line colour", "type": "colour", "default": "var(--foreground)" },
+    { "prop": "accent", "label": "First highlight", "type": "colour", "default": "var(--primary)" },
+    { "prop": "accentTo", "label": "Second highlight", "type": "colour", "default": "var(--ring)" }
+  ]
+}

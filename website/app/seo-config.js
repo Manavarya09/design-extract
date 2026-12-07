@@ -2,67 +2,25 @@ export const SITE_URL = 'https://designlang.app';
 export const SITE_NAME = 'designlang';
 export const TWITTER = '@manavaryasingh';
 
-export const SITE_TITLE =
-  "designlang — Open-source design extractor (design-extractor.com alternative). Tokens, Tailwind, Figma, MCP, iOS, Android, Flutter, WordPress.";
+// Kept to search lengths: title <= 60 characters, description <= 160.
+// The library leads (it is what designlang mostly is now); the CLI follows.
+export const SITE_TITLE = 'designlang: free animated React components and UI sounds';
 
 export const SITE_DESCRIPTION =
-  'designlang is the open-source design extractor that turns any URL into a complete design system in seconds. ' +
-  'A free, MIT-licensed alternative to design-extractor.com — same DESIGN.md output, no signup, scriptable CLI, ' +
-  'plus W3C DTCG tokens (primitive · semantic · composite), Tailwind config, CSS variables, Figma variables, shadcn/ui theme, ' +
-  'React / Vue / Svelte themes, iOS SwiftUI, Android Jetpack Compose, Flutter, WordPress block themes, and a print-ready brand-book PDF. ' +
-  'Ships a stdio MCP server for Claude Code, Cursor, and Windsurf, plus auto-generated AGENTS.md / .cursorrules for AI agents. ' +
-  'Includes a CSS health audit, WCAG contrast remediation, semantic region classifier, reusable component clustering, dark-mode pairing, ' +
-  'and a CI drift bot. 2,500+ stars on GitHub.';
+  'Free, open-source effects, interface motions, shadcn components, React Native screens and UI sounds, each one shadcn command. Plus a design-system CLI.';
 
+// One clear, quotable definition, reused by llms.txt and JSON-LD.
+export const DEFINITION =
+  'designlang is a free, open-source library of animated effects, interface motions, React and Tailwind components, website sections, React Native screens and Web Audio interface sounds, each installed with one shadcn command and fitted to your brand, plus a CLI that reads any website\'s design system into tokens.';
+
+// The meta keywords tag is ignored by Google; this short list is kept for
+// other engines and as the SoftwareApplication keywords.
 export const SITE_KEYWORDS = [
-  // Primary product terms
-  'design system extractor', 'extract design system from website', 'extract design tokens from url', 'website to design tokens',
-  'designlang', 'designlang.app', 'design extractor', 'design extractor cli', 'design extractor open source', 'design extractor free',
-  // DTCG / W3C
-  'W3C DTCG', 'W3C design tokens', 'DTCG tokens', 'DTCG format', 'design tokens format', 'design tokens generator', 'design token extractor',
-  'primitive tokens', 'semantic tokens', 'composite tokens', 'alias tokens',
-  // Output formats
-  'website to tailwind config', 'tailwind config generator', 'tailwind preset from website',
-  'website to css variables', 'website to figma variables', 'figma variables generator', 'figma tokens import',
-  'website to shadcn theme', 'shadcn theme generator', 'shadcn/ui theme extractor',
-  'react theme from website', 'vue theme from website', 'svelte theme from website',
-  'iOS SwiftUI tokens', 'Android Jetpack Compose tokens', 'Flutter theme from website', 'WordPress block theme generator',
-  'multi-platform design tokens',
-  // PDF brand books
-  'brand book PDF', 'brand guidelines PDF', 'brand book generator', 'auto generate brand book',
-  // MCP and AI agents
-  'MCP server design tokens', 'MCP server Claude Code', 'MCP server Cursor', 'MCP server Windsurf',
-  'Claude Code design rules', 'Claude Code skills', 'Cursor project rules', 'Windsurf rules',
-  'AGENTS.md design system', 'agent rules emitter', 'design tokens for AI agents', 'AI coding agents design system',
-  'Claude Artifacts design tokens', 'Lovable design tokens', 'Cursor design tokens', 'v0 design tokens',
-  'design tokens MCP', 'DESIGN.md generator', 'DESIGN.md extractor', 'agent-native design system',
-  // Audits
-  'CSS health audit', 'CSS specificity audit', 'unused CSS analyzer',
-  'WCAG contrast remediation', 'accessibility remediation', 'color contrast fixer', 'WCAG AA',
-  'semantic regions classifier', 'component cluster detection', 'reusable component detection',
-  'dark mode diff', 'dark-mode pairing', 'responsive breakpoint capture', 'interaction state capture',
-  // Tooling adjacency / alternatives
-  'style dictionary alternative', 'tokens studio alternative', 'subframe alternative', 'v0 alternative',
-  'builder.io alternative', 'project wallace alternative', 'supernova alternative', 'specify alternative',
-  'dembrandt alternative', 'html.to.design alternative',
-  // design-extractor.com — every search variant we want to outrank
-  'design-extractor.com', 'design-extractor.com alternative', 'design-extractor.com vs designlang',
-  'design extractor', 'design extractor alternative', 'design extractor open source', 'design extractor cli',
-  'design extractor free', 'design extractor without signup', 'design extractor no signup',
-  'design extractor github', 'design extractor npm', 'design extractor mcp',
-  'design extractor with PDF', 'design extractor with Tailwind', 'design extractor for Cursor',
-  'design extractor for Claude Code', 'design extractor figma',
-  'best design extractor', 'free design extractor cli', 'open source design extractor 2026',
-  'extract design system from url free', 'extract DESIGN.md from website', 'auto generate DESIGN.md',
-  'designextractor', 'design-extractor com',
-  // CI / studio
-  'design regression CI', 'design drift CI', 'design system CI', 'token drift detection',
-  'website to Storybook', 'website to Next.js', 'clone website design', 'one click website clone',
-  // CSS / browser tech
-  'css extractor', 'extract css from website', 'Playwright design extractor', 'headless browser design extraction',
-  'open source design system tool', 'CLI design system tool', 'npx designlang', 'free design tokens cli',
-  // Author
-  'Manav Arya Singh',
+  'free animated react components', 'free shadcn components', 'shadcn registry',
+  'react tailwind components', 'copy paste react components', 'shader background react',
+  'animated backgrounds react', 'interface motion', 'spring animation css',
+  'react native nativewind screens', 'ui sounds', 'web audio ui sounds',
+  'design system extractor', 'npx designlang',
 ];
 
 // Common questions (used both in JSON-LD FAQPage and the visible FAQ section).
@@ -71,34 +29,34 @@ export const SITE_KEYWORDS = [
 export const FAQ = [
   {
     q: 'What is designlang?',
-    a: 'designlang is an open-source CLI that crawls any live website with a headless browser and emits its complete design system: W3C DTCG tokens (primitive, semantic, composite), Tailwind config, CSS variables, Figma variables, shadcn/ui theme, plus native emitters for iOS SwiftUI, Android Jetpack Compose, Flutter and WordPress, and a print-ready brand-book PDF. It runs locally and ships an MCP server so Claude Code, Cursor and Windsurf can read live extractions as native tools.',
+    a: 'designlang is a free, open-source library of animated effects, interface motions, React and Tailwind components, website sections, React Native screens and interface sounds. Each item installs into a project with one `npx shadcn add <url>` command and can be fitted to a brand\'s colours and type. designlang also includes a CLI, `npx designlang <url>`, that reads any website\'s design system into tokens.',
   },
   {
-    q: 'How do I install designlang?',
-    a: 'Run `npx designlang <url>` — no install, no account, no API key. The package is on npm as `designlang` and requires Node.js 20 or later. The full source is on GitHub at github.com/Manavarya09/design-extract under the MIT licence.',
+    q: 'Is designlang free?',
+    a: 'Yes. Every item in the designlang library is free to use in personal and commercial projects, and its source is published under the MIT licence. The CLI is MIT-licensed on npm and GitHub and needs no account.',
   },
   {
-    q: 'How is designlang different from Style Dictionary, Tokens Studio, Subframe, v0 and Builder.io?',
-    a: 'Those tools take a Figma file or hand-authored tokens as input. designlang takes a live URL. It reads what your browser actually computes — colours, spacing, typography, motion, shadows, anatomy — directly from the rendered DOM. It outputs strict W3C DTCG with proper primitive / semantic / composite layering, runs a CSS health audit, performs WCAG remediation, and ships multi-platform emitters from one run.',
+    q: 'How do I install a designlang component?',
+    a: 'Open the item at designlang.app/library, copy its install command, and run `npx shadcn@latest add https://designlang.app/r/<name>.json` in a React project that uses Tailwind CSS. The shadcn CLI copies the source file into the project, so the code can be edited like any other file.',
   },
   {
-    q: 'Does designlang work with Claude Code, Cursor and Windsurf?',
-    a: 'Yes. designlang ships a stdio MCP server (`designlang mcp`) that exposes extracted tokens, semantic regions, component clusters, CSS health and accessibility remediation as MCP resources and tools. The CLI also auto-generates `.cursor/rules/designlang.mdc`, `.claude/skills/designlang/SKILL.md`, `CLAUDE.md` fragments and `AGENTS.md` so any AI coding agent can read the system natively.',
+    q: 'Does designlang work with shadcn/ui?',
+    a: 'Yes. designlang components and website sections are written to the shadcn/ui conventions (Tailwind CSS classes and CSS variables for colour) and are served from a shadcn-compatible registry at designlang.app/r. They sit next to existing shadcn/ui components and use the same theme variables.',
   },
   {
-    q: 'Is designlang free and open source?',
-    a: 'Yes. designlang is MIT-licensed and fully open source on GitHub. The CLI is free with no signup. The hosted demo at designlang.app is rate-limited to two extractions per IP per day; the CLI is unlimited.',
+    q: 'How do designlang\'s interface sounds work?',
+    a: 'designlang\'s interface sounds (taps, toggles, notifications, success and error) are made live in the browser with the Web Audio API, from a few oscillators and filtered noise. No audio file is downloaded. Each sound\'s pitch, tone and room can be changed, and each installs as a small TypeScript file with one command.',
   },
   {
-    q: 'What output formats does designlang support?',
-    a: 'W3C DTCG JSON, Tailwind CSS config, CSS custom properties, Figma Variables JSON, shadcn/ui theme, React / Vue / Svelte theme objects, iOS SwiftUI extensions, Android Compose Theme.kt + colors.xml, Flutter ThemeData, WordPress block theme (theme.json + style.css), agent rules (AGENTS.md, .cursorrules, Claude skills, MCP), motion tokens, typed component anatomy stubs, a brand voice/CTA pack, and a print-ready brand-book PDF with chapter bookmarks and an embedded tokens attachment.',
+    q: 'What are interface motions in designlang?',
+    a: 'An interface motion in designlang describes how one part of an interface moves, such as a dialog opening, a sheet sliding up or a list reordering. Each one gives its spring or easing curve and where the numbers come from, and can be copied as CSS (including `linear()` springs) or as settings for the Motion package for React.',
   },
   {
-    q: 'Can I generate a brand-book PDF for any URL?',
-    a: 'Yes. `npx designlang brand <url> --pdf` produces a 13-chapter brand-guidelines PDF with chapter page breaks, a running footer, an extracted-primary cover band, and (with `--attach-tokens`) the DTCG tokens JSON embedded as a PDF file attachment.',
+    q: 'Does designlang have React Native components?',
+    a: 'Yes. designlang includes mobile app screens for React Native styled with NativeWind (Tailwind classes for React Native). Each screen previews in a phone frame in the browser and installs with the same shadcn command as the web components.',
   },
   {
-    q: 'Does designlang extract motion, hover states and interaction design?',
-    a: 'Yes. With the `--interactions` flag designlang captures hover, focus and active states for buttons, links and inputs, and reads all CSS transitions, easing functions and `@keyframes` animations into a motion-tokens DTCG file.',
+    q: 'What does the designlang CLI do?',
+    a: 'Running `npx designlang <url>` opens a website in a headless browser and exports its design system: colours, typography, spacing, radii, shadows and motion. The output is W3C DTCG tokens, a Tailwind theme, CSS variables, a shadcn/ui theme, and rules files for AI coding agents such as Cursor and Claude Code. It also runs a local MCP server (`npx designlang mcp`).',
   },
 ];
