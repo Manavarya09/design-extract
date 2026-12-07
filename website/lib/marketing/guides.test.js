@@ -7,8 +7,8 @@ import { GUIDES, getGuide } from './guides.js';
 
 const BLOCK_TYPES = new Set(['p', 'h2', 'h3', 'ul', 'ol', 'code', 'callout', 'table']);
 
-test('six guides with unique slugs, titles and descriptions', () => {
-  assert.equal(GUIDES.length, 6);
+test('five public guides with unique slugs, titles and descriptions', () => {
+  assert.equal(GUIDES.length, 5);
   for (const key of ['slug', 'title', 'metaTitle', 'description', 'keyword', 'definition']) {
     const values = GUIDES.map((g) => g[key]);
     assert.equal(new Set(values).size, values.length, key);

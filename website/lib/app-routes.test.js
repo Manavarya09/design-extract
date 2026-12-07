@@ -97,7 +97,8 @@ test('wrangler.jsonc runs the Worker first for exactly the app routes', () => {
   const site = jsonc('wrangler.jsonc');
   assert.equal(site.main, 'cloudflare/site.js');
   assert.equal(site.assets.binding, 'ASSETS');
-  const want = [...APP_PREFIXES.flatMap((p) => [p, `${p}/*`]), `${PROXIED_PREFIX}*`, ...SHELLS.map((s) => `${s.prefix}/*`)].sort();
+  // The funding manifest is answered by the Worker too, so sponsors' tools can read it.
+  const want = ['/.well-known/funding-manifest-urls', ...APP_PREFIXES.flatMap((p) => [p, `${p}/*`]), `${PROXIED_PREFIX}*`, ...SHELLS.map((s) => `${s.prefix}/*`)].sort();
   assert.deepEqual([...site.assets.run_worker_first].sort(), want);
   // www is attached here too; a Cloudflare redirect rule 301s it to the apex.
   assert.deepEqual(site.routes.filter((r) => r.pattern !== 'www.designlang.app'), [{ pattern: 'designlang.app', custom_domain: true }]);
@@ -141,7 +142,8 @@ test('the Worker serves a shell page under the visited URL', { skip: SHELLS.leng
   assert.equal(asked.pathname, '/log/manage');
 });
 
-test('wrangler.app.jsonc serves the same export on app.designlang.app', () => {
+// This checkout may hold the public site only, without the app's own config and pages.
+test('wrangler.app.jsonc serves the same export on app.designlang.app', { skip: !existsSync(join(WEB, 'wrangler.app.jsonc')) && 'no app config in this checkout' }, () => {
   const app = jsonc('wrangler.app.jsonc');
   const site = jsonc('wrangler.jsonc');
   assert.notEqual(app.name, site.name);
@@ -209,6 +211,7 @@ const PARKED = [
 test('every app page is in the sidebar or linked from a page that is', () => {
   const hrefs = new Set(NAV_ITEMS.map((i) => i.path));
   const appPages = pages(join(WEB, 'app')).filter(isAppPath);
+  if (!appPages.length) return; // the public site alone: no app pages to check
   assert.ok(appPages.length > 20);
   for (const p of appPages) {
     assert.ok(hrefs.has(p) || REACHED_FROM_A_PAGE[p] || PARKED.includes(p), `${p} has no way in from the app`);

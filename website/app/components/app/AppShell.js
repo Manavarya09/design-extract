@@ -99,9 +99,9 @@ function NavItem({ item, active, collapsed, state, projectId, aiOff, onNavigate 
 function UpgradeCard() {
   return (
     <div className="dla-upgrade">
-      <p className="dla-upgrade-title">{PLAN.name} is {PLAN.price} a month</p>
-      <p className="dla-upgrade-body">Monitoring, re-theme pull requests, competitor briefs and {PLAN.credits} credits a month.</p>
-      <a className="dla-upgrade-btn" href={siteHref('/pricing')}>Compare plans</a>
+      <p className="dla-upgrade-title">The component library is free</p>
+      <p className="dla-upgrade-body">Sections, components, effects, motion and mobile screens, each with its source and a prompt.</p>
+      <a className="dla-upgrade-btn" href={siteHref('/library')}>Open the library</a>
     </div>
   );
 }

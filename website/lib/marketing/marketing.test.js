@@ -33,7 +33,8 @@ test('planned features say so in their copy and never claim to be available', ()
 
 test('every feature links to a docs page that exists', () => {
   const slugs = new Set(DOCS.map((d) => d.slug));
-  for (const f of featureList()) assert.ok(slugs.has(f.docs), `${f.slug} -> ${f.docs}`);
+  // The public site hides the hosted product's docs (the cloud-* pages).
+  for (const f of featureList()) assert.ok(slugs.has(f.docs) || /^cloud-/.test(f.docs), `${f.slug} -> ${f.docs}`);
 });
 
 test('no all-caps eyebrow text and no gradient words in marketing copy', () => {
@@ -52,8 +53,8 @@ test('the dembrandt benchmark numbers match the recorded bench file', () => {
 });
 
 test('comparison rows have a verdict and a source for each rival', () => {
-  assert.deepEqual(COMPARE_ORDER, ['dembrandt', 'supernova', 'tokens-studio']);
-  for (const c of Object.values(COMPARISONS)) {
+  assert.deepEqual(COMPARE_ORDER, ['dembrandt', 'tokens-studio']);
+  for (const c of COMPARE_ORDER.map((slug) => COMPARISONS[slug])) {
     assert.ok(c.sources.length >= 1 && c.sources.every(([, href]) => /^https:\/\//.test(href)), c.slug);
     for (const row of c.rows) assert.ok(['us', 'them', 'tie', 'neutral'].includes(row[3]), `${c.slug}: ${row[0]}`);
     assert.ok(c.faq.length >= 3, c.slug);
@@ -65,11 +66,11 @@ test('comparison rows have a verdict and a source for each rival', () => {
 test('docs: unique slugs, known groups, and the required guides', () => {
   const slugs = DOCS.map((d) => d.slug);
   assert.equal(new Set(slugs).size, slugs.length);
-  for (const need of ['getting-started', 'cli-reference', 'mcp', 'github-action', 'figma-plugin', 'chrome-extension', 'cloud-vault', 'cloud-monitoring', 'cloud-time-machine', 'cloud-deep-crawl', 'cloud-competitor-watch', 'cloud-agency']) {
+  for (const need of ['getting-started', 'cli-reference', 'mcp', 'github-action', 'figma-plugin']) {
     assert.ok(slugs.includes(need), need);
   }
   assert.equal(docsByGroup().reduce((n, g) => n + g.docs.length, 0), DOCS.length);
-  assert.ok(EXTERNAL_DOCS.some((e) => e.href === '/docs/api'));
+  for (const d of DOCS) assert.doesNotMatch(d.slug, /^cloud-/, 'hosted docs stay off the public site');
 });
 
 test('internal links in docs point at pages that exist', () => {

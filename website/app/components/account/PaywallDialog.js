@@ -14,7 +14,7 @@ import IntervalToggle from './IntervalToggle';
 import ProviderButton from './ProviderButton';
 import '../ui/ui.css';
 
-const LINKS = { plans: '/pricing', usage: '/account/usage' };
+const LINKS = { plans: '/library', usage: '/account/usage' };
 
 export default function PaywallDialog() {
   const ref = useRef(null);

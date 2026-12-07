@@ -28,7 +28,7 @@ export function find402Codes() {
     lines.forEach((line, i) => {
       if (!/\b402\b/.test(line)) return;
       const code = line.trim();
-      if (code.startsWith('//') || code.startsWith('*') || /!==\s*402|402:\s*err/.test(code)) return;
+      if (code.startsWith('//') || code.startsWith('*') || /!==\s*402|402:\s*err|\]\.includes\(res\.status\)/.test(code)) return; // the last reads a status, it does not answer with one
       let m;
       let hit = null;
       if ((m = line.match(/\[402,\s*'([a-z][a-z_]*)'\s*,/))) hit = m[1];                    // [402, 'code', 'message']

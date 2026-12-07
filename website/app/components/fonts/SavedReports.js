@@ -28,7 +28,7 @@ export default function SavedReports({ projectId = null, current = null, refresh
 
   if (!state.loaded) return null;
   if (state.locked) {
-    return <p className="vt-note">Saved reports are part of <a href="/pricing">Pro</a>.</p>;
+    return <p className="vt-note">Saved reports are not on for this account yet.</p>;
   }
   if (!state.reports.length) return <p className="vt-note">Reports you run are saved here, the latest 10.</p>;
   return (

@@ -299,9 +299,9 @@ function Summary({ report }) {
 function Locked({ items }) {
   return (
     <section className="vt-card vt-tone-lime ft-locked" aria-labelledby="ft-locked">
-      <h2 id="ft-locked" style={{ margin: 0, color: 'var(--navy)' }}>More with Pro</h2>
+      <h2 id="ft-locked" style={{ margin: 0, color: 'var(--navy)' }}>Not on for this account yet</h2>
       <ul>{items.map((i) => <li key={i}>{i[0].toUpperCase() + i.slice(1)}</li>)}</ul>
-      <p style={{ margin: 0 }}><a className="vt-btn vt-btn-navy" href="/pricing">See plans</a></p>
+      <p style={{ margin: 0 }}><a className="vt-btn vt-btn-navy" href="/library">Open the free library</a></p>
     </section>
   );
 }
