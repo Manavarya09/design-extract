@@ -3,6 +3,8 @@
 // and components are shown unfitted until a visitor fits them to their own site.
 
 import { pageMeta } from '../../lib/seo/meta.js';
+import { libraryCollectionLd } from '../../lib/seo/library.js';
+import JsonLd from '../components/marketing/JsonLd';
 import { SECTIONS } from '../../lib/library/sections.js';
 import { KINDS, ALL_GROUPS, ALL_ITEMS } from '../../lib/library/catalog.js';
 import { UI_COUNT } from '../../lib/library/ui.js';
@@ -23,9 +25,11 @@ import StarterButton from './StarterButton';
 import './starter.css';
 import './sound/sound.css';
 
+// Search-length title and description (60 and 160 at most); the counts are
+// on the page, not in the title, so the title stays put between releases.
 export const metadata = pageMeta({
-  title: `Component library: ${FX_COUNT} animated effects, ${MOTION_COUNT} interface motions, ${SOUND_COUNT} interface sounds, ${SECTIONS.length + UI_COUNT} components and ${APP_COUNT} mobile app screens — designlang`,
-  description: `${FX_COUNT} animated effects (shader backgrounds, moving text, pointer and scroll interactions), ${MOTION_COUNT} interface motions with their curves and springs (how dialogs, sheets, lists and controls move between states), ${SOUND_COUNT} interface sounds made live with the Web Audio API, and ${SECTIONS.length + UI_COUNT} components, from buttons to whole website sections, in React and Tailwind CSS, and ${APP_COUNT} mobile app screens in React Native. Every one is a live preview you can change.`,
+  title: 'Free React and shadcn Component Library | designlang',
+  description: 'Free React, Tailwind and shadcn/ui components, website sections, animated effects, motions, mobile screens and UI sounds. One npx shadcn add command each.',
   path: '/library',
 });
 
@@ -46,10 +50,11 @@ export default function LibraryPage() {
   const kinds = order.map((k) => ({ ...k, ...(k.key === 'ui' ? { label: 'Components', lower: 'components' } : {}), short: SHORT[k.key], count: items.filter((s) => s.kind === k.key).length }));
   return (
     <main className="pk-page lb-page">
+      <JsonLd data={libraryCollectionLd({ items: listed, sounds: SOUND_ITEMS, description: 'Every item in the designlang library: free components, effects, motions, mobile screens and sounds, each installable with one shadcn command.' })} />
       <ThemeProvider themes={tabThemes()}>
         <header className="lb-hero">
-          <h1 className="lb-h1">Component library</h1>
-          <p className="lb-lede">{FX_COUNT} effects, {MOTION_COUNT} interface motions and {SECTIONS.length + UI_COUNT} components in React and Tailwind CSS. {SOUND_COUNT} interface sounds, made live in the browser. {APP_COUNT} mobile app screens in React Native.</p>
+          <h1 className="lb-h1">Free component library</h1>
+          <p className="lb-lede">{FX_COUNT} effects, {MOTION_COUNT} interface motions and {SECTIONS.length + UI_COUNT} components in React and Tailwind CSS. {SOUND_COUNT} interface sounds, made live in the browser. {APP_COUNT} mobile app screens in React Native. All free and open source (MIT); see <a href="/library/all">every item, A to Z</a>.</p>
           <StarterButton items={items} />
         </header>
 

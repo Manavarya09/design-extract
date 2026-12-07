@@ -5,6 +5,9 @@
 
 import { notFound } from 'next/navigation';
 import { pageMeta } from '../../../../lib/seo/meta.js';
+import { libraryItemLd, itemTitle, itemDescription, markdownPath, itemsForSound } from '../../../../lib/seo/library.js';
+import { ALL_ITEMS } from '../../../../lib/library/catalog.js';
+import JsonLd from '../../../components/marketing/JsonLd';
 import { SOUND_ITEMS, SOUND_GROUPS, soundBundle, getSound } from '../../../../lib/library/sounds.js';
 import { installCommand } from '../../../../lib/library/registry.js';
 import { sourceOf } from '../../../../lib/library/view.js';
@@ -25,7 +28,9 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const s = getSound(id);
   if (!s) return {};
-  return pageMeta({ title: `${s.name}: interface sound for the web — designlang library`, description: `${s.summary} Made live with the Web Audio API, no audio file. Change its pitch, tone and room, try it on a real control, and install it free.`, path: `/library/${s.slug}` });
+  // Search-length title and description (templates in lib/seo/library.js).
+  const item = { ...s, kind: 'sound' };
+  return pageMeta({ title: itemTitle(item), description: itemDescription(item), path: `/library/${s.slug}`, markdown: markdownPath(s.slug) });
 }
 
 // What the client needs of a sound: the page passes no file system data.
@@ -48,6 +53,9 @@ export default async function SoundPage({ params }) {
   const lines = code.split('\n').length - 1;
   const file = `components/sounds/${s.id}.ts`;
   const inGroup = SOUND_ITEMS.filter((x) => x.group === s.group && x !== s).slice(0, 3);
+  // The components and motions this sound suits: the other side of the
+  // "Sounds that fit" line on their pages.
+  const fits = itemsForSound(s, ALL_ITEMS);
   const usage = `import { ${s.play} } from "@/components/sounds/${s.id}"
 
 export function SaveButton() {
@@ -56,6 +64,7 @@ export function SaveButton() {
 
   return (
     <main className="pk-page lb-page lb-item">
+      <JsonLd data={libraryItemLd({ ...s, kind: 'sound' })} />
       <div className="lb-doc">
         <SideList groups={side} current={s.slug} label="Sounds" all="/library#sound" />
         <div className="lb-doc-main">
@@ -97,7 +106,7 @@ export function SaveButton() {
                 <div><dt>Needs</dt><dd>Nothing: no package, no file</dd></div>
                 <div><dt>Source</dt><dd>{lines} lines, plus the kit</dd></div>
               </dl>
-              <p className="pk-fine">Written for designlang. <a href="/library/credits">Credits and licences</a>.</p>
+              <p className="pk-fine">Written for designlang, MIT licence. <a href="/library/credits">Credits and licences</a>.</p>
             </div>
           </section>
 
@@ -135,6 +144,13 @@ export function SaveButton() {
             <div className="lb-block-head"><h2 id="lb-src-h">Source</h2><span>{file}</span></div>
             <div className="lb-code"><pre tabIndex={0} aria-label={`Source of ${s.name}`}><code>{code}</code></pre></div>
           </section>
+
+          {fits.length ? (
+            <section className="lb-block" aria-labelledby="sd-with-h">
+              <div className="lb-block-head"><h2 id="sd-with-h">Goes with</h2></div>
+              <p className="lb-prose lb-block-body">Components and motions this sound suits: {fits.map((x, i) => <span key={x.slug}>{i ? ', ' : ''}<a href={`/library/${x.slug}`}>{x.name}</a></span>)}.</p>
+            </section>
+          ) : null}
 
           {inGroup.length ? (
             <section className="lb-block" aria-labelledby="lb-more-h">
