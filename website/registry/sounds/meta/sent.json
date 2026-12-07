@@ -1,0 +1,15 @@
+{
+  "name": "Message sent",
+  "sound": "sent",
+  "play": "playSent",
+  "group": "Notifications",
+  "no": 20,
+  "summary": "A short rush of air, left to right, landing on a pop. The message left.",
+  "use": "Sending a message, a comment, a reply.",
+  "avoid": "Sending a form or an email that has not actually gone yet.",
+  "frequency": "every time",
+  "demo": "toast",
+  "defaults": {
+    "space": 0.18
+  }
+}

@@ -12,6 +12,7 @@ import { parseBrand } from '../../lib/brands/parse.js';
 import { liveTheme, hostOf, slugOf } from '../../lib/library/yours.js';
 import { apiFetch, paywallFrom, LIVE_API } from '../../lib/api.js';
 import { MotionPanel, MotionCode } from './MotionPanel';
+import { SoundCard, SoundBar } from './sound/Sound';
 
 const Ctx = createContext({ theme: 'none', setTheme: () => {}, themes: [], brand: null, setBrand: () => {} });
 const KEY = 'dl-library-theme';
@@ -507,6 +508,13 @@ const GROUP_ICONS = {
   'Tabs and form controls': <path d="M1.5 5h13v6h-13zM11 8a1 1 0 1 0 0 .01" />,
   'Numbers and loading': <path d="M8 2a6 6 0 1 0 6 6M8 5v3l2 2" />,
   'Drag, gesture and scroll': <path d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3" />,
+  'Taps and clicks': <path d="M6 7V3.5a1.25 1.25 0 0 1 2.5 0V7l3 .8a1.5 1.5 0 0 1 1.1 1.7L12 13.5H6.5L4 10.5a1.2 1.2 0 0 1 2-1.4z" />,
+  'Toggles and controls': <path d="M1.5 5.5h13v5h-13zM10 8a1 1 0 1 0 0 .01M2 2.5h5M2 13.5h8" />,
+  Feedback: <path d="M3 8.5l3 3 7-7" />,
+  Notifications: <path d="M4 11V7a4 4 0 0 1 8 0v4l1.5 1.5h-11zM6.5 14h3" />,
+  Transitions: <path d="M2 6h9M8 3l3 3-3 3M14 10H5M8 13l-3-3 3-3" />,
+  Moments: <path d="M8 2l1.6 3.8L13.5 6l-3 2.6.9 4L8 10.6 4.6 12.6l.9-4L2.5 6l3.9-.2z" />,
+  AI: <path d="M7 2c.4 3 1.6 4.6 5 5-3.4.4-4.6 2-5 5-.4-3-1.6-4.6-5-5 3.4-.4 4.6-2 5-5zM12.5 10.5v3.5M10.75 12.25h3.5" />,
 };
 const icon = (key) => <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{GROUP_ICONS[key] || <circle cx="8" cy="8" r="4.5" />}</svg>;
 
@@ -637,9 +645,10 @@ export function Gallery({ kinds, groups, items, sponsors }) {
             </label>
           </div>
         </div>
-        {kind !== 'fx' && kind !== 'motion' && !searching ? <><ThemeTabs /><BrandConnect /></> : null}
+        {kind !== 'fx' && kind !== 'motion' && kind !== 'sound' && !searching ? <><ThemeTabs /><BrandConnect /></> : null}
+        {kind === 'sound' && !searching ? <SoundBar /> : null}
         <ul className="lb-grid lg-grid">
-          {(searching ? [...shown].sort((a, b) => rank.get(a.slug) - rank.get(b.slug)) : order.filter(matches)).slice(0, limit).map((s) => <Card key={s.slug} section={s} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />)}
+          {(searching ? [...shown].sort((a, b) => rank.get(a.slug) - rank.get(b.slug)) : order.filter(matches)).slice(0, limit).map((s) => (s.kind === 'sound' ? <SoundCard key={s.slug} item={s} plain isNew={s.isNew} tag={searching ? 'sound' : null} /> : <Card key={s.slug} section={s} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />))}
         </ul>
         {shown.length > limit ? <div ref={more} className="lg-more-cards" aria-hidden="true" /> : null}
         {shown.length === 0 ? <p className="lb-empty">Nothing close to “{q.trim()}”. Say what it does, in any words: {['slides up from the bottom', 'numbers that count up', 'wiggle when the password is wrong'].map((x, i) => <span key={x}>{i ? ', ' : ''}<button type="button" onClick={() => setQ(x)}>{x}</button></span>)}. <button type="button" onClick={clear}>Clear</button></p> : null}

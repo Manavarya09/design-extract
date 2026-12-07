@@ -1,0 +1,8 @@
+{
+  "name": "Radio group",
+  "component": "RadioGroup",
+  "client": true,
+  "summary": "One choice from a short set, as a plain list or as cards. A card carries a title, a detail line and an optional note such as a time; the chosen card takes a darker edge. The group can show its own label, hint and error.",
+  "access": "Built on Radix RadioGroup: Tab moves into the group and onto the chosen option, the arrow keys move and choose, and disabled options are skipped. The group is named by its label and described by its hint and error. On a card the whole card is the label, and the dot is named by the title and described by the detail line.",
+  "radix": true
+}

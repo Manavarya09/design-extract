@@ -197,7 +197,7 @@ export function Flock({
             if (i % 2) mark()
           }
       },
-      frame(stage, time, delta) {
+      frame(stage, _time, delta) {
         const { ctx, width, height } = stage
         if (!stage.still) {
           clock.current += delta * speed

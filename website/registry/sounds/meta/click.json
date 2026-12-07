@@ -1,0 +1,15 @@
+{
+  "name": "Click",
+  "sound": "click",
+  "play": "playClick",
+  "group": "Taps and clicks",
+  "no": 2,
+  "summary": "A small ceramic click, hard and clean with a touch of weight. For icon buttons and tool bars.",
+  "use": "Icon buttons, tool bar buttons, segmented controls.",
+  "avoid": "Large primary actions, where Tap or Button press has more weight.",
+  "frequency": "every time",
+  "demo": "button",
+  "defaults": {
+    "space": 0.06
+  }
+}

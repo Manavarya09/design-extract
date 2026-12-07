@@ -3,8 +3,6 @@
 // number on the brand colour with a ruled pattern behind it, and the story,
 // a quote and the facts beside it.
 
-import * as React from "react"
-
 import { cn } from "@/lib/utils"
 
 export type CustomerStoryProps = {

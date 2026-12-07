@@ -1,0 +1,8 @@
+{
+  "name": "Textarea",
+  "component": "Textarea",
+  "client": true,
+  "summary": "A multi-line field that grows with its text up to a set number of rows, then scrolls. It takes a label, a hint, an error and a character count against a soft limit: going over is allowed, shown in the count and marks the field invalid, so a pasted draft is never cut short.",
+  "access": "The label is tied with for/id, and the hint, error and count are linked with aria-describedby, so they are read when the field is focused. Over the limit or with an error the field is marked aria-invalid, and errors are shown with an icon and weight rather than colour. Near the limit a polite status says how many characters are left, instead of announcing every key.",
+  "radix": false
+}

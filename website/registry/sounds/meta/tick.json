@@ -1,0 +1,16 @@
+{
+  "name": "Tick",
+  "sound": "tick",
+  "play": "playTick",
+  "group": "Taps and clicks",
+  "no": 5,
+  "summary": "The smallest sound in the library, a ceramic tick. For moving through a list, a menu or a picker wheel.",
+  "use": "Keyboard movement through a menu, a picker wheel, a carousel snapping to a slide.",
+  "avoid": "Pointing with a mouse. Hover sounds are on by nobody’s choice; keep this for deliberate moves.",
+  "frequency": "every time",
+  "demo": "list",
+  "defaults": {
+    "space": 0.03,
+    "volume": 0.5
+  }
+}

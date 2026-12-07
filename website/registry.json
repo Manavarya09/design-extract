@@ -1500,6 +1500,79 @@
       }
     },
     {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A multi-line field that grows with its text up to a set number of rows, then scrolls. It takes a label, a hint, an error and a character count against a soft limit: going over is allowed, shown in the count and marks the field invalid, so a pasted draft is never cut short.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/textarea.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/textarea.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": true
+      }
+    },
+    {
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
@@ -1589,6 +1662,456 @@
           "path": "registry/ui/combobox.tsx",
           "type": "registry:component",
           "target": "@components/designlang/combobox.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": true
+      }
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "An on/off switch in two sizes, with an optional label and description on either side. The thumb stretches while pressed and lands with a slight overshoot; the track fills with the accent when on.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/switch.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/switch.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": true
+      }
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A checkbox with checked, indeterminate and disabled states and an optional label and description. The tick draws itself in and the dash grows from the middle. CheckboxGroup puts a set in a fieldset with a legend, a hint and an error, and can keep the list of checked values.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/checkbox.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/checkbox.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": true
+      }
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "One choice from a short set, as a plain list or as cards. A card carries a title, a detail line and an optional note such as a time; the chosen card takes a darker edge. The group can show its own label, hint and error.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/radio-group.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/radio-group.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": true
+      }
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented control",
+      "description": "A pill bar for picking one of two to five options, with a raised indicator that slides under the choice. Two sizes, a full-width mode, icon-only options and disabled options.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/segmented-control.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/segmented-control.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": true
+      }
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "A slider for one value or a range, with an optional label and value readout above the track and optional marks below it, as plain ticks or ticks with words. Values are written by a format function, so units and words read the same everywhere.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/slider.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/slider.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "Buttons and inputs",
+        "client": true
+      }
+    },
+    {
+      "name": "otp-input",
+      "type": "registry:ui",
+      "title": "One-time code input",
+      "description": "Boxes for a verification code, six by default, with optional groups (123 456), digits only or letters and digits, a label, a hint and an error. Typing fills the next box, pasting fills them all, and Backspace steps back.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/otp-input.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/otp-input.tsx"
         }
       ],
       "cssVars": {
@@ -3288,6 +3811,155 @@
       }
     },
     {
+      "name": "prompt-input",
+      "type": "registry:ui",
+      "title": "Prompt input",
+      "description": "The box an AI product asks in: a textarea that grows with the text up to a set number of lines, suggestion chips while it is empty, removable attachment chips (with a built-in file picker or your own), a small model menu, and a send button that is off while the box is empty and turns into Stop while a reply is being written. Text, attachments and model can each be controlled or left to the component.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/prompt-input.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/prompt-input.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "AI",
+        "client": true
+      }
+    },
+    {
+      "name": "ai-thread",
+      "type": "registry:ui",
+      "title": "AI thread",
+      "description": "A conversation between a person and an assistant: user messages in bubbles, assistant replies as plain paragraphs and lists beside a small mark, a reply that is still arriving with a caret, a foldable \"Thought for 6s\" step listing what the assistant did, and actions under each reply: copy, regenerate on the latest one, and good and bad.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/ai-thread.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/ai-thread.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "AI",
+        "client": true
+      }
+    },
+    {
       "name": "sign-in",
       "type": "registry:block",
       "title": "Sign in",
@@ -3523,6 +4195,155 @@
           "path": "registry/ui/settings-page.tsx",
           "type": "registry:component",
           "target": "@components/designlang/settings-page.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "App screens",
+        "client": true
+      }
+    },
+    {
+      "name": "unsaved-changes-bar",
+      "type": "registry:block",
+      "title": "Unsaved changes bar",
+      "description": "A bar that sticks to the bottom of a form while something is unsaved: \"3 unsaved changes\" with Discard and Save, a spinner while saving, a short \"Saved\" moment, and a retry message if the save fails. Comes with useUnsavedChanges, a small hook that knows which fields differ from what is stored (putting a field back lowers the count), UnsavedMark for the dot beside a changed field's label, and useLeaveWarning for the browser's warning before the page is closed.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/unsaved-changes-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/unsaved-changes-bar.tsx"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "css": {
+        "@keyframes pack-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "translateY(0)"
+          }
+        },
+        "@keyframes pack-marquee": {
+          "to": {
+            "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+          }
+        },
+        "@keyframes pack-marquee-y": {
+          "to": {
+            "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+          }
+        },
+        "@keyframes pack-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          },
+          "to": {
+            "transform": "scaleY(1)"
+          }
+        }
+      },
+      "categories": [
+        "ui"
+      ],
+      "meta": {
+        "group": "App screens",
+        "client": true
+      }
+    },
+    {
+      "name": "team-members",
+      "type": "registry:block",
+      "title": "Team members",
+      "description": "A team's people: each member with initials, name, email and a role menu (Owner, Admin, Member, Viewer, each with a line on what it allows), an invite box that takes one address or a pasted list and turns them into chips, pending invites with Resend and Revoke, and removing a member behind a confirm step. You cannot remove yourself, admins cannot change owners, and the last owner cannot be made anything else.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/team-members.tsx",
+          "type": "registry:component",
+          "target": "@components/designlang/team-members.tsx"
         }
       ],
       "cssVars": {
@@ -13944,6 +14765,890 @@
       ],
       "meta": {
         "group": "States",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-tap",
+      "type": "registry:lib",
+      "title": "Tap",
+      "description": "A polished wooden button: a warm knock with a low body under it, over in 80ms. The sound for an ordinary press.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/tap.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/tap.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Taps and clicks",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-click",
+      "type": "registry:lib",
+      "title": "Click",
+      "description": "A small ceramic click, hard and clean with a touch of weight. For icon buttons and tool bars.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/click.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/click.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Taps and clicks",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-press",
+      "type": "registry:lib",
+      "title": "Button press",
+      "description": "A deep, heavy press: a felt pad landing on wood, with a low thud you feel more than hear. For the one action that matters most.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/press.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/press.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Taps and clicks",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-key",
+      "type": "registry:lib",
+      "title": "Key press",
+      "description": "A heavy, stone-capped key: the press, its bottom-out and a lighter release. Every play is a little different.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/key.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/key.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Taps and clicks",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-tick",
+      "type": "registry:lib",
+      "title": "Tick",
+      "description": "The smallest sound in the library, a ceramic tick. For moving through a list, a menu or a picker wheel.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/tick.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/tick.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Taps and clicks",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-select",
+      "type": "registry:lib",
+      "title": "Select",
+      "description": "One short note on a rosewood bar, damped quickly. This one: an option, a plan, a colour, a file.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/select.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/select.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Taps and clicks",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-toggle-on",
+      "type": "registry:lib",
+      "title": "Toggle on",
+      "description": "A switch going on: the lever lets go, a firm strike lands on a low body, a faint glass note on top. Pairs with Toggle off.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/toggle-on.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/toggle-on.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Toggles and controls",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-toggle-off",
+      "type": "registry:lib",
+      "title": "Toggle off",
+      "description": "A switch going off: the same strike a shade lower and softer, with no note. Pairs with Toggle on.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/toggle-off.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/toggle-off.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Toggles and controls",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-clack",
+      "type": "registry:lib",
+      "title": "Clack",
+      "description": "Two deep clacks in a hollow casing, 160ms apart, the second a hair softer and to the other side. A heavy switch, flipped and flipped back.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/clack.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/clack.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Toggles and controls",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-latch",
+      "type": "registry:lib",
+      "title": "Latch switch",
+      "description": "A heavy metal latch: a deep strike, a smaller catch 30ms later and a short ring. For a switch that should feel machined.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/latch.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/latch.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Toggles and controls",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-slider",
+      "type": "registry:lib",
+      "title": "Slider step",
+      "description": "One small metal detent. Give it the slider’s value from 0 to 1 and it rises an octave from one end to the other.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/slider.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/slider.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Toggles and controls",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-check",
+      "type": "registry:lib",
+      "title": "Check",
+      "description": "A soft wooden pop with a glint of glass after it. Quiet enough for a long checklist.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/check.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/check.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Toggles and controls",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-success",
+      "type": "registry:lib",
+      "title": "Success",
+      "description": "Three vibraphone notes rising, C to E to G, with a slow shimmer between the ears. It worked: saved, sent, paid, published.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/success.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/success.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Feedback",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-error",
+      "type": "registry:lib",
+      "title": "Error",
+      "description": "Two low wooden knocks falling a tone. Firm without being a buzzer, so it can be heard often.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/error.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/error.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Feedback",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-warning",
+      "type": "registry:lib",
+      "title": "Warning",
+      "description": "The same marimba note twice, 140ms apart. Neither good nor bad: look at this before you go on.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/warning.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/warning.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Feedback",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-complete",
+      "type": "registry:lib",
+      "title": "Complete",
+      "description": "A singing bowl struck softly, a high tine after it, ringing for a second. Something long is finished.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/complete.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/complete.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Feedback",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-info",
+      "type": "registry:lib",
+      "title": "Notice",
+      "description": "One warm marimba note. For information that needs no action.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/info.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/info.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Feedback",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-notification",
+      "type": "registry:lib",
+      "title": "Notification",
+      "description": "Two kalimba tines a fifth apart, E then B, warm and round. Clear in a noisy room, gentle in a quiet one.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/notification.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/notification.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Notifications",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-message",
+      "type": "registry:lib",
+      "title": "Message in",
+      "description": "Two bubbly pops rising. A new message in a conversation that is already open.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/message.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/message.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Notifications",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-sent",
+      "type": "registry:lib",
+      "title": "Message sent",
+      "description": "A short rush of air, left to right, landing on a pop. The message left.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/sent.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/sent.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Notifications",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-mention",
+      "type": "registry:lib",
+      "title": "Mention",
+      "description": "A bright glass ping over a low tine. Somebody named you, or something needs you in particular.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/mention.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/mention.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Notifications",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-reminder",
+      "type": "registry:lib",
+      "title": "Reminder bell",
+      "description": "A singing bowl, softly struck, with its slow beating and a long ring. For reminders, timers and meetings about to start.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/reminder.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/reminder.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Notifications",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-whoosh",
+      "type": "registry:lib",
+      "title": "Whoosh",
+      "description": "Air passing from left to right over 450ms. For a big move: a new page, a panel sliding across, a slide changing.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/whoosh.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/whoosh.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Transitions",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-swipe",
+      "type": "registry:lib",
+      "title": "Swipe",
+      "description": "A quick, light swipe of air in 160ms. For dismissing a card, swiping between photos, moving to the next item.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/swipe.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/swipe.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Transitions",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-open",
+      "type": "registry:lib",
+      "title": "Open",
+      "description": "Rising air that settles with a soft click. A sheet, drawer or menu opening. Pairs with Close.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/open.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/open.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Transitions",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-close",
+      "type": "registry:lib",
+      "title": "Close",
+      "description": "Falling air that lands with a soft thud. A sheet, drawer or menu closing. Pairs with Open.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/close.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/close.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Transitions",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-pop",
+      "type": "registry:lib",
+      "title": "Pop",
+      "description": "A round bubble pop in 90ms. Something appeared: a reaction, a badge, a new item in a list.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/pop.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/pop.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Transitions",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-drop",
+      "type": "registry:lib",
+      "title": "Drop",
+      "description": "Something set down on felt: a deep thud with a tiny bounce after it. For the end of a drag, or a file landing.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/drop.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/drop.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Transitions",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-unlock",
+      "type": "registry:lib",
+      "title": "Unlock",
+      "description": "Two machined clicks, then two kalimba tines rising. Signed in, unlocked, a feature opened up.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/unlock.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/unlock.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Moments",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-coin",
+      "type": "registry:lib",
+      "title": "Coin clink",
+      "description": "Two small coins touching: a bright, inharmonic clink that shimmers across both ears. Money in, a reward, a tip.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/coin.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/coin.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Moments",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-celebrate",
+      "type": "registry:lib",
+      "title": "Celebrate",
+      "description": "A rising run of kalimba tines over a low vibraphone note, with a breath of air. A milestone worth marking.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/celebrate.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/celebrate.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Moments",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-shutter",
+      "type": "registry:lib",
+      "title": "Shutter",
+      "description": "A camera shutter: two machined strikes 75ms apart, the blades and then the mirror. For a screenshot or a capture.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/shutter.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/shutter.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Moments",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-copy",
+      "type": "registry:lib",
+      "title": "Copied",
+      "description": "Two small ceramic ticks a fourth apart. It is on your clipboard.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/copy.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/copy.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Moments",
+        "client": true
+      }
+    },
+    {
+      "name": "sound-trash",
+      "type": "registry:lib",
+      "title": "Delete",
+      "description": "A crumple of paper landing in a metal bin with a deep thud. For deleting, after the person has confirmed.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/sounds/trash.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/trash.ts"
+        },
+        {
+          "path": "registry/sounds/lib/sound.ts",
+          "type": "registry:lib",
+          "target": "@components/sounds/lib/sound.ts"
+        }
+      ],
+      "categories": [
+        "sounds"
+      ],
+      "meta": {
+        "group": "Moments",
         "client": true
       }
     },

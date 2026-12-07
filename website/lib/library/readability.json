@@ -1727,6 +1727,104 @@
         "pass": false
       }
     },
+    "textarea": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Slow uploads in Europe. Opened 09:42, monitoring"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Post update"
+        },
+        "field": {
+          "ratio": 3.29,
+          "fg": "#7d8ba4",
+          "bg": "#f8fafd",
+          "sample": "field edge"
+        },
+        "pieces": 40,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Post update"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Post update"
+        },
+        "field": {
+          "ratio": 3.27,
+          "fg": "#62666d",
+          "bg": "#101112",
+          "sample": "field edge"
+        },
+        "pieces": 40,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "placeholder: Each step on its own line, with the time."
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Post update"
+        },
+        "field": {
+          "ratio": 3.75,
+          "fg": "#73756b",
+          "bg": "#e5e7e0",
+          "sample": "field edge"
+        },
+        "pieces": 40,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Slow uploads in Europe. Opened 09:42, monitoring"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Post update"
+        },
+        "field": {
+          "ratio": 1.25,
+          "fg": "#e5e5e5",
+          "bg": "#ffffff",
+          "sample": "field edge"
+        },
+        "pieces": 40,
+        "fits360": true,
+        "pass": false
+      }
+    },
     "select": {
       "stripe": {
         "text": {
@@ -1899,6 +1997,434 @@
           "sample": "field edge"
         },
         "pieces": 60,
+        "fits360": true,
+        "pass": false
+      }
+    },
+    "switch": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Juno Park in the Fieldwork workspace"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 56,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "Juno Park in the Fieldwork workspace"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 56,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Medium for settings, small for dense lists and t"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 56,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Juno Park in the Fieldwork workspace"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 56,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "checkbox": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "1,284 contacts in Pipeline, filtered to the Iber"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Export"
+        },
+        "field": null,
+        "pieces": 56,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Export"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Export"
+        },
+        "field": null,
+        "pieces": 56,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "The days a summary of your deals is sent."
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Export"
+        },
+        "field": null,
+        "pieces": 56,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "1,284 contacts in Pipeline, filtered to the Iber"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Export"
+        },
+        "field": null,
+        "pieces": 56,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "radio-group": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Field notes, in the Halden Studio workspace"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Create project"
+        },
+        "field": null,
+        "pieces": 62,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Create project"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Create project"
+        },
+        "field": null,
+        "pieces": 62,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "18 ms"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Create project"
+        },
+        "field": null,
+        "pieces": 62,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Field notes, in the Halden Studio workspace"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Create project"
+        },
+        "field": null,
+        "pieces": 62,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "segmented-control": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "tidewater.coffee"
+        },
+        "largeText": {
+          "ratio": 16.61,
+          "fg": "#061b31",
+          "bg": "#f8fafd",
+          "sample": "27,480"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 46,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "tidewater.coffee"
+        },
+        "largeText": {
+          "ratio": 17.76,
+          "fg": "#f7f8f8",
+          "bg": "#101112",
+          "sample": "27,480"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 46,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Decaf is back in stock on Friday."
+        },
+        "largeText": {
+          "ratio": 13.41,
+          "fg": "#23251d",
+          "bg": "#eeefe9",
+          "sample": "27,480"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 46,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "tidewater.coffee"
+        },
+        "largeText": {
+          "ratio": 19.79,
+          "fg": "#0a0a0a",
+          "bg": "#ffffff",
+          "sample": "27,480"
+        },
+        "button": null,
+        "field": null,
+        "pieces": 46,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "slider": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "Starting from Kestrel Bay"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 38,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "Starting from Kestrel Bay"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 38,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "How strongly they show on the map."
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 38,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Starting from Kestrel Bay"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 38,
+        "fits360": true,
+        "pass": true
+      }
+    },
+    "otp-input": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "We sent a 6-digit code to the number ending 0142"
+        },
+        "largeText": null,
+        "button": null,
+        "field": {
+          "ratio": 3.29,
+          "fg": "#7d8ba4",
+          "bg": "#f8fafd",
+          "sample": "field edge"
+        },
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "We sent a 6-digit code to the number ending 0142"
+        },
+        "largeText": null,
+        "button": null,
+        "field": {
+          "ratio": 3.27,
+          "fg": "#62666d",
+          "bg": "#101112",
+          "sample": "field edge"
+        },
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Letters and digits, from the sheet you saved whe"
+        },
+        "largeText": null,
+        "button": null,
+        "field": {
+          "ratio": 3.75,
+          "fg": "#73756b",
+          "bg": "#e5e7e0",
+          "sample": "field edge"
+        },
+        "pieces": 24,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "We sent a 6-digit code to the number ending 0142"
+        },
+        "largeText": null,
+        "button": null,
+        "field": {
+          "ratio": 1.25,
+          "fg": "#e5e5e5",
+          "bg": "#ffffff",
+          "sample": "field edge"
+        },
+        "pieces": 24,
         "fits360": true,
         "pass": false
       }
@@ -3699,6 +4225,162 @@
         "pass": false
       }
     },
+    "prompt-input": {
+      "stripe": {
+        "text": {
+          "ratio": 4.53,
+          "fg": "#64748d",
+          "bg": "#f8fafd",
+          "sample": "2 pages"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Send"
+        },
+        "field": {
+          "ratio": 3.44,
+          "fg": "#7d8ba4",
+          "bg": "#ffffff",
+          "sample": "field edge"
+        },
+        "pieces": 34,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 5.81,
+          "fg": "#8a8f98",
+          "bg": "#101112",
+          "sample": "2 pages"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Send"
+        },
+        "field": {
+          "ratio": 3.45,
+          "fg": "#62666d",
+          "bg": "#08090a",
+          "sample": "field edge"
+        },
+        "pieces": 34,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Empty, with suggestions. Type and press Enter, t"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Send"
+        },
+        "field": {
+          "ratio": 3.75,
+          "fg": "#73756b",
+          "bg": "#e5e7e0",
+          "sample": "field edge"
+        },
+        "pieces": 34,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Empty, with suggestions. Type and press Enter, t"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Send"
+        },
+        "field": {
+          "ratio": 1.25,
+          "fg": "#e5e5e5",
+          "bg": "#ffffff",
+          "sample": "field edge"
+        },
+        "pieces": 34,
+        "fits360": true,
+        "pass": false
+      }
+    },
+    "ai-thread": {
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "Northgate Dental assistant"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 38,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 6.13,
+          "fg": "#8a8f98",
+          "bg": "#08090a",
+          "sample": "Northgate Dental assistant"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 38,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Northgate Dental assistant"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 38,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Northgate Dental assistant"
+        },
+        "largeText": null,
+        "button": null,
+        "field": null,
+        "pieces": 38,
+        "fits360": true,
+        "pass": true
+      }
+    },
     "sign-in": {
       "stripe": {
         "text": {
@@ -4167,6 +4849,202 @@
           "sample": "field edge"
         },
         "pieces": 96,
+        "fits360": true,
+        "pass": false
+      }
+    },
+    "unsaved-changes-bar": {
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "What patients see on your booking page. Put a fi"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Save"
+        },
+        "field": {
+          "ratio": 3.44,
+          "fg": "#7d8ba4",
+          "bg": "#ffffff",
+          "sample": "field edge"
+        },
+        "pieces": 30,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Save"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Save"
+        },
+        "field": {
+          "ratio": 3.45,
+          "fg": "#62666d",
+          "bg": "#08090a",
+          "sample": "field edge"
+        },
+        "pieces": 30,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "What patients see on your booking page. Put a fi"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Save"
+        },
+        "field": {
+          "ratio": 3.75,
+          "fg": "#73756b",
+          "bg": "#e5e7e0",
+          "sample": "field edge"
+        },
+        "pieces": 30,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "What patients see on your booking page. Put a fi"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Save"
+        },
+        "field": {
+          "ratio": 1.25,
+          "fg": "#e5e5e5",
+          "bg": "#ffffff",
+          "sample": "field edge"
+        },
+        "pieces": 30,
+        "fits360": true,
+        "pass": false
+      }
+    },
+    "team-members": {
+      "stripe": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "sample": "Everyone who can sign in to Northgate Dental. Tr"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 6.19,
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "sample": "Send invite"
+        },
+        "field": {
+          "ratio": 3.44,
+          "fg": "#7d8ba4",
+          "bg": "#ffffff",
+          "sample": "field edge"
+        },
+        "pieces": 73,
+        "fits360": true,
+        "pass": true
+      },
+      "linear": {
+        "text": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Send invite"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 4.69,
+          "fg": "#ffffff",
+          "bg": "#5e6ad2",
+          "sample": "Send invite"
+        },
+        "field": {
+          "ratio": 3.45,
+          "fg": "#62666d",
+          "bg": "#08090a",
+          "sample": "field edge"
+        },
+        "pieces": 73,
+        "fits360": true,
+        "pass": true
+      },
+      "posthog": {
+        "text": {
+          "ratio": 4.6,
+          "fg": "#65675e",
+          "bg": "#e5e7e0",
+          "sample": "Everyone who can sign in to Northgate Dental. Tr"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 9.38,
+          "fg": "#000000",
+          "bg": "#eb9d2a",
+          "sample": "Send invite"
+        },
+        "field": {
+          "ratio": 3.75,
+          "fg": "#73756b",
+          "bg": "#e5e7e0",
+          "sample": "field edge"
+        },
+        "pieces": 73,
+        "fits360": true,
+        "pass": true
+      },
+      "none": {
+        "text": {
+          "ratio": 4.74,
+          "fg": "#737373",
+          "bg": "#ffffff",
+          "sample": "Everyone who can sign in to Northgate Dental. Tr"
+        },
+        "largeText": null,
+        "button": {
+          "ratio": 17.17,
+          "fg": "#fafafa",
+          "bg": "#171717",
+          "sample": "Send invite"
+        },
+        "field": {
+          "ratio": 1.25,
+          "fg": "#e5e5e5",
+          "bg": "#ffffff",
+          "sample": "field edge"
+        },
+        "pieces": 73,
         "fits360": true,
         "pass": false
       }

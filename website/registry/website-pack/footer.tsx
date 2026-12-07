@@ -3,8 +3,6 @@
 // large across the foot as an outline; it is decoration and is hidden from
 // screen readers.
 
-import * as React from "react"
-
 import { cn } from "@/lib/utils"
 
 export type FooterColumn = {

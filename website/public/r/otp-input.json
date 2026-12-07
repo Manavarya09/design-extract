@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "otp-input",
+  "type": "registry:ui",
+  "title": "One-time code input",
+  "description": "Boxes for a verification code, six by default, with optional groups (123 456), digits only or letters and digits, a label, a hint and an error. Typing fills the next box, pasting fills them all, and Backspace steps back.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/otp-input.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/otp-input.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang UI: one-time code input.\n// Written for the library; no third-party code.\n// A row of boxes for a verification code. Underneath is one real input, so\n// there is one label, one value, autofill from a text message\n// (autocomplete=\"one-time-code\") and the number keypad on phones; the boxes\n// are only drawn. Typing fills the next box, pasting fills them all, Backspace\n// steps back, the arrow keys and Home and End move between boxes.\n\nexport type OtpInputProps = Omit<\n  React.ComponentProps<\"input\">,\n  \"value\" | \"defaultValue\" | \"onChange\" | \"type\" | \"size\" | \"maxLength\"\n> & {\n  /** How many boxes. */\n  length?: number\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  /** Called once every box is filled. */\n  onComplete?: (value: string) => void\n  /** Digits only (the default), or letters and digits. */\n  mode?: \"numeric\" | \"alphanumeric\"\n  /** Draw a gap with a dash after every this many boxes, e.g. 3 for 123-456. */\n  groupSize?: number\n  label?: React.ReactNode\n  hint?: React.ReactNode\n  /** When set, the code is marked invalid and this is shown under it. */\n  error?: React.ReactNode\n  /** Classes for the wrapper around the label, boxes and messages. */\n  wrapperClassName?: string\n}\n\nconst useBrowserLayoutEffect =\n  typeof window === \"undefined\" ? React.useEffect : React.useLayoutEffect\n\nexport function OtpInput({\n  length = 6,\n  value: valueProp,\n  defaultValue = \"\",\n  onValueChange,\n  onComplete,\n  mode = \"numeric\",\n  groupSize,\n  label,\n  hint,\n  error,\n  disabled,\n  wrapperClassName,\n  className,\n  id: idProp,\n  onFocus,\n  onBlur,\n  onKeyDown,\n  onPaste,\n  ...props\n}: OtpInputProps) {\n  const base = React.useId()\n  const id = idProp ?? `${base}-otp`\n  const hintId = `${base}-hint`\n  const errorId = `${base}-error`\n  const inputRef = React.useRef<HTMLInputElement>(null)\n  const boxRefs = React.useRef<(HTMLDivElement | null)[]>([])\n\n  const clean = React.useCallback(\n    (raw: string) =>\n      (mode === \"numeric\" ? raw.replace(/\\D/g, \"\") : raw.replace(/[^0-9a-z]/gi, \"\").toUpperCase()).slice(0, length),\n    [mode, length]\n  )\n\n  const [inner, setInner] = React.useState(() => clean(defaultValue))\n  const value = valueProp !== undefined ? clean(valueProp) : inner\n  const [focused, setFocused] = React.useState(false)\n  const [active, setActive] = React.useState(0)\n\n  // The box a caret position points at, and the selection that shows it: the\n  // character in a filled box is selected, so typing replaces it.\n  const place = React.useCallback(\n    (index: number, current: string) => {\n      const el = inputRef.current\n      const at = Math.max(0, Math.min(index, current.length, length - 1))\n      setActive(at)\n      if (!el) return\n      if (at < current.length) el.setSelectionRange(at, at + 1)\n      else el.setSelectionRange(at, at)\n    },\n    [length]\n  )\n\n  // Where the caret goes once React has written a new value into the input.\n  const pending = React.useRef<number | null>(null)\n  useBrowserLayoutEffect(() => {\n    if (pending.current === null) return\n    place(pending.current, value)\n    pending.current = null\n  })\n\n  const commit = (next: string, caret: number) => {\n    if (next === value) {\n      // Nothing changes (a letter in a digits-only code): put the caret back.\n      place(caret, next)\n      return\n    }\n    pending.current = caret\n    if (valueProp === undefined) setInner(next)\n    onValueChange?.(next)\n    if (next.length === length) onComplete?.(next)\n  }\n\n  const onChange = (event: React.ChangeEvent<HTMLInputElement>) => {\n    const raw = event.target.value\n    const rawCaret = event.target.selectionStart ?? raw.length\n    // A whole code arriving at once (autofill, or a keyboard's suggestion) replaces everything.\n    const whole = clean(raw)\n    if (raw.length - value.length > 1 && whole.length === length) {\n      commit(whole, length)\n      return\n    }\n    // Something was typed but none of it is allowed (a letter over a digit):\n    // keep the code as it was instead of losing the character underneath.\n    if (raw.length >= value.length && whole.length < value.length) {\n      commit(value, active)\n      return\n    }\n    commit(whole, clean(raw.slice(0, rawCaret)).length)\n  }\n\n  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {\n    onKeyDown?.(event)\n    if (event.defaultPrevented) return\n    const el = event.currentTarget\n    const start = el.selectionStart ?? 0\n    const end = el.selectionEnd ?? start\n    const last = Math.min(value.length, length - 1)\n    switch (event.key) {\n      case \"ArrowLeft\":\n      case \"ArrowUp\":\n        event.preventDefault()\n        place(active - 1, value)\n        return\n      case \"ArrowRight\":\n      case \"ArrowDown\":\n        event.preventDefault()\n        place(Math.min(active + 1, last), value)\n        return\n      case \"Home\":\n        event.preventDefault()\n        place(0, value)\n        return\n      case \"End\":\n        event.preventDefault()\n        place(last, value)\n        return\n      case \"Backspace\": {\n        event.preventDefault()\n        if (end - start > 1) {\n          commit(value.slice(0, start) + value.slice(end), start)\n        } else if (active < value.length) {\n          // A filled box: clear it and stay, so the caret sits in the box just emptied.\n          commit(value.slice(0, active) + value.slice(active + 1), active)\n        } else if (active > 0) {\n          // The empty box after the last character: clear the one before.\n          commit(value.slice(0, active - 1), active - 1)\n        }\n        return\n      }\n      case \"Delete\": {\n        event.preventDefault()\n        if (end - start > 1) commit(value.slice(0, start) + value.slice(end), start)\n        else if (active < value.length) commit(value.slice(0, active) + value.slice(active + 1), active)\n        return\n      }\n    }\n  }\n\n  const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {\n    onPaste?.(event)\n    if (event.defaultPrevented) return\n    event.preventDefault()\n    const text = clean(event.clipboardData.getData(\"text\"))\n    if (!text) return\n    // A full code fills every box wherever the caret is; a part fills from the caret.\n    if (text.length >= length) {\n      commit(text.slice(0, length), length)\n      return\n    }\n    const el = event.currentTarget\n    const start = el.selectionStart ?? active\n    const end = el.selectionEnd ?? start\n    const next = clean(value.slice(0, start) + text + value.slice(end))\n    commit(next, start + text.length)\n  }\n\n  // A click lands on the input over the boxes: pick the box under the pointer.\n  const onPointerUp = (event: React.PointerEvent<HTMLInputElement>) => {\n    if (disabled) return\n    let index = length - 1\n    for (let i = 0; i < length; i += 1) {\n      const box = boxRefs.current[i]?.getBoundingClientRect()\n      if (box && event.clientX < box.right + 4) {\n        index = i\n        break\n      }\n    }\n    place(index, value)\n  }\n\n  const invalid = Boolean(error) || props[\"aria-invalid\"] === true\n  const describedBy =\n    [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(\" \") || undefined\n  const cells = Array.from({ length }, (_, i) => i)\n\n  return (\n    <div\n      data-slot=\"otp-field\"\n      data-invalid={invalid || undefined}\n      data-disabled={disabled || undefined}\n      className={cn(\"grid min-w-0 content-start gap-2\", wrapperClassName)}\n    >\n      {label ? (\n        <label htmlFor={id} className=\"text-sm font-medium text-foreground\">\n          {label}\n        </label>\n      ) : null}\n\n      <div data-slot=\"otp-boxes\" className={cn(\"relative flex w-fit max-w-full min-w-0 items-center gap-1.5 sm:gap-2\", className)}>\n        {cells.map((i) => {\n          const char = value[i]\n          const isActive = focused && i === active\n          return (\n            <React.Fragment key={i}>\n              {groupSize && i > 0 && i % groupSize === 0 ? (\n                <span aria-hidden=\"true\" className=\"h-px w-2.5 shrink-0 bg-input sm:w-3\" />\n              ) : null}\n              <div\n                ref={(el) => {\n                  boxRefs.current[i] = el\n                }}\n                aria-hidden=\"true\"\n                data-slot=\"otp-box\"\n                data-active={isActive || undefined}\n                data-filled={char ? \"\" : undefined}\n                className={cn(\n                  \"relative grid aspect-[5/6] w-10 min-w-0 shrink place-items-center rounded-button border border-input bg-background text-xl font-medium text-foreground tabular-nums transition-[border-color,box-shadow,scale] duration-150 motion-reduce:transition-none sm:w-12\",\n                  char && !isActive && !invalid && \"border-foreground/50\",\n                  invalid && \"border-foreground ring-1 ring-foreground\",\n                  isActive && \"border-foreground ring-2 ring-ring\",\n                  disabled && \"bg-card opacity-60\"\n                )}\n              >\n                {char ? (\n                  <span key={char} className=\"motion-safe:animate-pack-rise motion-safe:[animation-duration:220ms]\">\n                    {char}\n                  </span>\n                ) : isActive ? (\n                  <span className=\"h-6 w-px bg-foreground motion-safe:animate-pulse\" />\n                ) : null}\n              </div>\n            </React.Fragment>\n          )\n        })}\n\n        {/* The real field: on top of the boxes, its own text and caret invisible. */}\n        <input\n          {...props}\n          ref={inputRef}\n          id={id}\n          type=\"text\"\n          inputMode={mode === \"numeric\" ? \"numeric\" : \"text\"}\n          pattern={mode === \"numeric\" ? \"[0-9]*\" : \"[0-9A-Za-z]*\"}\n          autoComplete=\"one-time-code\"\n          autoCapitalize={mode === \"numeric\" ? \"off\" : \"characters\"}\n          autoCorrect=\"off\"\n          spellCheck={false}\n          value={value}\n          disabled={disabled}\n          aria-describedby={describedBy}\n          aria-invalid={invalid || undefined}\n          onChange={onChange}\n          onBeforeInput={(event) => {\n            const data = (event.nativeEvent as InputEvent).data\n            if (data && !clean(data)) event.preventDefault()\n          }}\n          onKeyDown={handleKeyDown}\n          onPaste={handlePaste}\n          onPointerUp={onPointerUp}\n          onFocus={(event) => {\n            setFocused(true)\n            place(value.length, value)\n            onFocus?.(event)\n          }}\n          onBlur={(event) => {\n            setFocused(false)\n            onBlur?.(event)\n          }}\n          data-slot=\"otp-input\"\n          // 16px text, so phones do not zoom in when it is focused.\n          className=\"absolute inset-0 h-full w-full cursor-text border-0 border-input bg-transparent text-base text-transparent caret-transparent outline-none selection:bg-transparent disabled:cursor-not-allowed\"\n        />\n      </div>\n\n      {error ? (\n        <p\n          id={errorId}\n          data-slot=\"otp-error\"\n          className=\"flex items-start gap-1.5 text-sm font-medium text-foreground\"\n        >\n          <svg\n            aria-hidden=\"true\"\n            viewBox=\"0 0 16 16\"\n            className=\"mt-0.5 size-4 shrink-0\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            strokeWidth=\"1.5\"\n            strokeLinecap=\"round\"\n            strokeLinejoin=\"round\"\n          >\n            <path d=\"M8 2 14.5 13.5h-13L8 2Z\" />\n            <path d=\"M8 6.5v3M8 11.5v.01\" />\n          </svg>\n          <span>{error}</span>\n        </p>\n      ) : null}\n      {hint ? (\n        <p id={hintId} data-slot=\"otp-hint\" className=\"text-sm text-muted-foreground\">\n          {hint}\n        </p>\n      ) : null}\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Buttons and inputs",
+    "client": true
+  }
+}

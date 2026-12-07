@@ -1,0 +1,15 @@
+{
+  "name": "Select",
+  "sound": "select",
+  "play": "playSelect",
+  "group": "Taps and clicks",
+  "no": 6,
+  "summary": "One short note on a rosewood bar, damped quickly. This one: an option, a plan, a colour, a file.",
+  "use": "Choosing one of several: options, plans, colours, tabs, files.",
+  "avoid": "Every row of a long list; Tick is lighter.",
+  "frequency": "sometimes",
+  "demo": "button",
+  "defaults": {
+    "space": 0.15
+  }
+}

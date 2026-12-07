@@ -10,7 +10,8 @@ import RNSvg, { Circle as RNCircle, Path as RNPath, Rect as RNRect } from "react
 // With these, `className="size-6 text-primary"` sizes and colours an Svg, and
 // `className="stroke-primary fill-card"` paints one part of it.
 export const Svg = cssInterop(RNSvg, { className: { target: "style", nativeStyleToProp: { width: true, height: true, color: true } } })
-const part = { className: { target: "style", nativeStyleToProp: { stroke: true, fill: true } } } as const
+// The parts take no style prop in react-native-svg: their classes only set stroke and fill.
+const part = { className: { target: false, nativeStyleToProp: { stroke: true, fill: true } } } as const
 export const Path = cssInterop(RNPath, part)
 export const Circle = cssInterop(RNCircle, part)
 export const Rect = cssInterop(RNRect, part)

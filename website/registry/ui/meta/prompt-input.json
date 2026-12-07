@@ -1,0 +1,8 @@
+{
+  "name": "Prompt input",
+  "component": "PromptInput",
+  "client": true,
+  "summary": "The box an AI product asks in: a textarea that grows with the text up to a set number of lines, suggestion chips while it is empty, removable attachment chips (with a built-in file picker or your own), a small model menu, and a send button that is off while the box is empty and turns into Stop while a reply is being written. Text, attachments and model can each be controlled or left to the component.",
+  "access": "The textarea has a label and a description that says Enter sends and Shift+Enter starts a new line; Enter does nothing while a reply is being written or while an input method is composing. Send, Stop, Attach files and each attachment's remove button have spoken names, and removing an attachment puts focus back in the text. The model menu is Radix DropdownMenu: the trigger reads \"Model: Quick\", arrows move through the models, Enter chooses and Escape closes and returns focus, and the chosen model is marked checked. Sending, stopping and attaching are announced through a status message.",
+  "radix": true
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Slider",
+  "component": "Slider",
+  "client": true,
+  "summary": "A slider for one value or a range, with an optional label and value readout above the track and optional marks below it, as plain ticks or ticks with words. Values are written by a format function, so units and words read the same everywhere.",
+  "access": "Built on Radix Slider: each thumb has the slider role, the arrow keys move by one step, Page Up and Page Down by ten, Home and End jump to the ends. Each thumb is named by the label (plus minimum or maximum in a range) and announces the formatted value through aria-valuetext. The marks and the readout are hidden from screen readers, as the thumbs already say the same.",
+  "radix": true
+}

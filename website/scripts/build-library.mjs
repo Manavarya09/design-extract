@@ -78,6 +78,9 @@ const shared = {
   },
   define: { 'process.env.NODE_ENV': '"production"' },
 };
+// The sounds: one small module of every recipe and the kit, for the gallery's previews.
+const sounds = spawnSync(process.execPath, ['scripts/build-sounds.mjs'], { cwd: WEB, stdio: 'inherit' });
+if (sounds.status !== 0) throw new Error('build-sounds failed');
 await build({ ...shared, entryPoints: ['registry/preview/client.tsx'], outfile: join(OUT_P, 'preview.js'), format: 'iife', minify: true, target: 'es2020' });
 await build({ ...shared, entryPoints: ['registry/preview/client-ui.tsx'], outfile: join(OUT_P, 'preview-ui.js'), format: 'iife', minify: true, target: 'es2020' });
 // Inside node_modules so the bundle resolves react from this project.

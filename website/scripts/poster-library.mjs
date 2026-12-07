@@ -42,7 +42,7 @@ const BASE = `http://127.0.0.1:${server.address().port}`;
 // What the card's frame is: the page at this size, shown smaller. The picture
 // is saved at `width`, about twice the width of a card.
 const SHAPES = {
-  live: { view: [560, 420], scale: 1.5, width: 720, query: 'thumb#dl' },
+  live: { view: [840, 630], scale: 1, width: 720, query: 'thumb#dl' },
   still: { view: [840, 630], scale: 1, width: 720, query: 'static#none' },
   app: { view: [532, 1011], scale: 1, width: 420, query: 'static#none' },
 };
@@ -66,6 +66,9 @@ async function shoot(item) {
   let quality = 72;
   let webp = await sharp(png).resize({ width: shape.width }).webp({ quality, effort: 6 }).toBuffer();
   while (webp.length > 40 * 1024 && quality > 40) { quality -= 8; webp = await sharp(png).resize({ width: shape.width }).webp({ quality, effort: 6 }).toBuffer(); }
+  // Fine detail (hair-thin lines, dense dots) can stay large at any quality:
+  // then a smaller picture, still sharper than the card shows it.
+  if (webp.length > 60 * 1024) webp = await sharp(png).resize({ width: Math.round(shape.width * 0.78) }).webp({ quality: 56, effort: 6 }).toBuffer();
   if (webp.length > 40 * 1024) big += 1;
   const meta = await sharp(webp).metadata();
   writeFileSync(join(OUT, `${item.slug}.webp`), webp);

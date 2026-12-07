@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { THEME_KEYS } from './sections.js';
-import { buildRegistry, publicRegistry, isPublished } from './registry.js';
+import { buildRegistry, publicRegistry, isPublished, shipped } from './registry.js';
 import { MOTION_GROUPS, MOTION_GROUP_NAMES, MOTION_ITEMS, MOTION_KIT, MOTION_SOURCES, checkMotionMeta, expandControls } from './motion.js';
 import { fillTemplate, templateText, resolveFeel, CODE_TARGETS } from './motion-code.js';
 import { bezier, easingFn, isEasing, springAt, springRest, springEasing, springFrom, overshoot, dampingRatio, EASINGS, SPRINGS } from './motion-math.js';
@@ -152,7 +152,7 @@ test('motions: in the registry index without source, and served with it', () => 
   for (const m of MOTION_ITEMS) {
     const item = items.find((i) => i.name === m.slug);
     assert.deepEqual(item.categories, ['motion']);
-    assert.equal(item.files[0].content, read(m.file));
+    assert.equal(item.files[0].content, shipped(read(m.file)));
     assert.ok(index.items.find((i) => i.name === m.slug && !i.files[0].content), m.slug);
     assert.equal(isPublished(m.slug), true);
     assert.ok(pub.items.some((i) => i.name === m.slug));

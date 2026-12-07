@@ -1,0 +1,8 @@
+{
+  "name": "AI thread",
+  "component": "AiThread",
+  "client": true,
+  "summary": "A conversation between a person and an assistant: user messages in bubbles, assistant replies as plain paragraphs and lists beside a small mark, a reply that is still arriving with a caret, a foldable \"Thought for 6s\" step listing what the assistant did, and actions under each reply: copy, regenerate on the latest one, and good and bad.",
+  "access": "Each message starts with a heading that names who wrote it, so a screen reader can jump between messages. The reply being written is aria-busy, and nothing is read out word by word: a status message says the assistant is writing when a reply starts, then reads the whole reply once it is finished. The thinking step is a button with aria-expanded that shows and hides its list of steps. Copy, Regenerate, Good reply and Bad reply have spoken names, the thumbs are toggle buttons with aria-pressed, and copying and feedback are announced. The caret blinks only for people who have not asked for reduced motion.",
+  "radix": false
+}

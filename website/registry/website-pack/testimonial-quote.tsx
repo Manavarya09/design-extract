@@ -2,8 +2,6 @@
 // Written for the pack; no third-party code. One long quote, with the result
 // it led to drawn beside it as a before and after.
 
-import * as React from "react"
-
 import { cn } from "@/lib/utils"
 
 export type TestimonialQuoteProps = {

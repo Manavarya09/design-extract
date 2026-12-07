@@ -2,8 +2,6 @@
 // Written for the pack; no third-party code. Each figure has a small chart
 // drawn in SVG from the numbers you pass, so the picture and the claim agree.
 
-import * as React from "react"
-
 import { cn } from "@/lib/utils"
 
 export type StatsRowItem = {

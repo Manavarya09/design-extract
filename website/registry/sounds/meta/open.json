@@ -1,0 +1,15 @@
+{
+  "name": "Open",
+  "sound": "open",
+  "play": "playOpen",
+  "group": "Transitions",
+  "no": 25,
+  "summary": "Rising air that settles with a soft click. A sheet, drawer or menu opening. Pairs with Close.",
+  "use": "Bottom sheets, drawers, a command menu, an expanding card.",
+  "avoid": "Tooltips and small popovers; they open too often to be heard.",
+  "frequency": "sometimes",
+  "demo": "sheet",
+  "defaults": {
+    "space": 0.2
+  }
+}

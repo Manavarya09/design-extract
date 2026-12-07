@@ -74,8 +74,8 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 .lb-card:hover .lb-thumb { border-color: var(--navy-line); box-shadow: 5px 5px 0 var(--lime); }
 .lb-card:has(a:focus-visible) .lb-thumb { outline: 3px solid var(--purple-btn); outline-offset: 2px; }
 .lb-thumb iframe { position: absolute; top: 0; left: 0; width: 300%; height: 300%; border: 0; transform: scale(.33334); transform-origin: 0 0; pointer-events: none; }
-/* An effect is shown at half size, not a third, so the motion can be seen. */
-.lb-thumb-live iframe { width: 200%; height: 200%; transform: scale(.5); }
+/* An effect or a motion is shown at a third of its size too: at half size, demos laid out
+   for a page ran off the card (headlines cut, rows of cards squeezed). */
 /* A mobile screen's card is upright: the phone, on black, at a third of its size. */
 .lb-thumb-app { aspect-ratio: 10 / 19; background: #000; }
 .lb-thumb-app iframe { width: 190%; height: 190%; transform: scale(.52632); }

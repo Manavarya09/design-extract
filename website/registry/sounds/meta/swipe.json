@@ -1,0 +1,15 @@
+{
+  "name": "Swipe",
+  "sound": "swipe",
+  "play": "playSwipe",
+  "group": "Transitions",
+  "no": 24,
+  "summary": "A quick, light swipe of air in 160ms. For dismissing a card, swiping between photos, moving to the next item.",
+  "use": "Swiping a card away, the next photo, archiving with a swipe.",
+  "avoid": "Slow, deliberate moves; Whoosh has more body.",
+  "frequency": "every time",
+  "demo": "sheet",
+  "defaults": {
+    "space": 0.12
+  }
+}

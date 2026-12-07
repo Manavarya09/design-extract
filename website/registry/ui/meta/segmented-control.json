@@ -1,0 +1,8 @@
+{
+  "name": "Segmented control",
+  "component": "SegmentedControl",
+  "client": true,
+  "summary": "A pill bar for picking one of two to five options, with a raised indicator that slides under the choice. Two sizes, a full-width mode, icon-only options and disabled options.",
+  "access": "Follows the WAI-ARIA radio group pattern: the bar is a radiogroup and each option a radio, with one tab stop on the chosen option. The arrow keys move the choice and skip disabled options, Home and End jump to the first and last. Name the bar with aria-label or aria-labelledby, and give icon-only options an aria-label.",
+  "radix": false
+}

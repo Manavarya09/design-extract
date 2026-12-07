@@ -1,0 +1,15 @@
+{
+  "name": "Error",
+  "sound": "error",
+  "play": "playError",
+  "group": "Feedback",
+  "no": 14,
+  "summary": "Two low wooden knocks falling a tone. Firm without being a buzzer, so it can be heard often.",
+  "use": "A form that will not send, a wrong password, a failed upload. Always with a message on screen.",
+  "avoid": "Being the only sign of the error. Sound is a second channel, never the first.",
+  "frequency": "sometimes",
+  "demo": "toast",
+  "defaults": {
+    "space": 0.12
+  }
+}

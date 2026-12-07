@@ -1,0 +1,15 @@
+{
+  "name": "Drop",
+  "sound": "drop",
+  "play": "playDrop",
+  "group": "Transitions",
+  "no": 28,
+  "summary": "Something set down on felt: a deep thud with a tiny bounce after it. For the end of a drag, or a file landing.",
+  "use": "Dropping a dragged item into place, a file landing in an upload area, a card placed on a board.",
+  "avoid": "Picking up; play nothing on pick-up, or Tick.",
+  "frequency": "sometimes",
+  "demo": "button",
+  "defaults": {
+    "space": 0.1
+  }
+}

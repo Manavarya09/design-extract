@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "A slider for one value or a range, with an optional label and value readout above the track and optional marks below it, as plain ticks or ticks with words. Values are written by a format function, so units and words read the same everywhere.",
+  "author": "designlang <https://designlang.app>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/slider.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/slider.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Slider as SliderPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang UI: slider.\n// Built on Radix Slider (MIT); styling and composition written for the library.\n// A single value or a range on a track, with an optional label and value\n// readout above it and optional marks below (ticks, with or without words).\n// The thumb grows a little under the pointer and its hit area reaches past\n// the drawn circle.\n\n// The thumb's width in px. Radix keeps the thumb inside the track, so a value\n// sits at its percentage plus an offset that runs from +half a thumb at the\n// start to -half a thumb at the end; marks use the same sum to line up.\nconst THUMB = 20\n\nexport type SliderMark = number | { value: number; label?: React.ReactNode }\n\nexport type SliderProps = Omit<\n  React.ComponentProps<typeof SliderPrimitive.Root>,\n  \"children\"\n> & {\n  /** Names the slider; shown above the track. */\n  label?: React.ReactNode\n  /** Help under the track. */\n  hint?: React.ReactNode\n  /** How a value is written in the readout and read out by screen readers. */\n  formatValue?: (value: number) => string\n  /** Show the value (or range) at the end of the label line. On by default with a label. */\n  showValue?: boolean\n  /** Ticks under the track: values, or values with a word. */\n  marks?: SliderMark[]\n  /** Names for each thumb of a range, read after the label. */\n  thumbLabels?: string[]\n  /** Classes for the wrapper around the label, track, marks and hint. */\n  wrapperClassName?: string\n}\n\nfunction at(value: number, min: number, max: number) {\n  const percent = max === min ? 0 : ((value - min) / (max - min)) * 100\n  const offset = (THUMB / 2) * (1 - percent / 50)\n  return { percent, left: `calc(${percent}% + ${offset}px)` }\n}\n\nexport function Slider({\n  label,\n  hint,\n  formatValue = (v) => String(v),\n  showValue,\n  marks,\n  thumbLabels,\n  wrapperClassName,\n  className,\n  min = 0,\n  max = 100,\n  value: valueProp,\n  defaultValue,\n  onValueChange,\n  disabled,\n  \"aria-label\": ariaLabel,\n  \"aria-labelledby\": ariaLabelledby,\n  ...props\n}: SliderProps) {\n  const base = React.useId()\n  const labelId = `${base}-label`\n  const hintId = `${base}-hint`\n  const [inner, setInner] = React.useState<number[]>(defaultValue ?? [min])\n  const values = valueProp ?? inner\n  const range = values.length > 1\n  const names = thumbLabels ?? (range ? [\"minimum\", \"maximum\"] : [])\n  const readout = values.map(formatValue).join(\" – \")\n  const withValue = showValue ?? Boolean(label)\n  const ticks = (marks ?? []).map((m) => (typeof m === \"number\" ? { value: m } : m))\n  const withWords = ticks.some((t) => t.label !== undefined)\n\n  return (\n    <div\n      data-slot=\"slider-field\"\n      data-disabled={disabled || undefined}\n      className={cn(\"grid min-w-0 gap-3 data-[disabled]:opacity-60\", wrapperClassName)}\n    >\n      {label || withValue ? (\n        <div className=\"flex items-baseline justify-between gap-3\">\n          {label ? (\n            <span id={labelId} className=\"text-sm font-medium text-foreground\">\n              {label}\n            </span>\n          ) : (\n            <span />\n          )}\n          {withValue ? (\n            <span\n              data-slot=\"slider-value\"\n              aria-hidden=\"true\"\n              className=\"text-sm font-medium text-foreground tabular-nums\"\n            >\n              {readout}\n            </span>\n          ) : null}\n        </div>\n      ) : null}\n\n      <div className=\"grid gap-2\">\n        <SliderPrimitive.Root\n          data-slot=\"slider\"\n          min={min}\n          max={max}\n          value={values}\n          disabled={disabled}\n          onValueChange={(next) => {\n            setInner(next)\n            onValueChange?.(next)\n          }}\n          className={cn(\n            \"relative flex h-5 w-full touch-none items-center select-none data-[disabled]:cursor-not-allowed\",\n            className\n          )}\n          {...props}\n        >\n          <SliderPrimitive.Track\n            data-slot=\"slider-track\"\n            className=\"relative h-1.5 grow overflow-hidden rounded-full bg-input\"\n          >\n            <SliderPrimitive.Range\n              data-slot=\"slider-range\"\n              className=\"absolute h-full rounded-full bg-primary\"\n            />\n          </SliderPrimitive.Track>\n          {values.map((v, i) => (\n            <SliderPrimitive.Thumb\n              key={i}\n              data-slot=\"slider-thumb\"\n              // The thumbs are what a screen reader lands on, so they carry the name.\n              aria-label={ariaLabel && names[i] ? `${ariaLabel} ${names[i]}` : ariaLabel}\n              aria-labelledby={\n                [label ? labelId : ariaLabelledby, names[i] && !ariaLabel ? `${base}-thumb-${i}` : null]\n                  .filter(Boolean)\n                  .join(\" \") || undefined\n              }\n              aria-describedby={hint ? hintId : undefined}\n              aria-valuetext={formatValue(v)}\n              className={cn(\n                \"relative block size-5 cursor-grab rounded-full border-2 border-primary bg-background shadow-sm transition-[scale,box-shadow] duration-150 motion-reduce:transition-none\",\n                \"before:absolute before:-inset-2.5 before:rounded-full before:content-['']\",\n                \"hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-110 active:cursor-grabbing data-[disabled]:cursor-not-allowed data-[disabled]:hover:scale-100\"\n              )}\n            >\n              {names[i] ? (\n                <span id={`${base}-thumb-${i}`} className=\"sr-only\">\n                  {names[i]}\n                </span>\n              ) : null}\n            </SliderPrimitive.Thumb>\n          ))}\n        </SliderPrimitive.Root>\n\n        {ticks.length ? (\n          <div\n            aria-hidden=\"true\"\n            data-slot=\"slider-marks\"\n            className={cn(\"relative\", withWords ? \"h-7\" : \"h-1.5\")}\n          >\n            {ticks.map((t, i) => {\n              const { percent, left } = at(t.value, min, max)\n              const inRange = range\n                ? t.value >= values[0] && t.value <= values[values.length - 1]\n                : t.value <= values[0]\n              // A mark sits under the thumb's centre. The end words line up with\n              // the track's ends instead of overhanging: half a thumb (0.625rem)\n              // in from the edge, with the tick kept under the centre.\n              const edge = percent <= 0 ? \"start\" : percent >= 100 ? \"end\" : null\n              const shift =\n                edge === \"start\"\n                  ? \"items-start -translate-x-[0.625rem]\"\n                  : edge === \"end\"\n                    ? \"items-end -translate-x-[calc(100%-0.625rem)]\"\n                    : \"items-center -translate-x-1/2\"\n              return (\n                <span\n                  key={i}\n                  className={cn(\"absolute top-0 flex flex-col gap-1\", shift)}\n                  style={{ left }}\n                >\n                  <span\n                    className={cn(\n                      \"h-1.5 w-px\",\n                      edge === \"start\" && \"ml-[calc(0.625rem-0.5px)]\",\n                      edge === \"end\" && \"mr-[calc(0.625rem-0.5px)]\",\n                      inRange ? \"bg-foreground\" : \"bg-input\"\n                    )}\n                  />\n                  {t.label !== undefined ? (\n                    <span className=\"text-xs whitespace-nowrap text-muted-foreground tabular-nums\">\n                      {t.label}\n                    </span>\n                  ) : null}\n                </span>\n              )\n            })}\n          </div>\n        ) : null}\n      </div>\n\n      {hint ? (\n        <p id={hintId} className=\"text-sm text-muted-foreground\">\n          {hint}\n        </p>\n      ) : null}\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Buttons and inputs",
+    "client": true
+  }
+}

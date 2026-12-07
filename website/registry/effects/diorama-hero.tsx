@@ -6,9 +6,11 @@
 // drifting clouds, a town on the horizon, a range of hills and a phone
 // standing in meadow grass at the front. Every layer sits at its own depth,
 // so they slide past each other as the page scrolls and as the pointer
-// moves. The five pictures are WebP files with transparent backgrounds;
-// copy them from designlang.app/library-art/diorama/ into your own public
-// folder, or pass your own with the art prop.
+// moves. The five pictures are WebP files with transparent backgrounds.
+// By default they load from designlang.app, so it works the moment it is
+// installed; for your own site, copy them from
+// designlang.app/library-art/diorama/ into your public folder and point the
+// art prop at them, or pass your own pictures.
 
 import * as React from "react"
 
@@ -33,11 +35,11 @@ export type DioramaArt = {
 }
 
 const ART: DioramaArt = {
-  clouds: "/library-art/diorama/clouds.webp",
-  town: "/library-art/diorama/town.webp",
-  hills: "/library-art/diorama/hills.webp",
-  grass: "/library-art/diorama/grass.webp",
-  phone: "/library-art/diorama/phone.webp",
+  clouds: "https://designlang.app/library-art/diorama/clouds.webp",
+  town: "https://designlang.app/library-art/diorama/town.webp",
+  hills: "https://designlang.app/library-art/diorama/hills.webp",
+  grass: "https://designlang.app/library-art/diorama/grass.webp",
+  phone: "https://designlang.app/library-art/diorama/phone.webp",
 }
 
 // Width over height of the cloud picture, to know when it has gone once round.

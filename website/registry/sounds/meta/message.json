@@ -1,0 +1,15 @@
+{
+  "name": "Message in",
+  "sound": "message",
+  "play": "playMessage",
+  "group": "Notifications",
+  "no": 19,
+  "summary": "Two bubbly pops rising. A new message in a conversation that is already open.",
+  "use": "A reply arriving in an open chat or comment thread.",
+  "avoid": "Messages that arrive while the person is in another conversation; use Notification.",
+  "frequency": "every time",
+  "demo": "toast",
+  "defaults": {
+    "space": 0.2
+  }
+}

@@ -143,7 +143,7 @@ for (const idea of IDEAS) for (const w of idea) { if (!RELATED.has(w)) RELATED.s
 // Two-word things people write as one, and the other way round.
 const JOIN = [['bottom', 'sheet', 'bottomsheet'], ['pop', 'up', 'popup'], ['drop', 'down', 'dropdown'], ['side', 'bar', 'sidebar'], ['nav', 'bar', 'navbar'], ['sign', 'in', 'signin'], ['log', 'in', 'login'], ['sign', 'up', 'signup'], ['count', 'up', 'countup'], ['on', 'off', 'onoff'], ['call', 'action', 'calltoaction'], ['date', 'picker', 'datepicker'], ['progress', 'bar', 'progressbar'], ['full', 'screen', 'fullscreen'], ['hover', 'card', 'hovercard'], ['one', 'after', 'oneafteranother'], ['tool', 'tip', 'tooltip'], ['slide', 'out', 'slideout'], ['pull', 'up', 'pullup']];
 
-const KIND_WORDS = { app: ['mobile', 'app', 'ios', 'android', 'native'], motion: ['motion', 'transition', 'smooth', 'slow', 'slowly', 'easing', 'spring', 'cinematic'], fx: ['effect', 'background', 'shader', 'particles'], ui: ['section', 'website', 'landing'] };
+const KIND_WORDS = { sound: ['sound', 'sounds', 'audio', 'sfx', 'beep', 'chime', 'ding', 'ping', 'noise', 'hear'], app: ['mobile', 'app', 'ios', 'android', 'native'], motion: ['motion', 'transition', 'smooth', 'slow', 'slowly', 'easing', 'spring', 'cinematic'], fx: ['effect', 'background', 'shader', 'particles'], ui: ['section', 'website', 'landing'] };
 
 // What people call a thing when they do not know its name. By slug; read as
 // part of the item, weighted just under its name.

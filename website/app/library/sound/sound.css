@@ -1,0 +1,133 @@
+/* Sounds in the library: the gallery card and a sound's page.
+   Black stage, white bars, the part already heard in lime. */
+
+/* The card: a black tile with the sound's spectrogram. The picture plays it;
+   the tune button opens its settings on the card. */
+.sd-card .sd-thumb { z-index: 1; display: block; background: radial-gradient(120% 90% at 50% 40%, #161616 0%, #0a0a0a 70%); color: #f4f4f2; overflow: hidden; }
+.sd-spec { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.sd-spec.is-empty { opacity: .6; }
+.sd-thumb::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10, 10, 10, .5) 0%, transparent 24%, transparent 72%, rgba(10, 10, 10, .55) 100%); }
+.sd-hit { appearance: none; position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; width: 100%; padding: 14px 16px; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.sd-hit:focus-visible { outline: 3px solid var(--lime); outline-offset: -3px; }
+.sd-top { display: flex; justify-content: space-between; gap: 12px; font: 600 12px var(--ff-mono); letter-spacing: 0.02em; color: rgba(244, 244, 242, .7); text-transform: uppercase; }
+.sd-top span:last-child { text-transform: none; font-variant-numeric: tabular-nums; }
+.sd-go { align-self: flex-end; display: grid; place-items: center; width: 40px; height: 40px; background: rgba(244, 244, 242, .12); color: #f4f4f2; backdrop-filter: blur(6px); transition: background .12s ease, color .12s ease, transform .12s ease; }
+.sd-hit:hover .sd-go, .sd-thumb.is-playing .sd-go { background: var(--lime); color: #0a0a0a; }
+.sd-hit:active .sd-go { transform: scale(.94); }
+.sd-tune { appearance: none; position: absolute; left: 16px; bottom: 14px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: rgba(244, 244, 242, .12); color: #f4f4f2; backdrop-filter: blur(6px); cursor: pointer; transition: background .12s ease, color .12s ease; }
+.sd-tune:hover, .sd-tune[aria-expanded='true'] { background: #f4f4f2; color: #0a0a0a; }
+.sd-tune.is-set::after { content: ''; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; background: var(--lime); }
+.sd-tune:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.sd-panel { position: absolute; inset: 0; z-index: 4; display: grid; align-content: center; gap: 0; padding: 8px 10px; background: rgba(16, 16, 16, .94); border: 1px solid rgba(244, 244, 242, .14); backdrop-filter: blur(10px); animation: sd-in .18s cubic-bezier(.2, .8, .2, 1); }
+.sd-row { display: grid; grid-template-columns: 50px 1fr 34px; align-items: center; gap: 10px; padding: 1px 4px; font-size: 12.5px; font-weight: 600; color: rgba(244, 244, 242, .62); }
+.sd-row.is-set { color: #f4f4f2; }
+.sd-row input { width: 100%; height: 18px; margin: 0; accent-color: var(--lime); }
+.sd-row output { font: 12px var(--ff-mono); text-align: right; font-variant-numeric: tabular-nums; color: #f4f4f2; }
+.sd-panel-foot { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(244, 244, 242, .1); }
+.sd-panel-foot code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 11.5px var(--ff-mono); color: var(--lime); }
+.sd-panel-foot button { appearance: none; padding: 4px 9px; border: 1px solid rgba(244, 244, 242, .25); background: none; font: 600 12px var(--ff-sans); color: #f4f4f2; cursor: pointer; }
+.sd-panel-foot button:hover:not(:disabled) { background: var(--lime); border-color: var(--lime); color: #0a0a0a; }
+.sd-panel-foot button:disabled { opacity: .4; cursor: default; }
+.sd-panel-foot .sd-done { background: #f4f4f2; border-color: #f4f4f2; color: #0a0a0a; }
+.sd-card.is-tuning .sd-thumb { box-shadow: 5px 5px 0 var(--lime); }
+
+/* A sound's page: the stage. */
+.sd-show { margin-top: 28px; }
+.sd-stage { background: #0a0a0a; color: #f4f4f2; border: 1px solid var(--hairline-2); }
+.sd-stage-blob { position: relative; height: clamp(260px, 36vw, 400px); background: radial-gradient(90% 90% at 50% 45%, #171717 0%, #0a0a0a 70%); }
+.sd-stage-hit { appearance: none; position: absolute; inset: 0; border: 0; background: none; cursor: pointer; }
+.sd-stage-hit:focus-visible { outline: 3px solid var(--lime); outline-offset: -3px; }
+.sd-stage-spec { position: relative; height: 96px; border-top: 1px solid rgba(244, 244, 242, .08); }
+.sd-axis { position: absolute; top: 10px; bottom: 10px; left: 12px; display: flex; flex-direction: column; justify-content: space-between; font: 600 11px var(--ff-mono); color: rgba(244, 244, 242, .55); pointer-events: none; }
+.sd-stage-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; padding: 18px 22px; border-top: 1px solid rgba(244, 244, 242, .1); }
+.sd-big { appearance: none; display: grid; place-items: center; width: 64px; height: 64px; border: 0; background: var(--lime); color: #0a0a0a; cursor: pointer; transition: transform .1s ease; }
+.sd-big svg { width: 22px; height: 22px; }
+.sd-big:active { transform: scale(.95); }
+.sd-big:focus-visible { outline: 3px solid #f4f4f2; outline-offset: 4px; }
+.sd-read { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; }
+.sd-read div { display: flex; gap: 10px; align-items: baseline; }
+.sd-read dt { font: 600 12px var(--ff-mono); text-transform: uppercase; letter-spacing: 0.02em; color: rgba(244, 244, 242, .5); }
+.sd-read dd { margin: 0; font: 14px var(--ff-mono); font-variant-numeric: tabular-nums; }
+.sd-hint { margin: 0 0 0 auto; font-size: 13px; color: rgba(244, 244, 242, .5); }
+.sd-hint kbd { padding: 1px 6px; border: 1px solid rgba(244, 244, 242, .3); font: 600 12px var(--ff-mono); }
+.sd-ctl-tools { display: inline-flex; gap: 18px; }
+
+/* Try it. */
+.sd-demo { margin-top: 20px; border: 1px solid var(--hairline-2); background: var(--surface); }
+.sd-demo-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; padding: 14px 16px 0; }
+.sd-demo-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; color: var(--fg); }
+.sd-demo-head p { margin: 0; max-width: 40em; font-size: 14.5px; color: var(--fg-3); }
+.sd-demo-body { display: grid; place-items: center; min-height: 190px; padding: 28px 16px 32px; }
+.sd-demo-btn { appearance: none; padding: 12px 22px; border: 1px solid var(--navy-line); background: var(--lime); font: 700 15.5px var(--ff-sans); color: var(--on-lime); cursor: pointer; transition: transform .08s ease; }
+.sd-demo-btn:active { transform: translateY(1px) scale(.985); }
+.sd-demo-btn.is-big { padding: 18px 40px; font-size: 18px; }
+.sd-demo-btn:focus-visible, .sd-demo input:focus-visible, .sd-demo-list li:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.sd-demo-switch { display: inline-flex; align-items: center; gap: 14px; font-size: 16px; font-weight: 600; color: var(--fg); cursor: pointer; }
+.sd-demo-switch input { appearance: none; position: relative; width: 52px; height: 28px; margin: 0; border-radius: 14px; background: var(--raised); border: 1px solid var(--hairline-2); cursor: pointer; transition: background .15s ease; }
+.sd-demo-switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--fg-3); transition: transform .15s cubic-bezier(.3, .7, .4, 1), background .15s ease; }
+.sd-demo-switch input:checked { background: var(--lime); border-color: var(--lime); }
+.sd-demo-switch input:checked::after { transform: translateX(24px); background: var(--on-lime); }
+.sd-demo-slider { display: grid; gap: 12px; width: min(360px, 100%); font-size: 15px; font-weight: 600; color: var(--fg); }
+.sd-demo-slider span { display: flex; justify-content: space-between; }
+.sd-demo-slider output { font: 14px var(--ff-mono); }
+.sd-demo-slider input { width: 100%; accent-color: var(--lime); }
+.sd-demo-input { width: min(420px, 100%); height: 48px; padding: 0 14px; border: 1px solid var(--hairline-2); background: var(--bg); font: 16px var(--ff-mono); color: var(--fg); }
+.sd-demo-list { display: grid; gap: 14px; justify-items: center; }
+.sd-demo-list ul { margin: 0; padding: 6px; list-style: none; width: 240px; border: 1px solid var(--hairline-2); background: var(--bg); }
+.sd-demo-list li { padding: 9px 12px; font-size: 15px; color: var(--fg-2); cursor: default; }
+.sd-demo-list li:hover, .sd-demo-list li:focus { background: var(--raised); color: var(--fg); outline: none; }
+.sd-demo-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--fg-3); }
+.sd-demo-tasks { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.sd-demo-tasks label { display: flex; align-items: center; gap: 12px; font-size: 16px; color: var(--fg); cursor: pointer; }
+.sd-demo-tasks input { width: 20px; height: 20px; accent-color: var(--lime); }
+.sd-demo-tasks input:checked + * { color: var(--fg-3); }
+.sd-demo-toast { display: grid; gap: 18px; justify-items: center; width: 100%; }
+.sd-demo-toast ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; min-height: 48px; width: min(380px, 100%); }
+.sd-demo-toast li { padding: 12px 16px; background: #0a0a0a; color: #f4f4f2; font-size: 15px; border-left: 3px solid var(--lime); animation: sd-in .26s cubic-bezier(.2, .8, .2, 1); }
+.sd-demo-sheet { display: grid; gap: 14px; justify-items: center; width: min(380px, 100%); }
+.sd-demo-panel { display: grid; gap: 4px; width: 100%; padding: 18px; background: var(--bg); border: 1px solid var(--hairline-2); animation: sd-in .24s cubic-bezier(.2, .8, .2, 1); }
+.sd-demo-panel[hidden] { display: none; }
+.sd-demo-panel b { color: var(--fg); }
+.sd-demo-panel span { color: var(--fg-3); font-size: 14.5px; }
+@keyframes sd-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .sd-demo-toast li, .sd-demo-panel { animation: none; } }
+
+/* Install, when to use it, the props. */
+.sd-when { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 6px 6px; }
+.sd-when div { padding: 16px; background: var(--raised); }
+.sd-when h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: var(--fg); }
+.sd-when p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--fg-2); }
+.sd-usage { margin: 12px 0 0; padding: 14px 16px; background: var(--raised); color: var(--fg); font: 13.5px/1.6 var(--ff-mono); overflow-x: auto; }
+
+@media (max-width: 720px) {
+  .sd-hint { display: none; }
+  .sd-when { grid-template-columns: 1fr; }
+}
+
+/* Loading: a slow scan across the black tile until the picture is ready. */
+.sd-thumb.is-loading::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgba(212, 245, 107, .07) 50%, transparent 70%) 0 0 / 220% 100%; animation: sd-scan 1.6s linear infinite; }
+@keyframes sd-scan { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+/* Playing: the tile lifts onto a lime edge, the way a key goes down. */
+.sd-card .sd-thumb { transition: box-shadow .14s ease, transform .14s ease; }
+.sd-card .sd-thumb.is-playing { box-shadow: 0 0 0 1px var(--lime), 4px 4px 0 var(--lime); transform: translate(-2px, -2px); }
+.sd-card .sd-thumb:hover:not(.is-playing) { box-shadow: 0 0 0 1px rgba(244, 244, 242, .22); }
+
+/* The bar above the gallery. */
+.sd-bar { display: grid; gap: 14px; margin: 0 0 22px; padding: 16px 18px; background: #0a0a0a; color: #f4f4f2; border: 1px solid var(--hairline-2); }
+.sd-bar p { margin: 0; max-width: 52em; font-size: 15px; line-height: 1.5; color: rgba(244, 244, 242, .72); }
+.sd-bar-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.sd-all { appearance: none; display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border: 0; background: var(--lime); color: #0a0a0a; font: 700 14.5px var(--ff-sans); cursor: pointer; transition: transform .08s ease; }
+.sd-all:active { transform: translateY(1px); }
+.sd-all.is-on { background: #f4f4f2; }
+.sd-all:focus-visible, .sd-vol input:focus-visible { outline: 3px solid #f4f4f2; outline-offset: 3px; }
+.sd-now { min-width: 10em; font: 600 13px var(--ff-mono); color: var(--lime); }
+.sd-vol { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; font: 600 12px var(--ff-mono); text-transform: uppercase; letter-spacing: .02em; color: rgba(244, 244, 242, .6); }
+.sd-vol input { width: 140px; accent-color: var(--lime); }
+.sd-vol output { width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; color: #f4f4f2; text-transform: none; }
+@media (max-width: 720px) { .sd-vol { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .sd-thumb.is-loading::before { animation: none; } .sd-card .sd-thumb.is-playing { transform: none; } }
+
+/* The blob fills its tile; the tile itself stays still. */
+.sd-blob { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.sd-card .sd-thumb.is-playing { transform: none; box-shadow: 0 0 0 1px rgba(244, 244, 242, .3); }

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "unsaved-changes-bar",
+  "type": "registry:block",
+  "title": "Unsaved changes bar",
+  "description": "A bar that sticks to the bottom of a form while something is unsaved: \"3 unsaved changes\" with Discard and Save, a spinner while saving, a short \"Saved\" moment, and a retry message if the save fails. Comes with useUnsavedChanges, a small hook that knows which fields differ from what is stored (putting a field back lowers the count), UnsavedMark for the dot beside a changed field's label, and useLeaveWarning for the browser's warning before the page is closed.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/unsaved-changes-bar.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/unsaved-changes-bar.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang UI: unsaved changes bar.\n// Written for the library; no third-party code. Three parts that work\n// together or alone: useUnsavedChanges, a small form-state hook that knows\n// which fields differ from what is stored (putting a field back lowers the\n// count); UnsavedMark, the dot beside a changed field's label, with words for\n// screen readers; and UnsavedChangesBar, a bar that sticks to the bottom\n// while there are changes, with Discard and Save, a saving state, a \"Saved\"\n// moment and a retry message if saving fails. useLeaveWarning asks the\n// browser to warn before the page is closed with changes still unsaved.\n\n/* ------------------------------------------------------------ the state */\n\n// Equal for form purposes: same value, or arrays and plain objects with the same contents.\nfunction same(a: unknown, b: unknown): boolean {\n  if (Object.is(a, b)) return true\n  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((item, i) => same(item, b[i]))\n  if (a && b && typeof a === \"object\" && typeof b === \"object\") {\n    const ka = Object.keys(a as object)\n    const kb = Object.keys(b as object)\n    return ka.length === kb.length && ka.every((k) => same((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]))\n  }\n  return false\n}\n\nexport type UnsavedChanges<T extends Record<string, unknown>> = {\n  /** What the form shows now. */\n  values: T\n  /** What is stored. */\n  saved: T\n  set: <K extends keyof T>(key: K, value: T[K]) => void\n  /** The fields that differ from what is stored, in the order of `saved`. */\n  changed: (keyof T)[]\n  count: number\n  isChanged: (key: keyof T) => boolean\n  /** Puts every field back to what is stored. */\n  discard: () => void\n  /** Treats these values (or the current ones) as stored. Call it after a save succeeds, with what was sent. */\n  commit: (next?: T) => void\n}\n\nexport function useUnsavedChanges<T extends Record<string, unknown>>(\n  saved: T,\n  options: { initialValues?: T; isEqual?: (a: unknown, b: unknown) => boolean } = {}\n): UnsavedChanges<T> {\n  const equal = options.isEqual ?? same\n  const [stored, setStored] = React.useState(saved)\n  const [values, setValues] = React.useState(options.initialValues ?? saved)\n  const changed = (Object.keys(stored) as (keyof T)[]).filter((key) => !equal(values[key], stored[key]))\n  return {\n    values,\n    saved: stored,\n    set: (key, value) => setValues((current) => ({ ...current, [key]: value })),\n    changed,\n    count: changed.length,\n    isChanged: (key) => changed.includes(key),\n    discard: () => setValues(stored),\n    // Only what is stored moves, so an edit made while saving stays a change.\n    commit: (next) => setStored(next ?? values),\n  }\n}\n\n/** Asks the browser to confirm before the page is left while `when` is true. */\nexport function useLeaveWarning(when: boolean) {\n  React.useEffect(() => {\n    if (!when) return\n    const warn = (event: BeforeUnloadEvent) => {\n      event.preventDefault()\n      // Older browsers need a value here; none of them show it.\n      event.returnValue = \"\"\n    }\n    window.addEventListener(\"beforeunload\", warn)\n    return () => window.removeEventListener(\"beforeunload\", warn)\n  }, [when])\n}\n\n/* ------------------------------------------------------------- the mark */\n\nexport type UnsavedMarkProps = React.ComponentProps<\"span\"> & {\n  show: boolean\n  /** Read after the label by screen readers. */\n  label?: string\n}\n\n/** A dot for a changed field. Put it inside the field's label so its words join the field's name. */\nexport function UnsavedMark({ show, label = \"unsaved\", className, ...props }: UnsavedMarkProps) {\n  if (!show) return null\n  return (\n    <span data-slot=\"unsaved-mark\" className={cn(\"inline-flex items-center\", className)} {...props}>\n      <span aria-hidden=\"true\" className=\"ml-2 inline-block size-2 rounded-full bg-primary ring-1 ring-foreground\" />\n      <span className=\"sr-only\">, {label}</span>\n    </span>\n  )\n}\n\n/* -------------------------------------------------------------- the bar */\n\nexport type UnsavedChangesBarProps = Omit<React.ComponentProps<\"div\">, \"children\"> & {\n  /** How many fields differ from what is stored. The bar shows while this is above 0. */\n  count: number\n  onSave: () => void | Promise<void>\n  onDiscard: () => void\n  /** \"sticky\" sits at the bottom of its scrolling parent; \"fixed\" at the bottom of the screen. */\n  position?: \"sticky\" | \"fixed\"\n  /** Warn before the page is closed while there are changes. */\n  warnOnLeave?: boolean\n  /** Save with Ctrl+S or Cmd+S while there are changes. */\n  saveShortcut?: boolean\n  /** The words for the count: (n) => \"3 unsaved changes\". */\n  describe?: (count: number) => string\n}\n\ntype Phase = \"idle\" | \"saving\" | \"saved\" | \"failed\"\n\nexport function UnsavedChangesBar({\n  count,\n  onSave,\n  onDiscard,\n  position = \"sticky\",\n  warnOnLeave = false,\n  saveShortcut = false,\n  describe = (n) => `${n} unsaved ${n === 1 ? \"change\" : \"changes\"}`,\n  className,\n  ...props\n}: UnsavedChangesBarProps) {\n  const [phase, setPhase] = React.useState<Phase>(\"idle\")\n  const [status, setStatus] = React.useState(\"\")\n  const saveRef = React.useRef<() => void>(() => {})\n  const timer = React.useRef<number | undefined>(undefined)\n\n  useLeaveWarning(warnOnLeave && count > 0)\n  React.useEffect(() => () => window.clearTimeout(timer.current), [])\n\n  // A new edit after a save or a failure starts over.\n  React.useEffect(() => {\n    if (count > 0 && phase === \"saved\") setPhase(\"idle\")\n  }, [count, phase])\n\n  async function save() {\n    if (phase === \"saving\" || count === 0) return\n    setPhase(\"saving\")\n    setStatus(\"Saving.\")\n    try {\n      await onSave()\n      setPhase(\"saved\")\n      setStatus(\"Changes saved.\")\n      window.clearTimeout(timer.current)\n      timer.current = window.setTimeout(() => setPhase((p) => (p === \"saved\" ? \"idle\" : p)), 2200)\n    } catch {\n      setPhase(\"failed\")\n      setStatus(\"Could not save your changes. Try again.\")\n    }\n  }\n  saveRef.current = save\n\n  React.useEffect(() => {\n    if (!saveShortcut) return\n    const onKey = (event: KeyboardEvent) => {\n      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === \"s\") {\n        event.preventDefault()\n        saveRef.current()\n      }\n    }\n    window.addEventListener(\"keydown\", onKey)\n    return () => window.removeEventListener(\"keydown\", onKey)\n  }, [saveShortcut])\n\n  const open = count > 0 || phase === \"saved\"\n  const saving = phase === \"saving\"\n\n  return (\n    <>\n      <p role=\"status\" className=\"sr-only\">\n        {status}\n      </p>\n      {open ? (\n        <div\n          data-slot=\"unsaved-changes-bar\"\n          data-phase={phase}\n          role=\"region\"\n          aria-label=\"Unsaved changes\"\n          className={cn(\n            \"z-20 px-3 pb-3 sm:px-0 sm:pb-4\",\n            position === \"fixed\" ? \"fixed inset-x-0 bottom-0 mx-auto max-w-2xl sm:px-4\" : \"sticky bottom-0\",\n            className\n          )}\n          {...props}\n        >\n          <div className=\"flex min-h-14 items-center gap-2 rounded-card bg-foreground py-2 pl-4 pr-2 text-background shadow-xl motion-safe:animate-pack-rise [animation-duration:220ms]\">\n            {phase === \"saved\" && count === 0 ? (\n              <p className=\"mr-auto flex items-center gap-2.5 text-sm font-medium\">\n                <svg aria-hidden=\"true\" viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n                  <path d=\"M3.5 8.5l3 3 6-7\" />\n                </svg>\n                Saved\n              </p>\n            ) : (\n              <>\n                <p className=\"mr-auto flex min-w-0 items-center gap-2.5 text-sm font-medium tabular-nums\">\n                  <span aria-hidden=\"true\" className=\"size-2 shrink-0 rounded-full bg-primary\" />\n                  <span className=\"min-w-0\">\n                    {phase === \"failed\" ? (\n                      <>\n                        Not saved<span className=\"hidden sm:inline\">. Check your connection and try again</span>\n                      </>\n                    ) : (\n                      describe(count)\n                    )}\n                  </span>\n                </p>\n                <button\n                  type=\"button\"\n                  disabled={saving}\n                  onClick={() => {\n                    onDiscard()\n                    setPhase(\"idle\")\n                    setStatus(\"Changes discarded.\")\n                  }}\n                  className=\"inline-flex h-10 shrink-0 items-center rounded-button px-3 text-sm font-medium text-background underline decoration-background/50 underline-offset-4 hover:decoration-background disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background\"\n                >\n                  Discard\n                </button>\n                <button\n                  type=\"button\"\n                  aria-busy={saving || undefined}\n                  onClick={save}\n                  className=\"relative inline-flex h-10 shrink-0 items-center justify-center rounded-button bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background\"\n                >\n                  <span className={cn(saving && \"invisible\")}>{phase === \"failed\" ? \"Try again\" : \"Save\"}</span>\n                  {saving ? (\n                    <span className=\"absolute inset-0 grid place-items-center\">\n                      <svg aria-hidden=\"true\" viewBox=\"0 0 16 16\" className=\"size-4 motion-safe:animate-spin\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\">\n                        <path d=\"M8 1.5a6.5 6.5 0 1 1-6.5 6.5\" />\n                      </svg>\n                      <span className=\"sr-only\">Saving</span>\n                    </span>\n                  ) : null}\n                </button>\n              </>\n            )}\n          </div>\n        </div>\n      ) : null}\n    </>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "App screens",
+    "client": true
+  }
+}

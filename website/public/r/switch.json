@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "An on/off switch in two sizes, with an optional label and description on either side. The thumb stretches while pressed and lands with a slight overshoot; the track fills with the accent when on.",
+  "author": "designlang <https://designlang.app>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/switch.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/switch.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Switch as SwitchPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang UI: switch.\n// Built on Radix Switch (MIT); styling and composition written for the library.\n// An on/off control in two sizes. The thumb stretches while it is pressed and\n// settles with a small overshoot when it lands; the track fills with the\n// theme's accent when on. With a label it becomes a row (switch, label and a\n// description), and the hit area reaches past the drawn track.\n\nconst focusRing =\n  \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n\n// The track's inner width minus the thumb gives the travel; pressing widens\n// the thumb by 4px, so the checked travel shrinks by the same amount.\nconst tracks = {\n  sm: \"h-5 w-8\",\n  md: \"h-6 w-10\",\n}\nconst thumbs = {\n  sm: \"size-3.5 group-active/switch:w-[1.125rem] data-[state=checked]:translate-x-3 group-active/switch:data-[state=checked]:translate-x-2\",\n  md: \"size-[1.125rem] group-active/switch:w-[1.375rem] data-[state=checked]:translate-x-4 group-active/switch:data-[state=checked]:translate-x-3\",\n}\n\nexport type SwitchProps = React.ComponentProps<typeof SwitchPrimitive.Root> & {\n  size?: keyof typeof tracks\n  /** With a label the switch renders as a row: switch, label, description. */\n  label?: React.ReactNode\n  description?: React.ReactNode\n  /** Which side of the label the switch sits on. */\n  side?: \"start\" | \"end\"\n  /** Classes for the row (only used with a label). */\n  rowClassName?: string\n}\n\nexport function Switch({\n  size = \"md\",\n  label,\n  description,\n  side = \"start\",\n  rowClassName,\n  className,\n  id: idProp,\n  ...props\n}: SwitchProps) {\n  const auto = React.useId()\n  const id = idProp ?? `${auto}-switch`\n  const descriptionId = `${auto}-description`\n\n  const control = (\n    <SwitchPrimitive.Root\n      data-slot=\"switch\"\n      data-size={size}\n      id={id}\n      aria-describedby={label && description ? descriptionId : props[\"aria-describedby\"]}\n      className={cn(\n        focusRing,\n        \"group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-full border border-input bg-input p-0.5 transition-[background-color,border-color] duration-200 motion-reduce:transition-none\",\n        // A larger invisible hit area than the drawn track.\n        \"before:absolute before:-inset-x-1.5 before:-inset-y-2.5 before:content-['']\",\n        \"disabled:cursor-not-allowed data-[state=checked]:border-primary data-[state=checked]:bg-primary\",\n        // In a row the whole row dims; alone, the switch does.\n        label ? \"mt-px\" : \"disabled:opacity-50\",\n        tracks[size],\n        className\n      )}\n      {...props}\n    >\n      <SwitchPrimitive.Thumb\n        data-slot=\"switch-thumb\"\n        className={cn(\n          \"pointer-events-none block rounded-full bg-background shadow-sm transition-[translate,width,background-color] duration-200 ease-[cubic-bezier(0.3,1.35,0.5,1)] motion-reduce:transition-none data-[state=checked]:bg-primary-foreground\",\n          thumbs[size]\n        )}\n      />\n    </SwitchPrimitive.Root>\n  )\n\n  if (!label) return control\n\n  return (\n    <div\n      data-slot=\"switch-row\"\n      data-disabled={props.disabled || undefined}\n      className={cn(\n        \"flex items-start gap-3 data-[disabled]:opacity-60\",\n        side === \"end\" && \"flex-row-reverse justify-between\",\n        rowClassName\n      )}\n    >\n      {control}\n      <div className=\"grid min-w-0 gap-0.5\">\n        <label\n          htmlFor={id}\n          className={cn(\n            \"cursor-pointer font-medium text-foreground\",\n            size === \"sm\" ? \"text-[0.8125rem]\" : \"text-sm\",\n            props.disabled && \"cursor-not-allowed\"\n          )}\n        >\n          {label}\n        </label>\n        {description ? (\n          <p\n            id={descriptionId}\n            className={cn(\n              \"text-muted-foreground\",\n              size === \"sm\" ? \"text-[0.8125rem]\" : \"text-sm\"\n            )}\n          >\n            {description}\n          </p>\n        ) : null}\n      </div>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Buttons and inputs",
+    "client": true
+  }
+}

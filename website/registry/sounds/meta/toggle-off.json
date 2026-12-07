@@ -1,0 +1,15 @@
+{
+  "name": "Toggle off",
+  "sound": "toggleOff",
+  "play": "playToggleOff",
+  "group": "Toggles and controls",
+  "no": 8,
+  "summary": "A switch going off: the same strike a shade lower and softer, with no note. Pairs with Toggle on.",
+  "use": "Switches and settings that turn something off.",
+  "avoid": "Destructive actions; this says off, not gone.",
+  "frequency": "every time",
+  "demo": "toggle",
+  "defaults": {
+    "space": 0.12
+  }
+}

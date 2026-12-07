@@ -1,0 +1,15 @@
+{
+  "name": "Latch switch",
+  "sound": "latch",
+  "play": "playLatch",
+  "group": "Toggles and controls",
+  "no": 10,
+  "summary": "A heavy metal latch: a deep strike, a smaller catch 30ms later and a short ring. For a switch that should feel machined.",
+  "use": "Hardware-like controls: arming, locking, a mode switch, a big on and off.",
+  "avoid": "Small settings toggles, where Toggle on and off are lighter.",
+  "frequency": "sometimes",
+  "demo": "toggle",
+  "defaults": {
+    "space": 0.08
+  }
+}

@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONTENTS, SECTION_COUNT } from '../packs/contents.js';
 import { GROUPS, SECTIONS, THEME_KEYS } from './sections.js';
-import { buildRegistry, publicRegistry, isPublicItem, isPublished, REGISTRY_URL, installCommand } from './registry.js';
+import { buildRegistry, publicRegistry, isPublicItem, isPublished, REGISTRY_URL, installCommand, shipped as shippedSource } from './registry.js';
 import { FX_GROUPS, FX_ITEMS, FX_PLANNED, FX_KIT, FX_SOURCES, HELD_EFFECTS, checkControls } from './effects.js';
 import { readdirSync } from 'node:fs';
 import { creditsMarkdown, CREDITS } from './credits.js';
@@ -17,6 +17,7 @@ import { lintSource, lintEffect } from './rules.js';
 import { indexableRoutes } from '../seo/routes.js';
 import { APP_GROUPS, APP_GROUP_NAMES, APP_ITEMS, checkScreen } from './mobile.js';
 import { ALIASES } from './search.js';
+import { SOUND_ITEMS, SOUND_GROUPS, SOUND_GROUP_NAMES, SOUND_MADE, checkSoundMeta } from './sounds.js';
 
 const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(process.cwd(), 'website');
 const read = (rel) => readFileSync(join(WEB, rel), 'utf8');
@@ -61,7 +62,7 @@ test('interactive sections respect reduced motion wherever they animate', () => 
 
 test('the registry on disk is what the sources build to', () => {
   const { items, index } = buildRegistry({ web: WEB });
-  assert.equal(items.length, SECTIONS.length + 1 + UI_ITEMS.length + FX_ITEMS.length + MOTION_ITEMS.length + APP_ITEMS.length + 3);
+  assert.equal(items.length, SECTIONS.length + 1 + UI_ITEMS.length + FX_ITEMS.length + MOTION_ITEMS.length + APP_ITEMS.length + SOUND_ITEMS.length + 3);
   const pub = publicRegistry({ web: WEB });
   for (const item of pub.items) assert.deepEqual(JSON.parse(read(`public/r/${item.name}.json`)), item, `${item.name} is stale: run node scripts/build-library.mjs`);
   assert.deepEqual(JSON.parse(read('public/r/registry.json')), pub.index);
@@ -70,7 +71,7 @@ test('the registry on disk is what the sources build to', () => {
 
 test('everything is published with source, except what is held', () => {
   const served = readdirSync(new URL('../../public/r/', import.meta.url)).filter((f) => f !== 'registry.json').map((f) => f.replace('.json', '')).sort();
-  const all = [...ALL_ITEMS.map((x) => x.slug), 'website-pack', 'theme-linear', 'theme-posthog', 'theme-stripe'].sort();
+  const all = [...ALL_ITEMS.map((x) => x.slug), ...SOUND_ITEMS.map((x) => x.registryName), 'website-pack', 'theme-linear', 'theme-posthog', 'theme-stripe'].sort();
   assert.deepEqual(served, all);
   for (const slug of HELD_EFFECTS) {
     assert.equal(isPublished(slug), false, slug);
@@ -78,7 +79,7 @@ test('everything is published with source, except what is held', () => {
   }
   for (const x of ALL_ITEMS) {
     const shipped = JSON.parse(read(`public/r/${x.slug}.json`));
-    assert.equal(shipped.files[0].content, read(x.file), `${x.slug}: the shipped file is not the source`);
+    assert.equal(shipped.files[0].content, shippedSource(read(x.file)), `${x.slug}: the shipped file is not the source`);
     for (const f of shipped.files) assert.ok(f.content && f.content.length > 40, `${x.slug}: ${f.path} ships empty`);
   }
   const { items } = buildRegistry({ web: WEB });
@@ -95,7 +96,7 @@ test('registry items follow the shadcn schema fields the CLI reads', () => {
   for (const item of items) {
     assert.equal(item.$schema, 'https://ui.shadcn.com/schema/registry-item.json');
     assert.match(item.name, /^[a-z0-9-]+$/);
-    assert.match(item.type, /^registry:(block|ui|theme)$/);
+    assert.match(item.type, /^registry:(block|ui|theme|lib)$/);
   }
   for (const s of SECTIONS) {
     const item = items.find((i) => i.name === s.slug);
@@ -103,7 +104,7 @@ test('registry items follow the shadcn schema fields the CLI reads', () => {
     assert.equal(item.files.length, 1);
     assert.equal(item.files[0].type, 'registry:component');
     assert.equal(item.files[0].target, `@components/website-pack/${s.slug}.tsx`);
-    assert.equal(item.files[0].content, read(s.file));
+    assert.equal(item.files[0].content, shippedSource(read(s.file)));
     assert.deepEqual(item.cssVars.theme, PACK_TOKENS);
   }
   const pack = items.find((i) => i.name === 'website-pack');
@@ -152,9 +153,9 @@ test('credits: the file matches the list, and every source has a licence and a l
 
 // The UI components and app screens.
 
-test('the UI half of the library: 31 items in five groups, none sharing a name with a section', () => {
-  assert.equal(UI_ITEMS.length, 31);
-  assert.deepEqual(UI_GROUPS.map((g) => g.group), ['Buttons and inputs', 'Overlays', 'Navigation', 'Data display', 'App screens']);
+test('the UI half of the library: 42 items in six groups, none sharing a name with a section', () => {
+  assert.equal(UI_ITEMS.length, 42);
+  assert.deepEqual(UI_GROUPS.map((g) => g.group), ['Buttons and inputs', 'Overlays', 'Navigation', 'Data display', 'AI', 'App screens']);
   assert.equal(new Set(ALL_ITEMS.map((s) => s.slug)).size, ALL_ITEMS.length);
   assert.deepEqual(KINDS.map((k) => k.label), ['Website sections', 'UI components', 'Effects', 'Motion', 'Mobile app screens']);
   for (const c of UI_ITEMS) {
@@ -268,7 +269,7 @@ test('effects: in the registry index without source, and served with it', () => 
     const item = items.find((i) => i.name === e.slug);
     assert.equal(item.type, 'registry:ui');
     assert.deepEqual(item.categories, ['effects']);
-    assert.equal(item.files[0].content, read(e.file));
+    assert.equal(item.files[0].content, shippedSource(read(e.file)));
     assert.equal(item.files.length, e.kit ? 2 : 1, `${e.slug} brings the kit when it uses it`);
     assert.ok(index.items.find((i) => i.name === e.slug && !i.files[0].content), `${e.slug} is in the index without source`);
     assert.equal(isPublished(e.slug), true);
@@ -417,4 +418,31 @@ test('card pictures: one for every item, small, and every preview file is addres
   assert.equal(Object.keys(posters).length, ALL_ITEMS.length, 'a picture with no item');
   const css = readFileSync('public/library-preview/preview.css', 'utf8');
   for (const m of css.matchAll(/url\(["']?(fonts\/[^"')]+)/g)) assert.match(m[1], /\?v=[0-9a-f]{10}$/, `${m[1]} has no version`);
+});
+
+test('the sounds: 34 recipes in six groups, each with its meta, its material and a registry item', () => {
+  assert.equal(SOUND_ITEMS.length, 34);
+  assert.deepEqual(SOUND_GROUPS.map((g) => g.group), SOUND_GROUP_NAMES);
+  const { items } = buildRegistry({ web: WEB });
+  for (const s of SOUND_ITEMS) {
+    const meta = JSON.parse(read(`registry/sounds/meta/${s.id}.json`));
+    assert.deepEqual(checkSoundMeta(s.id, meta, read(s.file)), [], s.id);
+    assert.ok(SOUND_MADE[s.id], `${s.id} says what it is made of`);
+    assert.match(read(s.file), new RegExp(`export function ${s.play}\\(`), `${s.id} exports ${s.play}`);
+    const item = items.find((i) => i.name === s.registryName);
+    assert.ok(item, `${s.registryName} is in the registry`);
+    assert.equal(item.type, 'registry:lib');
+    assert.deepEqual(item.files.map((f) => f.target), [`@components/sounds/${s.id}.ts`, '@components/sounds/lib/sound.ts']);
+  }
+  const bundle = read('public/library-sound/sounds.js');
+  for (const s of SOUND_ITEMS) assert.ok(bundle.includes(s.play) || bundle.includes(`"${s.id}"`) || bundle.includes(s.id), `${s.id} is in the preview bundle`);
+});
+
+test('every shipped file keeps its header where the shadcn CLI keeps it: after the imports, never above the first statement', () => {
+  const { items } = buildRegistry({ web: WEB });
+  for (const item of items) for (const f of item.files || []) {
+    if (!f.content || !/\.tsx?$/.test(f.path)) continue;
+    const first = f.content.split('\n').find((l) => l.trim() && !/^\s*["']use client["']/.test(l));
+    assert.doesNotMatch(first, /^\s*(\/\/|\/\*)/, `${item.name}: ${f.path} starts with a comment, which the CLI would delete`);
+  }
 });

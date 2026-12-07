@@ -1,0 +1,16 @@
+{
+  "name": "Key press",
+  "sound": "key",
+  "play": "playKey",
+  "group": "Taps and clicks",
+  "no": 4,
+  "summary": "A heavy, stone-capped key: the press, its bottom-out and a lighter release. Every play is a little different.",
+  "use": "Typing in a terminal, a chat box or a code field, where the sound is part of the feel.",
+  "avoid": "Ordinary forms. Most people do not want every letter to make a sound.",
+  "frequency": "every time",
+  "demo": "keyboard",
+  "defaults": {
+    "space": 0.05,
+    "volume": 0.5
+  }
+}

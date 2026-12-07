@@ -8,7 +8,7 @@ A hero built like a paper theatre out of real pictures: a dusk sky, drifting clo
 
 ## How it works
 
-Written by the designlang author; no third-party code. Reworked from one of our own sites. A hero built like a paper theatre out of real pictures: a dusk sky, drifting clouds, a town on the horizon, a range of hills and a phone standing in meadow grass at the front. Every layer sits at its own depth, so they slide past each other as the page scrolls and as the pointer moves. The five pictures are WebP files with transparent backgrounds; copy them from designlang.app/library-art/diorama/ into your own public folder, or pass your own with the art prop.
+Written by the designlang author; no third-party code. Reworked from one of our own sites. A hero built like a paper theatre out of real pictures: a dusk sky, drifting clouds, a town on the horizon, a range of hills and a phone standing in meadow grass at the front. Every layer sits at its own depth, so they slide past each other as the page scrolls and as the pointer moves. The five pictures are WebP files with transparent backgrounds. By default they load from designlang.app, so it works the moment it is installed; for your own site, copy them from designlang.app/library-art/diorama/ into your public folder and point the art prop at them, or pass your own pictures.
 
 ## Stack and conventions
 

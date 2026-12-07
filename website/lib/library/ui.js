@@ -9,11 +9,12 @@ import { join } from 'node:path';
 const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(process.cwd(), 'website');
 
 const ORDER = [
-  ['Buttons and inputs', ['button', 'input', 'select', 'combobox', 'date-picker', 'file-upload']],
+  ['Buttons and inputs', ['button', 'input', 'textarea', 'select', 'combobox', 'switch', 'checkbox', 'radio-group', 'segmented-control', 'slider', 'otp-input', 'date-picker', 'file-upload']],
   ['Overlays', ['dialog', 'drawer', 'dropdown-menu', 'command-palette', 'tooltip', 'toast']],
   ['Navigation', ['tabs', 'accordion', 'breadcrumb', 'pagination', 'sidebar-shell']],
   ['Data display', ['data-table', 'stat-cards', 'chart-card', 'notification-list', 'avatar-group', 'badge', 'kbd', 'skeleton', 'empty-state']],
-  ['App screens', ['sign-in', 'sign-up', 'onboarding-steps', 'settings-page', 'billing-card']],
+  ['AI', ['prompt-input', 'ai-thread']],
+  ['App screens', ['sign-in', 'sign-up', 'onboarding-steps', 'settings-page', 'unsaved-changes-bar', 'team-members', 'billing-card']],
 ];
 
 const item = (slug, group) => {

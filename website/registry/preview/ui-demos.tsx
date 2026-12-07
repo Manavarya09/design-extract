@@ -5,8 +5,15 @@ import * as React from "react"
 import { UiCanvas } from "./canvas"
 import ButtonDemo from "../ui/demos/button"
 import InputDemo from "../ui/demos/input"
+import TextareaDemo from "../ui/demos/textarea"
 import SelectDemo from "../ui/demos/select"
 import ComboboxDemo from "../ui/demos/combobox"
+import SwitchDemo from "../ui/demos/switch"
+import CheckboxDemo from "../ui/demos/checkbox"
+import RadioGroupDemo from "../ui/demos/radio-group"
+import SegmentedControlDemo from "../ui/demos/segmented-control"
+import SliderDemo from "../ui/demos/slider"
+import OtpInputDemo from "../ui/demos/otp-input"
 import DatePickerDemo from "../ui/demos/date-picker"
 import FileUploadDemo from "../ui/demos/file-upload"
 import DialogDemo from "../ui/demos/dialog"
@@ -33,13 +40,24 @@ import SignInDemo from "../ui/demos/sign-in"
 import SignUpDemo from "../ui/demos/sign-up"
 import OnboardingStepsDemo from "../ui/demos/onboarding-steps"
 import SettingsPageDemo from "../ui/demos/settings-page"
+import UnsavedChangesBarDemo from "../ui/demos/unsaved-changes-bar"
+import TeamMembersDemo from "../ui/demos/team-members"
+import PromptInputDemo from "../ui/demos/prompt-input"
+import AiThreadDemo from "../ui/demos/ai-thread"
 import BillingCardDemo from "../ui/demos/billing-card"
 
 export const uiDemos: Record<string, React.ReactNode> = {
   "button": <UiCanvas><ButtonDemo /></UiCanvas>,
   "input": <UiCanvas><InputDemo /></UiCanvas>,
+  "textarea": <UiCanvas><TextareaDemo /></UiCanvas>,
   "select": <UiCanvas><SelectDemo /></UiCanvas>,
   "combobox": <UiCanvas><ComboboxDemo /></UiCanvas>,
+  "switch": <UiCanvas><SwitchDemo /></UiCanvas>,
+  "checkbox": <UiCanvas><CheckboxDemo /></UiCanvas>,
+  "radio-group": <UiCanvas><RadioGroupDemo /></UiCanvas>,
+  "segmented-control": <UiCanvas><SegmentedControlDemo /></UiCanvas>,
+  "slider": <UiCanvas><SliderDemo /></UiCanvas>,
+  "otp-input": <UiCanvas><OtpInputDemo /></UiCanvas>,
   "date-picker": <UiCanvas><DatePickerDemo /></UiCanvas>,
   "file-upload": <UiCanvas><FileUploadDemo /></UiCanvas>,
   "dialog": <UiCanvas><DialogDemo /></UiCanvas>,
@@ -66,5 +84,9 @@ export const uiDemos: Record<string, React.ReactNode> = {
   "sign-up": <UiCanvas><SignUpDemo /></UiCanvas>,
   "onboarding-steps": <UiCanvas><OnboardingStepsDemo /></UiCanvas>,
   "settings-page": <UiCanvas><SettingsPageDemo /></UiCanvas>,
+  "unsaved-changes-bar": <UiCanvas><UnsavedChangesBarDemo /></UiCanvas>,
+  "team-members": <UiCanvas><TeamMembersDemo /></UiCanvas>,
+  "prompt-input": <UiCanvas><PromptInputDemo /></UiCanvas>,
+  "ai-thread": <UiCanvas><AiThreadDemo /></UiCanvas>,
   "billing-card": <UiCanvas><BillingCardDemo /></UiCanvas>,
 }

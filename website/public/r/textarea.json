@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Textarea",
+  "description": "A multi-line field that grows with its text up to a set number of rows, then scrolls. It takes a label, a hint, an error and a character count against a soft limit: going over is allowed, shown in the count and marks the field invalid, so a pasted draft is never cut short.",
+  "author": "designlang <https://designlang.app>",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/textarea.tsx",
+      "type": "registry:component",
+      "target": "@components/designlang/textarea.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// designlang UI: textarea.\n// Written for the library; no third-party code.\n// A multi-line field that grows with its text from `rows` up to `maxRows`,\n// then scrolls. It can carry a label, a hint, an error and a character count\n// against a limit. The limit is soft: going over is allowed, shown in the\n// count and marks the field invalid, so a pasted draft is never cut short.\n\nexport type TextareaProps = Omit<React.ComponentProps<\"textarea\">, \"rows\"> & {\n  label?: React.ReactNode\n  /** Set after the label, e.g. \"Optional\". */\n  note?: React.ReactNode\n  /** Help shown under the field. */\n  hint?: React.ReactNode\n  /** When set, the field is marked invalid and this takes the hint's place. */\n  error?: React.ReactNode\n  /** Rows shown when empty. */\n  rows?: number\n  /** Rows it grows to before it scrolls. Set equal to `rows` to stop it growing. */\n  maxRows?: number\n  /** A soft character limit, shown as a count under the field. */\n  limit?: number\n  /** Classes for the wrapper around the label, field and messages. */\n  wrapperClassName?: string\n}\n\nconst useBrowserLayoutEffect =\n  typeof window === \"undefined\" ? React.useEffect : React.useLayoutEffect\n\nexport function Textarea({\n  label,\n  note,\n  hint,\n  error,\n  rows = 3,\n  maxRows = 8,\n  limit,\n  wrapperClassName,\n  className,\n  id: idProp,\n  value: valueProp,\n  defaultValue,\n  onChange,\n  ref: refProp,\n  ...props\n}: TextareaProps) {\n  const base = React.useId()\n  const id = idProp ?? `${base}-textarea`\n  const hintId = `${base}-hint`\n  const errorId = `${base}-error`\n  const countId = `${base}-count`\n  const ref = React.useRef<HTMLTextAreaElement | null>(null)\n  // Keeps our own handle on the element and passes it on to the caller's ref.\n  const setRef = React.useCallback(\n    (el: HTMLTextAreaElement | null) => {\n      ref.current = el\n      if (typeof refProp === \"function\") refProp(el)\n      else if (refProp) refProp.current = el\n    },\n    [refProp]\n  )\n\n  const [inner, setInner] = React.useState(String(defaultValue ?? \"\"))\n  const text = valueProp !== undefined ? String(valueProp) : inner\n  const length = Array.from(text).length\n  const over = limit !== undefined && length > limit\n  const left = limit !== undefined ? limit - length : 0\n  const invalid = Boolean(error) || over || props[\"aria-invalid\"] === true\n\n  // Grow to fit, between `rows` and `maxRows` lines. The box is border-box,\n  // so its height is the content's scroll height plus the two borders.\n  const fit = React.useCallback(() => {\n    const el = ref.current\n    if (!el) return\n    const cs = getComputedStyle(el)\n    const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5\n    const padding = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)\n    const borders = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth)\n    const least = line * rows + padding + borders\n    const most = line * Math.max(maxRows, rows) + padding + borders\n    el.style.height = \"auto\"\n    const wanted = el.scrollHeight + borders\n    el.style.height = `${Math.min(Math.max(wanted, least), most)}px`\n    el.style.overflowY = wanted > most + 1 ? \"auto\" : \"hidden\"\n  }, [rows, maxRows])\n\n  useBrowserLayoutEffect(() => {\n    fit()\n  }, [fit, text])\n\n  // Widths change line breaks, so fit again when the field is resized.\n  React.useEffect(() => {\n    const el = ref.current\n    if (!el || typeof ResizeObserver === \"undefined\") return\n    let width = el.offsetWidth\n    const observer = new ResizeObserver(() => {\n      if (el.offsetWidth === width) return\n      width = el.offsetWidth\n      fit()\n    })\n    observer.observe(el)\n    return () => observer.disconnect()\n  }, [fit])\n\n  // Screen readers hear the count only near the limit, not on every key.\n  const near = limit !== undefined && left <= Math.max(10, Math.round(limit * 0.1))\n  const spoken =\n    limit === undefined || !near\n      ? \"\"\n      : over\n        ? `${-left} ${-left === 1 ? \"character\" : \"characters\"} over the limit`\n        : `${left} ${left === 1 ? \"character\" : \"characters\"} left`\n\n  const describedBy =\n    [error ? errorId : null, hint ? hintId : null, limit !== undefined ? countId : null]\n      .filter(Boolean)\n      .join(\" \") || undefined\n\n  return (\n    <div\n      data-slot=\"textarea-field\"\n      data-invalid={invalid || undefined}\n      className={cn(\"grid min-w-0 content-start gap-1.5\", wrapperClassName)}\n    >\n      {label || note ? (\n        <div className=\"flex items-baseline justify-between gap-3\">\n          {label ? (\n            <label htmlFor={id} className=\"text-sm font-medium text-foreground\">\n              {label}\n              {props.required ? (\n                <span aria-hidden=\"true\" className=\"ml-0.5\">\n                  *\n                </span>\n              ) : null}\n            </label>\n          ) : (\n            <span />\n          )}\n          {note ? <span className=\"text-xs text-muted-foreground\">{note}</span> : null}\n        </div>\n      ) : null}\n\n      <textarea\n        {...props}\n        ref={setRef}\n        data-slot=\"textarea\"\n        id={id}\n        rows={rows}\n        value={text}\n        onChange={(event) => {\n          setInner(event.target.value)\n          onChange?.(event)\n        }}\n        aria-describedby={describedBy}\n        aria-invalid={invalid || undefined}\n        className={cn(\n          \"block w-full min-w-0 resize-none rounded-button border border-input bg-background px-3 py-2 text-base leading-relaxed text-foreground transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none placeholder:text-muted-foreground sm:text-sm\",\n          \"hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-card disabled:opacity-60\",\n          \"aria-invalid:border-foreground aria-invalid:ring-1 aria-invalid:ring-foreground\",\n          className\n        )}\n      />\n\n      {error || hint || limit !== undefined ? (\n        <div className=\"flex items-start justify-between gap-4\">\n          <div className=\"grid min-w-0 gap-1\">\n            {error ? (\n              <p\n                id={errorId}\n                data-slot=\"textarea-error\"\n                className=\"flex items-start gap-1.5 text-sm font-medium text-foreground\"\n              >\n                <svg\n                  aria-hidden=\"true\"\n                  viewBox=\"0 0 16 16\"\n                  className=\"mt-0.5 size-4 shrink-0\"\n                  fill=\"none\"\n                  stroke=\"currentColor\"\n                  strokeWidth=\"1.5\"\n                  strokeLinecap=\"round\"\n                  strokeLinejoin=\"round\"\n                >\n                  <path d=\"M8 2 14.5 13.5h-13L8 2Z\" />\n                  <path d=\"M8 6.5v3M8 11.5v.01\" />\n                </svg>\n                <span>{error}</span>\n              </p>\n            ) : null}\n            {hint ? (\n              <p id={hintId} data-slot=\"textarea-hint\" className=\"text-sm text-muted-foreground\">\n                {hint}\n              </p>\n            ) : null}\n          </div>\n          {limit !== undefined ? (\n            <p\n              id={countId}\n              data-slot=\"textarea-count\"\n              data-over={over || undefined}\n              className={cn(\n                \"ml-auto shrink-0 text-sm text-muted-foreground tabular-nums\",\n                near && \"text-foreground\",\n                over && \"font-semibold\"\n              )}\n            >\n              {over ? (\n                <>\n                  {(-left).toLocaleString(\"en\")} over\n                  <span className=\"sr-only\"> the limit of {limit.toLocaleString(\"en\")} characters</span>\n                </>\n              ) : (\n                <>\n                  <span className=\"sr-only\">Characters used: </span>\n                  {length.toLocaleString(\"en\")}\n                  <span aria-hidden=\"true\">/</span>\n                  <span className=\"sr-only\"> of </span>\n                  {limit.toLocaleString(\"en\")}\n                </>\n              )}\n            </p>\n          ) : null}\n        </div>\n      ) : null}\n\n      <span role=\"status\" className=\"sr-only\">\n        {spoken}\n      </span>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+      "text-display--line-height": "1.05",
+      "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+      "text-title--line-height": "1.12",
+      "text-body": "var(--body-size, 1rem)",
+      "text-body--line-height": "1.6",
+      "font-weight-pack-display": "var(--heading-weight, 700)",
+      "font-weight-pack-heading": "var(--subheading-weight, 600)",
+      "tracking-display": "var(--heading-tracking, -0.025em)",
+      "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+      "radius-card": "var(--card-radius, var(--radius))",
+      "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+      "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+      "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+    }
+  },
+  "css": {
+    "@keyframes pack-rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(14px)"
+      },
+      "to": {
+        "opacity": "1",
+        "transform": "translateY(0)"
+      }
+    },
+    "@keyframes pack-marquee": {
+      "to": {
+        "transform": "translateX(calc(-100% - var(--marquee-gap, 2rem)))"
+      }
+    },
+    "@keyframes pack-marquee-y": {
+      "to": {
+        "transform": "translateY(calc(-100% - var(--marquee-gap, 1rem)))"
+      }
+    },
+    "@keyframes pack-grow": {
+      "from": {
+        "transform": "scaleY(0)"
+      },
+      "to": {
+        "transform": "scaleY(1)"
+      }
+    }
+  },
+  "categories": [
+    "ui"
+  ],
+  "meta": {
+    "group": "Buttons and inputs",
+    "client": true
+  }
+}
