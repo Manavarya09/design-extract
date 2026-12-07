@@ -775,3 +775,33 @@ function Demo({ item, pair, values }) {
     </section>
   );
 }
+
+// ---------------------------------------------------------------------------
+// One sound as a pad, for a page outside the library (the home page's library
+// section): its blob, moving with the sound, and the whole pad presses to play.
+// Nothing loads until the pad is near the screen.
+
+export function SoundPad({ item, label = 'Press to hear it' }) {
+  const { at, play, ear, wake } = usePlayable(item, item.defaults, 48, 20);
+  const box = useRef(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { wake(); io.disconnect(); } }, { rootMargin: '300px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const playing = at >= 0;
+  return (
+    <div ref={box} className={`sd-pad${playing ? ' is-playing' : ''}`}>
+      <Blob id={item.id} group={item.group} ear={ear} playing={playing} />
+      <button type="button" className="sd-pad-hit" onClick={() => play()} aria-label={`Play ${item.name}`}>
+        <span className="sd-pad-tag">{item.name}<span aria-hidden="true"> · </span>{item.made}</span>
+        <span className="sd-pad-go" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
+        </span>
+        <span className="sd-pad-hint">{label}</span>
+      </button>
+    </div>
+  );
+}

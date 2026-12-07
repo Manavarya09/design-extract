@@ -479,3 +479,92 @@
 .lib-cta .btn-pill { background: var(--lime); color: var(--on-lime); --fg: var(--on-lime); --navy: var(--on-lime); --purple-ink: var(--on-lime); }
 .lib-cta .btn-pill .btn-pill-arrow { background: var(--navy-fill); color: var(--lime); }
 .lib-cta .btn-pill:hover { background: #e2fb8e; color: var(--on-lime); }
+
+/* The library bento: five kinds, each shown by its own pictures. The whole tile
+   is the link (the sound tile's pad plays instead). Square, like the site. */
+.lx-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.lx-tile { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: 340px; overflow: hidden; background: var(--surface); border: 1px solid var(--hairline); transition: border-color .2s ease; }
+.lx-tile:hover, .lx-tile:focus-within { border-color: var(--hairline-2); }
+.lx-ui { grid-column: span 4; min-height: 380px; }
+.lx-fx { grid-column: span 2; min-height: 380px; }
+.lx-motion, .lx-sound, .lx-app { grid-column: span 2; min-height: 360px; }
+.lx-art { position: absolute; inset: 0; z-index: -1; }
+.lx-art img { display: block; }
+.lx-copy { position: relative; display: grid; gap: 6px; padding: 24px; color: var(--fg); text-decoration: none; }
+.lx-copy::after { content: ''; position: absolute; inset: -400px 0 0; }
+.lx-copy:focus-visible { outline: none; }
+.lx-tile:has(.lx-copy:focus-visible) { outline: 3px solid var(--lime); outline-offset: 2px; }
+.lx-kind { font-family: var(--ff-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--lime); }
+.lx-count { font-size: clamp(48px, 5vw, 72px); line-height: .92; font-weight: 600; letter-spacing: -0.055em; font-variant-numeric: tabular-nums; color: var(--fg); }
+.lx-title { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 16px; font-weight: 600; color: var(--fg); }
+.lx-arrow { transition: transform .2s ease; }
+.lx-tile:hover .lx-arrow { transform: translateX(3px); }
+.lx-body { max-width: 34ch; font-size: 14px; line-height: 1.55; color: var(--fg-2); }
+
+/* Full-bleed picture, dark at the foot so the copy reads. */
+.lx-bleed .lx-art img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.lx-bleed:hover .lx-art img { transform: scale(1.06); }
+.lx-bleed .lx-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 8, 9, 0) 20%, rgba(8, 8, 9, .72) 62%, rgba(8, 8, 9, .96) 100%); }
+
+/* Components: three cards fanned on the right, spreading on hover. */
+.lx-ui .lx-copy { max-width: 42%; }
+.lx-fan { position: absolute; top: 40px; right: 4%; width: 48%; aspect-ratio: 4 / 3; }
+.lx-fan img { position: absolute; inset: 0; width: 100%; height: auto; border: 1px solid var(--hairline-2); box-shadow: 0 24px 60px rgba(0, 0, 0, .55); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.lx-fan img:nth-child(1) { transform: translate(-10%, 24%) rotate(-6deg) scale(.84); }
+.lx-fan img:nth-child(2) { transform: translate(10%, 38%) rotate(5deg) scale(.84); }
+.lx-fan img:nth-child(3) { transform: translate(0, 0) scale(.92); }
+.lx-ui:hover .lx-fan img:nth-child(1) { transform: translate(-15%, 27%) rotate(-9deg) scale(.84); }
+.lx-ui:hover .lx-fan img:nth-child(2) { transform: translate(15%, 42%) rotate(8deg) scale(.84); }
+.lx-ui:hover .lx-fan img:nth-child(3) { transform: translate(0, -3%) scale(.92); }
+
+/* Mobile: three phones rising from the foot, behind the copy's shade. */
+.lx-phones { position: absolute; left: 22px; right: 22px; top: 22px; bottom: 178px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 118px)); justify-content: center; gap: 10px; }
+.lx-phones img { width: 100%; height: auto; border: 1px solid var(--hairline-2); border-radius: 22px; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.lx-phones img { margin-top: 12px; }
+.lx-phones img:nth-child(2) { transform: translateY(-10px); }
+.lx-app:hover .lx-phones img { transform: translateY(-6px); }
+.lx-app:hover .lx-phones img:nth-child(2) { transform: translateY(-18px); }
+.lx-app .lx-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 38%, rgba(8, 8, 9, .9) 70%, var(--surface) 100%); }
+
+/* Sounds: a live pad. The blob fills the tile's top and the pad plays it; the
+   copy below is the link. */
+.lx-sound .lx-art { z-index: 0; bottom: 120px; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); background: radial-gradient(110% 90% at 50% 45%, #161616 0%, var(--surface) 75%); }
+.lx-sound .lx-art::after { display: none; }
+.lx-sound .lx-copy { z-index: 1; }
+.lx-sound .lx-copy::after { inset: 0; }
+.sd-pad { position: absolute; inset: 0; color: #f4f4f2; }
+.sd-pad .sd-blob { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.sd-pad-hit { appearance: none; position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; width: 100%; padding: 18px 20px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.sd-pad-hit:focus-visible { outline: 3px solid var(--lime); outline-offset: -3px; }
+.sd-pad-tag { font-family: var(--ff-mono); font-size: 11.5px; color: var(--fg-2); }
+.sd-pad-go { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 48px; height: 48px; margin: -24px 0 0 -24px; background: rgba(244, 244, 242, .12); backdrop-filter: blur(6px); transition: background .12s ease, color .12s ease, transform .12s ease, opacity .2s ease; }
+.sd-pad-hit:hover .sd-pad-go, .sd-pad.is-playing .sd-pad-go { background: var(--lime); color: #0a0a0a; }
+.sd-pad.is-playing .sd-pad-go { opacity: 0; }
+.sd-pad-hit:active .sd-pad-go { transform: scale(.94); }
+.sd-pad-hint { display: none; }
+
+/* The call to action: one lime button and the command. */
+.lx-cta { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin-top: 22px; }
+.lx-open { display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 24px; background: var(--lime); color: var(--on-lime); font-size: 16px; font-weight: 600; text-decoration: none; transition: background .15s ease; }
+.lx-open:hover { background: #e2fb8e; color: var(--on-lime); }
+.lx-open svg { transition: transform .2s ease; }
+.lx-open:hover svg { transform: translateX(3px); }
+.lx-open:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.lx-cta .copycmd { height: 56px; }
+
+@media (max-width: 1040px) {
+  .lx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lx-ui { grid-column: span 2; }
+  .lx-fx, .lx-motion, .lx-sound, .lx-app { grid-column: span 1; }
+  .lx-app { grid-column: span 2; }
+}
+@media (max-width: 640px) {
+  .lx-grid { grid-template-columns: 1fr; }
+  .lx-ui, .lx-fx, .lx-motion, .lx-sound, .lx-app { grid-column: span 1; }
+  .lx-ui { min-height: 460px; }
+  .lx-ui .lx-copy { max-width: none; }
+  .lx-fan { top: 24px; right: auto; left: 50%; width: 82%; transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lx-tile *, .lx-tile *::after { transition: none !important; }
+}

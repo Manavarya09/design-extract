@@ -11,7 +11,9 @@ import Art from './components/Art';
 import { launchData } from '../lib/launch-data.js';
 import { DETECTORS } from '../../src/slop/detectors.js';
 import { ALL_ITEMS } from '../lib/library/catalog.js';
-import { librarySounds } from '../lib/seo/library.js';
+import { SOUND_ITEMS, SOUND_FEATURED, soundBundle } from '../lib/library/sounds.js';
+import { posterOf } from '../lib/library/view.js';
+import { SoundPad } from './library/sound/Sound';
 
 function Arrow() {
   return (
@@ -164,18 +166,43 @@ function ProofSection() {
 }
 
 
-// The component library, the main thing designlang offers now: what is in it,
-// with a crawlable link to each kind's list and one install command.
+// The component library, the main thing designlang offers now. A bento of its
+// five kinds, each shown by its own card pictures (the sounds by a live pad),
+// each a crawlable link to that kind's list, and one install command.
+const LIB_PICS = {
+  ui: ['ai-thread', 'data-table', 'prompt-input'],
+  fx: ['ink-bloom'],
+  motion: ['motion-toast-stack'],
+  app: ['mobile-now-playing', 'mobile-boarding-pass', 'mobile-fitness-today'],
+};
+
+function LibPic({ slug, className = '' }) {
+  const p = posterOf(slug);
+  if (!p) return null;
+  return <img className={className} src={`/library-poster/${slug}.webp?v=${p.v}`} width={p.w} height={p.h} alt="" loading="lazy" decoding="async" />;
+}
+
+function LibraryTile({ href, count, kind, title, body, className, children }) {
+  return (
+    <li className={`lx-tile ${className}`}>
+      <div className="lx-art" aria-hidden="true">{children}</div>
+      <a className="lx-copy" href={href}>
+        <span className="lx-kind">{kind}</span>
+        <span className="lx-count">{count}</span>
+        <span className="lx-title">{title}<svg className="lx-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+        <span className="lx-body">{body}</span>
+      </a>
+    </li>
+  );
+}
+
 function LibrarySection() {
   const n = (k) => ALL_ITEMS.filter((s) => k.includes(s.kind)).length;
-  const sounds = librarySounds().length;
-  const kinds = [
-    { href: '/library/all#ui', title: `${n(['ui', 'section'])} components and sections`, body: 'React and Tailwind CSS, written to the shadcn/ui conventions: forms, overlays, data, AI chat and whole website sections.' },
-    { href: '/library/all#fx', title: `${n(['fx'])} animated effects`, body: 'Shader backgrounds, moving text, pointer and scroll interactions, with settings you change live.' },
-    { href: '/library/all#motion', title: `${n(['motion'])} interface motions`, body: 'How dialogs, sheets, lists and controls move, with the spring or curve, copied as CSS or for Motion.' },
-    { href: '/library/all#app', title: `${n(['app'])} mobile screens`, body: 'React Native screens styled with NativeWind, for iOS and Android.' },
-    ...(sounds ? [{ href: '/library/all#sound', title: `${sounds} interface sounds`, body: 'Taps, toggles, notifications and feedback, made live with the Web Audio API. No audio files.' }] : []),
-  ];
+  const clackSrc = SOUND_ITEMS.find((s) => s.id === SOUND_FEATURED);
+  const clack = clackSrc && {
+    id: clackSrc.id, name: clackSrc.name, group: clackSrc.group, made: clackSrc.made, length: clackSrc.length,
+    defaults: Object.fromEntries(clackSrc.controls.map((c) => [c.prop, c.default])), bundle: soundBundle(),
+  };
   return (
     <section className="section" id="library" aria-labelledby="lib-title">
       <div className="wrap">
@@ -186,13 +213,37 @@ function LibrarySection() {
             one shadcn command. Fit any of them to your own brand&rsquo;s colours and type.
           </p>
         </header>
-        <ul className="cli-list">
-          {kinds.map((k) => (
-            <li key={k.href}><b><a href={k.href}>{k.title}</a></b><span>{k.body}</span></li>
-          ))}
+        <ul className="lx-grid">
+          <LibraryTile className="lx-ui" href="/library/all#ui" kind="Components" count={n(['ui', 'section'])} title="Components and sections"
+            body="React and Tailwind CSS, written to the shadcn/ui conventions: forms, overlays, data, AI chat and whole website sections.">
+            <div className="lx-fan">{LIB_PICS.ui.map((s) => <LibPic key={s} slug={s} />)}</div>
+          </LibraryTile>
+          <LibraryTile className="lx-fx lx-bleed" href="/library/all#fx" kind="Effects" count={n(['fx'])} title="Animated effects"
+            body="Shader backgrounds, moving text, pointer and scroll interactions, with settings you change live.">
+            <LibPic slug={LIB_PICS.fx[0]} />
+          </LibraryTile>
+          <LibraryTile className="lx-motion lx-bleed" href="/library/all#motion" kind="Motion" count={n(['motion'])} title="Interface motions"
+            body="How dialogs, sheets, lists and controls move, with the spring or curve, copied as CSS or for Motion.">
+            <LibPic slug={LIB_PICS.motion[0]} />
+          </LibraryTile>
+          {clack ? (
+            <li className="lx-tile lx-sound">
+              <div className="lx-art"><SoundPad item={clack} /></div>
+              <a className="lx-copy" href="/library/all#sound">
+                <span className="lx-kind">Sounds</span>
+                <span className="lx-count">{SOUND_ITEMS.length}</span>
+                <span className="lx-title">Interface sounds<svg className="lx-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+                <span className="lx-body">Taps, toggles and feedback, made live with the Web Audio API. No audio files.</span>
+              </a>
+            </li>
+          ) : null}
+          <LibraryTile className="lx-app" href="/library/all#app" kind="Mobile" count={n(['app'])} title="Mobile screens"
+            body="React Native screens styled with NativeWind, for iOS and Android.">
+            <div className="lx-phones">{LIB_PICS.app.map((s) => <LibPic key={s} slug={s} />)}</div>
+          </LibraryTile>
         </ul>
-        <div className="hero-cta lib-cta">
-          <a href="/library" className="btn-pill">Open the library<span className="btn-pill-arrow"><Arrow /></span></a>
+        <div className="lx-cta">
+          <a href="/library" className="lx-open">Open the library<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></a>
           <CopyCmd cmd="npx shadcn@latest add https://designlang.app/r/button.json" />
         </div>
       </div>
