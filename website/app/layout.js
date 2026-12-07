@@ -185,7 +185,7 @@ function Footer() {
             <span>designlang</span>
           </a>
           <p className="ftr-tag">
-            Measures any site in a real browser, scores how generic it looks, and checks AI-built UI against your brand.
+            A free, open-source library of effects, motions, components, mobile screens and interface sounds, and a CLI that reads any site&rsquo;s design system.
           </p>
           <div className="ftr-actions">
             <a className="btn btn-sm" href="https://www.npmjs.com/package/designlang" target="_blank" rel="noreferrer">npm i designlang</a>
@@ -207,6 +207,7 @@ function Footer() {
           <div className="ftr-col">
             <span className="ftr-title">Library</span>
             <a href="/library">Component library</a>
+            <a href="/library/all">Every item, A to Z</a>
             <a href="/packs">Website pack</a>
             <a href="/sponsors">Sponsor</a>
             <span className="ftr-title ftr-title-2">Research</span>

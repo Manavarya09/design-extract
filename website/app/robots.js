@@ -17,7 +17,7 @@ export const AI_BOTS = [
   'Claude-User',        // Claude fetching a page for a user
   'PerplexityBot',      // Perplexity search
   'Perplexity-User',    // Perplexity fetching a page for a user
-  'Google-Extended',    // Gemini and AI Overviews grounding
+  'Google-Extended',    // Gemini training and grounding (AI Overviews follow Googlebot)
   'Applebot-Extended',  // Apple Intelligence
   'Amazonbot',          // Amazon
   'meta-externalagent', // Meta AI

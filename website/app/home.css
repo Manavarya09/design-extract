@@ -472,3 +472,10 @@
   .spf-dup { display: none; }
   .spf-view { -webkit-mask-image: none; mask-image: none; }
 }
+
+/* ---- Library section ---- */
+.cli-list b a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--hairline-2); }
+.cli-list b a:hover { color: inherit; text-decoration-color: var(--lime); }
+.lib-cta .btn-pill { background: var(--lime); color: var(--on-lime); --fg: var(--on-lime); --navy: var(--on-lime); --purple-ink: var(--on-lime); }
+.lib-cta .btn-pill .btn-pill-arrow { background: var(--navy-fill); color: var(--lime); }
+.lib-cta .btn-pill:hover { background: #e2fb8e; color: var(--on-lime); }

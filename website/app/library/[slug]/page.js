@@ -6,10 +6,12 @@
 import { notFound } from 'next/navigation';
 import { preloadModule, preload } from 'react-dom';
 import { pageMeta } from '../../../lib/seo/meta.js';
+import { libraryItemLd, itemTitle, itemDescription, librarySounds, soundsFor, relatedAcross, markdownPath } from '../../../lib/seo/library.js';
+import JsonLd from '../../components/marketing/JsonLd';
 import { SECTIONS, getSection } from '../../../lib/library/sections.js';
 import { ALL_ITEMS, ALL_GROUPS, getItem } from '../../../lib/library/catalog.js';
 import { isNewEffect } from '../../../lib/library/effects.js';
-import { REGISTRY_URL, installCommand } from '../../../lib/library/registry.js';
+import { REGISTRY_URL, installCommand, isPublished } from '../../../lib/library/registry.js';
 import { tabThemes, readabilityRows, sourceOf, themePalettes, posterOf, preloadsOf } from '../../../lib/library/view.js';
 import CopyCmd from '../../components/CopyCmd';
 import { ThemeProvider, Showcase, Card, FitCommand, ReadabilityTable, SideList } from '../LibraryPreview';
@@ -32,19 +34,9 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const s = getItem(slug);
   if (!s) return {};
-  const ui = s.kind === 'ui';
-  const fx = s.kind === 'fx';
-  const app = s.kind === 'app';
-  if (s.kind === 'motion') return pageMeta({ title: `${s.name}: interface motion in React and CSS — designlang library`, description: `${s.summary} Slow it down, change its timing, compare it with no motion, and copy it as CSS or for the motion package.`, path: `/library/${s.slug}` });
-  return pageMeta({
-    title: app ? `${s.name}: React Native app screen — designlang library` : `${s.name}: React and Tailwind ${fx ? 'effect' : ui ? 'component' : 'section'} — designlang library`,
-    description: app
-      ? `${s.summary} A React Native screen styled with NativeWind, shown in a phone you can press, and fitted to your own site’s colours.`
-      : fx
-      ? `${s.summary} Change its speed, colour and other settings live, and see it in your own site’s colours.`
-      : `${s.summary} ${ui ? 'Written to the shadcn/ui conventions.' : 'Installs with the shadcn CLI.'} Live preview you can fit to your own site, with measured contrast.`,
-    path: `/library/${s.slug}`,
-  });
+  // Search-length title and description that say what the item is and that
+  // it is free (templates in lib/seo/library.js).
+  return pageMeta({ title: itemTitle(s), description: itemDescription(s), path: `/library/${s.slug}`, markdown: markdownPath(s.slug) });
 }
 
 export default async function SectionPage({ params }) {
@@ -81,12 +73,17 @@ export default async function SectionPage({ params }) {
   const here = inGroup.indexOf(s);
   const others = [...inGroup.slice(here + 1), ...inGroup.slice(0, here)].slice(0, 3).map((x) => ({ slug: x.slug, name: x.name, summary: x.summary, group: x.group, kind: x.kind, poster: posterOf(x.slug) }));
 
+  // Across the tabs: the motion of the same part (or the component a motion
+  // belongs to), and the sounds that suit it, when the checkout has sounds.
+  const across = relatedAcross(s, ALL_ITEMS);
+  const fits = soundsFor(s, librarySounds());
   const typeOf = (c) => (c.type === 'range' ? 'number' : c.type === 'toggle' ? 'boolean' : c.type === 'select' ? c.options.map((o) => JSON.stringify(o.value)).join(' | ') : 'string');
   const noteOf = (c) => (c.type === 'range' ? `${c.label}. From ${c.min} to ${c.max}.` : c.type === 'colour' ? `${c.label}. Any CSS colour, or one of the theme’s own.` : `${c.label}.`);
   const listName = app ? 'Screens' : mo ? 'Motions' : fx ? 'Effects' : 'Components';
 
   return (
     <main className="pk-page lb-page lb-item">
+      <JsonLd data={libraryItemLd(s, { published: isPublished(s.slug) })} />
       <ThemeProvider themes={tabThemes(s.kind)} storageKey={fx || mo ? 'dl-library-fx-theme' : undefined}>
         <div className="lb-doc">
           <SideList groups={side} current={s.slug} label={listName} all={`/library#${tabOf(s.kind)}`} />
@@ -135,7 +132,7 @@ export default async function SectionPage({ params }) {
                 <p className="pk-fine">
                   {s.source
                     ? <>Adapted from <a href={s.source.url}>{s.source.library}</a> ({s.source.component}), {s.source.licence}. {s.source.copyright}. </>
-                    : <>Written for designlang. </>}
+                    : <>Written for designlang, MIT licence. </>}
                   {s.radix ? <>Built on <a href="https://github.com/radix-ui/primitives">Radix UI</a> (MIT). </> : null}
                   {fx && s.deps.includes('motion') ? <>Uses <a href="https://github.com/motiondivision/motion">Motion</a> (MIT). </> : null}
                   <a href="/library/credits">Credits and licences</a>.
@@ -194,6 +191,23 @@ export default async function SectionPage({ params }) {
               <p className="lb-prose lb-block-body">{s.access}</p>
               {mo ? <p className="lb-prose lb-block-body"><b>With reduced motion.</b> {s.reduced}</p> : null}
             </section>
+
+            {across.length || fits.length ? (
+              <section className="lb-block" aria-labelledby="lb-with-h">
+                <div className="lb-block-head"><h2 id="lb-with-h">Goes with</h2></div>
+                {across.length ? (
+                  <p className="lb-prose lb-block-body">
+                    {mo ? 'The component it moves: ' : 'Its motion: '}
+                    {across.map((x, i) => <span key={x.slug}>{i ? ', ' : ''}<a href={`/library/${x.slug}`}>{x.name}</a></span>)}.
+                  </p>
+                ) : null}
+                {fits.length ? (
+                  <p className="lb-prose lb-block-body">
+                    Sounds that fit: {fits.map((x, i) => <span key={x.slug}>{i ? ', ' : ''}<a href={`/library/${x.slug}`}>{x.name}</a></span>)}. Made live with the Web Audio API.
+                  </p>
+                ) : null}
+              </section>
+            ) : null}
 
             {others.length ? (
               <section className="lb-block" aria-labelledby="lb-more-h">

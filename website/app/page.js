@@ -10,6 +10,8 @@ import './home.css';
 import Art from './components/Art';
 import { launchData } from '../lib/launch-data.js';
 import { DETECTORS } from '../../src/slop/detectors.js';
+import { ALL_ITEMS } from '../lib/library/catalog.js';
+import { librarySounds } from '../lib/seo/library.js';
 
 function Arrow() {
   return (
@@ -161,6 +163,42 @@ function ProofSection() {
   );
 }
 
+
+// The component library, the main thing designlang offers now: what is in it,
+// with a crawlable link to each kind's list and one install command.
+function LibrarySection() {
+  const n = (k) => ALL_ITEMS.filter((s) => k.includes(s.kind)).length;
+  const sounds = librarySounds().length;
+  const kinds = [
+    { href: '/library/all#ui', title: `${n(['ui', 'section'])} components and sections`, body: 'React and Tailwind CSS, written to the shadcn/ui conventions: forms, overlays, data, AI chat and whole website sections.' },
+    { href: '/library/all#fx', title: `${n(['fx'])} animated effects`, body: 'Shader backgrounds, moving text, pointer and scroll interactions, with settings you change live.' },
+    { href: '/library/all#motion', title: `${n(['motion'])} interface motions`, body: 'How dialogs, sheets, lists and controls move, with the spring or curve, copied as CSS or for Motion.' },
+    { href: '/library/all#app', title: `${n(['app'])} mobile screens`, body: 'React Native screens styled with NativeWind, for iOS and Android.' },
+    ...(sounds ? [{ href: '/library/all#sound', title: `${sounds} interface sounds`, body: 'Taps, toggles, notifications and feedback, made live with the Web Audio API. No audio files.' }] : []),
+  ];
+  return (
+    <section className="section" id="library" aria-labelledby="lib-title">
+      <div className="wrap">
+        <header className="pf-head">
+          <h2 id="lib-title" className="dp-h2">A free component library</h2>
+          <p>
+            Every item is free and open source, has a live preview and its source, and installs into your project with
+            one shadcn command. Fit any of them to your own brand&rsquo;s colours and type.
+          </p>
+        </header>
+        <ul className="cli-list">
+          {kinds.map((k) => (
+            <li key={k.href}><b><a href={k.href}>{k.title}</a></b><span>{k.body}</span></li>
+          ))}
+        </ul>
+        <div className="hero-cta lib-cta">
+          <a href="/library" className="btn-pill">Open the library<span className="btn-pill-arrow"><Arrow /></span></a>
+          <CopyCmd cmd="npx shadcn@latest add https://designlang.app/r/button.json" />
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function SlopSection() {
   return (
@@ -332,7 +370,13 @@ function SeoCopySection() {
         <h2 className="dp-h2">About designlang</h2>
         <div className="seo-prose">
           <p>
-            <strong>designlang</strong> reads the design system of any live website with a real browser: colours, type,
+            <strong>designlang</strong> is a free, open-source <a href="/library">component library</a>: animated
+            effects, interface motions, React and Tailwind components and website sections, React Native screens and
+            interface sounds, each installed with one <code>npx shadcn add</code> command. See <a href="/library/all">every
+            item, A to Z</a>.
+          </p>
+          <p>
+            The designlang CLI reads the design system of any live website with a real browser: colours, type,
             spacing, radii, shadows, motion and components, taken from the rendered page rather than guessed from
             class names. The free, MIT-licensed CLI emits W3C <strong>DTCG tokens</strong>, a Tailwind config, CSS
             variables, Figma variables, a shadcn/ui theme and native themes for SwiftUI, Jetpack Compose and Flutter,
@@ -351,6 +395,7 @@ export default function Home() {
     <main className="home">
       <JsonLd data={homeLd(FAQ)} />
       <Hero />
+      <LibrarySection />
       <Showcase />
       <SlopSection />
       <VerifySection />

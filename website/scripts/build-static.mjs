@@ -110,7 +110,17 @@ try {
     const YEAR = '  Cache-Control: public, max-age=31536000, immutable\n';
     const CACHE = ['/_next/static/*', '/library-preview/fx/*', '/library-preview/fonts/*', '/library-preview/preview.css', '/library-preview/preview.js', '/library-preview/preview-ui.js', '/library-preview/preview-app.js', '/library-poster/*', '/library-img/*'].map((r) => `${r}\n${YEAR}`).join('')
       + '/art/*\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800\n';
-    writeFileSync('out/_headers', ogHeaders('out').join('') + markdownHeaders('out') + INDEX_CORS + CACHE);
+    // Every response: HTTPS only from now on, no type sniffing, and only the
+    // origin sent on to other sites. (No frame rule: the library's previews
+    // are framed by the site's own pages.)
+    const SECURITY = '/*\n  Strict-Transport-Security: max-age=31536000\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n';
+    // The library's build briefs (/library-prompt/<slug>.md) are for AI
+    // editors, not search results: they would compete with the item's own
+    // page. One splat rule, as Cloudflare caps _headers at 100 rules.
+    // The same goes for the items' markdown copies (/library-md/<slug>.md):
+    // linked from each page as its text/markdown alternate, for AI readers.
+    const PROMPTS = ['/library-prompt/*', '/library-md/*'].map((r) => `${r}\n  Content-Type: text/markdown; charset=utf-8\n  X-Robots-Tag: noindex\n`).join('');
+    writeFileSync('out/_headers', SECURITY + ogHeaders('out').join('') + markdownHeaders('out') + PROMPTS + INDEX_CORS + CACHE);
   }
 } finally {
   for (const dir of placed) rmSync(dir, { recursive: true, force: true });

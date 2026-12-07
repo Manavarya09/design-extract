@@ -23,6 +23,10 @@ const { DOCS } = await imp('lib/marketing/docs.js');
 const { featureList } = await imp('lib/marketing/features.js');
 const { compareList, BENCH } = await imp('lib/marketing/compare.js');
 const { DEFINITION } = await imp('app/seo-config.js');
+const { ALL_GROUPS } = await imp('lib/library/catalog.js');
+const { librarySounds, itemMarkdown, markdownPath, relatedAcross, soundsFor, itemsForSound } = await imp('lib/seo/library.js');
+const { ALL_ITEMS } = await imp('lib/library/catalog.js');
+const { isPublished } = await imp('lib/library/registry.js');
 
 // The jobs copy lives in lib/marketing/jobs.js.
 let jobs = FALLBACK_JOBS;
@@ -44,6 +48,7 @@ const llms = buildLlms({
   brands,
   comparisons: compareList(),
   bench: BENCH,
+  library: { groups: ALL_GROUPS, sounds: librarySounds(WEB) },
   indexCount: (() => { try { return JSON.parse(readFileSync(join(WEB, 'data', 'launch', 'index-list.json'), 'utf8')).length; } catch { return 0; } })(),
 });
 writeFileSync(join(WEB, 'public', 'llms.txt'), llms);
@@ -59,6 +64,14 @@ if (outDir) {
   for (const g of GUIDES) write(`guides/${g.slug}.md`, guideMarkdown(g));
   for (const d of DOCS) if (d.blocks.length) write(`docs/${d.slug}.md`, docMarkdown(d));
   for (const b of brands) write(`design-system/${b.page}.md`, brandMarkdown(b));
+  // The library's items and sounds, at /library-md/<slug>.md.
+  const sounds = librarySounds(WEB);
+  for (const s of ALL_ITEMS) {
+    const group = ALL_ITEMS.filter((x) => x.group === s.group && x.kind === s.kind && x !== s).slice(0, 4);
+    write(markdownPath(s.slug).slice(1), itemMarkdown(s, { published: isPublished(s.slug), related: [...relatedAcross(s, ALL_ITEMS), ...group], sounds: soundsFor(s, sounds) }));
+  }
+  for (const s of sounds) write(markdownPath(s.slug).slice(1), itemMarkdown(s, { related: itemsForSound(s, ALL_ITEMS) }));
+  console.log(`library markdown: ${ALL_ITEMS.length} items, ${sounds.length} sounds`);
   if (existsSync(join(outDir, 'llms.txt'))) write('llms.txt', llms);
   console.log(`markdown alternates: ${GUIDES.length} guides, ${DOCS.filter((d) => d.blocks.length).length} docs, ${brands.length} design systems`);
 }

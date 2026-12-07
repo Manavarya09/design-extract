@@ -35,7 +35,7 @@ const DIFFERS = [
 // The free measuring tools on designlang.app, in the words of their pages.
 export function toolLines({ indexCount } = {}) {
   return [
-    `- [Slop Score](${SITE}/slop): paste any URL and a real browser checks the page for the measured tells of AI-made design, from indigo gradients to hero-then-three-cards. The score needs no account, and the full report with every tell and its fix is a free scan at https://app.designlang.app/scan. CLI: \`npx designlang slop <url>\`.`,
+    `- [Slop Score](${SITE}/slop): paste any URL and a real browser checks the page for the measured tells of AI-made design, from indigo gradients to hero-then-three-cards. The score needs no account. CLI: \`npx designlang slop <url>\`.`,
     `- [The Design Index](${SITE}/design-index): the measured colours, fonts, type scale, spacing and corners of ${indexCount ? `${n(indexCount)} public sites` : 'over a thousand public sites'}, each read in a real browser. One page per site at ${SITE}/design-index/<domain>, raw measurements at ${SITE}/index-data/<domain>.json. Sites can opt out: ${SITE}/takedown`,
     `- [AI Design Leaderboard](${SITE}/leaderboard): AI models build the same screens for the same fictional brands; designlang measures how on-brand and how generic each page is. Every run is listed, failures included.`,
     `- [DesignBench](${SITE}/bench): an open benchmark of design extraction against hand-sourced ground truth (brand colours on the page, the font that renders body text), misses included.`,
@@ -46,18 +46,65 @@ export function toolLines({ indexCount } = {}) {
 // What it costs: nothing. The same three facts the site states.
 export const COST = [
   '- The CLI is free and open source (MIT). It runs on your machine and needs no account.',
-  `- The browser tools on designlang.app and the hosted app at https://app.designlang.app are free with a Google account, with a daily limit.`,
+  `- The browser tools on designlang.app are free with a Google account, with a daily limit.`,
   `- The component library is free: every item has its source and an install command. ${SITE}/library`,
 ];
 
-export function buildLlms({ version, definition, guides, docs, features, brands, comparisons, bench, indexCount }) {
+const short = (t, max = 110) => (t.length <= max ? t : `${t.slice(0, t.lastIndexOf(' ', max - 1))}…`);
+
+// The component library: how to install, then every item by kind and group,
+// one line each with its page. `groups` is ALL_GROUPS from
+// lib/library/catalog.js; `sounds` is librarySounds() from lib/seo/library.js
+// (empty when the checkout has none).
+export function libraryLines({ groups = [], sounds = [] } = {}) {
+  const KINDS = [
+    ['Components and website sections', ['ui', 'section'], 'React and Tailwind CSS 4, written to the shadcn/ui conventions.'],
+    ['Animated effects', ['fx'], 'Shader backgrounds, moving text, pointer and scroll interactions for React, each with settings.'],
+    ['Interface motions', ['motion'], 'How dialogs, sheets, lists and controls move, with the spring or curve; copy as CSS (including linear() springs) or for the Motion package.'],
+    ['Mobile app screens', ['app'], 'React Native screens styled with NativeWind, for iOS and Android.'],
+  ];
+  const count = (kinds) => groups.filter((g) => kinds.includes(g.kind)).reduce((a, g) => a + g.items.length, 0);
+  const total = count(['ui', 'section', 'fx', 'motion', 'app']) + sounds.length;
+  const L = [];
+  L.push('## Component library', '');
+  L.push(`${total} free, open-source items (MIT): components, website sections, animated effects, interface motions, React Native screens${sounds.length ? ' and interface sounds' : ''}. Each has a live preview, its source and one install command, and can be fitted to a brand's colours and type.`, '');
+  L.push(`- Gallery with live previews: ${SITE}/library`);
+  L.push(`- Every item on one page: ${SITE}/library/all`);
+  L.push('- Install one item: `npx shadcn@latest add https://designlang.app/r/<name>.json` (the shadcn CLI copies the source into your project).');
+  L.push(`- shadcn registry index: ${SITE}/r/registry.json`);
+  L.push(`- Item page: ${SITE}/library/<name>${sounds.length ? `; sounds: ${SITE}/library/sounds/<name>` : ''}. Credits and licences: ${SITE}/library/credits`);
+  L.push('');
+  for (const [label, kinds, note] of KINDS) {
+    const gs = groups.filter((g) => kinds.includes(g.kind) && g.items.length).sort((x, y) => kinds.indexOf(x.kind) - kinds.indexOf(y.kind));
+    if (!gs.length) continue;
+    L.push(`### ${label} (${count(kinds)})`, '', note, '');
+    for (const g of gs) {
+      L.push(`${g.group}:`);
+      for (const x of g.items) L.push(`- [${x.name}](${SITE}/library/${x.slug}): ${short(x.summary)}`);
+      L.push('');
+    }
+  }
+  if (sounds.length) {
+    L.push(`### Interface sounds (${sounds.length})`, '', 'Made live in the browser with the Web Audio API, no audio file. Pitch, tone and room can be changed; each installs as a small TypeScript file.', '');
+    for (const group of [...new Set(sounds.map((x) => x.group))]) {
+      L.push(`${group}:`);
+      for (const x of sounds.filter((y) => y.group === group)) L.push(`- [${x.name}](${SITE}/library/${x.slug}): ${short(x.summary)}`);
+      L.push('');
+    }
+  }
+  return L;
+}
+
+export function buildLlms({ version, definition, guides, docs, features, brands, comparisons, bench, indexCount, library }) {
   const L = [];
   const featureName = Object.fromEntries(features.map((f) => [f.slug, f.name]));
   L.push('# designlang', '');
   L.push(`> ${definition}`, '');
-  L.push('designlang reads the design system of any live site in a real browser and gives it back as tokens and rules your AI editor can follow. It also scores how generic a site looks (the Slop Score) and checks AI-built screens against a brand. The CLI is free and open source.', '');
+  L.push('designlang is two things. A free component library: effects, motions, React and Tailwind components, website sections, React Native screens and interface sounds, each installed with one shadcn command. And a free, open-source CLI that reads the design system of any live site in a real browser and gives it back as tokens and rules your AI editor can follow. The site also scores how generic a site looks (the Slop Score).', '');
 
-  L.push('## Key facts', '');
+  if (library) L.push(...libraryLines(library));
+
+  L.push('## The designlang CLI: key facts', '');
   L.push('- Command: `npx designlang <url>` (npm package `designlang`, Node.js 20 or later, no account or API key).');
   L.push('- Licence: MIT. Source: https://github.com/Manavarya09/design-extract');
   if (version) L.push(`- Current CLI version: ${version}.`);

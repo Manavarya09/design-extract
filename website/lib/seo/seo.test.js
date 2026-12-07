@@ -149,12 +149,12 @@ test('llms.txt says what is free, names no price or plan, and lists the free too
   });
   assert.ok(txt.includes('free and open source (MIT)'));
   assert.ok(txt.includes('free with a Google account, with a daily limit'));
-  assert.doesNotMatch(txt, /\/pricing|\$\d|\bcredits?\b|\bPro (?:plan|is)\b|(?:of|on) Pro\b|a month|## Plans/);
+  assert.doesNotMatch(txt, /\/pricing(?![-\w])|\$\d|\bcredits?\b|\bPro (?:plan|is)\b|(?:of|on) Pro\b|a month|## Plans/);
   for (const href of ['/slop', '/design-index', '/leaderboard', '/bench', '/library']) assert.ok(txt.includes(`${SITE}${href}`), href);
   assert.ok(txt.includes('1,000 public sites'));
   // The committed file is generated from the same data.
   const committed = readFileSync(join(process.cwd(), 'public', 'llms.txt'), 'utf8');
-  assert.ok(!committed.includes('/pricing') && committed.includes('## Cost'), 'public/llms.txt is stale: run node scripts/gen-seo-files.mjs');
+  assert.ok(!/\/pricing(?![-\w])/.test(committed) && committed.includes('## Cost'), 'public/llms.txt is stale: run node scripts/gen-seo-files.mjs');
 });
 
 test('Design Index entries: search-length titles and descriptions, data-only summaries, linked to each other', () => {
