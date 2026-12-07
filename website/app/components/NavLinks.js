@@ -24,6 +24,7 @@ const MORE = [
   ] },
   { title: 'About', items: [
     ['/features', 'Features', 'Everything a read gives you', 'features'],
+    ['/awards', 'Site awards', 'Real sites, ranked on measured design', 'gallery'],
     ['/guides', 'Guides', 'Design systems, for developers', 'guides'],
     ['/changelog', 'Changelog', 'What shipped, and when', 'changelog'],
   ] },
