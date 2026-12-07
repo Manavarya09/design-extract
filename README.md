@@ -28,21 +28,39 @@
 ## Sponsors
 
 <p align="center">
-  <a href="https://www.atlascloud.ai/?utm_source=github&utm_medium=referral&utm_campaign=design-extract">
-    <img src="./assets/atlas-cloud-logo.svg" alt="Atlas Cloud" width="220">
+  <a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=design_extract_github_sponsorship">
+    <img src="./assets/byteful-banner.png" alt="Byteful, proud sponsor of design-extract: fast, ethically sourced proxies built in the UK. Use code DESIGNEXTRACT10 for 10% off" width="720">
   </a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
+</p>
+
+<p align="center">
+  <a href="https://www.infistar.cc/register?aff=K75QCZ2F&ref_source=link">
+    <img src="./assets/infistar-banner.png" alt="design-extract × Infistar.cc: Claude, GPT, Gemini, Grok, DeepSeek and more with one key, up to 99% off official prices" width="720">
+  </a>
+</p>
+
+<p align="center">
   <a href="https://bloome.im/agent/join/XP8NQwFj?ref=9ZZRRy82">
     <img src="./assets/bloome.png" alt="Bloome" width="360">
   </a>
 </p>
 
 <p align="center">
-  <strong><a href="https://www.atlascloud.ai/?utm_source=github&utm_medium=referral&utm_campaign=design-extract">Atlas Cloud</a></strong> — powers OpenAI-compatible <code>--smart</code> classification. For AI coding workflows, try the <a href="https://www.atlascloud.ai/console/coding-plan?utm_source=github&utm_medium=referral&utm_campaign=design-extract">Atlas Cloud coding plan</a>.
+  <a href="https://www.atlascloud.ai/?utm_source=github&utm_medium=referral&utm_campaign=design-extract">
+    <img src="./assets/atlas-cloud-logo-on-white.svg" alt="Atlas Cloud" width="300">
+  </a>
+</p>
+
+<p align="center">
+  <strong><a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=design_extract_github_sponsorship">Byteful</a></strong> — supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code <code>DESIGNEXTRACT10</code>: 10% off residential proxies.
+  <br>
+  <strong><a href="https://www.infistar.cc/register?aff=K75QCZ2F&ref_source=link">Infistar.cc</a></strong> — Claude, GPT, Gemini, Grok, DeepSeek and more with one key, from 0.1× official pricing (up to 99% off). Official upstreams and genuine, verifiable models; 1,000+ redundant routes with automatic failover; 200+ text, image and video models from 16 brands. Use one key for <code>--smart</code> classification and AI coding workflows. design-extract users get CNY 5 free when they <a href="https://www.infistar.cc/register?aff=K75QCZ2F&ref_source=link">sign up through this link</a>.
   <br>
   <strong><a href="https://bloome.im/agent/join/XP8NQwFj?ref=9ZZRRy82">Bloome</a></strong> — deploys your AI clone to handle every audience conversation, running in the cloud, 24/7.
   <br>
   Try designlang on <a href="https://bloome.im/agent/join/XP8NQwFj?ref=9ZZRRy82">Bloome</a>.
+  <br>
+  <strong><a href="https://www.atlascloud.ai/?utm_source=github&utm_medium=referral&utm_campaign=design-extract">Atlas Cloud</a></strong> — powers OpenAI-compatible <code>--smart</code> classification. For AI coding workflows, try the <a href="https://www.atlascloud.ai/console/coding-plan?utm_source=github&utm_medium=referral&utm_campaign=design-extract">Atlas Cloud coding plan</a>.
 </p>
 
 ---
@@ -68,30 +86,38 @@ It also goes where extractors don't: **layout patterns**, **responsive behavior 
 </p>
 
 ```bash
-npx designlang https://stripe.com                      # extract everything
-npx designlang dna stripe.com                          # place it in the measured design space: neighbours + percentiles ← v13.1
-npx designlang site stripe.com                         # whole-site: one canonical system + consistency grade ← v12.23
-npx designlang fidelity stripe.com --clone localhost:3000  # score a clone vs the original (visual + motion) ← v12.24
-npx designlang gallery                                 # static shareable gallery of measured clones      ← v12.24
-npx designlang studio                                  # live token editor: edit, preview, export, share ← v12.19
-npx designlang verify stripe.com                       # fidelity score: rebuild from tokens vs live ← v12.18
-npx designlang pair stripe.com linear.app              # fuse two designs (visuals A × voice B)    ← v12.8
-npx designlang brand stripe.com                        # full brand-guidelines book (13 chapters)  ← v12.7
-npx designlang theme-swap stripe.com --primary "#ff4800"  # recolour around your brand        ← v12.6
-npx designlang pack stripe.com                         # one polished design-system directory ← v12.4
-npx designlang remix stripe.com --as cyberpunk         # restyle in another vocabulary       ← v12.3
-npx designlang remix stripe.com --all                  # emit all 6 vocabs at once           ← v12.3
-npx designlang grade https://stripe.com --badge        # report card + SVG badge             ← v12.2
-npx designlang battle stripe.com vercel.com            # head-to-head graded fight           ← v12.2
+npx designlang https://stripe.com                      # extract everything: tokens, Tailwind, shadcn, Figma, DESIGN.md
+npx designlang slop https://yoursite.com               # how generic does it look? a score out of 100, with every tell
+npx designlang verify-ui localhost:3000 --brand DESIGN.md  # check your UI against your brand at 390, 768 and 1280px
+npx designlang mcp                                     # give Claude Code, Cursor and Windsurf your design system
+npx designlang dna stripe.com                          # place it in the measured design space: neighbours + percentiles
+npx designlang site stripe.com                         # whole-site: one canonical system + consistency grade
+npx designlang fidelity stripe.com --clone localhost:3000  # score a clone against the original (visual + motion)
+npx designlang studio                                  # live token editor: edit, preview, export, share
+npx designlang brand stripe.com                        # full brand-guidelines book (13 chapters)
+npx designlang pair stripe.com linear.app              # fuse two designs (visuals from A, voice from B)
+npx designlang theme-swap stripe.com --primary "#ff4800"  # recolour around your brand
+npx designlang pack stripe.com                         # one polished design-system directory
+npx designlang remix stripe.com --as cyberpunk         # restyle in another vocabulary (--all for all six)
+npx designlang grade https://stripe.com --badge        # report card + SVG badge
+npx designlang battle stripe.com vercel.com            # head-to-head graded fight
 npx designlang clone https://stripe.com                # working Next.js starter
 npx designlang --full https://stripe.com               # screenshots + responsive + interactions
 ```
+
+Needs Node.js 20 or later. No account, no API key.
 
 Drop a live design-score badge in any README:
 
 ```markdown
 ![Design Score](https://designlang.app/badge/stripe.com.svg)
 ```
+
+## Is it generic? (`slop`) and is it on brand? (`verify-ui`)
+
+`designlang slop <url>` opens the page in a real browser and scores how generic it looks, from 0 (distinct) to 100 (generic), listing each known AI-design tell it found with what was measured and where. Add `--brand DESIGN.md` to also score how close the page is to your brand. Try it in the browser at [designlang.app/slop](https://designlang.app/slop).
+
+`designlang verify-ui <url> --brand <DESIGN.md or tokens>` checks a screen, `localhost` included, at phone, tablet and desktop widths and in dark mode. It returns pass or fail, an on-brand score, and every drift with the expected and actual value. It exits 1 on drift, so it can gate CI. Your AI editor can run the same check itself through the MCP tool `verify_ui`.
 
 ## Watch it read — live Extraction Theatre (`v13`)
 
@@ -312,6 +338,22 @@ npx designlang https://stripe.com --smart
 - Atlas Cloud envs: `ATLASCLOUD_API_KEY`, `ATLASCLOUD_MODEL`, optional `ATLASCLOUD_API_BASE`
 - Alias envs also work: `ATLAS_CLOUD_API_KEY`, `ATLAS_CLOUD_MODEL`, `ATLAS_CLOUD_API_BASE`
 - Existing `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` flows keep working unchanged
+
+## Infistar for `--smart`
+
+[Infistar.cc](https://www.infistar.cc/register?aff=K75QCZ2F&ref_source=link) (a designlang sponsor) gives you one OpenAI-compatible key for Claude, GPT, Gemini, DeepSeek and 200+ other models. designlang reads it through the standard OpenAI variables:
+
+```bash
+export OPENAI_API_KEY="<infistar-api-key>"
+export OPENAI_BASE_URL="https://infistar.cc/v1"
+export DESIGNLANG_MODEL="<model-id>"   # any model from the Infistar model list
+
+npx designlang https://stripe.com --smart
+```
+
+- Create a key in the Infistar console after you [sign up](https://www.infistar.cc/register?aff=K75QCZ2F&ref_source=link). New users who sign up through that link get CNY 5 free.
+- Copy the model ID exactly as the Infistar model list shows it, for example a Claude, GPT or Gemini model.
+- designlang uses `ANTHROPIC_API_KEY` or `ATLASCLOUD_API_KEY` first when either is set, so unset them to route `--smart` through Infistar.
 
 ## What you get
 
