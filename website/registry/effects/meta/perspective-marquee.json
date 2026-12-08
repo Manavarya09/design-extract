@@ -1,0 +1,13 @@
+{
+  "name": "Perspective marquee",
+  "component": "PerspectiveMarquee",
+  "summary": "A \"Trusted by teams at\" line over rows of customer wordmarks running in opposite directions on a plane tilted back in perspective, fading at the edges.",
+  "access": "Screen readers get the heading and one plain list of the company names; the moving rows repeat them and are hidden. Nothing in the rows takes focus. The row under the pointer slows or stops. With reduced motion the rows stand still.",
+  "controls": [
+    { "prop": "tilt", "label": "Tilt, degrees", "type": "range", "min": 0, "max": 45, "step": 1, "default": 22 },
+    { "prop": "speed", "label": "Speed, px a second", "type": "range", "min": 10, "max": 160, "step": 5, "default": 45 },
+    { "prop": "rows", "label": "Rows", "type": "range", "min": 2, "max": 3, "step": 1, "default": 3 },
+    { "prop": "fade", "label": "Edge fade, percent", "type": "range", "min": 0, "max": 35, "step": 1, "default": 15 },
+    { "prop": "pauseOnHover", "label": "Stop the row under the pointer", "type": "toggle", "default": true }
+  ]
+}

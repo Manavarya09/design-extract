@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-sea-glass",
+  "type": "registry:ui",
+  "title": "Sea glass",
+  "description": "Mint, sky and a pale lime, cool and clean. Good behind dark text and product screenshots.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/sea-glass.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/sea-glass.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Sea glass. Mint, sky and a pale lime, cool and clean. Good behind dark text and product screenshots.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/sea-glass (MIT).\n\nconst CSS = `\n.dl-gradient-sea-glass {\n  --g1: #b8f2e6;\n  --g2: #7ec8f2;\n  --g3: #e9f9c9;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--g1);\n  background-image:\n    linear-gradient(160deg in oklch, var(--g1), var(--g2) 55%, var(--g3));\n}\n`\n\nexport type SeaGlassGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (3). Any CSS colour. */\n  colors?: string[]\n}\n\nexport function SeaGlassGradient({ colors = [\"#b8f2e6\",\"#7ec8f2\",\"#e9f9c9\"], className, style, children, ...props }: SeaGlassGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])) } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-sea-glass\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-sea-glass\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Linear"
+  }
+}

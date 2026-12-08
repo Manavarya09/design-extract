@@ -2,20 +2,31 @@ Build a React interface motion called `HoldToConfirm`: "Hold to confirm".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-hold-to-confirm.json
+```
+
+It writes `components/motion/hold-to-confirm.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A fill sweeps across a button for as long as it is held, and the action happens only when the fill arrives. Let go early and the fill runs back in a fifth of a second.
 
 ## How it works
 
-A button for something that cannot be taken back lightly: a fill sweeps across it for as long as it is held, and the action happens only when the fill arrives. Let go early and the fill runs back, quickly. CSS only: the fill is a second copy of the label in the button's filled colours, cut with clip-path, on a straight-line transition (a hold is a clock, so it is not eased); the action is taken when that transition ends, so nothing is timed in script. A pointer holds it, and so does Space or Enter. A click that comes with no press behind it (a screen reader's) starts the fill by itself and a second one stops it. With reduced motion the fill still sweeps, because it is the only thing that shows how long is left; the way back is instant.
+CSS only: the fill is a second copy of the label in the button's filled colours, cut with clip-path, on a straight-line transition (a hold is a clock, so it is not eased); the action is taken when that transition ends, so nothing is timed in script. A pointer holds it, and so does Space or Enter. A click that comes with no press behind it (a screen reader's) starts the fill by itself and a second one stops it. With reduced motion the fill still sweeps, because it is the only thing that shows how long is left; the way back is instant.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `HoldToConfirm`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `background`, `foreground`, `primary`, `primary-foreground`, `input`, `ring`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -38,6 +49,10 @@ export type HoldToConfirmProps = Omit<React.ComponentProps<"button">, "ref"> & {
   held?: boolean
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `HoldToConfirm`: `duration = 1500`, `exitDuration = 200`, `easing = "ease-out"`
 
 ## Settings
 
@@ -89,17 +104,25 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): The fill still sweeps, in a straight line, because it is the only thing that shows how long is left to hold. The way back after an early release is instant.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<HoldToConfirm {...feel} data-motion-trigger="" className="w-40" held={…} confirmed={…} onConfirm={…} >
+```
+
 ## Keyboard and screen readers
 
 A native button. Holding Space or Enter fills it as holding the pointer does, and letting go early cancels. It is described by a line saying how long to hold. A screen reader's click, which cannot be held, starts the fill by itself and a second click stops it. Say the result in a status line, as the demo does.
 
 ## Done when
 
-- The file exports `HoldToConfirm` and nothing else that a caller needs to know about, besides its types.
+- The file exports `HoldToConfirm` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

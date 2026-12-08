@@ -1,0 +1,15 @@
+{
+  "name": "Developer hero",
+  "component": "DeveloperHero",
+  "summary": "A developer-tool hero: headline and lede beside a code window with language tabs, a copyable install command and a snippet that types itself, then an event card slides in.",
+  "access": "A real heading and links; the tabs are a tab list with arrow keys, and the copy button says when it has copied. Screen readers get the whole snippet as text while the typing is hidden from them. With reduced motion the snippet and the card are simply there.",
+  "controls": [
+    { "prop": "speed", "label": "Typing speed, characters a second", "type": "range", "min": 10, "max": 120, "step": 5, "default": 45 },
+    { "prop": "tab", "label": "Tab at the start", "type": "select", "default": "node", "options": [
+      { "value": "node", "label": "Node" }, { "value": "python", "label": "Python" }, { "value": "go", "label": "Go" } ] },
+    { "prop": "toast", "label": "Show the event card", "type": "toggle", "default": true },
+    { "prop": "windowStyle", "label": "Window", "type": "select", "default": "glass", "options": [
+      { "value": "glass", "label": "Glass" }, { "value": "solid", "label": "Solid" } ] },
+    { "prop": "accent", "label": "Accent", "type": "colour", "default": "var(--primary)" }
+  ]
+}

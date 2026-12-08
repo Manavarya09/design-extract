@@ -2,20 +2,31 @@ Build a React interface motion called `DragReorder`: "Drag reorder".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-drag-reorder.json
+```
+
+It writes `components/motion/drag-reorder.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 Press a row and it lifts, a little larger with a shadow. Drag it and the rows it passes spring out of its way; let go and it settles into its slot at the speed it had.
 
 ## How it works
 
-A list you put in order by hand. Press a row and it lifts: it grows a little and a shadow layer fades in over it (the shadow itself is never animated). It follows the pointer; when it has covered half of a neighbour the two change places in the page at once, and the neighbour is carried to its new slot on a spring (FLIP, through the kit) while the picked row stays under the pointer. Let go and it settles into its slot on the same spring, at the speed it was moving. No drag library. From the keyboard: Tab to a row's handle, Space picks it up, the arrow keys move it, Space drops it, Escape puts it back, and each step is said aloud. On a touch screen only the handle drags, so the list still scrolls. A change of order from outside is shown the same way: the row that moved furthest is lifted, carried and set down. With reduced motion the row still follows the pointer, since that is the person's own movement; nothing lifts, and rows change places at once.
+A list you put in order by hand. Press a row and it lifts: it grows a little and a shadow layer fades in over it (the shadow itself is never animated). It follows the pointer; when it has covered half of a neighbour the two change places in the page at once, and the neighbour is carried to its new slot on a spring (FLIP, through the kit) while the picked row stays under the pointer. No drag library. From the keyboard: Tab to a row's handle, Space picks it up, the arrow keys move it, Space drops it, Escape puts it back, and each step is said aloud. On a touch screen only the handle drags, so the list still scrolls. A change of order from outside is shown the same way: the row that moved furthest is lifted, carried and set down. With reduced motion the row still follows the pointer, since that is the person's own movement; nothing lifts, and rows change places at once.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `DragReorder`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `foreground`, `card`, `card-foreground`, `muted-foreground`, `border`, `ring`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -51,6 +62,10 @@ export type DragReorderProps = {
   className?: string
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `DragReorder`: `stiffness = 439`, `damping = 35.6`, `scale = 1.03`, `describe = say`
 
 ## Settings
 
@@ -105,17 +120,25 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): The row still follows the pointer, since that is the person's own movement. Nothing lifts or springs: rows change places at once and a dropped row is in its slot at once.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<DragReorder {...feel} items={items} onReorder={setOrder} label="Waiting list, in the order people are offered a slot" />
+```
+
 ## Keyboard and screen readers
 
 An ordered list. Each row has a handle button: Space or Enter picks the row up, the arrow keys move it, Space drops it, Escape puts it back, and every step is announced with the row's position. Focus stays on the handle. On touch only the handle drags, so the list scrolls.
 
 ## Done when
 
-- The file exports `DragReorder` and nothing else that a caller needs to know about, besides its types.
+- The file exports `DragReorder` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

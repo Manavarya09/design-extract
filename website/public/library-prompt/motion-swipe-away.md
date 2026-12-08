@@ -2,20 +2,31 @@ Build a React interface motion called `SwipeAway`: "Swipe away".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-swipe-away.json
+```
+
+It writes `components/motion/swipe-away.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A toast follows a sideways drag, fading as it goes. Past 45px, or flicked, it leaves that way at the speed it was given; otherwise it springs back.
 
 ## How it works
 
-A toast you can push off the screen. It follows the pointer sideways, fading as it goes. Let go past 45 pixels, or flick it faster than 0.4 px/ms, and it carries on that way at the speed it was given and is gone; let go sooner and it springs back. The spring is the kit's, held at the pointer's position while dragging, so the release has no seam. The Dismiss button sends it off the same way for the keyboard, and showing it again mid-flight brings it back from where it is. It arrives from below on a CSS transition. With reduced motion it still follows the pointer, since that is the person's own movement, but arrives with a fade and leaves at once. The region fills the bottom of its nearest positioned ancestor. Pass className="fixed" to pin it to the screen instead.
+A toast you can push off the screen. Let go past 45 pixels, or flick it faster than 0.4 px/ms, and it carries on that way at the speed it was given and is gone; let go sooner and it springs back. The spring is the kit's, held at the pointer's position while dragging, so the release has no seam. The Dismiss button sends it off the same way for the keyboard, and showing it again mid-flight brings it back from where it is. It arrives from below on a CSS transition. With reduced motion it still follows the pointer, since that is the person's own movement, but arrives with a fade and leaves at once. The region fills the bottom of its nearest positioned ancestor. Pass className="fixed" to pin it to the screen instead.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `SwipeAway`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `foreground`, `popover`, `popover-foreground`, `muted-foreground`, `border`, `ring`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -87,17 +98,25 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): It arrives with a 150ms fade and leaves at once. A drag still moves it with the pointer, and a short one puts it back at once.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<SwipeAway {...feel} open={open} onOpenChange={(next) => { // Dismissed from the keyboard, focus goes back to the button that sent it. if (!next && document.activeElement?.getAttribute("aria-label") === "Dismiss") tri…>
+```
+
 ## Keyboard and screen readers
 
 A polite status region that is always in the page, so the toast is announced. It never takes focus. Swiping is never the only way: the Dismiss button, reached with Tab, sends it off the same way. Vertical scrolling still works over it on a touch screen.
 
 ## Done when
 
-- The file exports `SwipeAway` and nothing else that a caller needs to know about, besides its types.
+- The file exports `SwipeAway` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

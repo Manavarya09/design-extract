@@ -1,0 +1,14 @@
+{
+  "name": "Glow pricing",
+  "component": "GlowPricing",
+  "summary": "Three plans with a monthly or yearly switch that rolls each price digit by digit, a raised featured plan with light travelling its border, and a comparison that eases open.",
+  "access": "The billing switch is a pair of real radio buttons in a labelled group, so arrow keys work, and the change is announced. Each price is read as plain text while the rolling digits are hidden. The comparison button says whether it is open, and the table has headers for plans and features. With reduced motion prices change at once and the border light is off.",
+  "controls": [
+    { "prop": "featured", "label": "Featured plan", "type": "select", "default": 2, "options": [
+      { "value": 1, "label": "Hobby" }, { "value": 2, "label": "Team" }, { "value": 3, "label": "Scale" } ] },
+    { "prop": "discount", "label": "Yearly discount, percent", "type": "range", "min": 0, "max": 40, "step": 5, "default": 20 },
+    { "prop": "lightSpeed", "label": "Border light speed", "type": "range", "min": 0.2, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "accent", "label": "Accent", "type": "colour", "default": "var(--primary)" },
+    { "prop": "startYearly", "label": "Start on yearly", "type": "toggle", "default": false }
+  ]
+}

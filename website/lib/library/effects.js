@@ -17,6 +17,7 @@ const ORDER = [
   ['Motion and interaction', ['magnetic-pull', 'pointer-glow', 'click-burst', 'leaning-card', 'travelling-border', 'scroll-entrance', 'ticker', 'pointer-trail', 'stacking-cards']],
   ['Backgrounds', ['gradient-drift', 'particle-web', 'dot-lattice', 'grid-pulse', 'light-shafts', 'wave-lines', 'water-rings', 'contour-map', 'ink-bloom', 'silk-fold', 'moire-rings', 'halftone-tide', 'pool-light', 'field-lines']],
   ['Page showpieces', ['loading-count', 'hover-image-list', 'sideways-gallery', 'filling-headline', 'morphing-cursor', 'rippling-image', 'rolling-menu', 'zoom-through', 'footer-reveal', 'counter-scroll-columns', 'curtain-wipe', 'leaning-gallery']],
+  ['Premium sections', ['aurora-hero', 'spotlight-bento', 'pinned-product-tour', 'orbit-integrations', 'testimonial-spotlight', 'metrics-band', 'glow-pricing', 'perspective-marquee', 'changelog-timeline', 'spotlight-cta', 'before-after-slider', 'developer-hero']],
   ['Animated components', ['magnifying-dock', 'card-deck', 'shuffle-gallery', 'expanding-list', 'sliding-tabs', 'flip-counter', 'logo-swap', 'radial-menu']],
 ];
 
@@ -101,4 +102,4 @@ export const FX_COUNT = FX_ITEMS.length;
 
 // What the gallery tags as new: the page showpieces, and anything brought in
 // after the first set (adapted, or reworked from sites we built).
-export const isNewEffect = (e) => e.group === 'Page showpieces' || !FX_PLANNED.includes(e.slug) || ['ink-bloom', 'silk-fold', 'moire-rings', 'halftone-tide', 'pool-light', 'field-lines'].includes(e.slug);
+export const isNewEffect = (e) => e.group === 'Page showpieces' || e.group === 'Premium sections' || !FX_PLANNED.includes(e.slug) || ['ink-bloom', 'silk-fold', 'moire-rings', 'halftone-tide', 'pool-light', 'field-lines'].includes(e.slug);

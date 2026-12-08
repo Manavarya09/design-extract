@@ -7592,6 +7592,582 @@
       }
     },
     {
+      "name": "aurora-hero",
+      "type": "registry:ui",
+      "title": "Aurora hero",
+      "description": "A launch hero with curtains of light drifting behind a very large headline, an email sign-up and three proof chips. The light leans toward the pointer.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/aurora-hero.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/aurora-hero.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Premium sections",
+        "client": true
+      }
+    },
+    {
+      "name": "spotlight-bento",
+      "type": "registry:ui",
+      "title": "Spotlight bento",
+      "description": "A six-cell feature grid where one soft spotlight follows the pointer and lights each cell's hairline border, over small live product pictures.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/spotlight-bento.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/spotlight-bento.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Premium sections",
+        "client": true
+      }
+    },
+    {
+      "name": "pinned-product-tour",
+      "type": "registry:ui",
+      "title": "Pinned product tour",
+      "description": "A tour that holds still while the page scrolls: numbered steps with a filling progress line, and one product screen that changes state with a ring moving to each part.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/pinned-product-tour.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/pinned-product-tour.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Premium sections",
+        "client": true
+      }
+    },
+    {
+      "name": "orbit-integrations",
+      "type": "registry:ui",
+      "title": "Orbit integrations",
+      "description": "An integrations section: the product mark at the centre of hairline rings, with drawn monogram badges circling at different speeds and pulses running inward.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/orbit-integrations.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/orbit-integrations.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Premium sections",
+        "client": true
+      }
+    },
+    {
+      "name": "testimonial-spotlight",
+      "type": "registry:ui",
+      "title": "Testimonial spotlight",
+      "description": "One customer quote at a time, set large with its words arriving in turn, a result beside it and a row of avatar tiles whose bar fills before the next.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/testimonial-spotlight.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/testimonial-spotlight.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Premium sections",
+        "client": true
+      }
+    },
+    {
+      "name": "metrics-band",
+      "type": "registry:ui",
+      "title": "Metrics band",
+      "description": "An inverted band of three or four large figures that count up as it comes on screen, each with a small chart that draws itself, a label and a change chip.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/metrics-band.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/metrics-band.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Premium sections",
+        "client": true
+      }
+    },
+    {
+      "name": "glow-pricing",
+      "type": "registry:ui",
+      "title": "Glow pricing",
+      "description": "Three plans with a monthly or yearly switch that rolls each price digit by digit, a raised featured plan with light travelling its border, and a comparison that eases open.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/glow-pricing.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/glow-pricing.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Premium sections",
+        "client": true
+      }
+    },
+    {
+      "name": "perspective-marquee",
+      "type": "registry:ui",
+      "title": "Perspective marquee",
+      "description": "A \"Trusted by teams at\" line over rows of customer wordmarks running in opposite directions on a plane tilted back in perspective, fading at the edges.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/perspective-marquee.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/perspective-marquee.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Premium sections",
+        "client": true
+      }
+    },
+    {
+      "name": "changelog-timeline",
+      "type": "registry:ui",
+      "title": "Changelog timeline",
+      "description": "A What's new section: a hairline fills as you scroll with a glowing dot at its tip, and each release slides in as the dot reaches it. Months stick beside them on wide screens.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/changelog-timeline.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/changelog-timeline.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Premium sections",
+        "client": true
+      }
+    },
+    {
+      "name": "spotlight-cta",
+      "type": "registry:ui",
+      "title": "Spotlight CTA",
+      "description": "A closing call to action: a huge two-line headline over a fine grid that only shows where a soft light follows the pointer, faint grain, and a main button that leans toward you.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/spotlight-cta.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/spotlight-cta.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Premium sections",
+        "client": true
+      }
+    },
+    {
+      "name": "before-after-slider",
+      "type": "registry:ui",
+      "title": "Before and after slider",
+      "description": "A wide comparison split by a draggable handle: a noisy alert inbox on one side, the same minutes as one calm incident on the other. It sways once to show it moves.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/before-after-slider.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/before-after-slider.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Premium sections",
+        "client": true
+      }
+    },
+    {
+      "name": "developer-hero",
+      "type": "registry:ui",
+      "title": "Developer hero",
+      "description": "A developer-tool hero: headline and lede beside a code window with language tabs, a copyable install command and a snippet that types itself, then an event card slides in.",
+      "author": "designlang <https://designlang.app>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/effects/developer-hero.tsx",
+          "type": "registry:component",
+          "target": "@components/effects/developer-hero.tsx"
+        },
+        {
+          "path": "registry/effects/lib/fx.ts",
+          "type": "registry:component",
+          "target": "@components/effects/lib/fx.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "text-display": "clamp(2.25rem, 1.35rem + 4.2vw, var(--heading-size, 3rem))",
+          "text-display--line-height": "1.05",
+          "text-title": "clamp(1.75rem, 1.3rem + 1.9vw, calc(var(--heading-size, 3rem) * 0.62))",
+          "text-title--line-height": "1.12",
+          "text-body": "var(--body-size, 1rem)",
+          "text-body--line-height": "1.6",
+          "font-weight-pack-display": "var(--heading-weight, 700)",
+          "font-weight-pack-heading": "var(--subheading-weight, 600)",
+          "tracking-display": "var(--heading-tracking, -0.025em)",
+          "radius-button": "var(--button-radius, calc(var(--radius) - 2px))",
+          "radius-card": "var(--card-radius, var(--radius))",
+          "animate-pack-rise": "pack-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+          "animate-pack-marquee": "pack-marquee var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-marquee-y": "pack-marquee-y var(--marquee-duration, 40s) linear infinite",
+          "animate-pack-grow": "pack-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both"
+        }
+      },
+      "categories": [
+        "effects"
+      ],
+      "meta": {
+        "group": "Premium sections",
+        "client": true
+      }
+    },
+    {
       "name": "magnifying-dock",
       "type": "registry:ui",
       "title": "Magnifying dock",
@@ -13779,6 +14355,36 @@
       }
     },
     {
+      "name": "mobile-breathing-timer",
+      "type": "registry:ui",
+      "title": "Breathing timer",
+      "description": "A calm breathing session: a large circle that grows as you breathe in, stays full or empty while you hold and shrinks as you breathe out, with the phase and the seconds left set large inside it, soft rings around it and an outer ring with one arc per phase that fills as the phase passes; a line of advice, the rounds as a segmented progress line with the time left, box, 4-7-8 and coherent patterns to pick from, and start, pause and start again.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/breathing-timer.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/breathing-timer.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
       "name": "mobile-fitness-today",
       "type": "registry:ui",
       "title": "Fitness today",
@@ -13869,6 +14475,66 @@
       }
     },
     {
+      "name": "mobile-home-scenes",
+      "type": "registry:ui",
+      "title": "Home scenes",
+      "description": "Smart home scenes: room chips, scene tiles in two columns with the running one turned solid, the devices it sets as rows with a segmented level bar, minus and plus and the level set in bold (lights dimmed to 40%, blinds 70% open, speaker volume), and the energy used today set very large over a bar chart of the day with the latest hour picked out.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/home-scenes.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/home-scenes.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-language-lesson",
+      "type": "registry:ui",
+      "title": "Language lesson",
+      "description": "One question of a language lesson: a thick progress bar with the lives left beside it, the sentence set large with a dotted rule under each word and a speaker button, four answers as large lettered cards that show picked, right and wrong after checking, and a feedback panel that rises at the foot with Correct and the meaning, or the right answer, above a Continue button.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/language-lesson.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/language-lesson.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
       "name": "mobile-money-home",
       "type": "registry:ui",
       "title": "Money home",
@@ -13943,6 +14609,126 @@
           "path": "registry/mobile/smart-home.tsx",
           "type": "registry:component",
           "target": "@components/mobile/smart-home.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-spending-insights",
+      "type": "registry:ui",
+      "title": "Spending insights",
+      "description": "A month of spending: a month switcher, the total set very large with the change from last month, a budget line marked with how far through the month it is, a ring of categories with the chosen one drawn thicker and its share in the middle, and a row for each category with its icon, amount, a bar against the largest and its change from last month.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/spending-insights.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/spending-insights.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-stock-portfolio",
+      "type": "registry:ui",
+      "title": "Stock portfolio",
+      "description": "An investing home built around the total: the value set very large with today's change as a chip, a smooth area chart with a marker that reads the value at a chosen point, a range switch from one day to all time, invested and cash figures, holdings as rows with a sparkline each, and a Sell and Buy foot.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/stock-portfolio.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/stock-portfolio.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-weather-today",
+      "type": "registry:ui",
+      "title": "Weather today",
+      "description": "The weather for one place: the temperature set huge beside a drawn sky of sun, cloud and rain, the high, low and feels-like, a Celsius and Fahrenheit switch, an hourly strip that scrolls sideways with the hour now as a dark pill, seven days with bars across the week's range and a dot for the temperature now, and tiles for air quality, wind with a drawn dial and the UV index.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/weather-today.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/weather-today.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Home",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-workout-live",
+      "type": "registry:ui",
+      "title": "Workout live",
+      "description": "A workout in progress: the interval's name and the time left set very large inside two concentric rings, the outer for the interval and the inner for the whole workout, heart rate, pace and distance in columns, a heart rate zone bar with a marker and the target zone shaded, the intervals still to come with their zones and lengths, and large end, pause and skip controls.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/workout-live.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/workout-live.tsx"
         },
         {
           "path": "registry/mobile/lib/icons.tsx",
@@ -14079,6 +14865,66 @@
       }
     },
     {
+      "name": "mobile-social-feed",
+      "type": "registry:ui",
+      "title": "Social feed",
+      "description": "A home feed: a row of stories as rings around initials, bold for new and thin once seen, with your own first and a plus; then posts with an author row, a photograph, a drawn weekly chart or a quote card set large, a row of like, comment, share and save with their counts, the caption and the top comment; and a tab bar with a raised button for a new post.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/social-feed.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/social-feed.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Lists and search",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-week-calendar",
+      "type": "registry:ui",
+      "title": "Week calendar",
+      "description": "A week at a glance: the month set large with the week number, today and previous and next week buttons, a row of seven days with the open day filled, today ringed and a small bar for how booked each day is, a card summing up the open day and the next event, and an hour grid with events sized to their length in five theme colours, overlapping events side by side, a line for the time now and a floating new event button.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/week-calendar.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/week-calendar.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Lists and search",
+        "client": true
+      }
+    },
+    {
       "name": "mobile-article",
       "type": "registry:ui",
       "title": "Article",
@@ -14123,6 +14969,96 @@
           "path": "registry/mobile/boarding-pass.tsx",
           "type": "registry:component",
           "target": "@components/mobile/boarding-pass.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-cook-mode",
+      "type": "registry:ui",
+      "title": "Cook mode",
+      "description": "A recipe one step at a time: a segmented progress line, the step number set very large, the instruction in big type to read from across the kitchen with a tip beneath it, a timer card with the time set very large beside a ring that empties, start, pause and reset, a checklist of what the step uses, and back and next buttons filling the foot.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/cook-mode.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/cook-mode.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-dating-profile",
+      "type": "registry:ui",
+      "title": "Dating profile",
+      "description": "A profile card at the top of a stack, with the next card peeking out behind: a tall photograph of a place the person loves with a panel laid over it for the first name, age, a verified mark, distance and work, prompt answers set large on their own cards, interest chips, and round pass, super like and like buttons at the foot.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/dating-profile.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/dating-profile.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-lyrics-player",
+      "type": "registry:ui",
+      "title": "Lyrics player",
+      "description": "A music player where the words lead: a compact cover, title and like button at the top, then the lyrics with the lines already sung small and dim, the line playing set large and bright on a card with a marker, and the lines to come muted; pressing any line jumps to it. A scrubber with times and the play controls sit at the foot.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/lyrics-player.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lyrics-player.tsx"
         },
         {
           "path": "registry/mobile/lib/icons.tsx",
@@ -14229,6 +15165,36 @@
       }
     },
     {
+      "name": "mobile-photo-editor",
+      "type": "registry:ui",
+      "title": "Photo editor",
+      "description": "An editing screen built around the picture: the photograph large with a Before and After switch laid over its corner, Cancel and Save at the top with a count of changes, a row of round tools for light, contrast, warmth, grain and straighten with a dot under each one changed, and a ruler dial under them with the value set large, minus and plus buttons, and a scale that slides under a fixed needle as the value changes.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/photo-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/photo-editor.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
       "name": "mobile-place-detail",
       "type": "registry:ui",
       "title": "Place detail",
@@ -14243,6 +15209,36 @@
           "path": "registry/mobile/place-detail.tsx",
           "type": "registry:component",
           "target": "@components/mobile/place-detail.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-podcast-player",
+      "type": "registry:ui",
+      "title": "Podcast player",
+      "description": "A podcast episode player: the show art beside the episode title set large, the chapter under way named over a scrubber split into one segment per chapter, elapsed and remaining time that follows the speed, a speed chip, back 15, a large play button, forward 30 and a sleep timer, and a chapter list on a raised card with start times, the current chapter highlighted with a level meter, and earlier chapters dimmed.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/podcast-player.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/podcast-player.tsx"
         },
         {
           "path": "registry/mobile/lib/icons.tsx",
@@ -14289,6 +15285,36 @@
       }
     },
     {
+      "name": "mobile-ride-map",
+      "type": "registry:ui",
+      "title": "Ride map",
+      "description": "A ride on its way: a drawn city map fills the top with streets, a river, a park, the route, the car seen from above and the pickup pin, under a pickup address bar; a card below sets the minutes left very large, shows the trip from accepted to drop-off as a line, the driver's initials, rating, car and plate, and call, message and share buttons.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/ride-map.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/ride-map.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
       "name": "mobile-sleep-report",
       "type": "registry:ui",
       "title": "Sleep report",
@@ -14303,6 +15329,36 @@
           "path": "registry/mobile/sleep-report.tsx",
           "type": "registry:component",
           "target": "@components/mobile/sleep-report.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Detail",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-trip-itinerary",
+      "type": "registry:ui",
+      "title": "Trip itinerary",
+      "description": "A trip planned day by day: a photograph across the top with a card laid over it holding the trip name, dates, counts of days and plans and the travellers as initials, day tabs that scroll sideways, a timeline of the day's plans each with its time, an icon on the line, title, place, a detail and a booking chip, and a drawn street map with the day's stops numbered along a dotted route.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/trip-itinerary.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/trip-itinerary.tsx"
         },
         {
           "path": "registry/mobile/lib/icons.tsx",
@@ -14409,6 +15465,66 @@
       }
     },
     {
+      "name": "mobile-event-tickets",
+      "type": "registry:ui",
+      "title": "Event tickets",
+      "description": "A ticket wallet for a concert: a large ticket with an Admit one tag, the act set big over drawn sound rings, the date, doors and show times, the venue, gate, section, row and seat in a strip of labelled cells, a perforated tear line with notches cut from both edges, a drawn square entry code beside the holder and ticket number, an Add to wallet button, and the other tickets below as compact cards with a date block.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/event-tickets.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/event-tickets.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Shopping and payments",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-hotel-booking",
+      "type": "registry:ui",
+      "title": "Hotel booking",
+      "description": "A hotel page that books a stay: a large photograph with a panel over its foot holding the name, area and a rating block, check-in and check-out cards, a week row where the stay is drawn as a band from one date to the other with the price of each night under it, a guests stepper, rooms as selectable cards with perks and a price per night, and a foot that keeps the total and Reserve in view.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/hotel-booking.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/hotel-booking.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Shopping and payments",
+        "client": true
+      }
+    },
+    {
       "name": "mobile-payment-success",
       "type": "registry:ui",
       "title": "Payment success",
@@ -14499,6 +15615,36 @@
       }
     },
     {
+      "name": "mobile-subscription-manager",
+      "type": "registry:ui",
+      "title": "Subscription manager",
+      "description": "An overview of subscriptions: the monthly total set very large with the cents beside it and the next renewal in a chip, a line across this month with each renewal as a monogram at its date and a marker for today, the subscriptions as rows with a monogram tile, plan, price and renewal date, one flagged as going up in price and one as unused for 30 days with a Cancel button, and a bar chart of the year's spending with this month picked out.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/subscription-manager.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/subscription-manager.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Shopping and payments",
+        "client": true
+      }
+    },
+    {
       "name": "mobile-wallet-cards",
       "type": "registry:ui",
       "title": "Wallet cards",
@@ -14525,6 +15671,36 @@
       ],
       "meta": {
         "group": "Shopping and payments",
+        "client": true
+      }
+    },
+    {
+      "name": "mobile-ai-assistant",
+      "type": "registry:ui",
+      "title": "AI assistant",
+      "description": "A chat with an AI assistant: the model in a chip in the header, your request as a bubble, an answer in plain text with a flight search result card of three options to pick from, each with times, length, stops, price and a note on the fastest and cheapest, a follow-up with copy, retry and share, suggestion chips over the input, and an input with attach and send buttons.",
+      "author": "designlang <https://designlang.app>",
+      "dependencies": [
+        "nativewind",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/mobile/ai-assistant.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/ai-assistant.tsx"
+        },
+        {
+          "path": "registry/mobile/lib/icons.tsx",
+          "type": "registry:component",
+          "target": "@components/mobile/lib/icons.tsx"
+        }
+      ],
+      "categories": [
+        "mobile"
+      ],
+      "meta": {
+        "group": "Messaging",
         "client": true
       }
     },
@@ -15650,6 +16826,1046 @@
       "meta": {
         "group": "Moments",
         "client": true
+      }
+    },
+    {
+      "name": "gradient-liquid-ember",
+      "type": "registry:ui",
+      "title": "Liquid ember",
+      "description": "Molten orange folding through dark red like lava under glass. Live, it never repeats.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/liquid-ember.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/liquid-ember.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "WebGL"
+      }
+    },
+    {
+      "name": "gradient-ocean-ink",
+      "type": "registry:ui",
+      "title": "Ocean ink",
+      "description": "Teal and sea foam curling through deep water. Calm, and alive behind a hero.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/ocean-ink.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/ocean-ink.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "WebGL"
+      }
+    },
+    {
+      "name": "gradient-mercury",
+      "type": "registry:ui",
+      "title": "Mercury",
+      "description": "Silver and graphite poured like mercury, with white highlights rolling through.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/mercury.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/mercury.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "WebGL"
+      }
+    },
+    {
+      "name": "gradient-lime-current",
+      "type": "registry:ui",
+      "title": "Lime current",
+      "description": "Lime, emerald and pale mint drifting over black. designlang, moving.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/lime-current.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/lime-current.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "WebGL"
+      }
+    },
+    {
+      "name": "gradient-peach-current",
+      "type": "registry:ui",
+      "title": "Peach current",
+      "description": "Peach, coral and a cool aqua wandering over cream. Light enough for dark text.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/peach-current.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/peach-current.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "WebGL"
+      }
+    },
+    {
+      "name": "gradient-silk-ribbons",
+      "type": "registry:ui",
+      "title": "Silk ribbons",
+      "description": "Three ribbons of apricot, cream and coral rippling across midnight blue.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/silk-ribbons.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/silk-ribbons.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "WebGL"
+      }
+    },
+    {
+      "name": "gradient-polar-lights",
+      "type": "registry:ui",
+      "title": "Polar lights",
+      "description": "Green and teal curtains of light rising over a black sky, with rays running through.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/polar-lights.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/polar-lights.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "WebGL"
+      }
+    },
+    {
+      "name": "gradient-lava-lamp",
+      "type": "registry:ui",
+      "title": "Lava lamp",
+      "description": "Soft orbs of red, orange and gold that merge and part again. Warm and playful.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/lava-lamp.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/lava-lamp.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "WebGL"
+      }
+    },
+    {
+      "name": "gradient-molten-dusk",
+      "type": "registry:ui",
+      "title": "Molten dusk",
+      "description": "Burnt orange pouring into cobalt with a seam of green and a cream glow at the foot. Rich, warm and photographic.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/molten-dusk.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/molten-dusk.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Fluid"
+      }
+    },
+    {
+      "name": "gradient-moss-glow",
+      "type": "registry:ui",
+      "title": "Moss glow",
+      "description": "A dim olive light breathing out of near black. Quiet, expensive and very dark.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/moss-glow.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/moss-glow.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Fluid"
+      }
+    },
+    {
+      "name": "gradient-harbor-dusk",
+      "type": "registry:ui",
+      "title": "Harbor dusk",
+      "description": "Cream sky, a navy band, a coral horizon and pale water. A whole evening in one background.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/harbor-dusk.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/harbor-dusk.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Fluid"
+      }
+    },
+    {
+      "name": "gradient-red-horizon",
+      "type": "registry:ui",
+      "title": "Red horizon",
+      "description": "Black, and the edge of a red planet rising at the bottom. Drama for a launch or a countdown.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/red-horizon.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/red-horizon.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Fluid"
+      }
+    },
+    {
+      "name": "gradient-blush-light",
+      "type": "registry:ui",
+      "title": "Blush light",
+      "description": "White morning light warming into peach and coral. Soft enough to put any text on.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/blush-light.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/blush-light.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Fluid"
+      }
+    },
+    {
+      "name": "gradient-lime-fluid",
+      "type": "registry:ui",
+      "title": "Lime fluid",
+      "description": "Electric lime folding into deep emerald and black. designlang in a background.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/lime-fluid.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/lime-fluid.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Fluid"
+      }
+    },
+    {
+      "name": "gradient-tide-pool",
+      "type": "registry:ui",
+      "title": "Tide pool",
+      "description": "Aqua and sand swirling over deep teal, like light on a rock pool.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/tide-pool.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/tide-pool.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Fluid"
+      }
+    },
+    {
+      "name": "gradient-ember-fluid",
+      "type": "registry:ui",
+      "title": "Ember fluid",
+      "description": "Molten orange and amber moving through dark red. A fire seen through frosted glass.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/ember-fluid.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/ember-fluid.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Fluid"
+      }
+    },
+    {
+      "name": "gradient-peach-drift",
+      "type": "registry:ui",
+      "title": "Peach drift",
+      "description": "Peach and burnt orange smeared across a cool grey blue, like a long exposure at sunset.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/peach-drift.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/peach-drift.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Light streaks"
+      }
+    },
+    {
+      "name": "gradient-pearl-silk",
+      "type": "registry:ui",
+      "title": "Pearl silk",
+      "description": "Silver, steel and a touch of apricot drawn across in silky strokes. Quiet luxury.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/pearl-silk.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/pearl-silk.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Light streaks"
+      }
+    },
+    {
+      "name": "gradient-solar-flare",
+      "type": "registry:ui",
+      "title": "Solar flare",
+      "description": "Vermilion burning down into cream, butter and a hint of lime, with light raking across.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/solar-flare.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/solar-flare.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Light streaks"
+      }
+    },
+    {
+      "name": "gradient-cobalt-rush",
+      "type": "registry:ui",
+      "title": "Cobalt rush",
+      "description": "Deep cobalt with bright blue light rushing across it and a pale sky breaking in.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/cobalt-rush.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/cobalt-rush.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Light streaks"
+      }
+    },
+    {
+      "name": "gradient-ice-blade",
+      "type": "registry:ui",
+      "title": "Ice blade",
+      "description": "Clean white cut through with steel blue blades of light. Crisp, cold and clinical.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/ice-blade.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/ice-blade.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Light streaks"
+      }
+    },
+    {
+      "name": "gradient-graphite-silk",
+      "type": "registry:ui",
+      "title": "Graphite silk",
+      "description": "Charcoal with a faint silver sheen drawn across it. A dark surface that still catches light.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/graphite-silk.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/graphite-silk.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Light streaks"
+      }
+    },
+    {
+      "name": "gradient-harbor-mesh",
+      "type": "registry:ui",
+      "title": "Harbor mesh",
+      "description": "Teal, ocean blue and a warm sand corner on deep navy. A calm, expensive backdrop for a hero.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/harbor-mesh.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/harbor-mesh.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Mesh"
+      }
+    },
+    {
+      "name": "gradient-peach-mesh",
+      "type": "registry:ui",
+      "title": "Peach mesh",
+      "description": "Peach, coral, butter and mint on cream. Light and friendly, for consumer products and pricing pages.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/peach-mesh.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/peach-mesh.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Mesh"
+      }
+    },
+    {
+      "name": "gradient-lime-mesh",
+      "type": "registry:ui",
+      "title": "Lime mesh",
+      "description": "Electric lime, emerald and cyan breaking out of near black. Loud, confident and very now.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/lime-mesh.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/lime-mesh.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Mesh"
+      }
+    },
+    {
+      "name": "gradient-lagoon-mesh",
+      "type": "registry:ui",
+      "title": "Lagoon mesh",
+      "description": "Aqua, sky and seafoam over deep teal, like light through shallow water.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/lagoon-mesh.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/lagoon-mesh.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Mesh"
+      }
+    },
+    {
+      "name": "gradient-ember-mesh",
+      "type": "registry:ui",
+      "title": "Ember mesh",
+      "description": "Ember orange, crimson and amber glowing out of black. Heat for launches and dark landing pages.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/ember-mesh.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/ember-mesh.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Mesh"
+      }
+    },
+    {
+      "name": "gradient-paper-mesh",
+      "type": "registry:ui",
+      "title": "Paper mesh",
+      "description": "The faintest sky, blush, lime and apricot on white. Barely there, so text sits on it easily.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/paper-mesh.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/paper-mesh.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Mesh"
+      }
+    },
+    {
+      "name": "gradient-aurora-veil",
+      "type": "registry:ui",
+      "title": "Aurora veil",
+      "description": "Curtains of teal, lime and cyan hanging from the top edge and fading into the dark.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/aurora-veil.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/aurora-veil.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Aurora and glow"
+      }
+    },
+    {
+      "name": "gradient-horizon-glow",
+      "type": "registry:ui",
+      "title": "Horizon glow",
+      "description": "A sunrise on the bottom edge: a bright core, amber spreading into coral, then night.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/horizon-glow.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/horizon-glow.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Aurora and glow"
+      }
+    },
+    {
+      "name": "gradient-spotlight-top",
+      "type": "registry:ui",
+      "title": "Top spotlight",
+      "description": "A cool cone of light from above the page, for a product shot or a headline to stand in.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/spotlight-top.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/spotlight-top.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Aurora and glow"
+      }
+    },
+    {
+      "name": "gradient-eclipse-ring",
+      "type": "registry:ui",
+      "title": "Eclipse ring",
+      "description": "A dark disc with a burning corona. A striking stage for one number, one logo or one word.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/eclipse-ring.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/eclipse-ring.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Aurora and glow"
+      }
+    },
+    {
+      "name": "gradient-sunrise-bloom",
+      "type": "registry:ui",
+      "title": "Sunrise bloom",
+      "description": "Apricot and rose blooming from one corner, with a small answer of light across the page.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/sunrise-bloom.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/sunrise-bloom.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Aurora and glow"
+      }
+    },
+    {
+      "name": "gradient-northern-drift",
+      "type": "registry:ui",
+      "title": "Northern drift",
+      "description": "Diagonal bands of green, cyan and lime sliding slowly across the sky.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/northern-drift.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/northern-drift.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Aurora and glow"
+      }
+    },
+    {
+      "name": "gradient-eased-dusk",
+      "type": "registry:ui",
+      "title": "Eased dusk",
+      "description": "Night blue into coral into gold, with eased stops so there is no hard band anywhere.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/eased-dusk.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/eased-dusk.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Linear"
+      }
+    },
+    {
+      "name": "gradient-sorbet",
+      "type": "registry:ui",
+      "title": "Sorbet",
+      "description": "Mango into pink, mixed in OKLCH so the middle stays juicy instead of grey.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/sorbet.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/sorbet.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Linear"
+      }
+    },
+    {
+      "name": "gradient-sea-glass",
+      "type": "registry:ui",
+      "title": "Sea glass",
+      "description": "Mint, sky and a pale lime, cool and clean. Good behind dark text and product screenshots.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/sea-glass.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/sea-glass.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Linear"
+      }
+    },
+    {
+      "name": "gradient-graphite",
+      "type": "registry:ui",
+      "title": "Graphite",
+      "description": "Brushed dark steel with one soft sheen across it. Quiet luxury for cards and app chrome.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/graphite.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/graphite.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Linear"
+      }
+    },
+    {
+      "name": "gradient-citrus",
+      "type": "registry:ui",
+      "title": "Citrus",
+      "description": "Lime, lemon and fresh green. Bright and optimistic for calls to action and banners.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/citrus.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/citrus.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Linear"
+      }
+    },
+    {
+      "name": "gradient-deep-ocean",
+      "type": "registry:ui",
+      "title": "Deep ocean",
+      "description": "Teal at the surface sinking into navy and then black. A dark section that still has depth.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/deep-ocean.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/deep-ocean.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Linear"
+      }
+    },
+    {
+      "name": "gradient-holo-foil",
+      "type": "registry:ui",
+      "title": "Holo foil",
+      "description": "A pastel holographic foil that turns slowly, with a highlight like light on a card.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/holo-foil.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/holo-foil.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Conic and beams"
+      }
+    },
+    {
+      "name": "gradient-beam-sweep",
+      "type": "registry:ui",
+      "title": "Radar sweep",
+      "description": "One bright beam sweeping round over faint rings. For live data, monitoring and search.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/beam-sweep.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/beam-sweep.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Conic and beams"
+      }
+    },
+    {
+      "name": "gradient-chrome",
+      "type": "registry:ui",
+      "title": "Liquid chrome",
+      "description": "Polished metal: bands of white, steel and near black folded round a point.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/chrome.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/chrome.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Conic and beams"
+      }
+    },
+    {
+      "name": "gradient-sun-rays",
+      "type": "registry:ui",
+      "title": "Sun rays",
+      "description": "Soft rays fanning down from a warm glow above the page. Turns, very slowly, if you let it.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/sun-rays.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/sun-rays.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Conic and beams"
+      }
+    },
+    {
+      "name": "gradient-vinyl",
+      "type": "registry:ui",
+      "title": "Vinyl",
+      "description": "Record grooves with a lime label and two glints of light turning on the surface.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/vinyl.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/vinyl.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Conic and beams"
+      }
+    },
+    {
+      "name": "gradient-film-sunset",
+      "type": "registry:ui",
+      "title": "Film sunset",
+      "description": "Orange, rose and pale gold under heavy film grain. Warm, analogue and a little nostalgic.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/film-sunset.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/film-sunset.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Grain and texture"
+      }
+    },
+    {
+      "name": "gradient-risograph",
+      "type": "registry:ui",
+      "title": "Risograph",
+      "description": "Overlapping circles of coral, teal and yellow, multiplied like riso ink on paper.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/risograph.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/risograph.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Grain and texture"
+      }
+    },
+    {
+      "name": "gradient-dot-fade",
+      "type": "registry:ui",
+      "title": "Dot field",
+      "description": "A fine grid of lime dots that fades out towards the edges. Technical, tidy and quiet.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/dot-fade.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/dot-fade.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Grain and texture"
+      }
+    },
+    {
+      "name": "gradient-grid-glow",
+      "type": "registry:ui",
+      "title": "Grid glow",
+      "description": "A blueprint grid lit from above by a soft teal and lime glow. A developer tool favourite.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/grid-glow.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/grid-glow.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Grain and texture"
+      }
+    },
+    {
+      "name": "gradient-headline-fill",
+      "type": "registry:ui",
+      "title": "Headline fill",
+      "description": "Lime, teal and sky running through a headline, sliding slowly so it catches the eye once.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/headline-fill.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/headline-fill.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Text and borders"
+      }
+    },
+    {
+      "name": "gradient-spin-border",
+      "type": "registry:ui",
+      "title": "Spinning border",
+      "description": "A lime and teal light running round the edge of a card. For the plan you recommend.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/spin-border.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/spin-border.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Text and borders"
+      }
+    },
+    {
+      "name": "gradient-sheen-border",
+      "type": "registry:ui",
+      "title": "Sheen border",
+      "description": "A hairline edge that catches the light at the top and fades along the sides. Glass without the blur.",
+      "author": "designlang <https://designlang.app>",
+      "files": [
+        {
+          "path": "registry/gradients/sheen-border.tsx",
+          "type": "registry:component",
+          "target": "@components/gradients/sheen-border.tsx"
+        }
+      ],
+      "categories": [
+        "gradients"
+      ],
+      "meta": {
+        "group": "Text and borders"
       }
     },
     {

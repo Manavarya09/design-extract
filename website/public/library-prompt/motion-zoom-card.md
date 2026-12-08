@@ -2,20 +2,31 @@ Build a React interface motion called `ZoomCard`: "Slow zoom card".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-zoom-card.json
+```
+
+It writes `components/motion/zoom-card.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 On hover or focus a card's picture grows a little inside its frame, slowly, and a View label slides in beside the title. It sinks back a little faster.
 
 ## How it works
 
-A card whose picture breathes: on hover or keyboard focus the picture grows a little inside its frame, slowly, on a long soft ease-out, and a "View" label slides in beside the title. Moving away lets it sink back, a little faster. The frame does not change size, so the grid around it is still. Only scale, translate and opacity are animated, in CSS transitions, so it turns round from wherever it has got to. With reduced motion the picture stays its size and the label simply appears.
+Moving away lets it sink back, a little faster. The frame does not change size, so the grid around it is still. Only scale, translate and opacity are animated, in CSS transitions, so it turns round from wherever it has got to. With reduced motion the picture stays its size and the label simply appears.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `ZoomCard`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `muted`, `muted-foreground`, `ring`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -44,6 +55,10 @@ export type ZoomCardProps = {
   className?: string
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `ZoomCard`: `action = "View"`, `duration = 1400`, `exitDuration = 900`, `zoom = 1.08`, `easing = "cubic-bezier(0.22, 1, 0.36, 1)"`
 
 ## Settings
 
@@ -90,17 +105,25 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): The picture keeps its size. The View label appears at once on hover and focus.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<ZoomCard {...feel} href={…} title={good.name} note={…} media={…} />
+```
+
 ## Keyboard and screen readers
 
 The whole card is one link, named by its title, its note and the action. Keyboard focus does what hover does and shows a focus ring. The frame does not change size, so nothing around it moves. Nothing takes focus.
 
 ## Done when
 
-- The file exports `ZoomCard` and nothing else that a caller needs to know about, besides its types.
+- The file exports `ZoomCard` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

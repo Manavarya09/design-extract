@@ -2,20 +2,31 @@ Build a React animated effect called `DioramaHero`: "Diorama hero".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/diorama-hero.json
+```
+
+It writes `components/effects/diorama-hero.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A hero built like a paper theatre out of real pictures: a dusk sky, drifting clouds, a town, hills and a phone standing in meadow grass, each layer sliding at its own depth as you scroll or point.
 
 ## How it works
 
-Written by the designlang author; no third-party code. Reworked from one of our own sites. A hero built like a paper theatre out of real pictures: a dusk sky, drifting clouds, a town on the horizon, a range of hills and a phone standing in meadow grass at the front. Every layer sits at its own depth, so they slide past each other as the page scrolls and as the pointer moves. The five pictures are WebP files with transparent backgrounds. By default they load from designlang.app, so it works the moment it is installed; for your own site, copy them from designlang.app/library-art/diorama/ into your public folder and point the art prop at them, or pass your own pictures.
+Written by the designlang author; no third-party code. Reworked from one of our own sites. Every layer sits at its own depth, so they slide past each other as the page scrolls and as the pointer moves. The five pictures are WebP files with transparent backgrounds. By default they load from designlang.app, so it works the moment it is installed; for your own site, copy them from designlang.app/library-art/diorama/ into your public folder and point the art prop at them, or pass your own pictures.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library: CSS, the Web Animations API, canvas or SVG as the effect needs.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `DioramaHero`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `background`, `foreground`, `card`, `primary`, `primary-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -63,6 +74,10 @@ export type DioramaHeroProps = {
 }
 ```
 
+Defaults, when a prop is left out:
+
+- `DioramaHero`: `subjectWidth = 190`, `depth = 1`, `follow = 1`, `sway = 1`, `wind = 1`, `clouds = true`, `town = true`, `minHeight = 640`
+
 ## Settings
 
 Each of these is a prop, with this range and default:
@@ -80,17 +95,26 @@ Each of these is a prop, with this range and default:
 - It stops when it is off screen or the tab is hidden, and cleans up every timer, listener and frame loop when it unmounts.
 - It never moves keyboard focus and never blocks the content it decorates.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<DioramaHero {...props} minHeight={630} subjectWidth={210} />
+<DioramaHero {...props}>
+```
+
 ## Keyboard and screen readers
 
 The scene is decoration and is hidden from screen readers; the words and buttons you put in it stay ordinary content and nothing in the scene takes focus. With reduced motion the scene is a still picture: no drift, no sliding with scroll or pointer.
 
 ## Done when
 
-- The file exports `DioramaHero` and nothing else that a caller needs to know about, besides its types.
+- The file exports `DioramaHero` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

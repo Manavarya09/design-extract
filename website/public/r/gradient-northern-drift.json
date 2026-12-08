@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-northern-drift",
+  "type": "registry:ui",
+  "title": "Northern drift",
+  "description": "Diagonal bands of green, cyan and lime sliding slowly across the sky.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/northern-drift.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/northern-drift.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Northern drift. Diagonal bands of green, cyan and lime sliding slowly across the sky.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/northern-drift (MIT).\n\nconst CSS = `\n.dl-gradient-northern-drift {\n  --g1: #34d399;\n  --g2: #06b6d4;\n  --g3: #bef264;\n  --gb: #02060a;\n  --g-grain: 0.1;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--gb);\n  background-image:\n    linear-gradient(115deg, transparent 18%, color-mix(in oklch, var(--g1) 55%, transparent) 32%, transparent 46%),\n    linear-gradient(115deg, transparent 40%, color-mix(in oklch, var(--g2) 50%, transparent) 54%, transparent 66%),\n    linear-gradient(115deg, transparent 62%, color-mix(in oklch, var(--g3) 40%, transparent) 74%, transparent 86%);\n  background-size: 125% 125%, 125% 125%, 125% 125%;\n  animation: dl-gradient-northern-drift-drift 18s ease-in-out infinite alternate;\n}\n\n.dl-gradient-northern-drift::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  border-radius: inherit;\n  pointer-events: none;\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\");\n  background-size: 180px;\n  opacity: var(--g-grain);\n  mix-blend-mode: overlay;\n}\n\n@keyframes dl-gradient-northern-drift-drift {\n  from { background-position: 0% 0%, 100% 0%, 100% 100%; }\n  to { background-position: 100% 100%, 0% 100%, 50% 0%; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-gradient-northern-drift { animation: none; background-size: auto; }\n}\n`\n\nexport type NorthernDriftGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (3). Any CSS colour. */\n  colors?: string[]\n  /** The colour under the layers. */\n  base?: string\n  /** How much film grain, 0 to 1. */\n  grain?: number\n  /** Let it move. It always stays still for people who ask for less motion. */\n  animate?: boolean\n}\n\nexport function NorthernDriftGradient({ colors = [\"#34d399\",\"#06b6d4\",\"#bef264\"], base = \"#02060a\", grain = 0.1, animate = true, className, style, children, ...props }: NorthernDriftGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--gb\": base, \"--g-grain\": grain, ...(animate ? {} : { animation: \"none\", backgroundSize: \"auto\" }) } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-northern-drift\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-northern-drift\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Aurora and glow"
+  }
+}

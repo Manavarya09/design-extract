@@ -18,6 +18,9 @@ import { indexableRoutes } from '../seo/routes.js';
 import { APP_GROUPS, APP_GROUP_NAMES, APP_ITEMS, checkScreen } from './mobile.js';
 import { ALIASES } from './search.js';
 import { SOUND_ITEMS, SOUND_GROUPS, SOUND_GROUP_NAMES, SOUND_MADE, checkSoundMeta } from './sounds.js';
+import { GRADIENT_ITEMS, GRADIENT_GROUPS, GRADIENT_GROUP_NAMES, cssOf, tailwindOf, componentOf, gradientDefaults, inBrand, shuffled, svgOf } from './gradients.js';
+import { stripTypeScriptTypes } from 'node:module';
+import { SHADER_NAMES, RUNTIME_TS, fragmentOf as shaderFragment } from './shaders.js';
 
 const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(process.cwd(), 'website');
 const read = (rel) => readFileSync(join(WEB, rel), 'utf8');
@@ -62,7 +65,7 @@ test('interactive sections respect reduced motion wherever they animate', () => 
 
 test('the registry on disk is what the sources build to', () => {
   const { items, index } = buildRegistry({ web: WEB });
-  assert.equal(items.length, SECTIONS.length + 1 + UI_ITEMS.length + FX_ITEMS.length + MOTION_ITEMS.length + APP_ITEMS.length + SOUND_ITEMS.length + 3);
+  assert.equal(items.length, SECTIONS.length + 1 + UI_ITEMS.length + FX_ITEMS.length + MOTION_ITEMS.length + APP_ITEMS.length + SOUND_ITEMS.length + GRADIENT_ITEMS.length + 3);
   const pub = publicRegistry({ web: WEB });
   for (const item of pub.items) assert.deepEqual(JSON.parse(read(`public/r/${item.name}.json`)), item, `${item.name} is stale: run node scripts/build-library.mjs`);
   assert.deepEqual(JSON.parse(read('public/r/registry.json')), pub.index);
@@ -71,7 +74,7 @@ test('the registry on disk is what the sources build to', () => {
 
 test('everything is published with source, except what is held', () => {
   const served = readdirSync(new URL('../../public/r/', import.meta.url)).filter((f) => f !== 'registry.json').map((f) => f.replace('.json', '')).sort();
-  const all = [...ALL_ITEMS.map((x) => x.slug), ...SOUND_ITEMS.map((x) => x.registryName), 'website-pack', 'theme-linear', 'theme-posthog', 'theme-stripe'].sort();
+  const all = [...ALL_ITEMS.map((x) => x.slug), ...SOUND_ITEMS.map((x) => x.registryName), ...GRADIENT_ITEMS.map((x) => x.registryName), 'website-pack', 'theme-linear', 'theme-posthog', 'theme-stripe'].sort();
   assert.deepEqual(served, all);
   for (const slug of HELD_EFFECTS) {
     assert.equal(isPublished(slug), false, slug);
@@ -209,8 +212,8 @@ test('every section and component page is in the sitemap', () => {
 // ---------------------------------------------------------------------------
 // Effects.
 
-test('the effects: five groups, at least 45, every one complete, no slug or name used twice', () => {
-  assert.deepEqual(FX_GROUPS.map((g) => g.group), ['Text', 'Motion and interaction', 'Backgrounds', 'Page showpieces', 'Animated components']);
+test('the effects: six groups, at least 45, every one complete, no slug or name used twice', () => {
+  assert.deepEqual(FX_GROUPS.map((g) => g.group), ['Text', 'Motion and interaction', 'Backgrounds', 'Page showpieces', 'Premium sections', 'Animated components']);
   for (const g of FX_GROUPS) assert.ok(g.items.length >= 6, `${g.group} has ${g.items.length}`);
   assert.ok(FX_ITEMS.length >= 45, `${FX_ITEMS.length} effects`);
   assert.ok(FX_GROUPS.find((g) => g.group === 'Backgrounds').items.length >= 14);
@@ -444,5 +447,97 @@ test('every shipped file keeps its header where the shadcn CLI keeps it: after t
     if (!f.content || !/\.tsx?$/.test(f.path)) continue;
     const first = f.content.split('\n').find((l) => l.trim() && !/^\s*["']use client["']/.test(l));
     assert.doesNotMatch(first, /^\s*(\/\/|\/\*)/, `${item.name}: ${f.path} starts with a comment, which the CLI would delete`);
+  }
+});
+
+test('the gradients: 52 recipes in nine groups, each writing CSS, Tailwind and a component', () => {
+  assert.equal(GRADIENT_ITEMS.length, 52);
+  assert.deepEqual(GRADIENT_GROUPS.map((g) => g.group), GRADIENT_GROUP_NAMES);
+  for (const g of GRADIENT_GROUPS) assert.ok(g.items.length >= 3, `${g.group} has at least three`);
+  const names = new Set();
+  for (const g of GRADIENT_ITEMS) {
+    assert.ok(!names.has(g.name), `${g.id}: name is unique`);
+    names.add(g.name);
+    assert.ok(g.summary.length <= 200 && !/[\u2014\u{1F300}-\u{1FAFF}]/u.test(`${g.name} ${g.summary}`), `${g.id}: summary is short, with no em dash or emoji`);
+    const v = gradientDefaults(g);
+    const css = cssOf(g, v, 'x');
+    assert.ok(!/undefined|null|NaN/.test(css), `${g.id}: CSS has no holes`);
+    if (g.render === 'webgl') assert.ok(SHADER_NAMES.includes(g.shader) && g.colours.length === 4, `${g.id}: a known shader and four colours`);
+    else if (g.render === 'svg') for (let i = 0; i < g.colours.length; i += 1) assert.ok(svgOf(g, v).includes(`fill="${v.colours[i]}"`), `${g.id}: every colour is drawn`);
+    else for (let i = 1; i <= g.colours.length; i += 1) assert.ok(css.includes(`var(--g${i})`), `${g.id}: every stop is used`);
+    if (g.motion && g.render !== 'webgl') {
+      assert.match(css, /prefers-reduced-motion: reduce/, `${g.id}: stops for reduced motion`);
+      assert.ok(!/animation/.test(cssOf(g, { ...v, motion: 'off' }, 'x')), `${g.id}: still means still`);
+    }
+    assert.match(tailwindOf(g, v), new RegExp(`@utility gradient-${g.id} \\{`));
+    const tsx = componentOf(g);
+    assert.match(tsx, new RegExp(`export function ${g.component}\\(`));
+    assert.match(tsx, g.render ? /\n\/\/ designlang gradient: / : /^\/\/ designlang gradient: /);
+    if (g.render === 'webgl') {
+      assert.ok(tsx.startsWith('"use client"'), `${g.id}: a client component`);
+      assert.ok(tsx.includes(shaderFragment(g.shader)), `${g.id}: carries its shader`);
+      assert.ok(tsx.includes(RUNTIME_TS), `${g.id}: carries the runtime`);
+    }
+    if (g.render === 'svg') {
+      // The component draws the same SVG as the site, from its props.
+      const src = stripTypeScriptTypes(tsx.slice(tsx.indexOf('const ALIGN'), tsx.indexOf('const CSS')));
+      const paint = new Function(`${src}; return paint;`)();
+      const w = { ...v, colours: shuffled(v, 140).colours, blur: 40, warp: 90, seed: 321, angle: g.angle == null ? 0 : 12 };
+      assert.equal(paint(w.colours, v.base, w.blur, w.warp, w.seed, w.angle), svgOf(g, w), `${g.id}: the component's drawing matches the site's`);
+    }
+    assert.equal(read(g.file), tsx, `${g.file} is stale: run node scripts/build-library.mjs`);
+    // Brand fitting and shuffling keep the shape of the values.
+    const b = inBrand(g, v, { colours: { primary: '#0f766e', background: '#ffffff' } });
+    assert.equal(b.colours.length, v.colours.length);
+    assert.ok(b.colours.every((c) => /^#[0-9a-f]{6}$/.test(c)), `${g.id}: brand colours are hex`);
+    assert.ok(shuffled(v, 90).colours.every((c) => /^#[0-9a-f]{6}$/.test(c)));
+  }
+});
+
+test('the WebGL runtime the components carry is the one the site runs, with types', () => {
+  const js = read('lib/library/shader-runtime.js').split('// runtime:start')[1].split('// runtime:end')[0];
+  const flat = (x) => x.replace(/\s+/g, '');
+  assert.equal(flat(stripTypeScriptTypes(RUNTIME_TS)), flat(js), 'shaders.js RUNTIME_TS and shader-runtime.js have drifted apart');
+});
+
+test('every WebGL shader is GLSL ES 1.0 that reads only the uniforms the runtime sets', () => {
+  const set = ['uTime', 'uRes', 'uColors', 'uBase', 'uScale', 'uFlow', 'uSeed', 'uGrain'];
+  for (const name of SHADER_NAMES) {
+    const src = shaderFragment(name);
+    assert.match(src, /^precision highp float;/, `${name}: sets a precision`);
+    assert.match(src, /void main\(\)/, `${name}: has a main`);
+    assert.match(src, /gl_FragColor = vec4\(finish\(/, `${name}: ends through finish(), which adds the grain`);
+    for (const [, u] of src.matchAll(/uniform \w+ (\w+)/g)) assert.ok(set.includes(u.replace(/\[.*$/, '')), `${name}: ${u} is set by the runtime`);
+    assert.ok(!/texture2D|#version|\bin\s+vec|\bout\s+vec/.test(src), `${name}: stays WebGL 1`);
+  }
+});
+
+test('sections, components and screens get live controls from their own types', async () => {
+  const { liveControls } = await import('./live-controls.js');
+  let withControls = 0;
+  for (const s of ALL_ITEMS.filter((x) => ['section', 'ui', 'app'].includes(x.kind))) {
+    const src = read(s.file);
+    const controls = liveControls(src, s.component);
+    if (controls.length) withControls += 1;
+    for (const c of controls) {
+      assert.ok(new RegExp(`\\b${c.prop}\\??:`).test(src), `${s.slug}: ${c.prop} is a real prop`);
+      if (c.type === 'range') assert.ok(c.min < c.max && c.default >= c.min && c.default <= c.max && c.step > 0, `${s.slug}: ${c.prop} range holds its default`);
+      if (c.type === 'select') assert.ok(c.options.some((o) => o.value === c.default), `${s.slug}: ${c.prop} default is an option`);
+      if (c.type === 'toggle') assert.equal(typeof c.default, 'boolean');
+      if (c.type === 'text') assert.equal(typeof c.default, 'string');
+    }
+  }
+  assert.ok(withControls >= 100, `${withControls} items have live controls`);
+});
+
+test('a prompt names every part its file exports and spells out keyof types', async () => {
+  const { promptFor, exportsOf } = await import('./prompt.js');
+  const { sourceOf, demoSourceOf, installedFileOf } = await import('./view.js');
+  for (const item of ALL_ITEMS) {
+    const src = sourceOf(item);
+    const text = promptFor(item, src, { demo: demoSourceOf(item), install: 'npx shadcn@latest add x', file: installedFileOf(item) });
+    for (const name of exportsOf(src)) assert.ok(text.includes(`\`${name}\``), `${item.slug}: names ${name}`);
+    assert.doesNotMatch(text, /keyof typeof/, `${item.slug}: no unresolved keyof typeof`);
+    assert.match(text, /## Quickest route/, item.slug);
   }
 });

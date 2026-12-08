@@ -15,6 +15,7 @@ import { allEntries } from './design-index.js';
 import { ALL_ITEMS } from '../library/catalog.js';
 import { loadAwards } from '../awards/data.js';
 import { librarySounds } from './library.js';
+import { GRADIENT_ITEMS } from '../library/gradients.js';
 
 const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(process.cwd(), 'website');
 
@@ -92,6 +93,9 @@ export function indexableRoutes() {
   // Sounds (not in ALL_ITEMS): one page each at /library/sounds/<id>, when
   // the checkout has them. lastmod is the later of the recipe and its meta.
   for (const s of librarySounds(WEB)) routes.push({ path: `/library/${s.slug}`, priority: 0.6, lastModified: latest(lastCommit(s.file), lastCommit(s.recipe)) });
+  // Gradients (not in ALL_ITEMS): one page each, all written from one recipe file.
+  const gradDate = lastCommit('lib/library/gradients.js');
+  for (const g of GRADIENT_ITEMS) routes.push({ path: `/library/${g.slug}`, priority: 0.6, lastModified: gradDate });
   // Design Index entries: only sites still in the index (opt-outs leave on the next build).
   // lastmod is the date the site was read.
   for (const e of allEntries()) {

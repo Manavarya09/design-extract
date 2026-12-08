@@ -27,7 +27,7 @@
 .plate p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--fg-2); max-width: 37.44em; }
 .plate-meta { font-size: 12.5px; color: var(--fg-3); }
 .plate-meta code { font: 12px var(--ff-mono); }
-@media (max-width: 900px) { .plates { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .plates { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 420px) { .plate { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; } }
 
 .sp { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline-2); overflow: hidden; }
@@ -66,7 +66,7 @@
 .term-line h2 { margin: 0; }
 .term-line p { margin: 0; grid-column: 1; color: var(--fg-2); }
 .term-line .copycmd { grid-column: 2; grid-row: 1 / span 2; }
-@media (max-width: 760px) { .term-line { grid-template-columns: 1fr; } .term-line .copycmd { grid-column: 1; grid-row: auto; margin-top: 10px; } }
+@media (max-width: 760px) { .term-line { grid-template-columns: minmax(0, 1fr); } .term-line .copycmd { grid-column: 1; grid-row: auto; margin-top: 10px; } }
 
 /* Leaderboard sheet: every run on one axis */
 .sheet { border-radius: var(--radius-lg); background: var(--surface); padding: 6px clamp(14px, 2vw, 24px); }
@@ -205,16 +205,16 @@
 .cmp-dist { margin: 0 0 14px; padding: 18px 22px; border-radius: var(--radius); background: var(--lime); color: var(--on-lime); font-weight: 700; --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 
 @media (max-width: 900px) {
-  .launch-split { grid-template-columns: 1fr; }
+  .launch-split { grid-template-columns: minmax(0, 1fr); }
   .ix-card { grid-column: 1 / -1; }
-  .cmp-form { grid-template-columns: 1fr; }
+  .cmp-form { grid-template-columns: minmax(0, 1fr); }
   .cmp-vs { display: none; }
-  .cmp-cols { grid-template-columns: 1fr; }
+  .cmp-cols { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .slop-form { border-radius: 22px; flex-direction: column; }
   .slop-form input { padding: 12px 14px; }
-  .stat-tiles { grid-template-columns: 1fr; }
+  .stat-tiles { grid-template-columns: minmax(0, 1fr); }
 }
 .legal-mail { user-select: all; font-family: var(--ff-mono); color: var(--navy); }
 .legal ul { padding-left: 20px; line-height: 1.7; }
@@ -226,7 +226,7 @@
 .plates-more-art i { aspect-ratio: 4 / 3; border-radius: 10px; background: repeating-linear-gradient(135deg, var(--raised) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px var(--hairline-2); }
 .plates-more h3 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; color: var(--navy); }
 .plates-more p { margin: 0 0 16px; max-width: 43.2em; color: var(--fg-2); line-height: 1.55; }
-@media (max-width: 700px) { .plates-more { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .plates-more { grid-template-columns: minmax(0, 1fr); } }
 
 /* Slop Score tool: the form, then the live read, then the report. */
 .slop-section { padding-top: 0; }
@@ -250,7 +250,7 @@
 .slop-actions .btn-pill { padding-right: 22px; }
 .slop-actions-or { margin-left: auto; font-size: 14px; color: var(--fg-3); }
 @media (max-width: 900px) {
-  .slop-live { grid-template-columns: 1fr; }
+  .slop-live { grid-template-columns: minmax(0, 1fr); }
   .slop-actions-or { margin-left: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .slop-log li.is-now .slop-log-dot::after { animation: none; } }

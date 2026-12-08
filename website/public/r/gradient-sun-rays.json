@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-sun-rays",
+  "type": "registry:ui",
+  "title": "Sun rays",
+  "description": "Soft rays fanning down from a warm glow above the page. Turns, very slowly, if you let it.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/sun-rays.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/sun-rays.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Sun rays. Soft rays fanning down from a warm glow above the page. Turns, very slowly, if you let it.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/sun-rays (MIT).\n\nconst CSS = `\n.dl-gradient-sun-rays {\n  --g1: #ffc861;\n  --g2: #ff9f43;\n  --gb: #fff3d6;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--gb);\n  background-image:\n    radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in oklch, var(--g2) 55%, transparent), transparent 70%),\n    repeating-conic-gradient(from calc(var(--g-angle) + 0deg) at 50% -20%, color-mix(in oklch, var(--g1) 45%, transparent) 0deg 5deg, transparent 5deg 11deg);\n  animation: dl-gradient-sun-rays-spin 90s linear infinite;\n}\n\n@property --g-angle {\n  syntax: \"<angle>\";\n  inherits: false;\n  initial-value: 0deg;\n}\n\n@keyframes dl-gradient-sun-rays-spin {\n  to { --g-angle: 360deg; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-gradient-sun-rays { animation: none; }\n}\n`\n\nexport type SunRaysGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (2). Any CSS colour. */\n  colors?: string[]\n  /** The colour under the layers. */\n  base?: string\n  /** Let it move. It always stays still for people who ask for less motion. */\n  animate?: boolean\n}\n\nexport function SunRaysGradient({ colors = [\"#ffc861\",\"#ff9f43\"], base = \"#fff3d6\", animate = true, className, style, children, ...props }: SunRaysGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--gb\": base, ...(animate ? {} : { animation: \"none\" }) } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-sun-rays\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-sun-rays\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Conic and beams"
+  }
+}

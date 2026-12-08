@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-beam-sweep",
+  "type": "registry:ui",
+  "title": "Radar sweep",
+  "description": "One bright beam sweeping round over faint rings. For live data, monitoring and search.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/beam-sweep.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/beam-sweep.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Radar sweep. One bright beam sweeping round over faint rings. For live data, monitoring and search.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/beam-sweep (MIT).\n\nconst CSS = `\n.dl-gradient-beam-sweep {\n  --g1: #7cf5c4;\n  --gb: #040608;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--gb);\n  background-image:\n    conic-gradient(from calc(var(--g-angle) + 0deg) at 50% 50%, transparent 0deg 290deg, color-mix(in oklch, var(--g1) 12%, transparent) 320deg, var(--g1) 359deg, transparent 360deg),\n    repeating-radial-gradient(circle at 50% 50%, transparent 0 47px, color-mix(in oklch, var(--g1) 18%, transparent) 48px 49px);\n  animation: dl-gradient-beam-sweep-spin 6s linear infinite;\n}\n\n@property --g-angle {\n  syntax: \"<angle>\";\n  inherits: false;\n  initial-value: 0deg;\n}\n\n@keyframes dl-gradient-beam-sweep-spin {\n  to { --g-angle: 360deg; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-gradient-beam-sweep { animation: none; }\n}\n`\n\nexport type BeamSweepGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (1). Any CSS colour. */\n  colors?: string[]\n  /** The colour under the layers. */\n  base?: string\n  /** Let it move. It always stays still for people who ask for less motion. */\n  animate?: boolean\n}\n\nexport function BeamSweepGradient({ colors = [\"#7cf5c4\"], base = \"#040608\", animate = true, className, style, children, ...props }: BeamSweepGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--gb\": base, ...(animate ? {} : { animation: \"none\" }) } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-beam-sweep\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-beam-sweep\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Conic and beams"
+  }
+}

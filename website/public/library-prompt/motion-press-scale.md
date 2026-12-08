@@ -2,20 +2,31 @@ Build a React interface motion called `PressScale`: "Press scale".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-press-scale.json
+```
+
+It writes `components/motion/press-scale.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A button shrinks to 97% of its size while it is held and springs back when it is let go. A quick tap turns round from wherever the button has got to.
 
 ## How it works
 
-A button that shrinks a little while it is held and springs back when it is let go. Two springs share one value: a fast one with no overshoot takes it down, so the press answers at once, and a livelier one brings it back. Let go before it is fully down (a quick tap) and the release sets off from where the button is, at the speed it has. Space and Enter press it as a pointer does. With reduced motion the size never changes: the button dims while it is held, at once.
+Two springs share one value: a fast one with no overshoot takes it down, so the press answers at once, and a livelier one brings it back. Let go before it is fully down (a quick tap) and the release sets off from where the button is, at the speed it has. Space and Enter press it as a pointer does. With reduced motion the size never changes: the button dims while it is held, at once.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `PressScale`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `primary`, `primary-foreground`, `ring`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -34,6 +45,10 @@ export type PressScaleProps = Omit<React.ComponentProps<"button">, "ref"> & {
   pressed?: boolean
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `PressScale`: `scale = 0.97`, `stiffness = 439`, `damping = 29.3`
 
 ## Settings
 
@@ -80,17 +95,26 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): The button keeps its size. It dims while it is held, at once, and clears at once.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<PressScale {...feel} data-motion-trigger="" data-motion-track="" pressed={…} className="w-28" onClick={…}>
+<PressScale {...feel} className={QUIET}>
+```
+
 ## Keyboard and screen readers
 
 A native button. Space and Enter press it the way a pointer does and it keeps its focus ring while it moves. Nothing is announced: the press is feedback, not news.
 
 ## Done when
 
-- The file exports `PressScale` and nothing else that a caller needs to know about, besides its types.
+- The file exports `PressScale` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

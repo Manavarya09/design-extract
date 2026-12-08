@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-headline-fill",
+  "type": "registry:ui",
+  "title": "Headline fill",
+  "description": "Lime, teal and sky running through a headline, sliding slowly so it catches the eye once.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/headline-fill.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/headline-fill.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Headline fill. Lime, teal and sky running through a headline, sliding slowly so it catches the eye once.\n// It is a fill for text: wrap a headline in it. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/headline-fill (MIT).\n\nconst CSS = `\n.dl-gradient-headline-fill {\n  --g1: #d4f56b;\n  --g2: #5eead4;\n  --g3: #38bdf8;\n  background-image:\n    linear-gradient(90deg in oklch, var(--g1), var(--g2), var(--g3), var(--g1));\n  background-size: 200% 100%;\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;\n  animation: dl-gradient-headline-fill-pan 8s ease-in-out infinite alternate;\n}\n\n@keyframes dl-gradient-headline-fill-pan {\n  from { background-position: 0% 50%; }\n  to { background-position: 100% 50%; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-gradient-headline-fill { animation: none; }\n}\n`\n\nexport type HeadlineFillGradientProps = React.HTMLAttributes<HTMLSpanElement> & {\n  /** The colour stops, in order (3). Any CSS colour. */\n  colors?: string[]\n  /** Let it move. It always stays still for people who ask for less motion. */\n  animate?: boolean\n}\n\nexport function HeadlineFillGradient({ colors = [\"#d4f56b\",\"#5eead4\",\"#38bdf8\"], animate = true, className, style, children, ...props }: HeadlineFillGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), ...(animate ? {} : { animation: \"none\" }) } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-headline-fill\" precedence=\"default\">{CSS}</style>\n      <span className={cn(\"dl-gradient-headline-fill\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </span>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Text and borders"
+  }
+}

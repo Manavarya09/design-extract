@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-harbor-mesh",
+  "type": "registry:ui",
+  "title": "Harbor mesh",
+  "description": "Teal, ocean blue and a warm sand corner on deep navy. A calm, expensive backdrop for a hero.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/harbor-mesh.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/harbor-mesh.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Harbor mesh. Teal, ocean blue and a warm sand corner on deep navy. A calm, expensive backdrop for a hero.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/harbor-mesh (MIT).\n\nconst CSS = `\n.dl-gradient-harbor-mesh {\n  --g1: #1fb6a6;\n  --g2: #3b82f6;\n  --g3: #f4c38a;\n  --g4: #0e7490;\n  --gb: #0a1324;\n  --g-grain: 0.08;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--gb);\n  background-image:\n    radial-gradient(at 12% 18%, var(--g1) 0px, transparent 52%),\n    radial-gradient(at 88% 10%, var(--g2) 0px, transparent 52%),\n    radial-gradient(at 80% 88%, var(--g3) 0px, transparent 52%),\n    radial-gradient(at 16% 94%, var(--g4) 0px, transparent 52%);\n  background-size: 125% 125%, 125% 125%, 125% 125%, 125% 125%;\n  animation: dl-gradient-harbor-mesh-drift 26s ease-in-out infinite alternate;\n}\n\n.dl-gradient-harbor-mesh::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  border-radius: inherit;\n  pointer-events: none;\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\");\n  background-size: 180px;\n  opacity: var(--g-grain);\n  mix-blend-mode: overlay;\n}\n\n@keyframes dl-gradient-harbor-mesh-drift {\n  from { background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%; }\n  to { background-position: 100% 100%, 0% 100%, 50% 0%, 100% 50%; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-gradient-harbor-mesh { animation: none; background-size: auto; }\n}\n`\n\nexport type HarborMeshGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (4). Any CSS colour. */\n  colors?: string[]\n  /** The colour under the layers. */\n  base?: string\n  /** How much film grain, 0 to 1. */\n  grain?: number\n  /** Let it move. It always stays still for people who ask for less motion. */\n  animate?: boolean\n}\n\nexport function HarborMeshGradient({ colors = [\"#1fb6a6\",\"#3b82f6\",\"#f4c38a\",\"#0e7490\"], base = \"#0a1324\", grain = 0.08, animate = true, className, style, children, ...props }: HarborMeshGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--gb\": base, \"--g-grain\": grain, ...(animate ? {} : { animation: \"none\", backgroundSize: \"auto\" }) } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-harbor-mesh\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-harbor-mesh\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Mesh"
+  }
+}

@@ -61,7 +61,7 @@
 
 @media (max-width: 520px) {
   .st-box { padding: 24px 18px 20px; }
-  .st-opts.st-two { grid-template-columns: 1fr; }
+  .st-opts.st-two { grid-template-columns: minmax(0, 1fr); }
   .st-acts .st-link { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .st-bar i, .st-opts button { transition: none; } }

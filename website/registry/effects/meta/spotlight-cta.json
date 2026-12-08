@@ -1,0 +1,14 @@
+{
+  "name": "Spotlight CTA",
+  "component": "SpotlightCta",
+  "summary": "A closing call to action: a huge two-line headline over a fine grid that only shows where a soft light follows the pointer, faint grain, and a main button that leans toward you.",
+  "access": "A real heading, a paragraph and two ordinary links with focus rings; the light, grid and grain are decoration hidden from screen readers. The button only leans for a mouse or pen. With reduced motion the light rests in the middle and nothing moves.",
+  "controls": [
+    { "prop": "headline", "label": "Headline (| starts line two)", "type": "text", "default": "Your next incident,|already explained." },
+    { "prop": "radius", "label": "Light radius, px", "type": "range", "min": 140, "max": 640, "step": 20, "default": 360 },
+    { "prop": "magnet", "label": "Button pull", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.4 },
+    { "prop": "grid", "label": "Grid", "type": "select", "default": "dots", "options": [
+      { "value": "dots", "label": "Dots" }, { "value": "lines", "label": "Lines" }, { "value": "none", "label": "None" } ] },
+    { "prop": "accent", "label": "Light colour", "type": "colour", "default": "var(--primary)" }
+  ]
+}

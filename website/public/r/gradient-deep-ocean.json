@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-deep-ocean",
+  "type": "registry:ui",
+  "title": "Deep ocean",
+  "description": "Teal at the surface sinking into navy and then black. A dark section that still has depth.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/deep-ocean.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/deep-ocean.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Deep ocean. Teal at the surface sinking into navy and then black. A dark section that still has depth.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/deep-ocean (MIT).\n\nconst CSS = `\n.dl-gradient-deep-ocean {\n  --g1: #0d9488;\n  --g2: #0b3b5c;\n  --g3: #05101f;\n  --g-grain: 0.06;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--g1);\n  background-image:\n    linear-gradient(180deg in oklch, var(--g1), var(--g2) 45%, var(--g3));\n}\n\n.dl-gradient-deep-ocean::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  border-radius: inherit;\n  pointer-events: none;\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\");\n  background-size: 180px;\n  opacity: var(--g-grain);\n  mix-blend-mode: overlay;\n}\n`\n\nexport type DeepOceanGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (3). Any CSS colour. */\n  colors?: string[]\n  /** How much film grain, 0 to 1. */\n  grain?: number\n}\n\nexport function DeepOceanGradient({ colors = [\"#0d9488\",\"#0b3b5c\",\"#05101f\"], grain = 0.06, className, style, children, ...props }: DeepOceanGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--g-grain\": grain } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-deep-ocean\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-deep-ocean\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Linear"
+  }
+}

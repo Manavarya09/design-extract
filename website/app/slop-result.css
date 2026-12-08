@@ -71,8 +71,8 @@
 .sr-locked-card .btn-pill { margin-top: 8px; }
 
 @media (max-width: 900px) {
-  .sr-top { grid-template-columns: 1fr; }
-  .sr-tell, .sr-locked-rows li { grid-template-columns: 1fr; gap: 12px; }
+  .sr-top { grid-template-columns: minmax(0, 1fr); }
+  .sr-tell, .sr-locked-rows li { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sf-scan { animation: none; opacity: 0; }

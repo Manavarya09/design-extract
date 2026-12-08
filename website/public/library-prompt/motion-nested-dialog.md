@@ -2,20 +2,31 @@ Build a React interface motion called `NestedDialog`: "Nested dialog".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-nested-dialog.json
+```
+
+It writes `components/motion/nested-dialog.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 When a second dialog opens from inside the first, the first steps back: it shrinks to 96%, moves up 16px and is dimmed. It steps forward again, faster, when the second closes.
 
 ## How it works
 
-A dialog that steps back when another opens from inside it: it shrinks a little, moves up, and is dimmed by the new dialog's scrim, so the two read as a stack. When the second closes it steps forward again, faster. Each dialog is the browser's own <dialog>; one opened inside another tells its parent through React context, and the parent's panel answers with a CSS transition on scale and translate, which turns round mid-flight. The dialog's own entrance and exit are a fade from 95%, as in the plain dialog. With reduced motion nothing moves: the first dialog is only dimmed.
+A dialog that steps back when another opens from inside it: it shrinks a little, moves up, and is dimmed by the new dialog's scrim, so the two read as a stack. Each dialog is the browser's own <dialog>; one opened inside another tells its parent through React context, and the parent's panel answers with a CSS transition on scale and translate, which turns round mid-flight. The dialog's own entrance and exit are a fade from 95%, as in the plain dialog. With reduced motion nothing moves: the first dialog is only dimmed.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `NestedDialog`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `background`, `popover`, `popover-foreground`, `muted-foreground`, `border`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -47,6 +58,10 @@ export type NestedDialogProps = {
   className?: string
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `NestedDialog`: `modal = true`, `duration = 250`, `exitDuration = 200`, `easing = "cubic-bezier(0.2, 0, 0, 1)"`, `scale = 0.96`, `distance = 16`
 
 ## Settings
 
@@ -97,17 +112,26 @@ dialog[data-nested]::backdrop { background: color-mix(in srgb, var(--background)
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): The first dialog does not move or shrink; it is only dimmed by the second's scrim. The second fades in.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<NestedDialog {...feel} modal={false} open onOpenChange={…} title={…} footer={…}>
+<NestedDialog {...feel} open={asking} onOpenChange={ask} title={…} className={…} footer={ <> <button type="button" className={BTN_QUIET} onClick={…}> Not now </button> <button type="button" className={BTN} onClick={…}…>
+```
+
 ## Keyboard and screen readers
 
 Each is a native dialog named by its heading. The second is modal: focus moves into it, Tab stays inside, and the first cannot be reached while it is open. Escape closes only the top one and focus returns to the button that opened it.
 
 ## Done when
 
-- The file exports `NestedDialog` and nothing else that a caller needs to know about, besides its types.
+- The file exports `NestedDialog` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

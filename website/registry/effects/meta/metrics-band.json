@@ -1,0 +1,15 @@
+{
+  "name": "Metrics band",
+  "component": "MetricsBand",
+  "summary": "An inverted band of three or four large figures that count up as it comes on screen, each with a small chart that draws itself, a label and a change chip.",
+  "access": "The figures are a description list: each label with its final value as plain text, while the counting digits and the charts are hidden from screen readers. Nothing shifts while the figures count. With reduced motion the final figures and full charts are shown at once.",
+  "controls": [
+    { "prop": "tone", "label": "Band colour", "type": "select", "default": "foreground", "options": [
+      { "value": "foreground", "label": "Inverted text colour" }, { "value": "primary", "label": "Accent" } ] },
+    { "prop": "duration", "label": "Count, seconds", "type": "range", "min": 0.6, "max": 4, "step": 0.1, "default": 2 },
+    { "prop": "chart", "label": "Chart", "type": "select", "default": "line", "options": [
+      { "value": "line", "label": "Line" }, { "value": "bars", "label": "Bars" } ] },
+    { "prop": "count", "label": "Figures", "type": "range", "min": 3, "max": 4, "step": 1, "default": 4 },
+    { "prop": "accent", "label": "Chart colour", "type": "colour", "default": "var(--primary)" }
+  ]
+}

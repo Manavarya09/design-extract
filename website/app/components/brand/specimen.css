@@ -172,9 +172,9 @@
 .spx-issues { margin: 22px 0 0; padding: 16px 0 0 18px; border-top: 1px solid var(--hairline-2); display: grid; gap: 6px; font-size: 14.5px; color: var(--fg-2); }
 
 @media (max-width: 900px) {
-  .spx-hero-inner, .spx-head, .spx-space-grid, .spx-audit { grid-template-columns: 1fr; }
+  .spx-hero-inner, .spx-head, .spx-space-grid, .spx-audit { grid-template-columns: minmax(0, 1fr); }
   .spx-grade { justify-items: start; }
-  .spx-scale li { grid-template-columns: 1fr; gap: 6px; }
+  .spx-scale li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .spx-corners { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .spx-bars li { grid-template-columns: minmax(0, 1fr) 40px; }
   .spx-bars i { grid-column: 1 / -1; grid-row: 2; }

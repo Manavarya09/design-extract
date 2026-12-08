@@ -12,7 +12,7 @@ import { SECTIONS, getSection } from '../../../lib/library/sections.js';
 import { ALL_ITEMS, ALL_GROUPS, getItem } from '../../../lib/library/catalog.js';
 import { isNewEffect } from '../../../lib/library/effects.js';
 import { REGISTRY_URL, installCommand, isPublished } from '../../../lib/library/registry.js';
-import { tabThemes, readabilityRows, sourceOf, themePalettes, posterOf, preloadsOf } from '../../../lib/library/view.js';
+import { tabThemes, readabilityRows, sourceOf, themePalettes, posterOf, preloadsOf, installedFileOf, demoSourceOf } from '../../../lib/library/view.js';
 import CopyCmd from '../../components/CopyCmd';
 import { ThemeProvider, Showcase, Card, FitCommand, ReadabilityTable, SideList } from '../LibraryPreview';
 import '../../packs/packs.css';
@@ -20,7 +20,9 @@ import '../library.css';
 import '../motion.css';
 import '../prompt.css';
 import CopyPrompt from '../CopyPrompt';
-import { promptFor } from '../../../lib/library/prompt.js';
+import CopyBlock from '../CopyBlock';
+import { promptFor, propsOf, usesOf, exportsOf, keysOf } from '../../../lib/library/prompt.js';
+import { liveControls } from '../../../lib/library/live-controls.js';
 import { resolveFeel } from '../../../lib/library/motion-code.js';
 import { dampingRatio, springRest, EASINGS } from '../../../lib/library/motion-math.js';
 
@@ -66,9 +68,27 @@ export default async function SectionPage({ params }) {
   for (const m of pre.modules) preloadModule(m);
   const code = sourceOf(s);
   const lines = code.split('\n').length - 1;
-  const prompt = promptFor(s, code);
-
-  const file = app ? `components/mobile/${s.id}.tsx` : mo ? `components/motion/${s.id}.tsx` : ui ? `components/designlang/${s.slug}.tsx` : s.file.replace('registry/', 'components/');
+  const file = installedFileOf(s);
+  const demo = demoSourceOf(s);
+  const prompt = promptFor(s, code, { demo, install: isPublished(s.slug) ? installCommand(s.slug) : null, file });
+  // The API for components without controls, read from their exported types,
+  // and how the demo composes them.
+  const api = fx || mo ? [] : propsOf(code).filter((g) => g.rows.length);
+  const liveCtl = fx || mo ? [] : liveControls(code, s.component);
+  const parts = exportsOf(code).filter((n) => /^[A-Z]/.test(n));
+  const uses = usesOf(demo, parts.length ? parts : [s.component]);
+  const usage = uses.length ? `import { ${(parts.length ? parts : [s.component]).join(', ')} } from "@/${file.replace('.tsx', '')}"\n\n${uses.join('\n')}` : '';
+  const baseOf = (b) => {
+    const el = /ComponentProps(?:WithoutRef)?<"(\w+)">/.exec(b);
+    if (el) return <>Also takes every prop of a <code>&lt;{el[1]}&gt;</code>.</>;
+    const radix = /typeof (\w+)Primitive\.(\w+)/.exec(b);
+    if (radix) return <>Also takes every prop of Radix UI’s <code>{radix[1]}.{radix[2]}</code>.</>;
+    return null;
+  };
+  // A prop typed as the keys of an object (look, variant) is explained by the notes on those keys.
+  const keyDocs = Object.fromEntries([...code.matchAll(/^\s+(\w+)\??: keyof typeof (\w+)/gm)].map(([, prop, obj]) => [prop, keysOf(code, obj).filter((k) => k.doc).map((k) => `"${k.key}": ${k.doc}`).join(' ')]));
+  const noteFor = (prop) => keyDocs[prop] || '';
+  const shortDefault = (d) => (d == null ? '' : d.length > 48 ? 'sample content' : d);
   const inGroup = ALL_ITEMS.filter((x) => x.group === s.group && x.kind === s.kind);
   const here = inGroup.indexOf(s);
   const others = [...inGroup.slice(here + 1), ...inGroup.slice(0, here)].slice(0, 3).map((x) => ({ slug: x.slug, name: x.name, summary: x.summary, group: x.group, kind: x.kind, poster: posterOf(x.slug) }));
@@ -100,7 +120,7 @@ export default async function SectionPage({ params }) {
               <p className="lb-lede">{s.summary}</p>
             </header>
 
-            <Showcase slug={s.slug} title={s.name} file={file} lines={lines} app={app} startHeight={app ? 900 : 560} fx={fx || mo ? { name: s.name, component: s.component, controls: s.controls, palette: themePalettes() } : null} motion={mo ? { feel: s.feel, code: s.code, trigger: s.trigger, controls: s.controls } : null}>
+            <Showcase slug={s.slug} title={s.name} file={file} lines={lines} app={app} startHeight={app ? 900 : 560} fx={fx || mo ? { name: s.name, component: s.component, controls: s.controls, palette: themePalettes() } : null} motion={mo ? { feel: s.feel, code: s.code, trigger: s.trigger, controls: s.controls } : null} live={liveCtl.length ? { name: s.name, component: s.component, controls: liveCtl, palette: {} } : null}>
               <pre tabIndex={0} aria-label={`Source of ${s.name}`}><code>{code}</code></pre>
             </Showcase>
 
@@ -178,6 +198,40 @@ export default async function SectionPage({ params }) {
                     </tbody>
                   </table>
                 </div>
+              </section>
+            ) : null}
+
+            {api.length ? (
+              <section className="lb-block" aria-labelledby="lb-props-h">
+                <div className="lb-block-head"><h2 id="lb-props-h">Props</h2><span>Read from the component’s own types</span></div>
+                {api.map((g) => (
+                  <div key={g.name} className="lb-api">
+                    {api.length > 1 ? <h3 className="lb-api-h"><code>{g.component}</code></h3> : null}
+                    {baseOf(g.base) ? <p className="lb-note lb-api-base">{baseOf(g.base)}</p> : null}
+                    <div className="lb-table-wrap">
+                      <table className="lb-table lb-props">
+                        <thead><tr><th scope="col">Property</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+                        <tbody>
+                          {g.rows.map((r) => (
+                            <tr key={r.prop}>
+                              <th scope="row"><code>{r.prop}</code>{r.optional ? null : <span className="lb-req"> required</span>}</th>
+                              <td><code>{r.type.length > 70 ? `${r.type.slice(0, 67)}…` : r.type}</code></td>
+                              <td>{r.def ? <code className="lb-default">{shortDefault(r.def)}</code> : <span className="lb-none">none</span>}</td>
+                              <td>{r.doc || noteFor(r.prop) || (/^on[A-Z]/.test(r.prop) ? 'Called when it happens.' : r.prop === 'className' ? 'Classes added to the root.' : r.prop === 'children' ? 'What goes inside.' : '')}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            ) : null}
+
+            {usage ? (
+              <section className="lb-block" aria-labelledby="lb-usage-h">
+                <div className="lb-block-head"><h2 id="lb-usage-h">Usage</h2><span>Each part, with the props the preview gives it</span></div>
+                <div className="lb-block-body"><CopyBlock code={usage} label="Copy the usage" /></div>
               </section>
             ) : null}
 

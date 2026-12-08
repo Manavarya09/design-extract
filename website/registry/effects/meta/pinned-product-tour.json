@@ -1,0 +1,13 @@
+{
+  "name": "Pinned product tour",
+  "component": "PinnedProductTour",
+  "summary": "A tour that holds still while the page scrolls: numbered steps with a filling progress line, and one product screen that changes state with a ring moving to each part.",
+  "access": "The steps are an ordered list of buttons with real text; the current one is marked as the current step, and choosing one scrolls to it. The drawn screen is decoration and hidden from screen readers. On phones every step is listed with its own screen. With reduced motion the screen changes without moving.",
+  "controls": [
+    { "prop": "steps", "label": "Steps", "type": "range", "min": 3, "max": 4, "step": 1, "default": 4 },
+    { "prop": "transitionStyle", "label": "Screen change", "type": "select", "default": "slide", "options": [
+      { "value": "fade", "label": "Fade" }, { "value": "slide", "label": "Slide" }, { "value": "scale", "label": "Scale" } ] },
+    { "prop": "color", "label": "Accent", "type": "colour", "default": "var(--primary)" },
+    { "prop": "pinHeight", "label": "Held height, px", "type": "range", "min": 420, "max": 720, "step": 20, "default": 560 }
+  ]
+}

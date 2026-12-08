@@ -2,7 +2,7 @@
 // (fonts, stock and fitted themes, pack tokens) and the small boot script each
 // preview page runs.
 
-import { resolve } from 'node:path';
+import { resolve, dirname } from 'node:path';
 import { fittedThemes } from '../lib/library/registry.js';
 import { themeCss, PACK_TOKENS, keyframesCss } from '../lib/packs/theme.js';
 
@@ -112,12 +112,37 @@ export function fxEntries({ web, items, split = false, hostFile = 'registry/prev
 // The entry files for the mobile screens' preview pages: every demo inside
 // the phone frame. One script for all of them; the cards on /library show the
 // server's markup and load no script.
+// An esbuild plugin for the preview bundles: where a demo imports an item's
+// own file, it gets the file with the item's main component wrapped by
+// live() (registry/preview/live.tsx), so the library page can change its
+// props. \`items\` is every section, UI component and screen.
+export function livePlugin({ web, items }) {
+  const main = new Map(items.map((s) => [resolve(web, s.file), s.component]));
+  const liveFile = resolve(web, 'registry/preview/live.tsx');
+  return {
+    name: 'dl-live',
+    setup(b) {
+      b.onResolve({ filter: /^\.\.?\// }, (args) => {
+        if (args.namespace !== 'file' || !/(?:\/demos\/[^/]+|\/preview\/demos)\.tsx$/.test(args.importer)) return undefined;
+        const base = resolve(dirname(args.importer), args.path);
+        const file = [base, `${base}.tsx`, `${base}.ts`].find((f) => main.has(f));
+        return file ? { path: file, namespace: 'dl-live' } : undefined;
+      });
+      b.onLoad({ filter: /.*/, namespace: 'dl-live' }, (args) => {
+        const name = main.get(args.path);
+        const real = JSON.stringify(args.path);
+        return { contents: `import * as Real from ${real};\nimport { live } from ${JSON.stringify(liveFile)};\nexport * from ${real};\nexport const ${name} = live(Real.${name}, ${JSON.stringify(name)});\n`, loader: 'tsx', resolveDir: dirname(args.path) };
+      });
+    },
+  };
+}
+
 export function appEntries({ web, items }) {
   const abs = (rel) => JSON.stringify(resolve(web, rel));
   const head = `import * as React from "react";\nimport { Phone } from ${abs('registry/preview/phone.tsx')};\n${items.map((s, i) => `import D${i} from ${abs(s.demo)};`).join('\n')}\nconst demos = { ${items.map((s, i) => `${JSON.stringify(s.slug)}: D${i}`).join(', ')} };\nconst page = (slug) => { const Demo = demos[slug]; return <Phone><Demo /></Phone>; };\n`;
   return {
     server: `import { renderToString } from "react-dom/server";\n${head}export const appSlugs = Object.keys(demos);\nexport const renderApp = (slug) => renderToString(page(slug));\n`,
-    client: `import { hydrateRoot } from "react-dom/client";\n${head}const slug = document.documentElement.dataset.slug || "";\nconst root = document.getElementById("root");\nif (root && demos[slug]) hydrateRoot(root, page(slug));\n`,
+    client: `import { hydrateRoot } from "react-dom/client";\nimport { LiveRoot } from ${abs('registry/preview/live.tsx')};\n${head}const names = { ${items.map((s) => `${JSON.stringify(s.slug)}: ${JSON.stringify(s.component)}`).join(', ')} };\nconst slug = document.documentElement.dataset.slug || "";\nconst root = document.getElementById("root");\nif (root && demos[slug]) hydrateRoot(root, <LiveRoot slug={slug} component={names[slug]}>{page(slug)}</LiveRoot>);\n`,
   };
 }
 

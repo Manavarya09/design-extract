@@ -1,5 +1,5 @@
 // Builds the shadcn registry for the whole library: one item per website
-// section, UI component, effect, motion, mobile screen and sound, one item that pulls
+// section, UI component, effect, motion, mobile screen, sound and gradient, one item that pulls
 // in all the sections, and one theme item per fitted brand. The
 // schema is shadcn's (https://ui.shadcn.com/schema/registry-item.json).
 // scripts/build-library.mjs writes the result to public/r/.
@@ -12,6 +12,7 @@ import { FX_ITEMS, FX_KIT, HELD_EFFECTS } from './effects.js';
 import { APP_ITEMS, APP_KIT } from './mobile.js';
 import { MOTION_ITEMS, MOTION_KIT } from './motion.js';
 import { SOUND_ITEMS, SOUND_KIT } from './sounds.js';
+import { GRADIENT_ITEMS, componentOf } from './gradients.js';
 import { publishedBrands } from '../brands/brands.js';
 import { fitBrand, PICKS } from '../packs/fit.js';
 import { themeFor, themeItem, PACK_TOKENS, PACK_KEYFRAMES } from '../packs/theme.js';
@@ -184,6 +185,26 @@ const soundItem = (snd, web, withContent) => ({
   meta: { group: snd.group, client: true },
 });
 
+// A gradient: one React component, written from its recipe (componentOf in
+// gradients.js), with the recipe's own values as its defaults. Plain CSS
+// inside, so it needs nothing beyond cn().
+const gradientItem = (g, withContent) => ({
+  $schema: ITEM_SCHEMA,
+  name: g.registryName,
+  type: 'registry:ui',
+  title: g.name,
+  description: g.summary,
+  author: 'designlang <https://designlang.app>',
+  files: [{
+    path: g.file,
+    type: 'registry:component',
+    target: `@components/gradients/${g.id}.tsx`,
+    ...(withContent ? { content: shipped(componentOf(g)) } : {}),
+  }],
+  categories: ['gradients'],
+  meta: { group: g.group },
+});
+
 // A mobile app screen: one React Native file, plus the icon file the screens
 // share. It goes into a React Native project that uses NativeWind.
 const appItem = (a, web, withContent) => ({
@@ -223,12 +244,13 @@ export function buildRegistry({ web = process.cwd(), url = REGISTRY_URL } = {}) 
   const motion = MOTION_ITEMS.map((m) => motionItem(m, web, true));
   const apps = APP_ITEMS.map((a) => appItem(a, web, true));
   const sounds = SOUND_ITEMS.map((x) => soundItem(x, web, true));
-  const items = [...sections, pack, ...ui, ...fx, ...motion, ...apps, ...sounds, ...themes];
+  const gradients = GRADIENT_ITEMS.map((g) => gradientItem(g, true));
+  const items = [...sections, pack, ...ui, ...fx, ...motion, ...apps, ...sounds, ...gradients, ...themes];
   const index = {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
     name: 'designlang',
     homepage: 'https://designlang.app/library',
-    items: [...SECTIONS.map((s) => sectionItem(s, web, false)), pack, ...UI_ITEMS.map((c) => uiItem(c, web, false)), ...FX_ITEMS.map((e) => fxItem(e, web, false)), ...MOTION_ITEMS.map((m) => motionItem(m, web, false)), ...APP_ITEMS.map((a) => appItem(a, web, false)), ...SOUND_ITEMS.map((x) => soundItem(x, web, false)), ...themes].map(({ $schema, ...item }) => item),
+    items: [...SECTIONS.map((s) => sectionItem(s, web, false)), pack, ...UI_ITEMS.map((c) => uiItem(c, web, false)), ...FX_ITEMS.map((e) => fxItem(e, web, false)), ...MOTION_ITEMS.map((m) => motionItem(m, web, false)), ...APP_ITEMS.map((a) => appItem(a, web, false)), ...SOUND_ITEMS.map((x) => soundItem(x, web, false)), ...GRADIENT_ITEMS.map((g) => gradientItem(g, false)), ...themes].map(({ $schema, ...item }) => item),
   };
   return { items, index };
 }

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-horizon-glow",
+  "type": "registry:ui",
+  "title": "Horizon glow",
+  "description": "A sunrise on the bottom edge: a bright core, amber spreading into coral, then night.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/horizon-glow.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/horizon-glow.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Horizon glow. A sunrise on the bottom edge: a bright core, amber spreading into coral, then night.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/horizon-glow (MIT).\n\nconst CSS = `\n.dl-gradient-horizon-glow {\n  --g1: #ffb35c;\n  --g2: #ff5f6d;\n  --g3: #fff1d6;\n  --gb: #050506;\n  --g-grain: 0.08;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--gb);\n  background-image:\n    radial-gradient(ellipse 55% 20% at 50% 100%, var(--g3), transparent 70%),\n    radial-gradient(ellipse 95% 60% at 50% 100% in oklch, var(--g1), color-mix(in oklch, var(--g2) 70%, transparent) 35%, transparent 72%);\n}\n\n.dl-gradient-horizon-glow::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  border-radius: inherit;\n  pointer-events: none;\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\");\n  background-size: 180px;\n  opacity: var(--g-grain);\n  mix-blend-mode: overlay;\n}\n`\n\nexport type HorizonGlowGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (3). Any CSS colour. */\n  colors?: string[]\n  /** The colour under the layers. */\n  base?: string\n  /** How much film grain, 0 to 1. */\n  grain?: number\n}\n\nexport function HorizonGlowGradient({ colors = [\"#ffb35c\",\"#ff5f6d\",\"#fff1d6\"], base = \"#050506\", grain = 0.08, className, style, children, ...props }: HorizonGlowGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--gb\": base, \"--g-grain\": grain } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-horizon-glow\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-horizon-glow\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Aurora and glow"
+  }
+}

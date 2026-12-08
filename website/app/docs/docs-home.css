@@ -58,8 +58,8 @@
 .dh-help .btn { background: var(--lime); color: var(--on-lime); border-color: var(--lime); --fg: var(--on-lime); --fg-2: var(--on-lime-2); --fg-3: var(--on-lime-2); --navy: var(--on-lime); --navy-2: var(--on-lime-2); --ink: var(--on-lime); --ink-2: var(--on-lime-2); --ink-3: var(--on-lime-2); --navy-line: var(--on-lime); --purple-ink: var(--on-lime); }
 
 @media (max-width: 900px) {
-  .dh-topics, .dh-cmds ul, .dh-guides { grid-template-columns: 1fr; }
-  .dh-step { grid-template-columns: 1fr; gap: 12px; }
+  .dh-topics, .dh-cmds ul, .dh-guides { grid-template-columns: minmax(0, 1fr); }
+  .dh-step { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .js-anim .dh-writes li { animation: none; } }
 

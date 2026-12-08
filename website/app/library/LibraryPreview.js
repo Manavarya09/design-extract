@@ -12,6 +12,7 @@ import { liveTheme, hostOf } from '../../lib/library/yours.js';
 import { readOnFile, readLive, brandFromFiles, fittingOf, keepReading, THEME_KEY, BRAND_KEY } from '../../lib/library/read-brand.js';
 import { MotionPanel, MotionCode } from './MotionPanel';
 import { SoundCard, SoundBar } from './sound/Sound';
+import { GradientCard, GradientBar } from './gradient/Gradient';
 
 const Ctx = createContext({ theme: 'none', setTheme: () => {}, themes: [], brand: null, setBrand: () => {} });
 const KEY = THEME_KEY;
@@ -131,22 +132,58 @@ function useFrame(slug, fixed = null) {
 // The big panel on a section page: the live preview and the source behind
 // two tabs, with the brand switch beside them. The preview fits its content
 // and can be narrowed to a phone so the section's own breakpoints take effect.
-export function Showcase({ slug, title, file, lines, startHeight = 520, fx = null, motion = null, app = false, children }) {
+export function Showcase({ slug, title, file, lines, startHeight = 520, fx = null, motion = null, live = null, app = false, children }) {
   const { ref, send: sendTheme, theme } = useFrame(slug);
-  // An effect's page: the values of its controls, sent to the frame as they change.
-  const defaults = fx ? Object.fromEntries(fx.controls.map((c) => [c.prop, c.default])) : null;
+  // An effect's page: the values of its controls, sent to the frame as they
+  // change. A section, component or screen (live) sends only the props that
+  // differ from the defaults, so its demo keeps everything else.
+  const ctl = fx || live;
+  const defaults = ctl ? Object.fromEntries(ctl.controls.map((c) => [c.prop, c.default])) : null;
   const [values, setValues] = useState(defaults);
+  // Moving to another component in the sidebar keeps this panel mounted, so
+  // its controls start again from the new page's defaults.
+  const [shownSlug, setShownSlug] = useState(slug);
+  if (shownSlug !== slug) { setShownSlug(slug); setValues(defaults); }
   const post = (data) => {
-    try { ref.current?.contentWindow?.postMessage({ dlFx: slug, ...data }, window.location.origin); } catch { /* frame not ready */ }
+    const out = live && data.values ? { ...data, values: Object.fromEntries(Object.entries(data.values).filter(([k, v]) => v !== defaults[k])) } : data;
+    try { ref.current?.contentWindow?.postMessage({ [live ? 'dlLive' : 'dlFx']: slug, ...out }, window.location.origin); } catch { /* frame not ready */ }
   };
   // A motion plays again once a changed control has come to rest (show).
   const setMany = (patch) => { const next = { ...values, ...patch }; setValues(next); post({ values: next, show: Boolean(motion) }); };
   const set = (prop, value) => setMany({ [prop]: value });
   const replay = () => post({ replay: true });
   const reset = () => { setValues(defaults); post({ values: defaults, replay: true }); };
-  const send = () => { sendTheme(); if (fx) post({ values }); };
+  const send = () => { sendTheme(); if (ctl) post({ values }); };
   const [height, setHeight] = useState(startHeight);
-  const [phone, setPhone] = useState(false);
+  // The preview's width: null fills the stage; a number is a device size,
+  // set from the buttons or by dragging the handle.
+  const [width, setWidth] = useState(null);
+  const phone = width != null && width < 600;
+  const stageRef = useRef(null);
+  const SIZES = [[null, 'Full'], [1280, 'Laptop'], [768, 'Tablet'], [390, 'Phone']];
+  const clampWidth = (w) => Math.round(Math.max(320, Math.min(stageRef.current?.clientWidth || 4000, w)));
+  const startDrag = (e) => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    e.preventDefault();
+    const start = e.clientX;
+    const w0 = width ?? stage.clientWidth;
+    const handle = e.currentTarget;
+    handle.setPointerCapture(e.pointerId);
+    const move = (ev) => setWidth(clampWidth(w0 + (ev.clientX - start) * 2));
+    const up = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+    handle.addEventListener('pointercancel', up);
+  };
+  const keyDrag = (e) => {
+    const step = e.shiftKey ? 64 : 16;
+    const now = width ?? stageRef.current?.clientWidth ?? 1024;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setWidth(clampWidth(now - step)); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); setWidth(clampWidth(now + step)); }
+    else if (e.key === 'Home') { e.preventDefault(); setWidth(320); }
+    else if (e.key === 'End') { e.preventDefault(); setWidth(null); }
+  };
   const [tab, setTab] = useState('preview');
   const [copied, setCopied] = useState(false);
   const codeRef = useRef(null);
@@ -192,14 +229,15 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
         <div className="lb-show-tools">
           {app ? null : (
             <div className="lb-width" role="group" aria-label="Preview width">
-              <button type="button" aria-pressed={!phone} onClick={() => { setPhone(false); setTab('preview'); }}>
-                <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true"><rect x="1" y="1" width="16" height="10" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M6 13h6" stroke="currentColor" strokeWidth="1.6" /></svg>
-                Full width
-              </button>
-              <button type="button" aria-pressed={phone} onClick={() => { setPhone(true); setTab('preview'); }}>
-                <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><rect x="1" y="1" width="8" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-                Phone
-              </button>
+              {SIZES.map(([w, label]) => (
+                <button key={label} type="button" aria-pressed={width === w} onClick={() => { setWidth(w == null ? null : clampWidth(w)); setTab('preview'); }} title={w ? `${w}px wide` : 'Fill the stage'}>
+                  {label === 'Full' ? <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true"><rect x="1" y="1" width="16" height="10" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M6 13h6" stroke="currentColor" strokeWidth="1.6" /></svg>
+                    : label === 'Laptop' ? <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true"><rect x="3" y="2" width="12" height="8" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M1 12.5h16" stroke="currentColor" strokeWidth="1.6" /></svg>
+                    : label === 'Tablet' ? <svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><rect x="1.5" y="1" width="11" height="14" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+                    : <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><rect x="1" y="1" width="8" height="14" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>}
+                  {label}
+                </button>
+              ))}
             </div>
           )}
           <a className="lb-open" href={`/library-preview/${slug}.html#${theme === 'yours' ? 'none' : theme}`} target="_blank" rel="noopener">Open on its own</a>
@@ -208,12 +246,20 @@ export function Showcase({ slug, title, file, lines, startHeight = 520, fx = nul
       </div>
       <BrandConnect />
       <div role="tabpanel" id="lb-panel-preview" aria-labelledby="lb-tab-preview" hidden={tab !== 'preview'}>
-        <div className={`lb-stage${phone ? ' is-phone' : ''}${app ? ' is-app' : ''}${fx ? ' is-fx' : ''}`}>
-          <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#${fx ? 'dl' : 'none'}`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
+        <div ref={stageRef} className={`lb-stage${phone ? ' is-phone' : ''}${width != null ? ' is-sized' : ''}${app ? ' is-app' : ''}${fx ? ' is-fx' : ''}`}>
+          <div className="lb-frame" style={app || width == null ? undefined : { width }}>
+            <iframe ref={ref} onLoad={send} src={`/library-preview/${slug}.html#${fx ? 'dl' : 'none'}`} title={`${title}: live preview`} style={{ height: Math.min(height, phone ? 1400 : 4000) }} />
+            {app ? null : (
+              <div className="lb-handle" role="separator" aria-orientation="vertical" aria-label="Preview width" aria-valuemin={320} aria-valuemax={stageRef.current?.clientWidth || 1600} aria-valuenow={width ?? stageRef.current?.clientWidth ?? 0} tabIndex={0} onPointerDown={startDrag} onKeyDown={keyDrag} onDoubleClick={() => setWidth(null)} title="Drag to resize. Double-click to fill.">
+                <span aria-hidden="true" />
+              </div>
+            )}
+            {width != null && !app ? <span className="lb-px" aria-live="polite">{width} px</span> : null}
+          </div>
           {fx ? <button type="button" className="lb-replay" onClick={replay} aria-label="Play it again" title="Play it again">{replayIcon}</button> : null}
         </div>
         {motion ? <div className="mo-under"><MotionPanel motion={motion} slug={slug} api={{ values, set, setMany, post, frame: ref }} /></div> : null}
-        {fx ? <Controls fx={fx} values={values} defaults={defaults} set={set} reset={reset} theme={theme} /> : null}
+        {ctl && ctl.controls.length && values ? <Controls fx={ctl} values={values} defaults={defaults} set={set} reset={reset} theme={theme} /> : null}
         {motion ? <MotionCode motion={motion} values={values} /> : null}
       </div>
       <div role="tabpanel" id="lb-panel-code" aria-labelledby="lb-tab-code" hidden={tab !== 'code'} className="lb-code">
@@ -362,7 +408,7 @@ function release(id) {
 const media = (q) => typeof window !== 'undefined' && window.matchMedia(q).matches;
 
 export function Card({ section, tag = null, isNew = false, plain = false }) {
-  const moving = section.kind === 'fx' || section.kind === 'motion';
+  const moving = ['fx', 'motion'].includes(section.from || section.kind);
   const { theme, brand } = useTheme();
   const fitted = !moving && theme !== 'none' && !(theme === 'yours' && !brand);
   const { ref, send } = useFrame(section.slug, moving ? 'dl' : null);
@@ -455,6 +501,17 @@ const GROUP_ICONS = {
   Notifications: <path d="M4 11V7a4 4 0 0 1 8 0v4l1.5 1.5h-11zM6.5 14h3" />,
   Transitions: <path d="M2 6h9M8 3l3 3-3 3M14 10H5M8 13l-3-3 3-3" />,
   Moments: <path d="M8 2l1.6 3.8L13.5 6l-3 2.6.9 4L8 10.6 4.6 12.6l.9-4L2.5 6l3.9-.2z" />,
+  'Premium sections': <path d="M2 3h12v10H2zM2 6h12M8 8.2l.8 1.6 1.7.2-1.2 1.2.3 1.7L8 12.1l-1.6.8.3-1.7-1.2-1.2 1.7-.2z" />,
+  'Scroll scenes': <path d="M5 2h6v12H5zM8 4.5v3M6.5 6 8 7.5 9.5 6" />,
+  WebGL: <path d="M8 1.5l5.5 3.2v6.6L8 14.5l-5.5-3.2V4.7zM2.5 4.7 8 8l5.5-3.3M8 8v6.5" />,
+  Fluid: <path d="M8 2c2.5 3 4.5 5.4 4.5 8a4.5 4.5 0 0 1-9 0C3.5 7.4 5.5 5 8 2z" />,
+  'Light streaks': <path d="M2 12L12 2M5 14l9-9M2 7l5-5" />,
+  Mesh: <path d="M2 2h12v12H2zM2 7c4 1 8-1 12 1M7 2c1 4-1 8 1 12" />,
+  'Aurora and glow': <path d="M3 13c0-6 2-10 5-11 3 1 5 5 5 11M5.5 13c0-4 1-7 2.5-8 1.5 1 2.5 4 2.5 8" />,
+  Linear: <path d="M2 14L14 2M2 9l7-7M7 14l7-7" />,
+  'Conic and beams': <path d="M8 8L8 2A6 6 0 1 1 2.8 11M8 8l5.2 3" />,
+  'Grain and texture': <path d="M3 3h.01M7 3h.01M11 3h.01M5 6h.01M9 6h.01M13 6h.01M3 9h.01M7 9h.01M11 9h.01M5 12h.01M9 12h.01M13 12h.01" />,
+  'Text and borders': <path d="M2 2h12v12H2zM5 11l3-6 3 6M6 9h4" />,
   AI: <path d="M7 2c.4 3 1.6 4.6 5 5-3.4.4-4.6 2-5 5-.4-3-1.6-4.6-5-5 3.4-.4 4.6-2 5-5zM12.5 10.5v3.5M10.75 12.25h3.5" />,
 };
 const icon = (key) => <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{GROUP_ICONS[key] || <circle cx="8" cy="8" r="4.5" />}</svg>;
@@ -586,10 +643,11 @@ export function Gallery({ kinds, groups, items, sponsors }) {
             </label>
           </div>
         </div>
-        {kind !== 'fx' && kind !== 'motion' && kind !== 'sound' && !searching ? <><ThemeTabs /><BrandConnect /></> : null}
+        {kind !== 'fx' && kind !== 'motion' && kind !== 'sound' && kind !== 'gradient' && !searching ? <><ThemeTabs /><BrandConnect /></> : null}
         {kind === 'sound' && !searching ? <SoundBar /> : null}
+        {kind === 'gradient' && !searching ? <GradientBar /> : null}
         <ul className="lb-grid lg-grid">
-          {(searching ? [...shown].sort((a, b) => rank.get(a.slug) - rank.get(b.slug)) : order.filter(matches)).slice(0, limit).map((s) => (s.kind === 'sound' ? <SoundCard key={s.slug} item={s} plain isNew={s.isNew} tag={searching ? 'sound' : null} /> : <Card key={s.slug} section={s} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />))}
+          {(searching ? [...shown].sort((a, b) => rank.get(a.slug) - rank.get(b.slug)) : order.filter(matches)).slice(0, limit).map((s) => (s.kind === 'sound' ? <SoundCard key={s.slug} item={s} plain isNew={s.isNew} tag={searching ? 'sound' : null} /> : s.kind === 'gradient' ? <GradientCard key={s.slug} item={s} isNew={s.isNew} tag={searching ? 'gradient' : null} /> : <Card key={s.slug} section={s} plain isNew={s.isNew} tag={searching ? kinds.find((k) => k.key === s.kind).one : null} />))}
         </ul>
         {shown.length > limit ? <div ref={more} className="lg-more-cards" aria-hidden="true" /> : null}
         {shown.length === 0 ? <p className="lb-empty">Nothing close to “{q.trim()}”. Say what it does, in any words: {['slides up from the bottom', 'numbers that count up', 'wiggle when the password is wrong'].map((x, i) => <span key={x}>{i ? ', ' : ''}<button type="button" onClick={() => setQ(x)}>{x}</button></span>)}. <button type="button" onClick={clear}>Clear</button></p> : null}

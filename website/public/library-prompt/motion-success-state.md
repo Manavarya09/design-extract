@@ -2,20 +2,31 @@ Build a React interface motion called `SuccessButton`: "Success state".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-success-state.json
+```
+
+It writes `components/motion/success-state.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A button that says it worked: the fill changes colour, a tick draws itself beside a word, it holds for a second and a half, then returns quicker than it came. The width never changes.
 
 ## How it works
 
-A button that turns into a confirmed state and back. The fill changes colour, the label gives way to a tick that draws itself and a word, the button holds like that for a moment and then returns, quicker than it came. Both labels sit in one grid cell, so the button is as wide as the wider one throughout. Everything is a CSS transition (the tick is a stroke-dashoffset on a path of length 1), so it can be turned round mid-flight; the hold is a timer on the kit's clock. A status line tells screen readers it worked. With reduced motion the tick is simply there and the colours change with a short fade.
+A button that turns into a confirmed state and back. Both labels sit in one grid cell, so the button is as wide as the wider one throughout. Everything is a CSS transition (the tick is a stroke-dashoffset on a path of length 1), so it can be turned round mid-flight; the hold is a timer on the kit's clock. A status line tells screen readers it worked. With reduced motion the tick is simply there and the colours change with a short fade.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `SuccessButton`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `background`, `foreground`, `primary`, `primary-foreground`, `ring`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -42,6 +53,10 @@ export type SuccessButtonProps = Omit<React.ComponentProps<"button">, "type"> & 
   easing?: string
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `SuccessButton`: `doneLabel = "Done"`, `duration = 150`, `draw = 250`, `hold = 1500`, `exitDuration = 200`, `easing = "cubic-bezier(0.2, 0, 0, 1)"`
 
 ## Settings
 
@@ -98,17 +113,25 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): The colours and labels change with a fade of 150ms or less and the tick is there complete, not drawn. The hold is the same.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<SuccessButton {...feel} done={done} onDoneChange={setDone} doneLabel="Sent" onClick={send}>
+```
+
 ## Keyboard and screen readers
 
 A real button that keeps focus throughout. While it is confirmed it is marked aria-disabled and ignores presses, its name is the confirmed word, and a status line tells screen readers the action worked.
 
 ## Done when
 
-- The file exports `SuccessButton` and nothing else that a caller needs to know about, besides its types.
+- The file exports `SuccessButton` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

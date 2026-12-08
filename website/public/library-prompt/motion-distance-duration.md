@@ -2,6 +2,16 @@ Build a React interface motion called `DistanceDuration`: "Distance-scaled durat
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-distance-duration.json
+```
+
+It writes `components/motion/distance-duration.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A longer move takes longer, but not in proportion: 100ms plus 0.3ms for every pixel, held between 150 and 500ms. Shown on a visit moved along the hours of a day.
@@ -12,10 +22,11 @@ A wrapper for things that move by different amounts: a visit dragged one hour or
 
 ## Stack and conventions
 
-- React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
+- React 19 with TypeScript and Tailwind CSS 4. One file; the main component is named exactly as above, and its parts are listed below.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `distanceDuration`, `DistanceDuration`, used together as shown under "How it is used".
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The theme has `background`, `foreground`, `card`, `muted`, `primary`, `accent`, `border`, `input` and `ring`, each with a `-foreground` where text sits on it. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -47,6 +58,10 @@ export type DistanceDurationProps = DistanceDurationOptions & {
   className?: string
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `DistanceDuration`: `at = 0`, `distance = 120`, `axis = "x"`, `rate = 0.3`, `base = 100`, `min = 150`, `max = 500`, `easing = "cubic-bezier(0.2, 0, 0, 1)"`
 
 ## Settings
 
@@ -95,17 +110,25 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): Nothing travels: the visit is at the chosen hour at once.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<DistanceDuration {...feel} at={hour} distance={step} className="absolute inset-y-1 left-1 flex w-[calc(20%-0.5rem)] items-center justify-center rounded-button bg-primary px-2 text-sm font-medium text-primary-foregrou…>
+```
+
 ## Keyboard and screen readers
 
 Each hour is a real button that says whether the visit is there, and focus stays on the one pressed while the visit moves. A polite status line says where the visit is now.
 
 ## Done when
 
-- The file exports `DistanceDuration` and nothing else that a caller needs to know about, besides its types.
+- The file exports `distanceDuration`, `DistanceDuration` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

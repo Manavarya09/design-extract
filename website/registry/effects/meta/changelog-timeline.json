@@ -1,0 +1,13 @@
+{
+  "name": "Changelog timeline",
+  "component": "ChangelogTimeline",
+  "summary": "A What's new section: a hairline fills as you scroll with a glowing dot at its tip, and each release slides in as the dot reaches it. Months stick beside them on wide screens.",
+  "access": "A real heading, then an ordered list of releases, each with its own heading, date and text. The line, the dot and the small product sketches are decoration and hidden from screen readers. With reduced motion the line is full and every release is shown at once.",
+  "controls": [
+    { "prop": "count", "label": "Releases", "type": "range", "min": 3, "max": 6, "step": 1, "default": 5 },
+    { "prop": "glow", "label": "Glow on the line", "type": "toggle", "default": true },
+    { "prop": "entrance", "label": "Entrance", "type": "select", "default": "slide", "options": [
+      { "value": "slide", "label": "Slide" }, { "value": "fade", "label": "Fade" }, { "value": "rise", "label": "Rise" } ] },
+    { "prop": "accent", "label": "Accent", "type": "colour", "default": "var(--primary)" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Testimonial spotlight",
+  "component": "TestimonialSpotlight",
+  "summary": "One customer quote at a time, set large with its words arriving in turn, a result beside it and a row of avatar tiles whose bar fills before the next.",
+  "access": "Each quote is a figure with a blockquote and its author; screen readers get the whole sentence, not the arriving words. The tiles are named buttons that jump to a quote. Rotation pauses on hover, on focus, off screen and with the pause button, and changes are announced only when it is not rotating on its own. With reduced motion the quotes stay until a tile is chosen.",
+  "controls": [
+    { "prop": "interval", "label": "Seconds per quote", "type": "range", "min": 3, "max": 15, "step": 1, "default": 7 },
+    { "prop": "wordReveal", "label": "Words arrive in turn", "type": "toggle", "default": true },
+    { "prop": "size", "label": "Quote size", "type": "select", "default": "large", "options": [
+      { "value": "large", "label": "Large" }, { "value": "huge", "label": "Huge" } ] },
+    { "prop": "accent", "label": "Accent", "type": "colour", "default": "var(--primary)" },
+    { "prop": "showMetric", "label": "Show the customer's result", "type": "toggle", "default": true }
+  ]
+}

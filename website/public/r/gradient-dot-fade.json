@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-dot-fade",
+  "type": "registry:ui",
+  "title": "Dot field",
+  "description": "A fine grid of lime dots that fades out towards the edges. Technical, tidy and quiet.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/dot-fade.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/dot-fade.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Dot field. A fine grid of lime dots that fades out towards the edges. Technical, tidy and quiet.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/dot-fade (MIT).\n\nconst CSS = `\n.dl-gradient-dot-fade {\n  --g1: #d4f56b;\n  --gb: #070809;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--gb);\n  background-image:\n    radial-gradient(ellipse 70% 60% at 50% 42%, transparent 0%, var(--gb) 85%),\n    radial-gradient(circle, color-mix(in oklch, var(--g1) 45%, transparent) 1px, transparent 1.6px);\n  background-size: auto, 22px 22px;\n}\n`\n\nexport type DotFadeGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (1). Any CSS colour. */\n  colors?: string[]\n  /** The colour under the layers. */\n  base?: string\n}\n\nexport function DotFadeGradient({ colors = [\"#d4f56b\"], base = \"#070809\", className, style, children, ...props }: DotFadeGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--gb\": base } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-dot-fade\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-dot-fade\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Grain and texture"
+  }
+}

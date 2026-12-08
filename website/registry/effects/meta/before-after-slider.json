@@ -1,0 +1,14 @@
+{
+  "name": "Before and after slider",
+  "component": "BeforeAfterSlider",
+  "summary": "A wide comparison split by a draggable handle: a noisy alert inbox on one side, the same minutes as one calm incident on the other. It sways once to show it moves.",
+  "access": "The handle is a slider with a name and its value read out; arrow keys move it, Shift for bigger steps, Home and End jump to the ends. Both sides stay in the reading order as named groups. With reduced motion it does not sway.",
+  "controls": [
+    { "prop": "start", "label": "Starting position, %", "type": "range", "min": 10, "max": 90, "step": 1, "default": 50 },
+    { "prop": "hint", "label": "Sway once when seen", "type": "toggle", "default": true },
+    { "prop": "handle", "label": "Handle", "type": "select", "default": "line", "options": [
+      { "value": "line", "label": "Line" }, { "value": "pill", "label": "Pill" } ] },
+    { "prop": "accent", "label": "Accent", "type": "colour", "default": "var(--primary)" },
+    { "prop": "labels", "label": "Labels", "type": "toggle", "default": true }
+  ]
+}

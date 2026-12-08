@@ -1,0 +1,13 @@
+{
+  "name": "Orbit integrations",
+  "component": "OrbitIntegrations",
+  "summary": "An integrations section: the product mark at the centre of hairline rings, with drawn monogram badges circling at different speeds and pulses running inward.",
+  "access": "The heading, text and links are ordinary content, and the integration names are also given in text for screen readers. The orbit is decoration and hidden from them; nothing in it takes focus. With reduced motion the badges sit still and nothing pulses.",
+  "controls": [
+    { "prop": "speed", "label": "Orbit speed", "type": "range", "min": 0, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "ringCount", "label": "Rings", "type": "range", "min": 2, "max": 3, "step": 1, "default": 3 },
+    { "prop": "pauseOnHover", "label": "Stop while pointed at", "type": "toggle", "default": true },
+    { "prop": "color", "label": "Accent", "type": "colour", "default": "var(--primary)" },
+    { "prop": "showLines", "label": "Lines to the centre", "type": "toggle", "default": true }
+  ]
+}

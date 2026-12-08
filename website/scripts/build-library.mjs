@@ -23,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { build } from 'esbuild';
 import { buildRegistry, publicRegistry, fittedThemes, REGISTRY_URL } from '../lib/library/registry.js';
 import { ALL_ITEMS } from '../lib/library/catalog.js';
-import { previewCss, FONT_FILES, bootScript, fxEntries, appEntries } from './library-shared.mjs';
+import { previewCss, FONT_FILES, bootScript, fxEntries, appEntries, livePlugin } from './library-shared.mjs';
 import { FX_ITEMS } from '../lib/library/effects.js';
 import { APP_ITEMS } from '../lib/library/mobile.js';
 import { MOTION_ITEMS } from '../lib/library/motion.js';
@@ -44,16 +44,26 @@ for (const item of pub.items) writeFileSync(join(OUT_R, `${item.name}.json`), `$
 writeFileSync(join(OUT_R, 'registry.json'), `${JSON.stringify(pub.index, null, 2)}\n`);
 writeFileSync(join(WEB, 'registry.json'), `${JSON.stringify(index, null, 2)}\n`);
 writeFileSync(join(WEB, 'registry/CREDITS.md'), creditsMarkdown());
+// The gradients' component files, written from their recipes (lib/library/gradients.js),
+// so registry.json's paths are real files. Never edit them by hand.
+{
+  const { GRADIENT_ITEMS, componentOf } = await import('../lib/library/gradients.js');
+  const dir = join(WEB, 'registry/gradients');
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  for (const g of GRADIENT_ITEMS) writeFileSync(join(WEB, g.file), componentOf(g));
+}
 
 // Every item's "Copy prompt" brief as a text file, so an agent can be pointed at a URL.
 {
   const { ALL_ITEMS } = await import('../lib/library/catalog.js');
-  const { sourceOf } = await import('../lib/library/view.js');
+  const { sourceOf, demoSourceOf, installedFileOf } = await import('../lib/library/view.js');
   const { promptFor } = await import('../lib/library/prompt.js');
+  const { installCommand: installOf, isPublished: published } = await import('../lib/library/registry.js');
   const OUT_PROMPT = join(WEB, 'public/library-prompt');
   rmSync(OUT_PROMPT, { recursive: true, force: true });
   mkdirSync(OUT_PROMPT, { recursive: true });
-  for (const item of ALL_ITEMS) writeFileSync(join(OUT_PROMPT, `${item.slug}.md`), `${promptFor(item, sourceOf(item))}\n`);
+  for (const item of ALL_ITEMS) writeFileSync(join(OUT_PROMPT, `${item.slug}.md`), `${promptFor(item, sourceOf(item), { demo: demoSourceOf(item), install: published(item.slug) ? installOf(item.slug) : null, file: installedFileOf(item) })}\n`);
 }
 
 // 2. Preview script and server-rendered HTML.
@@ -77,6 +87,8 @@ const shared = {
     nativewind: resolve(WEB, 'registry/preview/shims/nativewind.ts'),
   },
   define: { 'process.env.NODE_ENV': '"production"' },
+  // Sections, UI components and screens take live props from the library page.
+  plugins: [livePlugin({ web: WEB, items: ALL_ITEMS.filter((s) => ['section', 'ui', 'app'].includes(s.kind)) })],
 };
 // The sounds: one small module of every recipe and the kit, for the gallery's previews.
 const sounds = spawnSync(process.execPath, ['scripts/build-sounds.mjs'], { cwd: WEB, stdio: 'inherit' });
@@ -134,12 +146,13 @@ const v = (f) => `${f}?v=${hashOf(readFileSync(join(OUT_P, f)))}`;
 // message posted by the library page; the page answers each message with its
 // height (and reports again whenever it changes) so the frame can fit it.
 const names = Object.fromEntries(ALL_ITEMS.map((s) => [s.slug, s.name]));
+const components = Object.fromEntries(ALL_ITEMS.map((s) => [s.slug, s.component]));
 const boot = bootScript;
 const cssHref = v('preview.css');
 for (const slug of slugs) {
   const title = slug === 'all' ? 'The whole Website pack' : names[slug];
   writeFileSync(join(OUT_P, `${slug}.html`), `<!doctype html>
-<html lang="en" data-theme="none" data-slug="${slug}" data-script="${v(scriptOf(slug) || 'preview.js')}">
+<html lang="en" data-theme="none" data-slug="${slug}"${components[slug] ? ` data-component="${components[slug]}"` : ''} data-script="${v(scriptOf(slug) || 'preview.js')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

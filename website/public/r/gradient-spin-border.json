@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-spin-border",
+  "type": "registry:ui",
+  "title": "Spinning border",
+  "description": "A lime and teal light running round the edge of a card. For the plan you recommend.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/spin-border.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/spin-border.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Spinning border. A lime and teal light running round the edge of a card. For the plan you recommend.\n// It is a card with a gradient edge: put its content inside it. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/spin-border (MIT).\n\nconst CSS = `\n.dl-gradient-spin-border {\n  --g1: #d4f56b;\n  --g2: #2dd4bf;\n  --g3: #1d2026;\n  --gb: #0b0c0e;\n  --g-edge: 2px;\n  border: var(--g-edge) solid transparent;\n  background:\n    linear-gradient(var(--gb), var(--gb)) padding-box,\n    conic-gradient(from calc(var(--g-angle) + 0deg), var(--g3) 0deg 200deg, var(--g2) 280deg, var(--g1) 340deg, var(--g3) 360deg) border-box;\n  animation: dl-gradient-spin-border-spin 4s linear infinite;\n}\n\n@property --g-angle {\n  syntax: \"<angle>\";\n  inherits: false;\n  initial-value: 0deg;\n}\n\n@keyframes dl-gradient-spin-border-spin {\n  to { --g-angle: 360deg; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-gradient-spin-border { animation: none; }\n}\n`\n\nexport type SpinBorderGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (3). Any CSS colour. */\n  colors?: string[]\n  /** The colour under the layers. */\n  base?: string\n  /** Let it move. It always stays still for people who ask for less motion. */\n  animate?: boolean\n}\n\nexport function SpinBorderGradient({ colors = [\"#d4f56b\",\"#2dd4bf\",\"#1d2026\"], base = \"#0b0c0e\", animate = true, className, style, children, ...props }: SpinBorderGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--gb\": base, ...(animate ? {} : { animation: \"none\" }) } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-spin-border\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-spin-border\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Text and borders"
+  }
+}

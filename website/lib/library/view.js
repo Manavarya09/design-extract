@@ -10,6 +10,20 @@ const WEB = existsSync(join(process.cwd(), 'app')) ? process.cwd() : join(proces
 const readability = JSON.parse(readFileSync(join(WEB, 'lib/library/readability.json'), 'utf8'));
 export const sourceOf = (section) => readFileSync(join(WEB, section.file), 'utf8');
 
+/** Where the shadcn CLI writes an item in someone's project. */
+export function installedFileOf(s) {
+  if (s.kind === 'app') return `components/mobile/${s.id}.tsx`;
+  if (s.kind === 'motion') return `components/motion/${s.id}.tsx`;
+  if (s.kind === 'ui') return `components/designlang/${s.slug}.tsx`;
+  return s.file.replace('registry/', 'components/');
+}
+
+/** The source of an item's demo (how the preview uses it), or '' when it has none. */
+export function demoSourceOf(s) {
+  const guess = s.demo || s.file.replace(/\/([^/]+)$/, '/demos/$1');
+  try { return readFileSync(join(WEB, guess), 'utf8'); } catch { return ''; }
+}
+
 // The switch above the previews. Nothing is fitted until a visitor connects
 // their own site ("Your brand", fitted in the browser by lib/library/yours.js).
 // kind 'fx' opens on designlang's own dark stage; kind 'app' offers the same

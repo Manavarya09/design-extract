@@ -20,5 +20,5 @@
 .sp-now a:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .sp-now img { border-radius: 7px; }
 .sp-now span { color: var(--fg-3); font-size: 13.5px; line-height: 1.45; }
-@media (max-width: 860px) { .sp-tiers { grid-template-columns: 1fr; } }
-@media (max-width: 620px) { .sp-now, .sp-aud { grid-template-columns: 1fr; } .sp-aud > div { border-bottom: 1px solid var(--hairline-2); } }
+@media (max-width: 860px) { .sp-tiers { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { .sp-now, .sp-aud { grid-template-columns: minmax(0, 1fr); } .sp-aud > div { border-bottom: 1px solid var(--hairline-2); } }

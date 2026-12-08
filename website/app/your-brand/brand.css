@@ -39,7 +39,7 @@
 .by-what-list li::before { content: counter(by, decimal-leading-zero); font-family: var(--ff-mono); font-size: 12px; color: var(--lime); }
 .by-what-list b { font-size: 18px; color: var(--fg); }
 .by-what-list span { font-size: 14.5px; line-height: 1.55; color: var(--fg-2); }
-@media (max-width: 760px) { .by-what-list { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .by-what-list { grid-template-columns: minmax(0, 1fr); } }
 
 /* The read as it runs. */
 .by-reading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px 56px; padding: 8px 0 clamp(64px, 9vw, 112px); }
@@ -53,7 +53,7 @@
 .by-stages li.is-now { color: var(--fg); font-weight: 600; }
 .by-stages li.is-now .by-stage-mark { border-color: var(--lime); color: var(--lime); animation: by-pulse 1.1s ease-in-out infinite; }
 @keyframes by-pulse { 50% { box-shadow: 0 0 0 4px rgba(212, 245, 107, .18); } }
-@media (max-width: 860px) { .by-reading { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .by-reading { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .by-stages li.is-now .by-stage-mark { animation: none; } }
 
 /* The read: actions in the specimen hero. */
@@ -81,8 +81,8 @@
 .by-check-need { grid-column: 2 / -1; font-size: 12px; color: var(--fg-3); }
 .by-checks li.is-pass b { color: var(--lime); }
 .by-checks li.is-fail b { color: #ff8a80; }
-@media (max-width: 960px) { .by-fitting { grid-template-columns: 1fr; } .by-fitting > div { grid-row: auto; } }
-@media (max-width: 520px) { .by-checks { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .by-fitting { grid-template-columns: minmax(0, 1fr); } .by-fitting > div { grid-row: auto; } }
+@media (max-width: 520px) { .by-checks { grid-template-columns: minmax(0, 1fr); } }
 
 /* The library's components in the brand. */
 .by-shown { padding: clamp(48px, 7vw, 88px) 0; }

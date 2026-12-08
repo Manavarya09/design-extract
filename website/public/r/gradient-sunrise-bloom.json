@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-sunrise-bloom",
+  "type": "registry:ui",
+  "title": "Sunrise bloom",
+  "description": "Apricot and rose blooming from one corner, with a small answer of light across the page.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/sunrise-bloom.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/sunrise-bloom.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Sunrise bloom. Apricot and rose blooming from one corner, with a small answer of light across the page.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/sunrise-bloom (MIT).\n\nconst CSS = `\n.dl-gradient-sunrise-bloom {\n  --g1: #ff9f68;\n  --g2: #ff5e8a;\n  --g3: #ffd29d;\n  --gb: #1a0f14;\n  --g-grain: 0.1;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--gb);\n  background-image:\n    radial-gradient(circle at 92% 8%, color-mix(in oklch, var(--g3) 45%, transparent), transparent 30%),\n    radial-gradient(ellipse 90% 90% at 0% 100% in oklch, var(--g1), color-mix(in oklch, var(--g2) 75%, transparent) 32%, transparent 70%);\n  background-size: 125% 125%, 125% 125%;\n  animation: dl-gradient-sunrise-bloom-drift 26s ease-in-out infinite alternate;\n}\n\n.dl-gradient-sunrise-bloom::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  border-radius: inherit;\n  pointer-events: none;\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\");\n  background-size: 180px;\n  opacity: var(--g-grain);\n  mix-blend-mode: overlay;\n}\n\n@keyframes dl-gradient-sunrise-bloom-drift {\n  from { background-position: 0% 0%, 100% 0%; }\n  to { background-position: 100% 100%, 0% 100%; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-gradient-sunrise-bloom { animation: none; background-size: auto; }\n}\n`\n\nexport type SunriseBloomGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (3). Any CSS colour. */\n  colors?: string[]\n  /** The colour under the layers. */\n  base?: string\n  /** How much film grain, 0 to 1. */\n  grain?: number\n  /** Let it move. It always stays still for people who ask for less motion. */\n  animate?: boolean\n}\n\nexport function SunriseBloomGradient({ colors = [\"#ff9f68\",\"#ff5e8a\",\"#ffd29d\"], base = \"#1a0f14\", grain = 0.1, animate = true, className, style, children, ...props }: SunriseBloomGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--gb\": base, \"--g-grain\": grain, ...(animate ? {} : { animation: \"none\", backgroundSize: \"auto\" }) } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-sunrise-bloom\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-sunrise-bloom\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Aurora and glow"
+  }
+}

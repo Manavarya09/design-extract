@@ -2,20 +2,31 @@ Build a React interface motion called `SwapInPlace`: "Swap in place".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-swap-in-place.json
+```
+
+It writes `components/motion/swap-in-place.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A button's label is replaced in the same slot: Check in fades out as Checked in fades in over it, both blurred by 2px mid-way so the overlap is never read. Nothing travels.
 
 ## How it works
 
-One thing replaces another in the same slot: a button's label, an icon. Change swapKey and the old content fades out while the new fades in on top of it, both a little blurred mid-way, which hides the moment the two overlap. Nothing travels. The old content stays in the page until it has gone (the kit's usePresence); swap back mid-flight and each turns round from where it is. The slot is as wide as the wider of the two while they cross, so give it a fixed width if they differ. With reduced motion the content changes at once.
+One thing replaces another in the same slot: a button's label, an icon. Change swapKey and the old content fades out while the new fades in on top of it, both a little blurred mid-way, which hides the moment the two overlap. The old content stays in the page until it has gone (the kit's usePresence); swap back mid-flight and each turns round from where it is. The slot is as wide as the wider of the two while they cross, so give it a fixed width if they differ. With reduced motion the content changes at once.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `SwapInPlace`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The theme has `background`, `foreground`, `card`, `muted`, `primary`, `accent`, `border`, `input` and `ring`, each with a `-foreground` where text sits on it. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -38,6 +49,10 @@ export type SwapInPlaceProps = {
   className?: string
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `SwapInPlace`: `duration = 150`, `exitDuration = 100`, `easing = "ease-out"`, `blur = 2`
 
 ## Settings
 
@@ -93,17 +108,25 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): The label changes at once, with no fade and no blur.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<SwapInPlace {...feel} swapKey={…}>
+```
+
 ## Keyboard and screen readers
 
 The button keeps its place, size and focus; only its name changes. The content on its way out is hidden from screen readers, so the button is never read with two names. In the demo a status line says the patient is checked in.
 
 ## Done when
 
-- The file exports `SwapInPlace` and nothing else that a caller needs to know about, besides its types.
+- The file exports `SwapInPlace` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

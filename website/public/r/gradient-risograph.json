@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-risograph",
+  "type": "registry:ui",
+  "title": "Risograph",
+  "description": "Overlapping circles of coral, teal and yellow, multiplied like riso ink on paper.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/risograph.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/risograph.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Risograph. Overlapping circles of coral, teal and yellow, multiplied like riso ink on paper.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/risograph (MIT).\n\nconst CSS = `\n.dl-gradient-risograph {\n  --g1: #ff5a5f;\n  --g2: #1fa2a6;\n  --g3: #ffd23f;\n  --gb: #f4efe4;\n  --g-grain: 0.28;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--gb);\n  background-image:\n    radial-gradient(circle at 36% 44%, color-mix(in oklch, var(--g1) 85%, transparent) 0 27%, transparent 27.4%),\n    radial-gradient(circle at 62% 56%, color-mix(in oklch, var(--g2) 80%, transparent) 0 25%, transparent 25.4%),\n    radial-gradient(circle at 50% 30%, color-mix(in oklch, var(--g3) 85%, transparent) 0 16%, transparent 16.4%);\n  background-blend-mode: multiply;\n}\n\n.dl-gradient-risograph::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  border-radius: inherit;\n  pointer-events: none;\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\");\n  background-size: 180px;\n  opacity: var(--g-grain);\n  mix-blend-mode: overlay;\n}\n`\n\nexport type RisographGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (3). Any CSS colour. */\n  colors?: string[]\n  /** The colour under the layers. */\n  base?: string\n  /** How much film grain, 0 to 1. */\n  grain?: number\n}\n\nexport function RisographGradient({ colors = [\"#ff5a5f\",\"#1fa2a6\",\"#ffd23f\"], base = \"#f4efe4\", grain = 0.28, className, style, children, ...props }: RisographGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--gb\": base, \"--g-grain\": grain } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-risograph\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-risograph\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Grain and texture"
+  }
+}

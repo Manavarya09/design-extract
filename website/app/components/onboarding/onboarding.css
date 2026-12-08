@@ -33,7 +33,7 @@
 
 /* ---- the dashboard's three job cards ---- */
 .dbj { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-@media (max-width: 960px) { .dbj { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .dbj { grid-template-columns: minmax(0, 1fr); } }
 .dbj-card { display: flex; flex-direction: column; min-width: 0; padding: 24px; border-radius: var(--radius); background: var(--surface); color: var(--navy); }
 .dbj-retheme { background: var(--purple-tint); }
 .dbj-guard { background: var(--lime-soft); }

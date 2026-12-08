@@ -101,7 +101,7 @@
 
 @media (max-width: 720px) {
   .sd-hint { display: none; }
-  .sd-when { grid-template-columns: 1fr; }
+  .sd-when { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Loading: a slow scan across the black tile until the picture is ready. */

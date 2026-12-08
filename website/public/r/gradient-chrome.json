@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-chrome",
+  "type": "registry:ui",
+  "title": "Liquid chrome",
+  "description": "Polished metal: bands of white, steel and near black folded round a point.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/chrome.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/chrome.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Liquid chrome. Polished metal: bands of white, steel and near black folded round a point.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/chrome (MIT).\n\nconst CSS = `\n.dl-gradient-chrome {\n  --g1: #f2f4f7;\n  --g2: #8a929e;\n  --g3: #2b2f36;\n  --g4: #c9ced6;\n  --g-grain: 0.05;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--g1);\n  background-image:\n    linear-gradient(160deg, color-mix(in oklch, #ffffff 22%, transparent), transparent 40%),\n    conic-gradient(from calc(var(--g-angle) + 20deg) at 50% 42%, var(--g1), var(--g2) 12%, var(--g3) 24%, var(--g4) 38%, var(--g2) 52%, var(--g1) 64%, var(--g3) 80%, var(--g4) 92%, var(--g1));\n  animation: dl-gradient-chrome-spin 22s linear infinite;\n}\n\n.dl-gradient-chrome::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  border-radius: inherit;\n  pointer-events: none;\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\");\n  background-size: 180px;\n  opacity: var(--g-grain);\n  mix-blend-mode: overlay;\n}\n\n@property --g-angle {\n  syntax: \"<angle>\";\n  inherits: false;\n  initial-value: 0deg;\n}\n\n@keyframes dl-gradient-chrome-spin {\n  to { --g-angle: 360deg; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-gradient-chrome { animation: none; }\n}\n`\n\nexport type ChromeGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (4). Any CSS colour. */\n  colors?: string[]\n  /** How much film grain, 0 to 1. */\n  grain?: number\n  /** Let it move. It always stays still for people who ask for less motion. */\n  animate?: boolean\n}\n\nexport function ChromeGradient({ colors = [\"#f2f4f7\",\"#8a929e\",\"#2b2f36\",\"#c9ced6\"], grain = 0.05, animate = true, className, style, children, ...props }: ChromeGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--g-grain\": grain, ...(animate ? {} : { animation: \"none\" }) } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-chrome\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-chrome\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Conic and beams"
+  }
+}

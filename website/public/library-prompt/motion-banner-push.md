@@ -2,20 +2,31 @@ Build a React interface motion called `BannerPush`: "Banner push".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-banner-push.json
+```
+
+It writes `components/motion/banner-push.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A banner opens above the content and pushes it down, then closes faster. The layout changes at once; the banner and the content travel with transforms only.
 
 ## How it works
 
-A banner that opens above some content and pushes it down. No height is animated. The banner takes its room at once; the content is put back where it was with a transform and travels to its new place (FLIP, through the kit) while the banner slides down from behind the top edge on the same clock, so the two read as one piece moving. Closing, the banner is laid out just above the top edge and travels there while the content follows it, in less time. Both moves are the kit's FLIP, so they stay together. Change your mind mid-flight and both set off again from where they are. With reduced motion the content takes its place at once; the banner fades in, and is gone at once. The children are what gets pushed. Anything after this component in the page would jump, so wrap all of it.
+No height is animated. The banner takes its room at once; the content is put back where it was with a transform and travels to its new place (FLIP, through the kit) while the banner slides down from behind the top edge on the same clock, so the two read as one piece moving. Closing, the banner is laid out just above the top edge and travels there while the content follows it, in less time. Both moves are the kit's FLIP, so they stay together. Change your mind mid-flight and both set off again from where they are. With reduced motion the content takes its place at once; the banner fades in, and is gone at once. The children are what gets pushed. Anything after this component in the page would jump, so wrap all of it.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `BannerPush`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The theme has `background`, `foreground`, `card`, `muted`, `primary`, `accent`, `border`, `input` and `ring`, each with a `-foreground` where text sits on it. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -38,6 +49,10 @@ export type BannerPushProps = {
   className?: string
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `BannerPush`: `duration = 250`, `exitDuration = 180`, `easing = "ease-out"`
 
 ## Settings
 
@@ -86,17 +101,25 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): The content takes its new place at once. The banner fades in over 150ms and is gone at once.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<BannerPush {...feel} open={late} banner={ <div className="flex items-center gap-3 border-b border-border bg-accent py-2 pr-2.5 pl-5 text-sm text-accent-foreground"> <p className="min-w-0 flex-1">Room 2 is running 20 …>
+```
+
 ## Keyboard and screen readers
 
 The banner opens inside a status region that is always in the page, so it is announced. Nothing takes focus and what is focused in the content stays focused while it moves. The banner's own button is reached with Tab.
 
 ## Done when
 
-- The file exports `BannerPush` and nothing else that a caller needs to know about, besides its types.
+- The file exports `BannerPush` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

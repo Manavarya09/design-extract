@@ -46,10 +46,11 @@ export const KIND_WORDS = {
   motion: { one: 'interface motion', tab: 'Motion', tabHash: 'motion', platform: 'React, CSS, Motion', lang: 'TypeScript (TSX)' },
   app: { one: 'React Native screen', tab: 'Mobile', tabHash: 'app', platform: 'React Native, NativeWind', lang: 'TypeScript (TSX)' },
   sound: { one: 'interface sound', tab: 'Sounds', tabHash: 'sound', platform: 'Web Audio API (browser)', lang: 'TypeScript' },
+  gradient: { one: 'CSS gradient', tab: 'Gradients', tabHash: 'gradient', platform: 'CSS, React, Tailwind CSS 4', lang: 'CSS and TypeScript (TSX)' },
 };
 
 export const itemUrl = (slug) => `${SITE_URL}/library/${slug}`;
-export const installOf = (slug) => `npx shadcn@latest add ${SITE_URL}/r/${slug.replace(/^sounds\//, 'sound-')}.json`;
+export const installOf = (slug) => `npx shadcn@latest add ${SITE_URL}/r/${slug.replace(/^sounds\//, 'sound-').replace(/^gradients\//, 'gradient-')}.json`;
 
 // One library item's page: the page, the source code it offers, and its
 // crumbs. `item` is a catalog item or a sound from librarySounds() (with
@@ -133,6 +134,7 @@ export function itemTitle(item) {
     motion: [`${anim}: free CSS and Motion code`, `${anim}, free`, anim],
     app: [`${name}: free React Native screen`, `${name}: React Native screen`],
     sound: [`${name}: free UI sound, Web Audio code`, `${name}: free UI sound`],
+    gradient: item.render === 'webgl' ? [`${name}: free WebGL gradient for React`, `${name}: free WebGL gradient`, `${name} gradient`] : [`${name}: free CSS gradient, customisable`, `${name}: free CSS gradient`, `${name} gradient`],
   }[kind] || [`${name}: free React component`];
   for (const c of cores) if (`${c} | designlang`.length <= 60) return `${c} | designlang`;
   for (const c of cores) if (c.length <= 60) return c;
@@ -153,7 +155,9 @@ export function itemDescription(item) {
     motion: 'Free; copy it as CSS or for Motion, or install with one shadcn command.',
     app: 'Free React Native screen with NativeWind; install with one shadcn command.',
     sound: 'Free, made live with the Web Audio API, no audio file. One shadcn command.',
-  }[item.kind === 'sound' ? 'sound' : item.kind] || 'Free; install it with one shadcn command.';
+    gradient: 'Free; change every colour, then copy CSS, Tailwind or React.',
+    webgl: 'Free live WebGL shader; change every colour, then copy the React component.',
+  }[item.render === 'webgl' ? 'webgl' : item.kind === 'sound' ? 'sound' : item.kind] || 'Free; install it with one shadcn command.';
   const room = 155 - after.length - 1;
   return `${cut(item.summary, room)} ${after}`;
 }

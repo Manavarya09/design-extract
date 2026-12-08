@@ -25,3 +25,17 @@ export const ALL_GROUPS = [
 ];
 export const ALL_ITEMS = [...SECTIONS.map((s) => ({ ...s, kind: 'section' })), ...UI_ITEMS, ...FX_ITEMS, ...MOTION_ITEMS, ...APP_ITEMS];
 export const getItem = (slug) => ALL_ITEMS.find((s) => s.slug === slug) || null;
+
+// Which tab of the gallery shows an item. Website sections are components, and
+// so are the effects and motions that are really whole sections of a page:
+// they keep their kind (they preview and install as effects and motions) but
+// are listed under Components.
+export const MOVED_TO_COMPONENTS = { fx: ['Premium sections', 'Page showpieces'], motion: ['Scroll scenes'] };
+export const tabOf = (kind, group) => (kind === 'section' || (MOVED_TO_COMPONENTS[kind] || []).includes(group) ? 'ui' : kind);
+// Website sections the gallery no longer lists: the plainest of the pack,
+// replaced in Components by the premium sections. They keep their pages and
+// their registry items, and stay in the Website pack, so nothing that links to
+// them or installs them breaks.
+export const RETIRED_SECTIONS = ['logo-row', 'stats-row', 'cta-band', 'testimonial-quote', 'announcement-bar', 'newsletter'];
+export const inGallery = (s) => !(s.kind === 'section' && RETIRED_SECTIONS.includes(s.slug));
+export const countByTab = (tab) => ALL_ITEMS.filter((s) => inGallery(s) && tabOf(s.kind, s.group) === tab).length;

@@ -106,7 +106,18 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 .lb-stage { border: 1px solid var(--navy-line); background: repeating-linear-gradient(45deg, var(--surface) 0 10px, #f3f4f8 10px 20px); }
 .lb-stage iframe { display: block; width: 100%; border: 0; background: var(--surface); transition: height .15s ease; }
 .lb-stage.is-phone { padding: 24px 0; }
-.lb-stage.is-phone iframe { width: 360px; max-width: 100%; margin: 0 auto; outline: 1px solid var(--hairline-2); }
+.lb-stage.is-phone iframe { outline: 1px solid var(--hairline-2); }
+/* The frame inside the stage: full width, or a device width with a handle to drag. */
+.lb-frame { position: relative; margin: 0 auto; max-width: 100%; }
+.lb-stage.is-sized { padding: 24px 0 30px; }
+.lb-stage.is-sized .lb-frame { outline: 1px solid var(--hairline-2); box-shadow: 0 18px 50px rgba(0, 0, 0, .18); }
+.lb-handle { position: absolute; top: 0; bottom: 0; right: -14px; width: 14px; display: grid; place-items: center; cursor: ew-resize; touch-action: none; z-index: 2; }
+.lb-handle span { width: 4px; height: 44px; border-radius: 4px; background: var(--hairline-2); transition: background .15s ease, height .15s ease; }
+.lb-handle:hover span, .lb-handle:focus-visible span { background: var(--lime); height: 64px; }
+.lb-handle:focus-visible { outline: none; }
+.lb-stage:not(.is-sized) .lb-handle { right: 0; opacity: 0; }
+.lb-stage:not(.is-sized):hover .lb-handle, .lb-stage:not(.is-sized) .lb-handle:focus-visible { opacity: 1; }
+.lb-px { position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%); font: 600 12px var(--ff-mono); color: var(--fg-3); white-space: nowrap; }
 .lb-show-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-top: 10px; font-size: 14.5px; }
 .lb-show-foot a { color: var(--purple-ink); text-decoration: underline; text-underline-offset: 3px; }
 .lb-width { display: flex; gap: 4px; }
@@ -164,10 +175,10 @@ body:has(.lb-page) .nav-wrap { position: relative; }
   .lb-rail { position: static; }
 }
 @media (max-width: 980px) {
-  .lb-head, .lb-cols { grid-template-columns: 1fr; }
+  .lb-head, .lb-cols { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 620px) {
-  .lb-grid, .lb-vars { grid-template-columns: 1fr; }
+  .lb-grid, .lb-vars { grid-template-columns: minmax(0, 1fr); }
   .lb-width, .lb-search kbd, .lb-brand-label { display: none; }
   .lb-search { flex-basis: 100%; }
   .lb-brand button, .lb-seg button { padding: 8px 11px; font-size: 14px; }
@@ -321,9 +332,9 @@ body:has(.lb-page) .nav-wrap { position: relative; }
   .lb-side { display: none; }
 }
 @media (max-width: 760px) {
-  .lb-use { grid-template-columns: 1fr; padding: 16px; }
+  .lb-use { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .lb-k-colour, .lb-k-text { grid-column: 1 / -1; }
-  .lb-item .lb-pager { grid-template-columns: 1fr; }
+  .lb-item .lb-pager { grid-template-columns: minmax(0, 1fr); }
   .lb-item .lb-pager a.is-next { text-align: left; }
   .lb-open { display: none; }
 }
@@ -331,7 +342,9 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 @media (max-width: 700px) {
   .lb-item .lb-stage.is-fx { position: sticky; top: 0; z-index: 3; }
   .lb-item .lb-stage.is-fx iframe { max-height: 46svh; min-height: 0; }
-  .lb-ctl-list { grid-template-columns: 1fr; }
+  .lb-ctl-list { grid-template-columns: minmax(0, 1fr); }
+  /* The device sizes are hidden on a phone, so the drag handle goes too. */
+  .lb-handle, .lb-px { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .lb-k-toggle input, .lb-k-toggle input::after { transition: none; } }
 
@@ -469,3 +482,14 @@ div.lb-yours p { grid-column: auto; }
 .lb-play:focus-visible { outline: 3px solid var(--purple-btn); outline-offset: 2px; }
 .lg-more-cards { height: 1px; }
 @media (prefers-reduced-motion: reduce) { .lb-thumb iframe { transition: none; } }
+
+/* Props read from a component's types, and its usage. */
+.lb-api + .lb-api { margin-top: 22px; }
+.lb-api-h { margin: 0 0 6px; font: 600 15px var(--ff-sans); }
+.lb-api-base { margin: 0 0 10px; }
+.lb-req { color: var(--muted); font-size: 12px; font-weight: 500; }
+.lb-none { color: var(--muted); }
+.lb-copyblock { position: relative; border: 1px solid var(--hairline-2); border-radius: 12px; overflow: hidden; }
+.lb-copyblock pre { margin: 0; max-height: 420px; overflow: auto; padding: 52px 20px 18px; background: var(--surface); color: var(--navy); font: 13px/1.6 var(--ff-mono); tab-size: 2; }
+.lb-copyblock .lb-copy { position: absolute; top: 10px; right: 10px; border-color: var(--hairline-2); color: var(--navy); background: var(--surface); border-radius: 8px; }
+.lb-copyblock pre:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }

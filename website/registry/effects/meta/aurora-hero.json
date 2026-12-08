@@ -1,0 +1,14 @@
+{
+  "name": "Aurora hero",
+  "component": "AuroraHero",
+  "summary": "A launch hero with curtains of light drifting behind a very large headline, an email sign-up and three proof chips. The light leans toward the pointer.",
+  "access": "The light is a canvas hidden from screen readers. The headline is a real h1, the email field has a label, and a sent address is announced politely. With reduced motion one still frame is drawn and the pointer does not move it. Without WebGL it shows still gradients in the same colours.",
+  "controls": [
+    { "prop": "headline", "label": "Headline", "type": "text", "default": "Every incident, already explained." },
+    { "prop": "intensity", "label": "Light", "type": "range", "min": 0, "max": 1.5, "step": 0.05, "default": 1 },
+    { "prop": "speed", "label": "Speed", "type": "range", "min": 0, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "pull", "label": "Pointer pull", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 },
+    { "prop": "color", "label": "Accent", "type": "colour", "default": "var(--primary)" },
+    { "prop": "grain", "label": "Grain", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.35 }
+  ]
+}

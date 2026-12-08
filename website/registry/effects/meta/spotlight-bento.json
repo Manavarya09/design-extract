@@ -1,0 +1,13 @@
+{
+  "name": "Spotlight bento",
+  "component": "SpotlightBento",
+  "summary": "A six-cell feature grid where one soft spotlight follows the pointer and lights each cell's hairline border, over small live product pictures.",
+  "access": "Each cell is an article with a real heading and text; the live pictures and the light are decoration and hidden from screen readers. Nothing in the grid takes focus. With reduced motion every picture shows its finished state and nothing moves on its own.",
+  "controls": [
+    { "prop": "size", "label": "Spotlight size, px", "type": "range", "min": 200, "max": 800, "step": 20, "default": 420 },
+    { "prop": "strength", "label": "Spotlight strength", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.6 },
+    { "prop": "color", "label": "Accent", "type": "colour", "default": "var(--primary)" },
+    { "prop": "illustrations", "label": "Live pictures", "type": "toggle", "default": true },
+    { "prop": "radius", "label": "Corner radius, px", "type": "range", "min": 0, "max": 32, "step": 2, "default": 16 }
+  ]
+}

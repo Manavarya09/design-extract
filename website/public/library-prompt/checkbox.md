@@ -2,20 +2,32 @@ Build a React UI component called `Checkbox`: "Checkbox".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/checkbox.json
+```
+
+It writes `components/designlang/checkbox.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A checkbox with checked, indeterminate and disabled states and an optional label and description. The tick draws itself in and the dash grows from the middle. CheckboxGroup puts a set in a fieldset with a legend, a hint and an error, and can keep the list of checked values.
 
 ## How it works
 
-A checkbox with checked, indeterminate and disabled states. The tick draws itself in and the dash grows from the middle; the box presses in slightly under the pointer. With a label it renders as a row (box, label and a description). CheckboxGroup wraps a set in a fieldset with a legend, a hint and an error, and can own the list of checked values.
+The tick draws itself in and the dash grows from the middle; the box presses in slightly under the pointer. With a label it renders as a row (box, label and a description).
 
 ## Stack and conventions
 
-- React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
+- React 19 with TypeScript and Tailwind CSS 4. One file; the main component is named exactly as above, and its parts are listed below.
 - It is a client component: the file starts with `"use client"`.
 - Build the behaviour on Radix UI primitives (`radix-ui`), in the shadcn/ui style: a `cn()` class helper, `className` passed through, props spread onto the root.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- Packages it imports: `radix-ui`. Nothing else.
+- The file exports `CheckboxGroup`, `Checkbox`, used together as shown under "How it is used".
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `background`, `foreground`, `primary`, `primary-foreground`, `muted-foreground`, `input`, `ring`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -52,16 +64,32 @@ export type CheckboxProps = React.ComponentProps<typeof CheckboxPrimitive.Root> 
 }
 ```
 
+Defaults, when a prop is left out:
+
+- `CheckboxGroup`: `hideLegend = false`, `defaultValue = []`, `disabled = false`
+
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<CheckboxGroup legend="Columns" hideLegend value={picked} onValueChange={setPicked} name="columns" className="ml-[1.875rem] border-l border-border pl-4" >
+<CheckboxGroup legend="Weekly digest" hint="The days a summary of your deals is sent." error={…} value={digest} onValueChange={setDigest} name="digest" >
+<Checkbox checked={…} onCheckedChange={…} label="All columns" description={…} />
+<Checkbox key={c.value} value={c.value} label={c.label} description={c.detail} />
+<Checkbox defaultChecked label="Include archived contacts" description="312 more rows." />
+```
+
 ## Keyboard and screen readers
 
 Built on Radix Checkbox: a button with the checkbox role that Space toggles, announced as checked, not checked or mixed. The label is tied with for/id and the description with aria-describedby. CheckboxGroup is a real fieldset, so its legend is read before each option, and its hint and error are linked to the set; an error also marks each box aria-invalid.
 
 ## Done when
 
-- The file exports `Checkbox` and nothing else that a caller needs to know about, besides its types.
+- The file exports `CheckboxGroup`, `Checkbox` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

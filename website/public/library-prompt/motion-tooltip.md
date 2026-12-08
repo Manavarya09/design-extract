@@ -2,20 +2,31 @@ Build a React interface motion called `Tooltip`: "Tooltip".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-tooltip.json
+```
+
+It writes `components/motion/tooltip.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A button's name fades in above it after the pointer has rested there. Slide to a neighbouring button and its name is there at once, with no wait and no animation.
 
 ## How it works
 
-A button whose name appears above it after the pointer has rested on it. The motion is CSS: the wait is the transition's delay, the arrival a short fade from just under full size, growing from the edge nearest the button, and the exit a quicker fade with no wait. Tooltips hand off: while one is showing, or just after (a timer on the kit's clock), the next button's tooltip is there at once, with no wait and no animation, and the old one is gone in the same frame. Keyboard focus shows it without the wait. With reduced motion it fades and does not grow.
+The motion is CSS: the wait is the transition's delay, the arrival a short fade from just under full size, growing from the edge nearest the button, and the exit a quicker fade with no wait. Tooltips hand off: while one is showing, or just after (a timer on the kit's clock), the next button's tooltip is there at once, with no wait and no animation, and the old one is gone in the same frame. Keyboard focus shows it without the wait. With reduced motion it fades and does not grow.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `Tooltip`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `background`, `foreground`, `input`, `ring`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -48,6 +59,10 @@ export type TooltipProps = {
   className?: string
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `Tooltip`: `side = "top"`, `delay = 400`, `duration = 125`, `exitDuration = 80`, `easing = "ease-out"`, `scale = 0.97`, `handoff = 300`
 
 ## Settings
 
@@ -105,17 +120,25 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): It fades in and out and does not grow. The wait and the handoff are unchanged.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<Tooltip {...feel} label={tool.label} open={…}>
+```
+
 ## Keyboard and screen readers
 
 The words are the button's accessible name, so a screen reader has them without the tooltip; the bubble itself is hidden from it. Keyboard focus shows the tooltip with no wait, Escape hides it, and focus never moves. Touch does not open it.
 
 ## Done when
 
-- The file exports `Tooltip` and nothing else that a caller needs to know about, besides its types.
+- The file exports `Tooltip` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

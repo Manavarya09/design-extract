@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-sorbet",
+  "type": "registry:ui",
+  "title": "Sorbet",
+  "description": "Mango into pink, mixed in OKLCH so the middle stays juicy instead of grey.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/sorbet.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/sorbet.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Sorbet. Mango into pink, mixed in OKLCH so the middle stays juicy instead of grey.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/sorbet (MIT).\n\nconst CSS = `\n.dl-gradient-sorbet {\n  --g1: #ffb347;\n  --g2: #ff6f91;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--g1);\n  background-image:\n    linear-gradient(135deg in oklch, var(--g1), var(--g2));\n}\n`\n\nexport type SorbetGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (2). Any CSS colour. */\n  colors?: string[]\n}\n\nexport function SorbetGradient({ colors = [\"#ffb347\",\"#ff6f91\"], className, style, children, ...props }: SorbetGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])) } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-sorbet\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-sorbet\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Linear"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-grid-glow",
+  "type": "registry:ui",
+  "title": "Grid glow",
+  "description": "A blueprint grid lit from above by a soft teal and lime glow. A developer tool favourite.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/grid-glow.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/grid-glow.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Grid glow. A blueprint grid lit from above by a soft teal and lime glow. A developer tool favourite.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/grid-glow (MIT).\n\nconst CSS = `\n.dl-gradient-grid-glow {\n  --g1: #2dd4bf;\n  --g2: #d4f56b;\n  --gb: #050607;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--gb);\n  background-image:\n    radial-gradient(ellipse 80% 70% at 50% 28%, transparent 25%, var(--gb) 80%),\n    linear-gradient(to right, color-mix(in oklch, var(--g1) 18%, transparent) 1px, transparent 1px),\n    linear-gradient(to bottom, color-mix(in oklch, var(--g1) 18%, transparent) 1px, transparent 1px),\n    radial-gradient(ellipse 50% 40% at 50% 18%, color-mix(in oklch, var(--g2) 30%, transparent), transparent 70%);\n  background-size: auto, 48px 48px, 48px 48px, auto;\n}\n`\n\nexport type GridGlowGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (2). Any CSS colour. */\n  colors?: string[]\n  /** The colour under the layers. */\n  base?: string\n}\n\nexport function GridGlowGradient({ colors = [\"#2dd4bf\",\"#d4f56b\"], base = \"#050607\", className, style, children, ...props }: GridGlowGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--gb\": base } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-grid-glow\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-grid-glow\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Grain and texture"
+  }
+}

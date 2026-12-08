@@ -10,7 +10,7 @@ import './home.css';
 import Art from './components/Art';
 import { launchData } from '../lib/launch-data.js';
 import { DETECTORS } from '../../src/slop/detectors.js';
-import { ALL_ITEMS } from '../lib/library/catalog.js';
+import { countByTab } from '../lib/library/catalog.js';
 import { SOUND_ITEMS, SOUND_FEATURED, soundBundle } from '../lib/library/sounds.js';
 import { posterOf } from '../lib/library/view.js';
 import { SoundPad } from './library/sound/Sound';
@@ -197,7 +197,6 @@ function LibraryTile({ href, count, kind, title, body, className, children }) {
 }
 
 function LibrarySection() {
-  const n = (k) => ALL_ITEMS.filter((s) => k.includes(s.kind)).length;
   const clackSrc = SOUND_ITEMS.find((s) => s.id === SOUND_FEATURED);
   const clack = clackSrc && {
     id: clackSrc.id, name: clackSrc.name, group: clackSrc.group, made: clackSrc.made, length: clackSrc.length,
@@ -214,15 +213,15 @@ function LibrarySection() {
           </p>
         </header>
         <ul className="lx-grid">
-          <LibraryTile className="lx-ui" href="/library#ui" kind="Components" count={n(['ui', 'section'])} title="Components and sections"
+          <LibraryTile className="lx-ui" href="/library#ui" kind="Components" count={countByTab('ui')} title="Components and page sections"
             body="React and Tailwind CSS, written to the shadcn/ui conventions: forms, overlays, data, AI chat and whole website sections.">
             <div className="lx-fan">{LIB_PICS.ui.map((s) => <LibPic key={s} slug={s} />)}</div>
           </LibraryTile>
-          <LibraryTile className="lx-fx lx-bleed" href="/library#fx" kind="Effects" count={n(['fx'])} title="Animated effects"
+          <LibraryTile className="lx-fx lx-bleed" href="/library#fx" kind="Effects" count={countByTab('fx')} title="Animated effects"
             body="Shader backgrounds, moving text, pointer and scroll interactions, with settings you change live.">
             <LibPic slug={LIB_PICS.fx[0]} />
           </LibraryTile>
-          <LibraryTile className="lx-motion lx-bleed" href="/library#motion" kind="Motion" count={n(['motion'])} title="Interface motions"
+          <LibraryTile className="lx-motion lx-bleed" href="/library#motion" kind="Motion" count={countByTab('motion')} title="Interface motions"
             body="How dialogs, sheets, lists and controls move, with the spring or curve, copied as CSS or for Motion.">
             <LibPic slug={LIB_PICS.motion[0]} />
           </LibraryTile>
@@ -237,7 +236,7 @@ function LibrarySection() {
               </a>
             </li>
           ) : null}
-          <LibraryTile className="lx-app" href="/library#app" kind="Mobile" count={n(['app'])} title="Mobile screens"
+          <LibraryTile className="lx-app" href="/library#app" kind="Mobile" count={countByTab('app')} title="Mobile screens"
             body="React Native screens styled with NativeWind, for iOS and Android.">
             <div className="lx-phones">{LIB_PICS.app.map((s) => <LibPic key={s} slug={s} />)}</div>
           </LibraryTile>

@@ -2,20 +2,31 @@ Build a React interface motion called `TopLoadingBar`: "Top loading bar".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-top-loading-bar.json
+```
+
+It writes `components/motion/top-loading-bar.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A thin bar along the top while the next page loads: quickly to about 30%, then creeping ever slower toward 90%. When the page arrives it finishes in 200ms and fades.
 
 ## How it works
 
-A thin bar along the top edge while the next page loads. Nobody knows how long the load will take, so the bar does not pretend to: it runs quickly to about 30%, then creeps ever more slowly toward 90% and waits there. When the page arrives it finishes the distance in 200ms and fades. It is one CSS transition on scale with a linear() curve for the creep, so finishing early carries on from wherever the bar is. The bar is in the page only while it is wanted. Place it with a class: it sits at the top of its nearest positioned parent, or add "fixed" for the whole page. With reduced motion nothing creeps: a full-width bar breathes in opacity until the page is in.
+Nobody knows how long the load will take, so the bar does not pretend to: it runs quickly to about 30%, then creeps ever more slowly toward 90% and waits there. It is one CSS transition on scale with a linear() curve for the creep, so finishing early carries on from wherever the bar is. The bar is in the page only while it is wanted. Place it with a class: it sits at the top of its nearest positioned parent, or add "fixed" for the whole page. With reduced motion nothing creeps: a full-width bar breathes in opacity until the page is in.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `TopLoadingBar`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `primary`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -36,6 +47,10 @@ export type TopLoadingBarProps = Omit<React.ComponentProps<"div">, "children"> &
   label?: string
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `TopLoadingBar`: `crawl = 5000`, `duration = 200`, `exitDuration = 200`, `label = "Loading the page"`
 
 ## Settings
 
@@ -89,17 +104,25 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): Nothing creeps. A full-width bar breathes in opacity while the page loads and leaves with a fade of 150ms or less.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<TopLoadingBar {...feel} loading={…} label={…} />
+```
+
 ## Keyboard and screen readers
 
 A progressbar with a name and no value, which is how a wait of unknown length is said; it is in the page only while loading. The demo marks the loading region aria-busy and says in a status line which page is coming. Focus stays on the link.
 
 ## Done when
 
-- The file exports `TopLoadingBar` and nothing else that a caller needs to know about, besides its types.
+- The file exports `TopLoadingBar` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

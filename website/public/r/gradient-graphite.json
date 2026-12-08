@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-graphite",
+  "type": "registry:ui",
+  "title": "Graphite",
+  "description": "Brushed dark steel with one soft sheen across it. Quiet luxury for cards and app chrome.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/graphite.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/graphite.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Graphite. Brushed dark steel with one soft sheen across it. Quiet luxury for cards and app chrome.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/graphite (MIT).\n\nconst CSS = `\n.dl-gradient-graphite {\n  --g1: #2a2d33;\n  --g2: #16181c;\n  --g3: #3a3e46;\n  --g-grain: 0.06;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--g1);\n  background-image:\n    linear-gradient(105deg, transparent 38%, color-mix(in oklch, #ffffff 7%, transparent) 50%, transparent 62%),\n    linear-gradient(180deg in oklch, var(--g1), var(--g2) 55%, var(--g3));\n}\n\n.dl-gradient-graphite::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  border-radius: inherit;\n  pointer-events: none;\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\");\n  background-size: 180px;\n  opacity: var(--g-grain);\n  mix-blend-mode: overlay;\n}\n`\n\nexport type GraphiteGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (3). Any CSS colour. */\n  colors?: string[]\n  /** How much film grain, 0 to 1. */\n  grain?: number\n}\n\nexport function GraphiteGradient({ colors = [\"#2a2d33\",\"#16181c\",\"#3a3e46\"], grain = 0.06, className, style, children, ...props }: GraphiteGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])), \"--g-grain\": grain } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-graphite\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-graphite\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Linear"
+  }
+}

@@ -2,20 +2,31 @@ Build a React interface motion called `Pop`: "Pop".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-pop.json
+```
+
+It writes `components/motion/pop.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A count badge appears with some life: it grows from half size on a bouncy spring, passes full size and settles. It leaves quicker, with no bounce.
 
 ## How it works
 
-A badge, a count or a tick appears with some life: it grows from half its size on a bouncy spring, going a little past full size before it settles. It leaves without the bounce, on a stiffer spring that does not overshoot. The spring is the kit's, a real one: hide the badge while it is still arriving and it turns back from where it is, at the speed it has. For small things only; a bounce on a panel looks like a mistake. Shown from the first render, it is simply there. With reduced motion it appears and goes at once.
+It leaves without the bounce, on a stiffer spring that does not overshoot. The spring is the kit's, a real one: hide the badge while it is still arriving and it turns back from where it is, at the speed it has. For small things only; a bounce on a panel looks like a mistake. Shown from the first render, it is simply there. With reduced motion it appears and goes at once.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `Pop`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The theme has `background`, `foreground`, `card`, `muted`, `primary`, `accent`, `border`, `input` and `ring`, each with a `-foreground` where text sits on it. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -36,6 +47,10 @@ export type PopProps = {
   className?: string
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `Pop`: `stiffness = 439`, `damping = 29.3`, `scale = 0.5`
 
 ## Settings
 
@@ -88,17 +103,25 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): The badge appears and goes at once, at full size.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<Pop {...feel} show={listed} className="absolute -top-2 -right-2">
+```
+
 ## Keyboard and screen readers
 
 It wraps whatever you give it and adds no role. In the demo the count is part of the button's name and a status line says the patient is on the list, so nothing depends on seeing the badge. Focus stays on the button pressed.
 
 ## Done when
 
-- The file exports `Pop` and nothing else that a caller needs to know about, besides its types.
+- The file exports `Pop` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

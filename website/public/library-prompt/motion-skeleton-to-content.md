@@ -2,6 +2,16 @@ Build a React interface motion called `SkeletonToContent`: "Skeleton to content"
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-skeleton-to-content.json
+```
+
+It writes `components/motion/skeleton-to-content.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 Real content replaces its placeholder with a short crossfade and no jump: both sit in one grid cell. While it waits, one slow sheen crosses all the placeholder's blocks in step.
@@ -12,10 +22,11 @@ A placeholder that gives way to the real content with a short crossfade and no j
 
 ## Stack and conventions
 
-- React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
+- React 19 with TypeScript and Tailwind CSS 4. One file; the main component is named exactly as above, and its parts are listed below.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `Bone`, `SkeletonToContent`, used together as shown under "How it is used".
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `foreground`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -40,6 +51,10 @@ export type SkeletonToContentProps = Omit<React.ComponentProps<"div">, "children
   shimmer?: number
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `SkeletonToContent`: `loadingLabel = "Loading"`, `duration = 200`, `easing = "ease-out"`, `shimmer = 1800`
 
 ## Settings
 
@@ -94,17 +109,28 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): The placeholder's blocks are still, with no sheen, and the swap is a plain fade of 150ms or less.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<Bone className="size-9 shrink-0 rounded-full" />
+<Bone className={…} />
+<Bone className="my-1 h-3 w-10" />
+<SkeletonToContent {...feel} loading={loading} loadingLabel="Loading this morning's visits" skeleton={ <div className="divide-y divide-border"> {visits.map((v, i) => ( <div key={v.id} className={ROW}> <Bone className=…>
+```
+
 ## Keyboard and screen readers
 
 The region is marked aria-busy while it loads and a status line tells screen readers it is loading. The placeholder is hidden from them, and the content cannot be reached or focused until it has arrived.
 
 ## Done when
 
-- The file exports `SkeletonToContent` and nothing else that a caller needs to know about, besides its types.
+- The file exports `Bone`, `SkeletonToContent` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

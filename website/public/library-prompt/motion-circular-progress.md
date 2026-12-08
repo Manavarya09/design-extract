@@ -2,20 +2,31 @@ Build a React interface motion called `CircularProgress`: "Circular progress".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-circular-progress.json
+```
+
+It writes `components/motion/circular-progress.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A ring that fills toward each new value in 300ms. The arc is one stroke-dashoffset transition, so an update that arrives mid-flight redirects it; the number in the middle changes at once.
 
 ## How it works
 
-A ring that fills toward each new value. The arc is one circle whose path length is called 1, so the part that is drawn is simply the value as a fraction; a change in it is a CSS transition on stroke-dashoffset, and a value that arrives mid-flight redirects the same transition. Whatever you put inside (a count, a percentage) sits in the middle and changes at once. It is a progressbar with its values. With reduced motion the arc is at each new value at once.
+The arc is one circle whose path length is called 1, so the part that is drawn is simply the value as a fraction; a change in it is a CSS transition on stroke-dashoffset, and a value that arrives mid-flight redirects the same transition. Whatever you put inside (a count, a percentage) sits in the middle and changes at once. It is a progressbar with its values. With reduced motion the arc is at each new value at once.
 
 ## Stack and conventions
 
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `CircularProgress`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `foreground`, `primary`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -42,6 +53,10 @@ export type CircularProgressProps = Omit<React.ComponentProps<"div">, "role"> & 
   thickness?: number
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `CircularProgress`: `max = 100`, `duration = 300`, `easing = "cubic-bezier(0.2, 0, 0, 1)"`, `size = 88`, `thickness = 8`
 
 ## Settings
 
@@ -86,17 +101,25 @@ svg { rotate: -90deg; } /* start at the top */
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): The arc is at each new value at once.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<CircularProgress {...feel} value={here} max={total} label="Patients checked in" valueText={words}>
+```
+
 ## Keyboard and screen readers
 
 A progressbar with a name, a minimum, a maximum and the value now, plus the value in words. The drawing is hidden from screen readers and the count in the middle is plain text. It takes no focus.
 
 ## Done when
 
-- The file exports `CircularProgress` and nothing else that a caller needs to know about, besides its types.
+- The file exports `CircularProgress` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.

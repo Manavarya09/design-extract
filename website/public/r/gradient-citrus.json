@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-citrus",
+  "type": "registry:ui",
+  "title": "Citrus",
+  "description": "Lime, lemon and fresh green. Bright and optimistic for calls to action and banners.",
+  "author": "designlang <https://designlang.app>",
+  "files": [
+    {
+      "path": "registry/gradients/citrus.tsx",
+      "type": "registry:component",
+      "target": "@components/gradients/citrus.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\n\n// designlang gradient: Citrus. Lime, lemon and fresh green. Bright and optimistic for calls to action and banners.\n// It is a background: put content inside it, or use it as a section. Plain CSS, no image and no package; the colours are custom\n// properties, so they can be changed from props or from your own CSS.\n// From https://designlang.app/library/gradients/citrus (MIT).\n\nconst CSS = `\n.dl-gradient-citrus {\n  --g1: #d4f56b;\n  --g2: #ffe45c;\n  --g3: #7ee8a1;\n  position: relative;\n  isolation: isolate;\n  background-color: var(--g1);\n  background-image:\n    linear-gradient(120deg in oklch, var(--g1), var(--g2) 50%, var(--g3));\n}\n`\n\nexport type CitrusGradientProps = React.HTMLAttributes<HTMLDivElement> & {\n  /** The colour stops, in order (3). Any CSS colour. */\n  colors?: string[]\n}\n\nexport function CitrusGradient({ colors = [\"#d4f56b\",\"#ffe45c\",\"#7ee8a1\"], className, style, children, ...props }: CitrusGradientProps) {\n  const vars = { ...Object.fromEntries(colors.map((c, i) => [`--g${i + 1}`, c])) } as React.CSSProperties\n  return (\n    <>\n      <style href=\"dl-gradient-citrus\" precedence=\"default\">{CSS}</style>\n      <div className={cn(\"dl-gradient-citrus\", className)} style={{ ...vars, ...style }} {...props}>\n        {children}\n      </div>\n    </>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "gradients"
+  ],
+  "meta": {
+    "group": "Linear"
+  }
+}

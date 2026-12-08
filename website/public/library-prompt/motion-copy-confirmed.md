@@ -2,6 +2,16 @@ Build a React interface motion called `CopyConfirmed`: "Copy confirmed".
 
 Read this whole brief before writing code. It describes the result precisely; where it does not say something, choose what a careful product designer would, and keep it restrained.
 
+## Quickest route
+
+If the project already uses shadcn/ui, the finished original is one command away:
+
+```bash
+npx shadcn@latest add https://designlang.app/r/motion-copy-confirmed.json
+```
+
+It writes `components/motion/copy-confirmed.tsx`. Use the brief below when you cannot install it, or to rebuild or change it; either way the result must match this description.
+
 ## What it is
 
 A copy icon swaps to a tick on the same spot when it is pressed, and swaps back about 1.8 seconds later. Each icon shrinks, blurs and fades as it leaves.
@@ -15,7 +25,8 @@ A copy button whose icon turns into a tick when it is pressed and back again a l
 - React 19 with TypeScript and Tailwind CSS 4. One file, one exported component, named exactly as above.
 - It is a client component: the file starts with `"use client"`.
 - No animation library. Use CSS transitions and animations (`@starting-style`, `linear()`, scroll-driven animations where they fit) and the Web Animations API. A small spring helper of your own is fine where a gesture needs one.
-- Take every colour from the theme, never a literal value. The theme provides these as CSS variables and Tailwind colours: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `border`, `input`, `ring`. It must look right in a light theme and a dark one.
+- The file exports `CopyConfirmed`.
+- Take every colour from the theme, never a literal value: the theme's CSS variables, as Tailwind colours (`bg-primary`, `text-muted-foreground`, `border-border`). The original reads `background`, `foreground`, `input`, `ring`. It must look right in a light theme and a dark one.
 - Copy in plain, direct English. No emoji. People are shown as initials, not photographs.
 
 ## Props
@@ -45,6 +56,10 @@ export type CopyConfirmedProps = Omit<React.ComponentProps<"button">, "ref" | "c
   copied?: boolean
 }
 ```
+
+Defaults, when a prop is left out:
+
+- `CopyConfirmed`: `copiedLabel = "Copied"`, `duration = 200`, `exitDuration = 150`, `hold = 1800`, `scale = 0.5`, `easing = "ease-out"`
 
 ## Settings
 
@@ -93,17 +108,25 @@ The same timing, written as CSS, for reference:
 
 When the person has asked for less motion (`prefers-reduced-motion: reduce`): The icons change at once, with no shrinking and no blur. The tick still stays for the same time.
 
+## How it is used
+
+The demo composes it like this (props as written; `{…}` stands for content, icons or handlers):
+
+```tsx
+<CopyConfirmed {...feel} {...(i === 0 ? { "data-motion-trigger": "", copied: shown || undefined } : null)} value={row.value} label={…} copiedLabel={…} />
+```
+
 ## Keyboard and screen readers
 
 A native button that keeps its name ("Copy booking link") while the icon changes. The result is announced politely from a status line beside it, so a screen reader hears "Booking link copied" without losing its place. Focus stays on the button.
 
 ## Done when
 
-- The file exports `CopyConfirmed` and nothing else that a caller needs to know about, besides its types.
+- The file exports `CopyConfirmed` and its types, with the props above.
 - Text has a contrast of at least 4.5:1 against what is behind it; large text and the edges of controls at least 3:1, in a light theme and a dark one.
 - It fits a 360px-wide screen with no sideways scrolling, and a 1280px one without stretching.
 - Everything a pointer can do, the keyboard can do, with a visible focus ring.
 - With reduced motion it behaves as described above, and with motion it matches the numbers above when timed.
 - No literal colours, no new dependencies beyond those named, no leftover console output.
 
-Then show a short example of it in use, with believable content.
+Then show it in use the way "How it is used" does, with believable content.
