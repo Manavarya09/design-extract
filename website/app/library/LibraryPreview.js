@@ -8,15 +8,13 @@
 
 import { createContext, useContext, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import CopyCmd from '../components/CopyCmd';
-import { parseBrand } from '../../lib/brands/parse.js';
-import { liveTheme, hostOf, slugOf } from '../../lib/library/yours.js';
-import { apiFetch, paywallFrom, LIVE_API } from '../../lib/api.js';
+import { liveTheme, hostOf } from '../../lib/library/yours.js';
+import { readOnFile, readLive, brandFromFiles, fittingOf, keepReading, THEME_KEY, BRAND_KEY } from '../../lib/library/read-brand.js';
 import { MotionPanel, MotionCode } from './MotionPanel';
 import { SoundCard, SoundBar } from './sound/Sound';
 
 const Ctx = createContext({ theme: 'none', setTheme: () => {}, themes: [], brand: null, setBrand: () => {} });
-const KEY = 'dl-library-theme';
-const BRAND_KEY = 'dl-library-brand';
+const KEY = THEME_KEY;
 
 export function ThemeProvider({ themes, storageKey = KEY, children }) {
   const [theme, setThemeState] = useState(themes[0].key);
@@ -63,61 +61,6 @@ export function ThemeTabs({ label = 'What the previews are fitted to' }) {
   );
 }
 
-// Reads the two files of a designlang reading into a brand, or null.
-function brandOf(slug, md, tokensText) {
-  let tokens = null;
-  try { tokens = tokensText ? JSON.parse(tokensText) : null; } catch { tokens = null; }
-  try {
-    const b = parseBrand(slug, md, tokens);
-    return b && (b.colors.roles.length || b.colors.neutrals.length) ? b : null;
-  } catch { return null; }
-}
-
-// A reading designlang already has on file (the gallery's), fetched as static files.
-async function readOnFile(slug) {
-  try {
-    const md = await fetch(`/gallery/${slug}/${slug}-design-language.md`);
-    if (!md.ok || !(md.headers.get('content-type') || '').includes('markdown')) return null;
-    const tokens = await fetch(`/gallery/${slug}/${slug}-design-tokens.json`);
-    return brandOf(slug, await md.text(), tokens.ok ? await tokens.text() : null);
-  } catch { return null; }
-}
-
-// A fresh reading from the API server: the same call the homepage makes.
-async function readLive(host, onStage) {
-  const url = `https://${host}`;
-  const res = await apiFetch('/api/extract', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
-  if (!res.ok) {
-    const gated = await paywallFrom(res, url);
-    if (gated) throw new Error(gated.error);
-    const body = await res.json().catch(() => null);
-    throw new Error(body?.error || 'That site could not be read. Check the address and try again.');
-  }
-  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-  let buffer = '';
-  let files = null;
-  const take = (line) => {
-    try {
-      const e = JSON.parse(line);
-      if (e.type === 'stage' && e.name) onStage(e.name);
-      if (e.type === 'files' && e.files) files = e.files;
-      if (e.type === 'error') throw Object.assign(new Error(e.error || 'That site could not be read.'), { shown: true });
-    } catch (err) { if (err.shown) throw err; }
-  };
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buffer += value;
-    let nl;
-    while ((nl = buffer.indexOf('\n')) !== -1) { const line = buffer.slice(0, nl).trim(); buffer = buffer.slice(nl + 1); if (line) take(line); }
-  }
-  if (buffer.trim()) take(buffer.trim());
-  const key = Object.keys(files || {}).find((k) => k.endsWith('-design-language.md'));
-  if (!key) return null;
-  const tokens = Object.keys(files).find((k) => k.endsWith('-design-tokens.json'));
-  return brandOf(slugOf(host), files[key], tokens ? files[tokens] : null);
-}
-
 // Under the switch when "Your brand" is chosen: a field for the visitor's
 // site, then what was read from it. The fitting is worked out in the browser
 // from the reading (lib/library/yours.js) and sent to every preview.
@@ -133,14 +76,11 @@ export function BrandConnect() {
     if (!host) { setState({ busy: false, note: '', error: 'Enter your site’s address, for example yoursite.com.' }); return; }
     setState({ busy: true, note: `Reading ${host}`, error: '' });
     try {
-      let b = await readOnFile(slugOf(host));
-      if (!b) {
-        if (!LIVE_API) throw new Error(`Live reads are not switched on in this build. Run it in your terminal: npx designlang ${host}`);
-        b = await readLive(host, (stage) => setState({ busy: true, note: `Reading ${host}: ${stage}`, error: '' }));
-      }
+      const files = (await readOnFile(host)) || (await readLive(host, (stage) => setState({ busy: true, note: `Reading ${host}: ${stage}`, error: '' })));
+      const b = brandFromFiles(files, host);
       if (!b) throw new Error('The reading came back too thin to fit. Try your home page address.');
-      const t = liveTheme(b);
-      setBrand({ host: t.host || host, vars: t.vars, colours: t.colours, shape: t.shape, fontNote: t.fontNote, adjusted: t.adjusted, checks: t.checks, readAt: t.readAt });
+      keepReading(host, files);
+      setBrand(fittingOf(liveTheme(b), host));
       setState({ busy: false, note: '', error: '' });
       setValue('');
     } catch (err) {
@@ -158,6 +98,7 @@ export function BrandConnect() {
           {brand.adjusted.length ? `Adjusted to stay readable: ${brand.adjusted.join(', ')}.` : 'Every colour is the site’s own.'}{' '}
           {lowest >= 1 ? 'All eight colour pairs meet their contrast ratios.' : 'Some colour pairs fall short of their contrast ratios.'}
         </p>
+        <a className="lb-yours-more" href="/your-brand">See everything we read</a>
         <button type="button" onClick={() => setBrand(null)}>Use another site</button>
       </div>
     );

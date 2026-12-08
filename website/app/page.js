@@ -214,22 +214,22 @@ function LibrarySection() {
           </p>
         </header>
         <ul className="lx-grid">
-          <LibraryTile className="lx-ui" href="/library/all#ui" kind="Components" count={n(['ui', 'section'])} title="Components and sections"
+          <LibraryTile className="lx-ui" href="/library#ui" kind="Components" count={n(['ui', 'section'])} title="Components and sections"
             body="React and Tailwind CSS, written to the shadcn/ui conventions: forms, overlays, data, AI chat and whole website sections.">
             <div className="lx-fan">{LIB_PICS.ui.map((s) => <LibPic key={s} slug={s} />)}</div>
           </LibraryTile>
-          <LibraryTile className="lx-fx lx-bleed" href="/library/all#fx" kind="Effects" count={n(['fx'])} title="Animated effects"
+          <LibraryTile className="lx-fx lx-bleed" href="/library#fx" kind="Effects" count={n(['fx'])} title="Animated effects"
             body="Shader backgrounds, moving text, pointer and scroll interactions, with settings you change live.">
             <LibPic slug={LIB_PICS.fx[0]} />
           </LibraryTile>
-          <LibraryTile className="lx-motion lx-bleed" href="/library/all#motion" kind="Motion" count={n(['motion'])} title="Interface motions"
+          <LibraryTile className="lx-motion lx-bleed" href="/library#motion" kind="Motion" count={n(['motion'])} title="Interface motions"
             body="How dialogs, sheets, lists and controls move, with the spring or curve, copied as CSS or for Motion.">
             <LibPic slug={LIB_PICS.motion[0]} />
           </LibraryTile>
           {clack ? (
             <li className="lx-tile lx-sound">
               <div className="lx-art"><SoundPad item={clack} /></div>
-              <a className="lx-copy" href="/library/all#sound">
+              <a className="lx-copy" href="/library#sound">
                 <span className="lx-kind">Sounds</span>
                 <span className="lx-count">{SOUND_ITEMS.length}</span>
                 <span className="lx-title">Interface sounds<svg className="lx-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
@@ -237,7 +237,7 @@ function LibrarySection() {
               </a>
             </li>
           ) : null}
-          <LibraryTile className="lx-app" href="/library/all#app" kind="Mobile" count={n(['app'])} title="Mobile screens"
+          <LibraryTile className="lx-app" href="/library#app" kind="Mobile" count={n(['app'])} title="Mobile screens"
             body="React Native screens styled with NativeWind, for iOS and Android.">
             <div className="lx-phones">{LIB_PICS.app.map((s) => <LibPic key={s} slug={s} />)}</div>
           </LibraryTile>

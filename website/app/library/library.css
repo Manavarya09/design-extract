@@ -438,7 +438,10 @@ body:has(.lb-page) .nav-wrap { position: relative; }
 .lb-yours p { grid-column: 1 / -1; margin: 0; max-width: 48.96em; font-size: 14px; line-height: 1.5; color: var(--fg-3); }
 .lb-yours p.is-error { color: var(--bad); font-weight: 600; }
 .lb-yours p b { color: var(--fg); }
-div.lb-yours { grid-template-columns: auto minmax(0, 1fr) auto; }
+div.lb-yours { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.lb-yours-more { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; background: var(--lime); color: var(--on-lime); font: 700 14.5px var(--ff-sans); text-decoration: none; white-space: nowrap; }
+.lb-yours-more:hover { background: #e2fb8e; color: var(--on-lime); }
+@media (max-width: 760px) { div.lb-yours { grid-template-columns: auto minmax(0, 1fr); } div.lb-yours p { grid-column: 2; } }
 div.lb-yours p { grid-column: auto; }
 .lb-yours-sw { display: inline-flex; border: 1px solid var(--navy-line); }
 .lb-yours-sw i { display: block; width: 22px; height: 42px; }

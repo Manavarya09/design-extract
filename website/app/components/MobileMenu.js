@@ -64,7 +64,7 @@ export default function MobileMenu({ stars }) {
               <a href="/changelog" onClick={() => setOpen(false)}>Changelog</a>
             </nav>
             <div className="nav-sheet-meta">
-              {user ? <a href="/library?brand=add" className="btn-pill nav-sheet-cta" onClick={() => setOpen(false)}>Add your brand</a> : null}
+              {user ? <a href="/your-brand" className="btn-pill nav-sheet-cta" onClick={() => setOpen(false)}>Add your brand</a> : null}
               {/* The header hides its Sign in button on the narrowest phones; this is the way in there. */}
               {!user && enabled && !loading ? (
                 <button type="button" className="btn-pill nav-sheet-cta" onClick={() => { setOpen(false); openPaywall('sign_in'); }}>Sign in</button>

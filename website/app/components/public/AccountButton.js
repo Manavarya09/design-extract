@@ -10,7 +10,7 @@ import { signOut } from '../../../lib/supabase-browser.js';
 
 const MENU = [
   ['/library', 'Library'],
-  ['/library?brand=add', 'Your brand'],
+  ['/your-brand', 'Your brand'],
   ['/packs', 'Website pack'],
 ];
 
@@ -32,7 +32,7 @@ export default function AccountButton() {
   const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email || '';
   return (
     <>
-    <a className="nav-account pub-dash" href="/library?brand=add">Your brand</a>
+    <a className="nav-account pub-dash" href="/your-brand">Your brand</a>
     <div className="pub-acct" ref={box}>
       <button type="button" className="pub-acct-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} aria-label="Account">
         <span aria-hidden="true">{(name.trim()[0] || '?').toUpperCase()}</span>

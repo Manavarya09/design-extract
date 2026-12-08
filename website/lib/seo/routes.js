@@ -33,6 +33,7 @@ const STATIC = [
   ['/design-index', 'app/design-index/page.js', 0.9],
   ['/bench', 'app/bench/page.js', 0.85],
   ['/packs', 'app/packs/page.js', 0.85],
+  ['/your-brand', 'app/your-brand/page.js', 0.8],
   ['/sponsors', 'app/sponsors/page.js', 0.5],
   ['/labs', 'app/labs/page.js', 0.6],
   ['/contact', 'app/contact/page.js', 0.5],
