@@ -58,7 +58,7 @@ Each run writes 17+ files to `./design-extract-output/`. The headline outputs:
 | File | What it is |
 |---|---|
 | `*-design-language.md` | 19-section markdown — feed any LLM to recreate the design |
-| `*-design-tokens.json` | W3C DTCG tokens (primitive + semantic + composite layers) |
+| `*-design-tokens.json` | DTCG-style tokens (primitive, semantic, and composite layers) |
 | `*-tailwind.config.js` | Drop-in Tailwind theme |
 | `*-shadcn-theme.css` | shadcn/ui `globals.css` variables |
 | `*-figma-variables.json` | Figma Variables import (light + dark) |
@@ -151,7 +151,7 @@ designlang mcp                              # stdio MCP server for Cursor / Clau
 | A11y remediation | automatic | Nearest palette color passing AA / AAA for every failing pair |
 | Semantic regions | automatic | nav / hero / pricing / testimonials / cta / footer classification |
 | Reusable components | automatic | DOM subtree + style-vector clustering with variants |
-| DTCG tokens | default | W3C Design Tokens v1 with semantic + composite layers (`--tokens-legacy` for pre-v7) |
+| DTCG-style tokens | default | Layered tokens with CSS strings for dimensions. DTCG 2025.10 consumers requiring dimension objects need conversion. `--tokens-legacy` selects the pre-v7 flat layout. |
 
 ## Full CLI Reference
 
