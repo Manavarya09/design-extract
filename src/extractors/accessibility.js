@@ -49,8 +49,7 @@ const TEXT_BEARING_TAGS = new Set([
   'time', 'summary', 'figcaption', 'blockquote', 'q', 'mark', 'cite', 'abbr',
   'dt', 'dd', 'kbd', 'samp', 'var', 'sub', 'sup', 'del', 'ins', 'caption', 'legend',
   // span is a high-noise/high-signal tag — it wraps both real text and
-  // decorative glyphs. Include it but require an explicit background (the
-  // opacity filter downstream still removes the decorative transparent ones).
+  // decorative glyphs. Include it; hasText drops the empty decorative ones.
   'span',
 ]);
 
@@ -72,10 +71,12 @@ export function extractAccessibility(computedStyles) {
     if (!isContrastRelevant(el)) continue;
 
     const fg = parseColor(el.color);
-    const bg = parseColor(el.backgroundColor);
+    // The crawler resolves what is painted behind the text; older captures and
+    // hand-built input only carry the element's own background.
+    const bg = parseColor(el.textBackground === undefined ? el.backgroundColor : el.textBackground);
     if (!fg || !bg) continue;
-    // Skip transparent/semi-transparent — real contrast depends on the parent
-    // stack which we don't composite. Counting these as "fails" is noise.
+    // Skip transparent/semi-transparent — we don't composite, so counting these
+    // as "fails" is noise.
     if (bg.a < 0.9 || fg.a < 0.9) continue;
 
     const fgHex = rgbToHex(fg);
