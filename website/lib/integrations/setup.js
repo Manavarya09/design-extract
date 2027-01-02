@@ -1,7 +1,7 @@
 // Copy-paste text for /integrations. Pure, so a test can check it.
 
 // Bump with each release; tests/preview-gate.test.js fails when it differs from package.json.
-export const ACTION_REF = 'v13.3.2';
+export const ACTION_REF = 'v13.4.1';
 
 export function gateWorkflow(ref = ACTION_REF) {
   return `name: Preview Gate

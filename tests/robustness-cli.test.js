@@ -12,14 +12,17 @@ import { launchChromium } from '../src/browser.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BIN = join(ROOT, 'bin', 'design-extract.js');
 const FIXTURES = join(ROOT, 'tests', 'fixtures', 'robustness');
+const page = (name) => readFileSync(join(FIXTURES, `${name}.html`));
+const PAGES = { '/fragile': page('fragile'), '/solid': page('solid') };
 
 let server, base, browserOk = false;
 before(async () => {
   try { (await launchChromium({ headless: true })).close(); browserOk = true; } catch { browserOk = false; }
   server = http.createServer((req, res) => {
-    try {
-      res.writeHead(200, { 'content-type': 'text/html' }).end(readFileSync(join(FIXTURES, `${req.url.replace(/[^a-z]/g, '')}.html`)));
-    } catch { res.writeHead(404).end(); }
+    // Only these two pages: Chrome also asks for /favicon.ico, which has to be a clean 404.
+    const html = PAGES[req.url];
+    if (html) res.writeHead(200, { 'content-type': 'text/html' }).end(html);
+    else res.writeHead(404).end();
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${server.address().port}`;
