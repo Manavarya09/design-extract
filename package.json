@@ -1,6 +1,6 @@
 {
   "name": "designlang",
-  "version": "13.4.1",
+  "version": "13.5.0",
   "description": "Extract the complete design language from any website and ship it — clone to a working Next.js starter, guard tokens with a CI drift bot, or browse everything in a local studio. Outputs W3C DTCG tokens, motion tokens, typed anatomy stubs, Tailwind config, and ready-to-paste v0 / Lovable / Cursor / Claude-Artifacts prompts.",
   "type": "module",
   "bin": {
@@ -14,10 +14,26 @@
     "./package.json": "./package.json",
     "./slop": "./src/slop/index.js"
   },
+  "files": [
+    "bin/",
+    "src/",
+    "!src/assets/",
+    "!src/guidelines/",
+    "!src/mcp/hosted.js",
+    "commands/",
+    "skills/",
+    ".claude-plugin/",
+    "marketplace/",
+    "server.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "start": "node bin/design-extract.js",
     "check-plugin": "node scripts/check-plugin-version.mjs",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "prepublishOnly": "node scripts/check-publish.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.0",

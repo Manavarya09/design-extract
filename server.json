@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://designlang.app",
-  "version": "13.4.1",
+  "version": "13.5.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "designlang",
-      "version": "13.4.1",
+      "version": "13.5.0",
       "transport": {
         "type": "stdio"
       },

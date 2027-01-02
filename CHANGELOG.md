@@ -1,5 +1,41 @@
 # Changelog
 
+## [13.5.0] — 2027-01-02
+
+### Fixed
+
+- **`--smart` works again.** The option was accepted and then ignored, so no
+  model was ever called. It now reaches your provider, and can be set in the
+  config file too. Thanks to @deepa-wagent (#237).
+- **`--smart` no longer waits forever** for a provider that does not answer:
+  60 seconds per request, or `DESIGNLANG_SMART_TIMEOUT_MS`. Thanks to
+  @ofri-peretz (#232).
+- **Quiet mode can show warnings safely:** a command that warns while running
+  quietly cannot crash on it. Thanks to @yusufjohn-shaik (#209).
+
+### Added
+
+- **Four commands are back:**
+  - `designlang debt <url, file, folder or glob>` scores how much of a design
+    uses its tokens, and lists what to merge first. `--fail-under` for CI.
+  - `designlang rebuild [url]` writes a clean three-level token system with a
+    contrast-checked dark mode.
+  - `designlang retheme <url> --dir .` puts a local app in a site's design by
+    rewriting its theme files. `--dry-run` shows the changes first.
+  - `designlang robustness <url>` checks colour vision, WCAG 2.2 and the page
+    at 320px. `--strict` for CI.
+
+### Changed
+
+- **Contrast scores count far more text, so many will change.** Text is now
+  measured against the background its parents paint. Before, only text with a
+  background of its own counted: Hacker News went from 100% to 18%, because its
+  grey text is now seen. If CI compares scores, expect a new baseline. Thanks
+  to @RamiNoodle733 (#235).
+- **Brand colour, spacing and fonts are read more accurately:** modern colour
+  formats, logo and brand-file colours, and cookie banners closed before reading.
+- The package holds only the tool and its editor files.
+
 ## [13.4.1] — 2026-11-11
 
 - **Published to the official MCP registry.** The namespace is
