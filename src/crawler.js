@@ -905,6 +905,56 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
       } catch { return null; }
     }
 
+    // The colour painted behind an element's text: its own opaque background, or
+    // the nearest ancestor's. null when the DOM cannot say what is behind it.
+    function textBackground(el) {
+      const own = getComputedStyle(el).backgroundColor;
+      if (alphaOf(own) >= 0.9) return own;
+      // Hidden, unrendered and screen-reader-only text paints nothing to score.
+      const box = el.getBoundingClientRect();
+      if (box.width <= 1 || box.height <= 1) return null;
+      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+      for (let node = el; node; node = node.assignedSlot || node.parentElement || node.getRootNode().host) {
+        const s = getComputedStyle(node);
+        if (s.display === 'contents') continue; // has no box, so paints nothing
+        // A layer such as a hero image sits between this node and the text.
+        if (paintedLayers(node).some((r) => r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top)) return null;
+        // An image, gradient or faded group changes what is behind the text.
+        if (s.backgroundImage !== 'none' || s.opacity !== '1') return null;
+        const alpha = alphaOf(s.backgroundColor);
+        if (alpha >= 0.9) return s.backgroundColor;
+        // A translucent layer would need compositing; a positioned box may be
+        // sitting over a sibling rather than over its ancestors.
+        if (alpha > 0 || s.position === 'absolute' || s.position === 'fixed') return null;
+      }
+      // Nothing painted anywhere: the canvas is white unless the page opts into dark.
+      const scheme = getComputedStyle(document.documentElement).colorScheme
+        + (document.querySelector('meta[name="color-scheme"]')?.content || '');
+      return scheme.includes('dark') ? null : 'rgb(255, 255, 255)';
+    }
+
+    // Boxes of an element's positioned children that paint something.
+    const layerCache = new Map();
+    function paintedLayers(parent) {
+      if (!layerCache.has(parent)) {
+        const media = 'img, picture, video, canvas, svg';
+        layerCache.set(parent, Array.from(parent.children).filter((c) => {
+          const s = getComputedStyle(c);
+          if (s.position !== 'absolute' && s.position !== 'fixed') return false;
+          return alphaOf(s.backgroundColor) > 0 || s.backgroundImage !== 'none' || c.matches(media) || c.querySelector(media);
+        }).map((c) => c.getBoundingClientRect()));
+      }
+      return layerCache.get(parent);
+    }
+
+    function alphaOf(color) {
+      if (color === 'transparent') return 0;
+      // rgba(r, g, b, a) or any modern "... / a" form; no alpha means opaque.
+      const m = color.match(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)$/) || color.match(/\/\s*([\d.e-]+%?)\s*\)$/);
+      if (!m) return 1;
+      return m[1].endsWith('%') ? parseFloat(m[1]) / 100 : Number(m[1]);
+    }
+
     let sourceAttrBudget = 500;
     // Range measurement is the expensive part of this loop — cap it.
     let lineWidthBudget = 120;
@@ -979,6 +1029,7 @@ async function extractPageData(page, ignoreSelectors, scopeSelector) {
         top: Math.round(rect.top + window.scrollY),
         color: cs.color,
         backgroundColor: cs.backgroundColor,
+        textBackground: hasText ? textBackground(el) : null,
         backgroundImage: cs.backgroundImage,
         borderColor: cs.borderColor,
         fontFamily: cs.fontFamily,
