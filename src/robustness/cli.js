@@ -55,7 +55,6 @@ export async function runRobustnessCommand(url, opts, { chalk, createSpinner, ex
     console.log('');
     console.log(`  ${chalk.green('✓')} ${chalk.gray(dir)}`);
     console.log(chalk.gray('  Colour-vision screenshots are in cvd/, the page at 320px in shots/.'));
-    console.log(chalk.gray('  The full matrix (RTL, 200% text, forced colours, reduced motion, dark, long text) is in designlang Cloud Pro.'));
     console.log('');
   }
   const failed = result.conditions.some((c) => c.status === 'fail') || !result.wcag22.pass || !result.cvd.pass;

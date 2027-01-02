@@ -12,8 +12,9 @@ test('waitForFonts gives up on a font that never loads', async () => {
     res.writeHead(200, { 'content-type': 'text/html' });
     res.end(`<style>@font-face{font-family:Hang;src:url(/hang.woff2)}body{font-family:Hang,serif}</style><p>text</p>`);
   });
-  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  // Launched first: if there is no browser the test fails, instead of hanging on an open server.
   const browser = await chromium.launch();
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
   try {
     const page = await browser.newPage();
     await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'domcontentloaded' });

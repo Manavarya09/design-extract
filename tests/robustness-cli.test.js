@@ -18,7 +18,9 @@ before(async () => {
   try { (await launchChromium({ headless: true })).close(); browserOk = true; } catch { browserOk = false; }
   server = http.createServer((req, res) => {
     try {
-      res.writeHead(200, { 'content-type': 'text/html' }).end(readFileSync(join(FIXTURES, `${req.url.replace(/[^a-z]/g, '')}.html`)));
+      // Read first: Chrome also asks for /favicon.ico, which has to be a clean 404.
+      const html = readFileSync(join(FIXTURES, `${req.url.replace(/[^a-z]/g, '')}.html`));
+      res.writeHead(200, { 'content-type': 'text/html' }).end(html);
     } catch { res.writeHead(404).end(); }
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));

@@ -2733,4 +2733,189 @@ program
     process.exit(r.status ?? 1);
   });
 
+// ── Rebuild command — a clean 3-tier token system with dark mode
+program
+  .command('rebuild [url]')
+  .description('Rebuild the site as a 3-tier token system (primitives, semantics, components) with a WCAG-checked dark mode. Deterministic, no AI')
+  .option('--from <file>', 'use a saved snapshot or extraction JSON instead of fetching a URL')
+  .option('-o, --out <dir>', 'output directory', './design-system-rebuild')
+  .option('--brand <hex>', 'set the brand colour instead of the extracted one')
+  .option('--hue <deg>', 'rotate the brand ramp to this hue (0-360)')
+  .option('--curve <n>', 'lightness curve exponent, 0.6-1.8 (default 1)')
+  .option('--chroma <n>', 'chroma multiplier, 0.2-1.6 (default 1)')
+  .option('--contrast <ratio>', 'text contrast target, 3-7 (default 4.5, WCAG AA)')
+  .option('--neutral-tint <n>', 'how much of the brand hue the greys carry, 0-3 (default 1)')
+  .option('--json', 'print the system as JSON to stdout and write nothing')
+  .action(async (url, opts) => {
+    try {
+      const params = {
+        brand: opts.brand, hue: opts.hue, curve: opts.curve, chroma: opts.chroma,
+        contrast: opts.contrast, neutralTint: opts.neutralTint,
+      };
+      const { rebuildFromJson, exportAll } = await import('../src/rebuild/index.js');
+      let system;
+      if (opts.from) {
+        system = rebuildFromJson(JSON.parse(readFileSync(resolve(opts.from), 'utf-8')), params);
+      } else {
+        if (!url) { console.error(chalk.red('\n  Give a URL, or --from <file>.\n')); process.exit(1); }
+        if (!url.startsWith('http')) url = `https://${url}`;
+        validateUrl(url);
+        const spinner = ora(`Extracting ${url}...`).start();
+        try {
+          const design = await extractDesignLanguage(url);
+          spinner.text = 'Rebuilding the token system...';
+          system = rebuildFromJson(design, params);
+          spinner.stop();
+        } catch (err) { spinner.fail('Extraction failed'); throw err; }
+      }
+
+      if (opts.json) { console.log(JSON.stringify(system, null, 2)); return; }
+
+      const outDir = resolve(opts.out);
+      const files = exportAll(system);
+      for (const [rel, text] of Object.entries(files)) {
+        const p = join(outDir, rel);
+        mkdirSync(dirname(p), { recursive: true });
+        writeFileSync(p, text);
+      }
+
+      const { light, dark } = system.summary;
+      console.log('');
+      console.log(`  ${chalk.bold('Token system')} ${chalk.gray('·')} ${chalk.cyan(system.source.host || 'snapshot')} ${chalk.gray('·')} brand ${chalk.cyan(system.resolved.light.primary)}`);
+      console.log(`  ${chalk.gray(`Contrast: light ${light.pass}/${light.total}, dark ${dark.pass}/${dark.total} pairs pass (text target ${system.params.contrast}:1)`)}`);
+      const failing = [...system.matrix.light, ...system.matrix.dark].filter((p) => !p.pass);
+      if (failing.length) console.log(`  ${chalk.yellow(`${failing.length} pair(s) cannot reach their target; see CONTRAST.md`)}`);
+      console.log('');
+      for (const rel of Object.keys(files)) console.log(`  ${chalk.green('✓')} ${chalk.gray(join(outDir, rel))}`);
+      console.log('');
+      console.log(chalk.gray('  Read EXPLAIN.md for the reason behind every mapping.'));
+      console.log('');
+    } catch (err) {
+      console.error(chalk.red(`\n  Rebuild failed: ${err.message}\n`));
+      process.exit(1);
+    }
+  });
+
+// ── Retheme command — your app in another site's design (local, free) ──
+program
+  .command('retheme <url>')
+  .description("Re-theme a local app in a site's design system: rewrites its theme files (shadcn variables, Tailwind theme, CSS variables, font stacks) in place. Free and local: no PR, no verification")
+  .option('--dir <dir>', 'the app to re-theme', '.')
+  .option('--from <file>', 'use a saved snapshot or extraction JSON instead of reading the URL')
+  .option('--mode <mode>', "'site' (follow the site's light or dark look) or 'both' (generated light, dark in .dark)")
+  .option('--no-dark', 'leave the dark theme alone')
+  .option('--no-fonts', 'leave fonts alone')
+  .option('--no-components', 'leave shadcn component files alone')
+  .option('--cleanup', 'also replace hardcoded colours with the theme tokens')
+  .option('--dry-run', 'print the diff and write nothing')
+  .action(async (url, opts) => {
+    try {
+      const { planRetheme, readRepoDir, writeChanges } = await import('../src/retheme/index.js');
+      const { unifiedDiff } = await import('../src/check/index.js');
+      const { toSnapshot } = await import('../src/snapshot/index.js');
+      const { isSnapshot } = await import('../src/rebuild/index.js');
+      let snapshot;
+      if (opts.from) {
+        const obj = JSON.parse(readFileSync(resolve(opts.from), 'utf-8'));
+        snapshot = isSnapshot(obj) ? obj : toSnapshot(obj, { url: obj?.meta?.url });
+      } else {
+        if (!url.startsWith('http')) url = `https://${url}`;
+        validateUrl(url);
+        const spinner = ora(`Extracting ${url}...`).start();
+        try {
+          snapshot = toSnapshot(await extractDesignLanguage(url), { url });
+          spinner.stop();
+        } catch (err) { spinner.fail('Extraction failed'); throw err; }
+      }
+      const dir = resolve(opts.dir);
+      const { files, skipped: unread } = await readRepoDir(dir);
+      if (!files.size) { console.error(chalk.red(`\n  No readable source files in ${dir}.\n`)); process.exit(1); }
+      const plan = planRetheme({
+        files, snapshot,
+        options: { mode: opts.mode, darkMode: opts.dark, fonts: opts.fonts, components: opts.components, cleanup: !!opts.cleanup },
+      });
+
+      console.log('');
+      console.log(`  ${chalk.bold('Re-theme')} ${chalk.gray('·')} ${chalk.cyan(plan.theme.host || 'snapshot')} ${chalk.gray('·')} ${plan.stack.framework} ${chalk.gray('/')} ${plan.stack.styling}`);
+      if (plan.empty) {
+        console.log(chalk.yellow('\n  Nothing to change.'));
+        for (const s of plan.skipped) console.log(chalk.gray(`  - ${s.why}`));
+        console.log('');
+        return;
+      }
+      const changes = new Map();
+      for (const c of plan.commits) {
+        const n = c.changes.reduce((sum, ch) => sum + (ch.details?.length || 1), 0);
+        console.log(`  ${chalk.green('•')} ${c.title} ${chalk.gray(`(${n} change${n === 1 ? '' : 's'} in ${c.changes.length} file${c.changes.length === 1 ? '' : 's'})`)}`);
+        for (const ch of c.changes) changes.set(ch.path, ch);
+      }
+      for (const n of plan.notes) console.log(chalk.gray(`  - ${n}`));
+      for (const s of plan.skipped) console.log(chalk.gray(`  - skipped ${s.what}: ${s.why}`));
+      const unsafe = unread.filter((s) => ['symlink', 'unsafe_name'].includes(s.reason));
+      if (unsafe.length) console.log(chalk.gray(`  - ${unsafe.length} link(s) or unusual file name(s) were not read`));
+
+      const finalText = new Map([...changes.keys()].map((p) => [p, plan.after.get(p)]));
+      if (opts.dryRun) {
+        for (const [p, text] of finalText) console.log(`\n${unifiedDiff(p, files.get(p), text)}`);
+        console.log(chalk.gray('\n  Dry run: nothing was written.\n'));
+        return;
+      }
+      const { written, refused } = await writeChanges(dir, [...finalText].map(([path, after]) => ({ path, after })));
+      console.log('');
+      for (const p of written) console.log(`  ${chalk.green('✓')} ${chalk.gray(join(dir, p))}`);
+      for (const r of refused) console.log(`  ${chalk.red('✗')} ${chalk.gray(`${r.path} (${r.reason})`)}`);
+      console.log('');
+      console.log(chalk.gray('  Review with git diff; undo with git checkout -- <files>.'));
+      console.log('');
+    } catch (err) {
+      console.error(chalk.red(`\n  Retheme failed: ${err.message}\n`));
+      process.exit(1);
+    }
+  });
+
+// ── Robustness: colour vision, WCAG 2.2 and 320px reflow (free pack) ──
+program
+  .command('robustness <url>')
+  .description('Colour-vision simulation, WCAG 2.2 checks (target size, focus, contrast) and the 320px reflow check.')
+  .option('-o, --out <dir>', 'output directory', './design-extract-output')
+  .option('--json', 'print the full result as JSON on stdout')
+  .option('-q, --quiet', 'suppress output except the result file path')
+  .option('--strict', 'exit 1 when any check fails (for CI)')
+  .option('--system-chrome', 'use the system Chrome install instead of the bundled Chromium')
+  .action(async (url, opts, command) => {
+    if (!url.startsWith('http')) url = `https://${url}`;
+    validateUrl(url);
+    try {
+      const { runRobustnessCommand } = await import('../src/robustness/cli.js');
+      await runRobustnessCommand(url, { ...opts, out: resolveOut(opts, command, './design-extract-output') }, { chalk, createSpinner, exit: (c) => process.exit(c) });
+    } catch (err) {
+      const { exitCodeForError } = await import('../src/exit-codes.js');
+      process.stderr.write(chalk.red(`\n  Error: ${err.message}\n\n`));
+      process.exit(exitCodeForError(err));
+    }
+  });
+
+// ── Design Debt: tokenised vs hardcoded values, duplicates, hotspots ──
+program
+  .command('debt <targets...>')
+  .description('Score design debt for a URL, stylesheet, folder or glob: token coverage, near-duplicate values, !important hotspots, unused variables, and a ranked consolidation plan')
+  .option('--format <format>', 'text | json | markdown (default text)')
+  .option('--json', 'shorthand for --format json')
+  .option('--delta-e <n>', 'OKLab distance under which two colours count as near-duplicates', parseFloat)
+  .option('--fail-under <score>', 'exit 1 when the score is below this (0-100)', parseFloat)
+  .option('--browser', 'load the page in Chromium to read CSS added by scripts (default: only when plain HTTP finds little or no CSS)')
+  .option('--no-browser', 'read over plain HTTP only, never start a browser')
+  .action(async (targets, opts) => {
+    try {
+      const { runDebt } = await import('../src/debt/cli.js');
+      const { exitCode, output } = await runDebt(targets, { ...opts, color: process.stdout.isTTY });
+      const { writeThenExit } = await import('../src/exit-codes.js');
+      writeThenExit(process.stdout, output + '\n', exitCode);
+    } catch (err) {
+      const { exitCodeForError } = await import('../src/exit-codes.js');
+      process.stderr.write(chalk.red(`\n  Error: ${err.message}\n\n`));
+      process.exit(exitCodeForError(err));
+    }
+  });
+
 program.parse();
