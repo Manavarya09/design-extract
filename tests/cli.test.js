@@ -123,6 +123,14 @@ describe('mergeConfig platforms', () => {
   });
 });
 
+describe('mergeConfig smart', () => {
+  it('threads --smart through mergeConfig from the CLI or the config file', () => {
+    assert.equal(mergeConfig({ smart: true }, {}).smart, true);
+    assert.equal(mergeConfig({}, { smart: true }).smart, true);
+    assert.equal(mergeConfig({}, {}).smart, false);
+  });
+});
+
 describe('doctor command', () => {
   const runDoctor = (args = []) => {
     try {
