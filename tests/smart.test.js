@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 
 import { refineWithSmart, resolveSmartProviderConfig } from '../src/classifiers/smart.js';
 
@@ -94,6 +95,45 @@ describe('refineWithSmart', () => {
         if (value === undefined) delete process.env[key];
         else process.env[key] = value;
       }
+    }
+  });
+});
+
+describe('refineWithSmart timeout', () => {
+  it('gives up on a provider that never answers', async () => {
+    const sockets = new Set();
+    const server = http.createServer(() => { /* accept, never respond */ });
+    server.on('connection', (s) => { sockets.add(s); s.on('close', () => sockets.delete(s)); });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const keys = ['ANTHROPIC_API_KEY', 'ATLASCLOUD_API_KEY', 'ATLAS_CLOUD_API_KEY',
+      'OPENAI_API_KEY', 'OPENAI_API_BASE', 'OPENAI_BASE_URL', 'DESIGNLANG_SMART_TIMEOUT_MS'];
+    const original = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+    for (const k of keys) delete process.env[k];
+    process.env.OPENAI_API_KEY = 'openai-key';
+    process.env.OPENAI_API_BASE = `http://127.0.0.1:${server.address().port}/v1`;
+    process.env.DESIGNLANG_SMART_TIMEOUT_MS = '200';
+
+    try {
+      const result = await refineWithSmart({
+        enabled: true,
+        rawData: {},
+        design: {},
+        pageIntent: { needsSmart: true },
+        sectionRoles: {},
+        materialLanguage: null,
+        componentLibrary: null,
+      });
+
+      assert.equal(result.applied, true);
+      assert.equal(result.errors.length, 1);
+      assert.match(result.errors[0], /^pageIntent: /);
+    } finally {
+      for (const [k, v] of Object.entries(original)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+      for (const s of sockets) s.destroy();
+      server.close();
     }
   });
 });

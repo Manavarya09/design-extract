@@ -74,9 +74,19 @@ function buildDigest({ rawData, design, pageIntent }) {
   ].join('\n\n');
 }
 
+// A provider that accepts the connection but never answers would hang the CLI
+// forever, so every request gets a deadline. DESIGNLANG_SMART_TIMEOUT_MS overrides it.
+const DEFAULT_SMART_TIMEOUT_MS = 60_000;
+
+function smartTimeoutMs(env = process.env) {
+  const ms = Number(env.DESIGNLANG_SMART_TIMEOUT_MS);
+  return Number.isFinite(ms) && ms > 0 ? ms : DEFAULT_SMART_TIMEOUT_MS;
+}
+
 async function callAnthropic(config, system, user) {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
+    signal: AbortSignal.timeout(smartTimeoutMs()),
     headers: {
       'x-api-key': config.apiKey,
       'anthropic-version': '2023-06-01',
@@ -98,6 +108,7 @@ async function callAnthropic(config, system, user) {
 async function callOpenAICompatible(config, system, user) {
   const res = await fetch(`${config.baseUrl}/chat/completions`, {
     method: 'POST',
+    signal: AbortSignal.timeout(smartTimeoutMs()),
     headers: {
       'authorization': `Bearer ${config.apiKey}`,
       'content-type': 'application/json',
