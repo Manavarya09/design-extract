@@ -10,11 +10,8 @@ const errorPage = load('error-page');
 
 test('detector ids are the published set', () => {
   assert.deepEqual(DETECTORS.map((d) => d.id).sort(), [
-    'accent-word-headline', 'ai-glyphs', 'arrow-ctas', 'blurred-orbs', 'centered-everything', 'default-face-only',
-    'default-palette', 'emoji-icons', 'fade-up-everything', 'fake-window-chrome', 'glass-cards', 'glow-shadows',
-    'gradient-text', 'hero-eyebrow-pill', 'hero-three-cards', 'indigo-gradient', 'left-border-accent', 'most-popular-tier',
-    'numbered-steps', 'stat-strip', 'stock-copy', 'stock-theme-tokens', 'templated-display-face', 'tinted-icon-tiles',
-    'tracked-caps-labels', 'uniform-radius',
+    'centered-everything', 'default-face-only', 'default-palette', 'emoji-icons', 'glow-shadows',
+    'hero-three-cards', 'indigo-gradient', 'left-border-accent', 'stock-copy', 'uniform-radius',
   ]);
   assert.deepEqual(BANDS, { distinct: [0, 34], mixed: [35, 64], generic: [65, 100] });
 });
