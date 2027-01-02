@@ -34,6 +34,17 @@
 </p>
 
 <p align="center">
+  <sub>Sponsored</sub>
+  <br>
+  <a href="https://browser302.com/?ref=designextract&utm_source=github&utm_campaign=design_extract">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/browser302-banner-dark.png">
+      <img src="./assets/browser302-banner-light.png" alt="Sponsored: Browser302 and Proxy302, cloud browsers and residential IPs for AI agents" width="720">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
   <a href="https://www.infistar.cc/register?aff=K75QCZ2F&ref_source=link">
     <img src="./website/public/sponsors/infistar.png" alt="Infistar.cc" width="72">
   </a>
@@ -53,6 +64,8 @@
 
 <p align="center">
   <strong><a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=design_extract_github_sponsorship">Byteful</a></strong> — supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code <code>DESIGNEXTRACT10</code>: 10% off residential proxies.
+  <br>
+  <strong><a href="https://browser302.com/?ref=designextract&utm_source=github&utm_campaign=design_extract">Browser302</a></strong> — cloud Chromium browsers for AI agents, with residential IPs from Proxy302. Sponsored, referral link.
   <br>
   <strong><a href="https://www.infistar.cc/register?aff=K75QCZ2F&ref_source=link">Infistar.cc</a></strong> — Claude, GPT, Gemini, Grok, DeepSeek and 200+ models with one OpenAI-compatible key. New users get CNY 5 free.
   <br>
